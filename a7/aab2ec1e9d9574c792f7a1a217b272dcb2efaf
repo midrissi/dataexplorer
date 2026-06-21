@@ -1,0 +1,38 @@
+packages/ui/src/components/input.tsx
+  s_cbd332dfe12cb8::t_23b25f650e0fb0 10
+apps/dataexplorer/src/index.css
+  s_cbd332dfe12cb8::t_01cf6945a71b7e 85-92
+  s_cbd332dfe12cb8::t_556d5f5742fd17 65,71-73,80-82
+apps/dataexplorer/src/i18n/en.ts
+  s_cbd332dfe12cb8::t_7698fe52475a79 759
+apps/dataexplorer/src/i18n/fr.ts
+  s_cbd332dfe12cb8::t_43ce46a69860d8 773
+.github/workflows/ci.yml
+  s_cbd332dfe12cb8::t_63a51e3997e196 61,92,158,166
+  s_cbd332dfe12cb8::t_9610a548a77331 19,47,78,104,181
+  s_cbd332dfe12cb8::t_551a32114720b5 115
+apps/dataexplorer/src/components/QueryBuilder.tsx
+  s_cbd332dfe12cb8::t_472adac2858fe5 114-126
+  s_cbd332dfe12cb8::t_ae05fd91b36b6d 214-217,219-221,224
+  s_cbd332dfe12cb8::t_8d9da898045959 502
+  s_cbd332dfe12cb8::t_8b3ac4f55a8c1e 517
+  s_cbd332dfe12cb8::t_6ab79bb373c65e 566
+apps/dataexplorer/src/i18n/es.ts
+  s_cbd332dfe12cb8::t_835db2720dc12a 771
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "a7aab2ec1e9d9574c792f7a1a217b272dcb2efaf",
+  "prompts": {},
+  "sessions": {
+    "s_cbd332dfe12cb8": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e456f5ec-304f-4101-ab0e-2cc89fa3a846",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
