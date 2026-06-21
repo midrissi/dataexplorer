@@ -1,0 +1,19 @@
+apps/dataexplorer/src/components/DataclassGraph.tsx
+  s_04ae5919552670::t_042191831df5af 1035
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "2afe66da46f9990ed5d53fb9fc66b91cef2d8d84",
+  "prompts": {},
+  "sessions": {
+    "s_04ae5919552670": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a1d22fd1-1d4d-4311-be15-4bf690a7c1f1",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
