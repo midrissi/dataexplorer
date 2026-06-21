@@ -1,0 +1,83 @@
+apps/dataexplorer/src/lib/api.ts
+  s_24f0d44cbfd57e::t_58be86783d2e07 430-487
+apps/dataexplorer/src/test-rest-mock.ts
+  s_24f0d44cbfd57e::t_91e40d96401c30 92-100,115,125-129,133
+apps/dataexplorer/src/assistant/system-prompt.md
+  s_24f0d44cbfd57e::t_da3755180523ab 71-73
+  s_24f0d44cbfd57e::t_001e7666d25af9 18-23
+apps/dataexplorer/src/i18n/fr.ts
+  s_24f0d44cbfd57e::t_d0e5f188c047e3 333-335
+apps/dataexplorer/scripts/generate-assistant-labels.ts
+  s_28734f97d8a30a::t_0f83aab3f631e6 223-224
+  s_28734f97d8a30a::t_91903c46de24a1 91-92
+apps/dataexplorer/src/components/AssistantMetadataEditor/MethodEditor.tsx
+  s_28734f97d8a30a::t_09f40d54439013 114
+  s_28734f97d8a30a::t_90cd008d44cda5 105
+packages/rest/src/utils/entity-mutation.test.ts
+  s_28734f97d8a30a::t_eb3b46adf8a8f6 26
+  s_28734f97d8a30a::t_9f73b0f3421707 6,12-13
+  s_24f0d44cbfd57e::t_c041b41406b100 1-5,7-11,14-25,27-34
+apps/dataexplorer/src/lib/api.test.ts
+  s_24f0d44cbfd57e::t_c285fe930863b3 13-15
+  s_24f0d44cbfd57e::t_4edc48995a65f5 43,45-47
+  s_24f0d44cbfd57e::t_d8ee0607059a2f 247-298
+packages/rest/src/types/catalog.ts
+  s_28734f97d8a30a::t_c1675ca0a84523 56
+apps/dataexplorer/package.json
+  s_28734f97d8a30a::t_09bdefb026e3b8 21
+apps/dataexplorer/src/components/AssistantMetadataEditor/AiFieldChrome.tsx
+  s_28734f97d8a30a::t_1f88883b32a07c 101
+  s_28734f97d8a30a::t_b21745c06554be 15-17
+  s_28734f97d8a30a::t_629642dfb90034 138
+apps/dataexplorer/src/i18n/es.ts
+  s_24f0d44cbfd57e::t_98a83afa3d80f5 333-335
+apps/dataexplorer/src/i18n/en.ts
+  s_24f0d44cbfd57e::t_fd22b94d64b5f8 327-329
+packages/rest/src/resources/dataclass.resource.ts
+  s_24f0d44cbfd57e::t_ee1acf8653661d 11
+  s_24f0d44cbfd57e::t_fb62c3303147be 118-120,122,124
+apps/dataexplorer/src/components/AssistantMetadataEditor/assistant-metadata-editor.css
+  s_28734f97d8a30a::t_ecad8b241b31a8 228-240
+apps/dataexplorer/src/components/AssistantMetadataEditor/AssistantMetadataEditor.tsx
+  s_28734f97d8a30a::t_b73cf14d0812b8 339-357,453,559,576-579,584,587-591
+apps/dataexplorer/src/i18n/assistant-ui/es.ts
+  s_28734f97d8a30a::t_b2346c8001758d 90-91
+apps/dataexplorer/src/assistant/tool-catalog.ts
+  s_24f0d44cbfd57e::t_c6ad9a67a99cae 74-88
+apps/dataexplorer/src/assistant/ui-tools/datastore.ts
+  s_24f0d44cbfd57e::t_f8eb321431fcd1 203-307
+  s_24f0d44cbfd57e::t_b2dd752dfaa197 125-126
+  s_24f0d44cbfd57e::t_a02f1298f120bc 100-101
+  s_24f0d44cbfd57e::t_e1d12fdb6e606a 152-153
+apps/dataexplorer/src/i18n/assistant-ui/fr.ts
+  s_28734f97d8a30a::t_54b67b315a931d 90-91
+apps/dataexplorer/src/components/AssistantMetadataEditor/DescriptionField.tsx
+  s_28734f97d8a30a::t_46dfb10850231c 9
+packages/rest/src/utils/entity-mutation.ts
+  s_24f0d44cbfd57e::t_e297f1807f5952 1-20,22-27
+  s_28734f97d8a30a::t_f68e8111ec2e3f 21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "7cfda76d39623ce4234e1502252cab61a74dda67",
+  "prompts": {},
+  "sessions": {
+    "s_24f0d44cbfd57e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "9b95eec5-a968-431c-b9b9-38138801a39e",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_28734f97d8a30a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "92337bd5-a234-4349-aef3-af243e3083ff",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
