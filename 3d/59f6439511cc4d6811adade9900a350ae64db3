@@ -1,0 +1,32 @@
+apps/dataexplorer/src/store/tabs.test.ts
+  s_496992e5f8335c::t_7ce63ed92a45c3 178-185,207-214
+apps/dataexplorer/scripts/generate-assistant-labels.ts
+  s_496992e5f8335c::t_a3a5e3bf10b1e4 33-40
+  s_496992e5f8335c::t_9e652523ce6d05 176-183
+  s_496992e5f8335c::t_2688a66391e2fd 41-42
+  s_496992e5f8335c::t_30b286cf59eea6 184
+apps/dataexplorer/package.json
+  s_496992e5f8335c::t_98738405990cb2 21
+apps/dataexplorer/src/i18n/assistant-ui/es.ts
+  s_496992e5f8335c::t_e8420fadefe857 32-39
+  s_496992e5f8335c::t_cc0bf5203c4443 40-41
+apps/dataexplorer/src/i18n/assistant-ui/fr.ts
+  s_496992e5f8335c::t_517fbdfc6fb74e 32-39
+  s_496992e5f8335c::t_955a397fa9d627 40-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "3d59f6439511cc4d6811adade9900a350ae64db3",
+  "prompts": {},
+  "sessions": {
+    "s_496992e5f8335c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "91ffad0f-38af-4c69-959e-263e0ff2bae2",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  }
+}
