@@ -1,0 +1,24 @@
+scripts/doc-screenshot-paths.ts
+  s_0494760f4465ac::t_1f37653780d5ca 9-10
+.github/workflows/deploy-docs.yml
+  s_0494760f4465ac::t_03fb467dcd4f8a 27-61
+  s_0494760f4465ac::t_929dc9f77f5079 90-91
+  s_0494760f4465ac::t_0989f83bda799c 83
+  s_0494760f4465ac::t_b29389e82f2f93 65-66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.11",
+  "base_commit_sha": "a0b710135088c093d79cef323b51f3c6dfc28e46",
+  "prompts": {},
+  "sessions": {
+    "s_0494760f4465ac": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "64c868b0-0674-421b-a1de-4da6216bb03b",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
