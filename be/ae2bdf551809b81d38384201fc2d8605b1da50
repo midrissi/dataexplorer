@@ -1,0 +1,32 @@
+apps/dataexplorer/docs/DOCUMENTATION.md
+  s_1e7f85b460b682::t_41b9e61c0f6e4f 253
+  s_1e7f85b460b682::t_fa90460d7f5fdf 180-181
+  s_1e7f85b460b682::t_5f7de686022384 473-474,476,479
+  s_1e7f85b460b682::t_2eb9622f34f3ec 32-33,49-59,88-116,124,129-135,144-145,168-174,178,182-186,188,204,211-218,227,235-237,239-241,243-252,254-259,265,269-273,275,277-291,305-306,311-316,318-323,332-336,340-347,361-366,381,397-398,420,424-428,434-436,441-444,447-461,463-465,467-472,475,477-478,480-498,536-538,570-582,585,590,592,594,611-617
+  s_1e7f85b460b682::t_714b687f3d5ef9 462,466
+scripts/generate-coverage-html.ts
+  s_1e7f85b460b682::t_c7f3a689e95f26 4-6,12,17
+  s_1e7f85b460b682::t_a44267074c5620 470-509
+  s_1e7f85b460b682::t_24fda0105334b1 551-689
+package.json
+  s_1e7f85b460b682::t_d5c5c7c7fc6b46 23
+scripts/doc-features.ts
+  s_1e7f85b460b682::t_f1466bd5da991c 74
+  s_1e7f85b460b682::t_52ab387de5d994 1-73,75-415
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.11",
+  "base_commit_sha": "beae2bdf551809b81d38384201fc2d8605b1da50",
+  "prompts": {},
+  "sessions": {
+    "s_1e7f85b460b682": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8fd1a51c-3714-4a3c-a92c-b67fdfd539da",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
