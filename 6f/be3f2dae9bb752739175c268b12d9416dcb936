@@ -1,0 +1,234 @@
+apps/docs/.vitepress/theme/components/DocIcon.vue
+  s_14e932223593cb::t_a3f11f4f8f2fe6 24-49
+  s_14e932223593cb::t_2a36be24b3dd82 1-23,50-67
+package.json
+  s_14e932223593cb::t_9759e7c47664e9 24-25
+apps/docs/.vitepress/theme/components/DocRich.vue
+  s_14e932223593cb::t_adf2fbc4e57752 1-19
+.github/workflows/deploy-docs.yml
+  s_14e932223593cb::t_f27c777e1d9b0f 1-62
+apps/docs/guide/interface.md
+  s_14e932223593cb::t_1b376cd6e78f06 18
+  s_14e932223593cb::t_afd8b0297b21bf 1,3,5-13,20-43
+apps/docs/.vitepress/theme/doc-table.ts
+  s_14e932223593cb::t_e108cc49ead1a0 23,36-84,86-91
+  s_14e932223593cb::t_0cee7abed3ffd6 1-22,24-35,93-105,109-135,139,145
+  s_14e932223593cb::t_7950efb1848234 85,92
+  s_14e932223593cb::t_8c78346a77ff1f 106-108
+  s_14e932223593cb::t_94a73e67e065e2 136-138,140-144
+apps/docs/.vitepress/theme/components/ScreenshotFrame.vue
+  s_14e932223593cb::t_4e39b3957aa8de 22
+  s_14e932223593cb::t_0f3857b825a7c8 2
+  s_14e932223593cb::t_5296ce1725bf00 5,13-21,23-27,29,50,52-56
+  s_14e932223593cb::t_afcab21496be44 48
+  s_14e932223593cb::t_9e0e6af5b0aa38 44-47,49,64
+  s_14e932223593cb::t_4cc582492ff1ad 1,8-11,31-43,65-68
+  s_14e932223593cb::t_f7fe27ed85c4e0 51,57-63
+  s_14e932223593cb::t_c351cf30b51905 4,6-7,12,28,30
+apps/docs/.vitepress/theme/markdown/image-zoom.ts
+  s_14e932223593cb::t_2114a0799aedd8 3-6,14-20
+  s_14e932223593cb::t_73e641d6833a3b 1-2,7-13,21-24
+apps/docs/.vitepress/theme/components/ImageZoomProvider.vue
+  s_14e932223593cb::t_8d74ac7427b93b 1-3,5-8,10-48
+  s_14e932223593cb::t_7a4b1550c6a9ff 4
+  s_14e932223593cb::t_0a13ed4d00d941 9
+apps/docs/index.md
+  s_14e932223593cb::t_bda7950a4a2fcb 16-17
+  s_14e932223593cb::t_5da32b8a31aa4e 1-15,18-49
+apps/docs/.vitepress/config.ts
+  s_14e932223593cb::t_07a97a73561226 82-84
+  s_14e932223593cb::t_ea7a61dc8874ed 2
+  s_14e932223593cb::t_2f8a65db542001 1,3-31,33-81,85-86
+  s_14e932223593cb::t_763f067c4d3d57 32
+biome.json
+  s_14e932223593cb::t_ced5272e64ca0a 66-67
+  s_14e932223593cb::t_7766ab4e4d4434 77-90
+packages/e2e/tests/pages/dataclass-view.page.ts
+  s_14e932223593cb::t_ce7d8111c8f050 23
+  s_14e932223593cb::t_b206460a3e49c3 16-17,19-22
+  s_14e932223593cb::t_edd1c661f99f1f 49,54,58,63
+apps/docs/guide/structure-graph.md
+  s_14e932223593cb::t_27ba3d76b1944e 1,3,5-34
+apps/docs/.vitepress/theme/components/ImageLightbox.vue
+  s_14e932223593cb::t_ffd7a064145c97 1-79
+apps/docs/scripts/copy-assets.ts
+  s_14e932223593cb::t_57a44a567107a3 1
+  s_14e932223593cb::t_a31ef2f913b9cd 8-9,14,16-31,34,36
+  s_14e932223593cb::t_0028a53d984972 35
+  s_14e932223593cb::t_1b6d14fc21b91d 2-3,5-7,10-13,15,32-33
+  s_14e932223593cb::t_4984d1b9d791b7 4
+apps/docs/.gitignore
+  s_14e932223593cb::t_979f7435b14945 1-6
+apps/docs/tsconfig.json
+  s_14e932223593cb::t_22f6385afc0b74 1-10,12
+  s_14e932223593cb::t_663372242a1909 11
+scripts/doc-screenshots.ts
+  s_14e932223593cb::t_2b4ef2e6e2af3c 3-6
+  s_14e932223593cb::t_ea63fc82a0075c 7
+  s_14e932223593cb::t_5bb0e01c82f028 42
+  s_14e932223593cb::t_98d86079b2561d 109
+  s_14e932223593cb::t_a35d9134a10d9a 1
+  s_14e932223593cb::t_312075d1795059 2,8,37-39,44-45,53-54,58,73,76,85-86,108,110-111,134-144,146,148-149,151-152,154-161,164,166
+  s_14e932223593cb::t_86d83ef6801c1e 121-133,145,147,150,153,162-163,165
+  s_14e932223593cb::t_a231fd44b27034 9-36,40-41,84,87-88,90-107,112-120,167
+  s_14e932223593cb::t_c458012fd6df56 43,46-52,55-57,59-72,74-75,77-83
+  s_14e932223593cb::t_f78c1360dd4668 89
+apps/docs/guide/command-palette.md
+  s_14e932223593cb::t_51135d1d8902f6 1,3,5-34
+apps/docs/.vitepress/theme/index.ts
+  s_14e932223593cb::t_29aae975df80d2 1,6,9-11,17-19
+  s_14e932223593cb::t_7d593249b3f924 5,16
+  s_14e932223593cb::t_49200e8d17e6c3 2
+  s_14e932223593cb::t_0bc397296d6b64 3,14
+  s_14e932223593cb::t_a22a4e85b45108 13
+  s_14e932223593cb::t_3e11ad2585e66b 8
+  s_14e932223593cb::t_976ef152411281 4
+  s_14e932223593cb::t_3c4d109fb0d375 7,12
+  s_14e932223593cb::t_982c4f0ba360a8 15
+apps/dataexplorer/src/content/release-notes.md
+  s_14e932223593cb::t_fff839d2de5791 5,9,22-23,58,67-68,74,78,84,86,92,107-111,120-124
+scripts/generate-coverage-html.ts
+  s_14e932223593cb::t_f57af6e967aa4e 526,534-542,549-555,557,562-574
+  s_14e932223593cb::t_a6cd97922cc650 7-9
+  s_14e932223593cb::t_18b1e2d4c84b2d 658-662
+  s_14e932223593cb::t_a1553667956342 13
+  s_14e932223593cb::t_a4125271f1c24c 23,26-40,45
+  s_14e932223593cb::t_ef8161b8ccc104 524
+  s_14e932223593cb::t_7ebba1f7eabaa9 499-502,511-519
+  s_14e932223593cb::t_f9531a9f7f8bde 22,24-25,41-44,46
+  s_14e932223593cb::t_7ab9efadf4b786 750-751
+  s_14e932223593cb::t_431b289b9f96f3 745
+  s_14e932223593cb::t_675e645768c37e 521,634-646,652-654
+  s_14e932223593cb::t_111b03de39a29f 17
+  s_14e932223593cb::t_99979e62aa1ca7 765-773
+apps/docs/.vitepress/theme/custom.css
+  s_14e932223593cb::t_07660577838281 240-241,244-265
+  s_14e932223593cb::t_c8312efade52a8 663,667,674,683,687-689,698-707,711-718
+  s_14e932223593cb::t_b8b0c0958897c8 691-694
+  s_14e932223593cb::t_2702f6bfceb790 229,234-238,242-243,266-361
+  s_14e932223593cb::t_aab116f6de099a 102-110
+  s_14e932223593cb::t_bd684390a0f672 418-463,465-647
+  s_14e932223593cb::t_d42186147239c3 756,758-761
+  s_14e932223593cb::t_87a029a72fdd1c 649,651-652,655-656,661,670,672-673,680-681,684-685,695-696,735-736,743-744,762-763,782,800-803,806-816,819-831,834,836-856,863-865,867-869,910-934
+  s_14e932223593cb::t_caf6d570b5fc69 650,664-665,669,671,676-677,690,708-709,724-725,734,739-740,749-751,753,765,773-774,804,817-818,832-833,835,857-862,866,870-875,880-881,883,898-899,909
+  s_14e932223593cb::t_c8af2333fc5b05 224-228
+  s_14e932223593cb::t_0efbf81a35aabf 1-5,8-40,45-53,69-85,87-91,93-97,99-101,111-162,209-223,230-233,362-410,412-417
+  s_14e932223593cb::t_019bfccf5b9e56 757
+  s_14e932223593cb::t_0fae32af3e45de 783,793-799,805
+  s_14e932223593cb::t_f82a390f30c79e 892-893,897
+  s_14e932223593cb::t_2e3c6699df97fb 239
+  s_14e932223593cb::t_540982801e2dba 784-789
+  s_14e932223593cb::t_59cc425dd01cc6 719-720
+  s_14e932223593cb::t_09322a138d96c3 163-185,188-208
+  s_14e932223593cb::t_35c099ee69c6b4 766-767
+  s_14e932223593cb::t_3d32f9fd2c8015 186-187
+  s_14e932223593cb::t_d800c4afd8cb11 726-730
+  s_14e932223593cb::t_8e0700fa7eb3de 648,653-654,657-660,662,666,668,675,678-679,682,686,697,710,721-723,731-733,737-738,741-742,745-748,752,754-755,764,768-772,775-781,790-792,876-879,882,884-891,894-896,900-908
+  s_14e932223593cb::t_7db002c04d1219 41-44,54-68
+packages/e2e/scripts/capture-docs-screenshots.ts
+  s_14e932223593cb::t_34bf74f7d4caa7 149-150,153
+  s_14e932223593cb::t_f06ebfd1c18f26 155
+  s_14e932223593cb::t_80567a039b2deb 2,9,32,136-148,151-152,154,156-173,184
+  s_14e932223593cb::t_08695ccfe8d0b3 16
+  s_14e932223593cb::t_d35f7781be52aa 69-76
+  s_14e932223593cb::t_d3e8ce6356a132 77,174-183
+  s_14e932223593cb::t_907a6642a53ca6 187
+  s_14e932223593cb::t_913aeda914846d 10-14
+apps/docs/.vitepress/theme/Layout.vue
+  s_14e932223593cb::t_1646ca899ebc7e 3,10-12
+  s_14e932223593cb::t_dbce9ea91100b3 1-2,4-9,13-14
+apps/docs/package.json
+  s_14e932223593cb::t_9f7d8c2b5515d3 1-19
+apps/docs/public/logo.svg
+  s_14e932223593cb::t_421a58d198f9f6 1-4
+scripts/doc-features.ts
+  s_14e932223593cb::t_43672e7cd01709 374
+  s_14e932223593cb::t_bd687c4c2ab08c 10
+  s_14e932223593cb::t_ace94932c08725 3
+apps/docs/guide/entity-viewer.md
+  s_14e932223593cb::t_fd4b9b32bf6e1f 1,3,5-44
+apps/docs/env.d.ts
+  s_14e932223593cb::t_43adf87f46cc77 1-7
+apps/docs/.vitepress/theme/components/DocCell.vue
+  s_14e932223593cb::t_e5bd6605031226 1-36
+scripts/doc-screenshot-paths.ts
+  s_14e932223593cb::t_bc346176fe7ac7 1-19
+packages/e2e/tests/pages/app.page.ts
+  s_14e932223593cb::t_c0f5ec03c16d7b 93-95
+  s_14e932223593cb::t_170a3da24ab002 96-97,99,102
+  s_14e932223593cb::t_32f51bfc0b9829 21
+  s_14e932223593cb::t_b616f150483fc3 3-4
+  s_14e932223593cb::t_abbd5ea3d6967d 50
+apps/docs/guide/metadata-editor.md
+  s_14e932223593cb::t_2687f173034919 1,3,5-19
+apps/docs/guide/modes.md
+  s_14e932223593cb::t_e7e51a2a59a553 1,3,5-24
+packages/e2e/tests/pages/theme.page.ts
+  s_14e932223593cb::t_f67dc113e93237 8-9,18,30-34,48,59,86
+  s_14e932223593cb::t_6e67ddde2fd9db 1,11-17,19-23,25-28,36-42,44-47,61-78,80,83,85,87
+  s_14e932223593cb::t_c73ffc5b2ca6ca 84
+apps/docs/.vitepress/data/tables.ts
+  s_14e932223593cb::t_992618deea51f4 1-107
+  s_14e932223593cb::t_8f4e65a0274693 108-268
+apps/docs/guide/development.md
+  s_14e932223593cb::t_495f5e33b4ec86 7-24,26,28
+apps/docs/guide/index.md
+  s_14e932223593cb::t_109cf79150ecc3 5-13
+packages/e2e/tests/pages/login.page.ts
+  s_14e932223593cb::t_8f1f64a49f04ef 28,32-38
+apps/docs/release-notes/index.md
+  s_14e932223593cb::t_12c9971c9e7969 1-19
+apps/docs/.vitepress/theme/components/AppLayoutDiagram.vue
+  s_14e932223593cb::t_cbc1ef0f448a1c 1-51
+apps/docs/.vitepress/theme/doc-screenshots.ts
+  s_14e932223593cb::t_c7d2082906aa89 1
+apps/docs/.vitepress/theme/composables/useImageLightbox.ts
+  s_14e932223593cb::t_51efc6d6c64a82 1-19
+apps/docs/.vitepress/theme/components/DocScreenshot.vue
+  s_14e932223593cb::t_92917014261f8f 1-20,22,24-28,36-37
+  s_14e932223593cb::t_76f6a96b6fe6c0 21,23,29-35
+apps/docs/guide/query-builder.md
+  s_14e932223593cb::t_15cdc7d8abfd0a 1,3,5-29
+apps/dataexplorer/src/content/release-notes.es.md
+  s_14e932223593cb::t_b65e8987eb21eb 5,9,22-23,58,67-68,74,78,84,86,92,107-111,120-124
+apps/dataexplorer/src/content/release-notes.fr.md
+  s_14e932223593cb::t_ca09a8ad1e0b79 5,9,22-23,58,67-68,74,78,84,86,92,107-111,120-124
+apps/dataexplorer/src/lib/parse-release-notes.test.ts
+  s_14e932223593cb::t_ea1166ec479134 45
+  s_14e932223593cb::t_01dee27b42fde0 13,17,25,33,37
+  s_14e932223593cb::t_2e06acfdf6a654 70
+  s_14e932223593cb::t_5e0e279561e3b9 58
+apps/docs/guide/browsing.md
+  s_14e932223593cb::t_9df01210541a60 5-7,9,13
+apps/docs/guide/tabs.md
+  s_14e932223593cb::t_bb4aebdb3cfd69 1,3,5-26
+apps/docs/.vitepress/theme/components/DocTable.vue
+  s_14e932223593cb::t_19374b3d288508 20
+  s_14e932223593cb::t_0d5db68da90ce3 7-8,25,27-32,34,37-39,67,69,74,76,78,130
+  s_14e932223593cb::t_f6e8ed499cb604 10,12,71
+  s_14e932223593cb::t_7a47c1ded0daff 33,36,40-46,48-63,79-99,101-105,113-128
+  s_14e932223593cb::t_09e4d3724f683f 1-3,5-6,9,13-19,21,23-24,26,35,47,64-66,129,131-133
+  s_14e932223593cb::t_0c489cd6ba5ae6 68,70,72-73,75,77
+  s_14e932223593cb::t_22cf93f6509fc3 106-112
+  s_14e932223593cb::t_99cc1fe176343b 100
+  s_14e932223593cb::t_49200e8d17e6c3 11,22
+  s_14e932223593cb::t_42382a624a5916 4
+apps/docs/guide/keyboard-shortcuts.md
+  s_14e932223593cb::t_dc82c9b844b71e 1,3,5-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.11",
+  "base_commit_sha": "6fbe3f2dae9bb752739175c268b12d9416dcb936",
+  "prompts": {},
+  "sessions": {
+    "s_14e932223593cb": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a35de346-3fc0-4e2c-a326-9ffd56481ff3",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
