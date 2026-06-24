@@ -1,0 +1,30 @@
+apps/docs/.vitepress/theme/custom.css
+  s_0494760f4465ac::t_668efaf6b9dab6 466-470
+  s_0494760f4465ac::t_a9f937efec8940 427,430-434,436-439,441-443,445-450,452-454,457-461,465,471-472
+  s_0494760f4465ac::t_dde954f785ad87 428-429,435,440,444,451
+  s_0494760f4465ac::t_fc323b8734acf6 405-426,455-456,462-464
+apps/dataexplorer/src/components/Layout.tsx
+  s_0494760f4465ac::t_dda7e69f3a9a5a 293-316
+packages/e2e/tests/helpers/settings.ts
+  s_0494760f4465ac::t_bc40fc8fe5762c 91,133,142-145,170-171,180-186
+packages/rest-server/src/index.ts
+  s_0494760f4465ac::t_f63cee7150c741 10-11
+  s_0494760f4465ac::t_3184189f535630 58
+  s_0494760f4465ac::t_cbb1cf9167ea56 75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.11",
+  "base_commit_sha": "f9f4a98104c2fb2cd06947f97f24b9997005505a",
+  "prompts": {},
+  "sessions": {
+    "s_0494760f4465ac": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "64c868b0-0674-421b-a1de-4da6216bb03b",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
