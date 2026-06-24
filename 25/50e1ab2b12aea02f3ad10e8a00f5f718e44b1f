@@ -1,0 +1,26 @@
+scripts/doc-screenshot-paths.ts
+  s_0494760f4465ac::t_d85e64117581a5 1-13
+packages/e2e/tests/pages/app.page.ts
+  s_0494760f4465ac::t_3d6d41395b150a 3
+scripts/doc-screenshots.ts
+  s_0494760f4465ac::t_fc1b3679846a15 8
+  s_0494760f4465ac::t_f6c65be018c12e 10-17
+packages/e2e/tsconfig.json
+  s_0494760f4465ac::t_c0cde093a81cd3 14-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.11",
+  "base_commit_sha": "2550e1ab2b12aea02f3ad10e8a00f5f718e44b1f",
+  "prompts": {},
+  "sessions": {
+    "s_0494760f4465ac": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "64c868b0-0674-421b-a1de-4da6216bb03b",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
