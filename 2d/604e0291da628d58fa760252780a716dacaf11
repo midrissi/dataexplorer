@@ -1,0 +1,81 @@
+packages/e2e/tests/helpers/settings.ts
+  s_8de75fbdfc6e5a::t_9688bbf2f713bd 137-139,142
+  s_8de75fbdfc6e5a::t_60707a8b9afa5d 223-228
+  s_8de75fbdfc6e5a::t_b9f71ef45d0da2 13-34,39,44-66
+  s_8de75fbdfc6e5a::t_78662455b7dd30 168
+apps/docs/.vitepress/theme/index.ts
+  s_0494760f4465ac::t_a090d524f2501a 6,18
+apps/docs/.vitepress/theme/custom.css
+  s_0494760f4465ac::t_c198bb72358fd0 365-500,502-549,564-565,567-571,573-574,576-577,658-659,680-697
+  s_0494760f4465ac::t_93f4eae041e7b7 73-74
+  s_0494760f4465ac::t_13d93467aad32c 661-664
+  s_0494760f4465ac::t_2c8327987fe498 550-563,566,572,575,578-657,660,665-667,669-674,676-679
+  s_0494760f4465ac::t_a650694209bbfc 668,675
+apps/docs/.vitepress/theme/Layout.vue
+  s_0494760f4465ac::t_f5bc1236cf6398 9-14,18
+  s_d6cf0d8dd31adb::t_041e4cc3959231 4
+apps/docs/guide/getting-started.md
+  s_ede633aec98d49::t_8e269d98296f4f 12-14
+  s_0494760f4465ac::t_02c9a85efcc54d 7-11,15-20,31,42
+apps/docs/index.md
+  s_0494760f4465ac::t_225755bf4d32d4 2-4,7
+apps/docs/.vitepress/theme/components/ScreenshotFrame.vue
+  s_0494760f4465ac::t_b90e42c613013d 67
+  s_0494760f4465ac::t_8ceeaabb8589b7 11
+apps/docs/.vitepress/config.ts
+  s_0494760f4465ac::t_97f32a494d2c82 4-6
+  s_0494760f4465ac::t_8712d3e26a0eb1 51-54
+.github/workflows/ci.yml
+  s_0494760f4465ac::t_18f0c39bdf2756 195-196,218-231,240-248
+apps/docs/.vitepress/theme/components/HomeLanding.vue
+  s_0494760f4465ac::t_1fb9b3cb9cd037 121-122
+  s_0494760f4465ac::t_80b7fde1257fe2 118-120,123-125,127-150
+  s_0494760f4465ac::t_af5ed146ef6e23 1-42,73-117,126,151-161
+  s_0494760f4465ac::t_32042c9f130d0b 43-51,53-54,56-60,70-72
+  s_0494760f4465ac::t_7df2fee36ccbbd 52,55,61-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.11",
+  "base_commit_sha": "2d604e0291da628d58fa760252780a716dacaf11",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_0494760f4465ac": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "64c868b0-0674-421b-a1de-4da6216bb03b",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_8de75fbdfc6e5a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "0effe969-e13d-49ad-99ea-5da197effb6a",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_d6cf0d8dd31adb": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "5020bffc-972d-4473-816a-f19344aad8f3",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_ede633aec98d49": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "68a01bf4-ead0-4f4a-9dfb-5627ef36dda6",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
