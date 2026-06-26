@@ -1,0 +1,25 @@
+apps/dataexplorer/src/components/EntityForm.tsx
+  s_7d8baa1c14984e::t_3a8c35bff12d7a 12-16
+  s_7d8baa1c14984e::t_d43fdd4d25fe8d 78-91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.3",
+  "base_commit_sha": "ed03d69b56ab058f693b8e2c2d4ac2379c8f334d",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_7d8baa1c14984e": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "d38624a0-c5a5-4f6e-abc3-42e07b7dc92e",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
