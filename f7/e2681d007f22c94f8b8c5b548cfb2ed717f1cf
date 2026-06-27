@@ -1,0 +1,39 @@
+apps/docs/guide/entity-viewer.md
+  s_03231336a1b597::t_bc2bd122e5c16f 20-21,38,41-50
+  s_03231336a1b597::t_87c4472f8ac6db 51
+apps/dataexplorer/package.json
+  s_03231336a1b597::t_8040e604ea65f2 4
+apps/dataexplorer/src/content/release-notes.md
+  s_03231336a1b597::t_7673bb402cbb85 13-28
+  s_03231336a1b597::t_b4880ed315c02b 9,60-61,85
+apps/dataexplorer/src/content/release-notes.es.md
+  s_03231336a1b597::t_c6abc184fbe6fc 9,13-28,60-61,85
+apps/dataexplorer/src/content/release-notes.fr.md
+  s_03231336a1b597::t_3c467f32d3d46c 9,13-28,60-61,85
+apps/docs/guide/browsing.md
+  s_03231336a1b597::t_d331a704dda519 41-51,53
+apps/docs/guide/query-builder.md
+  s_03231336a1b597::t_f41da7e7d27de0 21-30,39
+  s_03231336a1b597::t_5bb9d975be9ea5 40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.3",
+  "base_commit_sha": "f7e2681d007f22c94f8b8c5b548cfb2ed717f1cf",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_03231336a1b597": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "4fcf6f6a-e692-4ffd-9af7-3265618368c7",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
