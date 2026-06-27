@@ -1,0 +1,27 @@
+apps/dataexplorer/src/i18n/fr.ts
+  s_f28629a66cc428::t_419ba3ec5f4572 876
+apps/dataexplorer/src/components/DataclassGraph.tsx
+  s_f28629a66cc428::t_b8a49ff3cf99cd 1259-1271
+  s_f28629a66cc428::t_3bf0011c10b329 36
+  s_f28629a66cc428::t_3f79d8ff6f8cab 1452-1466
+apps/dataexplorer/src/i18n/en.ts
+  s_f28629a66cc428::t_419ba3ec5f4572 868
+apps/dataexplorer/src/i18n/es.ts
+  s_f28629a66cc428::t_419ba3ec5f4572 875
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.3",
+  "base_commit_sha": "98490cad8aaa39ddc51f0bde9df6b82c7b0f9cac",
+  "prompts": {},
+  "sessions": {
+    "s_f28629a66cc428": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "42a33e58-b0ae-4615-8a95-51bf6aef8576",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
