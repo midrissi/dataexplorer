@@ -1,0 +1,20 @@
+packages/e2e/tests/pages/app.page.ts
+  s_a66eb28f727912::t_779fd241d5a8b1 17-21
+  s_a66eb28f727912::t_bba9a540489bfa 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.3",
+  "base_commit_sha": "977b43604d1497b51646e4cf530a77ca07430ce5",
+  "prompts": {},
+  "sessions": {
+    "s_a66eb28f727912": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "26bbc29f-a0f9-4149-8284-b03290608472",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
