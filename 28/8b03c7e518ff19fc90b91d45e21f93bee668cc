@@ -1,0 +1,166 @@
+packages/rest/package.json
+  s_19c0779b3f92c7::t_d6efb9a1fc0087 19
+packages/orda-language-service/tsconfig.json
+  s_19c0779b3f92c7::t_affc862a35cc3b 18-19
+apps/dataexplorer/src/providers/ShortcutController.tsx
+  s_19c0779b3f92c7::t_85ca60ed79aa72 142
+apps/dataexplorer/src/components/SettingsPage.tsx
+  s_19c0779b3f92c7::t_85ca60ed79aa72 1272
+packages/orda-language-service/package.json
+  s_19c0779b3f92c7::t_ff9bab46755395 21
+apps/dataexplorer/src/components/EntityViewer.tsx
+  s_19c0779b3f92c7::t_85ca60ed79aa72 2707,2715,2723,2894,2921
+apps/dataexplorer/src/components/DataclassCustomizeModal.tsx
+  s_19c0779b3f92c7::t_85ca60ed79aa72 176,219
+packages/ui/package.json
+  s_19c0779b3f92c7::t_d6efb9a1fc0087 21-29,31-33,37,39-40,43-44,47-49
+packages/rest/src/services/catalog.service.test.ts
+  s_9d95626c40df8a::t_15ef59168eb32b 110-152
+packages/e2e/package.json
+  s_19c0779b3f92c7::t_d6efb9a1fc0087 16-18
+apps/dataexplorer/src/lib/shortcuts/use-shortcuts.ts
+  h_90186079e5a8a0 1,101,104-111
+packages/rest/src/types/catalog.ts
+  s_9d95626c40df8a::t_bcc69a031f3a1a 175-176,183
+apps/dataexplorer/package.json
+  s_19c0779b3f92c7::t_9e9df3efac16b1 42
+  s_19c0779b3f92c7::t_0b7c2f1fda1180 24,26,28-29,31-33,35-36,43-46,48-51
+apps/dataexplorer/src/components/TabBar.tsx
+  s_19c0779b3f92c7::t_85ca60ed79aa72 363,431,537,597
+packages/json-schema-builder/demo/postcss.config.js
+  s_19c0779b3f92c7::t_4f0cf1035da128 3
+apps/dataexplorer/src/index.css
+  s_19c0779b3f92c7::t_2609ac6d447e2a 1
+  s_19c0779b3f92c7::t_172802dc8f0609 10
+apps/dataexplorer/src/components/AssistantMetadataEditor/AssistantMetadataEditor.tsx
+  s_d2f6c9c6f94c74::t_a51481a997d4e4 456,466,1045,1049
+  s_19c0779b3f92c7::t_85ca60ed79aa72 1021
+  s_d2f6c9c6f94c74::t_828d715895bba3 247
+packages/ui/src/components/code-editor.tsx
+  s_19c0779b3f92c7::t_bd007ff4fc9d89 201,298
+apps/dataexplorer/src/components/CommandPalette/CommandsMode.tsx
+  s_19c0779b3f92c7::t_21f32231ba563b 11,17
+packages/rest/src/services/catalog.service.ts
+  s_9d95626c40df8a::t_28a370c8266e54 59-62,70-77,89-100
+  s_9d95626c40df8a::t_67f3d4ff21587e 101-102
+apps/dataexplorer/postcss.config.js
+  s_19c0779b3f92c7::t_2609ac6d447e2a 3
+apps/dataexplorer/src/components/ErrorList.tsx
+  s_d2f6c9c6f94c74::t_d8111ae3b95e25 37-44,50-51,57
+apps/dataexplorer/src/components/FieldManager/index.tsx
+  s_d2f6c9c6f94c74::t_d8111ae3b95e25 377-398
+  s_19c0779b3f92c7::t_85ca60ed79aa72 355
+apps/docs/package.json
+  s_19c0779b3f92c7::t_d6efb9a1fc0087 15-17
+packages/json-schema-builder/demo/index.css
+  s_19c0779b3f92c7::t_172802dc8f0609 3
+  s_19c0779b3f92c7::t_4f0cf1035da128 1
+packages/json-schema-builder/demo/tsconfig.json
+  s_19c0779b3f92c7::t_affc862a35cc3b 12-13
+apps/dataexplorer/src/components/DataclassGraph.tsx
+  s_d2f6c9c6f94c74::t_c810203040f196 785-805
+  s_d2f6c9c6f94c74::t_8d8b31560ec575 278,417
+  s_d2f6c9c6f94c74::t_76614b0fb8b52a 964
+  s_d2f6c9c6f94c74::t_a51481a997d4e4 305,436
+apps/dataexplorer/src/components/Sidebar/SidebarCollapsed.tsx
+  s_19c0779b3f92c7::t_85ca60ed79aa72 57,122,128
+apps/dataexplorer/src/components/CommandPalette/SwitchTabsMode.tsx
+  s_d2f6c9c6f94c74::t_5668f4349b43a1 149-150
+  s_19c0779b3f92c7::t_85ca60ed79aa72 154
+  s_19c0779b3f92c7::t_21f32231ba563b 13,17
+packages/json-schema-builder/package.json
+  s_19c0779b3f92c7::t_9e9df3efac16b1 30,36
+  s_19c0779b3f92c7::t_d6efb9a1fc0087 19,22-23,26-27,31-32,34-35,37-38,40-41
+apps/dataexplorer/src/components/Sidebar/SidebarHeader.tsx
+  s_19c0779b3f92c7::t_85ca60ed79aa72 174
+apps/dataexplorer/src/components/WelcomeScreen.tsx
+  s_19c0779b3f92c7::t_85ca60ed79aa72 279
+apps/dataexplorer/src/lib/commands.tsx
+  s_19c0779b3f92c7::t_85ca60ed79aa72 686
+apps/dataexplorer/src/lib/parse-release-notes.ts
+  s_19c0779b3f92c7::t_85ca60ed79aa72 73
+packages/json-schema-builder/src/components/array-editor.tsx
+  s_d2f6c9c6f94c74::t_6f516d091c13e6 521
+apps/dataexplorer/src/components/QueryBuilder/index.tsx
+  s_d2f6c9c6f94c74::t_6f516d091c13e6 866-867
+biome.json
+  s_d2f6c9c6f94c74::t_544bc59de9093d 96-114
+  s_d2f6c9c6f94c74::t_c7b88c9486be71 88,90,115-124
+  s_d2f6c9c6f94c74::t_d05e4459a7d371 89
+apps/dataexplorer/src/providers/KeyboardShortcutsProvider.tsx
+  h_90186079e5a8a0 111-119,121
+packages/json-schema-builder/src/components/type-selector.tsx
+  s_d2f6c9c6f94c74::t_522c42cf86540e 50
+  s_d2f6c9c6f94c74::t_d14fd4d4201e2e 21-34
+packages/ui/tsconfig.json
+  s_19c0779b3f92c7::t_affc862a35cc3b 19-20
+apps/dataexplorer/src/components/Layout.tsx
+  s_19c0779b3f92c7::t_85ca60ed79aa72 825
+packages/rest/tsconfig.json
+  s_19c0779b3f92c7::t_affc862a35cc3b 18-19
+apps/dataexplorer/tsconfig.json
+  s_19c0779b3f92c7::t_affc862a35cc3b 18
+apps/dataexplorer/src/components/CommandPalette/DataclassPickerMode.tsx
+  s_19c0779b3f92c7::t_21f32231ba563b 10,16
+packages/ui/src/components/select.tsx
+  s_19c0779b3f92c7::t_85ca60ed79aa72 68
+apps/dataexplorer/src/components/Sidebar/SidebarList.tsx
+  s_19c0779b3f92c7::t_85ca60ed79aa72 155,294
+apps/docs/tsconfig.json
+  s_19c0779b3f92c7::t_affc862a35cc3b 9-10
+packages/json-schema-builder/tsconfig.json
+  s_19c0779b3f92c7::t_affc862a35cc3b 19-20
+packages/rest-server/package.json
+  s_19c0779b3f92c7::t_d6efb9a1fc0087 17-18
+package.json
+  s_19c0779b3f92c7::t_69fe09d2a2fe91 37,39
+packages/json-schema-builder/src/plugins/test-schema-plugin.tsx
+  s_d2f6c9c6f94c74::t_d8111ae3b95e25 335-362,364-371
+apps/dataexplorer/src/components/CommandPalette/GoToMode.tsx
+  s_19c0779b3f92c7::t_21f32231ba563b 9
+apps/docs/public/logo.svg
+  s_d2f6c9c6f94c74::t_8fc5941cfdcbab 2
+apps/dataexplorer/src/components/EntityList.tsx
+  s_19c0779b3f92c7::t_85ca60ed79aa72 842
+apps/dataexplorer/src/components/AssistantMetadataEditor/assistant-metadata-editor.css
+  s_19c0779b3f92c7::t_708682e2ce4515 343-344
+apps/docs/env.d.ts
+  s_19c0779b3f92c7::t_0011d4c1bdcf5a 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.13",
+  "base_commit_sha": "288b03c7e518ff19fc90b91d45e21f93bee668cc",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_19c0779b3f92c7": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "e8c08c49-6b5c-4a35-8122-7a68c2964f62",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_9d95626c40df8a": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "5803ea1f-4583-4cc1-bfc9-1c5ba21e92e3",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_d2f6c9c6f94c74": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "a2a1a672-a644-4501-a7c1-e01f59aa1fbc",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
