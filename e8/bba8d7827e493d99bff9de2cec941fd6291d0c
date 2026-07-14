@@ -1,0 +1,20 @@
+apps/dataexplorer/src/components/DataclassGraph.tsx
+  s_9d95626c40df8a::t_aa921f0e2e877b 674-684
+  s_9d95626c40df8a::t_f52707ed3571e3 1183-1215
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.13",
+  "base_commit_sha": "e8bba8d7827e493d99bff9de2cec941fd6291d0c",
+  "prompts": {},
+  "sessions": {
+    "s_9d95626c40df8a": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "5803ea1f-4583-4cc1-bfc9-1c5ba21e92e3",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
