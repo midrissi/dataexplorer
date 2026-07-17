@@ -1,0 +1,33 @@
+.github/workflows/desktop.yml
+  s_2a1357ce3c7b79::t_ac70e57872a66c 109-146
+apps/desktop/src-tauri/tauri.conf.json
+  s_2a1357ce3c7b79::t_2d097dad824dbc 38-41
+apps/docs/.vitepress/theme/components/DownloadDesktop.vue
+  s_2a1357ce3c7b79::t_26a6859ed5ac9f 67,73-76
+  s_2a1357ce3c7b79::t_821090ef1ee456 341-345
+  s_2a1357ce3c7b79::t_0d8dbbb98ec0d2 196
+  s_2a1357ce3c7b79::t_5ef58b11939ac7 195,197
+  s_2a1357ce3c7b79::t_cbee6a5123ec05 335-337,339-340,346-347,349-351,353-369
+  s_2a1357ce3c7b79::t_cd79710723a6d8 186
+  s_2a1357ce3c7b79::t_da29a83ea50ed1 77,111-112,115-122
+  s_2a1357ce3c7b79::t_3f526dca78a34d 145
+  s_2a1357ce3c7b79::t_1b8d68d7b93eea 327-334,338,348,352
+  s_2a1357ce3c7b79::t_f99da765bd2c3b 305-316
+  s_2a1357ce3c7b79::t_4d3e55a34a2c1b 123
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "bf4bbb00d2ceb9cbf01cc49c8d572a274f266974",
+  "prompts": {},
+  "sessions": {
+    "s_2a1357ce3c7b79": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "1ab1481a-0684-4ab9-8933-292e247dbc93",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
