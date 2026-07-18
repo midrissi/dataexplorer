@@ -1,0 +1,108 @@
+apps/dataexplorer/src/store/console.ts
+  s_b31731012099ef::t_4cf916ff0be764 12
+  s_b31731012099ef::t_8880ff3a40850a 1-11,13-65
+apps/dataexplorer/src/lib/console.ts
+  s_b31731012099ef::t_360ed9fa6314ce 1-24
+apps/dataexplorer/src/lib/api.ts
+  s_b31731012099ef::t_3202fcaa873951 16,27,43,286,851,878
+apps/dataexplorer/src/components/Console/ConsolePanel.tsx
+  s_b31731012099ef::t_28effcd44917fa 374-376
+  s_b31731012099ef::t_774c28d02436da 90,94,99-106,110-112
+  s_b31731012099ef::t_7aaec944411575 16
+  s_b31731012099ef::t_10fef656e35ac1 1-13,28-35,37-41,43-50,74-83,85-89,91-93,95-98,107-109,118-120,122-148,150-161,163-176,257-265,267-269,271-272,274-276,278-283,287-312,332-373,377,383-387
+  s_b31731012099ef::t_ce58ff25b737a5 121
+  s_b31731012099ef::t_dc2c7e4459d1db 36,42,51-63,162,273,277
+  s_b31731012099ef::t_161a5f5bac5d0c 266
+  s_b31731012099ef::t_ded4a9f5b42390 177-256,284-286,378-382
+  s_b31731012099ef::t_a02553e566db09 64-73,113-117
+  s_b31731012099ef::t_a43b5da69b96eb 270
+  s_b31731012099ef::t_b1bce157d1b08d 84
+  s_b31731012099ef::t_02744faffc47cf 14-15,17-27
+  s_b31731012099ef::t_ab14b6fdb85720 149
+  s_b31731012099ef::t_f1ee0aa13fbe83 313-331
+apps/dataexplorer/src/lib/commands.test.ts
+  s_b31731012099ef::t_ecebfdd85c0e8e 100,125
+  s_b31731012099ef::t_c6e02921c9f36c 43,72
+apps/dataexplorer/src/i18n/fr.ts
+  s_b31731012099ef::t_529cc9ab04e9d9 158-167
+  s_b31731012099ef::t_07169299e526cc 145-149,151-157,168-173,627-628,675
+  s_b31731012099ef::t_726f707411fcb7 150
+apps/dataexplorer/src/lib/command-context.test.ts
+  s_b31731012099ef::t_cc3b60b9f62654 71
+apps/dataexplorer/src/lib/logging-fetch.ts
+  s_b31731012099ef::t_79720f899feff5 54-58,67,83,92-95,97,101-107
+  s_b31731012099ef::t_8af362593d2344 138,145-146,149-150
+  s_b31731012099ef::t_7c152602760350 1-53,59-66,68-82,84-91,96,98-100,108-117,119-137,139-144,147-148,151-161,163-171,173-176
+  s_b31731012099ef::t_d521e32c9143d7 162
+  s_b31731012099ef::t_590fb99eed2106 118,172
+apps/dataexplorer/src/components/Console/ObjectTree.tsx
+  s_b31731012099ef::t_57c50ef00d6f00 301
+  s_b31731012099ef::t_c385a6783ce59a 337
+  s_b31731012099ef::t_4985dcd85b9a2a 2-18,28-89,92,94,96,98-99,110-145,167-184,186-217,244,258-259,261,269-273,283,290-293,300,302-303,310-311,315-321,324-334
+  s_b31731012099ef::t_d370f4c4450bd8 299
+  s_b31731012099ef::t_bd7aa5a66dda10 314,323,349
+  s_b31731012099ef::t_cd0a4b8c773c35 218-243,245-257,260
+  s_b31731012099ef::t_29f52cc6fe3d5a 1,19-27,90-91,93,95,97,100-109,146-166,262-268,274-282,284-288,294-298,304-309,312-313,322,335-336,338,340,342-348,350-355
+  s_b31731012099ef::t_f49f71154ebe6f 339,341
+  s_b31731012099ef::t_fcb681f4c24eda 289
+  s_b31731012099ef::t_75154fb395e3ba 185
+apps/dataexplorer/src/components/Layout.tsx
+  s_b31731012099ef::t_ccc641cdae83df 35,58,129-135,474-496
+  s_b31731012099ef::t_42f4f578efc3e7 142
+  s_b31731012099ef::t_eef4e5aef6709d 54,72,74,128,136,141,143-148,417-435
+  s_b31731012099ef::t_6203dcd6ad1e87 497-499
+apps/dataexplorer/src/lib/command-context.ts
+  s_b31731012099ef::t_51e1d72e503d79 100-101
+apps/dataexplorer/src/store/settings.test.ts
+  s_b31731012099ef::t_32552a6825e564 609-615
+apps/dataexplorer/src/store/settings.ts
+  s_b31731012099ef::t_0dce2a385b50ae 161,228,614,654-656,700-701,2056,2115,2164-2165
+  s_b31731012099ef::t_feedc6e8b16fad 2387,2430,2451,2478,2735-2736
+  s_b31731012099ef::t_1fad4279eb513e 2737
+apps/dataexplorer/src/lib/logging-fetch.test.ts
+  s_b31731012099ef::t_ffc204e735180d 1-45,66-79
+  s_b31731012099ef::t_ea4e0bd646e2ff 46-65
+apps/dataexplorer/src/i18n/en.ts
+  s_b31731012099ef::t_ab1e97e00104a0 146
+  s_b31731012099ef::t_4ff84e1c538381 154-163
+  s_b31731012099ef::t_1176c977433a9f 141-145,147-153,164-169,621-622,669
+apps/dataexplorer/src/lib/platform.ts
+  s_b31731012099ef::t_9476faed77f772 1-2,135-140
+  s_b31731012099ef::t_bf6fb108bc630b 141-142
+apps/dataexplorer/src/lib/storage.ts
+  s_b31731012099ef::t_46cd0e00348ec1 25,145,210,227-229,326-341,344
+  s_b31731012099ef::t_0bbe253ee9bbd5 342-343
+  s_b31731012099ef::t_81386265b57de0 345
+apps/dataexplorer/src/i18n/es.ts
+  s_b31731012099ef::t_a3db2f8a430887 158-167
+  s_b31731012099ef::t_d8cfd19b4e2a4f 145-149,151-157,168-173,627-628,675
+  s_b31731012099ef::t_ceb69f6b22d7ea 150
+apps/dataexplorer/src/components/ResizablePanel.tsx
+  s_b31731012099ef::t_6e46d381c2cfed 2,313-392,396
+  s_b31731012099ef::t_855a0f9d01dda4 393-395
+apps/dataexplorer/src/lib/console.test.ts
+  s_b31731012099ef::t_df324b80f64656 1-40
+apps/dataexplorer/src/lib/storage.test.ts
+  s_b31731012099ef::t_882621d90817ee 6,23,155,158,199-205
+  s_b31731012099ef::t_f5cd6c8d6e56a9 73
+  s_b31731012099ef::t_825d11759d46c5 206
+apps/dataexplorer/src/lib/commands.tsx
+  s_b31731012099ef::t_b305276511d2dd 133-136,287-295
+  s_b31731012099ef::t_9512ec5660abcd 296-298
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "2be6f1e256ef915f9c098157d455812ce08f65dc",
+  "prompts": {},
+  "sessions": {
+    "s_b31731012099ef": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "d773728a-7ce6-4848-82a5-5f93dea87d58",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
