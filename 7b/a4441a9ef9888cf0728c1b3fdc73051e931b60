@@ -1,0 +1,26 @@
+apps/dataexplorer/src/content/release-notes.es.md
+  s_b31731012099ef::t_8124fb3fc91d54 9
+  s_b31731012099ef::t_5b5a4368021755 29-34
+apps/dataexplorer/src/content/release-notes.fr.md
+  s_b31731012099ef::t_8d211a88bb9bc2 9
+  s_b31731012099ef::t_72e67db25a8b72 29-34
+apps/dataexplorer/src/content/release-notes.md
+  s_b31731012099ef::t_eec807bed84ab9 29-34
+  s_b31731012099ef::t_93278b04bcb780 9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "7ba4441a9ef9888cf0728c1b3fdc73051e931b60",
+  "prompts": {},
+  "sessions": {
+    "s_b31731012099ef": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "d773728a-7ce6-4848-82a5-5f93dea87d58",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
