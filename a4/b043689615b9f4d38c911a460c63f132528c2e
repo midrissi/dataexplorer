@@ -1,0 +1,48 @@
+apps/dataexplorer/src/i18n/fr.ts
+  s_874531f6d54a68::t_15b73aa33db2ca 186,188,195,200-207,209-212
+apps/desktop/src/components/UpdateNotification.tsx
+  s_b31731012099ef::t_c3eb99911b070b 203-209,225-228,231-240,246,251,253,256,258,260,265,270,273,276-277,284-285,291-292,298-299,305,312,315
+  s_b31731012099ef::t_d23b96bae1c889 11,42-53,180-202,210-216,222,229,241,300-301,306-307,316-317
+  s_874531f6d54a68::t_35c122e6adaef9 242
+  s_b31731012099ef::t_624126e463b53e 252,255,259
+  s_b31731012099ef::t_8f7f0a376ebac4 230
+packages/ui/src/styles/globals.css
+  s_b31731012099ef::t_faa0a9a69ed50c 39,43,54,56,59,64,69
+apps/dataexplorer/src/index.css
+  s_b31731012099ef::t_2352734d4d91a3 234-235,245-255
+apps/dataexplorer/src/i18n/en.ts
+  s_874531f6d54a68::t_05ef36dabd20dc 181,183,190,195-202,205-206
+apps/dataexplorer/src/assistant/assistant-chatbot.css
+  s_b31731012099ef::t_b948d7b9c92697 99-105
+  s_b31731012099ef::t_d3595ee8de0e86 85-90
+apps/desktop/src/index.css
+  s_b31731012099ef::t_38c22543396dd5 43,47-55,57-68
+  s_b31731012099ef::t_e7b3167cb9ee9e 19-37
+  s_874531f6d54a68::t_2b62eb153eaf9d 18,38-42,44-46,56,69
+apps/dataexplorer/src/i18n/es.ts
+  s_874531f6d54a68::t_3f19cffcbe58cf 185,187,194,199-206,208-211
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "a4b043689615b9f4d38c911a460c63f132528c2e",
+  "prompts": {},
+  "sessions": {
+    "s_874531f6d54a68": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "701c1f04-49fd-4fad-b4dd-b782ce60a409",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_b31731012099ef": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "d773728a-7ce6-4848-82a5-5f93dea87d58",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
