@@ -1,0 +1,21 @@
+apps/desktop/src-tauri/tauri.conf.json
+  s_cd7af9731b115c::t_d107b980cfbe85 5
+apps/desktop/package.json
+  s_cd7af9731b115c::t_8472bab663048c 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "37a79e4f718b3f2e0ae39adbd789e629f02d24e4",
+  "prompts": {},
+  "sessions": {
+    "s_cd7af9731b115c": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "a86cc40f-153a-453e-9554-58024ecc3910",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
