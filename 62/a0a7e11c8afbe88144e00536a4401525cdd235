@@ -1,0 +1,42 @@
+apps/desktop/src/components/ConnectionScreen.tsx
+  s_3647136b5d3ea5::t_675c28828534bb 527,535-536
+  s_3647136b5d3ea5::t_79057eaa166c28 537-539
+apps/desktop/src-tauri/Cargo.toml
+  s_16203841f19344::t_487c3fa495a553 22
+apps/desktop/src/App.tsx
+  s_16203841f19344::t_dbb55fee57e9e8 39-67
+apps/desktop/src-tauri/src/main.rs
+  s_16203841f19344::t_8ea973e557baf6 3,5,11-24,26-39,45
+apps/desktop/index.html
+  s_3647136b5d3ea5::t_d350f548e1dcf1 25-26,28,30-32,38,42
+  s_16203841f19344::t_ef506cc5a466de 8-23,27,29,33-37,39-41,43-46
+  s_3647136b5d3ea5::t_eb71c74b32987f 24
+apps/desktop/src-tauri/tauri.conf.json
+  s_16203841f19344::t_23a5b868f6e01f 21
+apps/desktop/src-tauri/capabilities/default.json
+  s_16203841f19344::t_fb3155894ddfb9 7-8,10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "62a0a7e11c8afbe88144e00536a4401525cdd235",
+  "prompts": {},
+  "sessions": {
+    "s_16203841f19344": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "d5f58177-2d63-4f2f-b1d6-346cc666a7c0",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_3647136b5d3ea5": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "a47e0b53-1e8f-447a-9f88-c4c98316260e",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
