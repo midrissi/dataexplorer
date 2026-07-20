@@ -1,0 +1,147 @@
+apps/dataexplorer/src/assistant/ui-tools/datastore.test.ts
+  s_f4e77b47212213::t_343fbbbe479e21 36-49
+apps/dataexplorer/src/components/AiActions/AiTaskHistory.tsx
+  s_f4e77b47212213::t_ad0b7c3b544e11 52
+  s_f4e77b47212213::t_dee1238c8012cc 439-441,443-444
+  s_f4e77b47212213::t_67175c11359dcc 481
+  s_f4e77b47212213::t_f6bd31470203f1 437-438,445-447,480,482-486
+  s_f4e77b47212213::t_c4263022131bf0 611
+  s_f4e77b47212213::t_53ac9e854aef0a 442
+apps/dataexplorer/src/assistant/system-prompt.md
+  s_f4e77b47212213::t_0bbbedbbd4f180 45
+  s_f4e77b47212213::t_140570f8c48fbb 46
+apps/dataexplorer/src/lib/ai-task-runner.ts
+  s_f4e77b47212213::t_da22b9d2290138 336-342
+  s_f4e77b47212213::t_71fba6e22678aa 17
+  s_f4e77b47212213::t_9274cb8a25ce70 305-308,326,331,345-353,357-364,367-380
+  s_f4e77b47212213::t_c629d5b1c158aa 381
+apps/dataexplorer/src/components/DeferredImage.tsx
+  s_f4e77b47212213::t_6a18d9a657bc65 155
+  s_f4e77b47212213::t_cc1fa1e2ffd936 1-2,66-67,71-76,79-84,90,98,102-103,108,112-113,118,126-128,131-133,141-154,156-158,160-171
+  s_f4e77b47212213::t_9891083246db50 77
+  s_f4e77b47212213::t_97acf7a3c23180 78
+  s_f4e77b47212213::t_79382f098c844e 68-70
+apps/dataexplorer/src/components/AiActions/AiPromptExamples.tsx
+  s_f4e77b47212213::t_e18e686441e2b6 1,3-19,22-31,33-49,56-64,66-106,108-139,141-143
+  s_f4e77b47212213::t_1b545bbc03f17f 2,107,140
+  s_f4e77b47212213::t_7068829f573b39 20-21,32,50-55,65
+apps/dataexplorer/src/lib/ai-actions.ts
+  s_f4e77b47212213::t_394982a9e6b14b 141-146,148-150,159,161-162,164-176,182-185
+  s_f4e77b47212213::t_5874b0137e4416 189
+  s_f4e77b47212213::t_09127cdb171fb3 198,230
+apps/dataexplorer/src/assistant/ui-tools/datastore.ts
+  s_f4e77b47212213::t_bd3199422d4294 291-297
+  s_f4e77b47212213::t_e9b35858a6b73e 15
+  s_f4e77b47212213::t_ed53f2806dc044 43,78-85
+  s_f4e77b47212213::t_6b4c2f547af756 110-143
+  s_f4e77b47212213::t_e4110f3f85ce13 275
+  s_f4e77b47212213::t_fc22a66da6e008 108-109
+apps/dataexplorer/src/test-rest-mock.ts
+  s_f4e77b47212213::t_56df8bbe3f2f9f 123
+apps/dataexplorer/src/i18n/fr.ts
+  s_f4e77b47212213::t_a145a4b3ce729a 544
+  s_f4e77b47212213::t_8eb4cbf82f0cfa 1381-1384
+apps/dataexplorer/src/components/AiActions/AiModalShell.tsx
+  s_f4e77b47212213::t_a7a69506a2c381 139,141,143-145
+apps/dataexplorer/src/assistant/mentions.ts
+  s_f4e77b47212213::t_a917d87fdcc173 129-130
+  s_f4e77b47212213::t_161eae3234149d 1-5,7,9,83-125,141
+  s_f4e77b47212213::t_8ea63c1e105c2b 13-20,53
+  s_f4e77b47212213::t_248e3c8e0ff60e 65
+  s_f4e77b47212213::t_467d1349c4489e 69-82
+  s_f4e77b47212213::t_4e547335b61cd1 6,8,10-12,21-52,54-64,66-68,126-128,131-140,142-143
+apps/dataexplorer/src/assistant/ui-tools/validate-dataclass-path.ts
+  s_f4e77b47212213::t_446ae97fdaa18f 179,184
+  s_f4e77b47212213::t_f37cd53aa069ba 129-130
+  s_f4e77b47212213::t_820690ee00f727 149
+  s_f4e77b47212213::t_a5aee80d7b2ede 1-29,31,36,41-128,131-148,150-178,180-183,185-238
+  s_f4e77b47212213::t_da82cd1ffd7b68 30,32-35,37-40
+apps/dataexplorer/src/components/AiActions/index.ts
+  s_f4e77b47212213::t_9d06b9e59908d4 6
+apps/dataexplorer/src/i18n/es.ts
+  s_f4e77b47212213::t_5c7c4c652d5ecc 1374-1377
+  s_f4e77b47212213::t_54a5322e7d75b8 543
+apps/dataexplorer/src/i18n/assistant-ui/es.ts
+  s_f4e77b47212213::t_6e665a5a28fe38 23,29-30
+apps/dataexplorer/src/lib/api.test.ts
+  s_f4e77b47212213::t_861903aca5c759 213,225,229-238
+apps/dataexplorer/src/assistant/config.ts
+  s_f4e77b47212213::t_b41517a3a599b8 42
+  s_f4e77b47212213::t_1629bd28fcca5e 6
+apps/dataexplorer/src/assistant/assistant-chatbot.css
+  s_f4e77b47212213::t_df4f549bf367b3 235-245
+  s_f4e77b47212213::t_99f3459aed307d 382-387,392-395
+  s_f4e77b47212213::t_8e18876c8296f7 396
+apps/dataexplorer/src/assistant/DataExplorerAssistant.tsx
+  s_f4e77b47212213::t_423fd8248abee7 4
+  s_f4e77b47212213::t_ddd20f483931ff 12
+  s_f4e77b47212213::t_16f349777f44e5 2,10,13,15
+  s_f4e77b47212213::t_f9616adf70153f 9,14,16
+  s_f4e77b47212213::t_2aab3f89dbac2c 11
+apps/dataexplorer/src/assistant/tool-catalog.ts
+  s_f4e77b47212213::t_0d6a55848090da 62-66
+apps/dataexplorer/src/components/AiActions/AiAskDataclassModal.tsx
+  s_f4e77b47212213::t_97d1779cd189ce 116
+  s_f4e77b47212213::t_fc9e9acd729082 113-115,117-126
+apps/dataexplorer/src/assistant/tool-registry.ts
+  s_f4e77b47212213::t_b26866c267e31a 21-33
+apps/dataexplorer/src/components/AiActions/AiTaskMarkdown.tsx
+  s_f4e77b47212213::t_12e48087cefa73 43-45
+  s_f4e77b47212213::t_34e1764b94af5d 1-42,46-71,73-79
+  s_f4e77b47212213::t_72d1fc8154b6a9 72
+apps/dataexplorer/src/i18n/en.ts
+  s_f4e77b47212213::t_44ec519f50ba43 537
+  s_f4e77b47212213::t_082eedbae95028 1363-1366
+apps/desktop/package.json
+  s_f4e77b47212213::t_91a8fd585acee6 18
+apps/dataexplorer/src/i18n/assistant-ui/fr.ts
+  s_f4e77b47212213::t_f6d3e131326338 23,29-30
+apps/dataexplorer/src/components/AiActions/AiGenerateDataModal.tsx
+  s_f4e77b47212213::t_1b545bbc03f17f 27
+  s_f4e77b47212213::t_468c5d9538b493 14-15,21-26
+  s_f4e77b47212213::t_7e450d137b8c48 58
+  s_f4e77b47212213::t_cca16565f54d84 237
+  s_f4e77b47212213::t_ae7f30b3dba0e7 222,234-236,238-246
+  s_f4e77b47212213::t_45603d88aa258e 247-248
+apps/dataexplorer/src/lib/ai-modal-prompt-examples.ts
+  s_f4e77b47212213::t_0a7f81430b8546 1,3-53,58-62,66-68,70-230
+  s_f4e77b47212213::t_1b545bbc03f17f 2,54-57,63-65,69
+apps/dataexplorer/src/lib/api.ts
+  s_f4e77b47212213::t_c3b9ac67ecb204 76,82,89,91
+  s_f4e77b47212213::t_79f7746c3e4153 518-519
+  s_f4e77b47212213::t_f2579a900e31f5 126,130,152-155,159,175-177
+  s_f4e77b47212213::t_dd236c3d0db873 581,587,624
+apps/dataexplorer/package.json
+  s_f4e77b47212213::t_ea281b35da216e 22
+apps/dataexplorer/src/assistant/ui-tools/datastore-write-args.ts
+  s_f4e77b47212213::t_1253bf4282de76 46
+apps/dataexplorer/src/components/EntityDataGrid.tsx
+  s_f4e77b47212213::t_aa1bd29098f165 530-531,534
+apps/dataexplorer/src/components/AiActions/ai-actions.css
+  s_f4e77b47212213::t_de59864c075c1c 47-68
+  s_f4e77b47212213::t_87546524afd386 69-104
+apps/dataexplorer/src/lib/ai-modal-prompt-examples.test.ts
+  s_f4e77b47212213::t_b565fe0257f8ed 1-32
+apps/dataexplorer/src/components/AiActions/AiGenerateQueryModal.tsx
+  s_f4e77b47212213::t_6ffc5552b915bd 111-113,115-124
+  s_f4e77b47212213::t_26cf1d30920315 114
+apps/dataexplorer/src/assistant/ui-tools/validate-dataclass-path.test.ts
+  s_f4e77b47212213::t_8d257bb90ffcc2 45
+  s_f4e77b47212213::t_8c73d1ebe4b713 1-44,46-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "7079bb4506ede9ae6057a438fe630c081c934f23",
+  "prompts": {},
+  "sessions": {
+    "s_f4e77b47212213": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "11fc33ac-d1d4-43ea-8597-76bcd07cc1cd",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
