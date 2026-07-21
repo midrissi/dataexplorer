@@ -1,0 +1,21 @@
+apps/docs/guide/getting-started.md
+  s_19b12599115727::t_18b9ca9425a80b 66
+apps/docs/.vitepress/config.ts
+  s_19b12599115727::t_809081a16a33fe 79-80
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "7616fb71872ba7972c38831002fac47cfc0f874a",
+  "prompts": {},
+  "sessions": {
+    "s_19b12599115727": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "22c9cb72-8c41-4507-b9fa-902b30bdbea7",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
