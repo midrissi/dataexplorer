@@ -1,0 +1,52 @@
+apps/dataexplorer/src/i18n/fr.ts
+  s_f4e77b47212213::t_4907c877b70ca9 215
+apps/dataexplorer/src/assistant/assistant-chatbot.css
+  s_f4e77b47212213::t_e0239dfadd487c 248-249,252-272
+  s_f4e77b47212213::t_1d92e47d1e58a9 434-439,441
+  s_f4e77b47212213::t_2313e0f97c2adf 250-251,273-274
+  s_f4e77b47212213::t_cc38f769759acd 440
+apps/dataexplorer/package.json
+  s_f4e77b47212213::t_f6b3ea7fe22f7c 22
+packages/ui/src/components/dialog.tsx
+  s_f4e77b47212213::t_1c896a52447860 35
+apps/dataexplorer/src/assistant/DataExplorerAssistant.tsx
+  s_f4e77b47212213::t_01f60e7c2d0ee5 20-24
+  s_f4e77b47212213::t_ebcb670f55e251 9-11,16,18
+  s_f4e77b47212213::t_0d77c04a3db1ab 14
+apps/desktop/package.json
+  s_f4e77b47212213::t_6b277b5e5d36d3 18
+apps/desktop/src/components/UpdateNotification.tsx
+  s_f4e77b47212213::t_9a6f1314d323b8 97,102,107
+  s_f4e77b47212213::t_34f4cda3e5c018 311-312,315-317
+  s_f4e77b47212213::t_12e0781a43287e 156
+  s_f4e77b47212213::t_1c86831c14af3e 17,20,22
+  s_f4e77b47212213::t_37dc75a61e9bf6 308,319,321-322,325-327
+  s_f4e77b47212213::t_fdc6b1258b38ff 98-101,103,106,108
+  s_f4e77b47212213::t_5700d1501bb1e3 190-200
+  s_f4e77b47212213::t_63fdb464d003fe 313-314,320,323-324,332-333,339-340,346-347,353,360,363
+  s_f4e77b47212213::t_4a28195add0abd 109
+apps/desktop/src/lib/updater.ts
+  s_f4e77b47212213::t_bb54f6e44205a5 70-98
+apps/dataexplorer/src/i18n/es.ts
+  s_f4e77b47212213::t_83d9ab74fc1440 214
+apps/dataexplorer/src/i18n/en.ts
+  s_f4e77b47212213::t_8d3e12442d72d3 210
+packages/ui/src/components/button.tsx
+  s_f4e77b47212213::t_b2f6aa416b16e1 45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "839813501b05addc510e78812b0e4d8bc62ad703",
+  "prompts": {},
+  "sessions": {
+    "s_f4e77b47212213": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "11fc33ac-d1d4-43ea-8597-76bcd07cc1cd",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
