@@ -1,0 +1,36 @@
+README.md
+  s_19b12599115727::t_88abc8445c82ff 165
+apps/docs/guide/getting-started.md
+  s_19b12599115727::t_7faead8b3f3b9e 48
+.github/workflows/ci.yml
+  s_19b12599115727::t_d601882f774792 64,77,104,171,179
+  s_19b12599115727::t_ba1e1414aa833f 127
+  s_19b12599115727::t_08c5f844ba6c51 19,47,90,116,194
+.github/workflows/desktop.yml
+  s_19b12599115727::t_51699bff97ab19 182,194
+  s_19b12599115727::t_7a80e7a41d6474 29,96
+  s_19b12599115727::t_c32520dd88d28d 255
+.github/workflows/deploy-docs.yml
+  s_19b12599115727::t_543713baa6d418 36
+  s_19b12599115727::t_0ca56ef78a2ef6 69
+.github/workflows/docker.yml
+  s_19b12599115727::t_44456884cd2ef4 28,31,34,38,46,58
+  s_19b12599115727::t_aa4206446a9823 30,67
+  s_19b12599115727::t_80c5ee7dd0b043 29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "b74557d12de0bd261db1df48bc08a51fb28fdd99",
+  "prompts": {},
+  "sessions": {
+    "s_19b12599115727": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "22c9cb72-8c41-4507-b9fa-902b30bdbea7",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
