@@ -1,0 +1,220 @@
+apps/dataexplorer/src/dashboards/widgets/data-widgets.tsx
+  s_4b8695a3c9dc15::t_0f0414e428ce55 5
+  s_4b8695a3c9dc15::t_bc61900cc42631 1,3-4,6-17,19-24,26,30,32-39,41-61,63-70,72-74,76,89-108,110-126
+  s_4b8695a3c9dc15::t_0885224551c93a 18,25,27-29,31,40,71,75,78-88,134,137
+  s_4b8695a3c9dc15::t_353d7ca6d573ac 77
+  s_4b8695a3c9dc15::t_e495654784e08d 62
+  s_4b8695a3c9dc15::t_b79bbde50c9390 109
+  s_4b8695a3c9dc15::t_a0e7717f35c73e 2
+  s_4b8695a3c9dc15::t_37ab7a505180a4 127-129,131-133
+  s_4b8695a3c9dc15::t_2481ae5d6df04f 135-136
+  s_4b8695a3c9dc15::t_a3f803e9a21c9b 138-140
+apps/dataexplorer/src/dashboards/DashboardInspector.tsx
+  s_4b8695a3c9dc15::t_98218f888385ca 1,185-187
+  s_4b8695a3c9dc15::t_f48488ebd1abdc 25-29
+  s_4b8695a3c9dc15::t_84b6f8e6ca0d11 56-57,60,75,79,84
+  s_4b8695a3c9dc15::t_428e64cb763aee 4
+  s_4b8695a3c9dc15::t_9d67408f895eb2 2-3,5-24,30-55,58-59,61-74,76-78,80-83,85-184,188-208
+apps/docs/.vitepress/config.ts
+  s_4b8695a3c9dc15::t_27298e391495a6 35
+apps/dataexplorer/src/lib/commands.tsx
+  s_4b8695a3c9dc15::t_7dec60817cf8ff 17
+  s_4b8695a3c9dc15::t_54494828462208 100
+  s_4b8695a3c9dc15::t_3f622a55455320 343-344
+  s_4b8695a3c9dc15::t_b15afce123297b 401-412
+  s_4b8695a3c9dc15::t_67bca51e6d0d70 496-497
+  s_4b8695a3c9dc15::t_70d1c3c18fb64b 400
+apps/dataexplorer/package.json
+  s_4b8695a3c9dc15::t_a38bea00cd8c65 26,33-34,40-41,49,52
+apps/dataexplorer/src/components/TabBar.tsx
+  s_4b8695a3c9dc15::t_c1705fec1b0c09 93-95
+  s_4b8695a3c9dc15::t_8ab46326ad5ba2 359,368-369,385
+  s_4b8695a3c9dc15::t_c1191619276ebe 40
+  s_4b8695a3c9dc15::t_ba638987d7e2a2 304-305
+  s_4b8695a3c9dc15::t_89815fa1a07f88 20
+apps/dataexplorer/src/dashboards/widgets/mcp-ui-widget.tsx
+  s_4b8695a3c9dc15::t_15e9eafecbd776 1-122
+  s_4b8695a3c9dc15::t_1a8a94873aa559 123-125
+apps/dataexplorer/src/assistant/ui-tools/index.ts
+  s_4b8695a3c9dc15::t_4aaf86fffc1780 4,26
+apps/dataexplorer/src/dashboards/DashboardEditor.tsx
+  s_4b8695a3c9dc15::t_c68271141f5e87 35
+  s_4b8695a3c9dc15::t_c94663a0279f14 22
+  s_4b8695a3c9dc15::t_b69928afa71c6e 1,168-170
+  s_4b8695a3c9dc15::t_84b6f8e6ca0d11 147,360
+  s_4b8695a3c9dc15::t_3ebac2b8bdd03d 77-78
+  s_4b8695a3c9dc15::t_40fc3b6fb89ae1 95
+  s_4b8695a3c9dc15::t_d72770d992f5d7 17,20-21,23-31,51-54,57,59-75,81-94,96,136-146,148-154,157,193,199,237-238,240,320,340-348,354-359,362-411
+  s_4b8695a3c9dc15::t_efa2592da3bbcd 7
+  s_4b8695a3c9dc15::t_f23291d4c9fe85 2-6,8-16,18-19,32-34,36-50,55-56,58,80,97-118,120-135,155-156,158-167,171-192,194-198,200-236,239,241-282,284-319,321-339
+  s_4b8695a3c9dc15::t_33a8cfd12c16ff 119
+  s_4b8695a3c9dc15::t_d748f295e6040c 283
+  s_4b8695a3c9dc15::t_bec2557a8ab343 76,79
+  s_4b8695a3c9dc15::t_1c827409e9404d 349-353,361
+apps/dataexplorer/src/i18n/fr.ts
+  s_4b8695a3c9dc15::t_2007ba40747811 650-652
+  s_4b8695a3c9dc15::t_22c008d2285f72 591
+  s_4b8695a3c9dc15::t_5ca46966ead2a8 801
+  s_4b8695a3c9dc15::t_181856659331e1 381-390,397-398,410-428,430
+  s_4b8695a3c9dc15::t_f6228aa15109b2 391-396,399-409
+  s_4b8695a3c9dc15::t_b9b47614556646 275
+  s_4b8695a3c9dc15::t_7528fcb2b2b7f6 429
+  s_4b8695a3c9dc15::t_28d72a510f3c01 754
+apps/dataexplorer/src/dashboards/data-binding.ts
+  s_4b8695a3c9dc15::t_c3f3a88ae28de3 1-84,99-101,109-113,115-129
+  s_4b8695a3c9dc15::t_cb3df93a037e54 85-98
+  s_4b8695a3c9dc15::t_72860185817590 102-108,114
+apps/desktop/package.json
+  s_4b8695a3c9dc15::t_0fbbec2cb9c9c0 26
+apps/dataexplorer/src/dashboards/widgets/register-builtins.ts
+  s_4b8695a3c9dc15::t_895c9ce2494307 94
+  s_4b8695a3c9dc15::t_c47e92e678474d 15-16
+  s_4b8695a3c9dc15::t_c557a379ed73ca 46,54,62
+  s_4b8695a3c9dc15::t_71fe231ffc6708 126,142
+  s_4b8695a3c9dc15::t_695355b59132fc 1-14,17-45,47-53,55-61,63-93,95-125,127-141,143-154
+apps/desktop/src-tauri/capabilities/default.json
+  s_4b8695a3c9dc15::t_720437401c15a1 20-23,28-34,37-40,43-46
+  s_4b8695a3c9dc15::t_8f91a6668ab292 26-27,41-42,47-48
+apps/dataexplorer/src/dashboards/types.ts
+  s_4b8695a3c9dc15::t_94c536083999bd 1-161
+apps/dataexplorer/src/lib/commands.test.ts
+  s_4b8695a3c9dc15::t_35abb22415420d 31
+apps/dataexplorer/src/assistant/ui-tools/dashboard.ts
+  s_4b8695a3c9dc15::t_ff8b7bb2b44dfb 3-4,11
+  s_4b8695a3c9dc15::t_deac673b4325b1 1-2,12-33,48-60,62-84,86-144,148-157,159,163-186,194-287,289
+  s_4b8695a3c9dc15::t_46efbd11a5e34d 85,145-147,158,160-162,187-193
+  s_4b8695a3c9dc15::t_fb1e7d98f6f853 5-10,34-47,61
+  s_4b8695a3c9dc15::t_bf6174ba714830 288
+  s_4b8695a3c9dc15::t_c5cc478b9d0ead 290-292
+apps/dataexplorer/src/i18n/es.ts
+  s_4b8695a3c9dc15::t_ed731d390ee6ae 648-650
+  s_4b8695a3c9dc15::t_f1a877a21a2eb8 752
+  s_4b8695a3c9dc15::t_6126c51abdc165 389-394,397-407
+  s_4b8695a3c9dc15::t_d72dd43c2f3fa6 380-388,395-396,408-426,428
+  s_4b8695a3c9dc15::t_0a0a5f69bee880 274
+  s_4b8695a3c9dc15::t_d80d7b389b5755 799
+  s_4b8695a3c9dc15::t_6cc6d91ca790d4 427
+  s_4b8695a3c9dc15::t_4abd440713b78a 589
+apps/dataexplorer/src/dashboards/DashboardTabView.tsx
+  s_4b8695a3c9dc15::t_dbe8771d7a7016 1-13
+apps/dataexplorer/src/dashboards/index.ts
+  s_4b8695a3c9dc15::t_f5d9ad321dfc0b 1-3
+  s_4b8695a3c9dc15::t_2df81e0c744ed9 4-6
+apps/dataexplorer/src/dashboards/widgets/MapWidget.tsx
+  s_4b8695a3c9dc15::t_d5835dc84a4e46 1-21
+apps/dataexplorer/src/dashboards/widgets/charts.tsx
+  s_4b8695a3c9dc15::t_45ca8c34762c8b 1-46,51,53-54,58-65,101-104,111,192-194,204,272-275,277-279,281-285,309-335,337-342
+  s_4b8695a3c9dc15::t_1b0da99632bf9e 47-50,55-57,66-100,106-107,112-115,123,129,175-180,183-191,197,202,205,223,244,246,248-262,264-271,286-308
+  s_4b8695a3c9dc15::t_6273d89d2fd8cf 105,108,110,116-122,124-128,130-174,181-182,196,198-200,203,206-222,224-243,245,247,263
+  s_4b8695a3c9dc15::t_7d5c49aea3aacf 109,201
+  s_4b8695a3c9dc15::t_80cfd635821e17 336
+  s_4b8695a3c9dc15::t_84b6f8e6ca0d11 52
+  s_4b8695a3c9dc15::t_dac1b3cd4a5779 195,276,280
+apps/dataexplorer/src/dashboards/dashboards.test.ts
+  s_4b8695a3c9dc15::t_e1bbdae105b08a 5
+  s_4b8695a3c9dc15::t_699efa78495af3 8-76,78-80
+  s_4b8695a3c9dc15::t_5fdbaa56896fc8 4
+  s_4b8695a3c9dc15::t_715c5cee5d0fcf 1-2
+  s_4b8695a3c9dc15::t_2436792efca50c 3,6-7
+  s_4b8695a3c9dc15::t_28196aba4649d9 77
+  s_4b8695a3c9dc15::t_a536652aeca1cf 81-83
+apps/dataexplorer/src/store/tabs.ts
+  s_4b8695a3c9dc15::t_d26254503fb190 845-868
+  s_4b8695a3c9dc15::t_e352c5b957c657 1422,1424-1429
+  s_4b8695a3c9dc15::t_bb09c0b0ff6e6b 207-214,228
+  s_4b8695a3c9dc15::t_fed40f844d631f 447-454
+  s_4b8695a3c9dc15::t_88178a8ec8a38e 287-290
+  s_4b8695a3c9dc15::t_6cd47c626dcb51 206
+  s_4b8695a3c9dc15::t_0ff86a447c2478 842-844
+  s_4b8695a3c9dc15::t_6604bb05aa3665 1420-1421
+  s_4b8695a3c9dc15::t_716e2a2d4ef9fa 1423
+apps/dataexplorer/src/assistant/tool-catalog.ts
+  s_4b8695a3c9dc15::t_5fd5d5bd2425d0 16,31
+  s_4b8695a3c9dc15::t_b2515da90aee16 243-258
+apps/dataexplorer/src/dashboards/store.ts
+  s_4b8695a3c9dc15::t_0d2933fe736079 1-189
+apps/dataexplorer/src/assistant/ui-tools/navigation.ts
+  s_4b8695a3c9dc15::t_fd57343c861160 4
+  s_4b8695a3c9dc15::t_b42bc5d75880ba 155-157
+  s_4b8695a3c9dc15::t_e938a820dd85a8 154,158-164
+  s_4b8695a3c9dc15::t_82a32fa7aff19d 57,71,76-79
+apps/desktop/src/lib/dashboards-store.ts
+  s_4b8695a3c9dc15::t_96505c318a73d1 28,30-31
+  s_4b8695a3c9dc15::t_042a5d0c571cce 1-11,13-19,22-27,29,32-229
+  s_4b8695a3c9dc15::t_aa5ac450c39624 20-21
+  s_4b8695a3c9dc15::t_e9ea9be66f71dc 12
+apps/dataexplorer/src/lib/command-context.ts
+  s_4b8695a3c9dc15::t_e5fe2aefbb1cff 72
+apps/dataexplorer/src/i18n/en.ts
+  s_4b8695a3c9dc15::t_2979f5dd62057e 385-390,393-403
+  s_4b8695a3c9dc15::t_f91c5eefc37a33 583
+  s_4b8695a3c9dc15::t_8f60f8aace5f44 423
+  s_4b8695a3c9dc15::t_ff4186f1984b37 376-384,391-392,404-422,424
+  s_4b8695a3c9dc15::t_2bc2c3685b857d 270
+  s_4b8695a3c9dc15::t_ccdd69cd798a42 793
+  s_4b8695a3c9dc15::t_1abd42f5a0dbf8 642-644
+  s_4b8695a3c9dc15::t_1e9650cae01f06 746
+apps/dataexplorer/src/lib/platform.ts
+  s_4b8695a3c9dc15::t_f475f66bc6e525 198-243
+apps/docs/guide/dashboards.md
+  s_4b8695a3c9dc15::t_fb815b4452072e 1
+  s_4b8695a3c9dc15::t_268943b996765f 2-44
+scripts/doc-features.ts
+  s_4b8695a3c9dc15::t_44b0215f1beefd 167-171
+  s_4b8695a3c9dc15::t_e568f44eae8f54 166
+apps/dataexplorer/src/dashboards/widgets/WidgetHost.tsx
+  s_4b8695a3c9dc15::t_87e6c096c9aa38 1-49,51-56
+  s_4b8695a3c9dc15::t_f21edfc6f0ab24 57-58
+  s_4b8695a3c9dc15::t_84b6f8e6ca0d11 50
+apps/dataexplorer/src/components/AssistantToolsSettings.tsx
+  s_4b8695a3c9dc15::t_86549ac6a30af1 11
+  s_4b8695a3c9dc15::t_3dcdbc8ff513c8 55
+apps/dataexplorer/src/dashboards/registry.ts
+  s_4b8695a3c9dc15::t_5160361c29a41a 83-122
+  s_4b8695a3c9dc15::t_5653da0f88c00b 1-82,123-133
+apps/dataexplorer/src/dashboards/widgets/chrome.tsx
+  s_4b8695a3c9dc15::t_2f7f67ee3daf74 13,32,35
+  s_4b8695a3c9dc15::t_076248bfd292b6 18,20-30,34,36
+  s_4b8695a3c9dc15::t_a6ad8ebf85c73a 1-12,14-17,19,31,33,37-43
+apps/desktop/src/App.tsx
+  s_4b8695a3c9dc15::t_6121562d287a6e 9
+  s_4b8695a3c9dc15::t_16fb3161b5ecc4 55-66
+apps/dataexplorer/src/components/DataclassView.tsx
+  s_4b8695a3c9dc15::t_03de0b9adeea00 10
+  s_4b8695a3c9dc15::t_4f6aa0c6a6d748 243-250
+  s_4b8695a3c9dc15::t_7222deb340f807 202
+  s_4b8695a3c9dc15::t_47a22e1b99558d 95-100
+apps/dataexplorer/src/dashboards/widgets/map-widget-inner.tsx
+  s_4b8695a3c9dc15::t_d1dd74cfe732b7 3
+  s_4b8695a3c9dc15::t_163823f71f5269 4,65
+  s_4b8695a3c9dc15::t_7d1a2be1e58a22 1-2,5-64,66-70,72,74-89
+  s_4b8695a3c9dc15::t_b22b7937ab1dcd 71,73
+  s_4b8695a3c9dc15::t_4ecbe5df5ff533 90-102
+apps/dataexplorer/src/components/Layout.tsx
+  s_4b8695a3c9dc15::t_ff9996c89ecce8 706-711
+  s_4b8695a3c9dc15::t_4fc420f0d7af27 30
+  s_4b8695a3c9dc15::t_227cdb5fccc1c2 108
+apps/dataexplorer/src/dashboards/DashboardCanvas.tsx
+  s_4b8695a3c9dc15::t_a877bd45190230 1,12-13,16-21,23,36-39,41-48,57-75,77-82
+  s_4b8695a3c9dc15::t_ccd9fbe0a6b6df 9-11
+  s_4b8695a3c9dc15::t_a0f54b34762e39 32,83-86,89,92,102,104
+  s_4b8695a3c9dc15::t_84b6f8e6ca0d11 76
+  s_4b8695a3c9dc15::t_cdfd1e58e5ff84 2-5,8,14-15,22,24-31,33-35,40,49-56,87-88,90-91,93-101,103,105-115
+  s_4b8695a3c9dc15::t_175ddc8aa1d250 6-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "33a7418886fb2271a079b8a9588bed10d74ce386",
+  "prompts": {},
+  "sessions": {
+    "s_4b8695a3c9dc15": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "5a628e0c-f3f5-47f1-a239-d5384c3dfc0a",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
