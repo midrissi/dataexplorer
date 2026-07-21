@@ -1,0 +1,25 @@
+apps/docs/.vitepress/config.ts
+  s_19b12599115727::t_e1779777ec511d 73-75,77,79-80,88-89,99-128
+  s_19b12599115727::t_999212bb9cf294 76
+apps/docs/public/og-image.svg
+  s_19b12599115727::t_db70568e6c3737 8,12,16,19,23,26,28,32-34,75,80
+  s_19b12599115727::t_a0db669fa7b01e 10-11,13-15,17-18,20-22,24-25,27,29-31,35,37-41,43-67,69-74,76-77,79
+  s_19b12599115727::t_f9f344920035cc 2-7,9,36,42,68,78
+  s_19b12599115727::t_05b67e512719e7 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "a679ff9f0bc4940df415171f8a0fb891fc0466b5",
+  "prompts": {},
+  "sessions": {
+    "s_19b12599115727": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "22c9cb72-8c41-4507-b9fa-902b30bdbea7",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
