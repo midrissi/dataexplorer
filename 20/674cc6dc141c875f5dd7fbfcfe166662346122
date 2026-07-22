@@ -1,0 +1,33 @@
+apps/dataexplorer/src/i18n/fr.ts
+  s_2c97c9480cfb1d::t_5ffdb77234b7e2 254
+  s_2c97c9480cfb1d::t_a374760bf1029b 547
+apps/dataexplorer/src/components/Sidebar/SidebarHeader.tsx
+  s_2c97c9480cfb1d::t_0c2995e3a4199d 15,26,30-39
+  s_2c97c9480cfb1d::t_9b1e45673aa4ed 65-66,72-85
+  s_2c97c9480cfb1d::t_5e5d402d332b92 145-159
+  s_2c97c9480cfb1d::t_a8b1326a2e0ff4 86
+apps/dataexplorer/src/components/HttpClient/PdfPreviewPanel.tsx
+  s_2c97c9480cfb1d::t_3c844895f15af0 2,5,8-12,21-24,37,41,57,126,129-145,192,199-206,208,214,221-244,253
+apps/dataexplorer/src/i18n/en.ts
+  s_2c97c9480cfb1d::t_3492b500ba507a 249
+  s_2c97c9480cfb1d::t_1be24bba563511 536
+apps/dataexplorer/src/i18n/es.ts
+  s_2c97c9480cfb1d::t_a9698753790352 544
+  s_2c97c9480cfb1d::t_11642d730b6d56 253
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "20674cc6dc141c875f5dd7fbfcfe166662346122",
+  "prompts": {},
+  "sessions": {
+    "s_2c97c9480cfb1d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "6b084d6c-2ef0-483e-861a-6b0f64c760c9",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
