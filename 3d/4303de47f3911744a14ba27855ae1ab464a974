@@ -1,0 +1,92 @@
+apps/dataexplorer/src/i18n/fr.ts
+  s_ef0e5e39f2f617::t_a908618530b4d8 447-454
+  s_ef0e5e39f2f617::t_51856fc1d4f173 438-446
+apps/dataexplorer/src/lib/http-client.test.ts
+  s_ef0e5e39f2f617::t_ce32560b9869fa 218,227-241,244-257,260-336
+  s_ef0e5e39f2f617::t_dcb52e1e7b7315 9,16,20,22,25-28,30,32-50
+  s_ef0e5e39f2f617::t_d8b3a570736995 24
+  s_ef0e5e39f2f617::t_572a4f7175413e 29,31
+  s_ef0e5e39f2f617::t_9129d69ce9f6cb 14
+  s_ef0e5e39f2f617::t_0a1f49f63b5190 337,339-361
+  s_ef0e5e39f2f617::t_d2e75cf7a5d495 242-243,258-259
+  s_ef0e5e39f2f617::t_48e1999fa438de 338
+apps/dataexplorer/src/store/http-client-types.ts
+  s_ef0e5e39f2f617::t_6a64e71ca8bab3 73-77
+apps/dataexplorer/src/lib/platform.ts
+  s_ef0e5e39f2f617::t_9f26c072d9e31f 58-74,76-89,91-99,151-152
+  s_ef0e5e39f2f617::t_164b490823ca5e 57,75,90,100-150
+apps/dataexplorer/src/components/HttpClient/CookieJarEditor.tsx
+  s_ef0e5e39f2f617::t_c14089f50303c1 3,6,38-40,44,62-64,68-74,78-81,85-87,107,131,143
+  s_ef0e5e39f2f617::t_68d8f2f8e93c5d 49-61
+  s_ef0e5e39f2f617::t_3eef1b06e56204 5
+  s_ef0e5e39f2f617::t_d01bf58879e2d9 1-2,4,7-37,41-43,45-48,65-67,75-77,82-84,88-106,108-130,132-142,144-168
+  s_ef0e5e39f2f617::t_529add6c5b557b 169-173
+apps/dataexplorer/src/lib/http-client.ts
+  s_ef0e5e39f2f617::t_344cdcc1f253cc 968
+  s_ef0e5e39f2f617::t_9bc1245eb552c7 802-803,809
+  s_ef0e5e39f2f617::t_98dc3747781c21 969-970,977,1017-1019,1021-1023,1027,1031-1040,1047-1068
+  s_ef0e5e39f2f617::t_7690b46766dd70 723-732
+  s_ef0e5e39f2f617::t_639c514d4c0826 43-44,53-54,56-57
+  s_ef0e5e39f2f617::t_dd0660e02a60f8 36-42,55,58-77
+  s_ef0e5e39f2f617::t_84ccf3684a4f69 808,810
+  s_ef0e5e39f2f617::t_c7a385d1789af4 664-722,733-767,769-779,782-783,785,787-798,800,805-807,811-818,820-892
+  s_ef0e5e39f2f617::t_546e2b483463d2 768,780-781
+  s_ef0e5e39f2f617::t_64b0d7a2b0c28d 2
+  s_ef0e5e39f2f617::t_d41f68e4169b4b 1041-1046
+  s_ef0e5e39f2f617::t_d2836b0b8ff65a 45-52
+  s_ef0e5e39f2f617::t_dd6073ee5516db 786,799,801,804,819
+  s_ef0e5e39f2f617::t_588e02971e8257 784
+  s_ef0e5e39f2f617::t_4a1987e5b3cb9b 517,533-534
+apps/dataexplorer/src/i18n/es.ts
+  s_ef0e5e39f2f617::t_e8a4e5a657996b 445-452
+  s_ef0e5e39f2f617::t_91048698057ac2 436-444
+apps/desktop/src/lib/http.ts
+  s_ef0e5e39f2f617::t_565225afd4d8cc 1-7
+  s_ef0e5e39f2f617::t_43acc4a6d45f42 170-172
+apps/dataexplorer/src/components/HttpClient/BuiltInHeadersEditor.tsx
+  s_ef0e5e39f2f617::t_0d40d2f88cb50f 33
+  s_ef0e5e39f2f617::t_bdd1b79e69f927 1-32,34-106
+apps/desktop/src-tauri/src/main.rs
+  s_ef0e5e39f2f617::t_91d3f8d3ec7280 3,8-81,103
+apps/desktop/src/App.tsx
+  s_ef0e5e39f2f617::t_8ba98c4a7c2935 8
+  s_ef0e5e39f2f617::t_03a8797ef1d710 122-125
+apps/dataexplorer/src/i18n/en.ts
+  s_ef0e5e39f2f617::t_ecb5df97efe35f 440-447
+  s_ef0e5e39f2f617::t_df1adf02f03039 431-439
+apps/desktop/src-tauri/permissions/list-http-jar-cookies.toml
+  s_ef0e5e39f2f617::t_390cceb01cdce8 1-4
+apps/desktop/src-tauri/Cargo.toml
+  s_ef0e5e39f2f617::t_4db5d4a735bb99 27
+apps/dataexplorer/src/components/HttpClient/HttpClient.tsx
+  s_ef0e5e39f2f617::t_da551f92932de2 254-262
+  s_ef0e5e39f2f617::t_ccd4a762747fc5 669-675
+  s_ef0e5e39f2f617::t_663ba4f91c5517 440,450-452
+  s_ef0e5e39f2f617::t_de9204bfaa2bb6 45,50,52,67
+  s_ef0e5e39f2f617::t_7dbaf57ed5fee5 54
+  s_ef0e5e39f2f617::t_6f13cc1fd3c935 436-439
+  s_ef0e5e39f2f617::t_dafa3046cea8d9 659-668,676-699
+  s_ef0e5e39f2f617::t_7fe2300afc1ec6 68
+  s_ef0e5e39f2f617::t_a232cac89585ee 421-426
+  s_ef0e5e39f2f617::t_9b6a84bc4a1480 191
+apps/desktop/src-tauri/capabilities/default.json
+  s_ef0e5e39f2f617::t_be8f64e2b77069 15
+apps/desktop/src-tauri/Cargo.lock
+  s_ef0e5e39f2f617::t_f34d9d356758bb 713
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "3d4303de47f3911744a14ba27855ae1ab464a974",
+  "prompts": {},
+  "sessions": {
+    "s_ef0e5e39f2f617": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "623788d1-d6fc-44d0-bcc7-eab9c00932d6",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
