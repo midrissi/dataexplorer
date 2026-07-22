@@ -1,0 +1,79 @@
+packages/e2e/scripts/doc-screenshot-capture.ts
+  s_5c808e98f2040a::t_675982e8e6733c 32-78,81,83,85-87,102-104,115-120,122,125-127,131,134,138,141-142,148,151-154,156,158-171,173,175-181,183,222,224-225,474-478,485-488,490-492,494-504,506-514,516-535
+  s_5c808e98f2040a::t_a698546cefd1cb 480
+  s_5c808e98f2040a::t_c686d86be35ffb 182,184
+  s_5c808e98f2040a::t_49661267eb9af9 489,493,505,515
+  s_5c808e98f2040a::t_56bd21d38eb9d2 545-546,566,579,599,606
+  s_5c808e98f2040a::t_9d74e0a59a5dc8 79-80,82,84,88-101,105-114,121,123-124,128-130,132-133,135-137,139-140,143-147,149-150,155,157,172,174,185-221,223
+  s_5c808e98f2040a::t_49fcb4d6802a31 574-575,577,588
+packages/e2e/scripts/capture-http-client-screenshot.ts
+  s_5c808e98f2040a::t_7027e57c28eee9 3-4,18-24,31
+  s_5c808e98f2040a::t_3f725098094544 7-9,12-14,25-27,42,44-45,47,49-52
+  s_5c808e98f2040a::t_20c192cde896b6 10
+  s_5c808e98f2040a::t_a698546cefd1cb 17
+  s_5c808e98f2040a::t_7d5c5a982e99bc 11,33-34,36,43,48
+packages/e2e/scripts/capture-ai-actions-screenshot.ts
+  s_5c808e98f2040a::t_b193c86ef1364f 8,13,26-28,37
+  s_5c808e98f2040a::t_a698546cefd1cb 18
+  s_5c808e98f2040a::t_601dd360916960 12,34,36
+  s_5c808e98f2040a::t_988c06276c2211 3-4,11,19-25,32
+packages/e2e/scripts/capture-docs-screenshots.ts
+  s_5c808e98f2040a::t_0a458f0e0c7859 10,12,14,17,21-24,27-205,207-209,211-259,263,271-273,296-301,303-304,313
+  s_5c808e98f2040a::t_2b78a1afd9677f 277
+  s_5c808e98f2040a::t_b46c1f05a90acb 3-5,15
+  s_5c808e98f2040a::t_5175d4a1f54029 206,210
+  s_5c808e98f2040a::t_a698546cefd1cb 280-282
+  s_5c808e98f2040a::t_20c192cde896b6 264-270
+packages/e2e/README.md
+  s_5c808e98f2040a::t_16c9b6e49de754 89-167
+apps/dataexplorer/src/components/DataclassGraph.tsx
+  s_b7fba346c16f12::t_798e201e4cebfc 1492,1528
+  s_b7fba346c16f12::t_804decebf79f69 914
+  s_b7fba346c16f12::t_63fdfa779e7aae 912,927-933,949-962,1757
+  s_b7fba346c16f12::t_38d303f9fb6f03 5,8-9,156-175,670-674,722-796
+  s_b7fba346c16f12::t_ecd83bf1308263 1018,1497-1512,1518-1519
+  s_b7fba346c16f12::t_fe59d4278b3fc8 675-721
+  s_b7fba346c16f12::t_398619e4bade3b 1429,1516-1517,1520,1522-1527,1533
+  s_b7fba346c16f12::t_fc65098015561a 1009-1017,1019-1020
+  s_b7fba346c16f12::t_8f1685e0da3ee7 1432
+  s_b7fba346c16f12::t_cf82ac79d89924 11,835-883,886-887,891-900
+  s_b7fba346c16f12::t_3991d05451e071 913
+  s_b7fba346c16f12::t_07b435cd8ea0b0 1351-1352,1355-1356,1359-1371
+  s_b7fba346c16f12::t_54db2e39c4f3ca 1494-1496,1529-1532,1534-1559,1561-1568
+  s_b7fba346c16f12::t_47f8067e2b3e28 1513-1515
+  s_b7fba346c16f12::t_e2ba34c8f249ee 1007-1008
+  s_b7fba346c16f12::t_d713df236719b9 909-911
+  s_b7fba346c16f12::t_56a8a04d961253 924-926
+  s_b7fba346c16f12::t_3ee5ca5817c973 1004-1006
+  s_b7fba346c16f12::t_073962bad87d2e 1350
+  s_b7fba346c16f12::t_6e024e9bfd8ea1 1491
+  s_b7fba346c16f12::t_f265a3692d133e 1493
+packages/e2e/scripts/capture-console-screenshot.ts
+  s_5c808e98f2040a::t_fbc8a9d475d95f 3-4,10,18-24,31
+  s_5c808e98f2040a::t_81aae73c34bff3 7-9,12-14,17,25-27
+  s_5c808e98f2040a::t_8183cacac04fd0 11,33-34,36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "0862bb6d70d46fffccb9336fdb2aab5d754973e3",
+  "prompts": {},
+  "sessions": {
+    "s_5c808e98f2040a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8a11bbbc-c8ba-4a5e-8a49-7557716a65f1",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_b7fba346c16f12": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "d5d44a2b-2afa-4002-b199-79c796d442c0",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
