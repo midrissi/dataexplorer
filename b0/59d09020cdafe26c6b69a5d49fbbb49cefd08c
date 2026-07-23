@@ -1,0 +1,32 @@
+apps/base/Project/Sources/dependencies.json
+  s_ec4f6fbe9f1271::t_ae5b945745f7e4 2-8
+apps/base/Project/Sources/Classes/Agency.4dm
+  s_ec4f6fbe9f1271::t_2159f4890ccfe2 19-25
+  s_ec4f6fbe9f1271::t_8988098eb0ce48 1-18,26-34
+apps/base/.gitignore
+  s_ec4f6fbe9f1271::t_bae6f3f699a5dc 20-23
+apps/base/Project/Sources/Classes/AgencyEntity.4dm
+  s_ec4f6fbe9f1271::t_ee775da8472272 1-39,42-48,58-64,66-91
+  s_ec4f6fbe9f1271::t_24d6146970d12e 40-41,49-57,65
+apps/base/Project/Sources/catalog.4DCatalog
+  s_ec4f6fbe9f1271::t_f3dd383b4f3d87 47
+  s_ec4f6fbe9f1271::t_52277633c21ab1 49,86,116,177,188,198,211,264,357,382,395,407,420,462,476,500,513,533,561,585,598,628,639,651,661,671,685,715
+apps/base/Project/Sources/AIProviders.json.example
+  s_ec4f6fbe9f1271::t_0c0ac268e43d69 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "b059d09020cdafe26c6b69a5d49fbbb49cefd08c",
+  "prompts": {},
+  "sessions": {
+    "s_ec4f6fbe9f1271": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e15e26bb-013f-4944-90fc-54f2ce49b3d5",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  }
+}
