@@ -1,0 +1,63 @@
+packages/base64-decoder/pkg/base64_decoder.js
+  s_38fdff9d9889b4::t_ca865209b82066 1
+  s_8b8460c0f27d93::t_0feae96978f9db 2
+packages/base64-decoder/pkg/base64_decoder_bg.wasm.d.ts
+  s_38fdff9d9889b4::t_ca865209b82066 1-8
+apps/desktop/vite.config.ts
+  s_8b8460c0f27d93::t_e59b2f50e701a2 56,58,60
+  s_0ed1d0da608592::t_45df7008d831e0 43-46
+packages/base64-decoder/src/index.test.ts
+  s_8b8460c0f27d93::t_0daaeabbcf9636 2
+packages/base64-decoder/pkg/base64_decoder.d.ts
+  s_38fdff9d9889b4::t_ca865209b82066 1-15
+apps/dataexplorer/vite.config.ts
+  s_8b8460c0f27d93::t_bbb6f2c846c1e8 61,63,65
+  s_0ed1d0da608592::t_45df7008d831e0 52-55
+packages/base64-decoder/src/json-types.ts
+  s_8b8460c0f27d93::t_481a3791fde6b5 10-14
+biome.json
+  s_8b8460c0f27d93::t_855b8626c4aeb2 85
+  s_8b8460c0f27d93::t_a12263a12eec64 86
+.gitignore
+  s_8b8460c0f27d93::t_1b8296ab762053 49
+  s_8b8460c0f27d93::t_422ae36155aa9a 48,50-52
+packages/base64-decoder/src/index.ts
+  s_8b8460c0f27d93::t_963eb2f05164b4 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "09d3d55b37526689a4b6b7209ee5f5a577cd6dfe",
+  "prompts": {},
+  "humans": {
+    "h_01a678388e8a0d": {
+      "author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  },
+  "sessions": {
+    "s_0ed1d0da608592": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "fb58bae0-19ac-4b93-b237-c8e11a06893b",
+        "model": "composer-2.5-fast"
+      },
+      "human_author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    },
+    "s_38fdff9d9889b4": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "de99a32f-913c-4cb5-aed2-a43fb70b828c",
+        "model": "composer-2.5-fast"
+      },
+      "human_author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    },
+    "s_8b8460c0f27d93": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "3ae83b8b-3a0c-4c15-bcb1-b9cd3d970ae8",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  }
+}
