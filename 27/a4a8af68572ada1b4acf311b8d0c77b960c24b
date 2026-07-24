@@ -1,0 +1,151 @@
+apps/dataexplorer/src/components/DecodedBinary/ClassBinaryShell.tsx
+  s_ec4f6fbe9f1271::t_a77d51fc2cae17 2-66
+  s_ec4f6fbe9f1271::t_a04ad9145fb6e5 1
+apps/dataexplorer/src/components/DecodedBinary/PointerBinaryView.tsx
+  s_ec4f6fbe9f1271::t_36145bf2600169 1-39
+apps/dataexplorer/src/lib/monaco-4d-language.ts
+  s_ec4f6fbe9f1271::t_2f8c12a983ad57 6,10
+  s_ec4f6fbe9f1271::t_9f1c8430d028bf 50-61
+  s_ec4f6fbe9f1271::t_31f224e39490f8 49,67
+  s_ec4f6fbe9f1271::t_181c3677f8bf1e 1-5,7-9,11-42,44-48,62-66,68-116
+  s_ec4f6fbe9f1271::t_893ec262e59923 43
+apps/dataexplorer/src/components/DecodedBinary/MailAttachmentBinaryView.tsx
+  s_ec4f6fbe9f1271::t_f33b546238154f 1-3,6-38,40,44-47
+  s_ec4f6fbe9f1271::t_76a693dc1829f3 4-5
+  s_ec4f6fbe9f1271::t_f5896eb2473689 43
+  s_ec4f6fbe9f1271::t_e2e7f5c0836c07 39,41-42
+apps/dataexplorer/src/components/DecodedBinary/FormulaBinaryView.tsx
+  s_ec4f6fbe9f1271::t_741c00681a95ec 3-4,27
+  s_ec4f6fbe9f1271::t_237310ad825936 1-2,5-26,28-30
+apps/dataexplorer/src/components/DecodedBinary/GenericBinaryView.tsx
+  s_ec4f6fbe9f1271::t_74bb09e203d028 1
+  s_ec4f6fbe9f1271::t_8392f8824305bf 2-41
+apps/dataexplorer/src/components/DecodedBinary/OpaqueBinaryView.tsx
+  s_ec4f6fbe9f1271::t_756fd7ef252603 50
+  s_ec4f6fbe9f1271::t_655b85f7a218c1 4-5
+  s_ec4f6fbe9f1271::t_6a2ea813830b02 1-3,6-49,51-56
+apps/dataexplorer/src/components/DecodedBinary/PayloadBinaryTabs.tsx
+  s_ec4f6fbe9f1271::t_26931a7c656ca1 1,4,7,15-16,21-46,48-49,52-55,58-61,66-69,76-78,121-127,129-131,133-147,165-166,172-187,192-200
+  s_ec4f6fbe9f1271::t_a74ec5249a747a 2-3,5,8-9,11,13-14,18,47,56,62-63,70,73-74,79,81,93-97,105-120,128,148-164,207,211,228-265,270-278
+  s_ec4f6fbe9f1271::t_a05a8ae91f31e9 170-171,188-191,202-205,266-269
+  s_ec4f6fbe9f1271::t_3c1ce8ae944ea2 83
+  s_ec4f6fbe9f1271::t_0156bc43cc894c 167-169
+  s_ec4f6fbe9f1271::t_dcf4587097cbb3 132
+  s_ec4f6fbe9f1271::t_045e4a93d79a8f 75,87-92,201
+  s_ec4f6fbe9f1271::t_85eeaafa72abfc 6,10,12,17,19-20,50-51,57,64-65,71-72,80,82,84-86,98-104,206,208-210,212-227
+packages/base64-decoder/src/index.ts
+  s_ec4f6fbe9f1271::t_bccebdcb129df6 4,12-15,19,25
+apps/dataexplorer/src/components/Console/ObjectTree.tsx
+  s_ec4f6fbe9f1271::t_dda8632017526a 326-347
+  s_ec4f6fbe9f1271::t_b111451af754f3 25-26
+apps/dataexplorer/src/i18n/fr.ts
+  s_ec4f6fbe9f1271::t_2f1989a641a17a 1451
+  s_ec4f6fbe9f1271::t_072138548fcad4 1485-1486,1492-1500
+  s_ec4f6fbe9f1271::t_55d2596b64332e 1487-1491
+  s_ec4f6fbe9f1271::t_e3c47e348597e0 1450
+  s_ec4f6fbe9f1271::t_5924c34fe7cc44 1448
+apps/dataexplorer/src/components/BinaryObjectViewer.tsx
+  s_ec4f6fbe9f1271::t_25d92006ba5919 92-93
+  s_ec4f6fbe9f1271::t_f834412541ff58 26-27,29,31
+  s_ec4f6fbe9f1271::t_0006d32709abeb 28,30
+  s_ec4f6fbe9f1271::t_782ed1fd2ba216 286
+  s_ec4f6fbe9f1271::t_edd732b9c23b94 354-361
+  s_ec4f6fbe9f1271::t_62c4ba258af199 276-280
+  s_ec4f6fbe9f1271::t_a4cda04b337761 561-562,592-593
+  s_ec4f6fbe9f1271::t_b34290553ec1fc 608-623
+  s_ec4f6fbe9f1271::t_5d62f9408dbd80 554
+  s_ec4f6fbe9f1271::t_b3738c60fd04dd 590-591
+  s_ec4f6fbe9f1271::t_694dc0e4239b75 23
+  s_ec4f6fbe9f1271::t_82d44e4e539bbf 535-538,550-553,559-560
+  s_ec4f6fbe9f1271::t_5362264aa04490 16-20,274
+  s_ec4f6fbe9f1271::t_e3bcd104f51754 32
+  s_ec4f6fbe9f1271::t_6b710b72058e96 94
+  s_ec4f6fbe9f1271::t_d774a5d2959c36 281
+  s_ec4f6fbe9f1271::t_eff56d7aeac18d 287
+  s_ec4f6fbe9f1271::t_2c21b92a02ac4a 362
+  s_ec4f6fbe9f1271::t_c6d39184dddb7f 555
+  s_ec4f6fbe9f1271::t_74129157a7f36c 624
+apps/dataexplorer/src/components/DecodedBinary/types.ts
+  s_ec4f6fbe9f1271::t_28850b99684a28 137,142,144-145
+  s_ec4f6fbe9f1271::t_e2357e317fb35f 22-51,61-68,95-130,135-136
+  s_ec4f6fbe9f1271::t_71e98c0b067919 52-60
+  s_ec4f6fbe9f1271::t_a9af59e1a40492 131-134
+  s_ec4f6fbe9f1271::t_558730b0de2f4a 1
+  s_ec4f6fbe9f1271::t_32041d9a2da53b 139
+  s_ec4f6fbe9f1271::t_154bf198bb953c 143
+  s_ec4f6fbe9f1271::t_421b89a240dc95 138
+apps/dataexplorer/src/components/DecodedBinary/MethodBinaryView.tsx
+  s_ec4f6fbe9f1271::t_e943663f75a257 1
+  s_ec4f6fbe9f1271::t_5aaf7080b22dff 67,85-91,93-100
+  s_ec4f6fbe9f1271::t_6d4d9e89b6b3e5 2-32,35-66,68-84,101-103
+  s_ec4f6fbe9f1271::t_2638765bdc37d5 33-34
+  s_ec4f6fbe9f1271::t_f1abac4e3d15b9 92
+apps/dataexplorer/src/components/DecodedBinary/BlobBinaryView.tsx
+  s_ec4f6fbe9f1271::t_947c5b5eae2f5d 29-33
+  s_ec4f6fbe9f1271::t_61e11542f15164 4-5
+  s_ec4f6fbe9f1271::t_75acac90a96e4f 1-3,6-28,34-36
+apps/dataexplorer/src/i18n/en.ts
+  s_ec4f6fbe9f1271::t_43cdfea0d1e41e 1440
+  s_ec4f6fbe9f1271::t_16020085393d40 1439
+  s_ec4f6fbe9f1271::t_1210d0c7c14885 1463-1464,1470-1478
+  s_ec4f6fbe9f1271::t_bead8b57eda543 1465-1469
+  s_ec4f6fbe9f1271::t_334dc35d020f08 1427
+apps/dataexplorer/src/i18n/es.ts
+  s_ec4f6fbe9f1271::t_e4d976e271e78a 1481-1482,1488-1496
+  s_ec4f6fbe9f1271::t_50c141da00d695 1444
+  s_ec4f6fbe9f1271::t_764bd6dca28ed8 1446
+  s_ec4f6fbe9f1271::t_0c512ad4c8c076 1447
+  s_ec4f6fbe9f1271::t_add50129093db0 1483-1487
+apps/dataexplorer/src/components/DecodedBinary/index.ts
+  s_ec4f6fbe9f1271::t_c1cbd292f99d5d 17,22
+  s_ec4f6fbe9f1271::t_a4aabb1b21ced9 1,3-5,7,9
+  s_ec4f6fbe9f1271::t_96b4580dcbd7da 2,23-27
+  s_ec4f6fbe9f1271::t_d049a6ddbb59b8 12,15-16,18-19
+  s_ec4f6fbe9f1271::t_722134db11ac59 6
+packages/base64-decoder/src/index.test.ts
+  s_ec4f6fbe9f1271::t_2375809dcea8bc 97,128,149,168,189,206
+  s_ec4f6fbe9f1271::t_1704b133a21f72 214-230
+  s_ec4f6fbe9f1271::t_4caec095687084 3,67-71
+  s_ec4f6fbe9f1271::t_171982a99180a6 250-271
+  s_ec4f6fbe9f1271::t_4dfc7ebcba80f9 138-148,150-167,169-188,190-205,207-213
+  s_ec4f6fbe9f1271::t_88c4e7cf80dd23 231-249
+  s_ec4f6fbe9f1271::t_6ae7b02c2432ff 72-73
+apps/dataexplorer/src/components/DecodedBinary/DecodedBinaryPanel.tsx
+  s_ec4f6fbe9f1271::t_5362264aa04490 2
+  s_ec4f6fbe9f1271::t_f9e6d6ca99ac21 1
+  s_ec4f6fbe9f1271::t_9006392c3cb2ac 4-7,9,11,72
+  s_ec4f6fbe9f1271::t_a9f5fb81db9922 8,19,61-64
+  s_ec4f6fbe9f1271::t_9ea0d093ec28d9 84,92-98
+  s_ec4f6fbe9f1271::t_2e4778ebfd7762 3,15,31,73-75,78-83,85-89
+  s_ec4f6fbe9f1271::t_886be4d4870569 76-77
+  s_ec4f6fbe9f1271::t_5350f12c4b018e 13-14,16-18,20-23,47-60,65-71
+apps/dataexplorer/src/components/DecodedBinary/useDecodedBinaryObject.ts
+  s_ec4f6fbe9f1271::t_dbfca2a196a074 27-28,31,43,53,60,63-68
+  s_ec4f6fbe9f1271::t_409a50dba3cdb1 1,4,6,9-10,23-26,29-30,35,41,51,61-62,72
+apps/dataexplorer/src/lib/detect-binary-format.ts
+  s_ec4f6fbe9f1271::t_e692f5ffb36551 216
+  s_ec4f6fbe9f1271::t_81178b8c1736b5 1,56-110,120-122,134-141,143,145-182,185-198,206-215,217-243
+  s_ec4f6fbe9f1271::t_69279bf29eb5b1 2-55,111-119,123-133,142,144,183-184,199-205,244
+  s_ec4f6fbe9f1271::t_1913f110f2450c 245-247
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "27a4a8af68572ada1b4acf311b8d0c77b960c24b",
+  "prompts": {},
+  "humans": {
+    "h_01a678388e8a0d": {
+      "author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  },
+  "sessions": {
+    "s_ec4f6fbe9f1271": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e15e26bb-013f-4944-90fc-54f2ce49b3d5",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  }
+}
