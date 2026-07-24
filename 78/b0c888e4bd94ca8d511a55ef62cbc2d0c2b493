@@ -1,0 +1,109 @@
+packages/ui/src/components/button.tsx
+  s_ff1cfb8c2036ab::t_2e4366022feeb7 20,23-26
+apps/dataexplorer/src/components/StaticTabView.tsx
+  h_90186079e5a8a0 30,39
+apps/dataexplorer/src/components/AiActions/AiModalShell.tsx
+  s_ff1cfb8c2036ab::t_7cf44c59fd3115 27,43,45
+apps/dataexplorer/src/components/Console/ConsolePanel.tsx
+  h_90186079e5a8a0 441
+apps/dataexplorer/src/components/MethodExecutor/RuntimeArgumentsEditor.tsx
+  h_90186079e5a8a0 501
+apps/dataexplorer/src/components/AssistantMetadataEditor/AssistantMetadataEditor.tsx
+  h_90186079e5a8a0 426,717,895
+apps/dataexplorer/src/components/AiActions/ai-actions.css
+  s_ff1cfb8c2036ab::t_c451967ae54fa5 97,110,162
+apps/desktop/src/components/AboutDialog.tsx
+  s_ff1cfb8c2036ab::t_0a9ee1c076bfb6 141,151,179,226
+packages/ui/src/components/tabs.tsx
+  s_ff1cfb8c2036ab::t_fc5af1096fcdeb 14,29
+apps/dataexplorer/src/components/WelcomeScreen.tsx
+  h_90186079e5a8a0 280,283,287,290,609
+apps/dataexplorer/tailwind.config.js
+  s_ff1cfb8c2036ab::t_53cd7805bcb86e 17,19-23
+packages/ui/src/components/dialog.tsx
+  s_ff1cfb8c2036ab::t_fc5af1096fcdeb 35,42
+apps/dataexplorer/src/components/MethodExecutor/MethodSelector.tsx
+  h_90186079e5a8a0 112,170
+apps/dataexplorer/src/components/LoadingScreen.tsx
+  h_90186079e5a8a0 24-26,33,38,75,86
+apps/dataexplorer/src/components/EntityViewer.tsx
+  h_90186079e5a8a0 1494
+apps/dataexplorer/src/components/EmptyPanel.tsx
+  h_90186079e5a8a0 119,123
+  s_ff1cfb8c2036ab::t_0c42b84d5ac960 70
+apps/dataexplorer/src/components/KeyboardShortcutsModal.tsx
+  h_90186079e5a8a0 226
+apps/desktop/src/components/ConnectionHomeUpdateCard.tsx
+  s_ff1cfb8c2036ab::t_0a9ee1c076bfb6 316,320,536
+apps/dataexplorer/src/styles/assistant-theme-bridge.css
+  s_ff1cfb8c2036ab::t_fc5af1096fcdeb 6-7
+apps/desktop/src/components/ConnectionCard.tsx
+  s_ff1cfb8c2036ab::t_0a9ee1c076bfb6 81
+apps/dataexplorer/src/components/AccessKeyScreen.tsx
+  h_90186079e5a8a0 54
+  s_ff1cfb8c2036ab::t_0f36b05fbcf692 53,55,65,78,81
+apps/dataexplorer/src/components/HttpClient/HttpFilePicker.tsx
+  h_90186079e5a8a0 168,176
+apps/dataexplorer/src/components/CommandPalette/GoToMode.tsx
+  h_90186079e5a8a0 90
+apps/dataexplorer/src/components/MethodExecutor/MethodRunHistory.tsx
+  h_90186079e5a8a0 218
+apps/dataexplorer/src/components/EntityForm.tsx
+  h_90186079e5a8a0 306
+packages/ui/src/components/restore-db-modal.tsx
+  s_ff1cfb8c2036ab::t_fc5af1096fcdeb 201,211,234,281,284,478
+apps/dataexplorer/src/components/EntityList.tsx
+  h_90186079e5a8a0 754,762,769
+apps/desktop/src/components/ConnectionScreen.tsx
+  s_ff1cfb8c2036ab::t_0a9ee1c076bfb6 595,664-665,681,690,786-787,856,874,939,958,965,1117,1292,1304,1311,1352,1380,1393,1401,1405,1517-1518,1533,1542
+packages/ui/src/styles/globals.css
+  s_ff1cfb8c2036ab::t_53cd7805bcb86e 2-5
+packages/ui/src/components/popover.tsx
+  s_ff1cfb8c2036ab::t_fc5af1096fcdeb 18
+apps/dataexplorer/src/components/MethodExecutor/MethodExecutor.tsx
+  h_90186079e5a8a0 191-192,194,251
+apps/dataexplorer/src/components/AssistantMetadataEditor/assistant-metadata-editor.css
+  s_ff1cfb8c2036ab::t_c451967ae54fa5 270,314,339,383,420,466,498,639
+apps/dataexplorer/src/assistant/assistant-chatbot.css
+  s_ff1cfb8c2036ab::t_c451967ae54fa5 56,75,96,163,180,214,349,445
+apps/dataexplorer/src/components/SettingsPage.tsx
+  h_90186079e5a8a0 632,634
+apps/desktop/tailwind.config.js
+  s_ff1cfb8c2036ab::t_53cd7805bcb86e 17,19-23
+apps/dataexplorer/src/components/DataclassGraph.tsx
+  s_ff1cfb8c2036ab::t_c451967ae54fa5 2166,2202
+apps/dataexplorer/src/components/AiActions/AiTaskInteractiveHost.tsx
+  h_90186079e5a8a0 92
+apps/dataexplorer/src/components/EmptyState.tsx
+  h_90186079e5a8a0 22,29
+apps/dataexplorer/src/components/Sidebar/SidebarList.tsx
+  h_90186079e5a8a0 57
+packages/ui/tailwind.config.js
+  s_ff1cfb8c2036ab::t_53cd7805bcb86e 8,10-14
+packages/ui/src/components/markdown.css
+  s_ff1cfb8c2036ab::t_c451967ae54fa5 187,239,248,256,273,285,305,333
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "78b0c888e4bd94ca8d511a55ef62cbc2d0c2b493",
+  "prompts": {},
+  "humans": {
+    "h_01a678388e8a0d": {
+      "author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    },
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_ff1cfb8c2036ab": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "ab0ee496-0f03-411b-8cca-50ac4671c260",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
