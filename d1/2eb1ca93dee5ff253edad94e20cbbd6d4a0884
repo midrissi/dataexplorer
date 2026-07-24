@@ -1,0 +1,24 @@
+apps/docs/.vitepress/theme/custom.css
+  s_94241e00ca55b1::t_9711482032adb0 900-1054
+Dockerfile
+  s_94241e00ca55b1::t_3ef38545fd3d98 17,28
+apps/docs/.vitepress/theme/components/DownloadStats.vue
+  s_94241e00ca55b1::t_db64cc45305691 80,84,86,91-94,97-99,106-171
+  s_94241e00ca55b1::t_75ec3cd8e3f2cb 19-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "d12eb1ca93dee5ff253edad94e20cbbd6d4a0884",
+  "prompts": {},
+  "sessions": {
+    "s_94241e00ca55b1": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "4614c993-e944-4331-b57f-a0ed00423afa",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

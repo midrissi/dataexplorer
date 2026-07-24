@@ -1,0 +1,38 @@
+packages/ui/src/components/button.tsx
+  s_3648d913cfeca9::t_ba0102f961de3b 23-24
+apps/dataexplorer/src/components/EntityViewer.tsx
+  s_3648d913cfeca9::t_5af0cf3b3e714f 671-672,690,696-697,699,704-705,712-713,720-721,727-730,732-735,737-739,742-745,748-769,771
+  s_3648d913cfeca9::t_b4fdf7d0a0fdc4 2587-2594,2624,2636-2646
+  s_3648d913cfeca9::t_5c2676da7a1282 2727,2730,2733-2734,2737-2738,2741-2742,2745
+  s_3648d913cfeca9::t_d77a6eb6233614 2584-2586
+  s_3648d913cfeca9::t_bac34d2224abae 2724-2726
+  s_3648d913cfeca9::t_48c20bc2f5de60 2746
+  s_3648d913cfeca9::t_a37717b28de551 2675,2758
+apps/dataexplorer/src/components/EntityList.tsx
+  s_3648d913cfeca9::t_63ea66d14e7903 479-480,482,484-487,489,496,502-509,511,517,523,529,542
+apps/dataexplorer/src/components/MethodExecutor/MethodExecutor.tsx
+  s_3648d913cfeca9::t_772dfbf9f2df86 205
+apps/dataexplorer/src/components/HttpClient/HttpClient.tsx
+  s_3648d913cfeca9::t_83c443f761df2d 501
+apps/dataexplorer/src/components/MethodExecutor/ResultPanel.tsx
+  s_3648d913cfeca9::t_973fb0c535614f 50,52-67
+  s_3648d913cfeca9::t_e402fca64a8f17 172-190,193-199,202-227
+  s_3648d913cfeca9::t_4b57ee247531d5 131-132,164
+  s_3648d913cfeca9::t_b248a2ff5bfdb8 2-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "bdbf6a1acc97a7ff58ee901d358de4703672d6ba",
+  "prompts": {},
+  "sessions": {
+    "s_3648d913cfeca9": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "4a56fda0-796e-44ba-8939-ab4c051e5950",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

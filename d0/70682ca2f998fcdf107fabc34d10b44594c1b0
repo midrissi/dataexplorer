@@ -1,0 +1,134 @@
+apps/dataexplorer/src/components/Layout.tsx
+  s_8ab047ebe415e8::t_cd1700648f966f 528
+  s_8ab047ebe415e8::t_bee09632b7f551 884,893
+  s_8ab047ebe415e8::t_419ca5fe81110d 127
+  s_8ab047ebe415e8::t_9a04cab1649b53 79
+  s_8ab047ebe415e8::t_c728373e91ed80 156,158,161,165-175,183
+apps/dataexplorer/src/lib/eventBus.ts
+  s_8ab047ebe415e8::t_5ff33834dd37a7 6,25,44-45
+apps/dataexplorer/src/components/ViewportWarningFooterControl.tsx
+  s_8ab047ebe415e8::t_9dec6c700348f0 110-118
+  s_8ab047ebe415e8::t_4cb04da08db7cb 1,3-33,35-86,88-92,94-102,105-109,119,121-153
+  s_8ab047ebe415e8::t_47e90978ea7178 2
+  s_8ab047ebe415e8::t_526bf07ef655b4 93,104,120
+  s_8ab047ebe415e8::t_8a736177b3ec5b 87
+  s_8ab047ebe415e8::t_9e0099e25bb6e1 34
+  s_8ab047ebe415e8::t_f4b666fb474880 103
+apps/dataexplorer/src/i18n/en.ts
+  s_8ab047ebe415e8::t_b1581432c5d926 1165,1169-1170,1172-1173,1176-1177
+  s_8ab047ebe415e8::t_4fb11817c31764 1002
+  s_94241e00ca55b1::t_eb8d2b26ff941b 1272-1278
+  s_8ab047ebe415e8::t_cdce9cf62b9261 264-283
+  s_8ab047ebe415e8::t_2aef1ada8a4f7b 53-54
+  s_8ab047ebe415e8::t_d07fe8862bf911 1078-1079,1083
+  s_8ab047ebe415e8::t_b53123c8e9a0f8 1049-1050
+apps/dataexplorer/src/providers/KeyboardShortcutsProvider.tsx
+  s_8ab047ebe415e8::t_970a660a28d940 25,62-64,68-69,87,89-95,101-103
+apps/dataexplorer/src/i18n/fr.ts
+  s_8ab047ebe415e8::t_849966c71a8520 57-58
+  s_8ab047ebe415e8::t_4cd180276c2c14 1093-1094,1099
+  s_8ab047ebe415e8::t_15e9705cc824fb 1181,1186-1188,1190-1191,1194-1195
+  s_8ab047ebe415e8::t_504dae4c4385e7 1017
+  s_94241e00ca55b1::t_d67518e82ec207 1290-1296
+  s_8ab047ebe415e8::t_9727436386d002 1064-1065
+  s_8ab047ebe415e8::t_751a3d0f872666 270-289
+apps/dataexplorer/src/components/Sidebar/Sidebar.tsx
+  s_94241e00ca55b1::t_8e0c1c356b37fd 5-10,17,24-25
+apps/dataexplorer/src/i18n/es.ts
+  s_8ab047ebe415e8::t_38a927fe0a98df 1014
+  s_94241e00ca55b1::t_35f27a6e228b91 1095-1096
+  s_8ab047ebe415e8::t_42f5b09e5ac27c 1090-1091
+  s_94241e00ca55b1::t_071cd2a01761f7 1287-1293
+  s_8ab047ebe415e8::t_92055bc12427ca 269-288
+  s_8ab047ebe415e8::t_4b511736e19b23 1178,1182-1184,1186-1187,1190-1191
+  s_8ab047ebe415e8::t_13d60d1ef3922e 1061-1062
+  s_8ab047ebe415e8::t_cf7e61cdce3545 57-58
+apps/dataexplorer/src/components/EntityDataGrid.tsx
+  s_8ab047ebe415e8::t_12a0db869f674d 29
+  s_8ab047ebe415e8::t_1c6567e39a12c8 252-254,256-260,263,268,271
+  s_8ab047ebe415e8::t_f3d5a98843e028 1126-1127
+  s_8ab047ebe415e8::t_c785eae51b2f6b 255
+  s_8ab047ebe415e8::t_7abddfaaff365c 1132,1139,1148-1150
+apps/dataexplorer/src/components/Sidebar/types.ts
+  s_94241e00ca55b1::t_41945be4deafdd 2,8
+apps/dataexplorer/src/store/settings.selectors.test.tsx
+  s_94241e00ca55b1::t_b2c6390f9ca415 98
+  s_94241e00ca55b1::t_02bffe417937dd 23
+  s_94241e00ca55b1::t_9b6e6719720c98 83
+apps/dataexplorer/src/components/EntityViewer.tsx
+  s_94241e00ca55b1::t_0d999ce9a6bd48 678-681
+  s_94241e00ca55b1::t_b77d179ae2faa6 652-677,682-723,725-738,740-762,764-777
+  s_94241e00ca55b1::t_2688af32ac740a 68
+  s_94241e00ca55b1::t_35f27a6e228b91 2,763
+  s_94241e00ca55b1::t_99f600e77760e8 724,739
+  s_94241e00ca55b1::t_d208fdc41c1333 1951-1962
+apps/dataexplorer/src/store/settings.test.ts
+  s_94241e00ca55b1::t_af20133aec0836 722-728
+  s_94241e00ca55b1::t_c79c6d2559bb7b 25
+apps/dataexplorer/src/components/CommandPalette/GoToMode.tsx
+  s_8ab047ebe415e8::t_30b8b602ae41c6 2,6-7,9-11,15,22-24,28,32-39,42-43,48-50,52,62,74-75,79-89,92-95,97-99,104-114,119,121-145,147,152-158,163-165
+apps/dataexplorer/src/components/CommandPalette/index.tsx
+  s_8ab047ebe415e8::t_1eeb0422618ffa 406,410-412,416,418-419,425
+  s_8ab047ebe415e8::t_dd0039314f26b3 486-488,491
+  s_8ab047ebe415e8::t_3607f5276413b6 563-569
+  s_8ab047ebe415e8::t_2415747a6796bb 39,53-55,69-70
+  s_8ab047ebe415e8::t_02a644a66f1f64 134,138-139,154-156,158,167
+  s_8ab047ebe415e8::t_c1f0733f851bad 580
+  s_8ab047ebe415e8::t_21bb2977ee6344 194-203,244,250-263
+  s_8ab047ebe415e8::t_332267ac936f39 71
+apps/dataexplorer/src/lib/api.ts
+  s_94241e00ca55b1::t_463db0b27d7ec7 483-487
+apps/dataexplorer/src/lib/commands.tsx
+  s_8ab047ebe415e8::t_66d44b4bda3183 597
+  s_8ab047ebe415e8::t_8ea3c746ae2503 12
+  s_8ab047ebe415e8::t_d1149c9af7b47b 494-506
+apps/docs/.vitepress/theme/components/DownloadDesktop.vue
+  s_8ab047ebe415e8::t_238a52f15a9d24 280-295,325-340
+  s_8ab047ebe415e8::t_727b955f1a1f7e 8,20,28
+  s_8ab047ebe415e8::t_f5378444df9d55 217-232
+  s_8ab047ebe415e8::t_76d939158a760b 148
+  s_8ab047ebe415e8::t_4626ffe95230aa 69-70,92
+apps/dataexplorer/src/components/CommandPalette/types.ts
+  s_8ab047ebe415e8::t_951c126c19825d 10
+apps/dataexplorer/src/components/EntityList.tsx
+  s_8ab047ebe415e8::t_6dfb23a276e6df 531
+  s_8ab047ebe415e8::t_09858102664cc0 440,466-478,496
+apps/dataexplorer/src/store/settings.ts
+  s_94241e00ca55b1::t_13ed6e1992c180 171-174
+  s_94241e00ca55b1::t_b5821cc0d6ef72 309-320,322-325
+  s_94241e00ca55b1::t_552997e0411013 671
+  s_94241e00ca55b1::t_5e4503a36d90bd 771
+  s_94241e00ca55b1::t_cdf8a97716f8af 2294
+  s_94241e00ca55b1::t_f349cbf3c4e71c 2960-2962
+  s_94241e00ca55b1::t_b482debffb7e76 725-727
+  s_94241e00ca55b1::t_4f3f65fc0893dd 2230-2233
+  s_94241e00ca55b1::t_6df246bc8e19fa 2167
+  s_94241e00ca55b1::t_6ccce92eb1b4d0 2564
+  s_94241e00ca55b1::t_f3de26840357d7 2610,2633,2663-2666
+  s_94241e00ca55b1::t_6b71197e955973 246-249
+  s_94241e00ca55b1::t_b56c5148c6b952 321
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "d070682ca2f998fcdf107fabc34d10b44594c1b0",
+  "prompts": {},
+  "sessions": {
+    "s_8ab047ebe415e8": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "6fd02e1c-b498-4242-8971-4370e3311b68",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_94241e00ca55b1": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "4614c993-e944-4331-b57f-a0ed00423afa",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
