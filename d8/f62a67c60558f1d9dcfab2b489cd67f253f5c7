@@ -1,0 +1,51 @@
+apps/dataexplorer/src/main.tsx
+  s_ec4f6fbe9f1271::t_8a425b85aacee8 3,8,18-24
+apps/dataexplorer/src/providers/Base64DecoderProvider.tsx
+  s_ec4f6fbe9f1271::t_cbd5a6e1a3f476 1-14
+apps/dataexplorer/src/components/BinaryObjectViewer.tsx
+  s_ec4f6fbe9f1271::t_9035b1f15a1cb6 611,630,634,638,647,653
+packages/base64-decoder/src/index.ts
+  s_ec4f6fbe9f1271::t_d018d339bc41b0 16,45
+  s_ec4f6fbe9f1271::t_ff566494e8b791 8-15,17-20,24,26-27,30-41,51
+  s_ec4f6fbe9f1271::t_15910cc54e8af2 21-23,25,28-29
+apps/dataexplorer/src/lib/http-client.ts
+  s_ec4f6fbe9f1271::t_689a72eef4ab38 16
+apps/desktop/vite.config.ts
+  s_ec4f6fbe9f1271::t_31e9d3bcbc3eea 79-96
+packages/base64-decoder/src/index.test.ts
+  s_ec4f6fbe9f1271::t_fe78226f4a52f9 1-2
+  s_ec4f6fbe9f1271::t_48935b1958cd10 75-78
+apps/desktop/src/main.tsx
+  s_ec4f6fbe9f1271::t_a89916211e78fd 2,5,14-20
+apps/dataexplorer/vite.config.ts
+  s_ec4f6fbe9f1271::t_c3758b9ec00ba8 73-88
+apps/dataexplorer/src/components/DecodedBinary/PayloadBinaryTabs.tsx
+  s_ec4f6fbe9f1271::t_71cb49d0b57572 205,223,227,231,240,246
+apps/desktop/src/lib/updater.ts
+  s_ec4f6fbe9f1271::t_6ca03909b7d6ea 1,17-19
+apps/dataexplorer/src/components/AiActions/AiTaskHistory.tsx
+  s_ec4f6fbe9f1271::t_eb1b663972787b 216,218-224
+  s_ec4f6fbe9f1271::t_9fe150512e3710 24
+  s_ec4f6fbe9f1271::t_3fb9c229397de9 2-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "d8f62a67c60558f1d9dcfab2b489cd67f253f5c7",
+  "prompts": {},
+  "humans": {
+    "h_01a678388e8a0d": {
+      "author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  },
+  "sessions": {
+    "s_ec4f6fbe9f1271": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e15e26bb-013f-4944-90fc-54f2ce49b3d5",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
