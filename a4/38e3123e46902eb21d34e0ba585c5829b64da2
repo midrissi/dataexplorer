@@ -1,0 +1,27 @@
+packages/e2e/tests/pages/method-executor.page.ts
+  s_0f080f579a042f::t_c33b8d75528c50 21
+packages/ui/src/components/segmented-control.tsx
+  s_0f080f579a042f::t_b4a53e73d080ac 17-18,32,39,55-56,63
+apps/dataexplorer/src/components/AssistantMetadataEditor/AssistantMetadataEditor.tsx
+  s_0f080f579a042f::t_1452efd9088883 1073
+  s_0f080f579a042f::t_3af424dbb92554 66-71
+  s_0f080f579a042f::t_bc8fdeb7dbef25 1074
+  s_0f080f579a042f::t_cc5197512c66b1 7,18-19
+  s_0f080f579a042f::t_9e2703f8ca5e8a 1071-1072,1075-1085
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "a438e3123e46902eb21d34e0ba585c5829b64da2",
+  "prompts": {},
+  "sessions": {
+    "s_0f080f579a042f": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "79e204c8-2a16-4397-abb9-9717d01170b6",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
