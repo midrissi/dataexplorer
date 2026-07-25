@@ -1,0 +1,21 @@
+.github/workflows/deploy-docs.yml
+  s_0f080f579a042f::t_65a155fce7ec9e 10,17-18
+apps/docs/guide/getting-started.md
+  s_0f080f579a042f::t_06013d05f1cd34 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "6e9ab9eef3531fc970ff2ad9753eba74f39a37ac",
+  "prompts": {},
+  "sessions": {
+    "s_0f080f579a042f": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "79e204c8-2a16-4397-abb9-9717d01170b6",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
