@@ -1,0 +1,21 @@
+apps/dataexplorer/src/store/desktop-updater.test.ts
+  s_ef0e5e39f2f617::t_98504b69d12285 1
+biome.json
+  s_ef0e5e39f2f617::t_7638fc21609135 81-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "30ef52de89902f66e034adfc8b8e29eadd0dd4ae",
+  "prompts": {},
+  "sessions": {
+    "s_ef0e5e39f2f617": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "623788d1-d6fc-44d0-bcc7-eab9c00932d6",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

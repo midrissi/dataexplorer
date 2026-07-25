@@ -1,0 +1,39 @@
+apps/dataexplorer/src/components/EntityViewer.tsx
+  s_55acc11c937195::t_927bba2a321b2b 2640
+  s_55acc11c937195::t_d12acdcf4d373e 2628-2639,2641-2645
+apps/dataexplorer/src/components/MethodExecutor/detect-method-result.test.ts
+  s_55acc11c937195::t_d56a9fbd2270fc 12-32
+apps/dataexplorer/src/i18n/es.ts
+  s_55acc11c937195::t_eb6e7024c9584c 905-906
+.github/workflows/desktop.yml
+  s_55acc11c937195::t_4499c3e9a39bce 57-58
+  s_55acc11c937195::t_410f71f23074ea 263-284
+apps/dataexplorer/src/components/MethodExecutor/ResultPanel.tsx
+  s_55acc11c937195::t_8667dc655be042 135
+  s_55acc11c937195::t_9a43ce9b5361e4 41,46
+  s_55acc11c937195::t_9cf072422035c2 165-170,173
+  s_55acc11c937195::t_6e7455e15cb7ea 3,7,16-25,35-40,42-45,47-48,87,136
+  s_55acc11c937195::t_053702e10af83c 26-34
+apps/dataexplorer/src/i18n/en.ts
+  s_55acc11c937195::t_1951928a64605f 899-900
+apps/dataexplorer/src/components/MethodExecutor/detect-method-result.ts
+  s_55acc11c937195::t_d8c6a07ada82a8 47-57
+apps/dataexplorer/src/i18n/fr.ts
+  s_55acc11c937195::t_562cb4b0fa78a8 908-909
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "3e5499911c0c572e406253b864454231e14ebbc0",
+  "prompts": {},
+  "sessions": {
+    "s_55acc11c937195": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e0fbfa67-3d6e-4d73-ade7-888104f4d1e0",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  }
+}

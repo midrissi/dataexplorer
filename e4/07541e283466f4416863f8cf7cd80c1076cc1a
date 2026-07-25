@@ -1,0 +1,24 @@
+apps/dataexplorer/src/components/WelcomeScreen.tsx
+  s_f4e77b47212213::t_646ef7dbe9c9ce 10
+  s_f4e77b47212213::t_3c119c1a5ac554 286-293,295,302,304
+  s_f4e77b47212213::t_4941094f32ccad 407-412
+  s_f4e77b47212213::t_fa52a37fd64a70 696-701
+  s_f4e77b47212213::t_0bf0fca093f2b4 249-250,253-256,261-262,301,303,305
+  s_f4e77b47212213::t_5f4f992c7423f8 607-612
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "e407541e283466f4416863f8cf7cd80c1076cc1a",
+  "prompts": {},
+  "sessions": {
+    "s_f4e77b47212213": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "11fc33ac-d1d4-43ea-8597-76bcd07cc1cd",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+apps/dataexplorer/src/components/AssistantToolsSettings.tsx
+  s_a272807b6d3988::t_344dcaac015ea7 88,112-118,120-125
+  s_a272807b6d3988::t_a804ce957b1ba3 119
+  s_a272807b6d3988::t_47e5436b23d2c6 181-183
+  s_a272807b6d3988::t_1b9f055cb02ab4 203
+  s_a272807b6d3988::t_d7adad9b5e55e4 143
+  s_a272807b6d3988::t_392262e7e30418 18
+  s_a272807b6d3988::t_15a5dc3a4e862d 63-87
+  s_a272807b6d3988::t_b3315dad9c4838 250-262,264-271
+apps/dataexplorer/src/assistant/method-tools.ts
+  s_a272807b6d3988::t_ca1290c96ca13a 30-34,41-43,48,58,82-85
+  s_a272807b6d3988::t_b5bed9cf19eb34 56-57
+  s_a272807b6d3988::t_13312b1530c7fa 69
+  s_a272807b6d3988::t_708f33ac89e97c 2-5,19-28
+  s_a272807b6d3988::t_573b219d1dfd2b 14,16-18,35-40,44-47,49-55
+apps/dataexplorer/src/lib/generate-metadata-description.ts
+  s_a272807b6d3988::t_7509b8a09c82d7 21
+  s_a272807b6d3988::t_1f52f3e39bd658 19-20
+apps/dataexplorer/src/assistant/tool-catalog.test.ts
+  s_a272807b6d3988::t_3fcde0e5d7d5c2 10
+  s_a272807b6d3988::t_58fd1c25b51f55 105-133
+packages/rest/src/types/catalog.ts
+  s_a272807b6d3988::t_aa04dea02f1d0e 53
+packages/rest/src/operations/functions.test.ts
+  s_a272807b6d3988::t_2de8c84c0aae01 1-2,8-20,23
+  s_a272807b6d3988::t_ad2cb5fe1dd67c 3-7,21-22,24-26,28-39
+apps/dataexplorer/src/assistant/tool-catalog.ts
+  s_a272807b6d3988::t_4f0804596dc1a1 245-254
+  s_a272807b6d3988::t_2d907691ae2f88 279
+  s_a272807b6d3988::t_482d7b9be70675 319-323
+apps/dataexplorer/src/assistant/system-prompt.md
+  s_a272807b6d3988::t_e77ced1766290c 13-14,18-19,21
+  s_a272807b6d3988::t_77493ed55097b0 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "17b245485274c2a5632d68c07163807b35964d13",
+  "prompts": {},
+  "sessions": {
+    "s_a272807b6d3988": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "4345e518-2ac0-43a8-949e-fd6eac72494f",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+apps/dataexplorer/src/index.css
+  s_a272807b6d3988::t_ba957daa8fd43d 256-261
+  s_a272807b6d3988::t_530266f77cad19 234-239
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "848606c7780adef37860b726e41d74c2e94519a1",
+  "prompts": {},
+  "sessions": {
+    "s_a272807b6d3988": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "4345e518-2ac0-43a8-949e-fd6eac72494f",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

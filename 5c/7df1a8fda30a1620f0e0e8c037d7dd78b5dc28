@@ -1,0 +1,28 @@
+apps/dataexplorer/src/store/tabs.ts
+  s_f28629a66cc428::t_ea5d72d497b743 422-429
+  s_f28629a66cc428::t_eda133b07d6fd1 608-610,612-614
+  s_f28629a66cc428::t_491034dc1535df 543
+  s_f28629a66cc428::t_71e669f4bcd2c4 796-798,804-814
+  s_f28629a66cc428::t_a661b992d1e994 1168-1196
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.3",
+  "base_commit_sha": "5c7df1a8fda30a1620f0e0e8c037d7dd78b5dc28",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_f28629a66cc428": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "42a33e58-b0ae-4615-8a95-51bf6aef8576",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

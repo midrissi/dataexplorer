@@ -1,0 +1,19 @@
+apps/dataexplorer/src/assistant/llm-config.ts
+  s_8b454f2e01dd43::t_f06092726af50d 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.10",
+  "base_commit_sha": "11a188cd27c579ff05b0bf76a685b884ccf3e5f2",
+  "prompts": {},
+  "sessions": {
+    "s_8b454f2e01dd43": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "edf90109-14d2-43cd-be98-dbcc981c2995",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

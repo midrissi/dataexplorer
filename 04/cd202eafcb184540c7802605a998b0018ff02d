@@ -1,0 +1,195 @@
+apps/dataexplorer/src/content/release-notes.es.md
+  s_b71cb5d9145b31::t_8ae7812e200081 5-56
+apps/dataexplorer/src/store/settings.selectors.test.tsx
+  s_cbd332dfe12cb8::t_d9b4114b0ef13b 1-98,100,102-105,107-110
+  s_cbd332dfe12cb8::t_c98b018bf19a1e 99,101
+  s_cbd332dfe12cb8::t_a2cce6db26065f 106
+scripts/coverage-report.ts
+  s_cbd332dfe12cb8::t_046e50ffc9d605 105
+  s_cbd332dfe12cb8::t_e9916cfafd95a7 30-31
+  s_cbd332dfe12cb8::t_3ba02d9602f64e 21,24-25,32-33
+  s_cbd332dfe12cb8::t_3c76ed9ca945be 28-29
+packages/rest-server/src/store.test.ts
+  s_cbd332dfe12cb8::t_2d61d05e81ca66 206,214,216
+  s_cbd332dfe12cb8::t_195044273f8fd5 258,278-286
+  s_cbd332dfe12cb8::t_60006b625b7b1d 197-204
+  s_cbd332dfe12cb8::t_ee786581d2c9dd 268-277
+  s_cbd332dfe12cb8::t_ce03c2cd19d179 205,207-213,215,217-219
+  s_cbd332dfe12cb8::t_8168c47ba7b510 289-297
+  s_cbd332dfe12cb8::t_3778578d4b575e 2
+  s_cbd332dfe12cb8::t_b30dfbdf95d68a 259-267
+  s_cbd332dfe12cb8::t_126369e132adef 287-288
+  s_cbd332dfe12cb8::t_7c881cdcc68181 89-94
+  s_cbd332dfe12cb8::t_c107af7ce29b0a 163-173
+apps/dataexplorer/src/assistant/ui-tools/settings-tools.test.ts
+  s_cbd332dfe12cb8::t_fa23f37b3239ac 33,35,37,40,44-45,47,49-61
+  s_cbd332dfe12cb8::t_e332ee5bcbd63a 1-32,34,36,38-39,41-43,46,48,62-67,69-72,80-83,85,88,95-97,99-106,118-122,126,143-156,158-160
+  s_cbd332dfe12cb8::t_055d260a8e459d 157
+  s_cbd332dfe12cb8::t_d6f6b6a2795960 127-135
+  s_cbd332dfe12cb8::t_476be9a4916fce 84,86-87,89-94,98,107-117,123-125,136-142
+  s_cbd332dfe12cb8::t_890b22e890ea1a 68,73-79
+apps/dataexplorer/src/test-rest-mock.ts
+  s_cbd332dfe12cb8::t_dd9d2d98ca7164 129
+  s_cbd332dfe12cb8::t_a9677589753f98 103
+apps/dataexplorer/src/assistant/tool-catalog.ts
+  s_b71cb5d9145b31::t_1db41bcb16987e 177
+apps/dataexplorer/src/i18n/fr.ts
+  s_b71cb5d9145b31::t_9139f2463cd142 362
+  s_b71cb5d9145b31::t_fbb99775bf194d 372
+apps/dataexplorer/src/assistant/ui-tools/settings.ts
+  s_b71cb5d9145b31::t_405e7725671230 115-116,122
+  s_b71cb5d9145b31::t_6f15b290b9ef5c 3,14-22
+  s_b71cb5d9145b31::t_494662f81237a4 134-158
+apps/dataexplorer/src/assistant/ui-tools/help.ts
+  s_b71cb5d9145b31::t_5c278a539eab60 3,5,12-35,37-56
+scripts/generate-coverage-html.ts
+  s_cbd332dfe12cb8::t_52075b17d119ff 21-22,25,27-28
+  s_cbd332dfe12cb8::t_cc4a411e32c7e0 23-24,26
+  s_cbd332dfe12cb8::t_12d53c6b8fe5b6 116,122,124-126,128,133,137-138,148,150-157,159
+  s_cbd332dfe12cb8::t_1c60571f5038dd 119-120
+  s_cbd332dfe12cb8::t_1b8dd178532426 1-6,8-20,29-89,92-93,95-112,117-118,121,123,127,129-132,134-136,139-147,149,158,160-196,198-200,202-500
+  s_cbd332dfe12cb8::t_e4c12bc3dad855 90,94
+  s_cbd332dfe12cb8::t_f04fd9ddc42e97 7
+  s_cbd332dfe12cb8::t_8de2b59f38e0a0 91
+  s_cbd332dfe12cb8::t_869186da345829 113-115
+  s_cbd332dfe12cb8::t_2182cad7289775 197,201
+packages/rest/src/core/http-client.test.ts
+  s_cbd332dfe12cb8::t_5b7c8a5ee63ca3 348-388,397-401
+  s_cbd332dfe12cb8::t_564bcf2d1126d4 258-280
+  s_cbd332dfe12cb8::t_a235150662adf5 335-344
+  s_cbd332dfe12cb8::t_333b91d0c09b8e 423-425
+  s_cbd332dfe12cb8::t_2a96454473b880 281
+  s_cbd332dfe12cb8::t_b5922698c60d3e 282-314,334
+  s_cbd332dfe12cb8::t_e4f6fedd486fbb 345-346
+  s_cbd332dfe12cb8::t_7b88dee57a1fc9 389-396
+  s_cbd332dfe12cb8::t_97013e34c1c3c1 419,426-427,446
+  s_cbd332dfe12cb8::t_8f32cec8c09109 315-333
+apps/dataexplorer/src/lib/shortcuts/utils.test.ts
+  s_cbd332dfe12cb8::t_0ec95c26623cd9 167-179,184-198
+packages/rest/src/utils/format.test.ts
+  s_cbd332dfe12cb8::t_5453bd483d92f4 49-50
+  s_cbd332dfe12cb8::t_e52b13e81d6a63 256-298
+  s_cbd332dfe12cb8::t_59f8eab06d174e 51-60
+  s_cbd332dfe12cb8::t_2832a6e021cd5b 45-48
+  s_cbd332dfe12cb8::t_e0b981397658c6 246-248
+apps/dataexplorer/src/assistant/system-prompt.md
+  s_b71cb5d9145b31::t_c91197725cc447 27-35
+apps/dataexplorer/src/assistant/ui-tools/commands.test.ts
+  s_cbd332dfe12cb8::t_2efea4d1df175a 32-37
+apps/dataexplorer/src/lib/api.test.ts
+  s_cbd332dfe12cb8::t_4de4a332403359 23
+  s_cbd332dfe12cb8::t_ba21bf0db1a89c 21,24-25
+  s_cbd332dfe12cb8::t_ac44ac057a513f 288-372
+  s_cbd332dfe12cb8::t_e4793b075c811c 18
+apps/dataexplorer/src/lib/command-context.test.ts
+  s_cbd332dfe12cb8::t_c4912f2bc7715c 38,40
+  s_cbd332dfe12cb8::t_3aefcbcaa6c0ae 1
+  s_cbd332dfe12cb8::t_69eb07cc14aa44 42
+  s_cbd332dfe12cb8::t_35c49d12c3690b 64-65
+  s_cbd332dfe12cb8::t_2f0743466c69c5 3-37,39,41,43-45,47,56,74-75
+  s_cbd332dfe12cb8::t_46fd56f06f4c4a 2
+  s_cbd332dfe12cb8::t_4a1d2d6aec9969 46,48-55,57-63,66-73
+apps/dataexplorer/src/i18n/es.ts
+  s_b71cb5d9145b31::t_f2e290f9718009 372
+  s_b71cb5d9145b31::t_7fe9b1b583ce52 362
+apps/dataexplorer/src/assistant/config-state.test.ts
+  s_b71cb5d9145b31::t_98f2ec5ac6921e 1-19,21-43,45,47-48
+  s_b71cb5d9145b31::t_5103035b4b850d 20
+  s_b71cb5d9145b31::t_dd2c0bf965bcfc 44,46
+apps/dataexplorer/package.json
+  s_b71cb5d9145b31::t_9e8c41b0d8a2f4 4
+.github/workflows/ci.yml
+  s_cbd332dfe12cb8::t_8debfbc2ffc7fa 217
+apps/dataexplorer/src/store/settings.test.ts
+  s_cbd332dfe12cb8::t_af225a1d198f73 635-667
+  s_cbd332dfe12cb8::t_c356c529e2ece7 476-490
+  s_cbd332dfe12cb8::t_06f9c5581a3dd2 552-554
+  s_cbd332dfe12cb8::t_381db9fdf5e55e 493-499,598-599
+  s_cbd332dfe12cb8::t_d8c57e99cb5cab 366,368-369
+  s_cbd332dfe12cb8::t_9bdef3a4476480 349-365,367
+  s_cbd332dfe12cb8::t_24a2b8ae07d6b4 492,600-623
+  s_cbd332dfe12cb8::t_71ff014427b17b 500-534,590-597
+  s_cbd332dfe12cb8::t_d6c144d9312d0d 551
+  s_cbd332dfe12cb8::t_426fd0ff829cef 627-630
+  s_cbd332dfe12cb8::t_5b55872b95051e 535-550,555-589
+  s_cbd332dfe12cb8::t_5d79aac98dbdba 491,624-626,631-634,668-714
+apps/dataexplorer/src/content/release-notes.fr.md
+  s_b71cb5d9145b31::t_b7fa4817103041 5-56
+apps/dataexplorer/src/store/tabs.selectors.test.tsx
+  s_cbd332dfe12cb8::t_b4ee51734e8823 25,38,45
+  s_cbd332dfe12cb8::t_9ddf8f3bd9235c 43
+  s_cbd332dfe12cb8::t_f296d28bb97ae0 11
+  s_cbd332dfe12cb8::t_377a997586abea 113
+  s_cbd332dfe12cb8::t_d8ee66d3963bcb 1,3-4,6-10,12-24,44,49,54,64-96,99-112,114-115
+  s_cbd332dfe12cb8::t_8cb6e749d36d7e 2,5
+  s_cbd332dfe12cb8::t_f7ccba1b6b0115 26-37,39-42,46-48,50-53,55-63
+  s_cbd332dfe12cb8::t_383b3c30cba605 97-98
+package.json
+  s_b71cb5d9145b31::t_bd3ec9dcc60643 3
+  s_cbd332dfe12cb8::t_6469ca12324f87 21
+apps/dataexplorer/src/content/release-notes.md
+  s_b71cb5d9145b31::t_9bf8406b5ce65f 5-56
+apps/dataexplorer/src/assistant/ui-tools/config-tools.test.ts
+  s_b71cb5d9145b31::t_2a866d368af4e0 1-2,4-37,55-101
+  s_cbd332dfe12cb8::t_5297771ddca46f 3
+  s_cbd332dfe12cb8::t_fcc6fbc80c5b1c 47,51
+  s_cbd332dfe12cb8::t_fa116b9ba7de92 38-46,48-50,52-54
+apps/dataexplorer/src/assistant/config.ts
+  s_b71cb5d9145b31::t_e291db76f24d5b 83
+apps/dataexplorer/src/store/tabs.test.ts
+  s_cbd332dfe12cb8::t_41a5dd393b8686 3,8
+  s_cbd332dfe12cb8::t_dd84a69b1ff204 600-648
+  s_cbd332dfe12cb8::t_ba1be44c3fa4b7 651-658,668,670,672-673,675,677-716
+  s_cbd332dfe12cb8::t_34b72b1982fb6d 575-599,649-650,717-732,772,774-775,777-790
+  s_cbd332dfe12cb8::t_50dff8acc7c64e 659-667
+  s_cbd332dfe12cb8::t_0a58adab933dd1 669,671,674,676
+  s_cbd332dfe12cb8::t_f9a487a7544762 773,776
+  s_cbd332dfe12cb8::t_2b3703ac0b9dc0 733-771
+apps/dataexplorer/src/store/index.test.ts
+  s_cbd332dfe12cb8::t_f6f4ce7ca1d6cc 1-79,81,83-238
+  s_cbd332dfe12cb8::t_9dbf437eb5287c 80,82
+apps/dataexplorer/src/lib/commands.test.ts
+  s_cbd332dfe12cb8::t_c2ceb597cf7dca 1-121,123-124,127-128,130-132,135,145-206
+  s_cbd332dfe12cb8::t_8bba3b50282824 122,125-126,129,133-134,136-144
+packages/rest-server/src/store.ts
+  s_cbd332dfe12cb8::t_9868e47ce760ed 6
+apps/dataexplorer/src/i18n/labels.test.ts
+  s_cbd332dfe12cb8::t_be70e8f306eab5 1-34
+apps/dataexplorer/src/i18n/en.ts
+  s_b71cb5d9145b31::t_0f515438aa1cea 356
+  s_b71cb5d9145b31::t_5d46b5309a1cfa 366
+  s_b71cb5d9145b31::t_cd8cf8fe9fd13e 442-447
+apps/dataexplorer/src/assistant/config-state.ts
+  s_b71cb5d9145b31::t_0c3dc194ae7679 1-87
+apps/dataexplorer/src/assistant/tool-catalog.test.ts
+  s_cbd332dfe12cb8::t_35403ae74c5393 45-50
+  s_cbd332dfe12cb8::t_3353ba3d688a61 1
+  s_cbd332dfe12cb8::t_41c20c2dd3cc19 5
+  s_cbd332dfe12cb8::t_fff8c073f95527 39-44
+  s_cbd332dfe12cb8::t_8ff1404e0f02ae 62-64,66-75,78-99
+  s_cbd332dfe12cb8::t_2d0da301a52c53 6-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "04cd202eafcb184540c7802605a998b0018ff02d",
+  "prompts": {},
+  "sessions": {
+    "s_b71cb5d9145b31": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "73952fcd-850c-4e65-8393-cd02766d43a3",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_cbd332dfe12cb8": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e456f5ec-304f-4101-ab0e-2cc89fa3a846",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

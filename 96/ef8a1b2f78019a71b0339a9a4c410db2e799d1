@@ -1,0 +1,21 @@
+apps/desktop/src-tauri/src/main.rs
+  s_c1ae985b8f6a76::t_8dcdd62580ecc0 38
+apps/desktop/src-tauri/Cargo.lock
+  s_c1ae985b8f6a76::t_8efe319e16df36 546
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "96ef8a1b2f78019a71b0339a9a4c410db2e799d1",
+  "prompts": {},
+  "sessions": {
+    "s_c1ae985b8f6a76": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "04a2b3ed-c0f6-4235-b6b4-1bad9ee06c90",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

@@ -1,0 +1,26 @@
+scripts/merge-all-lcov.ts
+  s_cbd332dfe12cb8::t_a783ba48e100b5 9
+  s_cbd332dfe12cb8::t_50792cfa080c0a 1-8,10-43
+packages/e2e/tests/helpers/app.ts
+  s_cbd332dfe12cb8::t_6151bef83c0271 15,20-26
+package.json
+  s_cbd332dfe12cb8::t_36c28207726756 21
+.github/workflows/ci.yml
+  s_cbd332dfe12cb8::t_12e45660c0df3f 60-62,72,76-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "17103d41fd468aa37430a5f24345876e59eebe5f",
+  "prompts": {},
+  "sessions": {
+    "s_cbd332dfe12cb8": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e456f5ec-304f-4101-ab0e-2cc89fa3a846",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

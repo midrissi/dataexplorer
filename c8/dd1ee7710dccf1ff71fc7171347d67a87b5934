@@ -1,0 +1,12 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "c8dd1ee7710dccf1ff71fc7171347d67a87b5934",
+  "prompts": {},
+  "humans": {
+    "h_01a678388e8a0d": {
+      "author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  }
+}

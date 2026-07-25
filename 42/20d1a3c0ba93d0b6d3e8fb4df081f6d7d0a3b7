@@ -1,0 +1,44 @@
+apps/dataexplorer/src/components/EntityDataGrid.tsx
+  s_f28629a66cc428::t_1ec7fa2b7accde 21,386
+  s_f28629a66cc428::t_c5d46c24f6388b 197,469-476
+  h_90186079e5a8a0 14,217-226,543-545,755-762,811-813,822-840,1026-1027,1036-1038
+apps/dataexplorer/src/lib/fieldPaths.ts
+  s_f28629a66cc428::t_1cfe598788a0bb 19-42
+apps/dataexplorer/src/components/EntityList.tsx
+  s_f28629a66cc428::t_85c08d0a128b44 114-128,695-697
+  s_f28629a66cc428::t_f18fda69e504f8 37-41,728,901,956,971,975-977,986-995,1101-1111
+  s_f28629a66cc428::t_66fdf82027fdd2 245,902,972-974,978-985
+  s_f28629a66cc428::t_0b79bff7d60d6e 36
+  s_f28629a66cc428::t_4c7e9157afcf47 1112-1114
+apps/dataexplorer/src/lib/api.ts
+  s_f28629a66cc428::t_43cb8518d8adb0 349
+apps/dataexplorer/src/components/FieldManager/index.tsx
+  s_f28629a66cc428::t_a24f4b838307e9 56-57,67,71
+apps/dataexplorer/src/components/EntityViewer.tsx
+  s_f28629a66cc428::t_a475ffe765df3d 489,494-513
+  s_f28629a66cc428::t_585552386fc4bf 563-565
+  s_f28629a66cc428::t_cb7cb1c823c201 514
+packages/rest/src/types/catalog.ts
+  s_f28629a66cc428::t_43cb8518d8adb0 32-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.3",
+  "base_commit_sha": "4220d1a3c0ba93d0b6d3e8fb4df081f6d7d0a3b7",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_f28629a66cc428": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "42a33e58-b0ae-4615-8a95-51bf6aef8576",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

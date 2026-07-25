@@ -1,0 +1,61 @@
+apps/desktop/src-tauri/capabilities/default.json
+  s_362b718d2bcdb9::t_37c7738646ba30 11-12
+package.json
+  s_17d1828cf25525::t_7517114ec4a0e6 34-38
+apps/desktop/src-tauri/Cargo.toml
+  s_362b718d2bcdb9::t_2eef0edb09e99d 25-28
+apps/desktop/src-tauri/tauri.conf.json
+  s_362b718d2bcdb9::t_0f090feebaf430 32,44-51
+apps/desktop/src/components/UpdateNotification.tsx
+  s_362b718d2bcdb9::t_bace0d9fa8bfb8 114-116,150,163,174
+  s_362b718d2bcdb9::t_52cce59b93649a 1-59,61-113,117-149,151-162,164-173,175-198,200-213
+  s_362b718d2bcdb9::t_fb0a83d3597c85 60
+  s_17d1828cf25525::t_8d5d0dacca4e0d 199
+apps/desktop/scripts/generate-updater-key.ts
+  s_362b718d2bcdb9::t_0575e5a31ce50b 1-90
+apps/desktop/src/App.tsx
+  s_362b718d2bcdb9::t_ddec41064033a2 13
+  s_362b718d2bcdb9::t_781d0d2eb9fd9a 128,139,146-151
+scripts/release.ts
+  s_17d1828cf25525::t_8083f1f46f397c 1,3-16,20,22,24-26,32-33,36-38,51-53,70-73,83-85,90-92,132-133
+  s_362b718d2bcdb9::t_c6c2b6809824cf 2,17-19,21,23,27-31,34-35,39-50,54-69,74-82,86-89,93-131,134
+apps/desktop/package.json
+  s_362b718d2bcdb9::t_dbb6eb781f651d 11-12
+  s_362b718d2bcdb9::t_18d9cd58f117ec 21,23
+.github/workflows/desktop.yml
+  s_362b718d2bcdb9::t_076315b00aded4 90-91,102-103,112
+apps/desktop/src-tauri/src/main.rs
+  s_362b718d2bcdb9::t_400868501eb166 26-36
+apps/desktop/docs/updater.md
+  s_362b718d2bcdb9::t_6fd54ca3300d06 1-129
+apps/desktop/.gitignore
+  s_362b718d2bcdb9::t_ebca129736a1a0 4-7
+apps/desktop/src/lib/updater.ts
+  s_362b718d2bcdb9::t_4e866ad71919ba 1-66
+apps/desktop/src-tauri/Cargo.lock
+  s_362b718d2bcdb9::t_eb61fb5d2801c4 50-58,553,555,579-589,844-853,1696-1725,1921-1926,2192-2203,2316-2329,2748,2754-2756,2761,2822,2829-2840,2850-2876,3220-3235,3458,3491-3501,3525,3685-3694,3711-3743,3769,3792,4579-4587,4847-4855,4889,4896-4912,4943-4948,4961-4966,4979-4984,4991-4996,5009-5014,5027-5032,5045-5050,5063-5068,5133,5180-5189,5273-5284
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "7c123e66a595c4c7d46f660be7bd7fa0d7fcfcdb",
+  "prompts": {},
+  "sessions": {
+    "s_17d1828cf25525": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "f3468a94-62db-4c7f-85b3-b984df01b7d7",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_362b718d2bcdb9": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "b7376edb-9f24-40df-a4a1-f3661ac7acbd",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

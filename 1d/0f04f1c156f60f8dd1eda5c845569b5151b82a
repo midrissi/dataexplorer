@@ -1,0 +1,54 @@
+apps/dataexplorer/src/components/DecodedBinary/VectorBinaryView.tsx
+  s_8ab047ebe415e8::t_58d030957d691d 209
+  s_8ab047ebe415e8::t_fae65a225e3f92 66-69,71-73,77,82,86,92,98-99,113
+apps/dataexplorer/src/components/Console/ObjectTree.tsx
+  s_8ab047ebe415e8::t_6a32a3693615bd 299-301,303-321
+  s_8ab047ebe415e8::t_ea62912a8efc4e 302
+  s_8ab047ebe415e8::t_9c972559e11ad3 18-22
+apps/dataexplorer/src/i18n/es.ts
+  s_8ab047ebe415e8::t_9b216f2b982281 412-413
+  s_8ab047ebe415e8::t_aa49824c6715bc 1268
+apps/dataexplorer/src/components/DecodedBinary/PrivateBinaryResult.tsx
+  s_8ab047ebe415e8::t_6d06504317f343 1-80
+apps/dataexplorer/src/components/BinaryObjectViewer.tsx
+  s_8ab047ebe415e8::t_e3ac818785023e 409-429,431-442,444-448,451,458,468,475,477,486,492,498,500-501,507-508,513,524-537,539-540,542-543,545-553,555-556,558-559,561-566,570-578,580,582-607,609-613,616,618-619,625-655,658-659,665-666,686-687,689-690,696
+  s_8ab047ebe415e8::t_1f5222dcc1c83f 443,567-569
+  s_8ab047ebe415e8::t_b07950170a9b4f 170-171,181-187,189
+apps/dataexplorer/src/i18n/fr.ts
+  s_8ab047ebe415e8::t_2d44a4a4ded97f 413
+  s_8ab047ebe415e8::t_71e24f5e24466f 1272
+apps/dataexplorer/src/components/DecodedBinary/PathBinaryView.tsx
+  s_8ab047ebe415e8::t_f8b34b94ec56a9 126,128,133
+  s_8ab047ebe415e8::t_2100d9ed0fba10 51-52,55,59,61-63,66,73,81,87-88,92,122
+apps/dataexplorer/src/i18n/en.ts
+  s_8ab047ebe415e8::t_d267ca34132539 1255
+  s_8ab047ebe415e8::t_a4e94c5d16b0bf 406-407
+apps/dataexplorer/src/components/MethodExecutor/ResultPanel.tsx
+  s_8ab047ebe415e8::t_ff093c0a9a9812 190-192
+  s_8ab047ebe415e8::t_75fa53dea7e071 4-5
+apps/dataexplorer/src/components/HttpClient/HttpResponsePanel.tsx
+  s_8ab047ebe415e8::t_460d157b87ff4e 107-108
+  s_8ab047ebe415e8::t_3bb2429df11d17 4-5
+  s_8ab047ebe415e8::t_ecd7dfd07beb98 250-251
+  s_8ab047ebe415e8::t_9635eaed4292ee 87-93
+apps/dataexplorer/src/components/DecodedBinary/index.ts
+  s_8ab047ebe415e8::t_c9d16924a3ecc2 3
+apps/dataexplorer/src/components/MethodExecutor/detect-method-result.test.ts
+  s_8ab047ebe415e8::t_2825e2b4044628 71-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "1d0f04f1c156f60f8dd1eda5c845569b5151b82a",
+  "prompts": {},
+  "sessions": {
+    "s_8ab047ebe415e8": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "6fd02e1c-b498-4242-8971-4370e3311b68",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

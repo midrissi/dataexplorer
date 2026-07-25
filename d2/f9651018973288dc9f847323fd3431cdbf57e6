@@ -1,0 +1,27 @@
+apps/desktop/src-tauri/tauri.conf.json
+  s_c1ae985b8f6a76::t_5b63bba3fb7ae8 5
+apps/desktop/docs/updater.md
+  s_c1ae985b8f6a76::t_804f9314a35381 121-126
+apps/desktop/package.json
+  s_c1ae985b8f6a76::t_6671ca989ccfea 4
+apps/desktop/src-tauri/Cargo.toml
+  s_c1ae985b8f6a76::t_e65b80c9c17768 3
+apps/desktop/src/lib/updater.ts
+  s_c1ae985b8f6a76::t_f63d9012836e22 27-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "d2f9651018973288dc9f847323fd3431cdbf57e6",
+  "prompts": {},
+  "sessions": {
+    "s_c1ae985b8f6a76": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "04a2b3ed-c0f6-4235-b6b4-1bad9ee06c90",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+apps/dataexplorer/src/content/release-notes.es.md
+  s_4da133ee94d814::t_1c0e6c6367123f 9,28-32,82,95
+apps/dataexplorer/src/content/release-notes.fr.md
+  s_4da133ee94d814::t_a4d8493012c04b 9,28-32,82,95
+apps/dataexplorer/src/content/release-notes.md
+  s_4da133ee94d814::t_fa1cc4817a6a7c 9,28-32,82,95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.3",
+  "base_commit_sha": "ed3cea32af54b63191d8999464bed1158c0be50f",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_4da133ee94d814": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "677c4017-8427-4ca9-b96e-b7f8caf0e79e",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+apps/dataexplorer/src/components/EntityDataGrid.tsx
+  s_55acc11c937195::t_838e69b6a9263b 188,202,208-209,212-214,217-219,223,243-245
+  s_55acc11c937195::t_1dc01854ee3c04 229-230,234
+  s_55acc11c937195::t_8a7611767a1add 189-191,193-201,204-205
+  s_6150cbbbfa4d32::t_c72ff78bd7e6c2 186-187,192,206-207,215-216,220-221,235,247
+  s_55acc11c937195::t_8964c8be847504 203,210-211,237,241-242,246
+  s_55acc11c937195::t_546842ab30df59 222,224-228,231-233
+  s_55acc11c937195::t_2595bc48dfbf38 332
+packages/rest/src/services/catalog.service.test.ts
+  s_55acc11c937195::t_b4f888dfde7fba 181-186
+packages/rest/src/services/catalog.service.ts
+  s_55acc11c937195::t_53912ae259ddc7 68,70
+apps/dataexplorer/src/components/EmptyState.tsx
+  s_55acc11c937195::t_57afd3b162e4d7 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "851055f34c8a5eb33ca5d1860cd9598487f09d8e",
+  "prompts": {},
+  "sessions": {
+    "s_55acc11c937195": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e0fbfa67-3d6e-4d73-ade7-888104f4d1e0",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    },
+    "s_6150cbbbfa4d32": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "358b3cb0-0296-4826-84db-1b093d81c75d",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  }
+}

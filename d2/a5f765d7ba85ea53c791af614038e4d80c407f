@@ -1,0 +1,19 @@
+apps/docs/.vitepress/theme/custom.css
+  s_0494760f4465ac::t_5d50b9e925743d 479,481
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.11",
+  "base_commit_sha": "d2a5f765d7ba85ea53c791af614038e4d80c407f",
+  "prompts": {},
+  "sessions": {
+    "s_0494760f4465ac": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "64c868b0-0674-421b-a1de-4da6216bb03b",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

@@ -1,0 +1,51 @@
+apps/dataexplorer/src/assistant/config-state.test.ts
+  s_28734f97d8a30a::t_1c9d4f198800e6 3
+scripts/coverage-report.ts
+  s_28734f97d8a30a::t_1c9d4f198800e6 22
+package.json
+  s_28734f97d8a30a::t_a06e52c7f5d01a 11,15,23-24
+apps/dataexplorer/src/assistant/tool-catalog.test.ts
+  s_28734f97d8a30a::t_1c9d4f198800e6 5,41-43
+apps/dataexplorer/src/store/tabs.test.ts
+  s_28734f97d8a30a::t_1c9d4f198800e6 582-584,622-624,630-632,642-646,753-762,765-772,774-781,783-788,790
+apps/dataexplorer/src/lib/commands.test.ts
+  s_28734f97d8a30a::t_1c9d4f198800e6 7,181-182
+apps/dataexplorer/src/store/tabs.selectors.test.tsx
+  s_28734f97d8a30a::t_1c9d4f198800e6 3-4,7
+apps/dataexplorer/src/lib/shortcuts/utils.test.ts
+  s_28734f97d8a30a::t_1c9d4f198800e6 191
+apps/dataexplorer/src/store/index.test.ts
+  s_28734f97d8a30a::t_1c9d4f198800e6 2,12
+packages/rest/src/core/http-client.test.ts
+  s_28734f97d8a30a::t_1c9d4f198800e6 390-393
+scripts/generate-coverage-html.ts
+  s_28734f97d8a30a::t_1c9d4f198800e6 110-116,250
+apps/dataexplorer/src/lib/api.test.ts
+  s_28734f97d8a30a::t_1c9d4f198800e6 359-361
+apps/dataexplorer/src/store/settings.selectors.test.tsx
+  s_28734f97d8a30a::t_1c9d4f198800e6 3-4
+apps/dataexplorer/src/assistant/ui-tools/settings-tools.test.ts
+  s_28734f97d8a30a::t_1c9d4f198800e6 32-34,69-71,104-105,109-110,122-124,127-132,135-140,152-159
+apps/dataexplorer/src/lib/command-context.test.ts
+  s_28734f97d8a30a::t_1c9d4f198800e6 2
+apps/dataexplorer/src/store/settings.test.ts
+  s_28734f97d8a30a::t_1c9d4f198800e6 554
+packages/rest/src/utils/format.test.ts
+  s_28734f97d8a30a::t_1c9d4f198800e6 274-280,284-290,294-300,304-310,314-320
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "1af3ceeb4c598ed9241dac7b3673f08201694ea3",
+  "prompts": {},
+  "sessions": {
+    "s_28734f97d8a30a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "92337bd5-a234-4349-aef3-af243e3083ff",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

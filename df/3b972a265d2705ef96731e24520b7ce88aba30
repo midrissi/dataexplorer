@@ -1,0 +1,94 @@
+packages/rest/src/services/catalog.service.test.ts
+  s_4da133ee94d814::t_2e8ca81b2bd9aa 1-138
+packages/rest/src/services/auth.service.test.ts
+  s_4da133ee94d814::t_d70a3078a39c9f 1-103
+packages/rest/src/services/info.service.test.ts
+  s_4da133ee94d814::t_8e75c4abff4ca5 1-50
+packages/rest/src/utils/entity-mutation.test.ts
+  s_4da133ee94d814::t_27872843a5dde6 34-37
+apps/dataexplorer/src/lib/metadata-llm.test-helper.ts
+  h_90186079e5a8a0 30
+  s_4da133ee94d814::t_6a8cd00a9f28bf 1-29,31-62
+apps/dataexplorer/src/lib/generate-all-metadata-descriptions.test.ts
+  h_90186079e5a8a0 9
+  s_4da133ee94d814::t_0cb74a5203222c 18
+  s_4da133ee94d814::t_4490002872cac0 1,7
+  s_4da133ee94d814::t_3cdee1d191c4cd 55-153
+packages/rest/src/resources/query-builder.test.ts
+  s_4da133ee94d814::t_9a2d3483bbc75a 1-40,57,60-235
+packages/rest/src/resources/dataclass.resource.test.ts
+  h_90186079e5a8a0 2
+  s_4da133ee94d814::t_8b7869dfda7322 1,3-150
+packages/rest/src/resources/entity.resource.test.ts
+  s_4da133ee94d814::t_ca115a4139448d 1-69
+apps/dataexplorer/src/assistant/ui-tools/metadata-tools.test.ts
+  s_4da133ee94d814::t_575445c2d406a0 1
+  h_90186079e5a8a0 3
+  s_4da133ee94d814::t_51f1357fdc6582 67-151
+packages/rest/src/services/singleton.service.test.ts
+  s_4da133ee94d814::t_985302d56c697d 1-28
+packages/rest-server/src/store.ts
+  s_4da133ee94d814::t_25aead1a967615 7-17
+packages/rest/src/operations/functions.test.ts
+  s_4da133ee94d814::t_1c3f9b92efc7dd 40-138
+apps/dataexplorer/src/lib/metadata-description-mutations.test.ts
+  s_4da133ee94d814::t_da91239dd6ee67 7,24-31
+  s_4da133ee94d814::t_58fe18163f9146 154-370
+packages/rest/src/mock-http.test-helper.ts
+  s_4da133ee94d814::t_8984366ac18c0a 1-42
+apps/dataexplorer/src/store/tabs.test.ts
+  s_4da133ee94d814::t_887e5f22ffe766 378-389
+packages/rest/src/resources/entityset.resource.test.ts
+  s_4da133ee94d814::t_a070cc68e9df75 1-95
+packages/rest/src/client.test.ts
+  h_90186079e5a8a0 2,4
+  s_4da133ee94d814::t_4cde967d69f392 61-77
+  s_4da133ee94d814::t_01de6bcca6bbc7 1,3,5-60,78-107
+bunfig.toml
+  s_4da133ee94d814::t_99bfb443c77289 12
+apps/dataexplorer/src/lib/export-metadata-schema.test.ts
+  s_4da133ee94d814::t_e9b3530e63933c 7
+  h_90186079e5a8a0 3
+  s_4da133ee94d814::t_22383c00f64fe3 1-2,4-6,8-66
+apps/dataexplorer/src/assistant/method-tools.test.ts
+  s_4da133ee94d814::t_bbe9dbd588bc32 1,3,56-61
+  h_90186079e5a8a0 53
+  s_4da133ee94d814::t_243ccc3dc98834 2,4-9
+  s_4da133ee94d814::t_b7cf373d8120d6 37-52,54-55,62-94
+apps/dataexplorer/src/store/index.test.ts
+  s_4da133ee94d814::t_ae21687369b5c3 242-296
+scripts/coverage-report.ts
+  s_4da133ee94d814::t_cb7069be3dd66c 26-28
+apps/dataexplorer/src/lib/assistant-metadata-schema.test.ts
+  s_4da133ee94d814::t_027d29e9b56295 188-274
+  s_4da133ee94d814::t_a7142030a314bb 7,11
+apps/dataexplorer/src/lib/generate-metadata-description.test.ts
+  s_4da133ee94d814::t_dec5ca28063ce3 1-10,12-18,21-340
+  h_90186079e5a8a0 11,19-20
+apps/dataexplorer/src/assistant/llm-config.test.ts
+  s_4da133ee94d814::t_f1c21c103e7ccd 1-49
+apps/dataexplorer/src/lib/description-task-filter.test.ts
+  s_4da133ee94d814::t_808a166f46f4f9 89-140
+  s_4da133ee94d814::t_97f17858d9e626 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.3",
+  "base_commit_sha": "df3b972a265d2705ef96731e24520b7ce88aba30",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_4da133ee94d814": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "677c4017-8427-4ca9-b96e-b7f8caf0e79e",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

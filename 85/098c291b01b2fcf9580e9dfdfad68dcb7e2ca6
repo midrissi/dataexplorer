@@ -1,0 +1,19 @@
+apps/docs/public/og-image.svg
+  s_4d588d2875b28a::t_ea577f2cf455dc 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "85098c291b01b2fcf9580e9dfdfad68dcb7e2ca6",
+  "prompts": {},
+  "sessions": {
+    "s_4d588d2875b28a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e23dec79-1335-4820-a0e4-49e09b0c438c",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

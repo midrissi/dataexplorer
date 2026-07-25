@@ -1,0 +1,38 @@
+apps/dataexplorer/src/components/EntityViewer.tsx
+  s_03231336a1b597::t_e0ce88a2d308ce 1939
+  s_f28629a66cc428::t_8b4c08f772c2d8 2349,2467,2496,2524
+  s_f28629a66cc428::t_9e4d574981d31a 2374-2379
+  s_f28629a66cc428::t_75db55b406467f 1840-1843,1845-1849
+  s_f28629a66cc428::t_89ee055c7e2636 2569,2577,2585,2606,2623
+  s_f28629a66cc428::t_1a6e104b3b716b 1924,1928,1937-1938
+  s_f28629a66cc428::t_d652ea9e18ac2e 2731-2732,2757-2759,2786-2787,2814-2815
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.3",
+  "base_commit_sha": "2ea43e97e369c56d6b45cd97201bbdfc9ec13fea",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_03231336a1b597": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "4fcf6f6a-e692-4ffd-9af7-3265618368c7",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_f28629a66cc428": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "42a33e58-b0ae-4615-8a95-51bf6aef8576",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

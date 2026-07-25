@@ -1,0 +1,225 @@
+apps/dataexplorer/tsconfig.json
+  s_210776b0ee4d26::t_f93024811a4b49 3,5
+apps/desktop/tsconfig.json
+  s_210776b0ee4d26::t_a4db93eecb00d8 3,5
+scripts/generate-coverage-html.ts
+  h_90186079e5a8a0 456
+apps/dataexplorer/src/components/EntityDataGrid.tsx
+  s_210776b0ee4d26::t_e4e3d9f0f221a5 454,463,470
+  s_210776b0ee4d26::t_1105d5a8b4d4f9 333
+apps/dataexplorer/src/components/Layout.tsx
+  s_210776b0ee4d26::t_33ccbc6af0bd88 559
+  s_210776b0ee4d26::t_c975a81abf31be 296
+  s_ea4f57b96dbd83::t_91ee386bf7008f 192-194
+  s_210776b0ee4d26::t_227164585292f7 299
+  s_ea4f57b96dbd83::t_b055bdcd21e924 48
+apps/dataexplorer/src/components/AssistantToolsSettings.tsx
+  s_ea4f57b96dbd83::t_21a87f433da57d 266,291
+  s_210776b0ee4d26::t_c6bcfeb842c1e4 54
+  s_210776b0ee4d26::t_ba42a2ee3fd323 11
+  s_ea4f57b96dbd83::t_5bad621af75802 193,204,206-209
+  s_ea4f57b96dbd83::t_39771d01ffff2d 191
+  s_ea4f57b96dbd83::t_9885cb896d4cea 117-119,148-190,192,194-203,205,210,261-265,267-290,292-296,310-312
+  s_ea4f57b96dbd83::t_8ed93b7f7aee69 19
+apps/dataexplorer/src/components/WidgetSettings.tsx
+  s_ea4f57b96dbd83::t_106ac8d6ba91d8 6
+  s_ea4f57b96dbd83::t_8d81120930aa69 147
+  s_ea4f57b96dbd83::t_d2694221c3cb40 1-5,7-146,148-177
+apps/dataexplorer/src/i18n/labels.ts
+  h_90186079e5a8a0 44
+packages/json-schema-builder/demo/README.md
+  h_90186079e5a8a0 1
+apps/dataexplorer/src/assistant/assistant-chatbot.css
+  s_ea4f57b96dbd83::t_87ca25907aa859 29,34-37,45-88
+  s_ea4f57b96dbd83::t_d444163241ee96 89
+apps/dataexplorer/src/lib/api.ts
+  s_ea4f57b96dbd83::t_5c151fce8a48fe 664,672-673,678-681,683-689
+apps/dataexplorer/src/store/tabs.test.ts
+  s_ea4f57b96dbd83::t_3dd42a00fd9aeb 92
+apps/dataexplorer/src/lib/ai-actions.ts
+  s_ea4f57b96dbd83::t_560f92ed0d5177 232
+  s_ea4f57b96dbd83::t_2860319d223ddf 199
+apps/dataexplorer/src/components/SettingsPage.tsx
+  s_ea4f57b96dbd83::t_ff35b422095741 1200-1201
+  s_ea4f57b96dbd83::t_95cf170375ed8c 87
+apps/dataexplorer/src/components/AiActions/ai-actions.css
+  s_ea4f57b96dbd83::t_b6f4db52813b6d 11-12,18-19
+apps/dataexplorer/src/store/settings.ts
+  s_ea4f57b96dbd83::t_d8324599baf9a9 2828-2829
+  s_ea4f57b96dbd83::t_7c1a49fdb07f13 2111
+  s_ea4f57b96dbd83::t_cf77f35c32353b 2187-2189
+  s_ea4f57b96dbd83::t_d68a34c668281d 2489
+  s_ea4f57b96dbd83::t_5a2c27626a7add 251
+  s_ea4f57b96dbd83::t_591226fb9d0130 654-655
+  s_ea4f57b96dbd83::t_a1ec5f9cec4664 192-194
+  s_ea4f57b96dbd83::t_0fbc4089a0d619 721-723,784-788
+  h_90186079e5a8a0 567
+  s_ea4f57b96dbd83::t_f042fc61d7c17b 2773-2791
+apps/dataexplorer/src/assistant/tool-catalog.ts
+  s_210776b0ee4d26::t_13930419b4ec4c 15
+  s_210776b0ee4d26::t_19eb1cc9f0a3d9 246-247
+  s_ea4f57b96dbd83::t_c3a537946f6cf6 69-73
+  s_210776b0ee4d26::t_ab2ac5f47f85ae 30
+apps/docs/guide/ai-actions.md
+  h_90186079e5a8a0 33
+biome.json
+  s_ea4f57b96dbd83::t_c40a122a6cd53d 14-15
+  s_210776b0ee4d26::t_97f33f2f2d6f49 17-18,21,27-28
+  s_ea4f57b96dbd83::t_daaf097861202a 19-20
+apps/dataexplorer/src/i18n/fr.ts
+  s_ea4f57b96dbd83::t_f72f56efd337b4 1244-1245
+  s_ea4f57b96dbd83::t_65df04437f8f5a 524
+  s_ea4f57b96dbd83::t_51f3e7c74e0ac7 527-534
+  s_ea4f57b96dbd83::t_03a4a4a9bbdf74 556
+  s_210776b0ee4d26::t_3d9b3b30361f87 548,608
+apps/dataexplorer/src/assistant/ui-tools/datastore.ts
+  s_ea4f57b96dbd83::t_cb517b51c850a4 297-298
+  s_ea4f57b96dbd83::t_49982f9c10d155 439,443-448
+  s_ea4f57b96dbd83::t_a80973a2bda708 90-93,95,106
+  s_ea4f57b96dbd83::t_845e00baf778af 59,67,73,86,94,100,119-124,132-155,163,174,195-198,200-211,213-216,218-220,222-237,240-243,246-256,259-261,263-268,270-276,278-288,291-292
+  s_ea4f57b96dbd83::t_5c7798ba27704b 7,18-19,22-24,31
+  s_ea4f57b96dbd83::t_94b8421fff7a84 20-21,25-30
+  s_ea4f57b96dbd83::t_2663574d4df617 199,212,217,221,238-239,244-245,257-258,262,269,277
+  s_ea4f57b96dbd83::t_3a80202437efaf 32
+  s_ea4f57b96dbd83::t_db8ac07291e4ec 289-290
+  s_ea4f57b96dbd83::t_dc66f371a64a02 293
+apps/dataexplorer/src/assistant/AssistantChatbot.tsx
+  s_ea4f57b96dbd83::t_edfa50eee6dfee 2-3,15-46,61-63,101-103,107-157,226-227,229,236-264
+  s_ea4f57b96dbd83::t_431d231be49be3 218
+  s_ea4f57b96dbd83::t_e0a279e30eb1d9 64
+  s_ea4f57b96dbd83::t_4a6a27e5752d40 104-106
+  s_ea4f57b96dbd83::t_bf6b3800470f16 158
+apps/desktop/package.json
+  h_90186079e5a8a0 18
+  s_ea4f57b96dbd83::t_4f9d8a908f5479 19
+Dockerfile.e2e
+  h_90186079e5a8a0 2
+apps/docs/guide/interface.md
+  h_90186079e5a8a0 28-30
+apps/dataexplorer/src/assistant/system-prompt.md
+  s_ea4f57b96dbd83::t_ff40b94d9fbe76 66,69
+  s_ea4f57b96dbd83::t_fc23bceab4040b 7
+  s_ea4f57b96dbd83::t_48bb889838a74c 153-154
+  s_ea4f57b96dbd83::t_5ad1b39f32679f 70
+  s_ea4f57b96dbd83::t_44d420a4f55102 44-47,49-50,52-54
+  s_ea4f57b96dbd83::t_5ccb8daa22325a 62-65
+  h_90186079e5a8a0 107,126
+  s_ea4f57b96dbd83::t_d8f9631a81d1d8 51
+  s_ea4f57b96dbd83::t_a587c28252c4ec 68
+  s_ea4f57b96dbd83::t_b167532ae7fd16 48
+  s_ea4f57b96dbd83::t_0ad9f0d260e4a2 59-61
+  s_ea4f57b96dbd83::t_8e22c0183d79a8 67
+  s_ea4f57b96dbd83::t_18d668f2ec3ace 146
+apps/dataexplorer/src/i18n/es.ts
+  s_ea4f57b96dbd83::t_5cf1af490d1d06 526-533
+  s_ea4f57b96dbd83::t_1f84bb74efc427 523
+  s_ea4f57b96dbd83::t_059a8c0e5616e0 555
+  s_ea4f57b96dbd83::t_91e68112c308be 1241-1242
+  s_210776b0ee4d26::t_0af81a5aa1024c 547,607
+apps/dataexplorer/src/assistant/ui-tools/datastore.test.ts
+  s_ea4f57b96dbd83::t_ea56cca8e9a2fc 63-74
+  s_ea4f57b96dbd83::t_7226ca9087961c 50-62
+apps/dataexplorer/scripts/generate-assistant-labels.ts
+  s_ea4f57b96dbd83::t_192a896abec384 168-169
+  s_ea4f57b96dbd83::t_df0cb436e738fb 19-20
+  s_ea4f57b96dbd83::t_f8856f8edec359 112
+  s_ea4f57b96dbd83::t_198df63f7d5a4e 261
+apps/dataexplorer/src/i18n/assistant-ui/es.ts
+  s_ea4f57b96dbd83::t_657e00ccab9b7b 113
+  s_ea4f57b96dbd83::t_48b3bfc67f2647 18-19
+apps/dataexplorer/src/assistant/suggested-prompts.ts
+  h_90186079e5a8a0 13
+apps/dataexplorer/src/assistant/ui-tools/widgets.ts
+  s_210776b0ee4d26::t_cee0fcf59984aa 6
+  s_ea4f57b96dbd83::t_95f7b70694e091 8-10,12-15,17,28,42,46-53
+  s_210776b0ee4d26::t_cde867b465e776 1,18
+  s_210776b0ee4d26::t_a3e4f57d6bbaa2 11,16,19-20,26,43-45,54
+  s_ea4f57b96dbd83::t_e11014d7f41bb9 3,23
+  s_ea4f57b96dbd83::t_0234bd2626c496 2,4-5,21-22,24-25,27,29-41
+apps/dataexplorer/src/components/EntityViewer.tsx
+  s_ea4f57b96dbd83::t_cf8b09bde9640c 1238
+  s_ea4f57b96dbd83::t_9155a5590a3631 2594
+  s_ea4f57b96dbd83::t_8372d8c305dcd1 2045
+  s_210776b0ee4d26::t_88ab826030b8ad 2040
+apps/dataexplorer/src/assistant/ui-tools/view.ts
+  h_90186079e5a8a0 100
+apps/dataexplorer/src/i18n/assistant-ui/fr.ts
+  s_ea4f57b96dbd83::t_19b14406a9db9d 113
+  s_ea4f57b96dbd83::t_052612ff287a92 18-19
+apps/dataexplorer/src/components/TabBar.tsx
+  s_210776b0ee4d26::t_146d1759114719 534
+  s_210776b0ee4d26::t_d0f67ecea6fc9b 322
+apps/dataexplorer/src/assistant/ui-tools/index.ts
+  s_210776b0ee4d26::t_6cb92975bee016 12,25
+apps/dataexplorer/src/i18n/en.ts
+  s_ea4f57b96dbd83::t_fb6a183e94cfa6 549
+  s_210776b0ee4d26::t_c4a05902b7037a 541
+  s_ea4f57b96dbd83::t_d58bef85f6f73c 1230-1231
+  s_ea4f57b96dbd83::t_2cde20c18b1c7e 517
+  s_ea4f57b96dbd83::t_3258ed58fac0dd 520-527
+  s_ea4f57b96dbd83::t_6f673d0e713375 601
+apps/dataexplorer/src/assistant/ui-tools/datastore-write-args.ts
+  s_ea4f57b96dbd83::t_ff935dbaf8a0f9 6,10,12,14-16,22-24
+  s_ea4f57b96dbd83::t_40f053641be6cc 51-59
+  s_ea4f57b96dbd83::t_c24888b35f76f5 25
+apps/dataexplorer/src/components/AiActions/AiTaskHistory.tsx
+  s_210776b0ee4d26::t_4e858f2b2b1bf7 590
+  s_ea4f57b96dbd83::t_9765d3eb0ed8e4 732-733
+  s_ea4f57b96dbd83::t_d30716cf7933fc 746,749,766-770,772-784,786-791,793-795
+  s_ea4f57b96dbd83::t_7ea59156ec5713 55-64
+  s_ea4f57b96dbd83::t_e617d9993e0e6f 771
+  s_ea4f57b96dbd83::t_50446afb701902 338-340,343-345,347-349,409-411,413-423
+  s_210776b0ee4d26::t_7f255490093a39 651
+  s_ea4f57b96dbd83::t_a5a809c5ee0ad4 765
+  s_210776b0ee4d26::t_6b3ab9557e7291 600
+  s_ea4f57b96dbd83::t_24e4c545ac1efd 412
+  s_ea4f57b96dbd83::t_06ac754a346c66 785,792
+  s_210776b0ee4d26::t_77ad9f1bdb92b2 607
+  s_ea4f57b96dbd83::t_d24f98d4e0607b 737-740,743
+  s_ea4f57b96dbd83::t_106ac8d6ba91d8 12,38,337
+  s_ea4f57b96dbd83::t_e21b758975ad79 424
+apps/dataexplorer/src/store/tabs.ts
+  s_ea4f57b96dbd83::t_73dadc846fd8aa 168
+  s_ea4f57b96dbd83::t_38b5aaf4b79cc3 1151-1154
+  s_ea4f57b96dbd83::t_a3839f1cb1817b 512
+  s_210776b0ee4d26::t_5429d81cc12712 304-312,323
+  s_ea4f57b96dbd83::t_6e37c379fbf617 397
+packages/json-schema-builder/demo/index.html
+  h_90186079e5a8a0 3,7,9,14
+packages/ui/src/components/button.tsx
+  s_ea4f57b96dbd83::t_ed6ae07341f140 7
+apps/dataexplorer/package.json
+  s_ea4f57b96dbd83::t_79bf25f7b717fe 23
+  h_90186079e5a8a0 22
+apps/docs/.vitepress/data/tables.ts
+  h_90186079e5a8a0 110,271
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "790aec29c32746bec8fc3d96c57e9b4321a51ce6",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_210776b0ee4d26": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e133a62a-12ea-4ad9-9181-43670d09b946",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_ea4f57b96dbd83": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "5cfd5b08-f789-445a-90c7-c19e94815b71",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

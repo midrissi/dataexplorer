@@ -1,0 +1,60 @@
+apps/dataexplorer/src/components/AssistantToolsSettings.tsx
+  s_24f0d44cbfd57e::t_58a51637b89227 107
+apps/dataexplorer/src/components/AssistantMetadataEditor/AssistantMetadataEditor.tsx
+  s_24f0d44cbfd57e::t_f636a069e106d5 18-19
+apps/dataexplorer/src/components/AssistantMetadataEditor/MethodEditor.tsx
+  s_24f0d44cbfd57e::t_f636a069e106d5 8
+packages/rest/src/index.ts
+  s_24f0d44cbfd57e::t_f636a069e106d5 15-23
+apps/dataexplorer/src/assistant/ui-tools/metadata-tools.test.ts
+  s_24f0d44cbfd57e::t_ec97d1fd56a3c0 13
+  s_24f0d44cbfd57e::t_c7c1a2c4fd0fb3 2
+apps/dataexplorer/src/components/AssistantMetadataEditor/assistant-metadata-editor.css
+  s_24f0d44cbfd57e::t_2f158cc8f93b69 343
+apps/dataexplorer/src/lib/api.ts
+  s_24f0d44cbfd57e::t_f636a069e106d5 7-8
+  s_24f0d44cbfd57e::t_2f158cc8f93b69 521
+apps/dataexplorer/src/test-rest-mock.ts
+  s_24f0d44cbfd57e::t_2ef16c2026b231 152-157,160-164
+apps/dataexplorer/src/assistant/ui-tools/metadata.ts
+  s_24f0d44cbfd57e::t_f636a069e106d5 3
+  s_24f0d44cbfd57e::t_66d7e247a4b84a 2
+  s_24f0d44cbfd57e::t_fa74a805532478 144
+  s_24f0d44cbfd57e::t_f54231958aa1a0 300,361,440
+  s_24f0d44cbfd57e::t_2f158cc8f93b69 357
+apps/dataexplorer/src/assistant/ui-tools/index.ts
+  s_24f0d44cbfd57e::t_7e6e572abe10be 22
+packages/rest/src/operations/functions.ts
+  s_24f0d44cbfd57e::t_2f158cc8f93b69 79,121
+apps/dataexplorer/src/components/AssistantMetadataEditor/MethodArgumentsEditor.tsx
+  s_24f0d44cbfd57e::t_f636a069e106d5 2-11,45-46
+  s_24f0d44cbfd57e::t_2f158cc8f93b69 1,44,47-52,124,135,262,277,413,546,640-644,669-673
+apps/dataexplorer/src/lib/metadata-description-mutations.ts
+  s_24f0d44cbfd57e::t_2f158cc8f93b69 3-7,48,454-455,479-480,492-493
+apps/dataexplorer/src/i18n/es.ts
+  s_24f0d44cbfd57e::t_2f158cc8f93b69 873
+apps/dataexplorer/src/lib/parse-release-notes.ts
+  s_24f0d44cbfd57e::t_2f158cc8f93b69 36,175-178,196
+  s_24f0d44cbfd57e::t_e32adc40041d3c 30
+apps/dataexplorer/src/assistant/tool-catalog.test.ts
+  s_24f0d44cbfd57e::t_63cf4c18bf6c96 59
+  s_24f0d44cbfd57e::t_b7bdce233c645b 4
+apps/dataexplorer/src/assistant/method-tools.ts
+  s_24f0d44cbfd57e::t_f636a069e106d5 2,8,10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "f368cca43a31abf6fd68b8491030dcbbc939baf7",
+  "prompts": {},
+  "sessions": {
+    "s_24f0d44cbfd57e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "9b95eec5-a968-431c-b9b9-38138801a39e",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

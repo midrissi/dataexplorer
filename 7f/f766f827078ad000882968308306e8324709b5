@@ -1,0 +1,72 @@
+apps/dataexplorer/src/i18n/fr.ts
+  s_3648d913cfeca9::t_8e21e820d63546 137
+  s_3648d913cfeca9::t_20e50de0c01496 188
+  s_3648d913cfeca9::t_5cd0c6062a2a52 812-814
+apps/dataexplorer/src/i18n/es.ts
+  s_3648d913cfeca9::t_15aa037a3f02d8 137
+  s_3648d913cfeca9::t_439c2adf762364 187
+  s_3648d913cfeca9::t_cafbeb06965455 809-811
+apps/desktop/src/lib/menu.ts
+  s_3648d913cfeca9::t_ba7963efe70503 18,27-30,34-35,40-52,56-61,83-107,124,127-139,168
+apps/desktop/src/lib/updater.ts
+  s_3648d913cfeca9::t_015feda159715a 30-31,33-35
+  s_3648d913cfeca9::t_42574d985b5ee0 32
+apps/dataexplorer/src/store/settings.ts
+  s_3648d913cfeca9::t_534cc3faf9c8ad 2232
+  s_3648d913cfeca9::t_917128f7132686 2616,2640,2670
+  s_3648d913cfeca9::t_a5109fa4c4b2fa 769
+  s_3648d913cfeca9::t_a6ff72ecbe7e5c 2569
+  s_3648d913cfeca9::t_557961401ff1e9 2169
+  s_3648d913cfeca9::t_9ede18b9bda8db 240
+  s_3648d913cfeca9::t_07c3b303f34e85 709-711
+  s_3648d913cfeca9::t_3c5bf4cadf440f 160-161
+  s_3648d913cfeca9::t_54adcdb612e7f4 2291
+  s_3648d913cfeca9::t_71cc19094450d3 667-668
+  s_3648d913cfeca9::t_d129e5901648c0 2953
+apps/dataexplorer/src/components/Layout.tsx
+  s_3648d913cfeca9::t_16b40f1588969a 424-431
+  s_3648d913cfeca9::t_f344db27c186ef 3,17
+  s_3648d913cfeca9::t_51dd2380c434fd 100-101
+  s_3648d913cfeca9::t_4f827b7d497d1c 151
+  s_3648d913cfeca9::t_29f95a1a871391 864-870,876-888,897-899
+.github/workflows/desktop.yml
+  s_3648d913cfeca9::t_aeb042f611a1b6 320-340
+apps/docs/.vitepress/theme/components/DownloadDesktop.vue
+  s_3648d913cfeca9::t_64bdf73984cb02 38-44,46
+  s_3648d913cfeca9::t_89a2930220224c 95-96
+  s_3648d913cfeca9::t_9e38d036f79b8e 3-15,32-36,55,58-59,93,114,125-128,130,137-143,174-176,183-185,192-195,197-207,212-231,236-253,263-292,316-323,325-380,382-418,420-458,461-462,467,469-470,481-486,539-543,650,658-682,693-699,707-708,761-763
+  s_3648d913cfeca9::t_3fe61e3c76933d 118
+  s_3648d913cfeca9::t_bed2626a009768 177-182,186-191
+  s_3648d913cfeca9::t_5f7057086302de 232-235,254-262
+  s_3648d913cfeca9::t_05cc4e431d723a 37
+apps/dataexplorer/src/components/SettingsPage.tsx
+  s_3648d913cfeca9::t_bf3af0ea8b2436 1647-1664
+  s_3648d913cfeca9::t_160bc1bad1b9e4 54
+  s_3648d913cfeca9::t_76f8fd71e37721 104-105
+apps/desktop/src/components/AboutDialog.tsx
+  s_3648d913cfeca9::t_a041c7662800fc 24
+  s_3648d913cfeca9::t_1fb6836039392b 108,111
+apps/dataexplorer/src/i18n/en.ts
+  s_3648d913cfeca9::t_c3f8694bcf28ee 797-799
+  s_3648d913cfeca9::t_c719cc63ba672e 133
+  s_3648d913cfeca9::t_0d11ee41866234 183
+apps/desktop/scripts/rewrite-updater-json-urls.ts
+  s_3648d913cfeca9::t_0592369bcb4cec 154-167
+  s_3648d913cfeca9::t_e91c3799cd5708 1-153,168-184
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "7ff766f827078ad000882968308306e8324709b5",
+  "prompts": {},
+  "sessions": {
+    "s_3648d913cfeca9": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "4a56fda0-796e-44ba-8939-ab4c051e5950",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

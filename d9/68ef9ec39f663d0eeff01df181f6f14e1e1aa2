@@ -1,0 +1,27 @@
+apps/dataexplorer/src/components/DesktopUpdateFooterControl.tsx
+  s_3648d913cfeca9::t_dbb1fc7f51d61a 183-186,188-191,432-433,442
+apps/desktop/src/components/ConnectionScreen.tsx
+  s_3648d913cfeca9::t_63c84a1644cf09 787
+apps/desktop/src/components/DesktopUpdaterController.tsx
+  s_3648d913cfeca9::t_06ca20ce32feef 114-122,126
+apps/desktop/src/components/ConnectionHomeUpdateCard.tsx
+  s_3648d913cfeca9::t_54a2116be2e51e 439
+  s_3648d913cfeca9::t_4c3d87f7f59e38 157-159
+  s_3648d913cfeca9::t_73ecfa463c2088 102-104,106-112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "d968ef9ec39f663d0eeff01df181f6f14e1e1aa2",
+  "prompts": {},
+  "sessions": {
+    "s_3648d913cfeca9": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "4a56fda0-796e-44ba-8939-ab4c051e5950",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

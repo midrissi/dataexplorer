@@ -1,0 +1,62 @@
+apps/dataexplorer/src/components/DataclassGraph.tsx
+  s_28734f97d8a30a::t_41a6c838657382 429
+  s_28734f97d8a30a::t_45ac3abadfd120 1529
+  s_28734f97d8a30a::t_f725588d8271ed 1553
+  s_28734f97d8a30a::t_8f9bbb0f6826ca 1645
+  s_28734f97d8a30a::t_a56c024db3d625 1525
+  s_28734f97d8a30a::t_df6614dc43d1f4 298
+  s_28734f97d8a30a::t_cd8e65f04afa21 506
+  s_28734f97d8a30a::t_e5b1f81d22e1c8 410
+  s_28734f97d8a30a::t_809d35a5e9102e 271
+  s_28734f97d8a30a::t_73d176d36414c7 1649
+  s_28734f97d8a30a::t_c2ae9f67027439 94-107
+  s_28734f97d8a30a::t_d8aa1ce1166216 478
+  s_28734f97d8a30a::t_eaa88955ca525e 1676
+  s_28734f97d8a30a::t_d4f418462eab46 474
+apps/dataexplorer/src/store/settings.selectors.test.tsx
+  s_28734f97d8a30a::t_b2e45729dad4ad 5
+  s_28734f97d8a30a::t_99475154fd2bce 51
+apps/dataexplorer/src/store/tabs.selectors.test.tsx
+  s_28734f97d8a30a::t_28b2cdba98c691 5
+  s_28734f97d8a30a::t_39c61f994b4a5f 48
+  s_28734f97d8a30a::t_85525c009e7bbc 75-76
+apps/dataexplorer/src/store/tabs.test.ts
+  s_28734f97d8a30a::t_181c88ee1b9ea3 3
+  s_28734f97d8a30a::t_320550519537db 737-739
+  s_28734f97d8a30a::t_ff2509ec5b44bb 596-598
+  s_28734f97d8a30a::t_701bd43fcf2edf 726-728
+  s_28734f97d8a30a::t_2a80d1d860237c 651
+  s_28734f97d8a30a::t_859498c77a2ff0 609-611
+  s_28734f97d8a30a::t_defc1240ebf0d0 677,682
+  s_28734f97d8a30a::t_fbe7a5d0cb459a 689-691
+apps/dataexplorer/src/store/settings.test.ts
+  s_28734f97d8a30a::t_edcc939c3096db 349-351,359
+  s_28734f97d8a30a::t_ac8f20fca03095 510-528,530-532
+  s_28734f97d8a30a::t_56684058dc5a63 615-616
+  s_28734f97d8a30a::t_b4132cbdc7a3fe 566-584
+  s_28734f97d8a30a::t_14425b12f6f535 672,674,678-679
+packages/rest/src/core/http-client.test.ts
+  s_28734f97d8a30a::t_a8305176d37336 260
+apps/dataexplorer/src/store/index.test.ts
+  s_28734f97d8a30a::t_ccdc7e736fdbb3 119-121
+apps/dataexplorer/src/assistant/tool-catalog.test.ts
+  s_28734f97d8a30a::t_718fd71fe44aa0 96-99
+  s_28734f97d8a30a::t_f735026170b690 1
+  s_28734f97d8a30a::t_f6bd5174ec54f0 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "0d4948f1baab4ae954bb6f3396d06ecaea3a4b0a",
+  "prompts": {},
+  "sessions": {
+    "s_28734f97d8a30a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "92337bd5-a234-4349-aef3-af243e3083ff",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

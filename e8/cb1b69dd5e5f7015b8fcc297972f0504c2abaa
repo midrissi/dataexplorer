@@ -1,0 +1,58 @@
+apps/desktop/src/components/AboutDialog.tsx
+  s_cd7af9731b115c::t_2a2277bc4e1519 1-115,117-118,121-122,124-137
+  s_cd7af9731b115c::t_c61d5801ac9bf8 116,119-120,123
+  s_cd7af9731b115c::t_5353c5c88c7170 138-139
+apps/desktop/src/App.tsx
+  s_cd7af9731b115c::t_579b06f70ac618 75-86
+  s_cd7af9731b115c::t_b14e009beebd1f 87
+  s_cd7af9731b115c::t_415edfd24b49ee 73-74
+  s_cd7af9731b115c::t_649b0e472afa8b 13,148,160,170
+  s_cd7af9731b115c::t_5322cea9a69348 39
+  s_cd7af9731b115c::t_e1b19bc009694e 88
+  s_cd7af9731b115c::t_579e9af66f0089 4,23
+apps/dataexplorer/src/i18n/es.ts
+  s_cd7af9731b115c::t_39d663a47012ed 153-178
+  s_cd7af9731b115c::t_116fb112dd2db6 179-190
+  s_cd7af9731b115c::t_e3965dc9c9c6d3 143-152
+apps/dataexplorer/src/i18n/fr.ts
+  s_cd7af9731b115c::t_6a5d33da51870b 153-178
+  s_cd7af9731b115c::t_0a50f9505a0b98 179-190
+  s_cd7af9731b115c::t_281e0382bf97d2 143-152
+apps/dataexplorer/src/i18n/en.ts
+  s_cd7af9731b115c::t_f4abf90fc0e9da 139-148
+  s_cd7af9731b115c::t_15d50fc7b4cb56 175-186
+  s_cd7af9731b115c::t_b984e09d742a64 149-174
+apps/desktop/src/components/UpdateNotification.tsx
+  s_cd7af9731b115c::t_6320ae081a6a29 59-60,76-86,88,94-101,103-107,159,163,173,191,204,214,287
+  s_cd7af9731b115c::t_2bc935c6588cbf 13,51,188,190,192-197,201,203,205-210,230,232-235,245-246,261,265,273,280-286,288-290,295,297
+  s_cd7af9731b115c::t_8ee265350e9541 14,27-28,56,64-71,87,89,92,129,139,151-158,161-162,174-176,189,202,237-244,277-279
+  s_cd7af9731b115c::t_6763f872dd8e41 61-63
+  s_cd7af9731b115c::t_14e7b48a7d6933 72-75
+  s_cd7af9731b115c::t_3a22e8ee30dafc 90-91
+  s_cd7af9731b115c::t_07f679e49afd84 160
+  s_cd7af9731b115c::t_2c1e95ef1674cc 236
+apps/desktop/src/lib/menu.ts
+  s_cd7af9731b115c::t_94e176d8f4cdc4 6-29,31,47-50,54-56,58,60-65,113
+  s_cd7af9731b115c::t_20e6e9b309a1f7 33
+  s_cd7af9731b115c::t_7f71bcbbf03f89 1-3,5,30,34,39-42,51-53,57,59,66-67,69-70,112,115,118-121,128
+  s_cd7af9731b115c::t_f2358a8823f376 35-38,71-72,93,101-102
+  s_cd7af9731b115c::t_f11d25fa089057 32,68,103-110,114,122-127,129
+  s_cd7af9731b115c::t_5dd0da0504a489 73-92,94-100,111,116-117
+  s_cd7af9731b115c::t_20f3efd91f0fff 4,43-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "e8cb1b69dd5e5f7015b8fcc297972f0504c2abaa",
+  "prompts": {},
+  "sessions": {
+    "s_cd7af9731b115c": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "a86cc40f-153a-453e-9554-58024ecc3910",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

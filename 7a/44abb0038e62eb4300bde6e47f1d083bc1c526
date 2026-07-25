@@ -1,0 +1,41 @@
+apps/dataexplorer/src/i18n/fr.ts
+  s_55acc11c937195::t_868cae5094c15c 944
+apps/dataexplorer/src/components/AiActions/AiGenerateDataModal.tsx
+  s_55acc11c937195::t_586290bc35ef8b 219
+  s_55acc11c937195::t_7ff5d0e7613f64 222
+apps/dataexplorer/src/i18n/en.ts
+  s_55acc11c937195::t_746b34c8c1b830 935
+apps/dataexplorer/src/components/EmptyPanel.tsx
+  s_55acc11c937195::t_89db7fc6d6303a 241
+  s_55acc11c937195::t_5aff47782bdcf8 3
+apps/dataexplorer/src/i18n/es.ts
+  s_55acc11c937195::t_eeabadbcf92224 942
+.github/workflows/desktop.yml
+  s_55acc11c937195::t_7cb1e3b460d0b7 284-285
+apps/dataexplorer/src/components/AiActions/AiModalShell.tsx
+  s_55acc11c937195::t_036ca3ce635274 81-92
+  s_55acc11c937195::t_a23b5e9e17bc48 58-59,71,121-124
+apps/dataexplorer/src/components/EntityViewer.tsx
+  s_55acc11c937195::t_9a2367174e9b70 1229-1231,1252-1267,1275,1278-1280
+  s_55acc11c937195::t_b9cf4ba85c699e 1268-1270,1276-1277
+  s_55acc11c937195::t_e61cbeb04b56e3 76
+  s_55acc11c937195::t_3932a006901a8a 1271-1274
+apps/dataexplorer/src/components/AiActions/AiAskDataclassModal.tsx
+  s_55acc11c937195::t_277c05a36effeb 107
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "7a44abb0038e62eb4300bde6e47f1d083bc1c526",
+  "prompts": {},
+  "sessions": {
+    "s_55acc11c937195": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e0fbfa67-3d6e-4d73-ade7-888104f4d1e0",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  }
+}
