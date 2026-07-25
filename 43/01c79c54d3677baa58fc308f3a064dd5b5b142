@@ -1,0 +1,121 @@
+apps/dataexplorer/src/components/AiActions/AiTaskHistory.tsx
+  s_6150cbbbfa4d32::t_cd663808605738 239-243,245,247-266,270-276,278-293
+  s_6150cbbbfa4d32::t_b9ac8afef52f9f 244
+  s_6150cbbbfa4d32::t_072ed174804a3a 328,571
+  s_6150cbbbfa4d32::t_f884fc24dd542e 368
+  s_6150cbbbfa4d32::t_4f29c1496da31c 246,267-269
+  s_6150cbbbfa4d32::t_f7585ab75d2e50 299-300,329-330,334,344-346,350,354,361-363,371,380,384,388,395,401
+  s_6150cbbbfa4d32::t_2a789e265a0b8f 369,379,387
+  s_6150cbbbfa4d32::t_cfe5c4f876536f 277
+apps/dataexplorer/src/lib/ai-actions.ts
+  s_6150cbbbfa4d32::t_fa0ff1851751a3 84-86
+apps/dataexplorer/src/i18n/es.ts
+  s_6150cbbbfa4d32::t_487adb1f574c04 1369-1370
+  s_6150cbbbfa4d32::t_997fd55035f38f 445
+  s_6150cbbbfa4d32::t_9001368f2afccb 446
+apps/dataexplorer/package.json
+  s_6150cbbbfa4d32::t_b8f49b70b4941d 26
+packages/rest/src/types/catalog.ts
+  s_6150cbbbfa4d32::t_5f688dfb629dd4 52-56
+apps/dataexplorer/src/lib/lucide-icon.ts
+  s_6150cbbbfa4d32::t_4794ba6e7daa81 1-21
+apps/docs/.vitepress/theme/components/DocRich.vue
+  s_6150cbbbfa4d32::t_8b2b679fb011cc 2,5,9-16,24-28
+apps/dataexplorer/src/components/Layout.tsx
+  s_6150cbbbfa4d32::t_f390743dcd7282 757
+  s_6150cbbbfa4d32::t_49b6e5b2df1ae8 51
+  s_6150cbbbfa4d32::t_460cd7338e4184 724
+apps/dataexplorer/src/components/AiActions/AiGenerateDataModal.tsx
+  h_01a678388e8a0d 160
+  s_6150cbbbfa4d32::t_c0324d2b6ff219 150-151
+  s_6150cbbbfa4d32::t_c3cd6a4ea4de96 24
+apps/dataexplorer/src/components/SettingsPage.tsx
+  s_6150cbbbfa4d32::t_af4f9ae94607fc 212
+  s_6150cbbbfa4d32::t_4542b6829ec598 53
+apps/desktop/src/components/ConnectionCard.tsx
+  s_6150cbbbfa4d32::t_dbb358c24f8585 2-3
+  s_6150cbbbfa4d32::t_60920d07a40c2d 33
+apps/dataexplorer/src/i18n/fr.ts
+  s_6150cbbbfa4d32::t_59a1165d1fda85 446
+  s_6150cbbbfa4d32::t_8e197bea9e56b4 1375-1376
+  s_6150cbbbfa4d32::t_9e7a0f332542be 447
+apps/dataexplorer/src/lib/ai-task-runner.ts
+  s_6150cbbbfa4d32::t_4cb95e66300b49 332-334
+  s_6150cbbbfa4d32::t_f35f38c859ef75 32-33,42,57-61,63,65-67
+  s_6150cbbbfa4d32::t_9cab98282cb441 62,64
+  s_6150cbbbfa4d32::t_78e6dcbd663148 68-69
+apps/dataexplorer/src/components/ProfileAppearancePopover.tsx
+  s_6150cbbbfa4d32::t_a96fae277827c6 4,24,46,88-96
+  s_6150cbbbfa4d32::t_9ec3ac44fee4bc 3,25,28-29,31
+  s_6150cbbbfa4d32::t_c9de82057b9071 1-2,23,27,30,32-39,53,79-86,98-99
+  s_6150cbbbfa4d32::t_07df1e88d0e590 97
+  s_6150cbbbfa4d32::t_c39f6544b8cfad 26
+apps/dataexplorer/src/components/DataclassCustomizeModal.tsx
+  s_6150cbbbfa4d32::t_e460b6070dafaa 2
+  s_6150cbbbfa4d32::t_2f3aa84611f03e 3
+  s_6150cbbbfa4d32::t_590d3f4b464ea6 5
+  s_6150cbbbfa4d32::t_dfd2821dd64151 319
+  s_6150cbbbfa4d32::t_ac49a6112ccfc4 130
+  s_6150cbbbfa4d32::t_a4eebc52eae610 194-203,205
+  s_6150cbbbfa4d32::t_92788c72a91666 206-208
+  s_6150cbbbfa4d32::t_a5e5255c924ae0 4
+  s_6150cbbbfa4d32::t_027e9122b17dde 6-8
+  s_6150cbbbfa4d32::t_ca783f902375fb 209-211
+apps/desktop/src/components/ConnectionScreen.tsx
+  s_6150cbbbfa4d32::t_be9bc233ef9524 726-739,748-749
+  s_6150cbbbfa4d32::t_85633992ed26df 29
+  s_6150cbbbfa4d32::t_9c016b6170722b 94
+  s_6150cbbbfa4d32::t_26d2abbe1ed14a 163-165,169,172-208,211-216,220-223,235
+  s_6150cbbbfa4d32::t_5b1895a457c732 39
+  s_6150cbbbfa4d32::t_c01265586118a5 93
+  s_6150cbbbfa4d32::t_07df1e88d0e590 747
+  s_6150cbbbfa4d32::t_ed75fa9bb93429 92
+  s_6150cbbbfa4d32::t_619635ebc7896d 442-443,445
+  s_6150cbbbfa4d32::t_04393c832b71db 720
+  s_6150cbbbfa4d32::t_35c8e3cc2ce2fc 441,444,446
+  s_6150cbbbfa4d32::t_6038e3819a6ba8 438
+  s_6150cbbbfa4d32::t_e53afd9249b067 42
+  s_6150cbbbfa4d32::t_5bf69b81692dcd 41
+  s_6150cbbbfa4d32::t_037a497503d78d 676
+  s_6150cbbbfa4d32::t_c7ac083164129c 740-746
+apps/dataexplorer/src/components/VirtualIconGrid.tsx
+  s_6150cbbbfa4d32::t_31d45331786a1a 1-47,50,68-77,79-105,107-110,112-123
+  s_6150cbbbfa4d32::t_79ee881df78512 56,58,60
+  s_6150cbbbfa4d32::t_a76b1d9eca5a05 54-55,57,59,67
+  s_6150cbbbfa4d32::t_8ba39c18170a1e 48-49,51-53,61-66,78,106,111
+apps/dataexplorer/src/i18n/en.ts
+  s_6150cbbbfa4d32::t_7e342344fa3ffc 441
+  s_6150cbbbfa4d32::t_726f1f0eda1209 1358-1359
+  s_6150cbbbfa4d32::t_69e0d5c35de617 442
+apps/dataexplorer/src/components/AiActions/ai-actions.css
+  s_6150cbbbfa4d32::t_e6c19bc9a22348 92,96
+  s_6150cbbbfa4d32::t_7a447387552204 11-15,18,20,22-25,27,31-32,37-44
+  s_6150cbbbfa4d32::t_bc14c84c950c62 16-17,19,21
+apps/dataexplorer/src/store/settings.ts
+  s_6150cbbbfa4d32::t_ca9e68c1690127 2
+  s_6150cbbbfa4d32::t_8d6bc2d82e45a5 483,486,556
+  s_6150cbbbfa4d32::t_69634df41edbc1 557
+  s_6150cbbbfa4d32::t_c557931ee8da00 482,484-485,491,553-555,558-564
+  s_6150cbbbfa4d32::t_0a07e8b5b2e27e 565
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "4301c79c54d3677baa58fc308f3a064dd5b5b142",
+  "prompts": {},
+  "humans": {
+    "h_01a678388e8a0d": {
+      "author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  },
+  "sessions": {
+    "s_6150cbbbfa4d32": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "358b3cb0-0296-4826-84db-1b093d81c75d",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  }
+}

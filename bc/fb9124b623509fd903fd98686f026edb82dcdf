@@ -1,0 +1,61 @@
+packages/base64-decoder/src/index.test.ts
+  s_2bdb9aa92b9f2a::t_d2fc86a0b18c10 1-152
+apps/dataexplorer/src/i18n/en.ts
+  s_ec4f6fbe9f1271::t_f3ccd22649f907 1268-1279
+apps/dataexplorer/src/components/HexViewer.tsx
+  s_ec4f6fbe9f1271::t_1f8f0bc5dd410e 18-22,133-134,285,289-294,334,337-341,347-348,363,389,396,415
+  s_ec4f6fbe9f1271::t_4363617c56cc54 9-17,23-28
+  s_ec4f6fbe9f1271::t_3ce13186e8ead7 281,284,300,342,365,397,413
+packages/base64-decoder/tsconfig.json
+  s_2bdb9aa92b9f2a::t_2910c0c43a395f 1-22
+packages/base64-decoder/src/decoders.ts
+  s_2bdb9aa92b9f2a::t_7235a9617017b4 1-74
+apps/dataexplorer/src/i18n/es.ts
+  s_ec4f6fbe9f1271::t_7606c6129f5b7b 1281-1292
+packages/base64-decoder/src/binary-reader.ts
+  s_2bdb9aa92b9f2a::t_bff63ccb8cc46d 1-102
+packages/base64-decoder/src/index.ts
+  s_2bdb9aa92b9f2a::t_31c40b38c5389e 1-6
+packages/base64-decoder/src/parser.ts
+  s_2bdb9aa92b9f2a::t_f93e2254cfa93e 1-208
+packages/base64-decoder/package.json
+  s_2bdb9aa92b9f2a::t_24977efa778f67 1-20
+packages/base64-decoder/src/json-types.ts
+  s_2bdb9aa92b9f2a::t_3c1eebd38e5e49 1-9
+apps/dataexplorer/src/components/BinaryObjectViewer.tsx
+  s_ec4f6fbe9f1271::t_11fd7b108d0fae 1,558-559,692-698
+  s_ec4f6fbe9f1271::t_90f2e3ddc69af4 627
+  s_ec4f6fbe9f1271::t_4a19a45c01b680 263,283
+  s_ec4f6fbe9f1271::t_1847e39bb3595d 2-13,15-16,25-30,78-79,84,98,101,104,107,113,116,119,122,125-128,133-136,138,144-156,174-175,180,185,192,194,231-250,264,275-282,284-286,295-296,305-306,313-322,349,358,360-371,380-383,519-557,560-567,569-626,628-659,667-691,699-701,704
+  s_ec4f6fbe9f1271::t_7bc9bb990e560c 568
+  s_ec4f6fbe9f1271::t_e298cb930206cf 251
+  s_ec4f6fbe9f1271::t_c36dc3a7bb1db9 702-703
+apps/dataexplorer/src/i18n/fr.ts
+  s_ec4f6fbe9f1271::t_992ed6149e591a 1286-1297
+packages/base64-decoder/src/registry.ts
+  s_2bdb9aa92b9f2a::t_a797f3257ac62b 1-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "bcfb9124b623509fd903fd98686f026edb82dcdf",
+  "prompts": {},
+  "sessions": {
+    "s_2bdb9aa92b9f2a": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "80aebb3e-e1fe-4360-b117-f3640caa387f",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    },
+    "s_ec4f6fbe9f1271": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e15e26bb-013f-4944-90fc-54f2ce49b3d5",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  }
+}

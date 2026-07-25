@@ -1,0 +1,111 @@
+apps/dataexplorer/src/store/desktop-updater.ts
+  s_3648d913cfeca9::t_297c4f89f79f1c 22,24-28,34-35,41-42,52,54-55,70,76,87,93-102
+apps/desktop/docs/updater.md
+  s_3648d913cfeca9::t_05d1384be17286 27-29,32-34
+apps/desktop/src/index.css
+  s_3648d913cfeca9::t_39a2db603e4d68 36-53
+apps/dataexplorer/src/i18n/fr.ts
+  s_3648d913cfeca9::t_4e0b87a7e4703d 312,335-336,339-341,343-349,351-355
+  s_3648d913cfeca9::t_eb7ae24d2af5e6 327
+  s_3648d913cfeca9::t_a79538815677e0 313-326
+  s_3648d913cfeca9::t_bcac1fb4fc3209 199-200,212,214-215,223,234-236,239-246
+  s_3648d913cfeca9::t_c3c6301e207bf5 237-238
+apps/desktop/src-tauri/permissions/check-desktop-update-for-tag.toml
+  s_3648d913cfeca9::t_c50febb7a557cf 1-4
+apps/dataexplorer/src/lib/desktop-releases.ts
+  s_3648d913cfeca9::t_9a2dfd56c720bc 1-67,69-74
+  s_3648d913cfeca9::t_8f17d75775f74d 68
+apps/docs/.vitepress/theme/components/DownloadDesktop.vue
+  s_3648d913cfeca9::t_0c65fbe13332d7 50,86,103-122,124-127,139,147-148,201-212,215-220,224,227-230,232-233,235-240,248,304-319,329,339,361,364-365,368,370-371,375,381,392,402-417,425-427,429-430,433,439,445,660,719-725
+  s_3648d913cfeca9::t_b2414291c44211 726-727
+apps/desktop/src/components/ConnectionCard.tsx
+  s_3648d913cfeca9::t_4a60a123d90e72 10,21-22,45,66-67,75-82,86,101-104,109-112,114-116
+  s_3648d913cfeca9::t_7a0ff1994ca6b6 51
+  s_3648d913cfeca9::t_96fe14219c9c4c 14
+  s_3648d913cfeca9::t_add59de1f93fe7 113
+  s_3648d913cfeca9::t_7517d2e1486143 117-118
+apps/dataexplorer/src/i18n/es.ts
+  s_3648d913cfeca9::t_cbf75b13f20b18 311-324
+  s_3648d913cfeca9::t_d62bb1be2c80c7 325
+  s_3648d913cfeca9::t_ac8a8bacd39703 310,333-334,337-339,341-347,349-353
+  s_3648d913cfeca9::t_d332fb17aa071f 235-236
+  s_3648d913cfeca9::t_e863d297afbc64 198,210,212-213,221,232-234,237-244
+apps/desktop/scripts/rewrite-updater-json-urls.ts
+  s_72072a6aaccaf1::t_8691b132b4756d 102-106,108
+  s_72072a6aaccaf1::t_cd1cd56a5689c6 33,45,66,68,85-86,159-160,166
+apps/dataexplorer/src/i18n/en.ts
+  s_3648d913cfeca9::t_651b9f1b6dced2 194,206,208-209,216,227-229,232-239
+  s_3648d913cfeca9::t_aef2c7d1364ee9 230-231
+  s_3648d913cfeca9::t_feab17c50e3ad0 305,326-327,330-332,334-340,342-345
+  s_3648d913cfeca9::t_2c2a16555065ea 306-318
+  s_3648d913cfeca9::t_bb0be59170b93a 319
+apps/desktop/src-tauri/src/main.rs
+  s_3648d913cfeca9::t_49b2acd284dd96 176
+  s_3648d913cfeca9::t_46adac7cbf83a7 122-175,177-181
+  s_3648d913cfeca9::t_30494feaa167f5 275-276
+apps/desktop/src-tauri/capabilities/default.json
+  s_3648d913cfeca9::t_e656cfaba4dcf2 17
+apps/desktop/src/components/ConnectionHomeUpdateCard.tsx
+  s_72072a6aaccaf1::t_b555aee476befa 497-501
+  s_3648d913cfeca9::t_9a7bdede7c10bc 1-14,16,18-20,35-46,49-50,54-58,62,67,69,75-92,99-106,117-131,137-150,155,159-163,203,275-276,284-288,293,295-298,314,319,330-334,340-358,360,362-365,368-377,379,386,392,396-404,406-408,411,430-434,440-449,457-467,469-476,489-496,502-503,505-507,509-598
+  s_72072a6aaccaf1::t_adfb0b8b6d099b 435-439
+  s_3648d913cfeca9::t_d80ee1cf4884a4 303
+  s_3648d913cfeca9::t_f785d866bc4aa1 17
+  s_3648d913cfeca9::t_7f33d7b083eb0d 508
+apps/desktop/src/components/DesktopUpdaterController.tsx
+  s_3648d913cfeca9::t_864c97b3681602 6,9,11,44-55,70-73,78-79,85,91,102,108,113,117,123,131,143,145-163,165-177,192,229-230
+apps/desktop/src/components/ConnectionScreen.tsx
+  s_3648d913cfeca9::t_26c8d96ccd6b59 113-114
+  s_3648d913cfeca9::t_ef95b58ad58412 20-22,28,51
+  s_3648d913cfeca9::t_8b729b5f5e0cb5 1293
+  s_3648d913cfeca9::t_3866daebedfebd 1279-1287,1290-1292,1294-1304,1306-1309,1312,1314,1318-1319,1322,1325-1329,1331-1333,1338-1426,1429-1442,1445-1478,1481-1515,1519-1531,1536,1541-1546,1549
+  s_3648d913cfeca9::t_7517d2e1486143 582-583
+  s_3648d913cfeca9::t_db1a88e1fff1c9 823
+  s_3648d913cfeca9::t_fd38f8c586f3a4 766-784,787-817,820-822,824-830
+  s_3648d913cfeca9::t_c768c9d804e75d 601,603-607
+  s_3648d913cfeca9::t_c3a251a50f4765 25
+  s_3648d913cfeca9::t_6aea162068fff5 505-525
+  s_3648d913cfeca9::t_cdb927257cf8af 579,584-600,602,609,611,613,618-672,674-698,700-721,723,725-726,728-734,736-743
+  s_3648d913cfeca9::t_6c59ab09050614 1288
+  s_3648d913cfeca9::t_f6365b2133955d 1289
+apps/desktop/src/lib/updater.ts
+  s_3648d913cfeca9::t_5e1f71ed28f5bf 2-7,10-11
+  s_3648d913cfeca9::t_7b28f460462a4b 47-69,83-100
+  s_3648d913cfeca9::t_682da506b13e03 12
+  s_3648d913cfeca9::t_7fde2bd47ba3a0 101
+apps/dataexplorer/src/components/DesktopUpdateFooterControl.tsx
+  s_3648d913cfeca9::t_e6fc60878c5661 1,12,15,17,19-20,22-24,52-61,127-130,135,141,144,149-162,165,167,180,182-184,212-215,249-253,255,264,278-283,321-329,349-353,355-365,367-368,371-374,377,386,425-455,483,563,579-580,603,611,614-615,617,619-622,625-626,630,632,634-637,640,643-653,656-666
+  s_3648d913cfeca9::t_734b07fc85e648 62,163-164,166,168-175,181
+  s_3648d913cfeca9::t_3eb2274e4bb0aa 6-7
+  s_3648d913cfeca9::t_fae127fe631c0f 126
+  s_3648d913cfeca9::t_d1aae310d0e395 286
+  s_3648d913cfeca9::t_27a7a9fac82bab 456-474,476,478-482,484-488,490-492,494-507,509-548,550-562,564-578,581-602,604-610,612
+  s_3648d913cfeca9::t_04c09e33a0b59a 319
+  s_3648d913cfeca9::t_3b7cd8e33a4a24 21
+  s_3648d913cfeca9::t_951f0bd7147e17 63-64
+  s_3648d913cfeca9::t_8cb6cd850d6ae8 354
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "a60525e374e74f4510c534df58f6e846e9ff2671",
+  "prompts": {},
+  "sessions": {
+    "s_3648d913cfeca9": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "4a56fda0-796e-44ba-8939-ab4c051e5950",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_72072a6aaccaf1": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "051cf5df-6e1f-4f4d-915f-a9531aa73e2b",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+apps/dataexplorer/src/i18n/en.ts
+  s_5b402f4e6aff6d::t_0cd11c54335834 784
+  s_5b402f4e6aff6d::t_92b3579a103162 804,841
+apps/dataexplorer/src/i18n/fr.ts
+  s_5b402f4e6aff6d::t_0cd11c54335834 792
+  s_5b402f4e6aff6d::t_92b3579a103162 812,849
+apps/dataexplorer/src/components/EntityViewer.tsx
+  s_5b402f4e6aff6d::t_ff278240967ef9 2700-2718
+  s_5b402f4e6aff6d::t_762ebeb7048244 2289-2324
+apps/dataexplorer/src/components/BinaryObjectViewer.tsx
+  s_5b402f4e6aff6d::t_4c8f6b8e354efa 2
+  s_5b402f4e6aff6d::t_1763b6fe8e7393 343-349,351-353,355-357
+  s_5b402f4e6aff6d::t_d3f5fb54449e1e 156-158,177-198,202-204
+  s_cd7af9731b115c::t_824b9f72723be8 144,160-162,168,173,176,199-201,227,303-308,350,354
+apps/dataexplorer/src/i18n/es.ts
+  s_5b402f4e6aff6d::t_0cd11c54335834 791
+  s_5b402f4e6aff6d::t_92b3579a103162 811,848
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "cfed5ed91f55558ed66da29d9cd0852e27b5b26a",
+  "prompts": {},
+  "sessions": {
+    "s_5b402f4e6aff6d": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "1d0ea367-4069-45bd-baf9-9208add72afa",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_cd7af9731b115c": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "a86cc40f-153a-453e-9554-58024ecc3910",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+apps/dataexplorer/src/components/EntityViewer.tsx
+  s_7d8baa1c14984e::t_2bfe008f1d5063 59-63
+  s_7d8baa1c14984e::t_b387fd7e7adf06 221-223
+  s_7d8baa1c14984e::t_a756ce1dc36630 217-220,224-227
+  s_7d8baa1c14984e::t_4a5ff04101db3a 1178-1189
+apps/dataexplorer/src/components/BinaryObjectViewer.tsx
+  s_7d8baa1c14984e::t_a14a2381d2a889 215
+  s_7d8baa1c14984e::t_8b050d277fecd3 1-146,148-214,216-249
+  s_7d8baa1c14984e::t_848da32cfabbd4 147
+apps/dataexplorer/src/i18n/en.ts
+  s_7d8baa1c14984e::t_2f45b0746c5792 750-760
+apps/dataexplorer/src/i18n/es.ts
+  s_7d8baa1c14984e::t_e3d642ac4772c6 756-766
+apps/dataexplorer/src/i18n/fr.ts
+  s_7d8baa1c14984e::t_e3d642ac4772c6 758-768
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.3",
+  "base_commit_sha": "a17879a3f6af46f568b6f3981ae07119488ce7c4",
+  "prompts": {},
+  "sessions": {
+    "s_7d8baa1c14984e": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "d38624a0-c5a5-4f6e-abc3-42e07b7dc92e",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

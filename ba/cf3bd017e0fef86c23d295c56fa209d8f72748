@@ -1,0 +1,145 @@
+apps/dataexplorer/src/i18n/es.ts
+  s_4d588d2875b28a::t_7c1d1d36af1e8b 1432
+  s_50e25eb7c5058e::t_adbf884493181b 1137-1140
+  s_4d588d2875b28a::t_4dfd036074decf 1433-1436
+  s_208e09a5b9a73c::t_9629da569c41b3 1363-1364
+  s_208e09a5b9a73c::t_9f7c803daecdb9 1410
+apps/dataexplorer/src/components/QueryBuilder/AttributePathInput.tsx
+  s_50e25eb7c5058e::t_8b42d6d96d4050 202
+  s_50e25eb7c5058e::t_60e52faff08023 6-7,9-12,41-50,60-63,68-72,77,102,111-120,122-130,228-242,244,246-273
+  s_50e25eb7c5058e::t_691a88af2505ac 121
+  s_50e25eb7c5058e::t_b7063e91400fb3 131
+  s_50e25eb7c5058e::t_0bcdd77a1d41ee 5,8,15-40,78-101,103-110,132-148,150-151,153-201,203-227,243,245,274-276
+  s_50e25eb7c5058e::t_7c508d20e05146 51-59,64-67,73-76
+  s_50e25eb7c5058e::t_230ee2d1f7feec 1-4,13-14
+  s_50e25eb7c5058e::t_74bb4e9584f19b 149
+  s_50e25eb7c5058e::t_72da2041b4cef6 152
+apps/dataexplorer/src/components/Sidebar/SidebarList.tsx
+  s_208e09a5b9a73c::t_8774c7587b7638 376,389
+  s_208e09a5b9a73c::t_fd7878caa19672 245,258
+apps/dataexplorer/src/i18n/en.ts
+  s_4d588d2875b28a::t_e15a9053225510 1422-1425
+  s_50e25eb7c5058e::t_46ccb50bd1e788 1128-1131
+  s_4d588d2875b28a::t_a28006a3d2a0d8 1421
+  s_208e09a5b9a73c::t_57d1b67b8f12ed 1399
+  s_208e09a5b9a73c::t_421f38c410bc4c 1353-1354
+apps/dataexplorer/src/components/EntityList.tsx
+  s_4d588d2875b28a::t_0f03b7f796f2bd 73
+  s_4d588d2875b28a::t_3d3e070c419181 112,115-116,119-137
+  s_4d588d2875b28a::t_890f6460d2a88f 716-719
+  s_4d588d2875b28a::t_1989a93a09a613 138-140
+  s_4d588d2875b28a::t_ddd3f5a9211637 720-721
+apps/dataexplorer/src/lib/ai-actions.ts
+  s_208e09a5b9a73c::t_0c3593ace98a33 28-33
+apps/dataexplorer/src/components/AiActions/AiTaskHistory.tsx
+  s_4d588d2875b28a::t_72f304ae6949d6 177-182,195,197-198,201-207,209-217,294
+  s_4d588d2875b28a::t_fcafd062bf124f 161,164,166,186
+  s_4d588d2875b28a::t_592f7cd11fc860 293
+  s_4d588d2875b28a::t_6e496cad24e3bd 628-692,695-704,714,718-723,764-797
+  s_4d588d2875b28a::t_cd9c6d4fb9a147 558-616
+  s_4d588d2875b28a::t_c4c7940e6e5da2 167-176,183,190-191
+  s_4d588d2875b28a::t_90ea4e57c4eac8 74-88
+  s_4d588d2875b28a::t_4e60b291eb6832 21
+  s_4d588d2875b28a::t_550e8b1bf3b1bb 381,386-394
+  s_4d588d2875b28a::t_54448e69f037e9 399
+  s_4d588d2875b28a::t_3a21db36c15efe 20
+  s_4d588d2875b28a::t_e0ee2e79648a18 189
+  s_4d588d2875b28a::t_4d2aa9b9f7f8b7 400-402
+apps/dataexplorer/src/components/QueryBuilder/AttributePathInput.test.ts
+  s_50e25eb7c5058e::t_046ea30da6377c 2,24-44
+  s_50e25eb7c5058e::t_d35e1f0e4e8adf 1,3-23,45-46
+apps/dataexplorer/src/components/AiActions/AiActionsMenu.tsx
+  s_208e09a5b9a73c::t_e197462ab00a50 14,19-24,26,29,38-43,53-56,60,66,70-88,104,116,136,164-165,168
+  s_208e09a5b9a73c::t_34280f7a28a9c2 166-167
+apps/dataexplorer/src/store/tabs.ts
+  s_4d588d2875b28a::t_9ff3ac50dec9fa 153-154
+  s_4d588d2875b28a::t_c966e2b2c1f290 1203-1207
+  s_4d588d2875b28a::t_a4579ea8fb1f78 505
+  s_4d588d2875b28a::t_362b13fbd921f9 1093-1096
+  s_4d588d2875b28a::t_7d01bb85eb631a 383
+apps/dataexplorer/src/components/QueryBuilder/AttributeTagsInput.test.ts
+  s_50e25eb7c5058e::t_692062fc4a09fc 1-20
+apps/dataexplorer/src/components/AiActions/AiTaskInteractiveHost.tsx
+  s_4d588d2875b28a::t_c2564fccb73e4d 275-278
+  s_4d588d2875b28a::t_a4c4e03bdd15f3 260-261,268-269
+apps/dataexplorer/src/components/MethodExecutor/RuntimeArgumentsEditor.tsx
+  s_50e25eb7c5058e::t_b5c3de05c5f1aa 49-59,62-69
+  s_50e25eb7c5058e::t_ec986825ec4235 305-306,314-315,326,392
+  s_50e25eb7c5058e::t_10adb5ffa376a7 442-444,449-451,458-461,471,477,493,511-512
+apps/dataexplorer/src/components/AiActions/ai-actions.css
+  s_4d588d2875b28a::t_e66396801de369 159-172
+  s_4d588d2875b28a::t_1071002442df39 158,173-248
+apps/dataexplorer/src/store/tabs.test.ts
+  s_4d588d2875b28a::t_5978f3016043b8 79
+apps/dataexplorer/src/components/QueryBuilder/AttributeTagsInput.tsx
+  s_50e25eb7c5058e::t_493baadd542b7f 279
+  s_50e25eb7c5058e::t_5f2a0ec387a0a0 1-163,166-278,280-332
+  s_50e25eb7c5058e::t_d6164fe9520f7b 164-165
+apps/dataexplorer/src/i18n/fr.ts
+  s_208e09a5b9a73c::t_d93461136bfcb9 1369-1370
+  s_50e25eb7c5058e::t_fa10fc4f6ee415 1139-1142
+  s_4d588d2875b28a::t_b7ac760c7c566d 1439
+  s_208e09a5b9a73c::t_f9f2dbad29a5fe 1417
+  s_4d588d2875b28a::t_885af3cce25939 1440-1443
+apps/dataexplorer/src/lib/ai-task-runner.ts
+  s_4d588d2875b28a::t_8d153a269fe795 394
+  s_4d588d2875b28a::t_e4d1d46840b5fa 499
+  s_4d588d2875b28a::t_127bc944aac722 207-226
+apps/dataexplorer/src/components/QueryBuilder/index.tsx
+  s_50e25eb7c5058e::t_45851869edd33e 617-620,622-626
+  s_50e25eb7c5058e::t_89dd17f0f5455d 42,54
+  s_50e25eb7c5058e::t_e2253a19f3b4c5 64
+  s_50e25eb7c5058e::t_431a71790dc453 615,621,630-635,637
+  s_4d588d2875b28a::t_e72a5a360a8645 819-824
+  s_4d588d2875b28a::t_c4b71d36d0a61d 143
+  s_50e25eb7c5058e::t_2419e45d625be9 63
+  s_50e25eb7c5058e::t_be62c0613ba223 997-1005
+  s_50e25eb7c5058e::t_5789779dc7d635 74-121
+  s_208e09a5b9a73c::t_04baec942ec6f0 401
+  s_50e25eb7c5058e::t_a6637cf636bce6 1015
+  s_50e25eb7c5058e::t_43fae13849d421 1062,1064
+  s_50e25eb7c5058e::t_d7fad66047a96c 1058-1061,1063,1065,1067-1072
+  s_50e25eb7c5058e::t_bad8a58c3b9c53 628
+  s_4d588d2875b28a::t_e865c260fe1b09 641-650
+  s_4d588d2875b28a::t_b8074d7562bf00 651
+  s_50e25eb7c5058e::t_10a4e49c5f072b 996
+  s_50e25eb7c5058e::t_ac838d20280209 1014
+  s_50e25eb7c5058e::t_76e1cf3d2e184a 1057
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "bacf3bd017e0fef86c23d295c56fa209d8f72748",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_208e09a5b9a73c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "f790ed08-a0e1-4b41-ad07-8367edaa96c5",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_4d588d2875b28a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e23dec79-1335-4820-a0e4-49e09b0c438c",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_50e25eb7c5058e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8d40f6b7-c7d8-4f2a-960b-4dae4e421aab",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

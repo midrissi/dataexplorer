@@ -1,0 +1,94 @@
+apps/dataexplorer/src/components/SettingsPage.tsx
+  s_55acc11c937195::t_c2066586499fec 111-112
+  s_55acc11c937195::t_8aba2f3fa199ec 1500
+  s_55acc11c937195::t_dea8c818d44243 1493-1499,1501-1514
+apps/desktop/src-tauri/Cargo.toml
+  s_55acc11c937195::t_52430931ef6950 23-24
+apps/desktop/package.json
+  s_55acc11c937195::t_cbd67ef306eb1a 20-21
+apps/dataexplorer/src/components/QueryBuilder/index.tsx
+  s_55acc11c937195::t_d90cf68a554685 207-208,221,235
+  s_55acc11c937195::t_4217215b684c79 74-75
+  s_55acc11c937195::t_48db5f91b67226 651,655
+  s_55acc11c937195::t_006503fc573dce 52
+apps/dataexplorer/src/i18n/es.ts
+  s_55acc11c937195::t_940d9418da2cfa 306-307
+  s_55acc11c937195::t_f03fbbe4409069 510-512
+  s_55acc11c937195::t_98e9c4832ba248 308
+apps/dataexplorer/src/components/MethodExecutor/MethodExecutor.tsx
+  s_55acc11c937195::t_3b603a40792369 57-58,65-70
+  s_55acc11c937195::t_8e7a27143f638a 86-94,97
+  s_55acc11c937195::t_66db55ba65ab7f 249-250,254
+apps/dataexplorer/src/components/MethodExecutor/MethodCallExpression.tsx
+  s_55acc11c937195::t_6a6e0649a29403 46,54-55,92-96
+apps/dataexplorer/src/components/BinaryObjectViewer.tsx
+  s_55acc11c937195::t_0966c1afb8d9b1 231,234-235,243,248
+  s_55acc11c937195::t_4025145f0976de 6
+apps/desktop/src/App.tsx
+  s_55acc11c937195::t_ea571b5492f730 6,25,32-33
+  s_55acc11c937195::t_e1cb0d426fc86a 34
+apps/dataexplorer/src/components/MethodExecutor/SearchableMethodSelect.tsx
+  s_55acc11c937195::t_b7c107fd5d3750 217-223
+  s_55acc11c937195::t_b8a6fcc815e080 1-11
+  s_55acc11c937195::t_b6ee4b07ec1b42 99,101-119,121-134,136-216,225-226
+  s_55acc11c937195::t_492f447b21c5fc 100,224
+  s_55acc11c937195::t_1279b7cfe04c1c 13-21,24-25,32-38,45-98,135,227-228
+  s_55acc11c937195::t_3a2c75ae97dcbe 120
+  s_55acc11c937195::t_c38f3c3c1fadd9 12
+  s_55acc11c937195::t_0359e9d30cac6d 22-23,26-31,39-44
+apps/dataexplorer/src/i18n/en.ts
+  s_55acc11c937195::t_23e79f5e7d2f44 504-506
+  s_55acc11c937195::t_9ff76e66a4c484 302-303
+  s_55acc11c937195::t_0ca9a1d97cc0c1 304
+apps/dataexplorer/src/components/MethodExecutor/ResultPanel.tsx
+  s_55acc11c937195::t_b549088ecc7640 71-72
+  s_55acc11c937195::t_f90a9ad7eb5b6d 135-142,146-150
+apps/dataexplorer/src/components/MethodExecutor/MethodSelector.tsx
+  s_55acc11c937195::t_e998bc01c0d7bb 12
+  s_55acc11c937195::t_ce675f9c7d297a 84-91
+  s_55acc11c937195::t_7c988ba10b2b3e 241-244,246-248
+  s_55acc11c937195::t_4a723519c507c8 245
+apps/desktop/src/lib/download-bytes.ts
+  s_55acc11c937195::t_8aba2f3fa199ec 14
+  s_55acc11c937195::t_372bde8042f5e5 1-13,15-19
+apps/dataexplorer/src/lib/download-bytes.ts
+  s_55acc11c937195::t_d7c135ef377110 1-51
+apps/desktop/src-tauri/src/main.rs
+  s_55acc11c937195::t_13399cfdc5de6b 11-12
+apps/desktop/src-tauri/capabilities/default.json
+  s_55acc11c937195::t_cf1d918c4b9639 14-22
+  s_55acc11c937195::t_11ddc4e9b45369 13,23-24
+apps/dataexplorer/src/store/settings.ts
+  s_55acc11c937195::t_1b1233dcf70d9c 240
+  s_55acc11c937195::t_587b65b1d158a2 734
+  s_55acc11c937195::t_b3268da734aedc 2213
+  s_55acc11c937195::t_5ee1225d67baa2 2464
+  s_55acc11c937195::t_b93dd4b087d874 172-175
+  s_55acc11c937195::t_4bbcbf2d9942ce 2508,2530,2559-2563
+  s_55acc11c937195::t_8b284daf446eb3 291-292
+  s_55acc11c937195::t_3e10779b7674f6 2151-2154
+  s_55acc11c937195::t_94bd62f95767e6 643
+  s_55acc11c937195::t_cf53c8b3fb6a5e 696-698
+  s_55acc11c937195::t_0bb9158e1f8a44 2833-2834
+  s_55acc11c937195::t_7b83d3480e19d3 2090
+apps/dataexplorer/src/i18n/fr.ts
+  s_55acc11c937195::t_cef9c2cfa8d480 307-308
+  s_55acc11c937195::t_c3dce9d49dc6cc 511-513
+  s_55acc11c937195::t_7e532e19a0b4f7 309
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "88481c39b81bf0744ab105b25759559c216d217b",
+  "prompts": {},
+  "sessions": {
+    "s_55acc11c937195": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e0fbfa67-3d6e-4d73-ade7-888104f4d1e0",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  }
+}

@@ -1,0 +1,101 @@
+scripts/doc-features.ts
+  s_8bc10436d56ea0::t_fe3ca344598884 164
+  s_8bc10436d56ea0::t_c2f085e0bac62d 161-163,165
+  s_8bc10436d56ea0::t_db93b55c08cdea 160
+packages/e2e/tests/pages/method-executor.page.ts
+  s_8bc10436d56ea0::t_08b3c7cee562f2 101-107,111-116,119,121-124,126-131
+  s_8bc10436d56ea0::t_ede278af1433d3 56-95,97-100,108-110,117-118,120,125
+  s_8bc10436d56ea0::t_ff1cf4968e2641 1-15,18,20-55,96,132
+  s_8bc10436d56ea0::t_a9238515fa0296 16-17,19
+scripts/doc-screenshots.ts
+  s_8bc10436d56ea0::t_2576900ffc01df 41-43
+apps/docs/.vitepress/theme/custom.css
+  s_8bc10436d56ea0::t_eb1b8a944495a4 639,652
+packages/e2e/tests/pages/app.page.ts
+  s_8bc10436d56ea0::t_76810e647d288e 39,56
+  s_8bc10436d56ea0::t_405aac61f56fe0 12
+apps/dataexplorer/src/components/Layout.tsx
+  s_8bc10436d56ea0::t_5bf74c461c8a4a 332,340-344
+  s_8bc10436d56ea0::t_ffeb53abf63844 74,79
+  s_8bc10436d56ea0::t_f67d1be2fed20a 39
+packages/ui/src/components/password-input.tsx
+  s_edab6a0dcbf16c::t_38ac287c612810 1-43,49-56
+  s_edab6a0dcbf16c::t_7935874c31806f 44-48
+apps/desktop/src/App.tsx
+  s_8bc10436d56ea0::t_f2578dfae698de 36
+  s_8bc10436d56ea0::t_09058ab86c5c3c 20
+  s_8bc10436d56ea0::t_0850ba2fd2958d 135-136,141-156,191-195
+  s_8bc10436d56ea0::t_17b503800d5a2a 9
+packages/ui/src/index.ts
+  s_edab6a0dcbf16c::t_7935874c31806f 55
+packages/e2e/tests/pages/index.ts
+  s_8bc10436d56ea0::t_c79804ba2d5de5 13-16
+apps/dataexplorer/src/i18n/fr.ts
+  s_8bc10436d56ea0::t_f4dcd7de5574b3 124,127
+apps/docs/.vitepress/config.ts
+  s_8bc10436d56ea0::t_49de507ca2c459 16
+apps/dataexplorer/src/components/ServerConnectionSettings.tsx
+  s_edab6a0dcbf16c::t_21fe4334729b76 5
+  s_8bc10436d56ea0::t_d2d2faf06830e7 8-13
+  s_8bc10436d56ea0::t_87350d8c807a2d 84-87,89
+  s_edab6a0dcbf16c::t_1a559b958dafa5 174
+  s_edab6a0dcbf16c::t_c5ca9329d8e4d9 194
+apps/dataexplorer/src/App.tsx
+  s_8bc10436d56ea0::t_f2f5d481fa4896 196,200,207-211
+  s_8bc10436d56ea0::t_79296d4ce55623 29-33
+  s_8bc10436d56ea0::t_3270b207624d01 25
+  s_8bc10436d56ea0::t_8cd73df1570e8a 160-164
+apps/dataexplorer/src/i18n/es.ts
+  s_8bc10436d56ea0::t_9e29cf79f75e5a 124,127
+apps/docs/.vitepress/theme/components/HomeLanding.vue
+  s_8bc10436d56ea0::t_89f0e91df9b08e 133-135
+  s_8bc10436d56ea0::t_aeedb1d6fb701b 42-47,74-81
+apps/docs/guide/index.md
+  s_8bc10436d56ea0::t_f74aa137bbf6fa 11
+apps/docs/guide/method-executor.md
+  s_8bc10436d56ea0::t_02561f192a5a29 1-6,8,10-19,21,23,25,27,33-42,44
+  s_8bc10436d56ea0::t_de4a88ea010c34 7,9,20,22,24,26,28,30,32,43
+  s_8bc10436d56ea0::t_3c1d7f28020c95 29,31
+apps/desktop/src/components/ConnectionScreen.tsx
+  s_edab6a0dcbf16c::t_148a3c74272be3 633
+  s_edab6a0dcbf16c::t_c861203e3ed636 12
+  s_edab6a0dcbf16c::t_3cd605b2389328 770
+packages/e2e/scripts/capture-docs-screenshots.ts
+  s_8bc10436d56ea0::t_f52f25db699e69 132,134
+  s_8bc10436d56ea0::t_146481cbe79ddd 128,136,146
+  s_8bc10436d56ea0::t_97e0d96131ecba 122,124-127,129-131,133,135,137-145,147-150
+  s_8bc10436d56ea0::t_a57d9371f4b027 123
+apps/desktop/src/lib/connection-store.ts
+  s_8bc10436d56ea0::t_d61db8e7cf9ad4 165-191
+apps/dataexplorer/src/components/AccessKeyScreen.tsx
+  s_edab6a0dcbf16c::t_8790e96ed61e3d 53
+  s_edab6a0dcbf16c::t_675e3d7049a6c5 1
+apps/dataexplorer/src/i18n/en.ts
+  s_8bc10436d56ea0::t_6d1536e7f32629 120,123
+apps/dataexplorer/src/lib/platform.ts
+  s_8bc10436d56ea0::t_91c78e79c163d7 170
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "8d7c471dd001ede52f2fd2e903b9034305d67bf6",
+  "prompts": {},
+  "sessions": {
+    "s_8bc10436d56ea0": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ff48ce20-57c5-4254-a5fd-90578c969119",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_edab6a0dcbf16c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8ff5918e-026a-4ab9-a59f-f90ff8a079b2",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

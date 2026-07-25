@@ -1,0 +1,20 @@
+apps/dataexplorer/src/components/EntityDataGrid.tsx
+  s_50e25eb7c5058e::t_e35216e04e0d74 226-232,240
+  s_50e25eb7c5058e::t_a26735dcb5b53d 38-40,42-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "3c187908322c77dc56d84fe1cd99050880570630",
+  "prompts": {},
+  "sessions": {
+    "s_50e25eb7c5058e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8d40f6b7-c7d8-4f2a-960b-4dae4e421aab",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

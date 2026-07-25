@@ -1,0 +1,28 @@
+apps/dataexplorer/package.json
+  s_a66eb28f727912::t_1617b3dae0499e 19,22
+apps/dataexplorer/yalc.lock
+  s_a66eb28f727912::t_bd5c22d9bdbf55 5,7
+yalc.lock
+  s_a66eb28f727912::t_3592d675f65cbf 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.3",
+  "base_commit_sha": "88372536c49cd8f54886d815dc29378b77e36bf5",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_a66eb28f727912": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "26bbc29f-a0f9-4149-8284-b03290608472",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

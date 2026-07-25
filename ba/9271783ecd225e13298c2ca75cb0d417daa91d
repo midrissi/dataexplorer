@@ -1,0 +1,78 @@
+apps/docs/guide/console.md
+  s_b31731012099ef::t_c9e75cd1b5d05f 1-24
+apps/docs/.vitepress/config.ts
+  s_b31731012099ef::t_180a22982f112c 24
+apps/docs/guide/index.md
+  s_b31731012099ef::t_7e2f514a675e0b 11
+packages/e2e/scripts/capture-console-screenshot.ts
+  s_b31731012099ef::t_085fc196ec965e 1-77
+apps/docs/guide/development.md
+  s_b31731012099ef::t_137a98ab871bbf 22-28
+apps/dataexplorer/src/lib/api.test.ts
+  s_edab6a0dcbf16c::t_ad28271a72c615 407-410
+scripts/doc-screenshots.ts
+  s_b31731012099ef::t_0ff62126830587 44
+apps/dataexplorer/src/lib/logging-fetch.ts
+  s_874531f6d54a68::t_67f17b060c4bd4 129
+  s_874531f6d54a68::t_ae19b77551398f 133
+  s_874531f6d54a68::t_e20bb03dca0ee0 146
+apps/docs/guide/interface.md
+  s_b31731012099ef::t_43ea19176a9222 30
+apps/docs/.vitepress/data/tables.ts
+  s_b31731012099ef::t_cde1959f42e268 23
+  s_b31731012099ef::t_fd587315e1bed2 35-37
+  s_b31731012099ef::t_c27eb597c9e300 34
+scripts/doc-features.ts
+  s_b31731012099ef::t_35a617938dbe8e 349-368
+packages/e2e/scripts/capture-docs-screenshots.ts
+  s_b31731012099ef::t_39e906fed0162e 151-152,156-162
+  s_b31731012099ef::t_eda217f6b310fc 153-155
+packages/e2e/tests/pages/console.page.ts
+  s_b31731012099ef::t_47285db32f08b4 1-5,9-11,14-15,19-26,33,35-43,46-70,73-87
+  s_b31731012099ef::t_dca8bf32dd0389 6-8,12-13,16-17,27-32,34,44-45,71-72
+  s_b31731012099ef::t_ba367caa5ff054 18
+apps/dataexplorer/src/lib/logging-fetch.test.ts
+  s_874531f6d54a68::t_1b8d2de1c9c0bf 79-106
+packages/e2e/tests/pages/app.page.ts
+  s_b31731012099ef::t_d3dadded28989e 85,96
+  s_b31731012099ef::t_097e31ab50ecba 39,57
+  s_b31731012099ef::t_6729903ebe57b5 8
+apps/dataexplorer/src/components/Console/ConsolePanel.tsx
+  s_b31731012099ef::t_5133132b006abe 17
+apps/dataexplorer/src/components/Console/ObjectTree.tsx
+  s_b31731012099ef::t_4e98fee1194e2f 116-117,173,240,252,346-348
+apps/dataexplorer/src/i18n/fr.ts
+  s_b31731012099ef::t_3a88188a71d40d 161-162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "ba9271783ecd225e13298c2ca75cb0d417daa91d",
+  "prompts": {},
+  "sessions": {
+    "s_874531f6d54a68": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "701c1f04-49fd-4fad-b4dd-b782ce60a409",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_b31731012099ef": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "d773728a-7ce6-4848-82a5-5f93dea87d58",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_edab6a0dcbf16c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8ff5918e-026a-4ab9-a59f-f90ff8a079b2",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

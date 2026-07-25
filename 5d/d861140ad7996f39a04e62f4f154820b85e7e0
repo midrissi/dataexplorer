@@ -1,0 +1,126 @@
+packages/rest-server/src/index.ts
+  s_ef0e5e39f2f617::t_2c74ade969affe 60,78
+  s_ef0e5e39f2f617::t_441e20b771fae4 11
+apps/dataexplorer/src/store/index.test.ts
+  s_ef0e5e39f2f617::t_3321d9be14a1e8 2,21
+apps/dataexplorer/src/store/tabs.ts
+  s_ef0e5e39f2f617::t_3321d9be14a1e8 11,28,44,60
+  s_ef0e5e39f2f617::t_45ddc83f13969b 27,43,544,1233
+apps/dataexplorer/src/lib/api.test.ts
+  s_ef0e5e39f2f617::t_2c805175a5c77f 83,93,121
+  s_ef0e5e39f2f617::t_3321d9be14a1e8 476,478
+apps/dataexplorer/src/store/tabs.test.ts
+  s_ef0e5e39f2f617::t_3321d9be14a1e8 2,20,43,66,465,649,652,759,761
+  s_ef0e5e39f2f617::t_45ddc83f13969b 648
+apps/dataexplorer/src/components/DataclassGraph.tsx
+  s_ef0e5e39f2f617::t_45ddc83f13969b 1235
+packages/e2e/scripts/capture-ai-actions-screenshot.ts
+  s_ef0e5e39f2f617::t_71fffbbafc6589 33
+apps/dataexplorer/src/i18n/en.ts
+  s_ef0e5e39f2f617::t_f051d47238d8e6 64-65
+apps/dataexplorer/src/assistant/ui-tools/metadata-tools.test.ts
+  s_ef0e5e39f2f617::t_3321d9be14a1e8 4,17,74,117
+apps/dataexplorer/src/lib/api.ts
+  s_ef0e5e39f2f617::t_74c6884bec9f6c 237,247-250,252
+  s_ef0e5e39f2f617::t_befd03b99ec59e 282
+  s_ef0e5e39f2f617::t_4387d2e9c5fbc7 373-374
+packages/e2e/scripts/doc-screenshot-capture.ts
+  s_ef0e5e39f2f617::t_a10dccbf733653 255
+  s_ef0e5e39f2f617::t_0b937689ff33e2 275-279,286
+  s_ef0e5e39f2f617::t_6da7559ff0ee4c 814
+  s_ef0e5e39f2f617::t_0e4a4699fe7888 101-102,111-113,116-119,127-153,164-174,183,196,210-214,249,253
+  s_ef0e5e39f2f617::t_34f77836a0704f 748-757,766-772,780-783,787-791,793-794,796-797,807,810-813,815-816,826-828,832-833,840,842,851-853,858,861,865,871-883
+  s_ef0e5e39f2f617::t_c7783594f490b7 114-115,120-126
+packages/e2e/scripts/capture-docs-screenshots.ts
+  s_ef0e5e39f2f617::t_5b7da21f82e99a 6,11,16,22,25-38,40,42-64,68-89,93-104,108-119,129-165,169-182,186-196,200-211,215-226,230-240,244-254,258-269,278-318,322-332,336-349,353-361,366-384,388-399,401-402,417-423,427-428
+package.json
+  s_ef0e5e39f2f617::t_0fddc2e14661f6 45-49
+  h_90186079e5a8a0 35
+  s_ef0e5e39f2f617::t_27571696e432dc 36
+apps/dataexplorer/src/assistant/ui-tools/settings-tools.test.ts
+  s_ef0e5e39f2f617::t_3321d9be14a1e8 3,18
+apps/dataexplorer/src/test-rest-mock.ts
+  s_ef0e5e39f2f617::t_5b102b3694be14 7-9
+  s_ef0e5e39f2f617::t_9439cea7ffdf88 59
+apps/dataexplorer/src/components/DatabaseIdentityPanel.tsx
+  s_ef0e5e39f2f617::t_f297d8ab6f3f3b 62,74,79,89,121,128,130-131,136,138-139
+  s_ef0e5e39f2f617::t_4dfb52255c634d 67,69
+apps/dataexplorer/src/lib/storage.ts
+  s_ef0e5e39f2f617::t_a5f4e3a22cd228 130-131
+  s_ef0e5e39f2f617::t_3a49bac5636fd1 373,377,379-380,384,386-387,390-395,400,403
+  s_ef0e5e39f2f617::t_09d51d8fe3c56d 9
+  s_ef0e5e39f2f617::t_fff0011c726caf 437
+  s_ef0e5e39f2f617::t_736e5c922a42de 96
+  s_ef0e5e39f2f617::t_f292861d2f1f89 488,492
+packages/e2e/scripts/capture-http-client-screenshot.ts
+  s_ef0e5e39f2f617::t_b543628dd2db7f 36
+apps/dataexplorer/src/store/tabs.selectors.test.tsx
+  s_ef0e5e39f2f617::t_3321d9be14a1e8 5,71
+packages/e2e/scripts/capture-console-screenshot.ts
+  s_ef0e5e39f2f617::t_df08018f7253d9 32
+.gitignore
+  h_90186079e5a8a0 42
+packages/e2e/tests/pages/settings.page.ts
+  s_ef0e5e39f2f617::t_c66feb93d52d89 36-39,51
+  s_ef0e5e39f2f617::t_1c50b2c7bcc6b5 11,35,40-43,50,52
+apps/dataexplorer/src/assistant/method-tools.test.ts
+  s_ef0e5e39f2f617::t_41ec8481048f2e 95
+  s_ef0e5e39f2f617::t_7cfbfcd1556a5b 69-73
+  s_ef0e5e39f2f617::t_bb4ff988ef74e8 101
+  s_ef0e5e39f2f617::t_36e7be70e94112 41
+packages/e2e/tests/structure-graph-performance.e2e.ts
+  s_ef0e5e39f2f617::t_8f3339b948f3bb 38
+scripts/doc-features.ts
+  s_ef0e5e39f2f617::t_60c75ca875631c 442
+apps/dataexplorer/src/store/settings.selectors.test.tsx
+  s_ef0e5e39f2f617::t_3321d9be14a1e8 5,72
+packages/e2e/tests/helpers/settings.ts
+  s_ef0e5e39f2f617::t_c4422389ce1691 193,197-199,202
+scripts/compare-screenshot-changes.ts
+  s_ef0e5e39f2f617::t_7b0b732d0180b1 1-13,15-57,59-87,89-337,339-341,346-363
+  s_ef0e5e39f2f617::t_79cf10e6519965 14,58,88
+  s_ef0e5e39f2f617::t_d78aa5c7abcf25 338,342-345
+  s_ef0e5e39f2f617::t_debb63f7165b2e 364-371
+apps/dataexplorer/src/content/release-notes.es.md
+  s_ef0e5e39f2f617::t_9b6b88b395fa28 214
+apps/dataexplorer/src/i18n/fr.ts
+  s_ef0e5e39f2f617::t_6446a0936b56c6 68-69
+apps/dataexplorer/src/lib/command-context.test.ts
+  s_ef0e5e39f2f617::t_3321d9be14a1e8 2,10
+apps/dataexplorer/src/content/release-notes.fr.md
+  s_ef0e5e39f2f617::t_10732fab8206ee 214
+apps/dataexplorer/src/i18n/es.ts
+  s_ef0e5e39f2f617::t_0b4574b5e17613 68-69
+apps/dataexplorer/src/lib/storage.test.ts
+  s_ef0e5e39f2f617::t_3321d9be14a1e8 7,24,56,226-228,234,242,245,251,255,259,261,270,275
+  s_ef0e5e39f2f617::t_45ddc83f13969b 225,258
+apps/dataexplorer/src/App.tsx
+  s_ef0e5e39f2f617::t_b8fa32825a4388 103
+apps/dataexplorer/src/content/release-notes.md
+  s_ef0e5e39f2f617::t_925a4722c7c5e2 214
+apps/docs/guide/profiles.md
+  s_ef0e5e39f2f617::t_20d1b5fbbcc9c2 16
+apps/docs/guide/structure-graph.md
+  s_ef0e5e39f2f617::t_e5868dd6f43e6f 18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "5dd861140ad7996f39a04e62f4f154820b85e7e0",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_ef0e5e39f2f617": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "623788d1-d6fc-44d0-bcc7-eab9c00932d6",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

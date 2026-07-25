@@ -1,0 +1,137 @@
+apps/dataexplorer/src/lib/graph-edge-handles.ts
+  s_25dfe530533d47::t_6ac2d123439437 1-50
+apps/dataexplorer/src/lib/http-client.ts
+  s_25dfe530533d47::t_44f150d5115d29 1293
+  s_25dfe530533d47::t_8d70c1ca2ceb49 1057,1070-1071
+  s_25dfe530533d47::t_4b5b919b1a25f2 3
+  s_25dfe530533d47::t_3a09d0b8f51ba1 1172-1174,1176-1179,1181-1189,1192-1195,1197,1202-1205,1209,1216-1219,1224-1227,1230-1238,1240-1262,1264-1267,1269-1289,1291-1292,1294
+  s_25dfe530533d47::t_1d52083f3e00b1 1168-1171,1175,1180,1190-1191,1196,1198-1201,1206-1208,1210-1215,1220-1223,1228-1229,1239,1263,1268,1290,1295-1296
+apps/dataexplorer/src/components/DataclassGraph.tsx
+  s_25dfe530533d47::t_306b64e923ee0a 1297,1299-1303,1307,1310-1311,1313,1315-1316,1318,1320-1324,1326,1328,1332-1333,1336-1337,1345-1348,1357
+  s_25dfe530533d47::t_b8a51345896f20 381,383
+  s_25dfe530533d47::t_3e55cf82c92d9d 321-322
+  s_25dfe530533d47::t_1151d915337976 392,394
+  s_25dfe530533d47::t_1715a1fccb393e 1386-1402
+  s_25dfe530533d47::t_2289b6b334caf1 434,436
+  s_25dfe530533d47::t_24ab7325061e30 256,297
+  s_25dfe530533d47::t_e172e784a1b18e 237
+  s_25dfe530533d47::t_d7a5244ca7420f 445,447
+  s_25dfe530533d47::t_7980787272ecb6 53,1312,1325
+packages/e2e/scripts/capture-http-client-screenshot.ts
+  s_2c97c9480cfb1d::t_d4729490be078c 5-7,12,37,40
+apps/base/WebFolder/html.html
+  s_25dfe530533d47::t_73c57b34edc74f 105
+packages/e2e/tests/pages/http-client.page.ts
+  s_2c97c9480cfb1d::t_e1bd83c8888a46 4-6,16-17,20-21,67-72,85-93,108-145
+  s_2c97c9480cfb1d::t_1949ae71a08014 146-148,150-151,157,159
+  s_2c97c9480cfb1d::t_a699eeecef0973 149,152-156,158
+apps/dataexplorer/src/lib/logging-fetch.ts
+  s_25dfe530533d47::t_1b80f3957fa970 210-216
+apps/base/WebFolder/index.html
+  s_25dfe530533d47::t_0697549ed4bdcf 3
+apps/dataexplorer/src/lib/graph-edge-handles.test.ts
+  s_25dfe530533d47::t_5d07c6f38f0500 1-44
+apps/docs/guide/http-client.md
+  s_2c97c9480cfb1d::t_9fba9e74a06bcc 64
+  s_2c97c9480cfb1d::t_cd8604d2c4c118 37-63,65-90,101
+apps/dataexplorer/src/store/http-client-types.ts
+  s_25dfe530533d47::t_538483639dce34 104,106-134
+apps/docs/guide/development.md
+  s_2c97c9480cfb1d::t_15c8f09595c0f4 34-35
+scripts/doc-screenshots.ts
+  s_2c97c9480cfb1d::t_6d36edef0c2417 51-58
+packages/e2e/scripts/capture-docs-screenshots.ts
+  s_2c97c9480cfb1d::t_e0c453205a7b7c 199-200
+  s_2c97c9480cfb1d::t_3614e0e9a993f6 12
+packages/e2e/README.md
+  s_2c97c9480cfb1d::t_aa2ba681f06e95 117
+apps/dataexplorer/src/components/HttpClient/HttpResponseBinaryBody.tsx
+  s_2c97c9480cfb1d::t_1b6e3cb8b83cab 15
+  s_2c97c9480cfb1d::t_fd6f01bb723284 208-209,222
+  s_2c97c9480cfb1d::t_f59cf247e6a2c3 380-386
+apps/dataexplorer/src/i18n/fr.ts
+  s_2c97c9480cfb1d::t_947962f5f08a30 544-545
+  s_25dfe530533d47::t_2762af0ad1d6a1 475-494
+apps/dataexplorer/src/i18n/en.ts
+  s_2c97c9480cfb1d::t_b3cc58ed71a422 533-534
+  s_25dfe530533d47::t_09dc75eba13a77 466-485
+packages/e2e/scripts/doc-screenshot-capture.ts
+  s_2c97c9480cfb1d::t_91e70f22838943 572
+  s_2c97c9480cfb1d::t_548226802562bf 694-695
+  s_2c97c9480cfb1d::t_2bfd80ca28de58 489-529,533-571,573-591,595-612,615,697
+  s_2c97c9480cfb1d::t_fffe3751588b20 728
+  s_2c97c9480cfb1d::t_abeaa0f55d99dd 63-70,85-92
+  s_2c97c9480cfb1d::t_d6aac5809706f4 530-532
+  s_2c97c9480cfb1d::t_98bf10e4bd2a11 592-594
+  s_2c97c9480cfb1d::t_4effe47c4f6bbd 613-614
+  s_2c97c9480cfb1d::t_a11c8583c9bc22 696
+  s_2c97c9480cfb1d::t_2fd54c3ccd30ec 698
+  s_2c97c9480cfb1d::t_678175fa935a42 729-730
+apps/base/Project/Sources/settings.4DSettings
+  h_90186079e5a8a0 1,5-11
+scripts/doc-features.ts
+  s_2c97c9480cfb1d::t_5e736005956f23 376-399
+apps/dataexplorer/src/components/HttpClient/HttpResponsePanel.tsx
+  s_25dfe530533d47::t_74ba36e204e2ec 230
+  s_25dfe530533d47::t_86c82112686fa0 192
+  s_25dfe530533d47::t_409dfb7abb5c6e 6
+  s_25dfe530533d47::t_8e2ed3a4d64249 190
+apps/dataexplorer/src/components/HttpClient/PdfPreviewPanel.tsx
+  s_2c97c9480cfb1d::t_0e39a96c5f379b 1-38,40-47,51-52,54,56-57,60-69,73-79,81-83,85-92,94-105,111-119,124-135,138-152,155-212
+  s_2c97c9480cfb1d::t_e684cfff05a965 55,72
+  s_2c97c9480cfb1d::t_028ac9b4784379 39,48-50,53,58-59,70-71,80,84,93,106-110,120-123
+  s_2c97c9480cfb1d::t_4504a6d0f96eea 136-137,153-154
+apps/dataexplorer/src/components/HttpClient/HttpClient.tsx
+  s_25dfe530533d47::t_242db6b45fb990 584
+  s_25dfe530533d47::t_da164f9a3856a1 156,495,616,733,847,889,938
+apps/dataexplorer/src/i18n/es.ts
+  s_2c97c9480cfb1d::t_d92d734d1bb811 541-542
+  s_25dfe530533d47::t_d584a99300f466 472-491
+apps/dataexplorer/src/components/HttpClient/HttpResponseErrorBody.tsx
+  s_25dfe530533d47::t_53ce3c74676620 253
+  s_25dfe530533d47::t_da9ace774c8106 140
+  s_25dfe530533d47::t_52df0397e0d5e0 146
+  s_25dfe530533d47::t_124e950a477b20 1-139,141-145,147-170,174-177,179-252,254-258,260-270
+  s_25dfe530533d47::t_5c9f9219fd817e 178
+  s_25dfe530533d47::t_952d5c502203e5 259
+  s_25dfe530533d47::t_44f150d5115d29 171-173
+apps/dataexplorer/src/lib/http-client.test.ts
+  s_25dfe530533d47::t_83d7acdcb12d4e 336,338
+  s_25dfe530533d47::t_44f150d5115d29 4,363-365
+  s_25dfe530533d47::t_6de536ff0a54cb 11
+  s_25dfe530533d47::t_2025d4657a920a 316-325,327-334,339-347,351-362,366-380,389-406
+  s_25dfe530533d47::t_3f3bb91fe54859 337
+  s_25dfe530533d47::t_bd1ebc08fffcd8 326
+  s_25dfe530533d47::t_a5bf1c1e154f73 335,348-350,381-388
+apps/dataexplorer/package.json
+  s_2c97c9480cfb1d::t_a9c9341c1951fa 35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "419c9ff89a5a2471d2082b7eb07ddba0f3f2c8a5",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_25dfe530533d47": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "665d4fb8-ae70-4f6e-832e-12f101d8b871",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_2c97c9480cfb1d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "6b084d6c-2ef0-483e-861a-6b0f64c760c9",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

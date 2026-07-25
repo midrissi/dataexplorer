@@ -1,0 +1,62 @@
+apps/dataexplorer/src/i18n/fr.ts
+  s_ef0e5e39f2f617::t_f3f2c268a69441 237-240
+  s_ef0e5e39f2f617::t_f1c0637e26401c 226,241-242
+  s_ef0e5e39f2f617::t_f93817be010612 207
+  s_ef0e5e39f2f617::t_6c5eccb92fc722 191-192,198,206,218-220,224-225,228-236,243
+apps/desktop/docs/updater.md
+  s_ef0e5e39f2f617::t_95a44ecb8929a1 12,16,25-30
+apps/desktop/src/lib/menu.ts
+  s_ef0e5e39f2f617::t_0d3bd0e3b01114 41,43-44,56
+apps/dataexplorer/src/components/Layout.tsx
+  s_ef0e5e39f2f617::t_e738ab876a8521 71
+  s_ef0e5e39f2f617::t_499890e323666a 521
+apps/dataexplorer/src/components/DesktopUpdateFooterControl.tsx
+  s_ef0e5e39f2f617::t_519396fc77fc35 15,100,103,117,130,132,178
+  s_ef0e5e39f2f617::t_aae05157ac7c79 9-10,13,30-55,57,60,67-68,73-89,93-94,99,102,104-116,118-129,131,133-158,169-177,179,190-196,209-210,212-213,216,230,244-248,251,253,256,259-264,267,269-271,273-310,312-317,319,322-325,329,335-336,339,367,373,378,380,383-412,414-418,423-431,435-441,443-444,450-451,456,459-462,464-465,470-478,480-484,486-487
+  s_ef0e5e39f2f617::t_cd0a175a76e2a2 1
+  s_ef0e5e39f2f617::t_680fcf5064c446 16,211
+  s_ef0e5e39f2f617::t_1688cc3cb6455f 56,62-63,65
+  s_ef0e5e39f2f617::t_8e2db2adefc2e1 217-229,231-243
+  s_ef0e5e39f2f617::t_af25c7e5245bf7 419-422
+  s_ef0e5e39f2f617::t_00b904aaa77b0e 249
+  s_ef0e5e39f2f617::t_739d01ffdeb119 328,356,362
+  s_ef0e5e39f2f617::t_cc6f36bad28dca 374-377
+apps/dataexplorer/src/i18n/en.ts
+  s_ef0e5e39f2f617::t_34e7b8f8961c18 221,236-237
+  s_ef0e5e39f2f617::t_320a0479bf1e3b 232-235
+  s_ef0e5e39f2f617::t_494f96e1faa640 186-187,193,201-202,213-216,219-220,223-231,238
+apps/dataexplorer/src/store/desktop-updater.ts
+  s_ef0e5e39f2f617::t_41fdbd7877d866 1-2,62-64,67-68,81
+  s_ef0e5e39f2f617::t_05d58eea5b122d 3-61,65-66,69-80
+apps/desktop/src/App.tsx
+  s_ef0e5e39f2f617::t_f2b4bcc36ab3c6 81
+  s_ef0e5e39f2f617::t_aab23a6a4edf24 171-187
+  s_ef0e5e39f2f617::t_0b0c9281dcf121 17
+  s_ef0e5e39f2f617::t_eb8dbc887a474a 170
+apps/dataexplorer/src/i18n/es.ts
+  s_ef0e5e39f2f617::t_0e19c8efabd46f 236-239
+  s_ef0e5e39f2f617::t_6ed5800fe83e47 190-191,197,205-206,217-219,223-224,227-235,242
+  s_ef0e5e39f2f617::t_a180d445b1bbe3 225,240-241
+apps/dataexplorer/src/store/desktop-updater.test.ts
+  s_ef0e5e39f2f617::t_0cb89318d18bd0 1-6,20-22,29,33,38,46-47,53-55
+  s_ef0e5e39f2f617::t_807118a40512b9 7-19,23-28,30-32,34-37,39-45,48-52
+apps/desktop/src/components/DesktopUpdaterController.tsx
+  s_ef0e5e39f2f617::t_28203ba773a48f 1-112,114-115,124-128,132-252
+  s_ef0e5e39f2f617::t_c23a71a8d7c694 113,116-123,129-131
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "05d6366a4141475529681f1d0fd1af33b34ed37d",
+  "prompts": {},
+  "sessions": {
+    "s_ef0e5e39f2f617": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "623788d1-d6fc-44d0-bcc7-eab9c00932d6",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

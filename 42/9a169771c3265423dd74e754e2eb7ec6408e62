@@ -1,0 +1,21 @@
+apps/dataexplorer/src/assistant/system-prompt.md
+  s_09ed81c02a18a9::t_f30ad705c56228 115
+  s_09ed81c02a18a9::t_170e63b1013814 123
+  s_09ed81c02a18a9::t_ffff3dad9133c1 96-108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "429a169771c3265423dd74e754e2eb7ec6408e62",
+  "prompts": {},
+  "sessions": {
+    "s_09ed81c02a18a9": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "6b3207b5-56de-4694-aae4-158a64dc5dab",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  }
+}

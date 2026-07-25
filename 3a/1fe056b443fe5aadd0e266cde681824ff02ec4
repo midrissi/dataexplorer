@@ -1,0 +1,23 @@
+apps/dataexplorer/src/content/release-notes.fr.md
+  s_cd7af9731b115c::t_bc983a050f4bb9 5-37
+apps/dataexplorer/src/content/release-notes.es.md
+  s_cd7af9731b115c::t_d8b3ae9fc92f23 5-37
+apps/dataexplorer/src/content/release-notes.md
+  s_cd7af9731b115c::t_4a5c6df7c40466 5-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "3a1fe056b443fe5aadd0e266cde681824ff02ec4",
+  "prompts": {},
+  "sessions": {
+    "s_cd7af9731b115c": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "a86cc40f-153a-453e-9554-58024ecc3910",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+apps/docs/.vitepress/theme/components/HomeLanding.vue
+  s_ede633aec98d49::t_858220b30d01d4 15,66
+apps/docs/.vitepress/theme/custom.css
+  s_ede633aec98d49::t_962fa22d0f29f8 891-894,986-987,992-993
+  s_ede633aec98d49::t_c2b88550e47be3 895-896,908-909
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.11",
+  "base_commit_sha": "d0a95a9466bc9eab0b3844f8ec2daca9213c02ba",
+  "prompts": {},
+  "sessions": {
+    "s_ede633aec98d49": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "68a01bf4-ead0-4f4a-9dfb-5627ef36dda6",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

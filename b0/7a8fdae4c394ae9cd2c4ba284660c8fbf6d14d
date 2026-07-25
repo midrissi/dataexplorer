@@ -1,0 +1,37 @@
+apps/dataexplorer/src/lib/ai-modal-prompt-examples.ts
+  s_4d588d2875b28a::t_b0127bd8aaf40c 57-64
+  s_4d588d2875b28a::t_8431820d002b96 130,140-151
+  s_4d588d2875b28a::t_eb33b08fdcce0c 176
+apps/dataexplorer/src/assistant/ui-tools/datastore.ts
+  s_4d588d2875b28a::t_69f3dd4db36756 59
+  s_4d588d2875b28a::t_cade77beeefedc 199
+  s_4d588d2875b28a::t_017a26bb11b5a5 122
+  s_4d588d2875b28a::t_a375e39f7b3e31 42
+apps/docs/guide/ai-actions.md
+  s_4d588d2875b28a::t_83796223ec4859 59-60
+apps/dataexplorer/src/assistant/system-prompt.md
+  s_4d588d2875b28a::t_ee05e03b598a2c 80
+  s_4d588d2875b28a::t_c77f6cda2391f8 48,55-68
+apps/dataexplorer/src/lib/ai-task-runner.ts
+  s_4d588d2875b28a::t_3ffe775e0da153 37-41,59,63-93,95-111,123-124,133-134
+  s_4d588d2875b28a::t_551e1a9d4ff7e4 544-547
+apps/dataexplorer/src/lib/ai-actions.ts
+  s_4d588d2875b28a::t_24975afa546b48 223
+  s_4d588d2875b28a::t_79a8ba440eeb11 113-114,117,119-124,128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "b07a8fdae4c394ae9cd2c4ba284660c8fbf6d14d",
+  "prompts": {},
+  "sessions": {
+    "s_4d588d2875b28a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e23dec79-1335-4820-a0e4-49e09b0c438c",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

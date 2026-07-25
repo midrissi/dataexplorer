@@ -1,0 +1,43 @@
+apps/dataexplorer/src/lib/api.ts
+  s_4db7cbb0cd070e::t_5182d017589f30 2
+  s_4db7cbb0cd070e::t_35177040201809 325-329
+  s_4db7cbb0cd070e::t_ca6ec8a487e864 330-331
+apps/dataexplorer/package.json
+  s_4db7cbb0cd070e::t_ca80308826b50d 18
+apps/dataexplorer/src/components/QueryBuilder.tsx
+  s_4db7cbb0cd070e::t_cf335241d4db05 58-70,72-93,96-120,254,628-633
+  s_4db7cbb0cd070e::t_a0b416fc8075bb 978-979,981-989
+  s_4db7cbb0cd070e::t_5fb47334b1b4ab 41,488,563,619
+  s_4db7cbb0cd070e::t_7d87625aef5c6a 136-156,178-181,189,191,195-196,585,591
+  s_4db7cbb0cd070e::t_5182d017589f30 2-6,496-499,622-626
+  s_4db7cbb0cd070e::t_2777e0d11ded54 511,525,527,549-554
+  s_4db7cbb0cd070e::t_3138e96427b193 596-615
+  h_90186079e5a8a0 71,94-95,183-186
+  s_4db7cbb0cd070e::t_cd0277ca7a341f 157-177,190,192-194,197-201
+  s_4db7cbb0cd070e::t_60927ed34dca97 12,44,57,121-135,249-253,255-256,263-286,474-487,489-495,500-510,512-524,526,528-548,555-562,564-584,592-595,616-618,620-621,627,634-648
+  s_4db7cbb0cd070e::t_eb5689adeb3c1d 586-590
+  s_4db7cbb0cd070e::t_a1b976f32f8857 182,187-188
+  s_4db7cbb0cd070e::t_44e41584b49ff0 1
+  s_4db7cbb0cd070e::t_e03d78b13a0c42 649
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.3",
+  "base_commit_sha": "1a59820de03b75546d0c4e04ba3b45416dab77ef",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_4db7cbb0cd070e": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "7c9dddbc-29c1-4b43-953c-009ec0704cc4",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

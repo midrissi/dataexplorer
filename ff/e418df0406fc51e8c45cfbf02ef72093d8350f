@@ -1,0 +1,21 @@
+docker/docker-entrypoint.sh
+  s_19b12599115727::t_f20dc587b9d12e 10-15,50
+  s_19b12599115727::t_53c8f30e473681 16,22-43
+  s_19b12599115727::t_1d108ef5c1ec9f 44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "ffe418df0406fc51e8c45cfbf02ef72093d8350f",
+  "prompts": {},
+  "sessions": {
+    "s_19b12599115727": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "22c9cb72-8c41-4507-b9fa-902b30bdbea7",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+apps/dataexplorer/src/store/tabs.test.ts
+  s_5566f3d5013bba::t_05a1d12325a880 207-209
+  s_5566f3d5013bba::t_4d760f6f761433 187-188
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "9ad3672873b74df90a6f15dbcded6e13e7c4dbf6",
+  "prompts": {},
+  "sessions": {
+    "s_5566f3d5013bba": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "87844ca5-8eaf-499d-8e58-6ff1de1a60e1",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

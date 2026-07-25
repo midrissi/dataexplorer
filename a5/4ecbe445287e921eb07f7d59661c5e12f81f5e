@@ -1,0 +1,25 @@
+.github/workflows/desktop.yml
+  s_8bc10436d56ea0::t_7909c17e64c067 16-48,56-61,64-66,72-74,135-140,167,171,210
+  s_8bc10436d56ea0::t_9fbe0d284aa6c4 49-55
+  s_8bc10436d56ea0::t_aef4f891093a24 204-209,211-214
+.github/workflows/deploy-docs.yml
+  s_8bc10436d56ea0::t_1bdf279114866e 36
+  s_8bc10436d56ea0::t_7dc5d1100ac3e7 84
+  s_8bc10436d56ea0::t_cf5e8a18dd8cb0 99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "a54ecbe445287e921eb07f7d59661c5e12f81f5e",
+  "prompts": {},
+  "sessions": {
+    "s_8bc10436d56ea0": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ff48ce20-57c5-4254-a5fd-90578c969119",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

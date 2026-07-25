@@ -1,0 +1,77 @@
+apps/dataexplorer/src/lib/dataclass-graph-model.ts
+  s_605c73052a69ac::t_402f7c2928929e 1-78
+apps/dataexplorer/src/lib/storage.ts
+  s_605c73052a69ac::t_cb17c0a2db2fa6 440-441,447
+apps/dataexplorer/src/store/settings.test.ts
+  s_605c73052a69ac::t_069db0ddbefc7c 426-442
+apps/dataexplorer/src/index.css
+  s_605c73052a69ac::t_d87a2e8416e9c8 22-33
+  h_90186079e5a8a0 13-14,16-18,20-21,34-37
+  s_605c73052a69ac::t_a790a4a9b74006 15,19
+apps/dataexplorer/src/store/settings.ts
+  s_605c73052a69ac::t_23d3ad0ba85417 755,2388-2398
+  s_605c73052a69ac::t_6b7669a5c3cc2e 2399-2400
+apps/dataexplorer/src/lib/dataclass-graph-model.test.ts
+  s_605c73052a69ac::t_402f7c2928929e 1-67,69-94
+  s_605c73052a69ac::t_b47b9dd65714dd 68
+apps/dataexplorer/src/store/graph-interaction.ts
+  s_605c73052a69ac::t_e22c7bb2adc77b 1-13,16-17,20-24,27-28,31
+  s_605c73052a69ac::t_cbcbee337567fc 14,18,25,29
+  s_605c73052a69ac::t_257fab9ce24b0b 15,19,26,30
+packages/e2e/fixtures/large-structure-catalog.ts
+  h_90186079e5a8a0 1-85
+packages/e2e/tests/structure-graph-performance.e2e.ts
+  s_605c73052a69ac::t_8f0ed69aa330cc 1-11,16-25,27-64,72-78,92,115,118,121-122,128,130-132,134-137,141-143,148-157,159,163-165,170-172
+  s_605c73052a69ac::t_7ade1797a4de88 26,160
+  s_605c73052a69ac::t_d11103a0ba7c9b 162
+  s_605c73052a69ac::t_92b4b463f2efd6 65,67-68,70-71
+  s_605c73052a69ac::t_2d1801ef9cb9a2 12-15,79-91,93-114,116-117,126-127,129,133,138-140,144-147,166-169
+  s_605c73052a69ac::t_43d96c0da5d72a 158,161
+  s_605c73052a69ac::t_137d7d105b6bb3 119-120,123-125
+  s_605c73052a69ac::t_1bb3f0d9f9131d 66
+  s_605c73052a69ac::t_8e6b2d34246b2f 69
+apps/dataexplorer/src/components/DataclassGraph.tsx
+  s_605c73052a69ac::t_d87a2e8416e9c8 169-170,321,365,385,404,1727-1730,1733-1734,1736,2129
+  s_605c73052a69ac::t_6f78aee7fdb537 1132,1634,1989
+  s_605c73052a69ac::t_171ab8aba3c064 1195-1196
+  s_605c73052a69ac::t_2745acdfc8ce99 26,931-940,1062,1121,1131,1193-1194,1582-1585,1609,1665-1668,1673,2000,2023-2027
+  h_90186079e5a8a0 309,1127,1725-1726,1740,1742,1987,1990,2128
+  s_605c73052a69ac::t_384c311d2eeaec 10,55,69,203,206-211,457,468,510,521,746-793,875,892,905,913,920
+  s_605c73052a69ac::t_c68c57d8d2ebbf 1156-1157,1684-1687,1692-1693,1696-1703,1705-1707,1709-1711,1820,1830,1848,1853,1859
+  s_605c73052a69ac::t_0e588ccf3c5936 1431-1435,1441-1444,1461
+  s_605c73052a69ac::t_79f36a3a761fe8 205,228-229,1159,1198,1483-1486
+  s_605c73052a69ac::t_aa8a3bfb3ac405 1137,1477,1567,1624,1743-1749
+  s_605c73052a69ac::t_57eab37cf94a9e 1482,2120
+  s_605c73052a69ac::t_0abb73583a225e 1282,1307-1308,1314,1319-1361,1365
+  s_605c73052a69ac::t_aa6f153de62e6f 1160,1226-1232,1257,1622-1623,1658,1660,1676,1988
+  s_605c73052a69ac::t_23d3ad0ba85417 1155,1626,1628-1630,1649,1675
+  s_605c73052a69ac::t_5614e27409f597 23,184-194,204,227,230-278,1158,1197,1216-1218,1731-1732,1735,1737-1739,1864-1866,1878-1885,1986,1991
+  s_605c73052a69ac::t_2055f766f85b60 1650-1657,1659
+  s_605c73052a69ac::t_137d7d105b6bb3 1635
+  s_605c73052a69ac::t_f8a9269a0d5af9 25,928-930
+  s_605c73052a69ac::t_4e81511ddece9c 279
+  s_605c73052a69ac::t_6be5280da21e0c 1219
+  s_605c73052a69ac::t_e056384a194ff3 1681-1683
+  s_605c73052a69ac::t_83045d52e71884 1886
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "4f7bb4a7abe6368aa4edad670291bda49be365cc",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_605c73052a69ac": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "0acfdc3c-7eea-49e9-9f63-a4ab21593271",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

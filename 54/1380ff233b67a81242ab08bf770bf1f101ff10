@@ -1,0 +1,21 @@
+scripts/generate-coverage-html.ts
+  s_2fcabefa69a826::t_a219f9febe8527 402
+apps/dataexplorer/src/components/ObjectTreeView.tsx
+  s_2fcabefa69a826::t_e407be5cf635b5 60,69,129
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.3",
+  "base_commit_sha": "541380ff233b67a81242ab08bf770bf1f101ff10",
+  "prompts": {},
+  "sessions": {
+    "s_2fcabefa69a826": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "74671ddd-26c8-41bb-aaf0-660d322f40e0",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

@@ -1,0 +1,57 @@
+apps/dataexplorer/src/components/QueryBuilder/orda-hover.ts
+  s_4db7cbb0cd070e::t_8ca959225efd5d 1-96
+apps/dataexplorer/src/components/QueryBuilder/orda-language.ts
+  s_4db7cbb0cd070e::t_46c20a93e025b8 1-70
+apps/dataexplorer/src/components/QueryBuilder/orda-position.ts
+  s_4db7cbb0cd070e::t_e4ce7253f32e24 1-24
+apps/dataexplorer/src/components/QueryBuilder/orda-position.test.ts
+  s_4db7cbb0cd070e::t_452170a978f0d0 1-27
+apps/dataexplorer/src/components/EntityList.tsx
+  h_90186079e5a8a0 43
+apps/dataexplorer/src/components/QueryBuilder/orda-completion.test.ts
+  h_90186079e5a8a0 1
+  s_4db7cbb0cd070e::t_8ade79dd938ab3 2-48
+apps/dataexplorer/src/components/QueryBuilder/index.tsx
+  s_4db7cbb0cd070e::t_da5b54b76262d6 1,6,26,47,55-62
+  s_4db7cbb0cd070e::t_af7fec38931197 392
+packages/ui/src/styles/globals.css
+  s_7d8baa1c14984e::t_f76cb502a8785a 128-133,136-145,157-165,167-170,172,179-184
+  s_7d8baa1c14984e::t_52ed0bf86f106f 147-156
+  s_7d8baa1c14984e::t_23258f2fa4b245 173-178
+  s_7d8baa1c14984e::t_8e632651ede42d 126-127,134-135,146,166,171,185
+apps/dataexplorer/src/components/QueryBuilder/orda-hover.test.ts
+  s_4db7cbb0cd070e::t_8c0260022a317c 1-92
+packages/ui/src/components/code-editor.tsx
+  s_7d8baa1c14984e::t_784978399560da 1046-1050
+apps/dataexplorer/src/components/QueryBuilder/orda-completion.ts
+  s_4db7cbb0cd070e::t_3984047a9cbb80 1-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.3",
+  "base_commit_sha": "04233835bec52f864352e9f651a320dc32b39763",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_4db7cbb0cd070e": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "7c9dddbc-29c1-4b43-953c-009ec0704cc4",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_7d8baa1c14984e": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "d38624a0-c5a5-4f6e-abc3-42e07b7dc92e",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

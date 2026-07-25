@@ -1,0 +1,44 @@
+packages/e2e/playwright.config.ts
+  s_cbd332dfe12cb8::t_f10d3aec01c03c 15-17
+.github/workflows/ci.yml
+  s_cbd332dfe12cb8::t_d14e7015d83568 145
+packages/e2e/tests/helpers/auth.ts
+  s_cbd332dfe12cb8::t_b25410550ee8ba 36
+  s_cbd332dfe12cb8::t_6253e97fbff345 2
+packages/e2e/tests/helpers/app.ts
+  s_cbd332dfe12cb8::t_14af5ffdcd291a 1-21
+packages/e2e/tests/sidebar.e2e.ts
+  s_cbd332dfe12cb8::t_0c1bb8de4f5768 2
+  s_cbd332dfe12cb8::t_db5ed3016b4ceb 37
+packages/e2e/tests/app.e2e.ts
+  s_cbd332dfe12cb8::t_9530cfec1d2397 52
+  s_cbd332dfe12cb8::t_e0e313715ff543 2
+  s_cbd332dfe12cb8::t_bbe4b3de2c0f1f 26
+packages/e2e/tests/login.e2e.ts
+  s_cbd332dfe12cb8::t_4d7a23ccad5087 30
+  s_cbd332dfe12cb8::t_afbeb8645821bf 2
+packages/e2e/tests/navigation.e2e.ts
+  s_cbd332dfe12cb8::t_95c8910f1c00bc 46
+  s_cbd332dfe12cb8::t_783e92563a4435 80
+  s_cbd332dfe12cb8::t_3d6ed7076027a7 2
+packages/e2e/tests/welcome-screen.e2e.ts
+  s_cbd332dfe12cb8::t_d17519c5ffe692 26,30
+  s_cbd332dfe12cb8::t_df737d213de2b0 18
+  s_cbd332dfe12cb8::t_f0b58085f7d3f6 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.9",
+  "base_commit_sha": "7b3f86bc1f95bd539a82af7031ba91c1124f47d7",
+  "prompts": {},
+  "sessions": {
+    "s_cbd332dfe12cb8": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "e456f5ec-304f-4101-ab0e-2cc89fa3a846",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

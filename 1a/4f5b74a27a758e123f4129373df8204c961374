@@ -1,0 +1,39 @@
+apps/dataexplorer/src/components/EntityList.tsx
+  s_f4e77b47212213::t_6e8ffb168a1d59 1194,1198-1199
+  s_f4e77b47212213::t_30ab67206539b5 37
+apps/dataexplorer/src/components/EntityDataGrid.tsx
+  s_f4e77b47212213::t_c22a721ad6d781 526-527,530-534
+  s_f4e77b47212213::t_6c50c528df1498 29
+apps/dataexplorer/src/components/EntityViewer.tsx
+  s_f4e77b47212213::t_00a3c4926c89d9 119-120,122
+  s_f4e77b47212213::t_02fd133c5620c7 519,529
+  s_f4e77b47212213::t_84b503207a5ff5 76,87
+  s_f4e77b47212213::t_6cfc0e34a07c53 386,398
+  s_f4e77b47212213::t_5c24a8218e8656 1158
+apps/dataexplorer/src/lib/fieldPaths.ts
+  s_f4e77b47212213::t_0c63f125d13d20 1-2
+  s_f4e77b47212213::t_4a5db7c95d498d 34-39,45-48
+apps/dataexplorer/src/components/DeferredImage.tsx
+  s_f4e77b47212213::t_1e45db98367546 43
+  s_f4e77b47212213::t_510b4b32209b7c 44-45
+  s_f4e77b47212213::t_7643db09114b56 1-42,46-111
+apps/dataexplorer/src/components/MethodExecutor/ResultPanel.tsx
+  s_f4e77b47212213::t_9ee6605fe57645 4
+  s_f4e77b47212213::t_174f1d1cc017e9 39-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "1a4f5b74a27a758e123f4129373df8204c961374",
+  "prompts": {},
+  "sessions": {
+    "s_f4e77b47212213": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "11fc33ac-d1d4-43ea-8597-76bcd07cc1cd",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

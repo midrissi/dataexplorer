@@ -1,0 +1,19 @@
+.github/workflows/desktop.yml
+  s_50e25eb7c5058e::t_2c6fa88b13e3af 207
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "54e398f8c1924410db1f2ad42ea315dfd31beb09",
+  "prompts": {},
+  "sessions": {
+    "s_50e25eb7c5058e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8d40f6b7-c7d8-4f2a-960b-4dae4e421aab",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

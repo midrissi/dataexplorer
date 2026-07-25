@@ -1,0 +1,128 @@
+package.json
+  s_67e6d35392e8a0::t_e7e3626d5a22be 45-48
+apps/desktop/src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml
+  s_140f2e5b1a789d::t_523e69a4eabe47 1-5
+apps/desktop/.gitignore
+  s_67e6d35392e8a0::t_711f6ddc6c4fd3 1-3
+apps/desktop/src/App.tsx
+  s_67e6d35392e8a0::t_56418c25979169 2-8,14-21
+  s_67e6d35392e8a0::t_ae5f659a6cecf6 80
+  s_67e6d35392e8a0::t_7a409d97fa0e00 62-66
+  s_67e6d35392e8a0::t_28b9090972f6f6 1,9-13,22-61,67-79,81
+apps/dataexplorer/src/i18n/fr.ts
+  s_67e6d35392e8a0::t_defd026238e6b7 25-26
+  s_140f2e5b1a789d::t_d3a1234176459a 78
+apps/desktop/vite.config.ts
+  s_67e6d35392e8a0::t_45ce5246c9d144 1-43,46-69
+  s_67e6d35392e8a0::t_874612bed49178 44-45
+apps/dataexplorer/src/App.tsx
+  s_67e6d35392e8a0::t_ce040d97dbc4ff 23-27,138-145,184,189
+apps/dataexplorer/src/components/ObjectTreeView.tsx
+  s_67e6d35392e8a0::t_c353f64628e0de 3
+apps/dataexplorer/src/i18n/en.ts
+  s_67e6d35392e8a0::t_a27e7f2fb3c8de 22-23
+  s_140f2e5b1a789d::t_d3a1234176459a 74
+apps/desktop/src-tauri/icons/android/values/ic_launcher_background.xml
+  s_140f2e5b1a789d::t_523e69a4eabe47 1-4
+apps/dataexplorer/src/lib/api.ts
+  s_67e6d35392e8a0::t_5b6025bb8d90b6 16,22-26,29-45
+  s_67e6d35392e8a0::t_e293d756394408 284
+  s_67e6d35392e8a0::t_b76ead2a962c1e 46
+packages/ui/src/components/click-to-copy.tsx
+  s_67e6d35392e8a0::t_36ad14a39d7cab 103
+  s_67e6d35392e8a0::t_c353f64628e0de 1
+apps/desktop/src-tauri/src/main.rs
+  s_67e6d35392e8a0::t_bb0ecdcdf79cfd 1-9
+apps/desktop/src/lib/connection-store.ts
+  s_67e6d35392e8a0::t_c3c6cf9550bb4a 1-32,37-156
+  s_67e6d35392e8a0::t_9585f7daeee06d 33-36
+apps/dataexplorer/src/i18n/es.ts
+  s_67e6d35392e8a0::t_defd026238e6b7 25-26
+  s_140f2e5b1a789d::t_d3a1234176459a 78
+apps/dataexplorer/src/lib/platform.ts
+  s_67e6d35392e8a0::t_d55e7c2ff432bb 101-137
+  s_67e6d35392e8a0::t_0d98d039ebf095 1-100
+apps/desktop/src-tauri/build.rs
+  s_67e6d35392e8a0::t_2fb066fc41c73d 1-3
+apps/desktop/tsconfig.json
+  s_67e6d35392e8a0::t_73d97f0b7a4b3d 38
+  s_67e6d35392e8a0::t_2a4d9afdb057ea 1-34,44-49
+  s_67e6d35392e8a0::t_ce8f0c51d83951 35-37,39-43
+apps/dataexplorer/src/components/EntityViewer.tsx
+  s_67e6d35392e8a0::t_35b9842ddd240b 81,124,137
+apps/desktop/src/index.css
+  s_67e6d35392e8a0::t_2c0c32b3686d92 1-17
+apps/desktop/src-tauri/tauri.conf.json
+  s_67e6d35392e8a0::t_c74a1666076483 2
+  s_67e6d35392e8a0::t_9abda86dbec528 1,3-37,39
+  s_140f2e5b1a789d::t_91ff5dd9dd5542 38
+apps/desktop/postcss.config.js
+  s_67e6d35392e8a0::t_a95c3e68c6668b 1-6
+apps/dataexplorer/src/components/ServerConnectionSettings.tsx
+  s_67e6d35392e8a0::t_e13d258a369b68 28-31
+  s_67e6d35392e8a0::t_5ee0b94e8004b5 49-51,77-79
+  h_01a678388e8a0d 6,8,73
+  s_67e6d35392e8a0::t_5df1896b6c9487 84-85
+  s_67e6d35392e8a0::t_50e1d3f6285e1d 1-5,7,9-14,17-26,32,34-48,52-72,74-76,80-83,86-226
+  s_67e6d35392e8a0::t_454382aa23c7f0 15,27,33
+  s_67e6d35392e8a0::t_983a763b8afecf 16
+apps/dataexplorer/src/components/SettingsPage.tsx
+  s_67e6d35392e8a0::t_31fd1e24ace4cb 1521-1523
+  s_67e6d35392e8a0::t_9688b90bc6b37d 85
+apps/desktop/tsconfig.node.json
+  s_67e6d35392e8a0::t_ffa9f8faf87814 1-12
+apps/desktop/package.json
+  s_67e6d35392e8a0::t_250179868fd778 17
+  s_67e6d35392e8a0::t_c5ab1b9421a0da 1-16,18-38
+apps/desktop/src-tauri/capabilities/default.json
+  s_67e6d35392e8a0::t_de4bb50b16ae79 1-23
+apps/desktop/src-tauri/Cargo.toml
+  s_67e6d35392e8a0::t_b0194329d82017 1-15
+apps/desktop/src/main.tsx
+  s_67e6d35392e8a0::t_75a54ecb356f96 1-17
+apps/dataexplorer/src/components/LoadingScreen.tsx
+  s_67e6d35392e8a0::t_9bc8be61ef8d46 2,15-16,19
+  s_67e6d35392e8a0::t_134e23a5ca8492 75-105
+apps/desktop/index.html
+  h_01a678388e8a0d 3,9,14
+  s_67e6d35392e8a0::t_d470659ba3476f 1-2,4-8,10-13,15
+apps/desktop/tailwind.config.js
+  s_67e6d35392e8a0::t_f38ac86a54d73e 1-2,4-10,74,76
+  s_67e6d35392e8a0::t_1179f592d1105e 3,11-73,75
+apps/desktop/src/components/ConnectionCard.tsx
+  s_67e6d35392e8a0::t_9585f7daeee06d 2
+  s_67e6d35392e8a0::t_a6d939a5492eb3 1,3-67
+apps/desktop/src/components/ConnectionScreen.tsx
+  s_67e6d35392e8a0::t_b4a7c63eca7881 1-444
+apps/dataexplorer/src/components/WelcomeScreen.tsx
+  s_140f2e5b1a789d::t_d3a1234176459a 539-541
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "f294be1061c5081a143f3ad5245ef17e6df18156",
+  "prompts": {},
+  "humans": {
+    "h_01a678388e8a0d": {
+      "author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  },
+  "sessions": {
+    "s_140f2e5b1a789d": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "759406fe-2123-4243-8857-362d9eb5aa98",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    },
+    "s_67e6d35392e8a0": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "b3865247-85dd-4bf7-a91c-24b16aae9a5c",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <mohamed.idrissi@4d.com>"
+    }
+  }
+}

@@ -1,0 +1,103 @@
+apps/dataexplorer/src/assistant/tool-registry.ts
+  s_50e25eb7c5058e::t_0d907e2aaa1dad 32-34
+apps/dataexplorer/src/styles/assistant-theme-bridge.css
+  s_50e25eb7c5058e::t_8cd45775558dd9 1-93
+apps/desktop/src/index.css
+  s_50e25eb7c5058e::t_f0170f256a1760 10
+apps/dataexplorer/src/components/AiActions/AiTaskHistory.tsx
+  s_50e25eb7c5058e::t_eb42c1da347720 1
+  s_50e25eb7c5058e::t_14d6930c86b345 428,433
+  s_50e25eb7c5058e::t_5f8203a324932c 60-62,66,71-84
+  s_50e25eb7c5058e::t_8c199817871154 26
+  s_50e25eb7c5058e::t_f94eb94c3feef9 309-311
+  s_50e25eb7c5058e::t_c671e94697ea2c 648-654
+  s_50e25eb7c5058e::t_775a8e4d1b2a5d 85
+  s_50e25eb7c5058e::t_65f0fd90be9ff5 312-313
+  s_50e25eb7c5058e::t_02f4bc402eeaed 655-657
+apps/dataexplorer/src/index.css
+  s_50e25eb7c5058e::t_8ebfcd9f27c392 10
+apps/dataexplorer/src/lib/api.test.ts
+  s_50e25eb7c5058e::t_5c8d7ab4c99ebe 190-194
+  s_50e25eb7c5058e::t_ab46ac315ce99b 238-241
+  s_50e25eb7c5058e::t_349e6d32fba444 167-171,182-189
+  s_50e25eb7c5058e::t_07a37f854c722a 224
+  s_50e25eb7c5058e::t_3fe6a8d4f6c33c 195-196
+packages/ui/src/index.ts
+  s_50e25eb7c5058e::t_249b0b10c2a15e 93
+apps/desktop/package.json
+  s_50e25eb7c5058e::t_1aa17dc2ea1507 24
+apps/dataexplorer/src/i18n/fr.ts
+  s_50e25eb7c5058e::t_9051596e1578e2 232-241
+apps/dataexplorer/src/lib/ai-task-runner-summary.test.ts
+  s_50e25eb7c5058e::t_63beb8cfb8f433 1,7-55,58-63
+  s_50e25eb7c5058e::t_dbceb8adce7050 56-57
+  s_50e25eb7c5058e::t_9418f8cfc1ed28 2-6
+  s_50e25eb7c5058e::t_ed2398489d4085 64-95
+packages/ui/src/hooks/use-escape-to-dismiss.ts
+  s_50e25eb7c5058e::t_b986f00ec492d0 1-34
+apps/dataexplorer/src/lib/api.ts
+  s_50e25eb7c5058e::t_90a621805119b0 532
+  s_50e25eb7c5058e::t_5890f6940df59f 619
+  s_50e25eb7c5058e::t_161c310c3be47f 582
+  s_50e25eb7c5058e::t_37496126eccdbc 129-134
+apps/dataexplorer/src/components/AiActions/AiTaskInteractiveHost.tsx
+  s_50e25eb7c5058e::t_013b70e848fed2 1
+  s_50e25eb7c5058e::t_d4979d5e92aa51 78
+  s_50e25eb7c5058e::t_e785fbe2f8bff2 79
+apps/dataexplorer/src/test-rest-mock.ts
+  s_50e25eb7c5058e::t_f06e4d179fd300 88-91
+apps/desktop/src-tauri/Cargo.toml
+  s_50e25eb7c5058e::t_1aa17dc2ea1507 27
+apps/dataexplorer/src/i18n/en.ts
+  s_50e25eb7c5058e::t_d565be62ec85d1 227-236
+apps/desktop/src-tauri/src/main.rs
+  s_50e25eb7c5058e::t_1138cafc5bb1d9 13
+apps/dataexplorer/src/assistant/AssistantChatbot.tsx
+  s_50e25eb7c5058e::t_521be258121c1a 97-106
+  s_50e25eb7c5058e::t_dd06574ef7e37e 1
+apps/desktop/src/components/AboutDialog.tsx
+  s_50e25eb7c5058e::t_2264f965458f7e 65-67
+  s_50e25eb7c5058e::t_68a89a9a5e9aa5 10-21,35-64,68-70,121,139,149,160,165,177-223
+  s_50e25eb7c5058e::t_7dd5f2a3d35312 224
+apps/dataexplorer/src/lib/ai-task-runner.ts
+  s_50e25eb7c5058e::t_cf022ec33f694c 302-303,307,312,323,329,334,340,344,347-360
+  s_50e25eb7c5058e::t_a7aaa31a5b13d9 248-254,256-257,262,264-269,282,286-288
+apps/dataexplorer/src/i18n/es.ts
+  s_50e25eb7c5058e::t_699ca7a1c49dba 231-240
+apps/desktop/src-tauri/capabilities/default.json
+  s_50e25eb7c5058e::t_ac7102ce23ff3e 14
+packages/json-schema-builder/src/components/definitions-view.tsx
+  s_50e25eb7c5058e::t_7240a09a011a2a 1
+  s_50e25eb7c5058e::t_e7dc14a1412141 2-4
+apps/dataexplorer/src/components/Sidebar/SidebarHeader.tsx
+  s_50e25eb7c5058e::t_2dc29af838870e 196,198-199,205
+  s_50e25eb7c5058e::t_2cd053aefbc5aa 195,197,200,202-203,206
+  s_50e25eb7c5058e::t_a6c8e0fa21b3cc 192,201,204
+apps/desktop/src/components/UpdateNotification.tsx
+  s_50e25eb7c5058e::t_0914311ec63029 358,363,366
+  s_50e25eb7c5058e::t_2e7a49ffb15758 3,13-21,55-86,88-93,95,97-119,123-125,331-342,346-347,350-357,359-362,364-365,367-377,380,386-394,396-403,405,407-416,419-437,441-443,446-449,452-476,478-483,485-486,496-498,505-521
+  s_50e25eb7c5058e::t_1f4b107cbe533a 487-495
+  s_50e25eb7c5058e::t_5237a45e8b38f6 120-122,381-383,499-504
+  s_50e25eb7c5058e::t_ed81ba4dbdffeb 10
+  s_50e25eb7c5058e::t_4269f770d44bed 280-285,295-297
+  s_50e25eb7c5058e::t_40073cbbd5f61f 329-330
+  s_50e25eb7c5058e::t_05bc8126758d14 384
+apps/desktop/src-tauri/Cargo.lock
+  s_50e25eb7c5058e::t_78859019868d06 59-189,285-297,487-495,708,948-974,1002-1022,1169-1181,1555-1560,1874-1892,2509-2519,2569-2578,2618-2623,2712-2722,2768-2781,3532-3541,3714-3724,4042-4063,4650-4660,5603-5663,5741-5780
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "c06b377d3d35626aa37bd2da5362fe1eaf54063b",
+  "prompts": {},
+  "sessions": {
+    "s_50e25eb7c5058e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8d40f6b7-c7d8-4f2a-960b-4dae4e421aab",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

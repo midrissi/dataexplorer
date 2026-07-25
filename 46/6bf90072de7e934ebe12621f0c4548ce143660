@@ -1,0 +1,28 @@
+apps/dataexplorer/src/components/DataclassGraph.tsx
+  s_9d95626c40df8a::t_130b34fa7fdad7 41,588,1614
+  s_9d95626c40df8a::t_d776caddd9307e 631
+  s_9d95626c40df8a::t_09bbe47edebbef 996-1002,1004-1010,1015
+  s_9d95626c40df8a::t_8d70ec9c2d550c 600-623
+  s_9d95626c40df8a::t_be3d0953a5a56c 882-885,890-891
+  s_9d95626c40df8a::t_cf4c42effb5b5c 724,1180-1182,1186,1191,1193
+  s_9d95626c40df8a::t_5ef763498aed0f 1003,1011-1014,1016-1018,1022-1023,1031,1044
+apps/dataexplorer/src/store/settings.ts
+  s_9d95626c40df8a::t_9b4c2d7cb7bfe9 2231-2252
+  s_9d95626c40df8a::t_a086cc1446f14e 709
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.13",
+  "base_commit_sha": "466bf90072de7e934ebe12621f0c4548ce143660",
+  "prompts": {},
+  "sessions": {
+    "s_9d95626c40df8a": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "5803ea1f-4583-4cc1-bfc9-1c5ba21e92e3",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

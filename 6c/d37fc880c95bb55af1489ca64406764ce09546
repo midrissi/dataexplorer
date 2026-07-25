@@ -1,0 +1,104 @@
+apps/dataexplorer/src/components/FieldManager/index.tsx
+  s_6156543453f4b5::t_10408b338407aa 1-2,4-79,81-197,199-418,440-442,447,449-450,457-459,461-529
+  s_6156543453f4b5::t_5f9db68a563ff8 422-439,448
+  h_90186079e5a8a0 445
+  s_6156543453f4b5::t_6f339d3515c245 460
+  s_6156543453f4b5::t_bfd57f93d87b7f 419-421,443-444,446,451-456
+  s_6156543453f4b5::t_9229f3e56e029f 3
+  s_6156543453f4b5::t_ea94bcd71c0c43 80
+  s_6156543453f4b5::t_dea24a13751d4d 198
+apps/dataexplorer/src/i18n/es.ts
+  s_6156543453f4b5::t_9bef89f913db32 785-800
+apps/dataexplorer/src/components/EntityDataGrid.tsx
+  s_d4348e152164ee::t_42f8758742aecd 209-212,519-520
+  h_90186079e5a8a0 808,811
+  s_6156543453f4b5::t_e196aa0c88a0ca 942-943,945-946
+  s_6156543453f4b5::t_7dbd3bd29e1b18 7
+  s_6156543453f4b5::t_b560d5f70d482e 20
+  s_6156543453f4b5::t_f2be44839b8384 579-584,594-603
+  s_6156543453f4b5::t_40282e2d3dbaa6 786-789,796-798,800,814
+  s_6156543453f4b5::t_dbe8bb0cb3414a 969
+  s_6156543453f4b5::t_36af9563031e81 589-593,604-617,619-622,624,626-628,631-632,634,637,641-649
+  s_d4348e152164ee::t_b32cc200d35529 723-725,768,803-807,809,812-813
+  s_6156543453f4b5::t_5683aee1e42cb7 738
+  s_6156543453f4b5::t_8a4128852736c4 930-933,941,944,947
+  s_6156543453f4b5::t_2fd262b0b97f8d 721-722,729
+  s_6156543453f4b5::t_98aad24229d95a 793-795
+  s_6156543453f4b5::t_25493e5cf96600 726-728,730-731
+  s_6156543453f4b5::t_c7bf4bb2075794 934-939
+  s_6156543453f4b5::t_305bb0d990e0ff 790-792,799,801-802,810
+apps/dataexplorer/src/store/tabs.test.ts
+  s_6156543453f4b5::t_4d8c136667f9d0 53
+apps/dataexplorer/src/store/tabs.ts
+  s_6156543453f4b5::t_7414a4ece036f7 7,9-13,105-115,149-150,279-291,334,339-341
+  s_6156543453f4b5::t_3309de2c5ca50d 461-462,998-1008,1111-1115
+  s_d4348e152164ee::t_b44c17f8c7e6b0 8,355-358
+apps/dataexplorer/src/i18n/fr.ts
+  s_6156543453f4b5::t_eb3f7963a91b4f 787-802
+apps/dataexplorer/src/i18n/en.ts
+  s_6156543453f4b5::t_29818931c8d0d3 779-794
+apps/dataexplorer/src/lib/storage.ts
+  s_d4348e152164ee::t_8304c1c82dae2a 75-84,86-87,90,491-513,516-522,526-531,547-566
+  s_6156543453f4b5::t_15acfa3db5cf86 74,85,88-89,91-93,103-104,488-490,514-515,523-525,532-546,567-576
+  s_6156543453f4b5::t_2cb2ee0a1841f0 577
+apps/dataexplorer/src/store/index.ts
+  s_6156543453f4b5::t_dd0c4f94047ff6 243-258
+apps/dataexplorer/src/components/EntityViewer.tsx
+  s_03231336a1b597::t_5c68616b586e4e 1824,1829-1831,1839-1841
+  s_03231336a1b597::t_76e8250c4c477c 1832-1838
+  s_03231336a1b597::t_f12dac70df3110 1980,2005
+  s_03231336a1b597::t_517b1c0c8031ec 1910-1911,1913-1929,1931
+  s_03231336a1b597::t_ce28f684da68c3 1912,1930
+  s_03231336a1b597::t_5842e70a33951a 1842
+apps/dataexplorer/src/lib/fieldPaths.ts
+  s_6156543453f4b5::t_b269e1c5d163e8 1-56
+apps/dataexplorer/src/components/EntityList.tsx
+  s_6156543453f4b5::t_04139819c7efbd 486-512
+  s_6156543453f4b5::t_9a2d108d73b410 704
+  s_6156543453f4b5::t_143c52381ed1e9 929,941-943,946-951,1040-1049
+  s_6156543453f4b5::t_34cf808c2d4e37 573-584
+  s_6156543453f4b5::t_d59445a36b52b0 48-54,57,94,116,119-165,169,174-183,185-190
+  s_d4348e152164ee::t_72c378b253577e 672-673
+  s_d4348e152164ee::t_8774f1c7a989af 192-213
+  s_6156543453f4b5::t_f1f8f6e90d8538 671
+  s_d4348e152164ee::t_aeb50993ad220a 37-43,166-168,170-173,184
+  s_6156543453f4b5::t_f85114a0365e1b 36,875-876
+  s_6156543453f4b5::t_fafc9f621893f9 514,524,552
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.3",
+  "base_commit_sha": "6cd37fc880c95bb55af1489ca64406764ce09546",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_03231336a1b597": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "4fcf6f6a-e692-4ffd-9af7-3265618368c7",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_6156543453f4b5": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "6353c8bd-1169-4de8-8404-72375798357a",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_d4348e152164ee": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "65b8a278-bca4-496a-9cdc-d7e958d1bf15",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
