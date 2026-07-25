@@ -1,0 +1,201 @@
+.dockerignore
+  s_19b12599115727::t_21b53d74e46c57 1-57
+apps/dataexplorer/src/App.tsx
+  s_ef0e5e39f2f617::t_eba91e29503da1 1-277
+apps/dataexplorer/src/assistant/DataExplorerAssistant.tsx
+  s_f4e77b47212213::t_658d69db4a93ed 1-31
+apps/dataexplorer/src/assistant/ui-tools/metadata-tools.test.ts
+  s_ef0e5e39f2f617::t_3a91b2cc96dbbc 1-151
+apps/dataexplorer/src/assistant/ui-tools/settings-tools.test.ts
+  s_ef0e5e39f2f617::t_b6a0c20a06820e 1-178
+apps/dataexplorer/src/components/AiActions/AiPromptExamples.tsx
+  s_f4e77b47212213::t_ec137633f02e5d 1-143
+apps/dataexplorer/src/components/AssistantToolsSettings.tsx
+  s_ef0e5e39f2f617::t_704902846551f6 1-393
+apps/dataexplorer/src/components/EntityForm.tsx
+  s_0f080f579a042f::t_1b9d692777ebb5 1-736
+apps/dataexplorer/src/components/HttpClient/BuiltInHeadersEditor.tsx
+  s_0f080f579a042f::t_073ba5d894d914 1-112
+apps/dataexplorer/src/components/HttpClient/CookieJarEditor.tsx
+  s_0f080f579a042f::t_5aa2435c7c73a3 1-173
+apps/dataexplorer/src/components/HttpClient/FormDataEditor.tsx
+  s_0f080f579a042f::t_108dc9e001ecf7 1-336
+apps/dataexplorer/src/components/HttpClient/KeyValueEditor.tsx
+  s_0f080f579a042f::t_b8f7db2f134e1f 1-234
+apps/dataexplorer/src/components/MethodExecutor/EntitySelectionKeyInput.tsx
+  s_25dfe530533d47::t_484183ee7eef50 1-119
+apps/dataexplorer/src/components/MethodExecutor/RuntimeArgumentsEditor.test.ts
+  s_0f080f579a042f::t_66fadeb230808f 1-62
+apps/dataexplorer/src/components/QueryBuilder/AttributeTagsInput.tsx
+  s_0f080f579a042f::t_963008bae230b9 1-332
+apps/dataexplorer/src/components/Sidebar/SidebarCollapsed.tsx
+  s_0f080f579a042f::t_5b84ff67d0cb75 1-227
+apps/dataexplorer/src/components/Sidebar/SidebarHeader.tsx
+  s_0f080f579a042f::t_8d1871614b179c 1-323
+apps/dataexplorer/src/content/release-notes.md
+  s_ef0e5e39f2f617::t_d66cff10dce8d9 1-214
+apps/dataexplorer/src/lib/command-context.test.ts
+  s_ef0e5e39f2f617::t_71bf67413028cc 1-76
+apps/dataexplorer/src/lib/generate-query-from-prompt.ts
+  s_f4e77b47212213::t_8761b851317cd6 1-200
+apps/dataexplorer/src/store/tabs.selectors.test.tsx
+  s_ef0e5e39f2f617::t_f941c5359bbf26 1-125
+apps/dataexplorer/src/store/tabs.test.ts
+  s_ef0e5e39f2f617::t_80e645b9677dd2 1-904
+apps/dataexplorer/src/store/tabs.ts
+  s_ef0e5e39f2f617::t_8d3ea2ae7f9151 1-1450
+apps/desktop/.gitignore
+  s_17d1828cf25525::t_5d3f07ee42d54c 1-7
+apps/desktop/package.json
+  s_50e25eb7c5058e::t_12ccf751f6d612 1-45
+apps/desktop/src/components/ConnectionHomeUpdateCard.tsx
+  s_0f080f579a042f::t_aa8bb609c86b66 1-611
+apps/desktop/src/components/ConnectionScreen.tsx
+  s_0f080f579a042f::t_a0eedb6e1637d8 1-1691
+apps/docs/.vitepress/data/tables.ts
+  s_25dfe530533d47::t_69ba85d931276e 1-277
+apps/docs/.vitepress/theme/styles/app-layout.css
+  s_94241e00ca55b1::t_73c1c2b6e34ecd 1-236
+apps/docs/.vitepress/theme/styles/base.css
+  s_94241e00ca55b1::t_07a13a92040c86 1-42
+apps/docs/.vitepress/theme/styles/chrome.css
+  s_94241e00ca55b1::t_7de2151f27a62e 1-127
+apps/docs/.vitepress/theme/styles/doc-tables.css
+  s_94241e00ca55b1::t_49368d36096833 1-289
+apps/docs/.vitepress/theme/styles/screenshots.css
+  s_94241e00ca55b1::t_8733c255faff27 1-254
+apps/docs/guide/profiles.md
+  s_ef0e5e39f2f617::t_f8c8acf51b334b 1-18
+apps/docs/guide/structure-graph.md
+  s_ef0e5e39f2f617::t_1e0401eb2fd219 1-34
+apps/docs/package.json
+  s_19c0779b3f92c7::t_a4070c05c843d2 1-19
+docker/docker-entrypoint.sh
+  s_19b12599115727::t_ea3dc7b2c3775c 1-57
+packages/e2e/tests/helpers/settings.ts
+  s_ef0e5e39f2f617::t_d5f31ae3688e06 1-245
+packages/json-schema-builder/package.json
+  s_19c0779b3f92c7::t_8788f07f50efbe 1-43
+packages/json-schema-builder/src/components/array-editor.tsx
+  s_0f080f579a042f::t_cbb6a372dc52c6 1-545
+packages/json-schema-builder/src/components/composite-editor.tsx
+  s_0f080f579a042f::t_1baa4a8a5de3c6 1-96
+packages/json-schema-builder/src/components/label-with-clear.tsx
+  s_0f080f579a042f::t_6d4c8bee62c608 1-81
+packages/json-schema-builder/src/components/object-editor.tsx
+  s_0f080f579a042f::t_419acf0449644b 1-963
+packages/json-schema-builder/src/components/primitive-editor.tsx
+  s_0f080f579a042f::t_c3d89fd2dfe392 1-234
+packages/json-schema-builder/src/components/ref-editor.tsx
+  s_0f080f579a042f::t_d8b0b1e7dbf311 1-48
+packages/json-schema-builder/src/plugins/copy-schema-plugin.tsx
+  s_0f080f579a042f::t_79edb53045124b 1-33
+packages/json-schema-builder/src/plugins/test-schema-plugin.tsx
+  s_0f080f579a042f::t_3451e038ec293f 1-384
+packages/rest-server/package.json
+  s_19c0779b3f92c7::t_41a7c0778ac167 1-20
+packages/rest/package.json
+  s_19c0779b3f92c7::t_700fef7cbb5e27 1-21
+packages/ui/package.json
+  s_25dfe530533d47::t_2b20a44e638ade 1-64
+packages/ui/src/components/code-editor.tsx
+  s_0f080f579a042f::t_3d1f33a3ade72f 1-1173
+packages/ui/src/components/dropdown-menu.tsx
+  s_0f080f579a042f::t_c75b116988353e 1-171
+packages/ui/src/components/select.tsx
+  s_0f080f579a042f::t_4803e8ad7dc175 1-147
+packages/ui/src/index.ts
+  s_0f080f579a042f::t_2380afcb376843 1-122
+scripts/compare-screenshot-changes.ts
+  s_ef0e5e39f2f617::t_aa9744eef5a33e 1-371
+scripts/release.ts
+  s_362b718d2bcdb9::t_0bfea52443decf 1-134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "6aca0c94736be6456e6cb1152660b7e1473a00f2",
+  "prompts": {},
+  "sessions": {
+    "s_0f080f579a042f": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "79e204c8-2a16-4397-abb9-9717d01170b6",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_17d1828cf25525": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "f3468a94-62db-4c7f-85b3-b984df01b7d7",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_19b12599115727": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "22c9cb72-8c41-4507-b9fa-902b30bdbea7",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_19c0779b3f92c7": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "e8c08c49-6b5c-4a35-8122-7a68c2964f62",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_25dfe530533d47": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "665d4fb8-ae70-4f6e-832e-12f101d8b871",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_362b718d2bcdb9": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "b7376edb-9f24-40df-a4a1-f3661ac7acbd",
+        "model": "gpt-5.3-codex"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_50e25eb7c5058e": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8d40f6b7-c7d8-4f2a-960b-4dae4e421aab",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_94241e00ca55b1": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "4614c993-e944-4331-b57f-a0ed00423afa",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_ef0e5e39f2f617": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "623788d1-d6fc-44d0-bcc7-eab9c00932d6",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_f4e77b47212213": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "11fc33ac-d1d4-43ea-8597-76bcd07cc1cd",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
