@@ -1,0 +1,44 @@
+apps/dataexplorer/src/components/EntityViewer.tsx
+  s_0f080f579a042f::t_5d6422ac553291 2606,2608-2611,2613
+  s_0f080f579a042f::t_41e6c07ad4634d 2657
+apps/dataexplorer/src/components/EntityDataGrid.tsx
+  s_0f080f579a042f::t_370914e0dc6ca3 1301,1303-1307,1309-1313,1317-1319
+  s_0f080f579a042f::t_480f56e38a3879 1299-1300,1302,1308,1314-1315
+packages/ui/src/components/scroll-area.tsx
+  s_0f080f579a042f::t_89578ba47bf2ed 14
+apps/dataexplorer/src/components/Sidebar/Sidebar.tsx
+  s_0f080f579a042f::t_b81bddb1b2b4d6 114
+apps/dataexplorer/src/components/Sidebar/SidebarList.tsx
+  s_0f080f579a042f::t_45aaee9cdfa8fb 370-397
+  s_0f080f579a042f::t_18e8558ec7585d 53-54,104
+  s_0f080f579a042f::t_89578ba47bf2ed 331,442,490
+  s_0f080f579a042f::t_751dea82dff4ca 368
+  s_0f080f579a042f::t_6d685e0375568d 55-58,60-103
+  s_0f080f579a042f::t_87464a3f6497c5 338,353-362,365-367
+  s_0f080f579a042f::t_c34942f35373eb 468,496-499,501-502
+  s_0f080f579a042f::t_d0ce7219c7111b 302-303
+  s_0f080f579a042f::t_a4b31d5d79c55e 369
+  s_0f080f579a042f::t_61264fb570909e 423,469-470,482
+  s_0f080f579a042f::t_ce3347f6a6a954 488-489,491-495
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "6944397dfd01a2086471b90c6c0665fe936aee08",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_0f080f579a042f": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "79e204c8-2a16-4397-abb9-9717d01170b6",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
