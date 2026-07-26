@@ -1,0 +1,50 @@
+apps/dataexplorer/src/lib/storage.ts
+  s_b81d584e2662e7::t_15fdffc950b7b2 362-364,366-367,374,381-405,411,418,425-449
+  s_b81d584e2662e7::t_ecea12270532f4 323,330,337,343-356
+  s_b81d584e2662e7::t_2a7af28662ae92 24-25
+  s_b81d584e2662e7::t_f665c91307cc75 233
+  s_b81d584e2662e7::t_a2a1ec4c040b30 240,244
+  s_b81d584e2662e7::t_fce0cf2abfebf6 151-152
+  s_b81d584e2662e7::t_8dc82494035cbe 357-361
+  s_b81d584e2662e7::t_cde9072e5511af 149
+  s_b81d584e2662e7::t_833d0acd12a293 27-30
+  s_b81d584e2662e7::t_b6913457cc8034 365
+apps/dataexplorer/src/lib/storage.test.ts
+  s_b81d584e2662e7::t_5f9cbbbf4810b9 84-85
+  s_b81d584e2662e7::t_f9be0195b63d8d 172,175,177
+  s_b81d584e2662e7::t_c72b1e6901f1cf 13-16,32-35
+  s_b81d584e2662e7::t_bea02099c05012 10,30
+  s_b81d584e2662e7::t_2a7174804ece78 82
+  s_b81d584e2662e7::t_0da64714c39a20 219-233
+  s_b81d584e2662e7::t_28e614956c654b 234-261
+apps/dataexplorer/src/components/DataclassView.tsx
+  s_b81d584e2662e7::t_12f7942efb5fa0 295-299
+  s_b81d584e2662e7::t_b134d3ad6f42d8 193,195-198,200-206,208-211,214,219-223,229-241,245,249-251
+  s_b81d584e2662e7::t_4d4bbce6ebc0b5 207
+  s_b81d584e2662e7::t_05ad49f82de977 6-11,31,41-44,52-54,59-63,67-71,74-85,89-101
+  s_b81d584e2662e7::t_7f4f1d01f79298 252
+apps/dataexplorer/src/components/RequestResponseSplit.tsx
+  s_b81d584e2662e7::t_0a03785e816f46 134-137
+  s_b81d584e2662e7::t_a2c40c0f08eafb 4,6,8,10,13,17-19,24,28-29,33,37-38,52-54,71-76,79-82,89-99,102,108-120,123,127-130,138-143,147,154-159,161-163
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "333e0983bf52a53e237e9dc35ea3a3d6a74e4300",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_b81d584e2662e7": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "2cfe0326-af3a-4441-b093-f209f3f4b0a2",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
