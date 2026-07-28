@@ -1,0 +1,214 @@
+apps/dataexplorer/src/i18n/es.ts
+  s_7e926ffb09bd1c::t_29c2d41868ec70 32-36
+  s_7e926ffb09bd1c::t_00cf0b0496cf77 14-31,37
+apps/dataexplorer/src/lib/commands.tsx
+  s_7e926ffb09bd1c::t_073bf12fd9f178 39
+  s_7e926ffb09bd1c::t_95dca467c540da 345,358-361,378-380,394,396-399
+  s_7e926ffb09bd1c::t_722fabda7eb6e9 381-391,393,395
+apps/dataexplorer/src/lib/platform.shell.test.ts
+  s_7e926ffb09bd1c::t_26e66cbd5780b7 1-43
+apps/mobile/scripts/ios-dev.sh
+  s_7e926ffb09bd1c::t_4bd6156a006aa9 1,3-10,12-25,27-36
+  s_7e926ffb09bd1c::t_ed3302e63385fe 2,11,26
+  s_7e926ffb09bd1c::t_2c9d26415de1e5 37
+apps/mobile/src-tauri/plugins/edge-to-edge/src/lib.rs
+  s_7e926ffb09bd1c::t_77bbed05e8b248 1-5,10,22
+  s_7e926ffb09bd1c::t_f22eba740125d4 6-9,11-21
+apps/mobile/src-tauri/permissions/desktop-http-request.toml
+  s_7e926ffb09bd1c::t_7152f2731829f3 1-4
+apps/mobile/src/main.tsx
+  s_7e926ffb09bd1c::t_6925a176fc7ef6 1-25
+apps/mobile/src/components/MobileConnectionForm.tsx
+  s_7e926ffb09bd1c::t_739270f9991b33 284
+  s_7e926ffb09bd1c::t_1b25da91d7631e 152
+  s_7e926ffb09bd1c::t_087c1710ac49b9 222
+  s_7e926ffb09bd1c::t_6aa8f9e1da712d 82
+  s_7e926ffb09bd1c::t_87b8f817180278 107
+  s_7e926ffb09bd1c::t_883a97e13c732e 112
+  s_7e926ffb09bd1c::t_6d4c0b4f0f12b1 201
+  s_7e926ffb09bd1c::t_8cd122a48d11d9 2-80,83-106,108-111,113-141,143-151,153-200,202-211,213-221,223-231,233-248,250-283,285-288
+  s_7e926ffb09bd1c::t_aeebc19fc5ece7 81
+  s_7e926ffb09bd1c::t_52765baca85c83 142
+  s_7e926ffb09bd1c::t_8f693d1660c3df 232
+  s_7e926ffb09bd1c::t_ab337e73139755 249
+  s_7e926ffb09bd1c::t_f3cc01e9b82193 1
+  s_7e926ffb09bd1c::t_5ca632afe03837 212
+apps/mobile/tailwind.config.js
+  s_7e926ffb09bd1c::t_3aebf4f4a46988 1-121
+apps/dataexplorer/src/store/tabs.ts
+  s_7e926ffb09bd1c::t_fda092fcccbb72 760
+  s_7e926ffb09bd1c::t_722fabda7eb6e9 7
+  s_7e926ffb09bd1c::t_63a383a125cb38 807
+apps/mobile/src-tauri/android-network-security-config.xml
+  s_7e926ffb09bd1c::t_72b30ca11ea2d2 1-21
+apps/mobile/postcss.config.js
+  s_7e926ffb09bd1c::t_bd75133d105394 1-6
+apps/mobile/src/App.tsx
+  s_7e926ffb09bd1c::t_722fabda7eb6e9 22
+  s_7e926ffb09bd1c::t_8938f9ac5b94b0 81-91
+  s_7e926ffb09bd1c::t_42d1e4d608e810 1-21,24-42,54-80,92-121,123-131,138-145,147-148
+  s_7e926ffb09bd1c::t_806c43a37f08ba 122,132-137,146
+  s_7e926ffb09bd1c::t_7add984b6b1f0c 46
+  s_7e926ffb09bd1c::t_5d430a6cffb285 23,43-45,47-53
+apps/dataexplorer/src/components/DesktopUpdateFooterControl.tsx
+  s_7e926ffb09bd1c::t_ab42c7d1c34d34 25
+  s_7e926ffb09bd1c::t_9b6f013861969a 176
+apps/mobile/src-tauri/src/main.rs
+  s_7e926ffb09bd1c::t_05f042085156a8 1-6
+apps/mobile/src-tauri/tauri.conf.json
+  s_7e926ffb09bd1c::t_7fdae6fc72f1fb 1-5,7-18,21-44
+  s_7e926ffb09bd1c::t_fd75874fd93009 6
+  s_7e926ffb09bd1c::t_ddd34a2966c33d 19-20
+apps/dataexplorer/src/components/Sidebar/types.ts
+  s_7e926ffb09bd1c::t_d23b9cde0ea283 6-7
+apps/mobile/src/components/MobileConnectionScreen.tsx
+  s_7e926ffb09bd1c::t_cfcfe7f104146c 182,186,191,197
+  s_7e926ffb09bd1c::t_8aad9b46dda2de 13-14,106-110,305-336,341-349
+  s_7e926ffb09bd1c::t_b2a93d3d376018 257,274,289
+  s_7e926ffb09bd1c::t_fd0530d74de79f 1-12,15-105,111-181,183-185,187-190,192-196,198-256,258-273,275-288,290-304,337-340,350-351
+apps/dataexplorer/src/assistant/ui-tools/navigation.ts
+  s_7e926ffb09bd1c::t_a3f8632f3502e9 4
+  s_7e926ffb09bd1c::t_f8ca8ba1c5c2c1 133-135,145-147
+apps/mobile/src-tauri/src/lib.rs
+  s_7e926ffb09bd1c::t_74689aebdd9f7f 1-199,209-218
+  s_7e926ffb09bd1c::t_b8aa189e7801fe 200-204,206-208
+  s_7e926ffb09bd1c::t_6d77d585603ceb 205
+apps/mobile/src-tauri/permissions/list-http-jar-cookies.toml
+  s_7e926ffb09bd1c::t_e2e030e8377734 1-4
+apps/dataexplorer/src/components/Sidebar/Sidebar.tsx
+  s_7e926ffb09bd1c::t_ccc10c49f76f40 4
+  s_7e926ffb09bd1c::t_b06d1162b6352a 20,42,44,49
+apps/mobile/src-tauri/Cargo.toml
+  s_7e926ffb09bd1c::t_22bc4682f705df 1-32
+  s_7e926ffb09bd1c::t_b35e6e733a03a5 33-34
+  s_7e926ffb09bd1c::t_46d47e354fb4f8 35
+apps/dataexplorer/src/lib/platform.ts
+  s_7e926ffb09bd1c::t_3099997b91f632 4,7-8,11-12,14-15,17-25,29-53,58
+apps/dataexplorer/src/i18n/en.ts
+  s_7e926ffb09bd1c::t_0b0df37d44adfd 28-32
+  s_7e926ffb09bd1c::t_8ca3bc8aadc942 11-27,33
+apps/dataexplorer/src/components/WelcomeScreen.tsx
+  s_7e926ffb09bd1c::t_d9dd8ef4fcdf7b 327-343
+  s_7e926ffb09bd1c::t_70b3e870ddeca9 600-604
+  s_7e926ffb09bd1c::t_722fabda7eb6e9 25
+apps/mobile/README.md
+  s_7e926ffb09bd1c::t_9ab70b6f19bc20 59-63
+  s_7e926ffb09bd1c::t_73061c32564fc1 1-46,58,64-75
+  s_7e926ffb09bd1c::t_f8d6185dff6324 47-57
+README.md
+  s_7e926ffb09bd1c::t_064511a81be084 131-140
+  s_7e926ffb09bd1c::t_1ffc6e7c56fb31 39
+apps/dataexplorer/src/components/AppearanceControls.tsx
+  s_7e926ffb09bd1c::t_91b015b0e280a8 15,40-45,62,73-78,96-188,205-209,213,215-218,220,222,238,253-263,265,267,282,287,297-307
+  s_7e926ffb09bd1c::t_ded86919a408d9 46
+  s_7e926ffb09bd1c::t_6f56261f2de353 63
+  s_7e926ffb09bd1c::t_ef5afa999f597f 210-212
+  s_7e926ffb09bd1c::t_de9973c7cd1a72 214,219,221,223-225,252,264,266,268-270
+apps/mobile/src-tauri/icons/android/values/ic_launcher_background.xml
+  s_7e926ffb09bd1c::t_a5238c80507f78 1-4
+apps/mobile/src/components/MobileConnectionHome.tsx
+  s_7e926ffb09bd1c::t_1df787a9a7e905 53
+  s_7e926ffb09bd1c::t_8685fda1d7937e 33
+  s_7e926ffb09bd1c::t_e2bc1440e35daa 170
+  s_7e926ffb09bd1c::t_778f0b0501ba6f 172-177,180-182
+  s_7e926ffb09bd1c::t_363550438c6ed4 178-179
+  s_7e926ffb09bd1c::t_d62f36c15f91a6 32
+  s_7e926ffb09bd1c::t_23d7bb8aaaedd1 1-31,34-52,54-169,171,183-186
+packages/ui/src/hooks/use-toast.tsx
+  s_7e926ffb09bd1c::t_9c70918ddb8dd3 13
+  s_7e926ffb09bd1c::t_598a138f421db1 128-146
+apps/mobile/src-tauri/plugins/edge-to-edge/ios/Sources/EdgeToEdgePlugin.swift
+  s_7e926ffb09bd1c::t_34d159452009bf 13,18-20,22,24-26,28-38,40-41,60-62,64-65,75-79,81,87-89
+  s_7e926ffb09bd1c::t_e50fd57b9da4b7 82-86,92,94
+  s_7e926ffb09bd1c::t_a54c34334c6192 1-5,11-12,15-17,66,72-73,93,138-144
+  s_7e926ffb09bd1c::t_a630602b4ad17c 7,21,27,39,49,71,74
+  s_7e926ffb09bd1c::t_9ac1a057009dd9 8,14,23,42-48,50-59,63,67-70,80,90,95-118,121-125,135-137
+  s_7e926ffb09bd1c::t_94c28c81513999 6,9-10,91,119-120,126-134
+apps/mobile/package.json
+  s_7e926ffb09bd1c::t_adfc859b1f3d97 15-17
+  s_7e926ffb09bd1c::t_33a86e89fd81cd 1-12,18-46
+  s_7e926ffb09bd1c::t_70762f805147f0 13-14
+apps/mobile/tsconfig.json
+  s_7e926ffb09bd1c::t_9439fe981dda72 1-39
+apps/mobile/vite.config.ts
+  s_7e926ffb09bd1c::t_05964ce4793e70 1-89
+apps/dataexplorer/src/components/Layout.tsx
+  s_7e926ffb09bd1c::t_cf291ab19ebc79 250-261
+  s_7e926ffb09bd1c::t_1e44e2a08b8ad6 320
+  s_7e926ffb09bd1c::t_eb048141dc8bb8 55
+  s_7e926ffb09bd1c::t_cfeef29fa2d220 357,361-369
+  s_7e926ffb09bd1c::t_722fabda7eb6e9 358-360
+  s_7e926ffb09bd1c::t_aabfeef055a265 666-693,695-729,750-755
+apps/dataexplorer/src/i18n/fr.ts
+  s_7e926ffb09bd1c::t_f122b719c5ac2d 14-31,37
+  s_7e926ffb09bd1c::t_481dadf89aa816 32-36
+apps/mobile/src-tauri/plugins/edge-to-edge/ios/Package.swift
+  s_7e926ffb09bd1c::t_4abb93e45ddcfc 1-2
+  s_7e926ffb09bd1c::t_797e4725890ec0 3-29
+apps/mobile/src/index.css
+  s_7e926ffb09bd1c::t_ebdaa4c03073ba 1
+  s_7e926ffb09bd1c::t_dc440862ffffa8 2-9,17-18,20,30,33,37-39,45-49
+  s_7e926ffb09bd1c::t_42424cad2b44df 10-16
+  s_7e926ffb09bd1c::t_5c3c0c1a30453e 40-42
+  s_7e926ffb09bd1c::t_712050761c9381 43-44
+  s_7e926ffb09bd1c::t_ecc56ac42e3a8c 19,23,31-32
+  s_7e926ffb09bd1c::t_242fb330355f4e 36
+  s_7e926ffb09bd1c::t_3546bb6d77e08f 21-22,24-29,34-35
+apps/dataexplorer/vite.config.ts
+  s_7e926ffb09bd1c::t_8288730974b9e1 33
+apps/dataexplorer/src/App.tsx
+  s_7e926ffb09bd1c::t_f5adda4d6ae8d3 284
+  s_7e926ffb09bd1c::t_722fabda7eb6e9 320
+  s_7e926ffb09bd1c::t_aed9659f5527b2 16
+  s_7e926ffb09bd1c::t_1e2046135e418a 226-279,281-283,285-286,288-319,321-325
+  s_7e926ffb09bd1c::t_5b5409489b8124 2-3
+apps/mobile/src-tauri/plugins/edge-to-edge/Cargo.toml
+  s_7e926ffb09bd1c::t_6a92178d0d616d 7-10,15-18
+  s_7e926ffb09bd1c::t_df3511ab16f051 1-6,11-14
+apps/mobile/src-tauri/plugins/edge-to-edge/build.rs
+  s_7e926ffb09bd1c::t_cb263b54c527ad 1,3
+  s_7e926ffb09bd1c::t_67db36f00665f2 2
+apps/mobile/.gitignore
+  s_7e926ffb09bd1c::t_2fb0236a86200c 1-5
+  s_7e926ffb09bd1c::t_d4f5006a889395 6
+  s_7e926ffb09bd1c::t_86c02940f1fd2b 7
+apps/mobile/src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml
+  s_7e926ffb09bd1c::t_a5238c80507f78 1-5
+apps/mobile/index.html
+  s_7e926ffb09bd1c::t_5e4f188938b342 6-9
+  s_7e926ffb09bd1c::t_8211ed857f4d44 1-5,10-48
+apps/mobile/tsconfig.node.json
+  s_7e926ffb09bd1c::t_586a9d6920cfe9 1-10
+apps/mobile/src-tauri/capabilities/default.json
+  s_7e926ffb09bd1c::t_164e5b7c158386 1-29
+apps/mobile/src/lib/webview-safe-area.ts
+  s_7e926ffb09bd1c::t_34e4faadfffc52 4-8,15-18,23-24,27-29,32-34,36,39,46
+  s_7e926ffb09bd1c::t_a04d95c5ceaa7c 1,9,14,19-22,25-26,48
+  s_7e926ffb09bd1c::t_64ef0edfcd3f58 42
+  s_7e926ffb09bd1c::t_c0615ef343ed31 2-3,10-13,30-31,35,37-38,40-41,43-45,47
+apps/desktop/vite.config.ts
+  s_7e926ffb09bd1c::t_7ade68a18f5bb6 20
+apps/mobile/src-tauri/build.rs
+  s_7e926ffb09bd1c::t_8f7f80f53734d4 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "7c97b971c35d98b8e3338aa4dfa1fdf510af7524",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_7e926ffb09bd1c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "37233d1d-c5cb-459c-ab13-6a9c3c2946a4",
+        "model": "grok-4.5"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
