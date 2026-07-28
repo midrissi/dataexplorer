@@ -1,0 +1,26 @@
+apps/docs/.vitepress/theme/components/MacosQuarantineScript.vue
+  s_cb58c132253aaf::t_9d86cb7fc3e332 56-57,62,64,91-97
+  s_cb58c132253aaf::t_727d64c4a3135b 159,175,177,181-183
+  s_cb58c132253aaf::t_4cd1e92fea7a31 184-185
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "d3c7bc696091d122adcefae6f99e3dca36ebae90",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_cb58c132253aaf": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "d0b15d81-9dfc-4968-9582-e2d90ccb712e",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
