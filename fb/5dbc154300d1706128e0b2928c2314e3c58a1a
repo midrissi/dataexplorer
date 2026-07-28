@@ -1,0 +1,38 @@
+README.md
+  s_cb58c132253aaf::t_39044d83545072 165
+.github/actions/setup-bun/action.yml
+  s_cb58c132253aaf::t_3f7c623e95e987 1-23
+docker/Dockerfile.prebuilt
+  s_cb58c132253aaf::t_4157ab5edd9121 1-21
+apps/desktop/docs/updater.md
+  s_cb58c132253aaf::t_2cb0de6c6e09f9 84
+  s_cb58c132253aaf::t_e19ec9b7f3e355 66
+  s_cb58c132253aaf::t_eee79b2339a01a 91
+.github/workflows/ci.yml
+  s_cb58c132253aaf::t_35f759500813c0 6,9,11,13,16-26,28,33,42-43,75,80-81,91-98,100,109-110,166-167,169,171-174,178-213,215-278,280-281,283,285-287,289-305,309,311,316,325,327,349-716
+  s_cb58c132253aaf::t_7902cf513e8648 31
+.github/workflows/lint-and-check.yml
+  s_cb58c132253aaf::t_9130bd146a58f1 1,4,7-8,19,24-25
+  s_cb58c132253aaf::t_c8b258a8251cf8 14-15,17-18,21-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "fb5dbc154300d1706128e0b2928c2314e3c58a1a",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_cb58c132253aaf": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "d0b15d81-9dfc-4968-9582-e2d90ccb712e",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
