@@ -1,0 +1,25 @@
+apps/desktop/scripts/macos-readme.html
+  s_cb58c132253aaf::t_4be2e5cac4cda2 518
+  s_cb58c132253aaf::t_0c6d707bd373a0 441,448
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "110b8f4bce41dd187892e892532fbf1eedf39225",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_cb58c132253aaf": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "d0b15d81-9dfc-4968-9582-e2d90ccb712e",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
