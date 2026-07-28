@@ -1,0 +1,36 @@
+.github/actions/setup-bun/action.yml
+  s_cb58c132253aaf::t_573276fd939c14 14
+.github/workflows/ci.yml
+  s_cb58c132253aaf::t_6e5672c104df46 613,616
+  s_cb58c132253aaf::t_a9181bdac0042c 644
+  s_cb58c132253aaf::t_6597dad7e92a88 396-397,400
+  s_cb58c132253aaf::t_e1b5e3ab988fd8 104
+  s_cb58c132253aaf::t_ff783413899ef5 166,170
+  s_cb58c132253aaf::t_6eea3d3fb53b51 294
+  s_cb58c132253aaf::t_9a61330fe2e340 354
+  s_cb58c132253aaf::t_18288198cfc9c4 227
+  s_cb58c132253aaf::t_7a92536a199cbc 263,267
+.dockerignore
+  s_cb58c132253aaf::t_203af207d1c376 46-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "f40c49be8de6146c3c8a349752a33e14d1e19a57",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_cb58c132253aaf": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "d0b15d81-9dfc-4968-9582-e2d90ccb712e",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
