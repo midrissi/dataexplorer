@@ -1,0 +1,76 @@
+apps/dataexplorer/src/components/Console/ConsoleNetworkImageBody.test.ts
+  s_c5f80eef29f351::t_7add64aa2b70ba 1-49
+apps/dataexplorer/src/store/settings.test.ts
+  s_7e926ffb09bd1c::t_64123fe1fb347d 26
+apps/dataexplorer/src/store/tabs.ts
+  s_7e926ffb09bd1c::t_ea4162004a0c94 1167,1169
+  s_7e926ffb09bd1c::t_a31ef768e99fc4 305
+apps/dataexplorer/src/store/tabs.test.ts
+  s_7e926ffb09bd1c::t_6be94b2939ceaa 618,623
+  s_7e926ffb09bd1c::t_82c1a1854bc8f1 628
+  s_7e926ffb09bd1c::t_dea3996f658587 3
+apps/dataexplorer/src/i18n/es.ts
+  s_c5f80eef29f351::t_f6f3aad558f32e 224-226
+  s_c5f80eef29f351::t_0ac4b1310fba32 227
+apps/dataexplorer/src/i18n/en.ts
+  s_c5f80eef29f351::t_f288d7f6ce19b7 219-221
+  s_c5f80eef29f351::t_8698f385855d86 222
+apps/dataexplorer/src/components/QueryBuilder/index.tsx
+  s_7e926ffb09bd1c::t_73955af07b682f 69
+  s_7e926ffb09bd1c::t_7bd4a86c157884 143
+  s_7e926ffb09bd1c::t_06c626924cc1b3 358,362
+apps/dataexplorer/src/components/DeferredImage.tsx
+  s_7e926ffb09bd1c::t_7f301bb2e6944b 5,9,37-38,40-43,45-46,49-51,64-66,69-70,72-74,76-77,139,141,178,188-189
+  s_7e926ffb09bd1c::t_acca42987ab4d1 19-21,23-27,29
+  s_7e926ffb09bd1c::t_29c11d398911fa 28,67-68,71,179
+  s_7e926ffb09bd1c::t_80fdb910fc1a5c 39
+  s_7e926ffb09bd1c::t_844d6c40933d5d 44,180-181
+  s_7e926ffb09bd1c::t_9add97db22b70b 75
+  s_7e926ffb09bd1c::t_ef76827e71edc1 182
+apps/dataexplorer/src/components/Console/ConsolePanel.tsx
+  s_c5f80eef29f351::t_56c66ea20a15d8 45
+  s_c5f80eef29f351::t_32820c84627937 416
+apps/dataexplorer/src/store/settings.ts
+  s_7e926ffb09bd1c::t_71886510f306f2 2178
+packages/ui/src/components/code-editor.tsx
+  s_7e926ffb09bd1c::t_370ae7049d86d3 330
+  s_7e926ffb09bd1c::t_2d2d9b0f743fd3 1002-1003
+apps/dataexplorer/src/components/EntityDataGrid.tsx
+  s_7e926ffb09bd1c::t_3608a6d6917d11 655,658-682,695-739
+apps/dataexplorer/src/components/Console/ConsoleNetworkImageBody.tsx
+  s_c5f80eef29f351::t_2052e0bafdaeeb 1-61,63-67,72-82,85,88-98
+  s_c5f80eef29f351::t_418c9c5ac6f592 62,68-71
+  s_c5f80eef29f351::t_2d01916e5b3cbe 83-84,86-87
+apps/dataexplorer/src/i18n/fr.ts
+  s_c5f80eef29f351::t_9e732822503f2f 228
+  s_c5f80eef29f351::t_8f9c4784c71c24 225-227
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "241b4ba2e0ba7d3084e98078a9f0979b91c5ba6a",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_7e926ffb09bd1c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "37233d1d-c5cb-459c-ab13-6a9c3c2946a4",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_c5f80eef29f351": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "f30b424e-3dae-492c-8ac6-94c896520617",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
