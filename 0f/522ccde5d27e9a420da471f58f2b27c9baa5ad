@@ -1,0 +1,26 @@
+apps/mobile/src-tauri/Cargo.toml
+  s_7e926ffb09bd1c::t_971ac025d6d155 17-20
+apps/mobile/src-tauri/Cargo.lock
+  s_7e926ffb09bd1c::t_3de34c5828fcb6 558,1076
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "0f522ccde5d27e9a420da471f58f2b27c9baa5ad",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_7e926ffb09bd1c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "37233d1d-c5cb-459c-ab13-6a9c3c2946a4",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
