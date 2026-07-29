@@ -1,0 +1,50 @@
+biome.json
+  h_90186079e5a8a0 87-88
+apps/dataexplorer/src/components/HttpClient/HttpClient.tsx
+  s_7e926ffb09bd1c::t_5e6c8c84d5999b 528,1102,1106-1108,1113-1122
+apps/dataexplorer/src/components/HttpClient/HttpResponsePanel.tsx
+  s_7e926ffb09bd1c::t_9ec9f6d2d5bb55 11,168,172,180,195-196,214-250,256,259,266-267,269
+apps/dataexplorer/src/components/MethodExecutor/ResultPanel.tsx
+  s_7e926ffb09bd1c::t_48439b2a63715b 78,88,176,182-185,187-193,197-199,203-204,212,215,225,231,233,244,246
+apps/dataexplorer/src/i18n/en.ts
+  s_7e926ffb09bd1c::t_cbb8d7cabb7799 613,714
+apps/dataexplorer/src/i18n/es.ts
+  s_7e926ffb09bd1c::t_63527421f055ea 622,724
+apps/dataexplorer/src/i18n/fr.ts
+  s_7e926ffb09bd1c::t_a08ebf0f023557 623,727
+apps/mobile/index.html
+  s_7e926ffb09bd1c::t_4fa4f6bafea8ae 10
+apps/mobile/scripts/android-build.sh
+  s_7e926ffb09bd1c::t_5235864df0aba9 2,8
+apps/mobile/scripts/android-dev.sh
+  s_7e926ffb09bd1c::t_7cc9f204dd113b 2,8
+apps/mobile/scripts/ios-prepare-xcode.sh
+  s_7e926ffb09bd1c::t_38486977585439 42
+apps/mobile/src-tauri/Cargo.toml
+  s_7e926ffb09bd1c::t_2cfdec2c4e0d2f 5
+apps/mobile/src-tauri/tauri.conf.json
+  s_7e926ffb09bd1c::t_2bde913e6fd056 3-4,16
+scripts/update-branding.ts
+  s_7e926ffb09bd1c::t_8a1d75f301de3a 39,351-392,395-398,558
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "298ec00582f8329d26e9de9c3cf8bd80b0a6b92f",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_7e926ffb09bd1c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "37233d1d-c5cb-459c-ab13-6a9c3c2946a4",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
