@@ -1,0 +1,43 @@
+.github/workflows/mobile.yml
+  s_7e926ffb09bd1c::t_06d2b7e3c023be 162-182,187,189
+  s_7e926ffb09bd1c::t_2892af97995a35 155,161
+  s_7e926ffb09bd1c::t_0aa3e57d3a6813 1-98,117-120,122-154,156-160,183-186,188
+  s_7e926ffb09bd1c::t_fc554b9f166f3e 99-116,121
+apps/mobile/.gitignore
+  s_7e926ffb09bd1c::t_faf7f8d3552fdb 7-8
+apps/mobile/scripts/ios-build.sh
+  s_7e926ffb09bd1c::t_4c334453865232 12
+  s_7e926ffb09bd1c::t_7b78cb2b6ad497 1,3,7-11,13-15,17-20,22-27,36,56-57,67,69-71,76-82,97,99-100
+  s_7e926ffb09bd1c::t_6f59b95c0969bf 2,4-6,16,21,28-35,37-55,58-66,68,72-75,98
+  s_7e926ffb09bd1c::t_446abb2b0de41b 83-96
+apps/mobile/scripts/ios-xcode-script.sh
+  s_7e926ffb09bd1c::t_80124541a44db2 1,10-13,15-33,35
+  s_7e926ffb09bd1c::t_06d58298378513 2-9,14,34
+apps/mobile/README.md
+  s_7e926ffb09bd1c::t_66f10f08e3ade7 49,53
+  s_7e926ffb09bd1c::t_98eaa881796aea 73-83
+  s_7e926ffb09bd1c::t_2be0efd0d557d4 54
+apps/mobile/package.json
+  s_7e926ffb09bd1c::t_1ef2a130cb59f3 15-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "a8b2934ae9b31286e7bc14d3591fc94176eb119e",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_7e926ffb09bd1c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "37233d1d-c5cb-459c-ab13-6a9c3c2946a4",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
