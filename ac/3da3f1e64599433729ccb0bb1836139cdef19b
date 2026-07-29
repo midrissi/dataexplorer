@@ -1,0 +1,67 @@
+apps/dataexplorer/src/components/MethodExecutor/ResultPanel.tsx
+  s_7e926ffb09bd1c::t_4dc99fc6d0242d 182-185,187-193,197-199,203-204,212,215,225,231,233,244,246
+  s_7e926ffb09bd1c::t_d535e699197035 78,88
+  s_7e926ffb09bd1c::t_6d166f3b206090 176
+apps/mobile/src-tauri/tauri.conf.json
+  s_7e926ffb09bd1c::t_42c64040e4da7a 3-4,16
+apps/dataexplorer/src/i18n/es.ts
+  s_7e926ffb09bd1c::t_093d9219d2dbf2 622
+  s_7e926ffb09bd1c::t_4518b22bd1c75f 724
+scripts/update-branding.ts
+  s_7e926ffb09bd1c::t_bd18f6b45b2697 395-398
+  s_7e926ffb09bd1c::t_e7c766496bf31f 39
+  s_7e926ffb09bd1c::t_1686197f978202 351-392
+  s_7e926ffb09bd1c::t_c2f5a0effee125 558
+apps/dataexplorer/src/i18n/fr.ts
+  s_7e926ffb09bd1c::t_1a4bb3f53b8edf 727
+  s_7e926ffb09bd1c::t_ca81d085cf208e 623
+apps/dataexplorer/src/i18n/en.ts
+  s_7e926ffb09bd1c::t_cfe7800e31e0fc 613
+  s_7e926ffb09bd1c::t_c8879389c901ae 714
+biome.json
+  s_7e926ffb09bd1c::t_e167dd5bd7f676 87-88
+apps/mobile/README.md
+  s_7e926ffb09bd1c::t_fef7a395874ce3 53,55
+  s_7e926ffb09bd1c::t_09a70f0d2cc916 1
+apps/dataexplorer/src/components/HttpClient/HttpClient.tsx
+  s_7e926ffb09bd1c::t_6d166f3b206090 528
+  s_7e926ffb09bd1c::t_588e19e4454871 1102,1106-1108,1113-1122
+apps/mobile/scripts/android-prepare.sh
+  s_7e926ffb09bd1c::t_afb62810d121e6 1-65
+apps/dataexplorer/src/components/HttpClient/HttpResponseMobileSummary.tsx
+  s_7e926ffb09bd1c::t_212d5af542235f 1-80
+apps/mobile/scripts/android-build.sh
+  s_7e926ffb09bd1c::t_55ec6bb92b9f6f 2,8
+apps/mobile/src-tauri/Cargo.toml
+  s_7e926ffb09bd1c::t_cf78a39f36dc05 5
+apps/mobile/index.html
+  s_7e926ffb09bd1c::t_3fd7dda9b09293 10
+apps/mobile/scripts/android-dev.sh
+  s_7e926ffb09bd1c::t_d2ca53931ea054 2,8
+apps/mobile/scripts/ios-prepare-xcode.sh
+  s_7e926ffb09bd1c::t_0fffc1e754c89c 42
+apps/dataexplorer/src/components/HttpClient/HttpResponsePanel.tsx
+  s_7e926ffb09bd1c::t_426b36e83f9aff 168,172,180,195-196,214-250,256,259,266-267,269
+  s_7e926ffb09bd1c::t_6d166f3b206090 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "ac3da3f1e64599433729ccb0bb1836139cdef19b",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_7e926ffb09bd1c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "37233d1d-c5cb-459c-ab13-6a9c3c2946a4",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
