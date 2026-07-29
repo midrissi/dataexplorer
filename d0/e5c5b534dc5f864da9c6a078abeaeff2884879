@@ -1,0 +1,440 @@
+apps/desktop/scripts/macos-readme.html
+  s_7e926ffb09bd1c::t_fbb353c3b84aec 469,471,528
+  s_7e926ffb09bd1c::t_e22711c0a48bd6 477-486,489-490,492-506,508-511,513-525
+  s_7e926ffb09bd1c::t_c3120727128414 473,475-476,491,507,512
+  s_7e926ffb09bd1c::t_a678b891d48d2c 470,474,488
+apps/dataexplorer/src/components/TabBar.tsx
+  s_7e926ffb09bd1c::t_e359d4578f8ba3 28
+  s_7e926ffb09bd1c::t_e238af5594ed0e 62
+  s_7e926ffb09bd1c::t_92f2a83f946a3a 152
+  s_7e926ffb09bd1c::t_c1c71efa750eb6 826-831,833-836,838,844-858,872-873
+  s_7e926ffb09bd1c::t_27a46d74cd1ebb 177
+  s_7e926ffb09bd1c::t_4b523c9e382b73 832,839-843
+  s_7e926ffb09bd1c::t_22c5068d3f584c 859-871
+apps/dataexplorer/src/components/BinaryObjectViewer.tsx
+  s_7e926ffb09bd1c::t_43c73cc9cf3007 582-588,591-607
+  s_7e926ffb09bd1c::t_11299490ba8220 733,735-741,743-751,757,760
+apps/docs/public/logo.svg
+  s_7e926ffb09bd1c::t_fbb353c3b84aec 1
+  s_7e926ffb09bd1c::t_a678b891d48d2c 2,6,20
+  s_7e926ffb09bd1c::t_e22711c0a48bd6 9-18,21-22,24-38,40-43,45-57
+  s_7e926ffb09bd1c::t_c3120727128414 5,7-8,23,39,44
+apps/dataexplorer/src/App.tsx
+  s_7e926ffb09bd1c::t_485039eb99c9d6 41
+  s_7e926ffb09bd1c::t_3ffc2f1176ca77 97,108,117,123,144,151,173-174
+  s_7e926ffb09bd1c::t_d0cb09ed422b7e 171-172,175-176
+  s_7e926ffb09bd1c::t_e6f49fdd07e563 222-223
+  s_7e926ffb09bd1c::t_f3807d5a3e37dc 276,285-287,289-290
+  s_7e926ffb09bd1c::t_1e33d7ed707603 288
+  s_7e926ffb09bd1c::t_a245e5d53b3a73 2
+  s_7e926ffb09bd1c::t_936f01ebd03060 291
+apps/mobile/scripts/patch-mobile-splash.sh
+  s_7e926ffb09bd1c::t_7adfb8a3ccdc0f 63,79,93-110,123,140
+  s_7e926ffb09bd1c::t_818903d19d55f7 1-62,64-78,80-92,111-122,124-139,141-210
+apps/dataexplorer/src/components/AppBrandIcon.tsx
+  s_7e926ffb09bd1c::t_baf415adc7eadf 1-2,5-11,14-16,19,23,27-28
+  s_7e926ffb09bd1c::t_333dcd2b95a16b 3-4,12-13,20-22,24-26
+  s_7e926ffb09bd1c::t_0ab1002385ab80 17-18
+apps/mobile/README.md
+  s_7e926ffb09bd1c::t_122b6102586df9 53
+  s_7e926ffb09bd1c::t_f1e7dbd55a605f 54-55
+  s_7e926ffb09bd1c::t_eadd9e257ffec7 1
+apps/mobile/package.json
+  s_7e926ffb09bd1c::t_fe3c1210655cdf 11-15
+apps/dataexplorer/public/favicon.svg
+  s_7e926ffb09bd1c::t_e22711c0a48bd6 9-18,21-22,24-38,40-43,45-57
+  s_7e926ffb09bd1c::t_c3120727128414 5,7-8,23,39,44
+  s_7e926ffb09bd1c::t_fbb353c3b84aec 1
+  s_7e926ffb09bd1c::t_a678b891d48d2c 2,6,20
+apps/mobile/src-tauri/icons/android/values/ic_launcher_background.xml
+  s_7e926ffb09bd1c::t_b783db56978e07 4
+  s_7e926ffb09bd1c::t_8973a3edd76d6f 3
+apps/mobile/src/components/MobileConnectionScreen.tsx
+  s_7e926ffb09bd1c::t_71d5c3bd94b1b7 395-408,414
+  s_7e926ffb09bd1c::t_33d4cf98835502 1,27-31,36-37,47,65-67,75-76,87-97,109-111,113-120,147,167-170,175-179,186,216,248,263,269-274,276-287,356-357,369,451-452,457
+  s_7e926ffb09bd1c::t_38dc3db5baffc6 5,16,23,32-35,55-59,68-74,98,101,104-108,112,135-137,149,153-165,319-320,334-335,419-423,440-448
+  s_7e926ffb09bd1c::t_546977cd68eedc 166
+apps/mobile/src/App.tsx
+  s_7e926ffb09bd1c::t_fd80d2d232e162 3
+  s_7e926ffb09bd1c::t_fd9335bec3e214 126
+  s_7e926ffb09bd1c::t_a485fa99fb9f61 127
+  s_7e926ffb09bd1c::t_bed8dac85221ac 128
+apps/mobile/scripts/android-build.sh
+  s_7e926ffb09bd1c::t_57756429bfcd5f 1,3-15
+  s_7e926ffb09bd1c::t_731e5c50a1a155 2,16
+apps/docs/.vitepress/data/download-stats.ts
+  s_7e926ffb09bd1c::t_cbc09470606468 1
+  s_7e926ffb09bd1c::t_4bde985c6d3186 229,235-236
+  s_7e926ffb09bd1c::t_e1d30886f58f52 106-109,114-115,123,128-129,134
+scripts/update-download-stats.ts
+  s_7e926ffb09bd1c::t_516673c8ccda46 27-28
+apps/mobile/src/main.tsx
+  s_7e926ffb09bd1c::t_acfd457e38d9ab 13-19,33-37
+apps/mobile/scripts/ios-build.sh
+  s_7e926ffb09bd1c::t_6cbfde24e30944 4-5,8-10
+apps/mobile/src/lib/server-url-suggestions.test.ts
+  s_7e926ffb09bd1c::t_82e1e2161d4c15 1-62
+apps/dataexplorer/src/components/MethodExecutor/MethodExecutor.tsx
+  s_7e926ffb09bd1c::t_ea0346bb7157ae 45
+apps/dataexplorer/src/components/MobileTabOverviewCardMenu.tsx
+  s_7e926ffb09bd1c::t_a1a7ae7bbc6630 35-36,64,69,71,76,81
+  s_7e926ffb09bd1c::t_637254a86c4c2c 1-34,37-63,65-68,70,72-75,77-80,82-106
+  s_7e926ffb09bd1c::t_5704ecdbd14f57 107-110
+apps/dataexplorer/src/components/AccessKeyScreen.tsx
+  s_7e926ffb09bd1c::t_beebf148529413 63-64
+  s_7e926ffb09bd1c::t_e6a3e7b7c8b03f 2,4
+apps/dataexplorer/src/components/Layout.tsx
+  s_7e926ffb09bd1c::t_a1309fc5b89bc8 55
+  s_7e926ffb09bd1c::t_256dd22f291f81 977-979,981-986,988-995,1000,1002-1006,1009-1017,1023
+  s_7e926ffb09bd1c::t_c5ff9f9bd3cade 384-385
+  s_7e926ffb09bd1c::t_9c12daf4192751 569-588,590-595
+  s_7e926ffb09bd1c::t_f160d8954467a7 980
+  s_7e926ffb09bd1c::t_7aefaca4131ef3 77,1032
+package.json
+  s_7e926ffb09bd1c::t_6c7aeeb8902f45 43
+  h_90186079e5a8a0 44
+apps/dataexplorer/src/components/Console/ConsolePanel.tsx
+  s_7e926ffb09bd1c::t_ee69be9f7f095a 655-668
+apps/dataexplorer/src/i18n/en.ts
+  s_7e926ffb09bd1c::t_26049520d72077 391
+  s_7e926ffb09bd1c::t_4ac438fe33870c 514-518
+  s_7e926ffb09bd1c::t_b3135c81e35b46 1603
+  s_7e926ffb09bd1c::t_8aaf60369a18c9 508
+  s_7e926ffb09bd1c::t_6ce90d2333b3c4 56
+  s_7e926ffb09bd1c::t_39fe00ba873e4d 20-24
+  s_7e926ffb09bd1c::t_e0887e7f142886 1600-1602
+  s_7e926ffb09bd1c::t_21e362c227e3b8 191
+  s_7e926ffb09bd1c::t_4a97614d12f3c4 505-507
+apps/dataexplorer/src/lib/tab-overview-details.test.ts
+  s_7e926ffb09bd1c::t_f90306a5ef287f 1-37,39-72
+  s_7e926ffb09bd1c::t_1d43da1e68b98f 38
+apps/dataexplorer/src/assets/brand-mark.svg
+  s_7e926ffb09bd1c::t_e22711c0a48bd6 9-18,21-22,24-38,40-43,45-57
+  s_7e926ffb09bd1c::t_c3120727128414 4-5,7-8,19,23,39,44,58
+  s_7e926ffb09bd1c::t_a678b891d48d2c 2,6,20
+  s_7e926ffb09bd1c::t_fbb353c3b84aec 1,3,59
+biome.json
+  s_7e926ffb09bd1c::t_b7fe51f5f6ee6c 86
+  s_7e926ffb09bd1c::t_ff605834f53ba8 87
+branding/icon-source.svg
+  s_7e926ffb09bd1c::t_ee6f2ec986d73b 20-21,23,27,36
+  s_7e926ffb09bd1c::t_21fef3010a02b4 24-26,28
+  s_7e926ffb09bd1c::t_aea373d5ebdaaf 46-51,55
+  s_7e926ffb09bd1c::t_9d72e9cf68e538 1-6,18-19,22,29-35,37,45,56-57
+  s_7e926ffb09bd1c::t_617348804f7d24 7-17,38-44,52-54
+apps/dataexplorer/src/components/MobileTabOverviewCard.tsx
+  s_7e926ffb09bd1c::t_0c7f106f2e02ef 62-63,65-71,80-81
+  s_7e926ffb09bd1c::t_46c8757acb7609 108,111,113-115,129-134,138
+  s_7e926ffb09bd1c::t_8e83e420ff0fab 6,8,53,97-103,109,139
+  s_7e926ffb09bd1c::t_f078277c677bff 2,5,20-23,27-29,39-42,46-48,143-152
+  s_7e926ffb09bd1c::t_a2073f2bc6ae99 60,64,74,83,92,106-107,135-137
+  s_7e926ffb09bd1c::t_a2111cb9420255 112,116-128
+  s_7e926ffb09bd1c::t_d414d83ed3c146 1,3-4,7,9-19,24-26,30-38,43-45,49-52,54-59,61,72-73,75-79,82,84-91,93-96,104-105,110,140-142,153-155
+apps/mobile/src-tauri/Cargo.toml
+  s_7e926ffb09bd1c::t_d337e4bd487b61 5
+apps/mobile/index.html
+  s_7e926ffb09bd1c::t_2a47b8ac1372b2 12-15,22-45,74,76
+  s_7e926ffb09bd1c::t_8aa5aea031842c 10
+  s_7e926ffb09bd1c::t_c73a495acf6aa6 75
+apps/mobile/src-tauri/icon-source.svg
+  s_7e926ffb09bd1c::t_bb24a572f85fec 4-6,19,22,29-35,37,45
+  s_7e926ffb09bd1c::t_69a92472c21837 24-26,28
+  s_7e926ffb09bd1c::t_b1226dd914d308 7-17,20-21,23,27,36,38-44,46-55
+  s_7e926ffb09bd1c::t_61d5c9d5129877 1-3,18,56-57
+apps/desktop/src-tauri/icons/android/values/ic_launcher_background.xml
+  s_7e926ffb09bd1c::t_e18fb4384707f0 4
+  s_7e926ffb09bd1c::t_a48794a7c0de87 3
+scripts/update-branding.ts
+  s_7e926ffb09bd1c::t_96afe907e05cfd 382
+  s_7e926ffb09bd1c::t_948643de6a8610 122,126-150,171-176,181,183-185,187,194-198
+  s_7e926ffb09bd1c::t_669e0268569f5b 478-493,516-517
+  s_7e926ffb09bd1c::t_53fb5a2230023e 559
+  s_7e926ffb09bd1c::t_701b58884efd86 460-461
+  s_7e926ffb09bd1c::t_cf9b42d4ee96ef 46
+  s_7e926ffb09bd1c::t_691c700c139895 322-327,330-335,337,341-342,346
+  s_7e926ffb09bd1c::t_db5df89aaf6032 87-88
+  s_7e926ffb09bd1c::t_03686942d482d7 321,350
+  s_7e926ffb09bd1c::t_c1a6fc962e557f 536,549,555-558
+  s_7e926ffb09bd1c::t_c50d68135bc23b 93,221-226,271,292,299-300,364-370,374-381,383-395,397-400,411,427,430,432-433,518-526,528-529,540-547
+  s_7e926ffb09bd1c::t_a7a078591ded70 317,336,338,343,347,353,361
+  s_7e926ffb09bd1c::t_c2ab39469012fc 123-125,164-170,178-180,188,190-193
+  s_7e926ffb09bd1c::t_99d2b2e36cd988 121
+  s_7e926ffb09bd1c::t_073dbf481f74ea 418-421,428,434,440
+  s_7e926ffb09bd1c::t_ada1ccf3bad8e4 151-163,177,182,186,189
+  s_7e926ffb09bd1c::t_0eef6062aa8dd9 250
+  s_7e926ffb09bd1c::t_ce4db9f19cc24f 11,14,16,32-33,38,48
+  s_7e926ffb09bd1c::t_ea5af18edce475 431,441-459,462-464
+  s_7e926ffb09bd1c::t_64d6f38b511e85 66,71,75-79
+  s_7e926ffb09bd1c::t_11b071b2cd1a6c 24
+  s_7e926ffb09bd1c::t_9879de3a770b83 473,475
+  s_7e926ffb09bd1c::t_64fc270f37b0dc 508,527
+  s_7e926ffb09bd1c::t_6e96c77a9a28e7 1-10,12-13,15,17-23,25-31,34-37,39-45,47,49-65,67-70,72-74,80-86,89-92,94-120,199-220,227-238,241-249,251-270,272-291,293-298,301-310,318,362-363,371-373,396,401-410,412-417,422-426,429,435-439,465-472,474,476-477,494-496,500-507,509,514-515,530-535,537-539,548,550-554,560-565
+  s_7e926ffb09bd1c::t_234ee79d8bc3cb 311-316,319-320,328-329,339-340,344-345,348-349,351-352,354-360
+  s_7e926ffb09bd1c::t_a52780153cf646 497,511-513
+  s_7e926ffb09bd1c::t_f94420286c3c28 498-499,510
+  s_7e926ffb09bd1c::t_0f4e5c2bd53718 239-240
+apps/desktop/src/components/ConnectionScreen.tsx
+  s_7e926ffb09bd1c::t_542cdf9bb12755 354-356
+  s_7e926ffb09bd1c::t_4ccf8ba0356958 174-178,186,218,250,262-268,274-279,283-287
+  s_7e926ffb09bd1c::t_4078e7f78d9ca8 46
+  s_7e926ffb09bd1c::t_2ef8800d562b8c 1343-1362,1364-1366,1373
+  s_7e926ffb09bd1c::t_2d66136fc75837 1386,1395
+  s_7e926ffb09bd1c::t_2d66fefb960bdd 45
+  s_7e926ffb09bd1c::t_7600e4e3065fb2 92
+  s_7e926ffb09bd1c::t_ae7efcecf92e6c 828-829
+apps/mobile/src/lib/server-url-suggestions.ts
+  s_7e926ffb09bd1c::t_1cbf7cbb26f3ab 1-12,14-193
+  s_7e926ffb09bd1c::t_416c468b4d0c5e 13
+apps/dataexplorer/src/store/tabs.ts
+  s_7e926ffb09bd1c::t_f1157d4c33995b 510
+  s_7e926ffb09bd1c::t_41a9265ad2d065 931-947
+apps/docs/.vitepress/theme/components/DownloadStats.vue
+  s_7e926ffb09bd1c::t_fa2511a71fea70 328
+  s_7e926ffb09bd1c::t_cd9a5447016c82 384,386
+  s_7e926ffb09bd1c::t_d5af465d0dad76 99-100
+  s_7e926ffb09bd1c::t_b1b988a44e975c 102
+  s_7e926ffb09bd1c::t_5e58af0baf84b8 321-327,329-330
+  s_7e926ffb09bd1c::t_8f8e20355d6aef 320
+apps/desktop/src-tauri/icon-source.svg
+  s_7e926ffb09bd1c::t_31d4e36add560f 19,22,29,37
+  s_7e926ffb09bd1c::t_37a7a7b8927be0 4,6,35
+  s_7e926ffb09bd1c::t_048c38a0b6c14c 5,30-34,45
+  s_7e926ffb09bd1c::t_69a92472c21837 24-26,28
+  s_7e926ffb09bd1c::t_b1226dd914d308 7-17,20-21,23,27,36,38-44,46-55
+apps/mobile/scripts/ios-dev.sh
+  s_7e926ffb09bd1c::t_876fcb93ffb4dd 4-7,40-46
+apps/dataexplorer/src/vite-env.d.ts
+  s_7e926ffb09bd1c::t_c2617368b9ab80 10-14
+apps/dataexplorer/src/components/WelcomeScreen.tsx
+  s_7e926ffb09bd1c::t_fb048532f58c2d 35
+  s_7e926ffb09bd1c::t_143471a0c25c86 287,291-292
+apps/dataexplorer/src/i18n/fr.ts
+  s_7e926ffb09bd1c::t_7d20494cd27f51 60
+  s_7e926ffb09bd1c::t_8ed30c159fcdf3 516-518
+  s_7e926ffb09bd1c::t_a5cf73fb3177a7 519
+  s_7e926ffb09bd1c::t_45400fe74da10b 525-529
+  s_7e926ffb09bd1c::t_dd5e7e082ebd27 196
+  s_7e926ffb09bd1c::t_708a5767a40c2a 1628,1631-1633
+  s_7e926ffb09bd1c::t_4cdc8466d04bdf 1634
+  s_7e926ffb09bd1c::t_0eb4aa980fb90a 24-28
+  s_7e926ffb09bd1c::t_ee712e03b8e41a 402
+apps/mobile/src/components/MobileConnectionForm.tsx
+  s_7e926ffb09bd1c::t_03eca625797c24 20,25
+  s_7e926ffb09bd1c::t_c276ebfe371f0d 63
+  s_7e926ffb09bd1c::t_0fe75b7b7b5389 14,115-132,214,216,227-231,233-244,309
+  s_7e926ffb09bd1c::t_b34ad0eb2c1f4a 307
+  s_7e926ffb09bd1c::t_28fdf99fb1acc9 11
+  s_7e926ffb09bd1c::t_29bf0542682d7a 17-19,30-34,51-59,76-80,97-105,245-277,279-289,292-302
+  s_7e926ffb09bd1c::t_411828555fe731 109,114
+  s_7e926ffb09bd1c::t_22e3b616097a07 328-340,342-344
+  s_7e926ffb09bd1c::t_088a59f6705d85 71,162-167
+  s_7e926ffb09bd1c::t_a090a3d9b9e9c3 1,232
+apps/dataexplorer/src/components/MobileTabOverviewPreview.tsx
+  s_7e926ffb09bd1c::t_f2850b5e500627 211-212,230,232,244,288
+  s_7e926ffb09bd1c::t_d4676053747331 2
+  s_7e926ffb09bd1c::t_f8eb49499faec8 38,51-54,77,133,159,165-166,171-173,218-219,224,226,291,318,327,329
+  s_7e926ffb09bd1c::t_89e7bead253974 177,179
+  s_7e926ffb09bd1c::t_68366f86b1a528 307
+  s_7e926ffb09bd1c::t_baa717b4243329 1,3-36,39-50,55-57,59-60,63-73,75-76,78,81-89,91-117,119-120,123-132,134,136-139,141-144,146-158,160,163-164,167-170,174-175,178,180,183-191,193-195,197-210,213,216-217,220-223,225,227-228,231,233,236-243,245-253,259-260,286-287,289-290,292-306,308-317,319-326,328,330-332,334-338
+  s_7e926ffb09bd1c::t_951b72e337934d 37,58,61-62,74,79-80,90,118,121-122,135,140,161-162,176,181-182,192,214-215,229,234-235,261,333
+  s_7e926ffb09bd1c::t_55bcdbabdf2584 196
+  s_7e926ffb09bd1c::t_37925de4c44001 145
+  s_7e926ffb09bd1c::t_9ff9564f23e897 254-258,262-285
+apps/docs/.vitepress/theme/components/DownloadDesktop.vue
+  s_7e926ffb09bd1c::t_aef0294f758cd3 522,526,528-530,532-605,607-623,625-631,633-645,647-653,655,657,690-692,694-698,700-710,715
+  s_7e926ffb09bd1c::t_87f0c5af34dfcd 2,13-14,16-23
+  s_7e926ffb09bd1c::t_c7a8c41c9572fd 624
+  s_7e926ffb09bd1c::t_f1a57f010e3ad9 672-683
+  s_7e926ffb09bd1c::t_e85fe43786a7a2 1091,1094-1120,1138,1144,1149,1154-1157,1160-1164,1167-1178,1180-1189,1192-1194,1197-1199
+  s_7e926ffb09bd1c::t_9a3d1487e7830c 1452-1454,1456-1457,1461-1463,1465
+  s_7e926ffb09bd1c::t_92a7d269868fd7 356,369,371
+  s_7e926ffb09bd1c::t_6d6fdedc36cc0b 758-779
+  s_7e926ffb09bd1c::t_a8561be316ce9c 30,32-38,50,65-66
+  s_7e926ffb09bd1c::t_839d1aa4e252ca 15
+  s_7e926ffb09bd1c::t_c19057142f9656 261,906,910-913,921,923,925-959,963-964,966,970-987,990-993,996-998,1001-1005,1009-1018,1021-1032,1035-1036,1041-1068,1071-1072,1075-1090,1092-1093,1121-1137,1140-1143,1145-1148,1150-1153,1158-1159,1165-1166,1179,1190-1191,1195-1196,1200
+  s_7e926ffb09bd1c::t_38b9a675ca05fe 418-439
+  s_7e926ffb09bd1c::t_5b0779b79f591a 71-74,82-83
+  s_7e926ffb09bd1c::t_9e938f829a0fa0 385-417,440-469,471-477,480-481,484,487,489,491-492,497-502,510,513,515-517,523-525,527,531,606,632,654,656,658-671,684-689,711-712
+  s_7e926ffb09bd1c::t_35589efb73f60a 221-235,238,247,250-259,262-263
+  s_7e926ffb09bd1c::t_663fa6e41ffc11 867-904,909,924,960-962,965,967-969,988-989,994-995,999-1000,1007-1008,1033-1034,1037-1040,1069-1070,1073-1074,1139
+  s_7e926ffb09bd1c::t_7c8ce428fad2c4 186-191
+  s_7e926ffb09bd1c::t_b62c489f31a9e3 237,275-283
+  s_7e926ffb09bd1c::t_5d1cb43f24c8d6 1006,1019-1020
+  s_7e926ffb09bd1c::t_b431b38d232459 905,907-908
+  s_7e926ffb09bd1c::t_77585438fcacf6 914-920,922
+  s_7e926ffb09bd1c::t_ac80efb650637c 470
+  s_7e926ffb09bd1c::t_d04b249c6fe5b1 495
+  s_7e926ffb09bd1c::t_ada3919cf263f0 201-220,236,244-246,260
+  s_7e926ffb09bd1c::t_6cec2b8a23db0a 693,699
+  s_7e926ffb09bd1c::t_8de6dc69ae2012 646
+  s_7e926ffb09bd1c::t_eb09f22c9b726a 104-105,122-126,133-134,150-151
+  s_7e926ffb09bd1c::t_c26c543a2ae8b7 78
+  s_7e926ffb09bd1c::t_f1a1c6ab4bbbd5 24
+  s_7e926ffb09bd1c::t_230294efe86615 31
+  s_7e926ffb09bd1c::t_87ef0dc0248b13 264
+  s_7e926ffb09bd1c::t_14266f14eaefdb 713
+  s_7e926ffb09bd1c::t_fb2a73f7eafdf1 1201
+apps/mobile/scripts/ios-prepare-xcode.sh
+  s_7e926ffb09bd1c::t_e9b361911279f2 29-37
+  s_7e926ffb09bd1c::t_608853ca1c81d2 1-28,109-159
+  s_7e926ffb09bd1c::t_d03a5c4eaab880 38-41
+  s_7e926ffb09bd1c::t_92d452ec643be8 42-108
+apps/docs/public/og-image.svg
+  s_7e926ffb09bd1c::t_69a92472c21837 37
+  s_7e926ffb09bd1c::t_f5f2bd7a6f7764 11-17
+  s_7e926ffb09bd1c::t_f2d3f7442c2250 1
+  s_7e926ffb09bd1c::t_fbb353c3b84aec 36,38
+apps/dataexplorer/src/lib/tab-overview-details.ts
+  s_7e926ffb09bd1c::t_e5bca038e16b0d 49
+  s_7e926ffb09bd1c::t_e44b341d8de222 1-31,33-48,50-99
+  s_7e926ffb09bd1c::t_fafab02bb549e0 32
+apps/dataexplorer/src/components/DecodedBinary/PrivateBinaryResult.tsx
+  s_7e926ffb09bd1c::t_457b68253c0c9f 9,35,46-51,62-63
+apps/dataexplorer/src/i18n/es.ts
+  s_7e926ffb09bd1c::t_6461e637d4ae0c 517
+  s_7e926ffb09bd1c::t_79cb41c1a2ad01 1621,1623-1625
+  s_7e926ffb09bd1c::t_73c27a0790b109 514-516
+  s_7e926ffb09bd1c::t_605a4e48fe89ab 523-527
+  s_7e926ffb09bd1c::t_7a107400815344 24-28
+  s_7e926ffb09bd1c::t_58c6f756e1eb77 1626
+  s_7e926ffb09bd1c::t_1bbc8b03c44ef5 60
+  s_7e926ffb09bd1c::t_5f240cf01a053b 196
+  s_7e926ffb09bd1c::t_dc19f5a36ebb0d 400
+apps/dataexplorer/src/components/LoadingScreen.tsx
+  s_7e926ffb09bd1c::t_2c18f3a93a85a9 2-3,12-14,32-41,57,60,64,67,77-78,80-82,166,189-190,193,199-200,208-212
+  s_7e926ffb09bd1c::t_bc7276b71805e1 4
+  s_7e926ffb09bd1c::t_c1c31caa79f995 202-203,205-207
+  s_7e926ffb09bd1c::t_80c3d0eabf6345 194-196
+  s_7e926ffb09bd1c::t_7f4aaf4141c920 42
+  s_7e926ffb09bd1c::t_3045687450b1e0 58-59,66,72,83,94,103,105-109,112-115,119,123,125,131,138-143,149,155,159,186,191-192,204
+  s_7e926ffb09bd1c::t_d71aeb2108f153 19,23-29
+  s_7e926ffb09bd1c::t_e91fbffca66702 79,111,201
+  s_7e926ffb09bd1c::t_5f16df09fd2494 86-87,90,100
+  s_7e926ffb09bd1c::t_62f95bc6911ea7 110,197
+branding/logo.svg
+  s_7e926ffb09bd1c::t_e22711c0a48bd6 9-18,21-22,24-38,40-43,45-57
+  s_7e926ffb09bd1c::t_a678b891d48d2c 2,6,20
+  s_7e926ffb09bd1c::t_c3120727128414 4-5,7-8,19,23,39,44,58
+  s_7e926ffb09bd1c::t_6153f476869fe6 1,3,59
+apps/dataexplorer/src/lib/mobile-menu.ts
+  s_7e926ffb09bd1c::t_67987b0cf88de3 32-33
+  s_7e926ffb09bd1c::t_6abc4f6b21c0f7 45-60
+apps/dataexplorer/src/components/FieldManager/index.tsx
+  s_7e926ffb09bd1c::t_a9954e2db6d25d 188,205
+  s_7e926ffb09bd1c::t_2b77d79deb4b32 90-98,120-121,127-130,135,149-152,155
+  s_7e926ffb09bd1c::t_8116d48f4ff7b0 626
+  s_7e926ffb09bd1c::t_07435457dc4ead 333-337,339,342-348,354-355,358-395,398,400-401,404-405,407-437,439,441-442,444-445,448-453,455-456,474,476-477,480,495-497,499-501,503-505,507-525,527-531,533-562,564-571,574-575,577-578,580-625,627-648,651-655,657,660-716
+  s_7e926ffb09bd1c::t_3eea3100fe254d 457-473,479,482-487
+  s_7e926ffb09bd1c::t_def4d8ed054f96 475,478,488-494,498
+  s_7e926ffb09bd1c::t_64978648a882af 340
+  s_7e926ffb09bd1c::t_a18cb5278eb981 99,131,153
+apps/mobile/src/components/MobileConnectionHome.tsx
+  s_7e926ffb09bd1c::t_9aebcbb6595a4d 3
+  s_7e926ffb09bd1c::t_5c3a18ad108915 36-37
+  s_7e926ffb09bd1c::t_d2a711688b3707 59-60
+apps/mobile/src/components/MobileServerUrlField.tsx
+  s_7e926ffb09bd1c::t_26ee37d53ab8c8 1,3
+  s_7e926ffb09bd1c::t_137d3e55ca0b8b 107,110-113
+  s_7e926ffb09bd1c::t_7d99dff5f0301b 2,4-57,59-60,62-94,96-106,108-109,114-130,132-134,136-140,155,162,164,172,175-176,178-234
+  s_7e926ffb09bd1c::t_207a096858862e 61
+  s_7e926ffb09bd1c::t_f6e5bad4ebf321 95
+  s_7e926ffb09bd1c::t_3a0f8fe7546829 131,141-154,156-161,163,165-171,173-174,177
+  s_7e926ffb09bd1c::t_77f0925aafb6c4 135
+  s_7e926ffb09bd1c::t_77efb1e9580a81 58
+apps/mobile/src-tauri/splash/LaunchScreen.storyboard
+  s_7e926ffb09bd1c::t_bf03502eb94b4f 1-43
+apps/mobile/src/components/MobileKeyValueEntries.tsx
+  s_7e926ffb09bd1c::t_e7862648dcbdb2 1-48,50-78,80-85,87-89
+  s_7e926ffb09bd1c::t_7e89eeb977f2b3 49,86
+  s_7e926ffb09bd1c::t_52a47a22dbba6e 79
+apps/docs/.vitepress/theme/styles/download-stats.css
+  s_7e926ffb09bd1c::t_ddbd2a68c9d66d 8
+  s_7e926ffb09bd1c::t_27ac31690f1b0d 525-529,531-532
+  s_7e926ffb09bd1c::t_336547ca674d65 173-176
+  s_7e926ffb09bd1c::t_561d581164a63c 458-465
+  s_7e926ffb09bd1c::t_4ee43a3bc8d378 398-405
+  s_7e926ffb09bd1c::t_7486bb86010c08 127-136,139
+  s_7e926ffb09bd1c::t_58f2e243402a4d 7,13
+  s_7e926ffb09bd1c::t_ca48054b246855 530
+apps/dataexplorer/src/components/MobileTabOverview.tsx
+  s_7e926ffb09bd1c::t_a32b12f8f0a0a2 2,4-5,7,12-22,27-39,44-45,49-54,56-57,61-65,116,121-125,148-152,154-155,163-177
+  s_7e926ffb09bd1c::t_2ab262a5d2743c 114
+  s_7e926ffb09bd1c::t_c49ea42b0d45f0 55
+  s_7e926ffb09bd1c::t_d0a907439476eb 1,6
+  s_7e926ffb09bd1c::t_295684466f0144 3,58-60,66-75,111-113,115,126-133,138-143,147,153,156-162
+  s_7e926ffb09bd1c::t_fe8a1c4983df2a 8-11,23-26,40-43,46-48,76-110,117-120,134-137,144-146
+  s_7e926ffb09bd1c::t_ed775e9f439b70 178-179
+apps/desktop/src/components/AboutDialog.tsx
+  s_7e926ffb09bd1c::t_21d2990486ffb8 13
+  s_7e926ffb09bd1c::t_b668689ea1dc54 136
+apps/mobile/src/components/MobileConnectionAppearance.tsx
+  s_7e926ffb09bd1c::t_cb0c430d84102d 82-85,87,89-111,121-125
+  s_7e926ffb09bd1c::t_4379504b0d7860 88
+  s_7e926ffb09bd1c::t_cfb99742f4f6ed 12-37,39-64,72,78,86,112,165-167
+  s_7e926ffb09bd1c::t_7aabb786442272 1-11,38,65-71,73-77,79-81,113-120,126-164
+apps/mobile/src-tauri/tauri.conf.json
+  s_7e926ffb09bd1c::t_b5b14dd1397212 3-4,16
+apps/docs/.vitepress/theme/components/TerminalInstall.vue
+  s_7e926ffb09bd1c::t_9dd19ab42a66a2 31-34,93-96,113-132,138-148,307-309,312-315,317-323,336-355,359-362,364-376,381-383,387-402,511,541-544,549,551,580-581,583,587,618-619,629-630,643-644,652,659,667-679,681,688,725-726,738-741,748-750,761,767,771-772,775-780,797-799,801-804,840-841,844-845,849-850,875-876,880-882
+  s_7e926ffb09bd1c::t_a62933780d9e24 6-7,57-79,133,150-154,219-222,225-261,264-275,278-289,291,406,414-435,547,599-601,604,608-617,624,631,635-639,654,663,689-696,698-721,752,762,805-818,837-839,842-843,883
+  s_7e926ffb09bd1c::t_3ff3045ad28204 178-180
+  s_7e926ffb09bd1c::t_da3e9a196bd280 262-263,276-277
+  s_7e926ffb09bd1c::t_1512f66c3f0ce7 9
+  s_7e926ffb09bd1c::t_6bac61232a6120 295
+  s_7e926ffb09bd1c::t_ec35a83926c173 861-862
+  s_7e926ffb09bd1c::t_71c1196e4d4079 819,821-824,827,833-834
+  s_7e926ffb09bd1c::t_17a5441db1c9f6 585,589-592,598
+  s_7e926ffb09bd1c::t_7ce836615257a4 586,588,593,602-603
+  s_7e926ffb09bd1c::t_60d2458009d424 727,735
+  s_7e926ffb09bd1c::t_e38c3874376dd8 728-729,732,747,751,753
+  s_7e926ffb09bd1c::t_dbd38d990be551 444
+  s_7e926ffb09bd1c::t_5077be85c9a534 37-43,137,156-165,167-177,181-218,293-294,296-301,310-311,324-335,363,403-405,407-413,436-443,445-482,484-489,493-494,497-506,508,512-514,518-519,523-529,533-534,539-540,545-546,550,552-558,564,566,570,573,577-579,582,584,596,620-623,625-628,632,640-642,645-646,680,769,781-782,800,832,851-860,863-874
+  s_7e926ffb09bd1c::t_4ef9f9243b6b67 697
+  s_7e926ffb09bd1c::t_36c3c591677326 594-595,597,605-607
+  s_7e926ffb09bd1c::t_6ea6b5f39dedf2 80-81
+  s_7e926ffb09bd1c::t_a3889f20ea1356 149
+  s_7e926ffb09bd1c::t_e9eac7d22c90c5 155
+  s_7e926ffb09bd1c::t_9f33e4181b1ecb 548
+  s_7e926ffb09bd1c::t_e8230eee24dcf3 770
+.github/workflows/mobile.yml
+  s_7e926ffb09bd1c::t_d521b0675697e3 91-94
+apps/docs/download-stats.test.ts
+  s_7e926ffb09bd1c::t_d90f5148608b90 141-142
+  s_7e926ffb09bd1c::t_bca975ed4dbec1 56-57
+  s_7e926ffb09bd1c::t_bbb69788f5e869 30-37
+  s_7e926ffb09bd1c::t_5b8e0b1e476706 84-85,96,102-103
+apps/mobile/scripts/android-dev.sh
+  s_7e926ffb09bd1c::t_731e5c50a1a155 2,16
+  s_7e926ffb09bd1c::t_63be530cbf3816 1,3-15
+apps/dataexplorer/src/store/tabs.test.ts
+  s_7e926ffb09bd1c::t_6347ff0ee6f911 566-579
+apps/dataexplorer/src/components/LoadingStepCard.tsx
+  s_7e926ffb09bd1c::t_d44f08f66d475c 55-56,58-59
+  s_7e926ffb09bd1c::t_de292d63833550 8-9,12-17,21-40,42,47-51,61-62,65,70,79
+apps/mobile/src-tauri/splash/SplashLogo.imageset/Contents.json
+  s_7e926ffb09bd1c::t_0595fe8ef55088 9,14
+  s_7e926ffb09bd1c::t_bd458be04e0555 1-8,10-13,15-23
+apps/mobile/public/splash-logo.svg
+  s_7e926ffb09bd1c::t_c33974b367b435 1-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "d0e5c5b534dc5f864da9c6a078abeaeff2884879",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_7e926ffb09bd1c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "37233d1d-c5cb-459c-ab13-6a9c3c2946a4",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
