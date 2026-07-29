@@ -1,0 +1,31 @@
+apps/docs/.vitepress/theme/components/DownloadDesktop.vue
+  s_7e926ffb09bd1c::t_27bc2fc64ed770 198-210
+  s_7e926ffb09bd1c::t_68c1bab85a321b 187-195
+.github/workflows/mobile.yml
+  s_7e926ffb09bd1c::t_d47eb5710fc7b4 153,163,236
+  s_7e926ffb09bd1c::t_0ca6be5e7516e0 232
+  s_7e926ffb09bd1c::t_8dbd50a710ac08 86,92
+apps/mobile/README.md
+  s_7e926ffb09bd1c::t_cf974562297ab8 82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "b69d269c25f1016b439c816f5d7094d0cedc143a",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_7e926ffb09bd1c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "37233d1d-c5cb-459c-ab13-6a9c3c2946a4",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
