@@ -1,0 +1,29 @@
+.github/workflows/mobile.yml
+  s_34dc7273283a6b::t_b2fa008e8c9359 18-28,32-34
+  s_34dc7273283a6b::t_e6ed6898036f0a 35
+apps/mobile/src/index.css
+  s_34dc7273283a6b::t_28f338e03c0684 33-36,44-46
+apps/mobile/src/lib/webview-safe-area.ts
+  s_34dc7273283a6b::t_9e375621892cc0 2,9-25,66-105
+apps/mobile/src/App.tsx
+  s_34dc7273283a6b::t_b2ee2f7e8e4cba 27
+  s_34dc7273283a6b::t_a27f8b99f83d2d 53,56-59,61-63
+apps/mobile/src/lib/webview-safe-area.test.ts
+  s_34dc7273283a6b::t_4964571ec433b0 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "d8bb65263e5d8a4192a61995c93240d97769f2c1",
+  "prompts": {},
+  "sessions": {
+    "s_34dc7273283a6b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "cce3da8b-2c5f-4d52-ab98-cd31b0d193de",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
