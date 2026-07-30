@@ -1,0 +1,24 @@
+scripts/release.ts
+  s_d96e0a7a69952d::t_a53601d5635a31 115,118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "8cfa4007d92ae4d1f817cb7368c8a3b4bd6bb162",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_d96e0a7a69952d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "0662acc7-abcf-4625-ad36-a7d2e185746c",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
