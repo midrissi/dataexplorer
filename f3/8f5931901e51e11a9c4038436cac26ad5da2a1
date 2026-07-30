@@ -1,0 +1,111 @@
+packages/e2e/tests/pages/terminal.page.ts
+  s_d96e0a7a69952d::t_85a5d5cdec43da 60
+  s_d96e0a7a69952d::t_bb3ec61fc13f8e 1-13,15-43,45-59,61-71,73-78,80,85-102
+  s_d96e0a7a69952d::t_617bf3822015c9 14,44,79,84
+  s_d96e0a7a69952d::t_2a355577523573 72,81-83
+apps/dataexplorer/src/components/Terminal/TerminalPanel.tsx
+  s_d96e0a7a69952d::t_4023dab235ab77 621
+  s_d96e0a7a69952d::t_3ff977e37a7de1 504-507
+packages/e2e/scripts/doc-screenshot-capture.ts
+  s_d96e0a7a69952d::t_ac5f91f02281ed 71-72,78
+apps/dataexplorer/package.json
+  s_d96e0a7a69952d::t_836828ca5a7034 4
+apps/dataexplorer/src/components/Terminal/TerminalOutputRow.tsx
+  s_c5f80eef29f351::t_a222bbee823da2 68,74,85,89,99,109
+apps/docs/guide/terminal.md
+  s_d96e0a7a69952d::t_96c99764108e5a 7,9,11-40,49,58,71,82,90-92,94-98,100
+apps/dataexplorer/src/content/release-notes.md
+  s_d96e0a7a69952d::t_8ef27e09040f09 5-48
+packages/e2e/tests/pages/console.page.ts
+  s_d96e0a7a69952d::t_f68e66ac332acb 59
+apps/docs/guide/development.md
+  s_d96e0a7a69952d::t_bdbc14608bcd75 30
+apps/docs/guide/index.md
+  s_d96e0a7a69952d::t_6973d826d8542b 19,23
+  s_d96e0a7a69952d::t_e1702203568c3d 11
+apps/docs/.vitepress/data/tables.ts
+  s_d96e0a7a69952d::t_44c6c35cc70015 126
+packages/e2e/scripts/capture-docs-screenshots.ts
+  s_d96e0a7a69952d::t_bba257cd754e98 359-361,379-381
+  s_d96e0a7a69952d::t_ad3fddf7828500 23
+  s_d96e0a7a69952d::t_ee1d6e1deb689e 372-378,382-396,398-403
+  s_d96e0a7a69952d::t_dfbead351e99ca 397
+apps/docs/guide/console.md
+  s_d96e0a7a69952d::t_fe9140d76050ba 7,11,13-15,17-25,28-33
+apps/dataexplorer/src/content/release-notes.es.md
+  s_d96e0a7a69952d::t_4b5018e857f3ac 5-8,10-48
+  s_d96e0a7a69952d::t_814848b4d224ea 9
+apps/mobile/src-tauri/Cargo.toml
+  h_90186079e5a8a0 3-4
+apps/desktop/src-tauri/Cargo.toml
+  h_90186079e5a8a0 3-4
+packages/e2e/scripts/capture-terminal-screenshot.ts
+  s_d96e0a7a69952d::t_a748bf8385254d 34-35,37-39
+  s_d96e0a7a69952d::t_58838113b2bfe7 1-32,36,40-56,58-67
+  s_d96e0a7a69952d::t_5982a6b19faa51 57
+  s_d96e0a7a69952d::t_256d72b137eb61 33
+apps/docs/guide/mobile.md
+  s_d96e0a7a69952d::t_cd7f4c0381c714 1-18
+packages/e2e/tests/pages/app.page.ts
+  s_d96e0a7a69952d::t_93f3dd3688083b 99,111
+  s_d96e0a7a69952d::t_391c6c623c9bc1 18
+  s_d96e0a7a69952d::t_7beb3e13725fee 42,62
+apps/mobile/src-tauri/tauri.conf.json
+  s_d96e0a7a69952d::t_836828ca5a7034 5
+apps/desktop/src-tauri/tauri.conf.json
+  s_d96e0a7a69952d::t_836828ca5a7034 5
+packages/e2e/scripts/capture-console-screenshot.ts
+  s_d96e0a7a69952d::t_e2021382ef42ef 37-39
+apps/desktop/package.json
+  s_d96e0a7a69952d::t_836828ca5a7034 4
+package.json
+  s_d96e0a7a69952d::t_836828ca5a7034 3
+packages/e2e/tests/pages/index.ts
+  s_d96e0a7a69952d::t_c4b56a152a7d18 22
+apps/dataexplorer/src/content/release-notes.fr.md
+  s_d96e0a7a69952d::t_cae399b58e599b 5-48
+apps/docs/.vitepress/theme/components/HomeLanding.vue
+  s_d96e0a7a69952d::t_8e03645ff763bf 55-66,110-125
+  s_d96e0a7a69952d::t_25722dbb637830 183-185
+scripts/doc-screenshots.ts
+  s_d96e0a7a69952d::t_7b95a7825b646b 59-60
+apps/docs/.vitepress/config.ts
+  s_d96e0a7a69952d::t_37d4d9b16603a0 15
+  s_d96e0a7a69952d::t_bb60f8b4a8414d 80
+scripts/release.ts
+  s_d96e0a7a69952d::t_e1362a0820b15b 11,25-26,43-48,50,52-62,67,74,113,117,119-120,122-126,129-134,144-153,157
+  s_d96e0a7a69952d::t_10833297299c0b 34-35
+packages/e2e/package.json
+  s_d96e0a7a69952d::t_b7b4d263de9e27 16
+apps/mobile/package.json
+  s_d96e0a7a69952d::t_836828ca5a7034 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "f38f5931901e51e11a9c4038436cac26ad5da2a1",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_c5f80eef29f351": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "f30b424e-3dae-492c-8ac6-94c896520617",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_d96e0a7a69952d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "0662acc7-abcf-4625-ad36-a7d2e185746c",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
