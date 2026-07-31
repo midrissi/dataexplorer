@@ -1,0 +1,95 @@
+apps/dataexplorer/src/lib/shortcut-editable-target.test.ts
+  s_34dc7273283a6b::t_5d947e162287c0 1,17
+  s_34dc7273283a6b::t_2ea88d5955ab20 2-16,18-35,37-40,42-88
+  s_34dc7273283a6b::t_2b8ce82a9471a7 36,41
+packages/e2e/fixtures/dataexplorer-settings.json
+  s_34dc7273283a6b::t_1bc003dbba5bb8 139-158
+apps/dataexplorer/src/i18n/es.ts
+  s_34dc7273283a6b::t_67262832c61e52 972-973
+  s_34dc7273283a6b::t_c7fe9da7bd1b46 970-971,974-983
+  s_34dc7273283a6b::t_a98eee5152213d 1217
+  s_34dc7273283a6b::t_48c67c62c4a9c6 261-269
+apps/dataexplorer/src/store/terminal.ts
+  s_34dc7273283a6b::t_60abd6197b525b 45-46,67,99,108,110,122,125-126,133
+apps/dataexplorer/src/store/settings.ts
+  s_34dc7273283a6b::t_9e19d52f831840 2124-2129,2137-2139,2143
+  s_34dc7273283a6b::t_76730387da3800 3020-3029
+  s_34dc7273283a6b::t_fa2a48bfad7a0d 2796,2798
+  s_34dc7273283a6b::t_5b7fd2c6d562ea 2402,2409,2415,2425,2431-2434
+  s_34dc7273283a6b::t_d84885f47f0027 2436-2445
+  s_34dc7273283a6b::t_8487d2a9409574 2797
+  s_34dc7273283a6b::t_35fd080dea8898 804-805
+  s_34dc7273283a6b::t_67217d7b54e73c 2435
+apps/dataexplorer/src/providers/ShortcutController.tsx
+  s_34dc7273283a6b::t_702ac59f0ff943 124-126
+  s_34dc7273283a6b::t_70265e21cbae15 10
+apps/dataexplorer/src/store/terminal.test.ts
+  s_34dc7273283a6b::t_8b4c0d9bc7bf8c 1-36
+apps/dataexplorer/src/lib/shortcut-search.ts
+  s_34dc7273283a6b::t_67262832c61e52 50
+  s_34dc7273283a6b::t_284555478f09f3 1-21,32-49,51-69,73-80,82-87
+  s_34dc7273283a6b::t_ffd54ea737c9f7 22-31,70-72,81
+apps/dataexplorer/src/i18n/fr.ts
+  s_34dc7273283a6b::t_2c57dbadb6e51a 262-270
+  s_34dc7273283a6b::t_140d9c29ae8dbd 1223
+  s_34dc7273283a6b::t_b565d71a035718 974-989
+apps/dataexplorer/src/components/SettingsPage.tsx
+  s_34dc7273283a6b::t_472536c0fd1a23 314-318
+  s_34dc7273283a6b::t_a000b5597b1a40 1279-1288,1327-1329,1442,1444-1459
+  s_34dc7273283a6b::t_67262832c61e52 67
+  s_34dc7273283a6b::t_637a8b170a7403 1415,1417
+  s_34dc7273283a6b::t_0f39a0050f4e5f 1443
+  s_34dc7273283a6b::t_b790674eb6bb50 413,438
+  s_34dc7273283a6b::t_bca8412906c4ef 104,267-268,275-290,292-296,299-312
+  s_34dc7273283a6b::t_0d73e0a0456bed 143
+  s_34dc7273283a6b::t_d8a3edc6e7c4b9 313
+apps/dataexplorer/src/components/Terminal/TerminalComposer.tsx
+  s_34dc7273283a6b::t_f550328de6ae27 55-56,82,236
+  s_34dc7273283a6b::t_d8b22c003fb08a 237
+apps/dataexplorer/src/components/Terminal/terminal-history-gesture.ts
+  s_34dc7273283a6b::t_606718f8d77c32 1-11
+apps/dataexplorer/src/i18n/en.ts
+  s_34dc7273283a6b::t_5703d892c557ba 956-969
+  s_34dc7273283a6b::t_c1e4e61105a27d 256-264
+  s_34dc7273283a6b::t_6b26540db3daf7 1201
+apps/dataexplorer/src/store/settings.test.ts
+  s_34dc7273283a6b::t_8a9ad1fce3d44d 701-731,738-758
+  s_34dc7273283a6b::t_0004bbeb5035f3 48-72
+  s_34dc7273283a6b::t_8487d2a9409574 732-737
+  s_34dc7273283a6b::t_7384b4759065bc 11
+apps/dataexplorer/src/lib/shortcut-editable-target.ts
+  s_34dc7273283a6b::t_e68b2ce26b8a8a 1-37
+apps/dataexplorer/src/components/Terminal/TerminalHistoryNavigator.tsx
+  s_34dc7273283a6b::t_8673b7e8e99a63 90,103
+  s_34dc7273283a6b::t_a0211cdcbcfcff 1-6,8-38,41-57,59-89,91-102,104-110,112-113
+  s_34dc7273283a6b::t_9ce70b8c697571 39-40,58,111
+  s_34dc7273283a6b::t_84e08bf587fccb 7
+apps/dataexplorer/src/components/Terminal/TerminalPanel.tsx
+  s_34dc7273283a6b::t_2f836b2794abf1 26,41-42,67,135-163,377,453,469,480,633-642
+apps/dataexplorer/src/lib/shortcut-search.test.ts
+  s_34dc7273283a6b::t_7f7dab9e9da258 1-30,32-68
+  s_34dc7273283a6b::t_c6ef847222e8a4 31
+apps/dataexplorer/src/components/Terminal/terminal-history-gesture.test.ts
+  s_34dc7273283a6b::t_c231a0836bceb1 1-17
+apps/dataexplorer/src/components/ShortcutFinder.tsx
+  s_34dc7273283a6b::t_eadd4190dab1b1 124,126
+  s_34dc7273283a6b::t_67262832c61e52 129
+  s_34dc7273283a6b::t_3ab1ee26b2a177 1-64,66-123,125,127-128,130-137,139-140
+  s_34dc7273283a6b::t_80a3d3d0350939 65,138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "ed3a7410cec295c5ec689f1849151ea04a2e0400",
+  "prompts": {},
+  "sessions": {
+    "s_34dc7273283a6b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "cce3da8b-2c5f-4d52-ab98-cd31b0d193de",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
