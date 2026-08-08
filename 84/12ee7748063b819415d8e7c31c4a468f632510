@@ -1,0 +1,95 @@
+apps/dataexplorer/src/components/ShortcutFinder.tsx
+  s_98b456b703f198::t_d894555b04ace0 5,30,32,39-45,76,79-84
+  s_98b456b703f198::t_fd18f3b708ca56 78
+apps/dataexplorer/src/components/CommandPalette/CommandsMode.tsx
+  s_98b456b703f198::t_8c9b725383ab04 57
+apps/dataexplorer/src/lib/shortcut-search.ts
+  s_98b456b703f198::t_db0b7622bb8f1f 39-41
+  s_98b456b703f198::t_e3bfc15b08a640 32-38,42-46,48-49,51-60,62,72-75
+  s_98b456b703f198::t_742813828ad6f0 76
+apps/dataexplorer/src/lib/commands.tsx
+  s_98b456b703f198::t_f3f6062bcae9c9 724,730
+apps/dataexplorer/src/i18n/en.ts
+  s_98b456b703f198::t_bf572b69f4341d 1380
+apps/dataexplorer/src/lib/shortcut-editable-target.test.ts
+  s_98b456b703f198::t_8163e2d4b5e9a5 105-119
+  s_98b456b703f198::t_5fad53c7bd13eb 88-104
+apps/dataexplorer/src/lib/shortcut-capture-lock.ts
+  s_98b456b703f198::t_541c252c92e641 1-13
+apps/dataexplorer/src/providers/ShortcutController.tsx
+  s_98b456b703f198::t_1a44956ab5c640 159-161
+  s_98b456b703f198::t_917448a4ed4d96 11
+apps/desktop/src/components/ConnectionCard.tsx
+  s_98b456b703f198::t_c29ec261576179 80-82,92,100-101,104,107-108,111-112,121,158
+apps/dataexplorer/src/lib/shortcut-editable-target.ts
+  s_98b456b703f198::t_fee92a143a7e8d 33-36,38-45,49
+  s_98b456b703f198::t_6ca3b07138e4a8 53
+  s_98b456b703f198::t_705d175d957319 1-2,37,50
+  s_98b456b703f198::t_4afbd781c8516b 32
+apps/dataexplorer/src/i18n/es.ts
+  s_98b456b703f198::t_885356c9e150e4 1398
+apps/dataexplorer/src/components/CommandPalette/GoToMode.tsx
+  s_98b456b703f198::t_14c50686afa8e8 71
+apps/dataexplorer/src/lib/shortcut-search.test.ts
+  s_98b456b703f198::t_108e341238af46 4,6,20-28,64,80-119
+  s_98b456b703f198::t_31dc095f85fe27 120
+apps/dataexplorer/src/i18n/fr.ts
+  s_98b456b703f198::t_2b8ada55eb1b6f 1403
+apps/dataexplorer/src/components/EntityViewer/FormView.tsx
+  s_98b456b703f198::t_614e50b723d904 406
+apps/dataexplorer/src/components/CommandPalette/index.tsx
+  s_98b456b703f198::t_7b2c1d85f69be5 544-548
+  s_98b456b703f198::t_97a5c2f468ad0e 133-164
+  s_98b456b703f198::t_64ca356be66179 222
+  s_98b456b703f198::t_9edd104a7b963c 352-353,355
+  s_98b456b703f198::t_7c86ed4bdf6f55 225-226,231
+  s_98b456b703f198::t_329ced02c9ab99 512
+apps/dataexplorer/src/components/CommandPalette/DataclassPickerMode.tsx
+  s_98b456b703f198::t_0e7464cfe4be27 56
+apps/dataexplorer/src/components/MethodExecutor/PreviewBody.tsx
+  s_98b456b703f198::t_97152eb58e1de1 24
+apps/dataexplorer/src/components/CommandPalette/SwitchTabsMode.tsx
+  s_98b456b703f198::t_e667e07b7a1082 53
+  s_98b456b703f198::t_d74e23fabeff73 16
+  s_98b456b703f198::t_2fc7ecf21c9a88 82-84
+  s_98b456b703f198::t_1ee078b4872a36 62
+apps/dataexplorer/src/components/Layout.tsx
+  s_98b456b703f198::t_fc91a90a218c70 345-348,352-357
+  s_98b456b703f198::t_c93bdc16b5bec4 419-440,448-450
+apps/desktop/src/components/ConnectionHomeUpdateCard.tsx
+  s_98b456b703f198::t_05cd56cc7ab47d 200-201
+  s_98b456b703f198::t_963797c7454313 282,284,286,288-289,296,298,300-301,310,316,326,336,339
+  s_98b456b703f198::t_68367218a83231 195
+apps/dataexplorer/src/components/MethodExecutor/ResultPanel.tsx
+  s_98b456b703f198::t_e24d0071ebed00 130
+apps/desktop/src/components/ConnectionScreen.tsx
+  s_98b456b703f198::t_34d985c25c338c 932,951-953,961-962,967-971,997,1002,1037-1038,1043-1047,1088,1091,1101
+  s_98b456b703f198::t_65031bfa7c16fe 847,849,860
+  s_98b456b703f198::t_f488fe37c90baa 1390-1391,1412,1416-1417,1420,1429,1455,1459-1460,1463
+  s_98b456b703f198::t_7d7eae30cb8dca 1512
+  s_98b456b703f198::t_17ed1e086c45a7 686,697
+  s_98b456b703f198::t_29bc779b9b9078 1256,1276,1278
+  s_98b456b703f198::t_dbbb4f4d9c21e0 1513
+  s_98b456b703f198::t_8cc6d40b4708e3 1572
+  s_98b456b703f198::t_da53f1b73ce17e 611,625,627,636,647,652,657,662,668,676
+  s_98b456b703f198::t_c9667b91b99b38 1603-1604,1625,1630,1635,1645
+  s_98b456b703f198::t_6f0bd66e2952e5 892
+  s_98b456b703f198::t_1ca59484e7f918 732,742,744,754-755,773-774,781,793-794,797-799,811,814
+  s_98b456b703f198::t_d87178a10f5e7a 1529,1531-1532,1537,1539-1540
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "8412ee7748063b819415d8e7c31c4a468f632510",
+  "prompts": {},
+  "sessions": {
+    "s_98b456b703f198": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ba40dc61-8468-4f0d-9887-f75c625e2176",
+        "model": "grok-4.5"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
