@@ -1,0 +1,88 @@
+apps/dataexplorer/src/components/MethodExecutor/MethodJsonEditor.tsx
+  s_9ecde9ed30632d::t_84d5e06a10db0e 1-24,26-34,37-60,64-112
+  s_9ecde9ed30632d::t_d0406c1356f32f 25,35-36,61-63
+  s_9ecde9ed30632d::t_1bae4ef9e578e7 113-115
+packages/rest/src/operations/functions.test.ts
+  s_9ecde9ed30632d::t_3601cceb98de55 93,98
+  s_9ecde9ed30632d::t_e177ec43cc500d 94-97,99-100
+apps/dataexplorer/src/components/MethodExecutor/MethodWrapperEditor.tsx
+  s_9ecde9ed30632d::t_542186d84b994a 1-2,4-5,10,30,33-34,38-39,49-55,57,59-60,62,65-78,80-88,90
+  s_9ecde9ed30632d::t_4838e58ad27973 8-9,11-13,26-27,58,61
+  s_9ecde9ed30632d::t_7fee5682d646fa 3,6,28-29,31-32,35-37,40-48,63-64,79,89,91-93
+  s_9ecde9ed30632d::t_a2c57fa4bb0e4d 7,14-25,56
+apps/dataexplorer/src/i18n/en.ts
+  s_9ecde9ed30632d::t_467eb986d9ba3b 653
+  s_9ecde9ed30632d::t_c326584fb9780b 656-659
+  s_9ecde9ed30632d::t_67daf2c05fae10 652,654-655
+apps/dataexplorer/src/i18n/fr.ts
+  s_9ecde9ed30632d::t_9e04e8c6d6879a 664,666-667
+  s_9ecde9ed30632d::t_f75bb470c0c0f8 668-671
+  s_9ecde9ed30632d::t_7f338189ad2d3f 665
+apps/dataexplorer/src/store/method-executor-types.ts
+  s_9ecde9ed30632d::t_87a4f37484235d 85-91
+  s_9ecde9ed30632d::t_20d639cff5be71 84,92-93
+apps/dataexplorer/src/components/MethodExecutor/method-json-snippets.ts
+  s_9ecde9ed30632d::t_1f1402e3ec4190 1-22
+apps/dataexplorer/src/components/MethodExecutor/parse-wrapper-text.test.ts
+  s_9ecde9ed30632d::t_b53ce568018af1 1-24
+packages/rest/src/index.ts
+  s_9ecde9ed30632d::t_c4f2c14e1f52cb 17
+apps/dataexplorer/src/lib/api.ts
+  s_9ecde9ed30632d::t_5007ae6890a190 947-949,957
+  s_9ecde9ed30632d::t_4e9048d1121e3b 945
+apps/dataexplorer/src/components/MethodExecutor/parse-wrapper-text.ts
+  s_9ecde9ed30632d::t_d8e2c5e8427ac7 1-22
+apps/dataexplorer/src/i18n/es.ts
+  s_9ecde9ed30632d::t_d7735fb48c9a2a 663
+  s_9ecde9ed30632d::t_c64f63785f6fa4 666-669
+  s_9ecde9ed30632d::t_5e04fa905e4cca 662,664-665
+apps/dataexplorer/src/components/MethodExecutor/RuntimeArgumentsEditor.tsx
+  s_9ecde9ed30632d::t_22bf26f1367a14 42
+  s_9ecde9ed30632d::t_4fef39555485cf 679-689,691-692,694,698-704
+apps/dataexplorer/src/components/MethodExecutor/MethodExecutor.tsx
+  s_9ecde9ed30632d::t_6ba7eba6b0ac1e 524,530-535
+  s_9ecde9ed30632d::t_7e5581864fe69e 213
+  s_9ecde9ed30632d::t_bd0ca531bb6760 363-366
+  s_9ecde9ed30632d::t_317f92eae6abaf 200,212,215,228
+  s_9ecde9ed30632d::t_843738b21aecb5 90
+  s_9ecde9ed30632d::t_a97c758f1caf9b 404-405,407
+  s_9ecde9ed30632d::t_4a6899eac8fb1c 19
+  s_9ecde9ed30632d::t_2f7958c7a97fb8 21
+  s_9ecde9ed30632d::t_8154a9e2f3551c 543-544,546
+  s_9ecde9ed30632d::t_9f7ddd21af1b04 545,549
+  s_9ecde9ed30632d::t_eb2c29c9682bdf 56-58
+  s_9ecde9ed30632d::t_f1c7b3b924c83b 89
+  s_9ecde9ed30632d::t_ed61232b46bf49 356,362,367
+  s_9ecde9ed30632d::t_a47a91b16dd524 214,226,233-236,239
+  s_9ecde9ed30632d::t_cafcd8aa92a7a4 536
+  s_9ecde9ed30632d::t_e2398efaf95da8 107
+  s_9ecde9ed30632d::t_2a427ffdd9773c 145-146,151-158,201-211,237-238
+  s_9ecde9ed30632d::t_a1e63ab9d26e8c 106
+  s_9ecde9ed30632d::t_0e31df004b7ff2 525-529
+  s_9ecde9ed30632d::t_d1399b68632195 357-361
+  s_9ecde9ed30632d::t_2ad50ea6e8a1f3 159-161,232,240-241
+  s_9ecde9ed30632d::t_a47344d08590ff 59
+  s_9ecde9ed30632d::t_663bb1ea4c627d 406,410
+packages/rest/src/operations/functions.ts
+  s_9ecde9ed30632d::t_7f663d2b83453c 37,43
+  s_9ecde9ed30632d::t_78047e1947b453 16-17
+  s_9ecde9ed30632d::t_6ff3a80f7eaec8 15,18-20,38-42
+  s_9ecde9ed30632d::t_b8b7e92801941a 78-82,102-106,127-131,159-163,183-187
+  s_9ecde9ed30632d::t_fa627ba1dffdb7 44-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "13f9514d58188d04e2d4e234a64ac30bdf5fdcd9",
+  "prompts": {},
+  "sessions": {
+    "s_9ecde9ed30632d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "97d314c0-89cf-4c06-8cd1-dfa6a4695bca",
+        "model": "grok-4.5"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
