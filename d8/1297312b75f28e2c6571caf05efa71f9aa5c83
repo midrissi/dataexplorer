@@ -1,0 +1,121 @@
+apps/dataexplorer/src/i18n/fr.ts
+  s_98b456b703f198::t_fd75ce1c19567f 681
+apps/dataexplorer/src/components/DecodedBinary/PrivateBinaryResult.tsx
+  s_e8385f14f1642f::t_de7ac17c70b9a0 1-2
+apps/mobile/vite.config.ts
+  s_e8385f14f1642f::t_e9e6f6b7f3f14b 37-39
+  s_e8385f14f1642f::t_f55f4bd197c494 32-36
+apps/dataexplorer/src/components/HttpClient/HttpResponsePanel.tsx
+  s_e8385f14f1642f::t_de7ac17c70b9a0 1-2
+apps/dataexplorer/src/components/HttpClient/TextPreviewPanel.tsx
+  s_e8385f14f1642f::t_de7ac17c70b9a0 1-2
+packages/ui/package.json
+  s_e8385f14f1642f::t_74fdcb8677c8bd 10
+  s_e8385f14f1642f::t_e4f0d168a80e3d 11
+apps/dataexplorer/src/i18n/context.tsx
+  s_e8385f14f1642f::t_688e63c297cab2 1
+apps/dataexplorer/src/i18n/en.ts
+  s_98b456b703f198::t_d7e2bb32711894 669
+apps/dataexplorer/src/components/Terminal/TerminalComposer.tsx
+  s_e8385f14f1642f::t_de7ac17c70b9a0 1-2
+apps/dataexplorer/src/components/MethodExecutor/ResultPanel.tsx
+  s_e8385f14f1642f::t_de7ac17c70b9a0 1-2
+apps/dataexplorer/src/components/Terminal/TerminalPanel.tsx
+  s_e8385f14f1642f::t_de7ac17c70b9a0 2-3
+apps/dataexplorer/src/components/Layout.tsx
+  s_e8385f14f1642f::t_67b7ba5d2cad0f 78
+apps/dataexplorer/src/components/AssistantMetadataEditor/MetadataJsonView.tsx
+  s_e8385f14f1642f::t_e13e62c8bc4522 1-2
+packages/ui/src/code-editor.ts
+  s_e8385f14f1642f::t_67e5663e35bfbb 1-8
+  s_e8385f14f1642f::t_5a3cd819807910 9-13
+  s_e8385f14f1642f::t_75d828aab946e1 14
+packages/json-schema-builder/src/i18n/index.ts
+  s_e8385f14f1642f::t_5ed646ce25fe73 1
+apps/dataexplorer/src/components/EntityViewer/ObjectCodeField.tsx
+  s_e8385f14f1642f::t_de7ac17c70b9a0 1
+apps/dataexplorer/src/lib/private-binary-object.ts
+  s_e8385f14f1642f::t_00ad73b294e30a 1-16
+apps/dataexplorer/src/components/BinaryObjectViewer.tsx
+  s_e8385f14f1642f::t_c647bd97559ebc 43-45
+  s_e8385f14f1642f::t_bd1dfded973544 445-449,451-467,470-482
+  s_e8385f14f1642f::t_1a1617f01f8214 16-17,21,36-41
+  s_e8385f14f1642f::t_26793ad7f8e990 42
+packages/ui/src/components/editor-prefs.ts
+  s_e8385f14f1642f::t_be4967baf7bde6 1-2,4-17,52
+  s_e8385f14f1642f::t_67560a1094323f 3,18-51
+apps/dataexplorer/src/components/Console/ObjectTree.tsx
+  s_e8385f14f1642f::t_93a6638494b71f 19,22-31
+  s_e8385f14f1642f::t_aaac8d14bd888b 338-344,366-368
+apps/dataexplorer/src/components/MethodExecutor/MethodJsonEditor.tsx
+  s_e8385f14f1642f::t_de7ac17c70b9a0 1
+packages/json-schema-builder/src/components/schema-common-fields.tsx
+  s_e8385f14f1642f::t_de7ac17c70b9a0 1-2
+apps/desktop/vite.config.ts
+  s_e8385f14f1642f::t_2d975de0b8246e 32-36
+  s_e8385f14f1642f::t_df03091eeb1b16 37-39
+apps/dataexplorer/src/components/DecodedBinary/DecodedBinaryPanel.tsx
+  s_e8385f14f1642f::t_3ca7478d71f55d 3,26-28
+  s_e8385f14f1642f::t_4608169747f9f4 68-72
+  s_e8385f14f1642f::t_b9a79621b688e6 29
+apps/dataexplorer/src/components/EntityViewer/ObjectCodeFieldEditor.tsx
+  s_e8385f14f1642f::t_de7ac17c70b9a0 1
+packages/ui/src/components/code-editor.tsx
+  s_e8385f14f1642f::t_6e1643edb2010c 227
+  s_e8385f14f1642f::t_43796de5ae74f5 1117-1118
+  s_e8385f14f1642f::t_0db1c87680b0d5 20-25,28
+  s_e8385f14f1642f::t_13ac32ea5082ca 29-30
+  s_e8385f14f1642f::t_84a9c2a86354d4 228
+  s_e8385f14f1642f::t_0c20eb47991cfb 1119
+apps/dataexplorer/src/i18n/es.ts
+  s_98b456b703f198::t_b8149ce20c2921 679
+apps/dataexplorer/src/components/EntityForm.tsx
+  s_e8385f14f1642f::t_de7ac17c70b9a0 1-2
+packages/json-schema-builder/src/plugins/test-schema-plugin.tsx
+  s_e8385f14f1642f::t_de7ac17c70b9a0 1
+apps/dataexplorer/src/components/MethodExecutor/method-json-snippets.ts
+  s_98b456b703f198::t_db1b4d8f3bda98 11-16,24
+  s_98b456b703f198::t_98368184e9374f 10
+apps/dataexplorer/src/components/MethodExecutor/PreviewBody.tsx
+  s_e8385f14f1642f::t_de7ac17c70b9a0 1
+apps/dataexplorer/src/components/DecodedBinary/MethodBinaryView.tsx
+  s_e8385f14f1642f::t_de7ac17c70b9a0 1-2
+packages/json-schema-builder/src/plugins/view-json-plugin.tsx
+  s_e8385f14f1642f::t_de7ac17c70b9a0 1-2
+apps/dataexplorer/src/components/MobileAppFooter.tsx
+  s_e8385f14f1642f::t_3f7e1afeee01e3 20
+apps/dataexplorer/vite.config.ts
+  s_e8385f14f1642f::t_432984a1c475d6 50-52
+  s_e8385f14f1642f::t_2556f564f73e4a 45-49
+  s_e8385f14f1642f::t_00fd8866578a70 85-87
+apps/dataexplorer/src/store/settings.ts
+  s_e8385f14f1642f::t_c387df742f2a95 1
+apps/dataexplorer/src/components/DataclassView.tsx
+  s_e8385f14f1642f::t_585906d7e7862b 341-342,344-348,350-354,356-360,362-366
+  s_e8385f14f1642f::t_61dc5a20f07d97 3,5,31-65
+  s_e8385f14f1642f::t_0cea8c40b10c10 338-340
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "d81297312b75f28e2c6571caf05efa71f9aa5c83",
+  "prompts": {},
+  "sessions": {
+    "s_98b456b703f198": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ba40dc61-8468-4f0d-9887-f75c625e2176",
+        "model": "grok-4.5"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_e8385f14f1642f": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ac1c25d9-449a-4bcf-8a5a-65d41ed90218",
+        "model": "grok-4.5"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
