@@ -1,0 +1,50 @@
+packages/e2e/playwright.config.ts
+  s_98b456b703f198::t_b97cbc3de83176 1-2,11-12,73-81
+  s_98b456b703f198::t_44fbce8d31ff0d 7,9
+  s_98b456b703f198::t_ffce44970627c6 10
+package.json
+  s_98b456b703f198::t_518217aae5d680 37
+.gitignore
+  s_98b456b703f198::t_fa9910f92220f1 8
+packages/e2e/README.md
+  s_98b456b703f198::t_a97e8f4b15339f 101
+  s_98b456b703f198::t_5d70d98c3cad14 83,85-100
+  s_98b456b703f198::t_8ac934a4164460 186
+scripts/e2e-serve.sh
+  s_98b456b703f198::t_f2876c9812e194 11
+  s_98b456b703f198::t_277a059b0c3b01 1-10,12-85
+.gitlab-ci.yml
+  s_98b456b703f198::t_7cccf0efa44837 72
+  s_98b456b703f198::t_199dc2c5625463 69,71,73
+  s_98b456b703f198::t_26b203aa64236c 79
+scripts/e2e-setup.sh
+  s_98b456b703f198::t_c98496e3b317d3 4-7,15-22,27
+.github/workflows/ci.yml
+  s_98b456b703f198::t_2b779c0c9c6b80 126,128-129
+  s_98b456b703f198::t_10656f9a58424f 127,139,143-144,146
+Dockerfile.e2e
+  s_98b456b703f198::t_1b5d3293e384ac 27-29
+packages/e2e/package.json
+  s_98b456b703f198::t_5548d84cd83681 13
+packages/e2e/tests/helpers/config.ts
+  s_98b456b703f198::t_a4112e92450376 4,7,13
+scripts/e2e-docker-entrypoint.sh
+  s_98b456b703f198::t_acdb9224c7a820 4
+  s_98b456b703f198::t_405362cfea5b07 5,7,9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "64a7f7a7b97a8d6a02d88f771ef61c4ed9be5e78",
+  "prompts": {},
+  "sessions": {
+    "s_98b456b703f198": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ba40dc61-8468-4f0d-9887-f75c625e2176",
+        "model": "grok-4.5"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
