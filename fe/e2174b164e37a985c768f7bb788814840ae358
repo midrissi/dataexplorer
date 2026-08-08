@@ -1,0 +1,73 @@
+apps/dataexplorer/src/components/MethodExecutor/MethodFavourites.tsx
+  s_9d4bd72119bc84::t_14b6bed230b484 35-36,42,44-45
+  s_9d4bd72119bc84::t_f732965d1b5e59 265
+apps/dataexplorer/src/components/PostmanExport/PostmanExportVariablesForm.tsx
+  s_9d4bd72119bc84::t_c41fab2fef1226 34,39-40,48,51,55,61,65,71,75,85,89,92,100
+  s_9d4bd72119bc84::t_6bc3b916737255 35,114
+  s_9d4bd72119bc84::t_430e80e4b8e698 9,86,94-95
+  s_9d4bd72119bc84::t_48a32fb2e2c512 8,98,101-113,115-116
+  s_9d4bd72119bc84::t_ef8fa339421c1f 2,10,38,90-91,93,96-97,99,117
+  s_9d4bd72119bc84::t_da0fd37d6f7f93 1,3-7,11-33,36-37,41-47,49-50,52-54,56-60,62-64,66-70,72-74,76-84,87-88,118-123
+apps/dataexplorer/src/components/PostmanExport/PostmanExportItemList.tsx
+  s_9d4bd72119bc84::t_81bb22f14415a2 1,54-55,57,66,68,71-72,75,115-116
+  s_9d4bd72119bc84::t_9a119a3c6bcae1 74,92-94
+  s_9d4bd72119bc84::t_b826c7ac29f520 77-78,80,83-86,88-90,113-114,117
+  s_9d4bd72119bc84::t_e41cdc44f5663d 76
+  s_9d4bd72119bc84::t_e0ff3ab4349238 56
+  s_9d4bd72119bc84::t_542bfc165f80ec 2,8-12,14,70,79,82,87,91,95-106,108-112
+  s_9d4bd72119bc84::t_c121a0049a98aa 3,13,73
+  s_9d4bd72119bc84::t_3f74ec092961c0 46,61-64
+  s_9d4bd72119bc84::t_adbb9b6829d0f7 47-48,69,81
+apps/dataexplorer/src/i18n/fr.ts
+  s_9d4bd72119bc84::t_4bf5c416738c8a 1846,1860
+  s_9d4bd72119bc84::t_a7b0b7c6f5c475 1829,1831,1835,1841,1843,1847-1848
+apps/dataexplorer/src/components/PostmanExport/PostmanExportModal.tsx
+  s_9d4bd72119bc84::t_6ca494f281ae1e 186-187
+  s_9d4bd72119bc84::t_e889279500a1e0 174-175,177-179,183,189-192,199,295,298
+  s_9d4bd72119bc84::t_cb66d894e627b4 65,71-72,77
+  s_9d4bd72119bc84::t_1d6a80597bf7a2 182,210,229,242,307,310,318
+  s_9d4bd72119bc84::t_66e9328294a12f 253,269,283
+  s_9d4bd72119bc84::t_6bc3b916737255 256,301
+  s_9d4bd72119bc84::t_aadaa8d45e0dca 119
+  s_9d4bd72119bc84::t_990376dfcc6595 115-118
+  s_9d4bd72119bc84::t_ecb28d44261ea6 159-160,201,206,216,225,238
+  s_9d4bd72119bc84::t_c688646bd9fdde 163-164,198,202-205,207-209,211-212,221-224,226-228,230-231,234-237,239-241,243-245,251-252,254,257-264,267-268,270,281-282,284,302-306,308-309,311-317,319-327
+  s_9d4bd72119bc84::t_c9f7eb2f710e6e 120,122
+  s_9d4bd72119bc84::t_a7a130de085975 171
+  s_9d4bd72119bc84::t_d0263d624948f9 2,10-13,16,30,32-34,79,95,158,161,195-197,213-215,217-220,232-233,246-249,265,271-280,285-293
+  s_9d4bd72119bc84::t_f633e68b3f1075 176,180-181,184-185,188,200,250,255,297
+  s_9d4bd72119bc84::t_dee60a3d32b3a9 162,266,294
+apps/dataexplorer/src/i18n/en.ts
+  s_9d4bd72119bc84::t_95287f0dadee98 1793,1795,1799,1805,1807,1811
+  s_9d4bd72119bc84::t_1f8e3b46b033e6 1810,1823
+apps/dataexplorer/src/i18n/es.ts
+  s_9d4bd72119bc84::t_100059828d2020 1836,1850
+  s_9d4bd72119bc84::t_46d0b692bd5a03 1819,1821,1825,1831,1833,1837-1838
+apps/dataexplorer/src/components/HttpClient/HttpRequestFavourites.tsx
+  s_9d4bd72119bc84::t_09a3a298d38f22 258
+  s_9d4bd72119bc84::t_ff31f4346cd133 29-33,39,41-42
+apps/dataexplorer/src/components/PostmanExport/PostmanExportCollectionForm.tsx
+  s_9d4bd72119bc84::t_4d1e33559bc0a1 28
+  s_9d4bd72119bc84::t_6bc3b916737255 25,59
+  s_9d4bd72119bc84::t_9e2d946649b378 31-33,43,55,58,60-62,64-82
+  s_9d4bd72119bc84::t_b12ed8e0e43328 1-2,4,6,26-27,83
+  s_9d4bd72119bc84::t_3167d5ceef97f7 24,29-30,36,42,52,57
+apps/dataexplorer/src/lib/postman/types.ts
+  s_9d4bd72119bc84::t_c31e6ca1723c68 94,96-98,100-102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "fee2174b164e37a985c768f7bb788814840ae358",
+  "prompts": {},
+  "sessions": {
+    "s_9d4bd72119bc84": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "5352ba17-519b-48c4-8cc5-d3f92242714d",
+        "model": "grok-4.5"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
