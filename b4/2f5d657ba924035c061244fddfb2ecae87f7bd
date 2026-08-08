@@ -1,0 +1,194 @@
+apps/dataexplorer/src/components/SavedListPanel/SavedListPanel.tsx
+  s_9ecde9ed30632d::t_339522512651c5 56
+  s_9ecde9ed30632d::t_d0bd9192b7a781 1-55,57-151
+apps/dataexplorer/src/i18n/fr.ts
+  s_9ecde9ed30632d::t_1b28e870c61e49 1818
+  s_9ecde9ed30632d::t_412847d1553f89 1800-1812
+  s_9ecde9ed30632d::t_70accf7ccf1b71 629
+  s_9ecde9ed30632d::t_29a3419a5b142f 620-627
+  s_9ecde9ed30632d::t_ae032b8e0638bd 915-922
+  s_9ecde9ed30632d::t_a8a2e7c3b0dc36 1813-1817,1819
+apps/dataexplorer/src/i18n/es.ts
+  s_9ecde9ed30632d::t_823381e8d52089 1808
+  s_9ecde9ed30632d::t_468a1975cda944 1791-1802
+  s_9ecde9ed30632d::t_5a2ca9fd22274f 627
+  s_9ecde9ed30632d::t_22c7cd1ffeaa87 912-920
+  s_9ecde9ed30632d::t_6ab850527b8b25 1803-1807,1809
+  s_9ecde9ed30632d::t_2483de79662321 618-625
+apps/dataexplorer/src/store/http-request-favourites.ts
+  s_9ecde9ed30632d::t_3c95d82d0273b9 1-2,9-15,18-23,26-36,38-41,44-49,52-56,63-79
+  s_9ecde9ed30632d::t_01b2598f261e2d 3-8,16-17,24-25,37,42-43,50-51,57-62
+apps/dataexplorer/src/components/SavedListPanel/SavedListRow.tsx
+  s_9ecde9ed30632d::t_fcd77f587b16d9 48-50,57,65,77,87,96,104,110,118
+  s_9ecde9ed30632d::t_b4202e6f402d94 22,41-42,92-95,101-103,105-109,115-117,119-120
+  s_9ecde9ed30632d::t_e095925598a55b 160-161
+  s_9ecde9ed30632d::t_56c16dc4077c03 2,18-19,37-38,53-56,62-64,66-67
+  s_9ecde9ed30632d::t_82da47dd713fcf 169
+  s_9ecde9ed30632d::t_cc107fc4546286 1,3-7,9-14,16-17,20-21,23-28,30-36,39-40,43-45,47,68-76,78,83-86,88-91,173-188,190-207,209-213
+  s_9ecde9ed30632d::t_936d109bdc7ec8 8,46,51-52,58-61,79-82,97-100,111-114,121-159,162-167,170-172
+  s_9ecde9ed30632d::t_ffc6469a2578f1 189
+  s_9ecde9ed30632d::t_e480a48db23da3 208
+  s_9ecde9ed30632d::t_51940f589bdfc2 15,29
+  s_9ecde9ed30632d::t_5c642f5090e451 168
+apps/dataexplorer/src/components/SavedListPanel/index.ts
+  s_9ecde9ed30632d::t_d1b4872ab87d6a 2,5
+  s_9ecde9ed30632d::t_98d99cd75bdce2 3
+  s_9ecde9ed30632d::t_2cb486d93689f2 1
+  s_9ecde9ed30632d::t_3e44d0a0dd4fde 4,6
+apps/dataexplorer/src/store/favourite-meta.ts
+  s_9ecde9ed30632d::t_65a229a952fce3 1-49
+apps/dataexplorer/src/components/MethodExecutor/method-list-display.ts
+  s_9ecde9ed30632d::t_2c72eeeb76c6ea 1-2,4-21,23-61
+  s_9ecde9ed30632d::t_9fee3b00f60858 3,22
+apps/dataexplorer/src/store/used-tags.ts
+  s_9ecde9ed30632d::t_363f2988e3c187 1-82
+apps/dataexplorer/src/store/method-favourites.ts
+  s_9ecde9ed30632d::t_e7619701cd74cf 3-8,16-17,24-25,38,43-44,51-52,58-63
+  s_9ecde9ed30632d::t_8793669a9e6ecf 1-2,9-15,18-23,26-37,39-42,45-50,53-57,64-80
+apps/dataexplorer/src/components/SavedListPanel/FavouriteTagFilterBar.tsx
+  s_9ecde9ed30632d::t_0ea974104b95a8 2,29,31-36
+  s_9ecde9ed30632d::t_0744277ae49d85 1,3-18,20-22,24-28,30,37-38
+  s_9ecde9ed30632d::t_3ccffd4cd90cd4 19,23
+apps/dataexplorer/src/store/used-tags.test.ts
+  s_9ecde9ed30632d::t_66e66dace2f247 1-29
+apps/dataexplorer/src/components/MethodExecutor/MethodFavourites.tsx
+  s_9ecde9ed30632d::t_dcc45c414cb235 112,115-118
+  s_9ecde9ed30632d::t_a8e6c314fdc2c8 5-6,30,37,54-61,85-86,92-94,100,107,113-114,119-127,129-137,140-157,159-170,177-195
+  s_9ecde9ed30632d::t_0b6cbcbf1d17fe 50
+  s_9ecde9ed30632d::t_d590ce0dd08d05 31-32,38-39
+  s_9ecde9ed30632d::t_b28ea05677004e 1,7,158
+  s_9ecde9ed30632d::t_7b6e8eb3d02294 3,13,18,24
+  s_9ecde9ed30632d::t_ee77fdb6d07f49 128
+  s_9ecde9ed30632d::t_1678313ca4c8bb 2,4,8-12,19-23,42,44-45,48-49,51-53,62-63,72-80,83-84,87-91
+  s_9ecde9ed30632d::t_a7bd5454d70986 14-17,25-29,33-36,40-41,43,46-47,81-82,95-99,101-106,108-111,138-139,196-197
+  s_9ecde9ed30632d::t_6a1248c7d731d1 171-176
+  s_9ecde9ed30632d::t_4ffe3fdb8a3c47 64-71
+apps/dataexplorer/src/components/HttpClient/HttpClient.tsx
+  s_9ecde9ed30632d::t_b60b78a5c91464 255
+  s_9ecde9ed30632d::t_521df3bf71bc30 716-741
+  s_9ecde9ed30632d::t_94258ff7694eda 230
+  s_9ecde9ed30632d::t_6211377769f26b 77,79,86,92
+  s_9ecde9ed30632d::t_8cb73495241363 251-254
+  s_9ecde9ed30632d::t_b17cae4ef3149b 612
+  s_9ecde9ed30632d::t_b7caa15978b885 582
+  s_9ecde9ed30632d::t_7db58e50622974 549-570,573-581,583-587,593,598,602-611,613-618,625,630,636-639,641
+  s_9ecde9ed30632d::t_45f9be43c31c5f 34
+  s_9ecde9ed30632d::t_cb2434baf06691 418-420
+apps/dataexplorer/src/components/MethodExecutor/MethodWrapperEditor.tsx
+  s_9ecde9ed30632d::t_cacbdcbdbece55 5,67,80-85
+apps/dataexplorer/src/components/SavedListPanel/FavouriteMetaDialog.tsx
+  s_9ecde9ed30632d::t_4f94977de679d0 15,17
+  s_9ecde9ed30632d::t_3bcbd36e2e832c 1-12,14,16,18,20,22-39,41,43-46,48-50,53-54,56-67,69-87,89,93-106
+  s_9ecde9ed30632d::t_62b281dad54441 13,19,21,40,42,47,51-52,55,68,88,90-92
+apps/dataexplorer/src/components/Tags/TagChip.tsx
+  s_9ecde9ed30632d::t_2d3cfa03cada8f 1-6,8,10-11,17-19,24,26-28,30-36,38-41,43,46-51,56-61,63-72,74-78,80-86,90-96,98-103
+  s_9ecde9ed30632d::t_e675bd5b6be23b 7,9,12-16,20-23,25,29,37,42,44-45,52-55,62,73,79,87-89,97
+  s_9ecde9ed30632d::t_8e3f6020931e79 104-107
+apps/dataexplorer/src/i18n/en.ts
+  s_9ecde9ed30632d::t_a53cf81227e7c5 608-615
+  s_9ecde9ed30632d::t_b8c45b1adc5ec6 898-904
+  s_9ecde9ed30632d::t_ced1c30e662862 1777-1781,1783
+  s_9ecde9ed30632d::t_45518dfea6123c 1765-1776
+  s_9ecde9ed30632d::t_85b2f62a34786a 617
+  s_9ecde9ed30632d::t_470d5592e912e1 1782
+apps/dataexplorer/src/store/http-request-history.ts
+  s_9ecde9ed30632d::t_6bc3739b0a7f1f 4,54
+apps/dataexplorer/src/components/Tags/TagList.tsx
+  s_9ecde9ed30632d::t_16b761b2485103 53,63,71
+  s_9ecde9ed30632d::t_8cc0b4484bb470 52
+  s_9ecde9ed30632d::t_1500bf045d256b 4-7,9-14,17-21,24,26-28,31,51,55,57,77,79-80
+  s_9ecde9ed30632d::t_ae1b4486bc01e0 2-3,8,15-16,22-23,25,29-30,32-50,56,65,72
+  s_9ecde9ed30632d::t_4a2dbad8c4cec9 78
+  s_9ecde9ed30632d::t_245167db5e4c68 1,58-62,64,66-70,73-76
+  s_9ecde9ed30632d::t_64c9785c8d0306 54
+apps/dataexplorer/src/components/SavedListPanel/FavouritePrimaryLabel.tsx
+  s_9ecde9ed30632d::t_18a68a681fc669 1-12
+apps/dataexplorer/src/store/same-method-config.ts
+  s_9ecde9ed30632d::t_ee08e3f6da1cb0 1-6
+apps/dataexplorer/src/components/HttpClient/HttpRequestHistory.tsx
+  s_9ecde9ed30632d::t_55dd25d58b13ff 48-49
+  s_9ecde9ed30632d::t_ce2235b777ba66 1-2,4-9,35,43-47,50-52,54,56,58,60,76-87,112-125,127-159
+  s_9ecde9ed30632d::t_cf0092402029c3 11,13,18-23,36-39
+apps/dataexplorer/src/store/favourite-meta.test.ts
+  s_9ecde9ed30632d::t_0790d6f6ca1825 2-42
+  s_9ecde9ed30632d::t_da17187f804f5a 1
+apps/dataexplorer/src/store/method-favourites.test.ts
+  s_9ecde9ed30632d::t_df1c863bf63e40 1-40,55
+  s_9ecde9ed30632d::t_7181ccf3c8ca00 41-54
+apps/dataexplorer/src/store/same-http-seed.ts
+  s_9ecde9ed30632d::t_8321ebeccdc9bd 1-6
+apps/dataexplorer/src/store/http-request-favourites.test.ts
+  s_9ecde9ed30632d::t_fa78c076a9e624 40-53
+  s_9ecde9ed30632d::t_6d0b7d8a39c543 1-39,54
+apps/dataexplorer/src/components/HttpClient/http-request-display.ts
+  s_9ecde9ed30632d::t_2aab77228f1314 1-4,7-78
+  s_9ecde9ed30632d::t_d0c41755ec6c44 5-6
+apps/dataexplorer/src/components/Tags/index.ts
+  s_9ecde9ed30632d::t_c9d9e5777f3d3b 1-3
+apps/dataexplorer/src/components/MethodExecutor/MethodSeedExpression.tsx
+  s_9ecde9ed30632d::t_bfd028e29e1d21 1-138
+apps/dataexplorer/src/components/MethodExecutor/MethodRunHistory.tsx
+  s_9ecde9ed30632d::t_f7adaed3fdedff 43
+  s_9ecde9ed30632d::t_29a8803887294b 2-8,15-20,32,36-37,40-42,44-58,61-72,93-118
+  s_9ecde9ed30632d::t_a673888252b064 1
+  s_9ecde9ed30632d::t_c4a56527eaf729 11-12,33-34
+  s_9ecde9ed30632d::t_63ecaac0423fdb 14
+apps/dataexplorer/src/components/SavedListPanel/format-relative-time.ts
+  s_9ecde9ed30632d::t_033bb83c8f7670 1-12
+apps/dataexplorer/src/components/MethodExecutor/MethodExecutor.tsx
+  s_9ecde9ed30632d::t_b9857226de332a 55
+  s_9ecde9ed30632d::t_66b316309ffae7 51-54
+  s_9ecde9ed30632d::t_5da3f5368cb534 81
+  s_9ecde9ed30632d::t_04d44be45b2688 448-484
+  s_9ecde9ed30632d::t_4d06a588b837f4 523
+  s_9ecde9ed30632d::t_7d7d5df5be19d5 159-167
+  s_9ecde9ed30632d::t_4ac07fff591b9b 547-548,558-559,589-596,598-654,656-658,660-697
+  s_9ecde9ed30632d::t_e2b167145a7c4b 2,14,16,19,36
+  s_9ecde9ed30632d::t_2436849a3b58cb 544-546,549-557,560-565,568-573,575-579,585
+  s_9ecde9ed30632d::t_e127f0efeda8e1 698-700
+  s_9ecde9ed30632d::t_230afd5d05c13e 701
+  s_9ecde9ed30632d::t_fa3250609940c6 499,505,509-522,524
+  s_9ecde9ed30632d::t_3f7c7e3f8fed6a 574
+  s_9ecde9ed30632d::t_38bcaddb3b75bf 325-334
+  s_9ecde9ed30632d::t_53924972d9bdea 37
+apps/dataexplorer/src/components/MethodExecutor/MethodSnippetsMenu.tsx
+  s_9ecde9ed30632d::t_e03d3bb6804277 1-8,10-27,52,59-60
+  s_9ecde9ed30632d::t_873354ac58b097 9,28-51,53-58
+apps/dataexplorer/src/store/method-run-history.ts
+  s_9ecde9ed30632d::t_9cb1caac4d6593 4,30
+apps/dataexplorer/src/components/HttpClient/HttpRequestFavourites.tsx
+  s_9ecde9ed30632d::t_5a49c88a4676e0 5-6,25,32,41,48-64,66,75-83,85-86,92-94,100,107,113-114,119-127,129-137,140-157,159-170,177-195
+  s_9ecde9ed30632d::t_80b669e02a19c2 1,7,158
+  s_9ecde9ed30632d::t_377db6cea0604b 3,13,18
+  s_9ecde9ed30632d::t_c43b421f2d9b80 67-74
+  s_9ecde9ed30632d::t_7b7b08b744de28 112,115-118
+  s_9ecde9ed30632d::t_020ae3743ba298 171-176
+  s_9ecde9ed30632d::t_2e5403dcc6efe5 128
+  s_9ecde9ed30632d::t_d2914be7380792 2,4,8-12,19,37,44-47,65,84,87-91
+  s_9ecde9ed30632d::t_ada69a19a9a06d 26-27,33-34
+  s_9ecde9ed30632d::t_bd56e04fc021d8 14-17,20-24,28-31,35-36,38-40,42-43,95-99,101-106,108-111,138-139,196-197
+apps/dataexplorer/src/components/Tags/TagInput.tsx
+  s_9ecde9ed30632d::t_95abcf6d8fd315 126-139,141-228
+  s_9ecde9ed30632d::t_15736da78f4480 80
+  s_9ecde9ed30632d::t_75a3f2ca1fef96 3,18-19,41,65-68,70,77,82
+  s_9ecde9ed30632d::t_8dd2bd6d12de3b 52,56
+  s_9ecde9ed30632d::t_92cc328013f08e 1-2,4-17,20-40,42-51,53-55,57-64,69,71-76,78-79,81,83-125,140,229-239
+apps/dataexplorer/src/components/MethodExecutor/MethodJsonEditor.tsx
+  s_9ecde9ed30632d::t_006625a633d27d 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "b42f5d657ba924035c061244fddfb2ecae87f7bd",
+  "prompts": {},
+  "sessions": {
+    "s_9ecde9ed30632d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "97d314c0-89cf-4c06-8cd1-dfa6a4695bca",
+        "model": "grok-4.5"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
