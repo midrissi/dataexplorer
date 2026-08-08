@@ -1,0 +1,25 @@
+.cursor/skills/web-app-perf-optimize/hotspots.md
+  s_542fffe150d2db::t_62c434630ec527 1-46
+.agents/skills/web-app-perf-optimize/SKILL.md
+  s_542fffe150d2db::t_05b5fbfb7a0250 1-105
+.agents/skills/web-app-perf-optimize/hotspots.md
+  s_542fffe150d2db::t_1bf2ba25530698 1-46
+.cursor/skills/web-app-perf-optimize/SKILL.md
+  s_542fffe150d2db::t_c33a2bf1047bfc 1-105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "a5c934e2d9616dfb3fcf8eec8fed1907badc500a",
+  "prompts": {},
+  "sessions": {
+    "s_542fffe150d2db": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "c29e4292-169e-4ca1-9a46-f37466bfe87d",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
