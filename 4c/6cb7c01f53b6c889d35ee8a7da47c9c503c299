@@ -1,0 +1,19 @@
+biome.json
+  s_98b456b703f198::t_ab2eb708bef508 68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "4c6cb7c01f53b6c889d35ee8a7da47c9c503c299",
+  "prompts": {},
+  "sessions": {
+    "s_98b456b703f198": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ba40dc61-8468-4f0d-9887-f75c625e2176",
+        "model": "grok-4.5"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
