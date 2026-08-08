@@ -1,0 +1,28 @@
+apps/dataexplorer/src/components/MethodExecutor/RuntimeArgumentsEditor.tsx
+  s_9ecde9ed30632d::t_f93a39bd013490 760,763-765,771,789
+  s_9ecde9ed30632d::t_46c0bdf2e5371d 836-839
+  s_9ecde9ed30632d::t_78c10d5c3aed22 517
+  s_9ecde9ed30632d::t_38fb60d5410041 434
+  s_9ecde9ed30632d::t_41da6b60a51783 696
+  s_9ecde9ed30632d::t_cdb178b145f710 585,590-591,606,625
+apps/dataexplorer/src/components/MethodExecutor/DateArgumentPicker.tsx
+  s_9ecde9ed30632d::t_d09e6577de920e 161
+apps/dataexplorer/src/components/MethodExecutor/MethodWrapperEditor.tsx
+  s_9ecde9ed30632d::t_f618f392d9fc0c 66,69,76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "c8379a18ae6ade69e44067a3dd47717c34514f06",
+  "prompts": {},
+  "sessions": {
+    "s_9ecde9ed30632d": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "97d314c0-89cf-4c06-8cd1-dfa6a4695bca",
+        "model": "grok-4.5"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
