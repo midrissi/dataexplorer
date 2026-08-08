@@ -1,0 +1,18 @@
+apps/dataexplorer/src/components/HttpClient/HttpRequestFavourites.tsx
+  h_90186079e5a8a0 68
+apps/dataexplorer/src/components/MethodExecutor/MethodFavourites.tsx
+  h_90186079e5a8a0 19,65
+apps/dataexplorer/src/components/SavedListPanel/index.ts
+  h_90186079e5a8a0 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "d64c883a062e3656c57e651439ebfad831cbcebe",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
