@@ -1,0 +1,416 @@
+apps/dataexplorer/src/components/EntityList.tsx
+  s_d34d14da6a2df2::t_f5cc99bde479ef 42
+  s_d34d14da6a2df2::t_a5740ccc7c43e5 67
+apps/dataexplorer/src/components/Console/ArgumentValues.tsx
+  s_5bdcb5aae541a6::t_84caa703214daf 1-15
+apps/dataexplorer/src/components/MethodExecutor/entity-dataclass-name.ts
+  s_542fffe150d2db::t_01eb75b13ffe29 1-5
+packages/rest/README.md
+  s_542fffe150d2db::t_3655ec2c46e752 150-151
+  s_542fffe150d2db::t_e63b7b039d8592 204-205,208,212-218,224,231,234,238
+  s_542fffe150d2db::t_f9520f4b856976 396
+apps/dataexplorer/src/components/EntityViewer/DeferredRelation.tsx
+  s_de9360f6f1392c::t_53433a4001ae67 1-305
+apps/dataexplorer/src/components/MethodExecutor/ResultPanel.tsx
+  s_542fffe150d2db::t_21dc57406968d8 4
+  s_542fffe150d2db::t_598a1088b48eb8 14-18,20-23,27,29-30,32-33,35-36,39,41,44-45,48-55,58-61,64-65,70-71,73-74,76-93,95-126,130,132-156
+  s_542fffe150d2db::t_09865c539ae7e8 1-2,7-11,26,131
+  s_542fffe150d2db::t_bb0da125ea4a3d 12
+  s_542fffe150d2db::t_6365bf2cf6531b 157-159
+apps/dataexplorer/src/lib/entity-viewer/tree-value.ts
+  s_542fffe150d2db::t_19af96f2f70b86 1-21
+apps/dataexplorer/src/components/DataclassGraph/DataclassGraph.tsx
+  s_856b5bd9fdec54::t_836bfcbe122a03 43,69
+  s_856b5bd9fdec54::t_19d3c90b0555f3 1-2,42,44-46,64-68
+apps/dataexplorer/src/components/EntityDataGrid/types.ts
+  s_1a4917e254aa84::t_bb8862923d28f7 1-54
+apps/dataexplorer/src/components/EntityDataGrid/index.ts
+  s_1a4917e254aa84::t_0e9e7b98bd9a1b 1
+packages/rest/src/services/singleton.service.test.ts
+  s_542fffe150d2db::t_f2ee060275f76c 25
+  s_542fffe150d2db::t_d06dcbcc7ab3e0 9,12
+apps/dataexplorer/src/assistant/method-tools.ts
+  s_542fffe150d2db::t_fc1189d25e5733 78-81
+apps/dataexplorer/src/components/DataclassGraph/highlight-method-signature.tsx
+  s_856b5bd9fdec54::t_6a192c5977186f 1-34
+apps/dataexplorer/src/components/MethodExecutor/NotificationIcon.tsx
+  s_542fffe150d2db::t_b39b1bf6c37fed 1-10
+apps/dataexplorer/src/components/MethodExecutor/EntitySelectionKeyBar.tsx
+  s_542fffe150d2db::t_77006367285208 1-26
+apps/dataexplorer/src/components/Console/ConsoleEmptyState.tsx
+  s_5bdcb5aae541a6::t_90c9a5067a35d5 1-75
+apps/dataexplorer/src/components/MethodExecutor/method-response-meta.test.ts
+  s_542fffe150d2db::t_73462271c8e9ce 6
+  s_542fffe150d2db::t_249e459dea7fab 44-52
+  s_542fffe150d2db::t_aa87e779fff75d 1-5,7-19,26-43
+  s_542fffe150d2db::t_ab812f79a55027 20-25
+apps/dataexplorer/src/lib/entity-viewer/tree-value.test.ts
+  s_542fffe150d2db::t_30b853c22112af 1-31
+apps/dataexplorer/src/components/MethodExecutor/entity-dataclass-name.test.ts
+  s_542fffe150d2db::t_6755cacf936a41 1-16
+apps/dataexplorer/src/components/MethodExecutor/MethodResponseStatusBar.tsx
+  s_542fffe150d2db::t_d7341cf404021d 1-48
+  s_542fffe150d2db::t_127ae916cbdada 49-51
+apps/dataexplorer/src/components/EntityDataGrid/DurationCellRenderer.tsx
+  s_1a4917e254aa84::t_05b960cebdaa62 1-16
+apps/dataexplorer/src/components/MethodExecutor/runtime-argument-kind.ts
+  s_542fffe150d2db::t_539be64c388290 1-164
+packages/rest/src/operations/functions.test.ts
+  s_542fffe150d2db::t_485c1143543828 162
+  s_542fffe150d2db::t_87177b467c346f 198
+  s_542fffe150d2db::t_6f3421cf73f4c5 212,225-231
+  s_542fffe150d2db::t_501cdc9033aeef 88
+  s_542fffe150d2db::t_e92ae49ab87788 30-32
+  s_542fffe150d2db::t_e26bb8ad6ea0d7 142
+  s_542fffe150d2db::t_2834c4ca3fd186 133-134
+apps/dataexplorer/src/components/MethodExecutor/use-uncontrolled-commit.ts
+  s_542fffe150d2db::t_f131e7688409d1 1
+  s_542fffe150d2db::t_604f2a65fb419b 2-58
+apps/dataexplorer/src/components/EntityDataGrid/ImageCellRenderer.tsx
+  s_1a4917e254aa84::t_b753b044927a1b 1-94
+apps/dataexplorer/src/components/MethodExecutor/preview-selection-columns.test.ts
+  s_542fffe150d2db::t_ec961bc8ca1301 1-27
+packages/rest/src/index.ts
+  s_542fffe150d2db::t_f10741ed64dea9 14-19,21-25
+packages/rest/src/resources/dataclass.resource.ts
+  s_542fffe150d2db::t_8d477086fbc086 149-150,152-157
+  s_542fffe150d2db::t_666e3b1e88934b 2
+  s_542fffe150d2db::t_07ee11dc7b1858 3
+  s_542fffe150d2db::t_f1fc596990b6e4 158
+apps/dataexplorer/src/lib/extract-entity-set-id.ts
+  s_542fffe150d2db::t_ba66bd306079f1 1-16
+apps/dataexplorer/src/components/MethodExecutor/RuntimeArgumentsEditor.test.ts
+  s_542fffe150d2db::t_7ab0d5b94b0b5e 2
+apps/dataexplorer/src/components/WelcomeStatCard.tsx
+  s_5bdcb5aae541a6::t_ffa8038d0347c6 1-39
+apps/dataexplorer/src/components/QueryBuilder/index.tsx
+  s_d34d14da6a2df2::t_8d31697868c6fa 79
+packages/rest/src/core/http-client.ts
+  s_542fffe150d2db::t_614a7611f0868c 283,286-295,300,307-317,329,336
+  s_542fffe150d2db::t_eb50b33bb69a8b 59-69
+  s_542fffe150d2db::t_3e7bb06df8b4e7 134-137,167,179-186
+  s_542fffe150d2db::t_0d9a0ba9b98e86 58
+apps/dataexplorer/src/components/DataclassGraph/types.ts
+  s_856b5bd9fdec54::t_609660b2c43b0e 28
+  s_856b5bd9fdec54::t_0df9b42a55219e 1-27
+apps/dataexplorer/src/components/DataclassGraph/DataclassNode.tsx
+  s_856b5bd9fdec54::t_19d3c90b0555f3 1-21,27-591
+  s_856b5bd9fdec54::t_836bfcbe122a03 22-26
+apps/dataexplorer/src/components/EntityDataGrid/CellTooltipWrapper.tsx
+  s_1a4917e254aa84::t_0de1fe0b404e0a 1-10
+  s_1a4917e254aa84::t_e88c260a037473 11,13-184
+  s_1a4917e254aa84::t_83ef71cc105dc1 12
+apps/dataexplorer/src/lib/api.ts
+  s_542fffe150d2db::t_8f4a0a48ba5f5e 950
+apps/dataexplorer/src/components/EntityViewer/NullRelatedEntityCard.tsx
+  s_de9360f6f1392c::t_fe3c85e7def5cc 1-123
+apps/dataexplorer/src/test-rest-mock.ts
+  s_542fffe150d2db::t_450460bfe9cf33 2,8-11
+  s_542fffe150d2db::t_17bc71dc6836ff 179-185,189
+  s_de9360f6f1392c::t_6d006bbf1c5009 197-198
+  s_de9360f6f1392c::t_5318071f47d661 7
+apps/dataexplorer/src/components/MethodExecutor/PreviewCell.tsx
+  s_542fffe150d2db::t_99ccd5e7036ff1 1-26
+apps/dataexplorer/src/components/WelcomeBarTooltip.tsx
+  s_5bdcb5aae541a6::t_0f840c86787e3e 1-26
+apps/dataexplorer/src/components/DataclassGraph/index.ts
+  s_856b5bd9fdec54::t_e843e81493a89f 1
+apps/dataexplorer/src/components/MethodExecutor/notification-alert-variant.ts
+  s_542fffe150d2db::t_60cae97631c28c 1-11
+apps/dataexplorer/src/lib/entity-viewer/deferred.ts
+  s_542fffe150d2db::t_00a6e92df5948b 1-34
+apps/dataexplorer/src/components/EntityViewer/RelatedEntityTable.tsx
+  s_de9360f6f1392c::t_aa6b6e7da5f06c 2
+  s_de9360f6f1392c::t_f61d58c3676883 1,3-35
+apps/dataexplorer/src/components/EntityViewer/BlobField.tsx
+  s_de9360f6f1392c::t_aaebc727884f8e 1-242
+apps/dataexplorer/src/components/EntityViewer/FormView.tsx
+  s_de9360f6f1392c::t_2164c2eb638a44 1-410
+apps/dataexplorer/src/lib/entity-datagrid/field-types.ts
+  s_1a4917e254aa84::t_e74cf8f2e77dbc 1
+  s_1a4917e254aa84::t_e8b4ab663c0afc 2-142
+apps/dataexplorer/src/components/SettingsCard.tsx
+  s_d34d14da6a2df2::t_28c99f816c725f 1-14
+apps/dataexplorer/src/components/DataclassRow.tsx
+  s_5bdcb5aae541a6::t_099b4acfc088e1 1-14,22-67
+  s_5bdcb5aae541a6::t_e288d2f75c6aa7 15-21
+apps/dataexplorer/src/components/DataclassGraph/InteractiveSmoothStepEdge.tsx
+  s_856b5bd9fdec54::t_21a69e0a00cca7 1-50
+apps/dataexplorer/src/components/SettingsCardHeader.tsx
+  s_d34d14da6a2df2::t_2761d68030b06a 1-21
+apps/dataexplorer/src/lib/entity-viewer/metadata.test.ts
+  s_542fffe150d2db::t_103eb38632e779 1-18
+apps/dataexplorer/src/lib/entity-viewer/stats.test.ts
+  s_de9360f6f1392c::t_52210ce4eaffc7 11
+  s_542fffe150d2db::t_263566a51ba26a 1-10,12-15
+apps/dataexplorer/src/components/MethodExecutor/method-response-meta.ts
+  s_542fffe150d2db::t_aeb09a5f289ac0 34-37
+  s_542fffe150d2db::t_7b0bc1a97b43ae 1-33
+apps/dataexplorer/src/lib/get-shortcuts-check-state.test.ts
+  s_d34d14da6a2df2::t_eb6d179e6378a5 1-31
+packages/rest/src/resources/entity.resource.ts
+  s_542fffe150d2db::t_7f732fd55f0f6d 2-4
+  s_542fffe150d2db::t_ca255a448f60f3 73-74,76-82
+  s_542fffe150d2db::t_3bc9bfb6f1e669 83-85
+packages/rest/src/operations/function-call-result.ts
+  s_542fffe150d2db::t_82d6f737f8e7da 17,19
+  s_542fffe150d2db::t_865231978ee975 1-16,18,20-104
+apps/dataexplorer/src/components/MethodExecutor/pretty-json.test.ts
+  s_542fffe150d2db::t_199f0fd3994e68 1-16
+apps/dataexplorer/src/lib/dataclass-graph/elk.ts
+  s_856b5bd9fdec54::t_d643ef5f41b6c8 1-16
+apps/dataexplorer/src/components/Console/LogEntry.tsx
+  s_5bdcb5aae541a6::t_26989f11add65d 1-108
+apps/dataexplorer/src/lib/dataclass-graph/get-routed-edge-path.ts
+  s_856b5bd9fdec54::t_ef5415572dbecc 1-81
+apps/dataexplorer/src/components/MethodExecutor/preview-selection-columns.ts
+  s_542fffe150d2db::t_101626fe143d9f 1-23
+apps/dataexplorer/src/components/MethodExecutor/AutoSizeKeyInput.tsx
+  s_542fffe150d2db::t_22a4ff064d79b2 1-48
+apps/dataexplorer/src/components/EntityDataGrid/BooleanCellRenderer.tsx
+  s_1a4917e254aa84::t_b395f0dd2c2761 1-14
+apps/dataexplorer/src/components/MethodExecutor/EntityReferenceInput.tsx
+  s_542fffe150d2db::t_4b39a31c6d769e 1-4,6-83
+  s_542fffe150d2db::t_f131e7688409d1 5
+apps/dataexplorer/src/components/MethodExecutor/EmptyEntitySelection.tsx
+  s_542fffe150d2db::t_c34973589391b3 2-36
+  s_542fffe150d2db::t_dd39697d52d7d9 1
+apps/dataexplorer/src/lib/extract-entity-set-id.test.ts
+  s_542fffe150d2db::t_6417d56cc0df79 1-19
+apps/dataexplorer/src/lib/entity-viewer/attributes.ts
+  s_542fffe150d2db::t_f129bc1201d611 1-25
+apps/dataexplorer/src/lib/entity-viewer/stats.ts
+  s_542fffe150d2db::t_e48bfc01b7d6d0 1-17
+apps/dataexplorer/src/components/EntityViewer/RelatedEntityForm.tsx
+  s_de9360f6f1392c::t_a913fcc894edd3 1-42
+apps/dataexplorer/src/components/MethodExecutor/TextOrNumberValueInput.tsx
+  s_542fffe150d2db::t_81b3e6a495b418 1-53
+apps/dataexplorer/src/lib/terminal/create-ds.ts
+  s_542fffe150d2db::t_7ed5e037c105bd 441
+  s_542fffe150d2db::t_c8529d917fba1e 532
+  s_542fffe150d2db::t_2693e775618a99 13
+  s_542fffe150d2db::t_b75c41c67ef13f 333
+  s_542fffe150d2db::t_b4cd9a1a9b3328 392
+apps/dataexplorer/src/components/DataclassGraph/ElkRoutedEdge.tsx
+  s_856b5bd9fdec54::t_a485ab34ca2d3a 1-49
+packages/rest/src/types/index.ts
+  s_542fffe150d2db::t_108a957cee438f 54,56
+apps/dataexplorer/src/components/EntityDataGrid/ActionsCellRenderer.tsx
+  s_1a4917e254aa84::t_52185cfbe428b3 1-63
+packages/rest/docs/$singleton.md
+  s_542fffe150d2db::t_72beb5b609ffaf 22-33
+apps/dataexplorer/src/components/MethodExecutor/MethodExecutor.tsx
+  s_542fffe150d2db::t_880a87aef02926 278,280-281
+  s_542fffe150d2db::t_cb5aa3fe1f6af0 124-125,140-141
+  s_542fffe150d2db::t_13999037441e60 438
+  s_542fffe150d2db::t_c359dcd7888bdb 749
+  s_542fffe150d2db::t_be8d815294ae5b 87-88
+apps/dataexplorer/src/components/Console/InlineValue.tsx
+  s_5bdcb5aae541a6::t_0e05ba331bac98 1-5
+apps/dataexplorer/src/components/EntityViewer/EntityStats.tsx
+  s_de9360f6f1392c::t_47e9c731a04bb9 1-23
+packages/rest/src/operations/function-call-result.test.ts
+  s_542fffe150d2db::t_184ec6df290860 6,11,15-17
+  s_542fffe150d2db::t_0a70f01bbfbd39 1-5,7-10,12-14,18-63
+apps/dataexplorer/src/lib/dataclass-graph/method-meta.test.ts
+  s_856b5bd9fdec54::t_7fcc4d520ab1f3 1-44
+apps/dataexplorer/src/lib/dataclass-graph/get-layouted-elements.ts
+  s_856b5bd9fdec54::t_833590de6c1195 1-5,15-149
+  s_856b5bd9fdec54::t_c646a06d92e1ee 6-14
+apps/dataexplorer/src/components/WelcomePieTooltip.tsx
+  s_5bdcb5aae541a6::t_fb1cd414fc6fe2 1-22
+apps/dataexplorer/src/components/MethodExecutor/detect-method-result.test.ts
+  s_542fffe150d2db::t_bcb5374009b45b 80-97
+apps/dataexplorer/src/components/MethodExecutor/notification-alert-variant.test.ts
+  s_542fffe150d2db::t_27df9bb1000029 1-25
+apps/dataexplorer/src/components/EntityViewer/ImageField.tsx
+  s_de9360f6f1392c::t_596343836b92f3 1-301
+apps/dataexplorer/src/components/EntityViewer/MetadataPanel.tsx
+  s_de9360f6f1392c::t_c1a24563b43ad8 1-82
+  s_de9360f6f1392c::t_e5e5fbb8e2ef5a 83-85
+apps/dataexplorer/src/components/MethodExecutor/ArgumentRow.tsx
+  s_542fffe150d2db::t_639e934c0c4df6 1-136
+apps/dataexplorer/src/components/MethodExecutor/RuntimeArgumentsEditor.tsx
+  s_542fffe150d2db::t_20a3a3a33242ae 1,17-18,21,23-31,33-38
+  s_542fffe150d2db::t_f131e7688409d1 22,32
+apps/dataexplorer/src/lib/console-format.test.ts
+  s_5bdcb5aae541a6::t_21a725e15297e3 15,21-30,32-33,38,42,46,53,55,59-61,66-67,69,75-85,90,95-107
+  s_5bdcb5aae541a6::t_a59368cff5c037 1-14,16-20,31,34-37,39-41,43-45,47-52,54,56-58,62-65,68,70-74,86-89,91-94,108-109
+apps/dataexplorer/src/components/QueryBuilder/filter-param-runtime.ts
+  s_d34d14da6a2df2::t_e958e98c34b4fb 1-42
+apps/dataexplorer/src/components/EntityViewer/RelationCellValue.tsx
+  s_de9360f6f1392c::t_e6e7dda8318c32 1-60
+apps/dataexplorer/src/lib/dataclass-graph/estimate-card-dimensions.test.ts
+  s_856b5bd9fdec54::t_5dff5f3f7a41ef 1-34
+packages/rest/src/operations/functions.ts
+  s_542fffe150d2db::t_69f8a32ed7af40 4,47-63,71-72,81-82,92-93,102,112,121-122
+apps/dataexplorer/src/lib/dataclass-graph/get-routed-edge-path.test.ts
+  s_856b5bd9fdec54::t_a8a4901b4ab11c 1-15
+apps/dataexplorer/src/components/Console/NetworkEntry.tsx
+  s_5bdcb5aae541a6::t_20bed8be79f1e2 2-330
+  s_5bdcb5aae541a6::t_0e9418e3bc0d2d 1
+apps/dataexplorer/src/components/EntityDataGrid/DateCellRenderer.tsx
+  s_1a4917e254aa84::t_e382d7c4c81791 1-22
+apps/dataexplorer/src/lib/entity-viewer/deferred.test.ts
+  s_542fffe150d2db::t_ccc77ca63bad79 1-36
+  s_542fffe150d2db::t_2e86df2cdfcf92 37-38
+apps/dataexplorer/src/components/SettingsPage.tsx
+  s_d34d14da6a2df2::t_b37a7aada665c8 820,830,1013,1023,1207,1214,1510-1514,1594
+  s_d34d14da6a2df2::t_ba301b8bb1710c 103-104
+  s_d34d14da6a2df2::t_f0f420b987f8d9 1010,1134,1489
+  s_d34d14da6a2df2::t_374c44c175a1c1 58
+apps/dataexplorer/src/components/MethodExecutor/detect-method-result.ts
+  s_de9360f6f1392c::t_bcdd03e9ac6efa 1-2
+  s_542fffe150d2db::t_9b5ed74d445124 69-79
+  s_de9360f6f1392c::t_a2d7be9c4dbefb 30
+apps/dataexplorer/src/components/EntityViewer/FormViewDurationField.tsx
+  s_de9360f6f1392c::t_599f557baf2042 1-64
+apps/dataexplorer/src/components/MethodExecutor/arg-input.ts
+  s_542fffe150d2db::t_ab90863ac57169 1-47
+apps/dataexplorer/src/components/EntityViewer/use-highlight-in-graph.ts
+  s_de9360f6f1392c::t_f9b38cb325cc27 1-15
+packages/rest/src/resources/dataclass.resource.test.ts
+  s_542fffe150d2db::t_b5d512fcc1cfcb 116,119
+packages/rest/src/core/http-client.test.ts
+  s_542fffe150d2db::t_f01e663f2cb2fc 85-110
+apps/dataexplorer/src/components/EntityDataGrid/NumberCellRenderer.tsx
+  s_1a4917e254aa84::t_2bf48f3aec7fcf 1-16
+apps/dataexplorer/src/lib/entity-timestamp.ts
+  s_d34d14da6a2df2::t_22d1f93081dd1d 1-3,5-38
+  s_d34d14da6a2df2::t_2a9719feffe664 4
+apps/dataexplorer/src/lib/entity-timestamp.test.ts
+  s_d34d14da6a2df2::t_0c69cd077ffe1b 1-40,44-61
+  s_542fffe150d2db::t_97483aca0a4723 41-43
+apps/dataexplorer/src/components/MethodExecutor/pretty-json.ts
+  s_542fffe150d2db::t_c0026484372bd0 1-5
+apps/dataexplorer/src/components/MethodExecutor/ScalarValueInput.tsx
+  s_542fffe150d2db::t_26e27b9a187b43 1-65
+apps/dataexplorer/src/lib/console-format.ts
+  s_5bdcb5aae541a6::t_45b94867d86424 1,3,50-53,57
+  s_5bdcb5aae541a6::t_f07b2c3d7b31b1 2,4-49,54-56,58
+apps/dataexplorer/src/components/EntityViewer/ObjectCodeField.tsx
+  s_de9360f6f1392c::t_fbcfdbda559417 1-41
+apps/dataexplorer/src/components/EntityViewer/index.ts
+  s_de9360f6f1392c::t_ff00bc8753dd05 1
+apps/dataexplorer/src/components/EntityViewer/EntityViewer.tsx
+  s_de9360f6f1392c::t_b2ec85e672c510 46,52,54,57,71-75
+apps/dataexplorer/src/components/Console/LevelIcon.tsx
+  s_5bdcb5aae541a6::t_17d1a67ced82fb 1-10
+apps/dataexplorer/src/lib/dataclass-graph/layout-point.ts
+  s_856b5bd9fdec54::t_a5417491d411ec 1-4
+apps/dataexplorer/src/components/EntityDataGrid/grid-theme.ts
+  s_1a4917e254aa84::t_d9d8c6d75e4774 1-279
+apps/dataexplorer/src/lib/dataclass-graph/method-meta.ts
+  s_856b5bd9fdec54::t_1b32eed9cf3bb3 1-27
+apps/dataexplorer/src/lib/dataclass-graph/estimate-card-dimensions.ts
+  s_856b5bd9fdec54::t_271ba761c27f2d 1-28
+apps/dataexplorer/src/components/MethodExecutor/CustomArgumentEditor.tsx
+  s_542fffe150d2db::t_5f224374a88030 1-43
+apps/dataexplorer/src/lib/get-shortcuts-check-state.ts
+  s_d34d14da6a2df2::t_125e50f2ebcbb2 1-12
+packages/rest/src/types/responses.ts
+  s_542fffe150d2db::t_22eb7dea462b72 81-92,99
+apps/dataexplorer/src/components/MethodExecutor/PreviewBody.tsx
+  s_542fffe150d2db::t_2a0ca48f24ff7a 1-47
+  s_542fffe150d2db::t_50f021d9619e23 48
+apps/dataexplorer/src/lib/entity-viewer/attributes.test.ts
+  s_de9360f6f1392c::t_57ac2c4c7889bd 14
+  s_542fffe150d2db::t_d565250bf3af8b 1-13,15-19
+apps/dataexplorer/src/components/EntityDataGrid/ObjectCellRenderer.tsx
+  s_1a4917e254aa84::t_8d88fecadd336f 1-15
+apps/dataexplorer/src/components/MethodExecutor/WebformMetaBar.tsx
+  s_542fffe150d2db::t_5cf71166b0304d 1-76
+  s_542fffe150d2db::t_91a5e8e25866fb 77
+apps/dataexplorer/src/components/EntityDataGrid/TextCellRenderer.tsx
+  s_1a4917e254aa84::t_cc1dbe29d68ba1 1-15
+apps/dataexplorer/src/components/EntityViewer/ObjectCodeFieldEditor.tsx
+  s_de9360f6f1392c::t_4bae398c94b124 1-59
+apps/dataexplorer/src/lib/entity-datagrid/field-types.test.ts
+  s_1a4917e254aa84::t_0644493c89c4ab 1-73,75-89,91-125
+  s_1a4917e254aa84::t_83ef71cc105dc1 74,90
+apps/dataexplorer/src/components/WelcomeScreen.tsx
+  s_5bdcb5aae541a6::t_9dc231bdd357f4 33-36
+  s_5bdcb5aae541a6::t_50b9fa248dbf6f 636
+  s_5bdcb5aae541a6::t_68349cae31c7b1 28-29
+  s_5bdcb5aae541a6::t_090d4075d1a9cf 605
+  s_5bdcb5aae541a6::t_94edd3bee1d3b5 374,380,386,392
+packages/rest/src/services/singleton.service.ts
+  s_542fffe150d2db::t_59c90a6480730d 2-3,16-17,23-26,50-51,53-56
+  s_542fffe150d2db::t_f2d2896f64ba4f 57-59
+apps/dataexplorer/src/components/EntityViewer/TreeNode.tsx
+  s_de9360f6f1392c::t_0096a003482e57 1-212
+packages/rest/src/resources/entity.resource.test.ts
+  s_542fffe150d2db::t_c631a4d76a6350 51,54
+apps/dataexplorer/src/components/MethodExecutor/use-result-panel-view.ts
+  s_542fffe150d2db::t_ca40f7d4df9dda 1-20
+apps/dataexplorer/src/components/QueryBuilder/filter-param-runtime.test.ts
+  s_d34d14da6a2df2::t_6044f6d0eb9d3e 1-16
+apps/dataexplorer/src/components/EntityDataGrid/EntityDataGrid.tsx
+  s_1a4917e254aa84::t_2faf21e2a4fcac 1,16,18-25,27-36
+apps/dataexplorer/src/components/Console/ConsolePanel.tsx
+  s_5bdcb5aae541a6::t_e44efea50a84a4 14-15,18,21-22
+apps/dataexplorer/src/lib/entity-viewer/metadata.ts
+  s_542fffe150d2db::t_6b0bdcdc19f24f 1-39
+apps/dataexplorer/src/components/EntityCard.tsx
+  s_d34d14da6a2df2::t_e02f7d22a74891 1-268
+packages/rest/docs/ClassFunctions.md
+  s_542fffe150d2db::t_543830671d2d20 68-84
+apps/dataexplorer/src/components/MethodExecutor/EntitySelectionResult.tsx
+  s_542fffe150d2db::t_54ab1fe9abf152 1-197
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "4813065bfe2422fe969adf0c66b9581d2bb63244",
+  "prompts": {},
+  "sessions": {
+    "s_1a4917e254aa84": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "440b4b28-589d-432a-8309-3d6e9bfff012",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_542fffe150d2db": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "c29e4292-169e-4ca1-9a46-f37466bfe87d",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_5bdcb5aae541a6": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "228bf4ec-b6de-44c7-8934-0278ea77667c",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_856b5bd9fdec54": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "9358e256-9975-4f16-89b5-7687c70f4fb7",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_d34d14da6a2df2": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8543ce90-ebd4-465a-a8b7-9e46110b739a",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_de9360f6f1392c": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "77645478-e1be-4995-9913-c42b6e4234fd",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
