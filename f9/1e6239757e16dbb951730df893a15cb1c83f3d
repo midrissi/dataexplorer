@@ -1,0 +1,32 @@
+apps/dataexplorer/src/lib/postman/index.ts
+  s_9d4bd72119bc84::t_7748866953297f 2-3
+apps/dataexplorer/src/lib/postman/build-collection.test.ts
+  s_9d4bd72119bc84::t_53ff4d269bc884 55-67,70
+  s_9d4bd72119bc84::t_21c8a64af26a5a 84-101
+apps/dataexplorer/src/lib/postman/build-collection.ts
+  s_9d4bd72119bc84::t_c7b2dcb180a5e3 9,31-32,53-70,118,123-125,133
+apps/dataexplorer/src/components/PostmanExport/PostmanExportVariablesForm.tsx
+  s_9d4bd72119bc84::t_56ff84694d1226 28,31-35,88-123,127-131
+apps/dataexplorer/src/i18n/en.ts
+  s_9d4bd72119bc84::t_7460531b4ece4c 1820,1822-1823
+apps/dataexplorer/src/i18n/fr.ts
+  s_9d4bd72119bc84::t_19924f3628a23b 1857,1859-1861
+apps/dataexplorer/src/i18n/es.ts
+  s_9d4bd72119bc84::t_45242b3ca5ab3f 1847,1849-1851
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "f91e6239757e16dbb951730df893a15cb1c83f3d",
+  "prompts": {},
+  "sessions": {
+    "s_9d4bd72119bc84": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "5352ba17-519b-48c4-8cc5-d3f92242714d",
+        "model": "grok-4.5"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
