@@ -1,0 +1,111 @@
+apps/dataexplorer/src/lib/rest-export/emit-postman.test.ts
+  s_2894060687f010::t_0b305ca996ff91 129-166
+apps/dataexplorer/src/components/RestExportBuilder/RestExportSelectionPanel.tsx
+  s_2894060687f010::t_b6b0c0a3e2eda0 13-14,28-29,39-40,61-63,65,78-87
+  s_2894060687f010::t_a8514be1e12003 12,15,27,30,71-75,88,91,93-97,100-101
+  s_2894060687f010::t_896385bf0d2aea 60,64
+  s_2894060687f010::t_7405bb5b52a8d5 1-2,4-5,41-43,46-59,66-70,76-77,89-90,92,98-99
+apps/dataexplorer/src/lib/rest-export/emit-postman.ts
+  s_2894060687f010::t_22e00550ed4e1a 91-93
+apps/dataexplorer/src/i18n/en.ts
+  s_2894060687f010::t_1c40060a159400 1865-1866
+  s_2894060687f010::t_1cb5e76171e46b 1898-1903
+  s_2894060687f010::t_249e9ae9922527 1892-1897,1904-1905
+  s_2894060687f010::t_069ccb2868e886 1857
+apps/dataexplorer/src/store/rest-export-builder.ts
+  s_2894060687f010::t_4eb42c79ae98dc 109
+  s_2894060687f010::t_3d49b4cd676b84 4
+  s_2894060687f010::t_cd649eab1432c9 75
+  s_2894060687f010::t_b7a8fa0a54d290 134
+  s_2894060687f010::t_403f500c8bed02 5,18,31
+  s_2894060687f010::t_78487f927e77fd 44
+  s_2894060687f010::t_eeeed8c4da1730 62
+apps/dataexplorer/src/lib/rest-export/build-toolkit-inventory.ts
+  s_2894060687f010::t_ce67bddcfbcdf6 445-451,455-457,467,472
+  s_2894060687f010::t_72ce546c916ea2 146-157
+  s_2894060687f010::t_3d49b4cd676b84 158,876-880
+  s_2894060687f010::t_faf5eb14aa0c97 729,732-733,737
+  s_2894060687f010::t_145bbd7e46c28f 919-924,926
+  s_2894060687f010::t_245a97bd9d74f2 11,28-29
+  s_2894060687f010::t_f1b71e4cbbe18c 857-863,865,867,872-875,881-884,887-888,890-895
+  s_2894060687f010::t_9d0f177cad9d50 495,513,529,547,564,584,602,623,643,660,677,694,701-703,716-720
+apps/dataexplorer/src/components/RestExportBuilder/RestExportBuilder.tsx
+  s_2894060687f010::t_13eaf1319c3ec6 347
+  s_2894060687f010::t_ee729a542a422c 11,14
+  s_2894060687f010::t_782b11dfa89bca 58-68
+  s_2894060687f010::t_b9c06870738c7b 281,288
+  s_2894060687f010::t_3d49b4cd676b84 171
+  s_2894060687f010::t_49b239fb5dc83f 148-163,165
+  s_2894060687f010::t_f1f79363488d09 82
+  s_2894060687f010::t_639b1a0e6e983b 93
+  s_2894060687f010::t_a48c3e8e9824fc 184
+  s_2894060687f010::t_b66a41b3676729 277,282-287,290,293-300,308-327
+apps/dataexplorer/src/lib/rest-export/build-toolkit-inventory.test.ts
+  s_2894060687f010::t_dddb9f481edef9 349-428
+apps/dataexplorer/src/lib/rest-export/toolkit-types.ts
+  s_2894060687f010::t_f660927959f0bc 7-8
+  s_2894060687f010::t_f4e64de9379609 96-97,111-115
+apps/dataexplorer/src/lib/rest-export/catalog-member-functions.ts
+  s_2894060687f010::t_9593c0a1daa793 1-28
+apps/dataexplorer/src/components/RestExportBuilder/RestExportVariablesPanel.tsx
+  s_2894060687f010::t_1e1223eb667859 67-71
+  s_2894060687f010::t_47b33fa7c5f64e 4,15,25
+apps/dataexplorer/src/components/RestExportBuilder/RestExportSelectableList.tsx
+  s_2894060687f010::t_547307f1a38a4b 1-141
+apps/dataexplorer/src/i18n/fr.ts
+  s_2894060687f010::t_5c01b9eadec155 1894
+  s_2894060687f010::t_306a22b5745c65 1902-1903
+  s_2894060687f010::t_c8ad7e5cbf9685 1935-1940
+  s_2894060687f010::t_c6565cc967edac 1929-1934,1941-1942
+apps/dataexplorer/src/lib/rest-export/toolkit-emoji.ts
+  s_2894060687f010::t_9986215cd11778 263-267
+  s_2894060687f010::t_86602e06edcd7b 115
+apps/docs/guide/rest-export.md
+  s_2894060687f010::t_87225c355acb96 24
+  s_2894060687f010::t_ab059d1726cfe7 53
+  s_2894060687f010::t_a9800be1894f80 19
+  s_2894060687f010::t_3de2b628011708 25-26
+  s_2894060687f010::t_7dfdf152fc5538 27
+  s_2894060687f010::t_a2343b95b5077c 28
+apps/dataexplorer/src/i18n/es.ts
+  s_2894060687f010::t_401f4785ccaebb 1925-1929
+  s_2894060687f010::t_42e819b5a81872 1919-1924,1930-1931
+  s_2894060687f010::t_f277431b7cd36f 1884
+  s_2894060687f010::t_cbad0bdd627cad 1892-1893
+apps/dataexplorer/src/lib/rest-export/catalog-member-functions.test.ts
+  s_2894060687f010::t_5c110922d4d2bd 1-20,22-39,41-43
+  s_4d45f3aa1cad78::t_3d3363723893a9 21
+  s_2894060687f010::t_9fa851815e9890 40
+apps/dataexplorer/src/lib/rest-export/index.ts
+  s_2894060687f010::t_ee801136e5cd8f 3-7
+  s_2894060687f010::t_ce72840a888929 17
+  s_2894060687f010::t_e12115c110f7c4 54
+apps/dataexplorer/src/lib/rest-export/toolkit-defaults.ts
+  s_2894060687f010::t_779b10469f87f8 62
+  s_2894060687f010::t_71138d5705a49a 46-47
+  s_2894060687f010::t_35834c56de4f70 2-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "e70e2c44cfde116547ed580d9ec15d11ff21595b",
+  "prompts": {},
+  "sessions": {
+    "s_2894060687f010": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "9a822598-b8f1-4978-a168-e26d6e4b40cb",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_4d45f3aa1cad78": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "93ad3a37-974e-4829-91f4-4a684376c5c9",
+        "model": "grok-4.5"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
