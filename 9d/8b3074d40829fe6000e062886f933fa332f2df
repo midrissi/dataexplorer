@@ -1,0 +1,87 @@
+packages/e2e/scripts/doc-screenshot-capture.ts
+  s_9d4bd72119bc84::t_3f04f6000f04af 698-699
+  s_9d4bd72119bc84::t_b53dcc363c292e 73
+  s_9d4bd72119bc84::t_48afbbef7eeb14 541-542,551,554
+  s_9d4bd72119bc84::t_fe7a7d030c57d2 719
+apps/docs/.vitepress/data/tables.ts
+  s_9d4bd72119bc84::t_ba0266cf0f34b1 55
+packages/e2e/tests/pages/rest-export.page.ts
+  s_9d4bd72119bc84::t_f10a81886fc43e 28
+  s_9d4bd72119bc84::t_27e72f1fd480eb 44-48
+  s_9d4bd72119bc84::t_b28be6ee18df60 1-27,29-43,49-51
+apps/docs/guide/rest-export.md
+  s_9d4bd72119bc84::t_db8024f804d5a9 1-8,11-49
+  s_9d4bd72119bc84::t_615f17ee009cbf 9-10
+apps/docs/guide/mobile.md
+  s_9d4bd72119bc84::t_ee2f5b1d057f14 7
+packages/e2e/tests/pages/app.page.ts
+  s_9d4bd72119bc84::t_0e7e10b22e6560 15
+  s_9d4bd72119bc84::t_891dcf92c06874 46
+  s_9d4bd72119bc84::t_01c2e3686107d2 67
+packages/e2e/tests/pages/dataclass-view.page.ts
+  s_9d4bd72119bc84::t_f8a56d1572ad19 4,6-8,10-12
+  s_9d4bd72119bc84::t_82050348f963ee 34-38,43
+apps/docs/guide/index.md
+  s_9d4bd72119bc84::t_0fae8f214af4ed 11
+  s_9d4bd72119bc84::t_d87c00f2c27a61 23
+apps/docs/.vitepress/theme/components/HomeLanding.vue
+  s_9d4bd72119bc84::t_476d684592777d 207-208
+  s_9d4bd72119bc84::t_003010f8e173a2 227
+  s_9d4bd72119bc84::t_339bf93e7c893a 75-84
+  s_9d4bd72119bc84::t_5627b66809c04c 146-147
+  s_9d4bd72119bc84::t_e87035b8782cc1 214
+  s_9d4bd72119bc84::t_bb9a8fab173083 141-145,148-149
+  s_9d4bd72119bc84::t_65094eafa82980 67-72
+apps/dataexplorer/src/content/release-notes.es.md
+  s_9d4bd72119bc84::t_8b6a636dc1d051 9
+  s_9d4bd72119bc84::t_b21ece0d285945 48
+  s_9d4bd72119bc84::t_ed6cb2ec4d1159 55-57
+  s_9d4bd72119bc84::t_95dacee726eedc 22-28
+scripts/doc-screenshots.ts
+  s_9d4bd72119bc84::t_d83d3fad678e80 61
+packages/e2e/tests/pages/method-executor.page.ts
+  s_9d4bd72119bc84::t_211415655a9141 26-34
+  s_9d4bd72119bc84::t_cd0402cf84a5cf 8
+apps/docs/guide/http-client.md
+  s_9d4bd72119bc84::t_a1db5452bf5e06 86-89
+apps/dataexplorer/src/content/release-notes.md
+  s_9d4bd72119bc84::t_60cead5618c08b 9
+  s_9d4bd72119bc84::t_3ac761e03e7641 48
+  s_9d4bd72119bc84::t_3bdc6012b6a633 22-28
+  s_9d4bd72119bc84::t_8b14fd4a56c4d3 55-57
+apps/dataexplorer/src/content/release-notes.fr.md
+  s_9d4bd72119bc84::t_cb46ffc8298166 55-57
+  s_9d4bd72119bc84::t_450265bbf98994 9
+  s_9d4bd72119bc84::t_c925ad4df755e8 22-28
+  s_9d4bd72119bc84::t_2d1b9ca1e48b0b 48
+packages/e2e/tests/pages/index.ts
+  s_9d4bd72119bc84::t_a6a291e6f974ed 19
+packages/e2e/scripts/capture-docs-screenshots.ts
+  s_9d4bd72119bc84::t_57a7596bbc9153 260-270,272-277
+  s_9d4bd72119bc84::t_f0fea402546eb0 271
+apps/docs/guide/tabs.md
+  s_9d4bd72119bc84::t_6d214495ccf264 20
+apps/docs/guide/method-executor.md
+  s_9d4bd72119bc84::t_170e5ab77e7231 40-43
+apps/docs/guide/development.md
+  s_9d4bd72119bc84::t_ea596efaaea8e7 33
+apps/docs/.vitepress/config.ts
+  s_9d4bd72119bc84::t_2f1a501b977f3a 81
+  s_9d4bd72119bc84::t_59dda6a0424748 57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "9d8b3074d40829fe6000e062886f933fa332f2df",
+  "prompts": {},
+  "sessions": {
+    "s_9d4bd72119bc84": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "5352ba17-519b-48c4-8cc5-d3f92242714d",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
