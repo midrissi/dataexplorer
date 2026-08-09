@@ -1,0 +1,37 @@
+apps/dataexplorer/src/lib/postman/emit-openapi.test.ts
+  s_9d4bd72119bc84::t_b266ed058ca1e1 74,77
+  s_9d4bd72119bc84::t_261d57eb9ab52a 75-76,78-80
+apps/dataexplorer/src/lib/rest-export/toolkit-docs.test.ts
+  s_9d4bd72119bc84::t_8114cc462a0e70 8
+  s_9d4bd72119bc84::t_54e8369e002645 13-18
+apps/dataexplorer/src/lib/rest-export/emit-openapi.test.ts
+  s_9d4bd72119bc84::t_700856d358b6b0 48
+  s_9d4bd72119bc84::t_11ef3038b4927b 49-54
+apps/dataexplorer/src/lib/rest-export/emit-openapi.ts
+  s_9d4bd72119bc84::t_f96f6b09bb9d53 169
+  s_9d4bd72119bc84::t_c593f76c0e7266 2
+apps/dataexplorer/src/lib/postman/emit-openapi.ts
+  s_9d4bd72119bc84::t_c90945f081d49c 10
+  s_9d4bd72119bc84::t_83154375e9763d 245
+apps/dataexplorer/src/lib/rest-export/toolkit-docs.ts
+  s_9d4bd72119bc84::t_5ed219b9423c14 8-19
+  s_9d4bd72119bc84::t_5c0b4bcd291cfe 7
+apps/dataexplorer/src/lib/rest-export/index.ts
+  s_9d4bd72119bc84::t_c77a45aa8f2897 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "43d507776d27fe18603947735e8b7ca13f6882ed",
+  "prompts": {},
+  "sessions": {
+    "s_9d4bd72119bc84": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "5352ba17-519b-48c4-8cc5-d3f92242714d",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
