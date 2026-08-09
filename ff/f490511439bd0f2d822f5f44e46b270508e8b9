@@ -1,0 +1,30 @@
+apps/dataexplorer/src/components/MethodExecutor/EntitySelectionResult.tsx
+  s_9d4bd72119bc84::t_b9cd5269d1cada 43-51
+  s_9d4bd72119bc84::t_2baa83ae6ff343 54-55
+  s_9d4bd72119bc84::t_432b9c12d1d754 52-53
+apps/dataexplorer/src/i18n/en.ts
+  s_9d4bd72119bc84::t_56c35c8a44c1f0 727-730
+apps/dataexplorer/src/i18n/fr.ts
+  s_9d4bd72119bc84::t_7242abf3a23aa7 738-741
+apps/dataexplorer/src/i18n/es.ts
+  s_9d4bd72119bc84::t_e11ce57c6b4823 737-740
+apps/dataexplorer/src/components/MethodExecutor/EmptyEntitySelection.tsx
+  s_9d4bd72119bc84::t_15960a9160bd31 2,9-10,14-16,20-21,28-39,46-52,54-61
+  s_9d4bd72119bc84::t_5130ee33322e72 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "fff490511439bd0f2d822f5f44e46b270508e8b9",
+  "prompts": {},
+  "sessions": {
+    "s_9d4bd72119bc84": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "5352ba17-519b-48c4-8cc5-d3f92242714d",
+        "model": "grok-4.5"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
