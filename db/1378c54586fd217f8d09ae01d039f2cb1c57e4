@@ -1,0 +1,84 @@
+apps/dataexplorer/src/components/Console/NetworkEntry.tsx
+  s_0fb4f809b92d81::t_8a1516932a97b3 31
+  s_0fb4f809b92d81::t_23e3fca876224c 287-288
+  s_0fb4f809b92d81::t_69f8ce2b910fc4 2,10
+  s_0fb4f809b92d81::t_6930e77e2d4cb7 3-9,20
+  s_0fb4f809b92d81::t_6d45e544c64a86 101-105
+  s_0fb4f809b92d81::t_a402d88c1ad8e5 284-286,289-301
+  s_0fb4f809b92d81::t_3ecaa274da4346 29-30,32-41,59-65
+apps/dataexplorer/src/components/TriStateIconButton.tsx
+  s_0fb4f809b92d81::t_a6202c5f51a883 1-9,90
+  s_0fb4f809b92d81::t_593ce5ba9e58ea 127
+  s_0fb4f809b92d81::t_186d13f17b15e7 10-16,24-40,42-46,49-53,56-57,59,69-78,82-89,94-95,97-101,108-111,113-126,128
+  s_0fb4f809b92d81::t_636945a98b23fb 17-23,41,47-48,54-55,58,60-68,79-81,91-93,96,102-107,112
+apps/dataexplorer/src/i18n/es.ts
+  s_0fb4f809b92d81::t_9adecc48e1f26c 206
+  s_0fb4f809b92d81::t_9e4ab8c4522266 207
+apps/dataexplorer/src/i18n/fr.ts
+  s_0fb4f809b92d81::t_4b5a5dabfd0de3 207
+  s_0fb4f809b92d81::t_4afbda730dd15a 206
+packages/ui/src/monaco-loader.ts
+  s_0fb4f809b92d81::t_879bbfa8a9c476 1
+  s_0fb4f809b92d81::t_d0234937d8104b 2-39
+apps/dataexplorer/src/i18n/en.ts
+  s_0fb4f809b92d81::t_01a15022c45272 201
+  s_0fb4f809b92d81::t_84f24f89ec3735 202
+apps/dataexplorer/src/components/RestExportBuilder/RestExportTriStateIconButton.tsx
+  s_0fb4f809b92d81::t_b6eace0ecba822 1-2
+apps/dataexplorer/src/components/Console/ConsolePanel.tsx
+  s_0fb4f809b92d81::t_824609c0a8c520 46
+  s_0fb4f809b92d81::t_a5409218dac54f 119
+  s_0fb4f809b92d81::t_570a77ca99499b 183
+  s_0fb4f809b92d81::t_8f12b4b4ca8e0a 14
+apps/dataexplorer/vite.config.ts
+  s_0fb4f809b92d81::t_727cb95dd3e424 68-70
+patches/monaco-editor@0.55.1.patch
+  s_0fb4f809b92d81::t_c4084e9380f998 2,55-95
+  s_0fb4f809b92d81::t_417d375f4bdba3 1,3-54
+apps/mobile/vite.config.ts
+  s_0fb4f809b92d81::t_362665e00b29de 64
+packages/ui/src/components/code-editor.tsx
+  s_0fb4f809b92d81::t_056b7b2d8d971a 19
+  s_0fb4f809b92d81::t_c033f6730c0d2a 1114-1115
+  s_0fb4f809b92d81::t_86afabbb3e2c23 20
+  s_0fb4f809b92d81::t_16b338db34fdc2 1116
+apps/dataexplorer/src/components/Console/ObjectTree.tsx
+  s_0fb4f809b92d81::t_924638353399c5 15,22
+  s_0fb4f809b92d81::t_08654250e94c59 428
+  s_0fb4f809b92d81::t_2059ac37d2a451 20,24
+  s_0fb4f809b92d81::t_2bac289684ed6a 1
+  s_0fb4f809b92d81::t_bfe958bb337d55 460,468-469
+  s_0fb4f809b92d81::t_c43dd1c73fe4cf 465-467,470-473,475-481,484
+  s_0fb4f809b92d81::t_1f7602a6fe2bdb 391-392
+package.json
+  s_0fb4f809b92d81::t_417d375f4bdba3 66-67
+packages/ui/src/vite-env.d.ts
+  s_0fb4f809b92d81::t_688c1a90dd9230 1-7
+apps/dataexplorer/src/lib/object-tree-size.test.ts
+  s_0fb4f809b92d81::t_fdfbce5da81d1b 1-20
+apps/desktop/vite.config.ts
+  s_0fb4f809b92d81::t_d6db25b1be5087 63-65,68
+apps/dataexplorer/src/lib/object-tree-size.ts
+  s_0fb4f809b92d81::t_32ef722bbd4e4a 1-41
+packages/ui/src/monaco-context-menu-paste.ts
+  s_0fb4f809b92d81::t_4123fcfeab70e0 23-71,73-74
+  s_0fb4f809b92d81::t_89ca2d0f59ca26 2,12-13,72
+  s_0fb4f809b92d81::t_552f8a3ee826d3 3-11,77
+  s_0fb4f809b92d81::t_6ee40bf21effac 1,14-22,75-76,78-92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "db1378c54586fd217f8d09ae01d039f2cb1c57e4",
+  "prompts": {},
+  "sessions": {
+    "s_0fb4f809b92d81": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a444d762-67a4-4c55-9eb5-a54a4ffa9ab0",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
