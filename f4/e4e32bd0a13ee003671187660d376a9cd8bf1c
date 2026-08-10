@@ -1,0 +1,48 @@
+apps/dataexplorer/src/i18n/fr.ts
+  s_c88a4263421779::t_6863d19e339186 1050
+apps/dataexplorer/src/components/Environments/EnvSwitcher.tsx
+  s_c88a4263421779::t_466293ae1e9236 219
+  s_c88a4263421779::t_20068cc6b9ba3f 559-560
+  s_c88a4263421779::t_19376e551bd3ac 286-287
+  s_c88a4263421779::t_fae0259586ef34 12-22,31-32,55-64,95,98,107,110,162-163,165,172,177-180,195,201,206-216,229,231,239-285,288-397,434-439,448,450,455-457,475-494,510,529-540,542-547,561-573,576,581,602,620,642-643,645
+  s_c88a4263421779::t_37fea37dc1d25b 528
+apps/dataexplorer/src/i18n/en.ts
+  s_c88a4263421779::t_7d70878a506b42 1028
+apps/dataexplorer/src/i18n/es.ts
+  s_c88a4263421779::t_33602b84e4be2e 1047
+apps/dataexplorer/src/components/Environments/EnvironmentsPage.tsx
+  s_c88a4263421779::t_77c65cb6715f56 162,243-261,280,526
+  s_c88a4263421779::t_42a82a55f3207b 501,524
+  s_c88a4263421779::t_f9e8e97d1500a4 279,281-282
+  s_c88a4263421779::t_82188c425719fa 582-583,585
+  s_c88a4263421779::t_1dc71a45fad509 35-36
+  s_c88a4263421779::t_b12b7a3acf9f79 584
+  s_c88a4263421779::t_321c8c6076c66f 242
+  s_c88a4263421779::t_271917e7c3e776 278
+  s_c88a4263421779::t_78bb2aa30a9071 502
+  s_c88a4263421779::t_0cd8ba2441f640 521-523
+  s_c88a4263421779::t_82f3c0c6e9ae17 525
+  s_c88a4263421779::t_0230615d8af936 527-528
+  s_c88a4263421779::t_e6488a812dc7b4 581
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "f4e4e32bd0a13ee003671187660d376a9cd8bf1c",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_c88a4263421779": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "50469402-0337-4818-9fc2-567331dc5f5f",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
