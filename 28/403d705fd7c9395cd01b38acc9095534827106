@@ -1,0 +1,126 @@
+apps/dataexplorer/src/i18n/es.ts
+  s_c88a4263421779::t_3a10d39221521a 2213,2222-2230
+  s_c88a4263421779::t_371f94bcc3d170 1729-1730
+  s_c88a4263421779::t_7368528f340a6a 1731-1737
+  s_c88a4263421779::t_89679a0a735ec1 1738-1745
+apps/dataexplorer/src/lib/env/dynamic.test.ts
+  s_c88a4263421779::t_72d4b772aa953c 45-47
+  s_c88a4263421779::t_52b7b0a1853849 25
+packages/ui/src/components/templated-text-input.tsx
+  s_c88a4263421779::t_1739ce3ffdbaa0 363
+  s_c88a4263421779::t_b9cecf420e5fcc 375
+  s_c88a4263421779::t_f4a278c1bc4510 182,191-192,206-207,214-216,220-231,233-236,242-243,246,265,272,279,314,323,337-338,345-349,351,353,362,364,367,373-374,377,396,403,409
+  s_c88a4263421779::t_ea8ce66b828b66 232
+  s_c88a4263421779::t_5c5e796b56b030 78-129,136,148
+  s_c88a4263421779::t_6883cf81f2cf8a 244
+  s_c88a4263421779::t_f33cf99f53136f 53-57,74
+  s_c88a4263421779::t_bd1c959de52cc5 219
+  s_c88a4263421779::t_0648b1e630ea62 245
+  s_c88a4263421779::t_2f4ebbee893b58 350
+  s_c88a4263421779::t_971ed2375503c3 376
+apps/dataexplorer/src/lib/env/coerce-entity-data.ts
+  s_c88a4263421779::t_e856d75e3f9ce3 1-78
+apps/dataexplorer/src/i18n/fr.ts
+  s_c88a4263421779::t_4b2b0682680101 2224,2233-2241
+  s_c88a4263421779::t_3c39e4f7f331f0 1746-1753
+  s_c88a4263421779::t_4775067a678dc9 1737-1738
+  s_c88a4263421779::t_26c69bfb97d719 1739-1745
+packages/ui/src/components/date-picker-utils.test.ts
+  s_c88a4263421779::t_3f187d463dd388 1-48
+apps/dataexplorer/src/store/index.test.ts
+  s_c88a4263421779::t_3eeec8cc4b7cc5 195-201
+apps/dataexplorer/src/store/index.ts
+  s_c88a4263421779::t_f064893fad9730 110
+  s_c88a4263421779::t_5458271b3a7127 473,478
+apps/dataexplorer/src/components/EntityForm.tsx
+  s_c88a4263421779::t_737f596a8043d1 1,18
+  s_c88a4263421779::t_827429a4dee1a1 514-515,527,529-531
+  s_c88a4263421779::t_978d6e2f952036 609-616
+  s_c88a4263421779::t_35e3a9607c4bba 654-655,666,669
+  s_c88a4263421779::t_e64e78b29e5f26 19
+  s_c88a4263421779::t_26879719b34903 532
+  s_c88a4263421779::t_0de984774a0b1d 617
+  s_c88a4263421779::t_f261734b0936fb 670
+packages/ui/src/components/date-picker-utils.ts
+  s_c88a4263421779::t_1c7b53a7b48697 1-44,53-84,113-157
+  s_c88a4263421779::t_237361d9a5f5b6 85-112
+  s_c88a4263421779::t_6b15e9b9dc1431 45-52
+apps/dataexplorer/src/lib/api.ts
+  s_c88a4263421779::t_1ab618fbcbf228 20
+  s_c88a4263421779::t_5f84e257540e86 830-835,856-861
+packages/ui/src/components/env-template-autocomplete-ui.tsx
+  s_c88a4263421779::t_41fda7715e981c 307
+  s_c88a4263421779::t_7477c21d602894 205
+  s_c88a4263421779::t_97e781dca8c617 201,207-213
+  s_c88a4263421779::t_3b60f6b8f12a8d 361-363
+  s_c88a4263421779::t_0f597dd4b868d5 111,118-119
+packages/ui/src/components/env-template-autocomplete.ts
+  s_c88a4263421779::t_6925c8182c9df0 36,43-51
+packages/ui/src/components/env-variable-chip.tsx
+  s_c88a4263421779::t_a6add7b2085c17 131
+apps/dataexplorer/src/lib/env/coerce-entity-data.test.ts
+  s_c88a4263421779::t_56e146b39b3de4 1-59
+apps/dataexplorer/src/components/EntityFormValueOrTemplateField.tsx
+  s_c88a4263421779::t_0bb71261efd383 1,12,143-144
+  s_c88a4263421779::t_f589a121041a18 82,85-98
+  s_c88a4263421779::t_34f74efea82dd5 2,4-11,14-81,83-84,99-142,145-175,177,183-198
+  s_c88a4263421779::t_739a4ecd2615d8 3,13
+  s_c88a4263421779::t_0ac4de7755bedb 176,178-182
+packages/ui/src/components/date-picker.tsx
+  s_c88a4263421779::t_62c83252baca48 99-100,102-103,105
+  s_c88a4263421779::t_d85ab8cdfc51c2 10
+  s_c88a4263421779::t_f5a37002b0eac2 225-226,229-230,243-245,257,277,282-283
+  s_c88a4263421779::t_18097a73547f5e 20,125,186
+  s_c88a4263421779::t_3fb461530f6427 1-9,11-19,21-98,101,104,106-112,115-116,124,126-168,170-185,187-190,199-224,227-228,284-321
+  s_c88a4263421779::t_4c2f7032cdee7b 191-198
+  s_c88a4263421779::t_38e781ae15f51a 231-242,246-256,258-276,278-281
+  s_c88a4263421779::t_7eec4c693ec7b5 113-114,117-123
+  s_c88a4263421779::t_0369beaf140ae6 169
+packages/ui/src/components/env-template-autocomplete.test.ts
+  s_c88a4263421779::t_cc32d4e91cd7e3 55-57,62,64-68,71-73
+packages/ui/src/index.ts
+  s_c88a4263421779::t_beecca944ffda1 30
+  s_c88a4263421779::t_412d025cf72774 17-29,32-39
+  s_c88a4263421779::t_68974319a534f3 31
+apps/dataexplorer/src/lib/env/dynamic.ts
+  s_c88a4263421779::t_2e86fb50523c18 475-478
+apps/dataexplorer/src/components/EntityList.tsx
+  s_c88a4263421779::t_c0d4944501b852 1474-1480
+apps/dataexplorer/src/components/EntityViewer/FormView.tsx
+  s_c88a4263421779::t_114791dfcec098 266,268-270,272-282
+  s_c88a4263421779::t_76c2662fdf5267 53
+  s_c88a4263421779::t_8f9e8574738c34 4,23
+apps/dataexplorer/src/i18n/en.ts
+  s_c88a4263421779::t_e644d5a2739d7d 1710-1717
+  s_c88a4263421779::t_d2677c6bdce9a1 1703-1709
+  s_c88a4263421779::t_7617b15e57ff94 2182,2190-2198
+  s_c88a4263421779::t_e0d57cfa798098 1701-1702
+apps/dataexplorer/src/components/CreateEntityDialog.tsx
+  s_c88a4263421779::t_a3e47dec608da1 10,12-17,38-40,56-58,93,101,114,130-132,145,153-157,159-162,165,167,284-288,332,464-512,514-518
+  s_c88a4263421779::t_003a7feea2e37c 133-144,146,163-164
+  s_c88a4263421779::t_660103066db6a6 67-69
+  s_c88a4263421779::t_bd4d98a0401631 59-60
+  s_c88a4263421779::t_51d1ec627f15d3 91-92
+  s_c88a4263421779::t_f34eb9380e21cb 151-152
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "28403d705fd7c9395cd01b38acc9095534827106",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_c88a4263421779": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "50469402-0337-4818-9fc2-567331dc5f5f",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
