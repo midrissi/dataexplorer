@@ -1,0 +1,38 @@
+packages/ui/src/components/editor-prefs.ts
+  s_0fb4f809b92d81::t_426046c305c41c 14
+packages/ui/src/components/code-editor.tsx
+  s_0fb4f809b92d81::t_bc1e038a41f88e 406-409
+  s_0fb4f809b92d81::t_b45af367077c7f 1163,1170-1171
+  s_0fb4f809b92d81::t_57a85a210a6018 531-532,539-540,562,622,627,650-652
+  s_0fb4f809b92d81::t_4e5e289b11ae7c 601,604,611
+  s_0fb4f809b92d81::t_80fdc4b5ee24aa 669-674
+  s_0fb4f809b92d81::t_5183d3f207a64c 1165-1169,1172-1173
+  s_0fb4f809b92d81::t_7eaaaed2f95c48 1192
+  s_0fb4f809b92d81::t_799410e56a0be9 1162
+  s_0fb4f809b92d81::t_4c05789a0e5f10 512-514
+  s_0fb4f809b92d81::t_d5fd92d3ef0838 533-534,541-543,564-566,617
+  s_0fb4f809b92d81::t_e94c8f4260eab5 1151-1152,1155-1157
+  s_0fb4f809b92d81::t_b77084ab9e1db9 591-600,602-603,605-610,612-616,628-649
+  s_0fb4f809b92d81::t_887bbadf2fdd2a 563
+  s_0fb4f809b92d81::t_73b223cd89735d 675
+apps/dataexplorer/src/components/Terminal/TerminalComposer.tsx
+  s_0fb4f809b92d81::t_faa7cf76d40dea 21-26,33-34,94,96,104-106,111,170,190-245,295,306,314,325-328,330-334,340
+  s_0fb4f809b92d81::t_8d2d67a1a17790 297,319
+  s_0fb4f809b92d81::t_95cf09a2e7aeb0 301-305,308-313,329
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "c1913a3ef48105a54c8e129562a0fe48309254ed",
+  "prompts": {},
+  "sessions": {
+    "s_0fb4f809b92d81": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a444d762-67a4-4c55-9eb5-a54a4ffa9ab0",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
