@@ -1,0 +1,29 @@
+packages/ui/src/components/templated-text-input.tsx
+  s_c88a4263421779::t_160431d7c32326 211-213,216,218-223
+  s_c88a4263421779::t_877f40abce790e 349-351,354,356-361
+apps/dataexplorer/src/components/Environments/EnvTemplatePlaygroundDialog.tsx
+  s_c88a4263421779::t_541c6645a21378 63-64,66-68,71
+  s_c88a4263421779::t_16a34fb7a89617 174-176
+  s_c88a4263421779::t_769f15b904aa09 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "3258a2ac1e7323101fa0e2bde70da30f43d33782",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_c88a4263421779": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "50469402-0337-4818-9fc2-567331dc5f5f",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
