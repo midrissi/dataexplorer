@@ -1,0 +1,82 @@
+apps/dataexplorer/src/components/MethodExecutor/MethodExecutor.tsx
+  s_057b8be3ff9a3b::t_c1eb835ef874a2 588-589,593-597
+  s_057b8be3ff9a3b::t_c45c0751053e6c 824-825,831-832
+  s_057b8be3ff9a3b::t_e4fd9979540af9 66-67,102-110,120-141,168,185
+  s_057b8be3ff9a3b::t_3f6f0caeec247e 68
+  s_057b8be3ff9a3b::t_76ec18713f31cd 644-645,659-660
+  s_057b8be3ff9a3b::t_127bcbd78f2cf0 227-229,232-240,267-281,284-289
+  s_057b8be3ff9a3b::t_bcae02584d5ab2 666
+  s_057b8be3ff9a3b::t_27fe0859610e7c 724
+  s_057b8be3ff9a3b::t_f1797a7985d20d 717-720,732-736
+  s_057b8be3ff9a3b::t_23fa887a35b8ad 290
+apps/dataexplorer/src/store/favourite-meta.ts
+  s_057b8be3ff9a3b::t_61ba6565c046d9 51-81
+apps/dataexplorer/src/store/favourite-meta.test.ts
+  s_057b8be3ff9a3b::t_9047f8670f932a 43-49
+  s_057b8be3ff9a3b::t_cad4124302def6 5
+apps/dataexplorer/src/i18n/es.ts
+  s_057b8be3ff9a3b::t_5da0a8057bd74d 1857
+  s_057b8be3ff9a3b::t_d53613fa6dae4b 655,963
+apps/dataexplorer/src/components/HttpClient/HttpRequestFavourites.tsx
+  s_057b8be3ff9a3b::t_b3b1bd3be95340 243-246
+  s_057b8be3ff9a3b::t_801f9db4a8229a 55,66,121-122,137,145
+  s_057b8be3ff9a3b::t_3dbd5fe97de37a 141
+  s_057b8be3ff9a3b::t_2fd882578ccbc5 238
+apps/dataexplorer/src/components/MethodExecutor/MethodFavourites.tsx
+  s_057b8be3ff9a3b::t_a376e2c5d26ee4 149
+  s_057b8be3ff9a3b::t_989de2167b1fae 58,69,129-130,145,153
+  s_057b8be3ff9a3b::t_11d834a500c3b6 250-253
+  s_057b8be3ff9a3b::t_d39754ef997799 245
+apps/dataexplorer/src/components/HttpClient/HttpClient.tsx
+  s_057b8be3ff9a3b::t_9a78f351ec701d 272
+  s_057b8be3ff9a3b::t_273439221d4440 701
+  s_057b8be3ff9a3b::t_17cba72728d132 814-815,818-820,823-829
+  s_057b8be3ff9a3b::t_745ebba84e484b 242-250,270-271,276-289
+  s_057b8be3ff9a3b::t_4520b8b90ac2ef 452-454,456-487
+  s_057b8be3ff9a3b::t_d066ab1619131b 669
+  s_057b8be3ff9a3b::t_ec89ab62015bf0 662-663,679-680,694-695,713-714
+apps/dataexplorer/src/store/method-favourites.test.ts
+  s_057b8be3ff9a3b::t_24e7e5c968b08e 78-87,89-97
+  s_057b8be3ff9a3b::t_a3e9dcd4f15fe7 55-77
+  s_057b8be3ff9a3b::t_f8c4b579d92e7c 88
+apps/dataexplorer/src/i18n/fr.ts
+  s_057b8be3ff9a3b::t_e4699b0c366ef9 1866
+  s_057b8be3ff9a3b::t_6ffabc5df3f35e 656,965
+apps/dataexplorer/src/store/method-favourites.ts
+  s_057b8be3ff9a3b::t_34eadeac9b06e5 5,7,30-31,80-103
+  s_057b8be3ff9a3b::t_3a173cc6d9c374 26-29,39-42,49-71,73-79,104
+apps/dataexplorer/src/i18n/en.ts
+  s_057b8be3ff9a3b::t_30a43e400db72a 643,947
+  s_057b8be3ff9a3b::t_81f04355957a4f 1829
+apps/dataexplorer/src/components/SavedListPanel/SavedListRow.tsx
+  s_057b8be3ff9a3b::t_9db862c30f3d37 2,20-21,41-42,50,71-85
+  s_057b8be3ff9a3b::t_2d50e0a5f34b4a 86
+apps/dataexplorer/src/store/http-request-favourites.ts
+  s_057b8be3ff9a3b::t_56737aa7dc7d97 5,7,30-31,79-102
+  s_057b8be3ff9a3b::t_0de8c54269e5f7 26-29,39-42,48-70,72-78,103
+apps/dataexplorer/src/store/http-request-favourites.test.ts
+  s_057b8be3ff9a3b::t_029f667bc4e1fe 82
+  s_057b8be3ff9a3b::t_034a8b5e961e54 54-71
+  s_057b8be3ff9a3b::t_27eb6c85e67b54 72-81,83-91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "9b92f817e524fe5b67cc60ad634675113ff5107f",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_057b8be3ff9a3b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "4ee99e04-c6aa-4d27-a9af-3c61be9d8d81",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
