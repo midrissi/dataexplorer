@@ -1,0 +1,106 @@
+apps/dataexplorer/src/lib/env/dynamic.ts
+  s_c88a4263421779::t_39e77386fa2627 285-290
+apps/dataexplorer/src/lib/env/monaco-env-templates.ts
+  s_c88a4263421779::t_d92f35e53c21d9 58
+  s_c88a4263421779::t_3c733eeebfca27 3-10,34,36-37,50-53,55-57,67-71,123-133
+  s_c88a4263421779::t_5eebb870ef846f 134-135
+apps/dataexplorer/src/lib/env/index.ts
+  s_c88a4263421779::t_eb92e4e301db87 61-70
+  s_c88a4263421779::t_23dff256bf0656 14
+apps/dataexplorer/src/lib/env/template-helpers.test.ts
+  s_c88a4263421779::t_5effdfc5621e1b 1-49,52-59,63-78,149-156,159-170,172-176,186-192,194-216
+  s_c88a4263421779::t_8d886f486bdd36 50-51
+  s_c88a4263421779::t_9894650475f6fa 177-185
+  s_c88a4263421779::t_e0264774389479 79-86,88-96,98-110,112-122,124-143,145-148
+  s_c88a4263421779::t_dac447bb36a3bf 60-62
+  s_c88a4263421779::t_ab6c3de46961b1 87
+  s_c88a4263421779::t_4471b4c1e8a563 97
+  s_c88a4263421779::t_7bde834b0e0cfa 111
+  s_c88a4263421779::t_2a33a9b6580633 123
+  s_c88a4263421779::t_f689dcadb5ff65 144
+  s_c88a4263421779::t_ec51eb3aca5e92 157-158
+  s_c88a4263421779::t_2fbbf810a16beb 171
+  s_c88a4263421779::t_2d8c732dd4a209 193
+apps/dataexplorer/src/content/terminal-help.md
+  s_c88a4263421779::t_14a3ba35048f3d 67-71,73-74
+  s_c88a4263421779::t_a7071680902047 72
+packages/ui/src/components/env-variable-chip.tsx
+  s_c88a4263421779::t_3cd5da3c4e1abf 142
+  s_c88a4263421779::t_32d6857cc9fcc7 38-42,57
+  s_c88a4263421779::t_35e1ca0d749e5d 140-141,143
+apps/dataexplorer/src/components/Environments/use-templated-env-field-props.ts
+  s_c88a4263421779::t_036e4a19947e78 75-84,94
+  s_c88a4263421779::t_1de97bd863b2e3 4
+apps/dataexplorer/src/components/Environments/EnvTemplatePlaygroundExamples.tsx
+  s_c88a4263421779::t_230c428d8c967b 6,32-38,41-47,54-56
+  s_c88a4263421779::t_fdaa025040430c 39-40
+apps/docs/guide/rest-export.md
+  s_c88a4263421779::t_d58e21efcb168a 27
+apps/docs/guide/terminal.md
+  s_c88a4263421779::t_de05af1d8cd6ed 49
+apps/dataexplorer/src/lib/env/merge-active.ts
+  s_c88a4263421779::t_62db3676f8fc02 2
+  s_c88a4263421779::t_991ab269408d2e 130-140
+apps/docs/scripts/copy-assets.ts
+  s_c88a4263421779::t_4ba58df97e592a 22-26,33
+apps/dataexplorer/src/lib/env/resolve.test.ts
+  s_c88a4263421779::t_0057351d496f40 90-109,147-153,155-163
+  s_c88a4263421779::t_3cf460fc3d5356 154
+apps/docs/guide/environments.md
+  s_c88a4263421779::t_a3988703442cba 101-104,106-109,112,115-117,120
+  s_c88a4263421779::t_70c76ac8402115 105,121
+  s_c88a4263421779::t_6741b20397eb7d 119
+  s_c88a4263421779::t_71099f050b10ab 110-111,113-114,118
+apps/dataexplorer/src/content/release-notes.fr.md
+  s_c88a4263421779::t_0bbab148860b52 20
+  s_c88a4263421779::t_6f81a7c69b3c2d 21
+apps/dataexplorer/src/content/release-notes.md
+  s_c88a4263421779::t_7178f3c5bc3065 21
+  s_c88a4263421779::t_2ec21a2edaa19b 20
+packages/ui/src/components/templated-text-input.tsx
+  s_c88a4263421779::t_41a1de96b57990 112
+  s_c88a4263421779::t_36d377d6aeabc2 113
+apps/dataexplorer/src/i18n/en.ts
+  s_c88a4263421779::t_762ebfba5983ec 1053-1055
+apps/dataexplorer/src/lib/env/template-helpers.ts
+  s_c88a4263421779::t_74342b4a5c8f4e 184
+  s_c88a4263421779::t_52bcb1600dfa1f 47-48,51
+  s_c88a4263421779::t_41fcd2f1e4cdaf 1-46,49-50,52-89,146-147,174-183,185-312,314-415,419-434,438-447
+  s_c88a4263421779::t_235de7d286fca9 90-145,148-173
+  s_c88a4263421779::t_d92f35e53c21d9 313
+  s_c88a4263421779::t_0bc0e375e5c50d 416-418,435-437
+  s_c88a4263421779::t_5832e0e5c6ea5f 448-450
+packages/ui/src/components/env-template-autocomplete.ts
+  s_c88a4263421779::t_80807c42d9fd3f 36-37
+  s_c88a4263421779::t_95cd61ad617f3b 38
+apps/dataexplorer/src/i18n/fr.ts
+  s_c88a4263421779::t_6e7fd910b8fed7 1075-1077
+apps/dataexplorer/src/i18n/es.ts
+  s_c88a4263421779::t_e1b33e863d68c4 1072-1074
+apps/dataexplorer/src/content/release-notes.es.md
+  s_c88a4263421779::t_750c95a263300b 20
+  s_c88a4263421779::t_addba63869842a 21
+apps/dataexplorer/src/lib/env/resolve.ts
+  s_c88a4263421779::t_ad40b9be032dff 8-12,21-30,69-74,77,103-127,130,140,146,154,174-189,193,202,212-220,222
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "b53f6d3d284e870a7aefb4b24cccf66f58eaa895",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_c88a4263421779": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "50469402-0337-4818-9fc2-567331dc5f5f",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
