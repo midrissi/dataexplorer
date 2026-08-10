@@ -1,0 +1,26 @@
+apps/docs/guide/environments.md
+  s_c88a4263421779::t_d003ac9545d197 118,121-123
+apps/docs/guide/terminal.md
+  s_c88a4263421779::t_e43311f53239b1 49-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "f599af221d1d5f1132661ac403f01cdce678d8be",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_c88a4263421779": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "50469402-0337-4818-9fc2-567331dc5f5f",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
