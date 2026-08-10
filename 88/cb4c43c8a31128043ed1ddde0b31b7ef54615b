@@ -1,0 +1,106 @@
+apps/dataexplorer/src/index.css
+  s_0fb4f809b92d81::t_e9958aa01324ed 37-49
+apps/dataexplorer/src/components/QueryBuilder/index.tsx
+  s_0fb4f809b92d81::t_a5c469029f24cf 735
+  s_0fb4f809b92d81::t_3174e1ec1b3b4b 88
+  s_0fb4f809b92d81::t_0857433ea6c175 762
+  s_0fb4f809b92d81::t_a9b67e8d1492f6 586
+  s_0fb4f809b92d81::t_39afc0970bbd88 452-454
+  s_0fb4f809b92d81::t_2a1e194a42beff 667
+  s_0fb4f809b92d81::t_b3b2be6fd6903c 558
+apps/dataexplorer/src/components/EmptyPanel.tsx
+  s_0fb4f809b92d81::t_ddab1557c289f4 226,232,238,241
+packages/orda-language-service/src/__tests__/schema-resolver.test.ts
+  s_0fb4f809b92d81::t_0d50649daf8dbb 5
+  s_0fb4f809b92d81::t_e98bdff33397a6 40-60
+apps/dataexplorer/src/i18n/es.ts
+  s_0fb4f809b92d81::t_ea083b372f449b 81-82
+  s_0fb4f809b92d81::t_2e9467fa811a86 1070
+apps/dataexplorer/src/components/SettingsCard.tsx
+  s_0fb4f809b92d81::t_a2fd25898b6a6e 2,5-13,17,19,24
+apps/dataexplorer/src/components/MobileAppFooter.tsx
+  s_0fb4f809b92d81::t_161c8961c09310 139
+packages/orda-language-service/src/schema/catalog-index.ts
+  s_0fb4f809b92d81::t_e3bcfc618ee3dd 57-58,62-72
+apps/dataexplorer/src/components/EmptyState.tsx
+  s_0fb4f809b92d81::t_d555118191a096 19
+  s_0fb4f809b92d81::t_96433057f97f2b 1,7,9-10,13,34-43
+packages/orda-language-service/src/schema/schema-resolver.ts
+  s_0fb4f809b92d81::t_531b02c1621053 3-8
+  s_0fb4f809b92d81::t_a564723dbc05ab 106
+apps/dataexplorer/src/components/KeyboardShortcutsModal.tsx
+  s_0fb4f809b92d81::t_b49a55a69d4181 236-243
+  s_0fb4f809b92d81::t_b70a9a21c04fed 13
+  s_0fb4f809b92d81::t_0a7949212ba41b 177,249,263-286
+  s_0fb4f809b92d81::t_1e03c64dc94fff 7
+  s_0fb4f809b92d81::t_04a9ee7837d1ca 250-262
+  h_90186079e5a8a0 72
+  s_0fb4f809b92d81::t_4f3b1784ebeab4 126,150-166,170
+apps/dataexplorer/src/i18n/fr.ts
+  s_0fb4f809b92d81::t_6a134a1f13adf8 81-82
+  s_0fb4f809b92d81::t_3f8cf3b4466284 1074
+apps/dataexplorer/src/lib/commands.tsx
+  s_0fb4f809b92d81::t_d17f0298b76886 130
+apps/dataexplorer/src/components/FieldManager/index.tsx
+  s_0fb4f809b92d81::t_a3c4ed50eee1bd 575
+  s_0fb4f809b92d81::t_66c60c8f21f76e 586-587,593,605-606
+  s_0fb4f809b92d81::t_e57ece71204db3 612
+apps/dataexplorer/src/store/tabs.ts
+  s_0fb4f809b92d81::t_c3e6a6d7351816 778,788
+  s_0fb4f809b92d81::t_d91fdd5aa7069b 1284-1287
+  s_0fb4f809b92d81::t_1e3eb2de22ef78 173-182
+  s_0fb4f809b92d81::t_993fd8cea8e8ae 527
+  s_0fb4f809b92d81::t_4491c62587a106 570
+  s_0fb4f809b92d81::t_24bb7247410bbe 766,768,770,772,774-777,779-782,786-787,789
+apps/dataexplorer/src/components/DataclassGraph/DataclassGraph.tsx
+  s_0fb4f809b92d81::t_f8edf29a1c8117 85
+  s_0fb4f809b92d81::t_e0feabf8d10fa7 61
+  s_0fb4f809b92d81::t_aa26a7180c4295 1121,1139-1140,1175-1176
+apps/dataexplorer/src/components/QueryBuilder/orda-providers.test.ts
+  s_0fb4f809b92d81::t_0ea6b9bc76ad52 1-30
+apps/dataexplorer/src/components/QueryBuilder/orda-providers.ts
+  s_0fb4f809b92d81::t_a4f30fbbd77032 1-25
+packages/orda-language-service/src/__tests__/complete.test.ts
+  s_0fb4f809b92d81::t_8b1724e4e00a26 200-221
+apps/dataexplorer/src/App.tsx
+  s_0fb4f809b92d81::t_ef87224826d6fa 173-177
+  s_0fb4f809b92d81::t_1f309179662bf8 235
+apps/dataexplorer/src/i18n/en.ts
+  s_0fb4f809b92d81::t_096e1890fc3c84 76-77
+  s_0fb4f809b92d81::t_b3ccc0fe8b1c7e 1052
+apps/dataexplorer/src/components/SettingsPage.tsx
+  s_0fb4f809b92d81::t_cedc4266e38c34 174-175
+  s_0fb4f809b92d81::t_531f48dd44cba5 327,329,332-339,341-342,350-351
+  s_0fb4f809b92d81::t_d134e73208cd48 1239-1240
+  s_0fb4f809b92d81::t_7f7a968ad1d9f1 328,330-331,340,343-349
+  s_0fb4f809b92d81::t_6db0942635c5ab 176-178
+  s_0fb4f809b92d81::t_0d1aff8c221f69 352-353
+  s_0fb4f809b92d81::t_a2a09e784aa25b 1241-1243
+apps/dataexplorer/src/store/tabs.test.ts
+  s_0fb4f809b92d81::t_c8f7f878ef206e 324-325
+  s_0fb4f809b92d81::t_20153a75ca4dc3 321-323,326-333
+apps/dataexplorer/src/components/Layout.tsx
+  s_0fb4f809b92d81::t_11346b83e6b0da 1039
+  s_0fb4f809b92d81::t_da0e310d3b1816 273
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "88cb4c43c8a31128043ed1ddde0b31b7ef54615b",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_0fb4f809b92d81": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a444d762-67a4-4c55-9eb5-a54a4ffa9ab0",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
