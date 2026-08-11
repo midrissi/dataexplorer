@@ -1,0 +1,86 @@
+apps/dataexplorer/src/components/CreateEntityDialogOptions.tsx
+  s_c88a4263421779::t_9974596b4db59c 50-51,66,70,79,90-115,117
+  s_c88a4263421779::t_a027678a8b0192 1-31,33-49,69,88-89,122-130
+  s_c88a4263421779::t_f0d37d9ef81815 32,52-65,67-68,71-78,80-87,116,118-121
+  s_c88a4263421779::t_afc5a01777897c 131-133
+apps/dataexplorer/src/components/EntityFormTemplatedAttrField.tsx
+  s_c88a4263421779::t_ce922bc5ccbf93 1-39
+apps/dataexplorer/src/lib/env/suggest-field-templates.ts
+  s_c88a4263421779::t_1c2bfce2366f79 67-95,104-105,108,110
+  s_c88a4263421779::t_d1405da4fdca44 167,174,176
+  s_c88a4263421779::t_75b8047cabc897 263-279
+  s_c88a4263421779::t_14dc60164724d9 18,21,34,37
+  s_c88a4263421779::t_af331909303fc1 182-189
+  s_c88a4263421779::t_079f88a2c95606 1-17,19-20,22-33,35-36,38-66,96-103,114-123,131-166,168-173,175,177-181,190-262
+  s_c88a4263421779::t_11d1e6e451f824 106-107,109,111-113,124-130
+  s_c88a4263421779::t_8c046b46161c83 280-282
+apps/dataexplorer/src/components/EntityList.tsx
+  s_c88a4263421779::t_a5a8dac868ca28 1478-1481
+  s_c88a4263421779::t_383e3b4dcb4f24 1475-1477
+apps/dataexplorer/src/i18n/es.ts
+  s_c88a4263421779::t_d222b35bdac3bb 2271-2277
+  s_c88a4263421779::t_018958f5aaf27b 1046
+packages/ui/src/components/env-template-autocomplete-ui.tsx
+  s_c88a4263421779::t_59e0fe0692d551 1
+  s_c88a4263421779::t_ad35c83669cedd 360,374-382,415-423,427-429
+apps/dataexplorer/src/i18n/fr.ts
+  s_c88a4263421779::t_cd4963cb0c5300 1049
+  s_c88a4263421779::t_c7f3b0ba91bbda 2282-2288
+apps/dataexplorer/src/components/Environments/use-templated-env-field-props.ts
+  s_c88a4263421779::t_0541067056d50e 210-211,216
+  s_c88a4263421779::t_20df722833d180 40-44
+  s_c88a4263421779::t_7a84565eb3a7e5 212
+  s_c88a4263421779::t_79c02d2ff7b474 8-10
+  s_c88a4263421779::t_485e954b4175c1 110-119
+  s_c88a4263421779::t_639719e18f1183 7
+apps/dataexplorer/src/components/EntityFormValueOrTemplateField.tsx
+  s_c88a4263421779::t_dae3748d1a12b5 83,90,96-99
+  s_c88a4263421779::t_54dfc56d0cbd2e 212
+  s_c88a4263421779::t_8984e103ae9338 13,20
+apps/dataexplorer/src/lib/env/suggest-field-templates.test.ts
+  s_c88a4263421779::t_7c2106473cad17 1-25,30-59
+  s_c88a4263421779::t_bfb6ef28fe7ce4 26-29
+apps/dataexplorer/src/components/CreateEntityDialog.tsx
+  s_c88a4263421779::t_6946858949aead 24-27
+  s_c88a4263421779::t_f49e353c8a2e18 545-546
+  s_c88a4263421779::t_8db4641695a23d 137-152,156-160,190-200
+  s_c88a4263421779::t_fcb339dc95a4f9 498-523
+  s_c88a4263421779::t_d89c949353d113 587
+  s_c88a4263421779::t_fa1d19e0145432 10
+  s_c88a4263421779::t_fc8ae8ca80d9ef 524
+  s_c88a4263421779::t_13af0b8d02b84b 118-119
+  s_c88a4263421779::t_e6e3941f49fa37 567-586,588-589
+  s_c88a4263421779::t_6e6f7080e019cb 28
+  s_c88a4263421779::t_614ddd1e47eb3b 120
+  s_c88a4263421779::t_3ccd850789672c 201
+  s_c88a4263421779::t_620216a9cc46e3 525
+  s_c88a4263421779::t_2bb03159404d2c 547
+apps/dataexplorer/src/i18n/en.ts
+  s_c88a4263421779::t_5b5e4a684c8391 2239-2244
+  s_c88a4263421779::t_a239c69e64448e 1027
+apps/dataexplorer/src/components/EntityForm.tsx
+  s_c88a4263421779::t_be19cb21c8f715 1
+  s_c88a4263421779::t_81386766d31bc4 18
+  s_c88a4263421779::t_dbe6ffae616a6d 599,630-638
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "67c79773fec07486ac84052a6161736e286f513c",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_c88a4263421779": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "50469402-0337-4818-9fc2-567331dc5f5f",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
