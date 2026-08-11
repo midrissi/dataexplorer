@@ -1,0 +1,36 @@
+apps/dataexplorer/src/components/Environments/EnvTemplatePlaygroundExamples.tsx
+  h_90186079e5a8a0 78-79
+apps/dataexplorer/src/components/Environments/env-this-context.tsx
+  h_90186079e5a8a0 1
+apps/dataexplorer/src/components/Environments/use-templated-env-field-props.ts
+  h_90186079e5a8a0 7
+apps/dataexplorer/src/components/HttpClient/HttpClient.tsx
+  h_90186079e5a8a0 48
+apps/dataexplorer/src/components/MethodExecutor/MethodExecutor.tsx
+  h_90186079e5a8a0 4,502-518,520,523-524,526-535,539-549,551-560,562-567,569-574,576,578-603,605-610,612-690,692-696,698-739
+apps/dataexplorer/src/components/QueryBuilder/index.tsx
+  h_90186079e5a8a0 54
+apps/dataexplorer/src/lib/env/index.ts
+  h_90186079e5a8a0 80-85
+apps/dataexplorer/src/lib/env/runtime.ts
+  h_90186079e5a8a0 1
+apps/dataexplorer/src/lib/env/this-context-builders.ts
+  h_90186079e5a8a0 32-33,89-93
+apps/dataexplorer/src/lib/env/this-context.test.ts
+  h_90186079e5a8a0 2-7,15-19,75-81
+apps/dataexplorer/src/lib/env/this-context.ts
+  h_90186079e5a8a0 60
+apps/dataexplorer/src/lib/http-client.ts
+  h_90186079e5a8a0 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "788092cfebb42a03fe203bb86012508620ba1b5f",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
