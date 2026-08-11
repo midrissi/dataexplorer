@@ -1,0 +1,74 @@
+packages/ui/src/components/env-template-autocomplete.ts
+  s_c88a4263421779::t_607e09e6e34a6d 105,116,127,132
+packages/ui/src/hooks/use-document-wheel-scroll.ts
+  s_c88a4263421779::t_8de740f09f0d8d 1-79
+packages/ui/src/components/env-template-autocomplete.test.ts
+  s_c88a4263421779::t_54832a938e4e27 37,40,47,54,61
+packages/ui/src/index.ts
+  s_c88a4263421779::t_c0074896b90b31 182-185,188-194
+packages/ui/src/components/env-variable-chip.tsx
+  s_c88a4263421779::t_cce409cc7c0df9 139,141-143
+packages/ui/src/lib/document-wheel-scroll.ts
+  s_c88a4263421779::t_f524ac90515ca1 11-13
+  s_c88a4263421779::t_7edb4679655a15 14
+  s_c88a4263421779::t_62d3c587f401b8 1-10,15-36,44-51,54-68
+  s_c88a4263421779::t_849bdc23f98243 37,39,43,52-53
+  s_c88a4263421779::t_7ba6e9cc847200 38,40-42
+packages/ui/src/components/templated-text-input.tsx
+  s_c88a4263421779::t_29b9d439ed9b0d 43-44
+  s_c88a4263421779::t_ca51c36ff9436a 107-108
+  s_c88a4263421779::t_010c87797ec566 91,93-94,96,124-126
+  s_c88a4263421779::t_54aaf7bc9ab4e5 17-18
+apps/dataexplorer/src/components/Environments/use-templated-env-field-props.ts
+  s_c88a4263421779::t_51512e356e9f5a 75-79
+  s_c88a4263421779::t_b4bda3e182e451 63-69,80-85,88,92-107,109-114,117,120
+  s_c88a4263421779::t_2c3af244a8a7b7 2
+  s_c88a4263421779::t_e480c4e8badf1d 70
+  s_c88a4263421779::t_5f9da3026464fc 118
+packages/ui/src/components/textarea.tsx
+  s_c88a4263421779::t_cba48f0ad6fb75 9
+packages/ui/src/components/env-template-autocomplete-ui.tsx
+  s_c88a4263421779::t_eb90ac8de5e0f6 4
+  s_c88a4263421779::t_84bcf202355fd5 302,344-345,347-348,350-351
+  s_c88a4263421779::t_f4593eb7242f41 210-212,288
+  s_c88a4263421779::t_927ae457f211dc 63-64
+  s_c88a4263421779::t_4191f1fc1d21f6 62
+  s_c88a4263421779::t_d1332661f440da 100,131,141
+  s_c88a4263421779::t_e222055ae3244d 310
+  s_c88a4263421779::t_2613542f8ec087 99,102-103,105,117-120,157-169
+  s_c88a4263421779::t_bee4d06a86bd74 316,339,349
+  s_c88a4263421779::t_772a503329aab5 176-184,196,266
+  s_c88a4263421779::t_f5846ebeabe850 271-276
+  s_c88a4263421779::t_4f714882e87175 317-321
+  s_c88a4263421779::t_9f614e9c3477d8 374-379,395,397,416-418
+  s_c88a4263421779::t_52cf20e59ec2d2 121-130,154-156
+  s_c88a4263421779::t_1e826dca56f5e7 170
+  s_c88a4263421779::t_058614ee3dadc2 270
+  s_c88a4263421779::t_01998fd2111c80 287
+  s_c88a4263421779::t_52c84e52920664 301
+  s_c88a4263421779::t_7a4ad46bf233ad 309
+  s_c88a4263421779::t_e26dc6eb06a946 315
+  s_c88a4263421779::t_d1bf9266607134 338
+  s_c88a4263421779::t_36d37edea22331 343
+  s_c88a4263421779::t_a175056b7dd06b 373
+packages/ui/src/lib/document-wheel-scroll.test.ts
+  s_c88a4263421779::t_617ba72f43190f 27-30,32-33,35-36,42,51,60-64,74-78
+  s_c88a4263421779::t_a8556e2a81a7a2 23-26,31
+  s_c88a4263421779::t_0b0c50ee755d6d 1-22,34,37-41,43-50,52-59,65-73,79-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "e2d4d09d5c0e1edcf325166cb40fa509604bcf06",
+  "prompts": {},
+  "sessions": {
+    "s_c88a4263421779": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "50469402-0337-4818-9fc2-567331dc5f5f",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
