@@ -1,0 +1,46 @@
+apps/dataexplorer/src/components/CreateEntityDialog.tsx
+  s_c88a4263421779::t_70823235da0b58 38-39,68-71
+  s_c88a4263421779::t_0c1265b3a046fd 137-139
+apps/dataexplorer/src/store/index.ts
+  s_c88a4263421779::t_4e474cefa00de6 110
+  s_c88a4263421779::t_af1628dd3a77c9 480-489
+  s_c88a4263421779::t_aea4027bf8bbbf 111-113
+  s_c88a4263421779::t_62b52d6ff3a270 490-492
+apps/dataexplorer/src/i18n/en.ts
+  s_c88a4263421779::t_7a10543f2b7a4b 2224
+apps/dataexplorer/src/store/index.test.ts
+  s_c88a4263421779::t_7f78bfec5f4f90 11
+  s_c88a4263421779::t_ede1f5d7dac7e1 203-205,207-218
+  s_c88a4263421779::t_a47522ce7d9bf8 206
+apps/dataexplorer/src/lib/api.test.ts
+  s_c88a4263421779::t_e8ee1325e561db 450-463
+  s_c88a4263421779::t_0900e940c60de7 436-449,464
+apps/dataexplorer/src/lib/api.ts
+  s_c88a4263421779::t_cd29ffff4c3865 28-30
+  s_c88a4263421779::t_053cf0c513c21a 940-941,944-975
+apps/dataexplorer/src/i18n/es.ts
+  s_c88a4263421779::t_9260e802b63d7b 2256
+apps/dataexplorer/src/i18n/fr.ts
+  s_c88a4263421779::t_76ed2a3ffddc62 2267
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "d320d249d9da69265881bc35b8b95bb55c896253",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_c88a4263421779": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "50469402-0337-4818-9fc2-567331dc5f5f",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
