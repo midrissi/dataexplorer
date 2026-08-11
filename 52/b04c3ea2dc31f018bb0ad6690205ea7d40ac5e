@@ -1,0 +1,118 @@
+apps/dataexplorer/src/content/release-notes.fr.md
+  s_f1d9f90ea11657::t_c7aa8566416e18 19
+apps/dataexplorer/src/components/QueryBuilder/index.tsx
+  s_f1d9f90ea11657::t_1a528ea39e9732 44
+  s_f1d9f90ea11657::t_21c759aef39061 52
+  s_f1d9f90ea11657::t_b7b8da5b064d2c 660-684
+  s_f1d9f90ea11657::t_db06ef1b1854f8 1166-1175
+  s_f1d9f90ea11657::t_a5a79ab425e8aa 685
+apps/dataexplorer/src/lib/env/index.ts
+  s_f1d9f90ea11657::t_6a3e7c30c1cedc 77-78
+  s_f1d9f90ea11657::t_c517ade5087920 53
+  s_f1d9f90ea11657::t_7d1d36e00f3d24 72-76,79-85
+apps/dataexplorer/src/i18n/en.ts
+  s_f1d9f90ea11657::t_857b2d70c977c7 1060
+  s_f1d9f90ea11657::t_8f9764038394ff 1022,1025
+apps/dataexplorer/src/i18n/fr.ts
+  s_f1d9f90ea11657::t_6479cab3f8e19b 1044,1047
+  s_f1d9f90ea11657::t_6a1d590002d7ce 1082
+apps/dataexplorer/src/components/HttpClient/FormDataEditor.tsx
+  s_f1d9f90ea11657::t_c2b637c3e2fbc1 189,194
+  s_f1d9f90ea11657::t_1f6d96c94d9933 326
+  s_f1d9f90ea11657::t_7110533795c7cd 52,61,68
+apps/dataexplorer/src/components/MethodExecutor/serialize-params.ts
+  s_f1d9f90ea11657::t_745d085a57df25 3,17-21,35,40,45-46,52
+apps/dataexplorer/src/components/Environments/EnvTemplatePlaygroundDialog.tsx
+  s_f1d9f90ea11657::t_c230edf8dfbc9d 56,69,81
+  s_f1d9f90ea11657::t_c62a30bc4aa618 29
+apps/docs/guide/environments.md
+  s_f1d9f90ea11657::t_a31b15710534bc 85-103
+apps/dataexplorer/src/components/HttpClient/HttpClient.tsx
+  s_f1d9f90ea11657::t_ddf52c6e592f16 1010
+  s_f1d9f90ea11657::t_4bdf7530656dca 967
+  s_f1d9f90ea11657::t_f7954c4df75ca1 1070,1090
+  s_f1d9f90ea11657::t_e63b9d2bf41fe5 72
+  s_f1d9f90ea11657::t_a6f26fd6fddc8d 239
+apps/dataexplorer/src/components/Environments/env-this-context.tsx
+  s_f1d9f90ea11657::t_b6d4c7d4192e70 1-19
+apps/dataexplorer/src/lib/env/this-context.ts
+  s_f1d9f90ea11657::t_de172cd382bacc 99
+  s_f1d9f90ea11657::t_56a2cdbaf252bb 58-63
+  s_f1d9f90ea11657::t_f3db95553cc76e 1-57,64-98,100-131
+apps/dataexplorer/src/lib/env/monaco-env-templates.ts
+  s_f1d9f90ea11657::t_360cdccb35a043 75-78
+  s_f1d9f90ea11657::t_56f4b85d960fa9 143-155
+  s_f1d9f90ea11657::t_2259a20a1751b7 59-63
+  s_f1d9f90ea11657::t_9814e7b4221fd7 12
+apps/dataexplorer/src/i18n/es.ts
+  s_f1d9f90ea11657::t_fa893f54b0e6c9 1079
+  s_f1d9f90ea11657::t_1ff9495032cd89 1041,1044
+apps/dataexplorer/src/content/release-notes.md
+  s_f1d9f90ea11657::t_07a61fab27d1de 19
+apps/dataexplorer/src/lib/http-client.ts
+  s_f1d9f90ea11657::t_bcfae5eac9a9bc 19
+  s_f1d9f90ea11657::t_8a58694900e08b 1032-1033,1035-1037,1044-1073,1081,1083,1085,1089,1094,1099,1101,1104,1109,1112,1139-1162
+  s_f1d9f90ea11657::t_7b47f0a6f7a7b9 1163
+apps/dataexplorer/src/lib/api.ts
+  s_f1d9f90ea11657::t_388861c303b227 21
+  s_f1d9f90ea11657::t_a0938b4d2519ef 150-151,154,157
+  s_f1d9f90ea11657::t_a11bec9dd0cd15 19,22
+  s_f1d9f90ea11657::t_7b9885092fc833 228-231,233-239,246-248
+  s_f1d9f90ea11657::t_be62d04e85cef1 232
+  s_f1d9f90ea11657::t_37cfed6f3e3089 845-847,868-872
+  s_f1d9f90ea11657::t_60615fa70d2598 978-980
+apps/dataexplorer/src/lib/env/this-context-builders.ts
+  s_f1d9f90ea11657::t_9ab1ed683fd195 1-37,54-143,152-154,156-177,182-188
+  s_f1d9f90ea11657::t_d879cd906ab4a5 38-53
+  s_f1d9f90ea11657::t_a794c9e12f41f6 144-151,155,178-181
+apps/dataexplorer/src/content/terminal-help.md
+  s_f1d9f90ea11657::t_1495d29765e592 67
+apps/dataexplorer/src/components/MethodExecutor/MethodExecutor.tsx
+  s_f1d9f90ea11657::t_0d00d83476fd7d 501
+  s_f1d9f90ea11657::t_ddd8a28ab647ed 950
+  s_f1d9f90ea11657::t_cd3cbbfd5e6d3a 740,745
+  s_f1d9f90ea11657::t_572cc4a5ca32bc 382-401
+  s_f1d9f90ea11657::t_9d64a9078c0664 3
+  s_f1d9f90ea11657::t_e029200ec36c62 232-260
+  s_f1d9f90ea11657::t_b0bc35909c9ed2 12
+  s_f1d9f90ea11657::t_16a643a83630b7 13
+apps/dataexplorer/src/components/Environments/use-templated-env-field-props.ts
+  s_f1d9f90ea11657::t_f9db72bc6ade01 6-13,22,24-26,28,43,52-75,113-126,146-147,153
+  s_f1d9f90ea11657::t_a3f190b3a6edfa 3,23,30-31
+apps/dataexplorer/src/components/HttpClient/KeyValueEditor.tsx
+  s_f1d9f90ea11657::t_2b27ed163f544b 130,143
+  s_f1d9f90ea11657::t_ff4540800dc98b 32,42,47
+  s_f1d9f90ea11657::t_25d0f1717aa17a 220
+apps/dataexplorer/src/lib/env/this-context.test.ts
+  s_f1d9f90ea11657::t_58f28255c09867 161-163,167
+  s_f1d9f90ea11657::t_0f7a7452e656be 108
+  s_f1d9f90ea11657::t_b18ff121635709 1-107,109-160,164-166,168-204
+apps/dataexplorer/src/content/release-notes.es.md
+  s_f1d9f90ea11657::t_f9d2bfcd4f297e 19
+apps/dataexplorer/src/lib/env/resolve.ts
+  s_f1d9f90ea11657::t_2da596d3230090 14,16-22,78,83-84,130-158,165,175,196-197,199,207-208,210-213,218-235,245,249-250,265,274,293-340
+  s_f1d9f90ea11657::t_4cf9d10e08a38f 15
+apps/dataexplorer/src/lib/env/runtime.ts
+  s_f1d9f90ea11657::t_cfcfff953c351c 1-2
+  s_f1d9f90ea11657::t_880c52d1f07d72 10-14,17-21
+apps/dataexplorer/src/components/EntityForm.tsx
+  s_f1d9f90ea11657::t_8f6b6744a72cd7 461
+apps/dataexplorer/src/components/Environments/EnvTemplatePlaygroundExamples.tsx
+  s_f1d9f90ea11657::t_853db43b090f6d 15,24-32,76-80,92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "52b04c3ea2dc31f018bb0ad6690205ea7d40ac5e",
+  "prompts": {},
+  "sessions": {
+    "s_f1d9f90ea11657": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "49d21777-3c13-43d7-b28b-2bb3936ef51a",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
