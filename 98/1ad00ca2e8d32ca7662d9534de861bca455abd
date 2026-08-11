@@ -1,0 +1,29 @@
+apps/dataexplorer/src/i18n/es.ts
+  s_f1d9f90ea11657::t_40039d062e2378 1766,1769,1773
+apps/dataexplorer/src/i18n/en.ts
+  s_f1d9f90ea11657::t_c2b6e641f7ab05 1738,1741,1745
+apps/dataexplorer/src/i18n/fr.ts
+  s_f1d9f90ea11657::t_b6e567bcd6575b 1774,1777,1781
+apps/dataexplorer/src/components/EntityForm.tsx
+  s_f1d9f90ea11657::t_a561bb8928af0e 592
+  s_f1d9f90ea11657::t_474d648c54490e 1
+apps/dataexplorer/src/components/EntityFormValueOrTemplateField.tsx
+  s_f1d9f90ea11657::t_3d05324a7c26e8 233,238
+  s_f1d9f90ea11657::t_22cca6d3e2864e 3,12,22,38-43,59-64,81-90,107,125-130,139-143,145-148,150,160,169-170,176-181,187-200,218-219,232,234-237,239-240
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "981ad00ca2e8d32ca7662d9534de861bca455abd",
+  "prompts": {},
+  "sessions": {
+    "s_f1d9f90ea11657": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "49d21777-3c13-43d7-b28b-2bb3936ef51a",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
