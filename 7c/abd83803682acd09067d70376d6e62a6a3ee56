@@ -1,0 +1,19 @@
+apps/docs/guide/environments.md
+  s_f1d9f90ea11657::t_085c9cfa8ddf06 96
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "7cabd83803682acd09067d70376d6e62a6a3ee56",
+  "prompts": {},
+  "sessions": {
+    "s_f1d9f90ea11657": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "49d21777-3c13-43d7-b28b-2bb3936ef51a",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
