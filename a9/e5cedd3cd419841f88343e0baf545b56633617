@@ -1,0 +1,81 @@
+apps/dataexplorer/src/content/release-notes.md
+  s_f1d9f90ea11657::t_01d91818d54b7c 18,20
+apps/dataexplorer/src/lib/env/template-helpers.test.ts
+  s_f1d9f90ea11657::t_b32288a1679314 191-221
+  s_f1d9f90ea11657::t_61ff794d38a8fa 13,26
+apps/dataexplorer/src/i18n/es.ts
+  s_f1d9f90ea11657::t_c8dba5d5e5fe7a 1075-1076
+apps/dataexplorer/src/content/release-notes.fr.md
+  s_f1d9f90ea11657::t_1c5742a02ed0d7 18,20
+apps/docs/.vitepress/theme/components/DownloadStats.vue
+  s_f1d9f90ea11657::t_8254167d532a84 46-63
+apps/docs/download-stats.test.ts
+  s_f1d9f90ea11657::t_f6110f65f7512f 139,142-143
+  s_f1d9f90ea11657::t_49f578f03f1a6e 56,58
+  s_f1d9f90ea11657::t_aca059c3d56024 100-101
+apps/dataexplorer/src/lib/env/template-helpers.ts
+  s_f1d9f90ea11657::t_e971aaf32a9f42 327-335,350
+  s_f1d9f90ea11657::t_7a402a3e6df661 470-474
+  s_f1d9f90ea11657::t_f31192d4d12962 373-418
+  s_f1d9f90ea11657::t_9b9d85986c9251 2,10,26,31,43-45,65-69,73,87
+  s_f1d9f90ea11657::t_5dc6bd35dad801 88
+  s_f1d9f90ea11657::t_93a28ab84e026f 351
+  s_f1d9f90ea11657::t_ce575f75d1549d 419
+  s_f1d9f90ea11657::t_08f669f23ec7c0 475-477
+apps/dataexplorer/src/lib/env/resolve.ts
+  s_f1d9f90ea11657::t_7cc459514fa789 7
+  s_f1d9f90ea11657::t_1dc44df2ab32db 184
+apps/dataexplorer/src/content/terminal-help.md
+  s_f1d9f90ea11657::t_5a3250765e9601 63,68,75
+apps/docs/.vitepress/data/download-stats.ts
+  s_f1d9f90ea11657::t_3db7ff2e5a37a4 325
+  s_f1d9f90ea11657::t_f4bd027713ac8a 142
+  s_f1d9f90ea11657::t_9716ab36ab9e94 235
+packages/ui/src/components/env-template-autocomplete.ts
+  s_f1d9f90ea11657::t_d7fc899c3624e8 29,40-41
+apps/dataexplorer/src/components/Environments/EnvTemplatePlaygroundExamples.tsx
+  s_f1d9f90ea11657::t_91dd398449d25c 6-14,56-65,75-76
+apps/dataexplorer/package.json
+  s_f1d9f90ea11657::t_40582cea88abc2 29
+apps/dataexplorer/src/lib/env/template-filters.test.ts
+  s_f1d9f90ea11657::t_cca274f27bf477 40-54,71-87
+  s_f1d9f90ea11657::t_d9765f3e2416ca 88
+apps/dataexplorer/src/lib/env/resolve.test.ts
+  s_f1d9f90ea11657::t_71e11aee813168 91-97,112-116
+  s_f1d9f90ea11657::t_914a2bd3646cdc 166,175
+  s_f1d9f90ea11657::t_2692053cf64451 117
+apps/dataexplorer/src/lib/env/template-filters.ts
+  s_f1d9f90ea11657::t_d6dbc35becffa0 2-4,7-16,28-41,80-83,98-106,187-193,228-230
+apps/dataexplorer/src/lib/env/dynamic.test.ts
+  s_f1d9f90ea11657::t_a83cf0627ea03b 138-143
+apps/dataexplorer/src/i18n/fr.ts
+  s_f1d9f90ea11657::t_61cd10ebc6389b 1078-1079
+apps/dataexplorer/src/content/release-notes.es.md
+  s_f1d9f90ea11657::t_8e9ad821c1729f 18,20
+apps/dataexplorer/src/lib/env/monaco-env-templates.ts
+  s_f1d9f90ea11657::t_25e634a395f909 70
+apps/docs/guide/environments.md
+  s_f1d9f90ea11657::t_3f860de95dc7ec 118-119,123,126
+  s_f1d9f90ea11657::t_28b4b3e00846c9 80
+  s_f1d9f90ea11657::t_430fb846fff01f 71
+apps/dataexplorer/src/i18n/en.ts
+  s_f1d9f90ea11657::t_938671a74b1d09 1056-1057
+apps/dataexplorer/src/lib/env/dynamic.ts
+  s_f1d9f90ea11657::t_fe4af7affba30c 288
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.21",
+  "base_commit_sha": "a9e5cedd3cd419841f88343e0baf545b56633617",
+  "prompts": {},
+  "sessions": {
+    "s_f1d9f90ea11657": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "49d21777-3c13-43d7-b28b-2bb3936ef51a",
+        "model": "grok-4.5"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
