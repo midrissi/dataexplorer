@@ -1,0 +1,34 @@
+apps/base/Project/Sources/Classes/DataStore.4dm
+  s_c88a4263421779::t_84d63b7a96d075 77
+  s_c88a4263421779::t_35d2c4c479bf53 61
+  s_c88a4263421779::t_ac6b7b9564438e 13-15,19-39,41-53,55-60,62-70,72-76,78-122
+  h_90186079e5a8a0 16-18
+  s_c88a4263421779::t_3c3221ad370a53 54
+  s_c88a4263421779::t_8121b818c76bbb 40
+  s_c88a4263421779::t_72b46a520729b2 71
+  s_c88a4263421779::t_101cf59b2c29b4 12
+  s_c88a4263421779::t_9cd39ae67c31b5 123
+apps/base/Project/Sources/catalog.4DCatalog
+  h_90186079e5a8a0 582
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "c6f867f5b974a52dfdec060c6e06882f61ce47be",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_c88a4263421779": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "50469402-0337-4818-9fc2-567331dc5f5f",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
