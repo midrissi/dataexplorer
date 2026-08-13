@@ -1,0 +1,30 @@
+apps/mobile/src-tauri/icon-source.svg
+  s_205eb50bc2dff3::t_b4947983ead414 20-21
+scripts/update-branding.ts
+  s_205eb50bc2dff3::t_07de44526cc07b 344,351,353,368-381,383,388
+  s_205eb50bc2dff3::t_82ec3a7f49f93a 286-287,290-318,320,322,324-325,327-341,392-393
+  s_205eb50bc2dff3::t_b204179a31e0d6 16
+  s_205eb50bc2dff3::t_9fc0396a4aae13 624,630
+  s_205eb50bc2dff3::t_f11470c59d6d27 31-32
+  s_205eb50bc2dff3::t_529ee52dfc51e0 288-289,319,321,323,326,342-343,345-350,352,354-367,382,384-387,389-391
+branding/icon-source.svg
+  s_205eb50bc2dff3::t_55a0ac1541200c 20-21
+apps/desktop/src-tauri/icon-source.svg
+  s_205eb50bc2dff3::t_1513e5a3baa51a 20-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "57aadce779ac3f078325692faa514e5e5cb66fbf",
+  "prompts": {},
+  "sessions": {
+    "s_205eb50bc2dff3": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "d89a5e37-a3db-455e-810f-477d514894a3",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
