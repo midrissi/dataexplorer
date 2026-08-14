@@ -1,0 +1,56 @@
+apps/dataexplorer/src/store/method-executor-types.ts
+  s_b988d84889ccb7::t_8e7eead7f17ccd 98-101
+apps/dataexplorer/src/components/MethodExecutor/method-execution-error.ts
+  s_b988d84889ccb7::t_7bfe280e87541d 1-40
+apps/dataexplorer/src/components/MethodExecutor/default-method-query-params.ts
+  s_b988d84889ccb7::t_6e516467348565 1-39
+apps/dataexplorer/src/lib/postman/method-seed-to-item.ts
+  s_b988d84889ccb7::t_1d16af9cc9ce8b 86-92,104
+  s_b988d84889ccb7::t_e99c917088021c 34
+apps/dataexplorer/src/components/MethodExecutor/ResultPanel.tsx
+  s_b988d84889ccb7::t_bed65511badf87 5,7,10,22,28-29,34-115
+apps/dataexplorer/src/components/RequestKeyValue/RequestHeadersParamsEditor.tsx
+  s_b988d84889ccb7::t_2fee983c367603 44-54,60,73-74,76-77,82
+apps/dataexplorer/src/lib/postman/build-collection.test.ts
+  s_b988d84889ccb7::t_fe12863f9d27cb 233-253,255-256
+  s_b988d84889ccb7::t_3303ef104dec63 254
+apps/dataexplorer/src/components/MethodExecutor/method-execution-error.test.ts
+  s_b988d84889ccb7::t_83aac4144380fb 1
+  s_b988d84889ccb7::t_ee28d0e23a64ec 2-28
+apps/dataexplorer/src/components/MethodExecutor/use-result-panel-view.ts
+  s_b988d84889ccb7::t_bb7b713c66e5d7 2,8-12,16,18,20
+apps/dataexplorer/src/lib/api.ts
+  s_b988d84889ccb7::t_1c33d4c979625a 1079-1083,1097
+apps/dataexplorer/src/components/MethodExecutor/default-method-query-params.test.ts
+  s_b988d84889ccb7::t_b1ce2d008a4837 2-64
+  s_b988d84889ccb7::t_d1492edbc424f2 1
+apps/dataexplorer/src/components/MethodExecutor/MethodExecutor.tsx
+  s_b988d84889ccb7::t_f2769335c47ffb 128,130-131
+  s_b988d84889ccb7::t_ad8e4ff133095c 167,171
+  s_b988d84889ccb7::t_f4cab2c4d2c1c5 258
+  s_b988d84889ccb7::t_0c19daf731eb53 37-41
+  s_b988d84889ccb7::t_764c0c5b148fd6 1153-1158
+  s_b988d84889ccb7::t_26cdfa105e1fc8 179
+  s_b988d84889ccb7::t_707ce474981708 107-109,114
+  s_b988d84889ccb7::t_f4ec518655c7cb 27
+  s_b988d84889ccb7::t_221e8897685fce 248-249
+  s_b988d84889ccb7::t_24dd40873c0a2c 598-603,605-610,612,614-663
+  s_b988d84889ccb7::t_8cfe10d5f9fa85 810-815
+  s_b988d84889ccb7::t_549ea10f028d30 224
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "6c164376b55b1f434d2b5147d444365b4ed8f9cb",
+  "prompts": {},
+  "sessions": {
+    "s_b988d84889ccb7": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8e09c120-db6b-4027-a75f-ec342c00754d",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
