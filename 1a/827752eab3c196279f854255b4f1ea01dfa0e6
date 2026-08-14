@@ -1,0 +1,94 @@
+apps/dataexplorer/src/components/MethodExecutor/MethodListPopover.tsx
+  s_b988d84889ccb7::t_7f7646bce48557 25-26,30-31
+  s_b988d84889ccb7::t_2e618039584982 116-136
+  s_b988d84889ccb7::t_a70a43ca16c09e 51
+  s_b988d84889ccb7::t_06e33103e69716 150-153
+apps/dataexplorer/src/content/release-notes.md
+  s_b988d84889ccb7::t_e5ba58b5d7a65e 73
+  s_b988d84889ccb7::t_587ef3f6fb2e3b 9
+  s_b988d84889ccb7::t_d36141716b83f7 93-94
+  s_b988d84889ccb7::t_d053c546290ecb 48-54,58-59,76
+apps/dataexplorer/src/components/SavedListPanel/SavedListPanel.tsx
+  s_b988d84889ccb7::t_9d8340a3d7513e 37,54-55
+  s_b988d84889ccb7::t_335f404251a467 153-156
+apps/dataexplorer/src/components/HttpClient/HttpResponsePanel.tsx
+  s_b988d84889ccb7::t_f4d5194151b992 279
+apps/dataexplorer/src/lib/mod-click.test.ts
+  s_b988d84889ccb7::t_756d154d474e74 1-17
+packages/e2e/tests/pages/http-client.page.ts
+  s_b988d84889ccb7::t_cccb3ef4eb77a5 4-8,24-25,30-31
+  s_b988d84889ccb7::t_5968b832723a25 122-125
+  s_b988d84889ccb7::t_5cfb85abf3afc0 97
+  s_b988d84889ccb7::t_6fc57ac29739f5 94-96,98-99,113-115,129-134,136-138,140-141,163,170-172,175
+  s_b988d84889ccb7::t_c4b69e123290f4 32
+apps/dataexplorer/src/components/MethodExecutor/SearchableMethodSelect.tsx
+  s_b988d84889ccb7::t_10d3d562fb1d1c 17,24-27
+  s_b988d84889ccb7::t_c9a7bdd817e554 66-69
+  s_b988d84889ccb7::t_1f6ceb77cab8b4 199-204
+  s_b988d84889ccb7::t_a04eda2c046844 231-234
+apps/dataexplorer/src/components/OpenInNewTabHint.tsx
+  s_b988d84889ccb7::t_8626041bf40845 6-13,19
+apps/dataexplorer/src/lib/method-seed-to-http-seed.ts
+  s_b988d84889ccb7::t_20219368bc8971 1-124
+packages/e2e/scripts/capture-http-client-screenshot.ts
+  s_b988d84889ccb7::t_451cad8cc570c6 6-8
+apps/dataexplorer/src/i18n/fr.ts
+  s_b988d84889ccb7::t_d83873aae3136b 1993-1994
+packages/e2e/scripts/doc-screenshot-capture.ts
+  s_b988d84889ccb7::t_043287ad73cf36 609
+apps/dataexplorer/src/i18n/en.ts
+  s_b988d84889ccb7::t_d361e7073d1165 1955-1956
+apps/dataexplorer/src/i18n/es.ts
+  s_b988d84889ccb7::t_d3f80a28a49913 1984-1985
+apps/dataexplorer/src/store/tabs.test.ts
+  s_b988d84889ccb7::t_372f882cb73568 49-60
+apps/dataexplorer/src/components/MethodExecutor/MethodRunHistory.tsx
+  s_b988d84889ccb7::t_31eadcb9b9ca96 110
+apps/dataexplorer/src/store/tabs.ts
+  s_b988d84889ccb7::t_4c85c3a144484c 961,973,983,989,1001,1011
+  s_b988d84889ccb7::t_0e49e9f5954241 555-562
+apps/dataexplorer/src/components/MethodExecutor/MethodExecutor.tsx
+  s_b988d84889ccb7::t_1b68138507a311 195-213,215,251,253-257,259
+  s_b988d84889ccb7::t_246fb6173504b9 30
+  s_b988d84889ccb7::t_49312c9d0dd414 31
+apps/dataexplorer/vite.config.ts
+  s_b988d84889ccb7::t_3f3635845c15c0 12-13,17-18,28,31-53
+  s_b988d84889ccb7::t_13233880736a77 54
+apps/dataexplorer/src/lib/mod-click.ts
+  s_b988d84889ccb7::t_5b6b88354b21ee 5-13
+apps/dataexplorer/src/components/MethodExecutor/MethodSelector.tsx
+  s_b988d84889ccb7::t_4ade9b91d85f92 18
+  s_b988d84889ccb7::t_7cd05f1fc7587c 83-86
+  s_b988d84889ccb7::t_50c36b56bf3156 280-283
+  s_b988d84889ccb7::t_d760f3aa38a11c 322-325
+apps/dataexplorer/src/content/release-notes.es.md
+  s_b988d84889ccb7::t_d78df015dbfa03 93-94
+  s_b988d84889ccb7::t_5ff20217f0fbe4 73
+  s_b988d84889ccb7::t_a02634557f8e92 48-54,58-59,76
+  s_b988d84889ccb7::t_8ff60fa1494e19 9
+apps/dataexplorer/src/components/MethodExecutor/MethodFavourites.tsx
+  s_b988d84889ccb7::t_eb3e4c932fa612 233
+apps/dataexplorer/src/lib/method-seed-to-http-seed.test.ts
+  s_b988d84889ccb7::t_3cc84a32f637be 1-40
+apps/dataexplorer/src/content/release-notes.fr.md
+  s_b988d84889ccb7::t_d763b31efbec35 73
+  s_b988d84889ccb7::t_2f5f8414cb1e3f 9
+  s_b988d84889ccb7::t_d3e44ef8e94f14 48-54,58-59,76
+  s_b988d84889ccb7::t_0deef8c8cb416d 93-94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "1a827752eab3c196279f854255b4f1ea01dfa0e6",
+  "prompts": {},
+  "sessions": {
+    "s_b988d84889ccb7": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8e09c120-db6b-4027-a75f-ec342c00754d",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
