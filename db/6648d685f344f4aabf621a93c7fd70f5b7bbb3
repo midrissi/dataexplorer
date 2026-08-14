@@ -1,0 +1,23 @@
+apps/dataexplorer/src/lib/logging-fetch.test.ts
+  s_b988d84889ccb7::t_4108c445f06b27 48-74
+apps/dataexplorer/src/components/Console/NetworkEntry.tsx
+  s_b988d84889ccb7::t_ece4811e0a2f36 206,230
+apps/dataexplorer/src/lib/logging-fetch.ts
+  s_b988d84889ccb7::t_6d720192c10f93 208-213
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "db6648d685f344f4aabf621a93c7fd70f5b7bbb3",
+  "prompts": {},
+  "sessions": {
+    "s_b988d84889ccb7": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8e09c120-db6b-4027-a75f-ec342c00754d",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
