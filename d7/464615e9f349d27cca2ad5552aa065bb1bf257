@@ -1,0 +1,253 @@
+apps/dataexplorer/src/components/MethodExecutor/use-result-panel-view.ts
+  s_cd0c27c3970251::t_a755165724b03a 5
+apps/dataexplorer/src/components/MethodExecutor/ResultPanel.tsx
+  s_cd0c27c3970251::t_27e12c332050c6 195,199
+  s_cd0c27c3970251::t_e3a32d0f717473 43
+  s_cd0c27c3970251::t_7b025c9bd86ce0 209
+  s_cd0c27c3970251::t_0004b697f1d899 245
+  s_cd0c27c3970251::t_c0ebf5981499f1 41-42
+  s_cd0c27c3970251::t_9512959c093f15 4,9,12
+  s_cd0c27c3970251::t_fee77d31f8cd63 166-168
+  s_cd0c27c3970251::t_f241c63b55a707 244,246
+apps/dataexplorer/src/components/HttpClient/HttpResponsePanel.tsx
+  s_cd0c27c3970251::t_67480bba73d3b8 30
+  s_cd0c27c3970251::t_a02c43eb47cf0c 253
+  s_cd0c27c3970251::t_77969c62ed76f5 339
+  s_cd0c27c3970251::t_4dfa7713c8df7e 240,243
+  s_cd0c27c3970251::t_b16231216c6084 270
+  s_cd0c27c3970251::t_765a38078703ca 286-290
+  s_cd0c27c3970251::t_6be0ea24ba858c 189
+  s_cd0c27c3970251::t_589e5aa70c35f0 360
+  s_cd0c27c3970251::t_6b9a417eb29588 166-168
+  s_cd0c27c3970251::t_a65043996769e5 122-128
+  s_cd0c27c3970251::t_536e1b54987cf0 20
+  s_cd0c27c3970251::t_b1ea7816603952 17
+  s_cd0c27c3970251::t_d4f786ff867c8d 173
+apps/dataexplorer/src/components/HttpClient/HttpClient.tsx
+  s_cd0c27c3970251::t_53580b994d7a80 32
+  s_cd0c27c3970251::t_1766b9b2059bd7 77
+  s_cd0c27c3970251::t_98e5872a510955 1222-1235
+  s_cd0c27c3970251::t_5f5e147a567eeb 1221
+apps/dataexplorer/src/lib/query-explain/normalize.ts
+  s_cd0c27c3970251::t_3930e83dbb5f92 1
+  s_cd0c27c3970251::t_b11acb3a0c61d8 2-24,27-54,78-82,118-121,124-125,127-246
+  s_cd0c27c3970251::t_ceecf76b9a0043 25-26
+  s_cd0c27c3970251::t_5ffe399fa40754 55-77,83-117,122-123,126
+apps/dataexplorer/src/lib/query-explain/types.ts
+  s_cd0c27c3970251::t_c8c2b2c7cf0a69 1-7,11-21,26,28-33
+  s_cd0c27c3970251::t_d845b705bb8bb6 8-10,22-25,27,34-52
+apps/dataexplorer/src/lib/query-explain/extract.ts
+  s_cd0c27c3970251::t_82f088ba1e5fc2 1-74
+apps/docs/.vitepress/data/tables.ts
+  s_cd0c27c3970251::t_1dab2be5dc94fa 178-182
+apps/dataexplorer/src/components/QueryExplain/query-explain-display.test.ts
+  s_cd0c27c3970251::t_8e0bd4a4f085da 25-32
+  s_cd0c27c3970251::t_79fb87262c1070 1,7-24
+  s_cd0c27c3970251::t_dfd882af41edcb 2-6
+apps/dataexplorer/src/components/QueryExplain/QueryExplainAccessBadge.tsx
+  s_cd0c27c3970251::t_37dfcbb65c4d02 7-13
+  s_cd0c27c3970251::t_cbe53e0687b185 14-20,23-24,26
+  s_cd0c27c3970251::t_83b7a128d24c1b 4
+  s_cd0c27c3970251::t_fad6fc9421e3d7 1-2,5,22
+  s_cd0c27c3970251::t_7b613cdf1d224b 3,21
+  s_cd0c27c3970251::t_2919da33eb7ddf 6,25,27-28
+packages/rest/src/types/entity.ts
+  s_cd0c27c3970251::t_3530cf3afd1aa2 33-36
+packages/rest-server/src/types.ts
+  s_cd0c27c3970251::t_220a03161a390d 96-97
+apps/dataexplorer/src/components/MethodExecutor/default-method-query-params.test.ts
+  s_cd0c27c3970251::t_3c7bf75f68ee29 64-73
+apps/dataexplorer/src/store/tabs.ts
+  s_cd0c27c3970251::t_47bd85fbe2ac33 157-158
+  s_cd0c27c3970251::t_ee4cdeee50a2c7 106
+  s_cd0c27c3970251::t_38d09f4fe9098a 442
+  s_cd0c27c3970251::t_0d4179d67fd7f6 1462-1464
+  s_cd0c27c3970251::t_e92a09558369bf 1465
+  s_cd0c27c3970251::t_6f457562a3616f 595
+  s_cd0c27c3970251::t_83c3bf0e104a53 348
+  s_cd0c27c3970251::t_d7e5c250880b0f 385
+  s_cd0c27c3970251::t_f9a892af70253f 107
+  s_cd0c27c3970251::t_03dba3963035a9 1331-1334
+apps/dataexplorer/src/components/QueryExplain/query-explain-display.ts
+  s_cd0c27c3970251::t_0376e4363b895a 1-40,50-53
+  s_cd0c27c3970251::t_837f96ed249c34 41-49
+apps/docs/guide/method-executor.md
+  s_cd0c27c3970251::t_4e0019abc181c8 28-29
+apps/dataexplorer/src/store/index.ts
+  s_cd0c27c3970251::t_6a9ea015c05870 92-94
+  s_cd0c27c3970251::t_aeb44c78b539ff 50
+  s_cd0c27c3970251::t_c24be5cf008866 470
+  s_cd0c27c3970251::t_bd45abb533a001 62
+  s_cd0c27c3970251::t_bf61111c9eca67 412,421-429
+  s_cd0c27c3970251::t_96e6b47801e192 180-181
+  s_cd0c27c3970251::t_6d0318fd33c79f 4-5
+  s_cd0c27c3970251::t_37895696edaa05 207
+  s_cd0c27c3970251::t_6762602a98eb4e 456,463
+  s_cd0c27c3970251::t_8e2532fd20f490 430-431
+apps/dataexplorer/src/lib/tab-overview-details.test.ts
+  s_cd0c27c3970251::t_2e20c5b3dcb44c 25
+apps/dataexplorer/src/lib/http-client.test.ts
+  s_cd0c27c3970251::t_2b653694a459af 84-111
+  s_cd0c27c3970251::t_d90a5c89837510 225-226
+apps/dataexplorer/src/lib/http-client.ts
+  s_cd0c27c3970251::t_1ebbbc744eb398 1
+  s_cd0c27c3970251::t_4006841a6d2ed4 710-727
+  s_cd0c27c3970251::t_07d7d77a288d41 754-757
+packages/rest/src/resources/query-builder.ts
+  s_cd0c27c3970251::t_4968e015f9934b 274-275
+  s_cd0c27c3970251::t_2300b356d9cdbe 318-319
+apps/dataexplorer/src/components/QueryExplain/QueryExplainExpr.tsx
+  s_cd0c27c3970251::t_5ca043eb199a09 18,20-22
+  s_cd0c27c3970251::t_d3b9597a77f83a 19,23-25,27-29
+  s_cd0c27c3970251::t_822f8df25c8f29 14,16-17,30
+  s_cd0c27c3970251::t_e772753ee74202 1-13,15,26,31-32
+apps/dataexplorer/src/i18n/en.ts
+  s_cd0c27c3970251::t_c2e880e6f373a5 2244-2245
+  s_cd0c27c3970251::t_f4f455bec94ba2 2236
+  s_cd0c27c3970251::t_a3029ae2714df6 874-878
+  s_cd0c27c3970251::t_d6154ec4a35028 2225
+  s_cd0c27c3970251::t_da98eedd734c25 2240-2241
+  s_cd0c27c3970251::t_0863f60c91833b 2213-2224,2226-2235,2237-2239,2242-2243,2246
+apps/dataexplorer/src/lib/api.ts
+  s_cd0c27c3970251::t_e5a0f9c4482cc8 703-704,711,716,739,760,787,830-833
+  s_cd0c27c3970251::t_275fd0ebb1fcc8 202-203
+  s_cd0c27c3970251::t_93cf4f8ec411e9 24-27
+  s_cd0c27c3970251::t_6a0b1f6a007359 228-232
+  s_cd0c27c3970251::t_6ce0853b14bafc 274-276
+  s_cd0c27c3970251::t_861f021053cebc 28
+  s_cd0c27c3970251::t_5561c19eb4f7f3 280-298
+apps/dataexplorer/src/lib/query-explain/params.ts
+  s_cd0c27c3970251::t_f5ee262041b75b 1-65
+apps/dataexplorer/src/components/EntityList.tsx
+  s_cd0c27c3970251::t_c2429d72c439f3 72
+  s_cd0c27c3970251::t_ffeadc4effdeda 1088
+apps/dataexplorer/src/components/QueryExplain/QueryExplainStepDetails.tsx
+  s_cd0c27c3970251::t_bc66ca9cd0a0df 16,20,23,26,30-34,42,55
+  s_cd0c27c3970251::t_07d9c767b5146d 1-13,17-19,21-22,35-41,53,56,58-61
+  s_cd0c27c3970251::t_6f9aa88a4bc079 24-25,27-29,43-52,57
+  s_cd0c27c3970251::t_a9a74e479a91ca 54
+  s_cd0c27c3970251::t_f8a199096faee0 14-15
+apps/dataexplorer/src/i18n/fr.ts
+  s_cd0c27c3970251::t_aa2f455b862d34 2286-2287
+  s_cd0c27c3970251::t_793e1307273300 2255-2266,2268-2277,2279-2281,2284-2285,2288
+  s_cd0c27c3970251::t_c951c4544fc0aa 2267
+  s_cd0c27c3970251::t_36897992932f9f 889-893
+  s_cd0c27c3970251::t_727c4cea8ac373 2282-2283
+  s_cd0c27c3970251::t_4a16fdcc8c088a 2278
+apps/dataexplorer/src/components/MethodExecutor/default-method-query-params.ts
+  s_cd0c27c3970251::t_b8d8c552b3eee1 26-36,43
+apps/dataexplorer/src/components/QueryBuilder/index.tsx
+  s_cd0c27c3970251::t_b351cbb5180de5 50
+  s_cd0c27c3970251::t_8292698a8b5bc2 138,147
+  s_cd0c27c3970251::t_49cc152577e3c9 812
+  s_cd0c27c3970251::t_46bc4970f32a0c 818-821,823-828,830-838,840-844,846-850
+  s_cd0c27c3970251::t_990cf24137e402 813,815-817
+  s_cd0c27c3970251::t_fa14b2c549c5b7 822,829,839,845
+  s_cd0c27c3970251::t_4f66f4e6a79e4e 814
+  s_cd0c27c3970251::t_631ae06b834727 1272-1277
+apps/dataexplorer/src/components/QueryExplain/QueryExplainPanel.tsx
+  s_cd0c27c3970251::t_ed4a5d531f022a 1,3,15,126,143
+  s_cd0c27c3970251::t_d19866ffb007aa 147
+  s_cd0c27c3970251::t_cff8ebeb0ef6d9 151,153-154
+  s_cd0c27c3970251::t_25d68dcbdb6a46 56-57,63-64
+  s_cd0c27c3970251::t_54ba1ddfa3f7eb 135-139
+  s_cd0c27c3970251::t_dc044e6dacf224 42
+  s_cd0c27c3970251::t_3394962b54499a 14,40-41,78-90,100,102-105,107-124,127-134,140-142,152
+  s_cd0c27c3970251::t_68630cc2870c61 4-13,17-39,43-55,58-62,65-77,106,125,144-146,148-150,155-158
+  s_cd0c27c3970251::t_d4e0da277977ea 91-99
+  s_cd0c27c3970251::t_24ea563983c8b2 101
+  s_cd0c27c3970251::t_66a97b01207738 2
+  s_cd0c27c3970251::t_3ecf4a98b8a40f 16
+apps/docs/guide/query-builder.md
+  s_cd0c27c3970251::t_c44aec95bb9511 41-44
+packages/rest-server/src/index.ts
+  s_cd0c27c3970251::t_abe5d8bbad4070 3
+  s_cd0c27c3970251::t_63bae790e3b9ab 161-167
+apps/dataexplorer/src/lib/query-explain/query-explain.test.ts
+  s_cd0c27c3970251::t_a544e14415e33f 228-300
+  s_cd0c27c3970251::t_7d8f9ef25d6cca 301-307
+  s_cd0c27c3970251::t_d5cbd18c6997f2 10
+  s_cd0c27c3970251::t_f294d7e914fb4b 1-9,11-113,119-132,138-166,168-170,308-336
+  s_cd0c27c3970251::t_4a35194c22e40c 114-118
+  s_cd0c27c3970251::t_b556a252f03228 167
+  s_cd0c27c3970251::t_a340a7126af59e 133-137
+  s_cd0c27c3970251::t_933cd5e8c6f919 171-227
+apps/dataexplorer/src/i18n/es.ts
+  s_cd0c27c3970251::t_f246649e3a57aa 2244-2255,2257-2266,2268-2270,2273-2274,2277
+  s_cd0c27c3970251::t_0d1f5d41242b32 887-891
+  s_cd0c27c3970251::t_c6e3d38bb72f35 2267
+  s_cd0c27c3970251::t_915cf702a468ad 2271-2272
+  s_cd0c27c3970251::t_d12353676bbdf5 2275-2276
+  s_cd0c27c3970251::t_5f74c6ec6a2f19 2256
+apps/docs/guide/http-client.md
+  s_cd0c27c3970251::t_2c801c835cdb7d 39-40
+  s_cd0c27c3970251::t_5db44b0d435aff 107
+  s_cd0c27c3970251::t_c805a2dbc04e70 31
+apps/dataexplorer/src/components/QueryExplain/QueryExplainStepMeta.tsx
+  s_cd0c27c3970251::t_c10ebb39937dcd 14,16,21
+  s_cd0c27c3970251::t_68479e74ee0d5a 1-13,15,17-20,22-27
+apps/dataexplorer/src/test-rest-mock.ts
+  s_cd0c27c3970251::t_da1e30bd37f3c0 138-139
+apps/dataexplorer/src/store/index.test.ts
+  s_cd0c27c3970251::t_0e14e67ee7dfa2 291
+apps/dataexplorer/src/components/QueryExplain/QueryExplainTreeRow.tsx
+  s_cd0c27c3970251::t_a29c479ef85a10 5,9,19,28,35-36,48,51,65
+  s_cd0c27c3970251::t_2459081a1368be 1,3-4,6,10,18,21-22,42-43,45-47,52,54-55,59-60,66-68,70,72-77
+  s_cd0c27c3970251::t_9cbf3f52ec84d1 11-17,20
+  s_cd0c27c3970251::t_3ef81d170a6abd 71
+  s_cd0c27c3970251::t_3abe8181f482dc 8
+  s_cd0c27c3970251::t_e69270ab93a286 2,7,23-27,29-34,37-41,44,49-50,53,56-58,61-64,69
+apps/dataexplorer/src/components/QueryExplain/QueryExplainToggle.tsx
+  s_cd0c27c3970251::t_c27b23e10ef1da 1-42
+apps/dataexplorer/src/lib/query-explain/parse-description.ts
+  s_cd0c27c3970251::t_38421ced08e6ff 1-24,26-28,30-57,155-351,353,371-378,380-386,388-392,399
+  s_cd0c27c3970251::t_a70845afdce838 352,354-370,379,387
+  s_cd0c27c3970251::t_c86d0059c576ca 393-398
+  s_cd0c27c3970251::t_f8ee82d17f5494 25,29
+  s_cd0c27c3970251::t_0eb7c22289ca9a 58-154
+apps/dataexplorer/src/components/QueryExplain/QueryExplainToolbar.tsx
+  s_cd0c27c3970251::t_9d9244b966636c 35-36,50-51
+  s_cd0c27c3970251::t_3f02a964149ba5 91
+  s_cd0c27c3970251::t_e4ea3127cd6247 23-24,38-39
+  s_cd0c27c3970251::t_6d2165ab198565 106-107
+  s_cd0c27c3970251::t_978fc3fe0e834c 147-164
+  s_cd0c27c3970251::t_adf11f1cbbb7a6 14
+  s_cd0c27c3970251::t_f141bb1dc76152 68,88-90,92-96
+  s_cd0c27c3970251::t_6340a168711a3e 13,15-22,25-31,37,40-46,52-55,57-60,64-66,98-105,108-132,134,181-183
+  s_cd0c27c3970251::t_26c07ab499f795 2-12
+  s_cd0c27c3970251::t_6c893844b08a3e 1,32-34,47-49,56,62-63,67,69-87,97,135-146,165-180
+  s_cd0c27c3970251::t_ea8f3fa048e2db 133
+  s_cd0c27c3970251::t_fe178e9f53b1cb 61
+apps/dataexplorer/src/store/tabs.test.ts
+  s_cd0c27c3970251::t_01b32d92f6f5eb 713-714,717
+  s_cd0c27c3970251::t_0c70571ab394e4 567
+  s_cd0c27c3970251::t_01a41de5da9665 163
+  s_cd0c27c3970251::t_65901991fe9ea2 711-712
+apps/dataexplorer/src/components/MethodExecutor/MethodExecutor.tsx
+  s_cd0c27c3970251::t_d44490e373fe5a 1127-1134,1136-1158
+  s_cd0c27c3970251::t_c10d715ba1535b 67-68
+  s_cd0c27c3970251::t_914136fd92838c 870-895
+apps/dataexplorer/src/components/QueryExplain/QueryExplainTree.tsx
+  s_cd0c27c3970251::t_4806150cff6e43 12
+  s_cd0c27c3970251::t_a7e4b6ce96bf9f 4-10,13
+  s_cd0c27c3970251::t_a66243c3d205af 1,3,11,14-16
+  s_cd0c27c3970251::t_0d7d6953e70768 2
+packages/rest-server/src/query-explain.ts
+  s_cd0c27c3970251::t_009ef7d819a09c 1-102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "d7464615e9f349d27cca2ad5552aa065bb1bf257",
+  "prompts": {},
+  "sessions": {
+    "s_cd0c27c3970251": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8660594e-678c-40c8-abdb-a054b7627605",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
