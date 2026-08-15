@@ -1,0 +1,218 @@
+apps/dataexplorer/src/lib/command-context.ts
+  s_6e9521f912024a::t_58ef88a40993ae 96-104
+  s_6e9521f912024a::t_04488a99686f5f 31-38
+apps/dataexplorer/src/components/EntityIo/EntityAnalyzeDialog.tsx
+  s_6e9521f912024a::t_2f469c616e0daf 54
+  s_6e9521f912024a::t_b25bebb954a301 4-9,11,22-23,138-142,155-162,164-176,178,198-202,204-209,211-221,243-252,254,256-257,259,265-267,293-294
+  s_6e9521f912024a::t_57df40a92c4db3 1,3,12-17,19-20,25-53,55-79,81-137,143-154,177,222,227-228,230-231,233-234,236-237,242,258,260-264,268,270-272,274,278-284,286-292,295-297
+  s_6e9521f912024a::t_9703243c1d879b 2,179-195,197,203,210,255,269,276
+  s_6e9521f912024a::t_0bcdc61ffbac7d 21,223-226,229,232,235,238-241
+  s_6e9521f912024a::t_dc2e85bebce556 273,275
+  s_6e9521f912024a::t_7c849eb6fa30da 163,196
+  s_6e9521f912024a::t_fbe476bca8d52d 24
+  s_6e9521f912024a::t_9b9a8636543b0f 10,18,80,253,277,285
+apps/dataexplorer/src/components/EntityList.tsx
+  s_6e9521f912024a::t_299745f0ac6461 1081-1131
+  s_6e9521f912024a::t_6dfa34baaad0fd 19
+  s_6e9521f912024a::t_bcd8a155ea8d03 1080
+apps/dataexplorer/src/assistant/tool-catalog.ts
+  s_6e9521f912024a::t_1bfbb944d61eff 105-114
+apps/dataexplorer/src/components/EntityIo/EntityIoCodePreview.tsx
+  s_6e9521f912024a::t_40763672cc1a39 2,13-14,23-24
+  s_6e9521f912024a::t_1c190baa443a4d 1,3-6,8-12,15-22,25-27
+  s_6e9521f912024a::t_7d500e0013838b 7
+apps/dataexplorer/src/components/EntityIo/EntityIoSelect.tsx
+  s_6e9521f912024a::t_51ecec83fb5d27 55
+  s_6e9521f912024a::t_7c849eb6fa30da 57
+  s_6e9521f912024a::t_1b88a3fd651f87 1-10,35-36,38-54,56,58-65
+  s_6e9521f912024a::t_bd657b79136338 11-34,37,66-67
+apps/dataexplorer/src/i18n/en.ts
+  s_6e9521f912024a::t_cb0ecdc004320c 1962-1996,1998-1999,2001,2004-2039,2041-2052
+  s_6e9521f912024a::t_18ee7690d0b6c7 1568-1571
+  s_6e9521f912024a::t_f791a34a2ed662 1997,2040
+  s_6e9521f912024a::t_94c3c43fde2211 2000
+  s_6e9521f912024a::t_f792baa0c89303 1513-1516
+  s_6e9521f912024a::t_f2867e362f1bd8 2002-2003
+  s_6e9521f912024a::t_caf03c5863a13f 1345-1346
+apps/dataexplorer/src/lib/csv.ts
+  s_6e9521f912024a::t_653ed0e5dc04ce 146-168
+  s_6e9521f912024a::t_34857a2c382de2 169-171
+apps/dataexplorer/src/components/Layout.tsx
+  s_6e9521f912024a::t_d2b0100bae084d 1185
+apps/dataexplorer/src/components/EntityIo/EntityImportDialog.tsx
+  s_6e9521f912024a::t_9da479f71618bd 15,19
+  s_6e9521f912024a::t_211c2dce654613 196
+  s_6e9521f912024a::t_f5b0f33a19926a 1,152-161,165,183
+  s_6e9521f912024a::t_205d707d350caa 33
+  s_6e9521f912024a::t_07569463128a5e 4-7,9-14,20-32,34-107,139,150,163,166-177,179,184,195,200-202
+  s_6e9521f912024a::t_8ca3559578a670 108-138,140-149,151,162,164,178,180-182,185-194,197-199
+  s_6e9521f912024a::t_c2b821493d4553 2-3,16-18
+  s_6e9521f912024a::t_55ac61e56194cb 8
+apps/dataexplorer/src/components/EntityIo/EntityAnonymizeDialog.tsx
+  s_6e9521f912024a::t_08ca4c2ad50416 43-44,47
+  s_6e9521f912024a::t_56c9ce6d8e854c 41
+  s_6e9521f912024a::t_48f5b0bb207cd0 263,266-271
+  s_6e9521f912024a::t_ce2205fdcf8289 288-289,291-297
+  s_6e9521f912024a::t_d053e632c4aacb 45-46
+  s_6e9521f912024a::t_470e17aea7cf6e 1,282-284,286-287,290,301-303,305,310-312,322-330
+  s_6e9521f912024a::t_ffd445f3fd9bf0 2,27-28
+  s_6e9521f912024a::t_283581ea32e2cc 193-238,240-242,244-247,249,274,276-281,313,315-321,331-333,342-343
+  s_6e9521f912024a::t_9511108d094ad1 334-339,341
+  s_6e9521f912024a::t_bac6564c04b659 250-251,261,285,340
+  s_6e9521f912024a::t_452f56464ec024 3,5-8,11-13,15-20,30-40,42,48-106,120-192,239,248,252-260,264-265,272-273,275,314,344-346
+  s_6e9521f912024a::t_f1d47e1d227930 107-119
+  s_6e9521f912024a::t_85388296c396c5 26,29
+  s_6e9521f912024a::t_e981ec6aa7dff0 22
+  s_6e9521f912024a::t_26c9836a9b01a4 4,21,23-25
+  s_6e9521f912024a::t_d16cf52e3a8804 298-300,304,306-309
+  s_6e9521f912024a::t_85752680bfc093 262
+  s_6e9521f912024a::t_7c849eb6fa30da 243
+  s_6e9521f912024a::t_3aed0fce6f4e57 9-10
+  s_6e9521f912024a::t_046d21d919501c 14
+packages/rest/src/resources/entityset.resource.test.ts
+  s_6e9521f912024a::t_552f853cce6943 95-109
+apps/dataexplorer/src/lib/entity-io/formats.ts
+  s_6e9521f912024a::t_694ed11bd9abb8 146
+  s_6e9521f912024a::t_100fd199b4e89e 234
+  s_6e9521f912024a::t_55d3a2a71e7bb4 61
+  s_6e9521f912024a::t_fcf60f772c42f8 124
+  s_6e9521f912024a::t_3b6c1506fabf89 350
+  s_6e9521f912024a::t_498fcb0c314f28 1-32,34-60,62-83,86-123,125-145,147-152,157-163,165-233,235-254,256-258,260-288,290-293,302-305,309-349,351-367,369-403
+  s_6e9521f912024a::t_bba8f55835a564 255,259
+  s_6e9521f912024a::t_55bb82fd54214a 84-85
+  s_6e9521f912024a::t_22a6f0fdb7a5c9 289
+  s_6e9521f912024a::t_56ac9f99cd5e1c 368
+  s_6e9521f912024a::t_ba8ac73c99c594 33
+  s_6e9521f912024a::t_f1efad6b2d002c 164
+  s_6e9521f912024a::t_eb6bfa261c608d 153-156
+  s_6e9521f912024a::t_93354a517ae009 294-296,299-301
+  s_6e9521f912024a::t_ca422d227afb6c 306-308
+apps/dataexplorer/src/lib/commands.tsx
+  s_6e9521f912024a::t_65b1edb7edc8e0 122-130
+  s_6e9521f912024a::t_fcaed4c71d40f6 646-648,655-657,660-662,690-738
+  s_6e9521f912024a::t_49a1d493333851 649-654,658-659
+apps/dataexplorer/src/components/EntityViewer/DeferredRelation.tsx
+  s_6e9521f912024a::t_ebe4e068034621 194-218
+packages/rest/src/resources/query-builder.ts
+  s_6e9521f912024a::t_12a4b1e6c62fa5 303-308,317-318
+  s_6e9521f912024a::t_5bb4d390fd9dfe 309-316
+  s_6e9521f912024a::t_382d3f465081a4 187-188
+  s_6e9521f912024a::t_ae73cc8b1cb47e 302
+apps/dataexplorer/src/components/EntityIo/EntityAnalyzeStat.tsx
+  s_6e9521f912024a::t_878bf6cd3dd2cd 5
+  s_6e9521f912024a::t_1e328b73e68f11 1-2,4,6-10
+  s_6e9521f912024a::t_982ed53491ec01 3
+apps/dataexplorer/src/assistant/system-prompt.md
+  s_6e9521f912024a::t_9140b603e85216 72
+apps/dataexplorer/src/components/EntityIo/anonymize-faker-suggestions.test.ts
+  s_6e9521f912024a::t_624ada1a40867a 1-27
+apps/dataexplorer/src/lib/entity-io/entity-io.test.ts
+  s_6e9521f912024a::t_62d357cd2a0073 1-10,18-25,27-31,33-38,40-44,46-54,56-63,65-103,105-110
+  s_6e9521f912024a::t_72d026ba978b9f 11-17,26,32,39,45,55,64
+  s_6e9521f912024a::t_42796fb01d30c2 104
+apps/dataexplorer/src/components/EntityIo/EntitySetActionsMenu.tsx
+  s_6e9521f912024a::t_33d5204979e23b 38-39,75,81,98,104
+  s_6e9521f912024a::t_a9238efecd1128 1-37,40-74,76-80,82-97,99-103,105-108
+apps/dataexplorer/src/components/EntityIo/index.ts
+  s_6e9521f912024a::t_47846a244dad16 1-6
+apps/dataexplorer/src/lib/api.ts
+  s_6e9521f912024a::t_de55b56b153dc5 1114-1217
+  s_6e9521f912024a::t_d1e87d99afb348 17
+  s_6e9521f912024a::t_30f2b7706818e9 1218-1219
+apps/dataexplorer/src/components/EntityIo/EntityIoFilePicker.tsx
+  s_6e9521f912024a::t_dfba4986d449ef 23-24,48
+  s_6e9521f912024a::t_a887b55bdd783b 1-22,25-32,34,36-47,49-55
+  s_6e9521f912024a::t_0e195b7733497d 33
+  s_6e9521f912024a::t_eda8bf671b9a6b 35
+apps/dataexplorer/src/i18n/fr.ts
+  s_6e9521f912024a::t_f9b1f7e2593cfe 1999-2036,2038,2041-2089
+  s_6e9521f912024a::t_3e6c9c0a56ac33 1539-1542
+  s_6e9521f912024a::t_ecb2f101edef40 1594-1597
+  s_6e9521f912024a::t_d3a29169013614 2039-2040
+  s_6e9521f912024a::t_dbe8c266971d98 2037
+  s_6e9521f912024a::t_9a954980305cc3 1371-1372
+packages/rest/src/resources/query-builder.test.ts
+  s_6e9521f912024a::t_edfe56a7843c1e 241-253
+apps/dataexplorer/src/components/TabBar.tsx
+  s_6e9521f912024a::t_b49efcecb431a1 991-1043
+  s_6e9521f912024a::t_ab3a1d75816aa6 21,30
+apps/dataexplorer/src/assistant/ui-tools/datastore.ts
+  s_6e9521f912024a::t_d264290a8926ca 560-673
+apps/dataexplorer/src/components/EntityIo/EntityIoDialogFrame.tsx
+  s_6e9521f912024a::t_7c849eb6fa30da 59
+  s_6e9521f912024a::t_b26ce053b69c9a 45-48,51-52,64-65,68
+  s_6e9521f912024a::t_803ad961ac18a7 1-44,49-50,53-58,60-63,66-67,69-73
+apps/dataexplorer/src/lib/entity-io/helpers.ts
+  s_6e9521f912024a::t_b1fc5ddba81866 1-152,154-163
+  s_6e9521f912024a::t_343fc5782b5b86 153
+  s_6e9521f912024a::t_2393a75da0a7b8 164
+apps/dataexplorer/src/lib/entity-io/anonymize.ts
+  s_6e9521f912024a::t_ee5a063d487c1c 1-123
+packages/rest/src/resources/entityset.resource.ts
+  s_6e9521f912024a::t_d5a1527c70842a 3-4,10
+  s_6e9521f912024a::t_4277f364cedc18 153-166,175-191
+  s_6e9521f912024a::t_ac08b6e0768207 167-174
+apps/dataexplorer/src/components/MethodExecutor/EntitySelectionResult.tsx
+  s_6e9521f912024a::t_1f43b78f0d9e0e 97-105
+  s_6e9521f912024a::t_486b12c8155bc7 3
+apps/dataexplorer/src/lib/entity-io/index.ts
+  s_6e9521f912024a::t_008adbded33456 1-31
+  s_6e9521f912024a::t_24280f97110a40 32-34
+apps/dataexplorer/src/lib/eventBus.ts
+  s_6e9521f912024a::t_c8c6cf193b4b95 13-22,50-53,66-69
+apps/dataexplorer/src/components/EntityIo/EntityIoHost.tsx
+  s_6e9521f912024a::t_b25e59a9543ac1 1-82
+apps/dataexplorer/src/i18n/es.ts
+  s_6e9521f912024a::t_978461648b5d8a 1534-1537
+  s_6e9521f912024a::t_21e4eae3eb1723 2029
+  s_6e9521f912024a::t_b0e96fbae3d836 2031-2032
+  s_6e9521f912024a::t_dbfb87d006cb02 1366-1367
+  s_6e9521f912024a::t_2fe4e6ffc24445 1589-1592
+  s_6e9521f912024a::t_fa0f2ed5796e3a 1991-2028,2030,2033-2081
+apps/dataexplorer/src/components/EntityIo/EntityExportDialog.tsx
+  s_6e9521f912024a::t_23ffd1a7be01bd 121-125,130-160,162,173-181,192,196-201,204-205,207-216,218-219,221,223-229
+  s_6e9521f912024a::t_f924fae3018ef7 186-191,193-195
+  s_6e9521f912024a::t_27e68eabfb7534 2,17-18
+  s_6e9521f912024a::t_9a1953d694375c 33
+  s_6e9521f912024a::t_5f70f3d11dcc65 1,163-172,203,220
+  s_6e9521f912024a::t_591f73022bfcdf 19
+  s_6e9521f912024a::t_470e17aea7cf6e 182-185
+  s_6e9521f912024a::t_2760100c2dfd39 3-8,11-16,20-32,35-74,77-120,126-127,129,161,217,222,230,233-234
+  s_6e9521f912024a::t_4c86b115e89848 202,206
+  s_6e9521f912024a::t_804a2056949a22 34,75-76,128,231-232
+  s_6e9521f912024a::t_5a3d9553744022 9-10
+apps/dataexplorer/src/components/EntityIo/EntityIoPanel.tsx
+  s_6e9521f912024a::t_7135af57f30c85 1-23,25,28-35,37-39
+  s_6e9521f912024a::t_7c849eb6fa30da 24
+  s_6e9521f912024a::t_8b97ae3958bf73 26-27,36
+apps/dataexplorer/src/lib/entity-io/types.ts
+  s_6e9521f912024a::t_feb194e807a813 30-31
+  s_6e9521f912024a::t_e9ff45ddb8ddde 1-29,32-45
+apps/dataexplorer/src/lib/entity-io/registry.ts
+  s_6e9521f912024a::t_5b24cc6228fa30 1-67
+apps/dataexplorer/src/components/EntityIo/anonymize-faker-suggestions.ts
+  s_6e9521f912024a::t_96a6dc8e059334 1,3-11,20-40
+  s_6e9521f912024a::t_982d34be6a4cc9 2,12-19
+apps/dataexplorer/src/components/WelcomeScreen.tsx
+  s_6e9521f912024a::t_563a2d6ff3421a 526-528,557-564
+  s_6e9521f912024a::t_fbf913e59554ae 22
+  s_6e9521f912024a::t_238526c6c65418 565
+pnpm-lock.yaml
+  s_6e9521f912024a::t_87ba87da940c10 1-208
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "40013bfc1a7685f6a04ff80daee22f05a291b3c3",
+  "prompts": {},
+  "sessions": {
+    "s_6e9521f912024a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ce77f891-6b04-4cd1-9a1f-57621257d120",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

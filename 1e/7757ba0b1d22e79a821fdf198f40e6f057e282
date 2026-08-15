@@ -1,0 +1,39 @@
+apps/dataexplorer/src/i18n/en.ts
+  s_cd0c27c3970251::t_c294f465c30d1d 199
+apps/dataexplorer/src/components/Console/LogEntry.tsx
+  s_cd0c27c3970251::t_58fa9c1fed1e5d 7
+  s_cd0c27c3970251::t_e31541a91d24c7 40
+  s_cd0c27c3970251::t_f8f3a4d0361454 49-51
+  s_cd0c27c3970251::t_76c4eaea9dc07f 105
+  s_cd0c27c3970251::t_8d8e736f07cec7 80
+  s_cd0c27c3970251::t_0f74ea18326a3c 72
+  s_cd0c27c3970251::t_0f7940eb6df702 27
+apps/dataexplorer/src/i18n/es.ts
+  s_cd0c27c3970251::t_f9aa4b63e756d6 204
+apps/dataexplorer/src/i18n/fr.ts
+  s_cd0c27c3970251::t_57dfc674bcfa9f 204
+apps/dataexplorer/src/components/Console/ConsoleEntryRemoveButton.tsx
+  s_cd0c27c3970251::t_df40099d881b93 1-35,37-48
+  s_cd0c27c3970251::t_04cfb8dad82c6a 36
+apps/dataexplorer/src/store/console.ts
+  s_cd0c27c3970251::t_3e4160e1901169 44
+  s_cd0c27c3970251::t_14ee9a063cd771 90-93
+apps/dataexplorer/src/lib/console.test.ts
+  s_cd0c27c3970251::t_2ba003586ae8b0 31-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "1e7757ba0b1d22e79a821fdf198f40e6f057e282",
+  "prompts": {},
+  "sessions": {
+    "s_cd0c27c3970251": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8660594e-678c-40c8-abdb-a054b7627605",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

@@ -1,0 +1,121 @@
+apps/docs/guide/selection-tools.md
+  s_6e9521f912024a::t_98dfd9aa5ed329 1-54,56-68
+  s_6e9521f912024a::t_cd2d4d97d18357 55
+apps/dataexplorer/src/lib/entity-io/entity-io.test.ts
+  s_6e9521f912024a::t_0047b890a7bf37 159-176
+  s_6e9521f912024a::t_23d596585826f0 4,6
+  s_6e9521f912024a::t_91dc2281982cf7 9,136-157
+  s_6e9521f912024a::t_38f83e72eedf34 10
+  s_6e9521f912024a::t_2970a7ee8b3d0d 94-107,109
+  s_6e9521f912024a::t_6666b85f6a7a28 121-135,158
+apps/docs/guide/index.md
+  s_6e9521f912024a::t_d22250e5b6461d 21
+  s_6e9521f912024a::t_53924489470880 11
+apps/dataexplorer/src/lib/env/suggest-field-templates.ts
+  s_6e9521f912024a::t_878a9b184b2b99 22
+apps/docs/guide/command-palette.md
+  s_6e9521f912024a::t_750d65eebe7521 33
+apps/dataexplorer/src/lib/entity-io/anonymize.ts
+  s_6e9521f912024a::t_ec91e458eb4509 19-43,46-47,52,54-59
+  s_6e9521f912024a::t_c1a1fac06b009e 113,157-160,163-164,166-175
+  s_6e9521f912024a::t_1723c4c1687956 142-156
+  s_6e9521f912024a::t_58400e29decb35 1-2,7,11,13,15-16,76-79,81-91,109-110,119-120
+  s_6e9521f912024a::t_5858b372b4eaa7 74-75,80,111,124
+  s_6e9521f912024a::t_b8ce8271933491 112
+apps/dataexplorer/src/content/release-notes.es.md
+  s_6e9521f912024a::t_e4d00b5138c376 88,100
+  s_6e9521f912024a::t_1a27de7c2c8082 68-75
+  s_6e9521f912024a::t_5fb09cdff9ac3e 9
+apps/dataexplorer/src/lib/api.test.ts
+  s_6e9521f912024a::t_f98ae930de22fd 489-491
+  s_6e9521f912024a::t_cc67a68d288ba7 480-488,492-500
+apps/docs/guide/home.md
+  s_6e9521f912024a::t_6eb94045fb2a81 10
+apps/dataexplorer/src/lib/api.ts
+  s_6e9521f912024a::t_d56956323261f1 1053,1057-1062
+apps/dataexplorer/src/components/EntityIo/EntityAnonymizeDialog.tsx
+  s_6e9521f912024a::t_dde14571417353 20
+  s_6e9521f912024a::t_bfc748f4353b34 88,109-113,120-123,125-126,140-148,150-175
+  s_6e9521f912024a::t_25fac1a2fcc918 277
+  s_6e9521f912024a::t_7b17bb3a3da14c 219,223
+  s_6e9521f912024a::t_d30e8c63e1c419 339-358,360-371,373-402,404-406,408-410,432-451,453,455-459,501,520,522-552
+  s_6e9521f912024a::t_3a49c1ade1c85f 246
+  s_6e9521f912024a::t_48ae5cda1373c0 460-500,509,511,514
+  s_6e9521f912024a::t_0a6907822b625f 359,372
+  s_6e9521f912024a::t_71978f67711937 4-7,23-24,39,42,45
+  s_6e9521f912024a::t_8f55c58eed64b6 31,57
+  s_6e9521f912024a::t_ff65731c6c8e8e 1-3,8-16
+  s_6e9521f912024a::t_0e2a9dda55fc91 17-19,21-22,25-29,47,85,108,296-334,336-338,553-556
+  s_6e9521f912024a::t_5dae5b7fbf7718 58-72
+  s_6e9521f912024a::t_c725c9707803ca 99
+  s_6e9521f912024a::t_9e3ed5fe743512 411-431
+  s_6e9521f912024a::t_5a7811d89b4fdf 502-508,510,512-513,515-519
+  s_6e9521f912024a::t_487cd8fb970be9 137-139,149
+  s_6e9521f912024a::t_c51e56343dffc9 73
+apps/dataexplorer/src/lib/env/dynamic.test.ts
+  s_6e9521f912024a::t_345ed920fe268f 73-81
+apps/docs/guide/browsing.md
+  s_6e9521f912024a::t_5f89c1377cb586 52-61
+apps/dataexplorer/src/lib/entity-io/index.ts
+  s_6e9521f912024a::t_d5a06fc64738c3 10
+  s_6e9521f912024a::t_2ae54c25dc8b6a 7,9
+apps/docs/guide/entity-viewer.md
+  s_6e9521f912024a::t_7e91f95e9f8b96 46
+apps/docs/guide/method-executor.md
+  s_6e9521f912024a::t_968b1f3fd74324 26
+apps/dataexplorer/src/lib/env/dynamic.ts
+  s_6e9521f912024a::t_e8bcbcc59d7795 147-155,162-163
+  s_6e9521f912024a::t_5411e3f8de30cf 173,178-182,185,189-192
+apps/dataexplorer/src/i18n/fr.ts
+  s_6e9521f912024a::t_50f329f8776dee 2067-2068
+  s_6e9521f912024a::t_c4ca1a819f14a2 2070,2075
+  s_6e9521f912024a::t_9f66b9cb63e0fc 2077
+  s_6e9521f912024a::t_0640229833e157 2071-2074
+  s_6e9521f912024a::t_9d5d054d47f07d 2082-2088
+apps/docs/.vitepress/config.ts
+  s_6e9521f912024a::t_94879038d2a50a 36
+apps/dataexplorer/src/content/release-notes.md
+  s_6e9521f912024a::t_208b4049256c7a 88,100
+  s_6e9521f912024a::t_a494bc8695c4fc 9
+  s_6e9521f912024a::t_ee0a81fd4e696c 68-75
+apps/dataexplorer/src/content/release-notes.fr.md
+  s_6e9521f912024a::t_9157682e5de3bd 68-75
+  s_6e9521f912024a::t_898b3a97f7b83a 9
+  s_6e9521f912024a::t_17222937cca694 88,100
+apps/dataexplorer/src/components/EntityIo/AnonymizeFieldRow.tsx
+  s_6e9521f912024a::t_e026efdf8caafe 10,12,15,20,22,25,37-45
+  s_6e9521f912024a::t_66ff8e2b504102 1-2,14,17,24,27,36,71-80
+  s_6e9521f912024a::t_bf2fdc5ad37293 4,33,52-70
+  s_6e9521f912024a::t_fae7fcb0b9acee 29-31
+apps/dataexplorer/src/i18n/en.ts
+  s_6e9521f912024a::t_fa1e0c7f8e04e5 2045-2051
+  s_6e9521f912024a::t_777975862cfe7a 2034-2037
+  s_6e9521f912024a::t_5ec565d60b485c 2030-2031
+  s_6e9521f912024a::t_14554e8535d738 2033
+  s_6e9521f912024a::t_2841eff772a223 2038
+  s_6e9521f912024a::t_fc5a6653701f71 2040
+apps/dataexplorer/src/i18n/es.ts
+  s_6e9521f912024a::t_601fd3f4e767ca 2059-2060
+  s_6e9521f912024a::t_5b2ad8c1329592 2062,2067
+  s_6e9521f912024a::t_cec65a39424c3a 2069
+  s_6e9521f912024a::t_b96727a987bf81 2074-2080
+  s_6e9521f912024a::t_cd6fff56a509df 2063-2066
+apps/docs/guide/environments.md
+  s_6e9521f912024a::t_365c4b086203f1 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "9396da49d6a8e3985f2332ac738589e3aec65bf3",
+  "prompts": {},
+  "sessions": {
+    "s_6e9521f912024a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ce77f891-6b04-4cd1-9a1f-57621257d120",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

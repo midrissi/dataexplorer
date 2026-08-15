@@ -1,0 +1,16 @@
+apps/dataexplorer/src/components/MethodExecutor/MethodListPopover.tsx
+  h_90186079e5a8a0 19
+apps/dataexplorer/src/lib/method-seed-to-http-seed.ts
+  h_90186079e5a8a0 40-44,63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "6cc664e0615d5d5fa3c09eecd9195e3d41b0e4d8",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}

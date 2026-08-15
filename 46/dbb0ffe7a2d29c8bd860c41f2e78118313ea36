@@ -1,0 +1,19 @@
+apps/docs/guide/selection-tools.md
+  s_6e9521f912024a::t_ced3fda79595f1 55,68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "46dbb0ffe7a2d29c8bd860c41f2e78118313ea36",
+  "prompts": {},
+  "sessions": {
+    "s_6e9521f912024a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ce77f891-6b04-4cd1-9a1f-57621257d120",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
