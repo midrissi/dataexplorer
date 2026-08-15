@@ -1,0 +1,42 @@
+apps/dataexplorer/src/i18n/fr.ts
+  s_6e9521f912024a::t_0c2c2aa1c13e4e 2025
+apps/dataexplorer/src/i18n/es.ts
+  s_6e9521f912024a::t_e9dda8e9383215 2017
+apps/dataexplorer/src/components/EntityIo/EntitySetActionsMenu.tsx
+  s_6e9521f912024a::t_70cbf79d79bef2 97-105
+  s_6e9521f912024a::t_54a9332e234249 66,73-81
+apps/dataexplorer/src/components/EntityIo/AnonymizeFieldRow.tsx
+  s_6e9521f912024a::t_4fba5cbe1e55d8 46
+  s_6e9521f912024a::t_486e558770793c 1-45,47-53
+apps/dataexplorer/src/components/EntityIo/EntityAnonymizeDialog.tsx
+  s_6e9521f912024a::t_b3ac492ea8bfe7 87
+  s_6e9521f912024a::t_64e627d544de54 320
+  s_6e9521f912024a::t_1576634e673a6d 304
+  s_6e9521f912024a::t_7b5be428016848 296,298-303
+  s_6e9521f912024a::t_165801d30a7f5e 105
+  s_6e9521f912024a::t_c10bc4c47a2e58 20,28
+  s_6e9521f912024a::t_e67afb79db9229 80,82,84-86,91,95,108-118
+  s_6e9521f912024a::t_fb83abc8f2524e 51,55-63
+apps/dataexplorer/src/i18n/en.ts
+  s_6e9521f912024a::t_441c1b73d50944 1988
+apps/dataexplorer/src/components/SuggestInput.tsx
+  s_6e9521f912024a::t_151e1360debf37 88-89
+  s_6e9521f912024a::t_ef90b418f870d6 61
+  s_6e9521f912024a::t_130e86f157af09 135-141
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "8077caef583f6e0639aecc5248d4364c82277573",
+  "prompts": {},
+  "sessions": {
+    "s_6e9521f912024a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ce77f891-6b04-4cd1-9a1f-57621257d120",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
