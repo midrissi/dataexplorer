@@ -1,0 +1,49 @@
+apps/dataexplorer/src/i18n/fr.ts
+  s_6e9521f912024a::t_dba9afd46a3abf 2083-2084,2089-2092
+  s_6e9521f912024a::t_6038bad2680d19 2080,2085-2088
+apps/dataexplorer/src/components/EntityIo/EntityAnonymizeDialog.tsx
+  s_6e9521f912024a::t_df6e69ff313a0a 7,22,283,298,300-302,387-404,406-407,427-432,434-437
+  s_6e9521f912024a::t_c46133907eb79d 451,453-456,484-488
+  s_6e9521f912024a::t_5bdd04021e6720 405,433
+  s_6e9521f912024a::t_567392ad483de1 593
+  s_6e9521f912024a::t_db127fe870c838 457,477,479-481
+  s_6e9521f912024a::t_a647d17ba2c52f 8-10,32,281,284-297,299,307-309,408-426
+  s_6e9521f912024a::t_f59d49f7cd5d7e 459,461-463
+apps/dataexplorer/src/components/Layout.tsx
+  s_6e9521f912024a::t_fa49401fc76a54 371,389-394,399,402,404-406,408-415,419,431
+  s_6e9521f912024a::t_c811df0d958af9 25
+apps/dataexplorer/src/i18n/en.ts
+  s_6e9521f912024a::t_c68736672f7f5e 2043,2048-2051
+  s_6e9521f912024a::t_8bcf16d8d5682a 2046-2047,2052-2055
+packages/ui/src/components/dropdown-menu.tsx
+  s_6e9521f912024a::t_a0a30f9d5a4666 73
+apps/dataexplorer/src/lib/entity-io/entity-io.test.ts
+  s_6e9521f912024a::t_20244a70aa66d5 104-109
+packages/ui/src/components/dialog.tsx
+  s_6e9521f912024a::t_817b97865f3b75 26-29,33-67
+apps/dataexplorer/src/components/HttpClient/TextPreviewPanel.tsx
+  s_6e9521f912024a::t_c1d8c853c13b79 60-74,79,82
+  s_6e9521f912024a::t_5a35d5d6f562b1 54-55
+  s_6e9521f912024a::t_437a515501bb87 108-109,112-118,125,132-136,140
+apps/dataexplorer/src/components/Sidebar/SidebarHeader.tsx
+  s_6e9521f912024a::t_48eb83aebafb9e 137
+apps/dataexplorer/src/i18n/es.ts
+  s_6e9521f912024a::t_7bfe337d1f88b1 2075-2076,2081-2084
+  s_6e9521f912024a::t_e7720140ee0493 2072,2077-2080
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "6223a3ffff386c329a5a02f344d00bd310f7c03d",
+  "prompts": {},
+  "sessions": {
+    "s_6e9521f912024a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ce77f891-6b04-4cd1-9a1f-57621257d120",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
