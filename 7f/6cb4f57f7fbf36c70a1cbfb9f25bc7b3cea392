@@ -1,0 +1,152 @@
+packages/ui/src/components/env-template-autocomplete.ts
+  s_d49ece79c43d01::t_d145d0f28b6671 104-106
+  s_d49ece79c43d01::t_f528ad61c09c9a 69-99,119,126-140,148,175-181
+  s_d49ece79c43d01::t_0cf38471822192 182
+apps/dataexplorer/src/lib/storage.test.ts
+  s_d49ece79c43d01::t_d64cec7c3d9c18 343-373
+  s_d49ece79c43d01::t_22c1e8d7a24f6d 5,24
+apps/dataexplorer/src/i18n/es.ts
+  s_d49ece79c43d01::t_f121274417d994 2079-2082
+  s_d49ece79c43d01::t_62da79206220d6 1099-1114
+apps/dataexplorer/src/lib/entity-io/entity-io.test.ts
+  s_d49ece79c43d01::t_e9060ba402f74d 172-210
+apps/dataexplorer/src/lib/env/index.ts
+  s_d49ece79c43d01::t_2097c8c85b0860 102,104,106,108
+apps/dataexplorer/src/lib/env/template-helpers.ts
+  s_d49ece79c43d01::t_3c5126a239357d 11
+  s_d49ece79c43d01::t_dc641da200a425 49-52
+  s_d49ece79c43d01::t_cc2d633e635744 194-202,205-209
+  s_d49ece79c43d01::t_061c919b246d71 455-456,497,503,511
+apps/dataexplorer/src/components/Environments/use-templated-env-field-props.ts
+  s_d49ece79c43d01::t_5749caff07331f 59
+  s_d49ece79c43d01::t_52b5db37b5ad08 137,149-157,186-187,189-196,216
+  s_d49ece79c43d01::t_a68bdfafa76418 136,138-148,158-166,174,178
+  s_d49ece79c43d01::t_efffaaf43632ef 267-279
+  s_d49ece79c43d01::t_a4076ec8ce8299 67
+  s_d49ece79c43d01::t_f0d53c8fa77c49 1,6-11,22,46-58,60-62,66,68-72
+  s_d49ece79c43d01::t_0b21d275c3c05c 85
+  s_d49ece79c43d01::t_db95d7e5ad1974 86
+  s_d49ece79c43d01::t_58c6a1cf8717b4 18,20,23
+  s_d49ece79c43d01::t_d017c9e728f654 188
+  s_d49ece79c43d01::t_f5c6126f71efdd 280-289,312
+apps/dataexplorer/src/lib/env/template-helpers.test.ts
+  s_d49ece79c43d01::t_b462f361089a84 250-294
+apps/dataexplorer/src/i18n/fr.ts
+  s_d49ece79c43d01::t_93794fd12fbdac 1102-1117
+  s_d49ece79c43d01::t_1f0c94f06340f3 2087-2090
+apps/dataexplorer/src/lib/env/this-context.test.ts
+  s_d49ece79c43d01::t_513cc0ca5fb127 9,11,13-14
+  s_d49ece79c43d01::t_1c5d4cd4fe2b54 35-50
+apps/dataexplorer/src/components/EntityIo/EntityIoPanel.tsx
+  s_d49ece79c43d01::t_ffd1ee85c27b19 2-3,13-16,25-30,32-36,41-87,90
+packages/ui/src/index.ts
+  s_d49ece79c43d01::t_19f57b90a60bfe 94
+apps/dataexplorer/src/lib/env/this-context.ts
+  s_d49ece79c43d01::t_3383972da1e0e9 2-3
+  s_d49ece79c43d01::t_7e7596fd973c19 13-58
+apps/dataexplorer/src/lib/env/pick-lists-runtime.ts
+  s_d49ece79c43d01::t_e6c992ac871657 1-30
+apps/dataexplorer/src/components/Environments/EnvironmentsPage.tsx
+  s_d49ece79c43d01::t_9d82368b2d9388 37
+  s_d49ece79c43d01::t_b368f994dd6e31 844,855-864
+  s_d49ece79c43d01::t_50e72b2b73aefc 957-967
+  s_d49ece79c43d01::t_e69304b8a7d06d 793-798
+  s_d49ece79c43d01::t_02b42c97818714 755-756,762
+apps/docs/guide/environments.md
+  s_d49ece79c43d01::t_d26f0762166386 130
+  s_d49ece79c43d01::t_0dfe9ab8f6bcab 142-148
+  s_d49ece79c43d01::t_966de59808d37f 149
+apps/dataexplorer/src/store/environments.pick-lists.test.ts
+  s_d49ece79c43d01::t_a460b02d016e5a 1-53
+apps/dataexplorer/src/lib/env/normalize.test.ts
+  s_d49ece79c43d01::t_d1f80cdcd3acdc 71-98
+  s_d49ece79c43d01::t_7eaa0159ec722c 9
+apps/dataexplorer/src/i18n/en.ts
+  s_d49ece79c43d01::t_5528136fbbb397 2050-2053
+  s_d49ece79c43d01::t_7ea447f52b441d 1080-1095
+apps/docs/guide/selection-tools.md
+  s_d49ece79c43d01::t_df9fbcca9b351d 57
+apps/dataexplorer/src/components/EntityIo/AnonymizeFieldRow.tsx
+  s_d49ece79c43d01::t_6571cdbbf8119e 18,31,40-45
+  s_d49ece79c43d01::t_0040caedbb38c3 17,30
+apps/dataexplorer/src/components/EntityIo/EntityAnonymizeDialog.tsx
+  s_d49ece79c43d01::t_4221185d507196 15,24,26,65,138,177,668,751-753
+  s_d49ece79c43d01::t_372ba586f4b6ed 70,93-102
+  s_d49ece79c43d01::t_edc69c405da490 154
+  s_d49ece79c43d01::t_3c71b4463a1b73 63
+  s_d49ece79c43d01::t_9341455b0cefc2 3
+  s_d49ece79c43d01::t_79b52581d9a8bc 231-239,242-243,247,252
+  s_d49ece79c43d01::t_89dc907b6f0e2e 655-667,669-732,734-737
+  s_d49ece79c43d01::t_1032a3f2e59f20 738-747
+  s_d49ece79c43d01::t_f5f33bd165ade8 198,205-210,212-230,241,244-246,248-251
+  s_d49ece79c43d01::t_f533dbc70f3e75 211
+  s_d49ece79c43d01::t_a03da3fdd4c960 305,307,310-311,321,324-346
+  s_d49ece79c43d01::t_d2ae639d8cfd6a 147-152
+  s_d49ece79c43d01::t_085ce2237a40ad 766
+  s_d49ece79c43d01::t_39ddbb2714f2da 354,356
+  s_d49ece79c43d01::t_b46cd9a4e28d21 71-92
+  s_d49ece79c43d01::t_fd28c7e1c5f00b 373-380,389
+  s_d49ece79c43d01::t_78c4ccf82b702c 142,144-146,153,155-157
+  s_d49ece79c43d01::t_f6b767b77185fc 240
+  s_d49ece79c43d01::t_7f320360696c92 143
+  s_d49ece79c43d01::t_2f7ce9cca5bd01 767
+  s_d49ece79c43d01::t_11947721bce545 60,253
+apps/dataexplorer/src/lib/entity-io/anonymize.ts
+  s_d49ece79c43d01::t_062fc3575b0ba9 72-73
+  s_d49ece79c43d01::t_44433e319d0eb5 123-126,145
+apps/dataexplorer/src/lib/env/resolve.test.ts
+  s_d49ece79c43d01::t_8d79fda550ae75 103-115
+  s_d49ece79c43d01::t_077bdd51e0b019 116-118
+apps/dataexplorer/src/components/Environments/PickListsPanel.tsx
+  s_d49ece79c43d01::t_78fc5f408e6a10 227,232,258
+  s_d49ece79c43d01::t_c6bb90cc170ff2 3-132,134-146,155-189,191,307-308,310,312-318
+  s_d49ece79c43d01::t_8843bf8c4d3942 1-2,133,147-154,190,192-226,228-231,233-257,259-266,268-306,309,311
+  s_d49ece79c43d01::t_2e3b6514ac4cf3 267
+packages/ui/src/components/env-template-autocomplete.test.ts
+  s_d49ece79c43d01::t_3bb5627622fe86 64-77,88-89,106-107,119,122-139
+apps/dataexplorer/src/lib/env/pick-lists.test.ts
+  s_d49ece79c43d01::t_70a8156b2eb8ca 1-126
+apps/dataexplorer/src/store/environments.ts
+  s_d49ece79c43d01::t_1e978812695754 380-388,390-392,394-396,398-453,455-456,458-465,468-470,474-482
+  s_d49ece79c43d01::t_4e97737d5fa206 116-117
+  s_d49ece79c43d01::t_373fec7697bea2 5,9,16,20-22,27,31
+  s_d49ece79c43d01::t_4e1b58dfdd2ff7 454,457,466-467,471-473
+  s_d49ece79c43d01::t_f1474cafc708dd 389,393,397
+  s_d49ece79c43d01::t_cfc81927bb25c0 85-106
+apps/dataexplorer/src/lib/storage.ts
+  s_d49ece79c43d01::t_10c659df4c2224 121
+  s_d49ece79c43d01::t_b80c67f703725d 352-354,356-362,364-367
+  s_d49ece79c43d01::t_98297a78743e18 117-120
+  s_d49ece79c43d01::t_9884c5bf16a8a8 355,363
+  s_d49ece79c43d01::t_e0df151ee6f058 2
+apps/dataexplorer/src/lib/env/normalize.ts
+  s_d49ece79c43d01::t_88f19c1b525ede 195
+  s_d49ece79c43d01::t_abeee4fc0568ad 1
+  s_d49ece79c43d01::t_088c52870ac09d 194,215-219
+apps/dataexplorer/src/lib/env/resolve.ts
+  s_d49ece79c43d01::t_40f4b17045df17 236
+  s_d49ece79c43d01::t_1042406aaf214d 109
+apps/dataexplorer/src/lib/env/pick-lists.ts
+  s_d49ece79c43d01::t_6b563dbe277617 1-250
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "7f6cb4f57f7fbf36c70a1cbfb9f25bc7b3cea392",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_d49ece79c43d01": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "0b4b7d3e-6f4c-4db0-b9e1-a5a3d60319a1",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
