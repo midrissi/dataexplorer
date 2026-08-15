@@ -1,0 +1,63 @@
+apps/dataexplorer/src/store/index.ts
+  s_6a743722924bbb::t_9840267b962fd7 639,648-652
+  s_6a743722924bbb::t_9ea4b13c3d19c9 130
+packages/e2e/tests/pages/rest-export.page.ts
+  s_6a743722924bbb::t_f5f6fb0fff148e 9
+apps/dataexplorer/src/components/EntityIo/AnonymizeFieldRow.tsx
+  s_6a743722924bbb::t_fe50d89ba02cf8 6,16,27,36
+apps/dataexplorer/src/i18n/en.ts
+  s_6a743722924bbb::t_3f3a05ddf6c308 2039
+packages/e2e/tests/pages/method-executor.page.ts
+  s_6a743722924bbb::t_6445674109ee8b 13
+packages/e2e/tests/pages/header-footer.page.ts
+  s_6a743722924bbb::t_68a9fafccebe2b 18
+apps/dataexplorer/src/components/EntityIo/EntityAnonymizeDialog.tsx
+  s_6a743722924bbb::t_52f21ba380e2b8 120-126,583
+  s_6a743722924bbb::t_7a81b78bc3622c 184-187
+  s_6a743722924bbb::t_cfb4de9f21f767 525-530
+  s_6a743722924bbb::t_e366f27c8eafa9 522-524
+packages/e2e/tests/pages/http-client.page.ts
+  s_6a743722924bbb::t_011bfca1af3a35 34
+apps/dataexplorer/src/components/MethodExecutor/arg-input.ts
+  s_6a743722924bbb::t_bc7bd102f42ce3 48-74
+apps/dataexplorer/src/store/index.test.ts
+  s_6a743722924bbb::t_2c934e51ead615 318-319,321-322,331,333
+  s_6a743722924bbb::t_242c7e313e5043 1
+  s_6a743722924bbb::t_ce254534e88c30 317,323,326
+scripts/compare-screenshot-changes.ts
+  s_6a743722924bbb::t_570ea18d97146f 164,166
+  s_6a743722924bbb::t_a372bed6eaed07 15,28,34,69,93-100,108,116-121,158,160-163,165,167-168,170,304-324,328-329,336-337,340,344,346,349,355,359-361,364,367-371,381-387,391,393-395,405,409,411,414
+  s_6a743722924bbb::t_de7996dca1457d 169
+apps/dataexplorer/src/i18n/es.ts
+  s_6a743722924bbb::t_908f6676828dd8 2068
+apps/dataexplorer/src/assistant/ui-tools/entities.ts
+  s_6a743722924bbb::t_aa0488667ab969 182-183
+apps/dataexplorer/src/components/MethodExecutor/RuntimeArgumentsEditor.tsx
+  s_6a743722924bbb::t_2c8570eff79058 81-88
+  s_6a743722924bbb::t_58b044b1bc3fbd 22
+apps/dataexplorer/src/i18n/fr.ts
+  s_6a743722924bbb::t_42854f1e416168 2076
+apps/dataexplorer/src/components/QueryBuilder/index.tsx
+  s_6a743722924bbb::t_ba839fd8b7c889 303,313,336-337
+apps/dataexplorer/src/lib/entity-io/entity-io.test.ts
+  s_6a743722924bbb::t_d52212435d9152 142-162,164-168,170-171
+  s_6a743722924bbb::t_074c9f866bddf3 163,169
+apps/dataexplorer/src/lib/entity-io/anonymize.ts
+  s_6a743722924bbb::t_893cd15e5f8e03 119-121
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "95515200a0341e67799a460e25133a874db12289",
+  "prompts": {},
+  "sessions": {
+    "s_6a743722924bbb": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "79e56ea4-5a1b-4bc2-b4eb-5538a8b50447",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
