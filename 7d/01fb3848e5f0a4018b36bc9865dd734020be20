@@ -1,0 +1,27 @@
+apps/dataexplorer/src/i18n/fr.ts
+  s_6e9521f912024a::t_d6f531ead94318 2042
+apps/dataexplorer/src/components/EntityIo/EntityImportDialog.tsx
+  s_6e9521f912024a::t_a5ac2fdefec252 147
+apps/dataexplorer/src/i18n/en.ts
+  s_6e9521f912024a::t_4a2fdda2e5435d 2005
+apps/dataexplorer/src/i18n/es.ts
+  s_6e9521f912024a::t_0200d883f74be5 2034
+apps/dataexplorer/src/components/EntityIo/EntityIoFilePicker.tsx
+  s_6e9521f912024a::t_b7d7e6e1d08a59 1,3,11,19,23-58,61-78,81-84,88-91,100-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "7d01fb3848e5f0a4018b36bc9865dd734020be20",
+  "prompts": {},
+  "sessions": {
+    "s_6e9521f912024a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ce77f891-6b04-4cd1-9a1f-57621257d120",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
