@@ -1,0 +1,21 @@
+apps/dataexplorer/src/components/EntityIo/EntityAnonymizeDialog.tsx
+  s_6e9521f912024a::t_2fa67ff099a5b8 141-151
+apps/dataexplorer/src/lib/entity-io/entity-io.test.ts
+  s_6e9521f912024a::t_bb351cbfca84bb 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "2e96900f7bd1c2353bae4944436b1f525a1ad0bb",
+  "prompts": {},
+  "sessions": {
+    "s_6e9521f912024a": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ce77f891-6b04-4cd1-9a1f-57621257d120",
+        "model": "unknown"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
