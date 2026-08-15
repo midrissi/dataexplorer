@@ -1,0 +1,38 @@
+apps/dataexplorer/vite.copy-as.ts
+  s_cd0c27c3970251::t_ef07a7cf5c519b 1-72
+apps/mobile/vite.config.ts
+  s_cd0c27c3970251::t_e971982665fa74 6-10
+  s_cd0c27c3970251::t_5e2c710b001377 20
+  s_cd0c27c3970251::t_cf2639429697f5 65
+  s_cd0c27c3970251::t_500b9a782d63d9 70,72-73
+apps/dataexplorer/src/lib/copy-as/shims/event-stream.ts
+  s_cd0c27c3970251::t_5068853a7415f2 2
+apps/dataexplorer/vite.config.ts
+  s_cd0c27c3970251::t_78fca8202de832 108,110-111
+  s_cd0c27c3970251::t_4afaa9ae8869fd 99
+  s_cd0c27c3970251::t_809846277eceac 6-10
+  s_cd0c27c3970251::t_288ef1448707d3 61
+apps/dataexplorer/src/lib/copy-as/shims/form-data.ts
+  s_cd0c27c3970251::t_41431f440d67ba 2
+apps/desktop/vite.config.ts
+  s_cd0c27c3970251::t_39d8c06387f4f5 64
+  s_cd0c27c3970251::t_15aa3adb712a9d 6-10
+  s_cd0c27c3970251::t_983b3373523b54 74,76-77
+  s_cd0c27c3970251::t_bb3ed9277134d2 20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "5ea671a02cc97053de7fa67df1453fc80a0d5c98",
+  "prompts": {},
+  "sessions": {
+    "s_cd0c27c3970251": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8660594e-678c-40c8-abdb-a054b7627605",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
