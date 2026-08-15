@@ -1,0 +1,24 @@
+apps/dataexplorer/src/lib/env/template-helpers.ts
+  s_93faa67f2e7fea::t_aa9636faae0f82 463,497-498
+  s_93faa67f2e7fea::t_de8348d48f4a14 39-45
+apps/dataexplorer/src/lib/env/template-helpers.test.ts
+  s_93faa67f2e7fea::t_acbe6f94bb3f26 305-319
+packages/ui/src/components/env-template-autocomplete.ts
+  s_93faa67f2e7fea::t_43f289385e20fc 40-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "664fc7cd724e041f05b4df25d011902a33d030ee",
+  "prompts": {},
+  "sessions": {
+    "s_93faa67f2e7fea": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "c973a91c-f0ca-4f47-8938-23d0e005a5e5",
+        "model": "claude-sonnet-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
