@@ -1,0 +1,63 @@
+apps/dataexplorer/src/i18n/es.ts
+  s_2ca737ae79c735::t_0d12b13d9777f6 1122-1124,1205-1207
+apps/desktop/src/App.tsx
+  s_2ca737ae79c735::t_dafa8546a0b80d 7,92-100
+  s_2ca737ae79c735::t_5566174b207f43 83-91,101-115
+  s_2ca737ae79c735::t_19fd015d54a9f8 116-118
+apps/dataexplorer/src/components/Layout.tsx
+  s_2ca737ae79c735::t_f702e7b15be58d 782-784
+apps/dataexplorer/src/i18n/en.ts
+  s_2ca737ae79c735::t_0d12b13d9777f6 1102-1104,1186-1188
+apps/dataexplorer/src/content/release-notes.es.md
+  s_2ca737ae79c735::t_881e6f5b834722 22,75-76,83,88
+apps/dataexplorer/src/components/Lists/ListsEditor.tsx
+  s_2ca737ae79c735::t_45ec70807fa650 196-199,208-215,225-359,365,376,397-403,406-483,485-492,513-514
+  s_2ca737ae79c735::t_440309d558b5c1 10,35,181-195,200-203,206-207,216-218,223-224,500-506,516-517
+apps/dataexplorer/src/components/SavedListPanel/SavedListRow.tsx
+  s_2ca737ae79c735::t_ca31fda7c72de0 23,45-46,122-125,140-143
+apps/dataexplorer/src/components/HttpClient/HttpRequestHistory.tsx
+  s_2ca737ae79c735::t_67bf11756d488f 38,43,96,121,124-138
+  s_2ca737ae79c735::t_45ec70807fa650 1-9,142-150,152-191
+  s_2ca737ae79c735::t_aee76f65af44d8 140-141,192-194
+apps/dataexplorer/src/content/release-notes.md
+  s_2ca737ae79c735::t_32bf47e5b83d50 22,75-76,83,88
+apps/dataexplorer/src/components/HttpClient/HttpFilePicker.tsx
+  s_2ca737ae79c735::t_240aae86ccf468 3,86-93,109
+  s_2ca737ae79c735::t_dafa8546a0b80d 5,111-112
+  s_2ca737ae79c735::t_85b533bea1fa0b 102
+  s_2ca737ae79c735::t_5566174b207f43 99-101,108,110
+  s_2ca737ae79c735::t_c0656b5a8feeca 34-53,103-107
+  s_2ca737ae79c735::t_756e7999771150 113
+apps/dataexplorer/src/components/Environments/EnvironmentsPage.tsx
+  s_2ca737ae79c735::t_45ec70807fa650 292-305,315-343
+  s_2ca737ae79c735::t_6a7c1fc5b62c5a 151,156,223-229,250,276-287,290-291,306-308,313-314,345-346
+apps/dataexplorer/src/content/release-notes.fr.md
+  s_2ca737ae79c735::t_287ecbbb48e59d 22,75-76,83,88
+apps/desktop/src-tauri/capabilities/default.json
+  s_2ca737ae79c735::t_5566174b207f43 27
+apps/dataexplorer/src/components/HttpClient/HttpRequestFavourites.tsx
+  s_2ca737ae79c735::t_67bf11756d488f 54,66,126,199-215,262-263
+  s_2ca737ae79c735::t_5f383b1bd3b5c2 264
+apps/dataexplorer/src/i18n/fr.ts
+  s_2ca737ae79c735::t_0d12b13d9777f6 1125,1128,1208-1210
+  s_2ca737ae79c735::t_45ec70807fa650 1126-1127
+apps/dataexplorer/src/lib/desktop-file-drop.ts
+  s_2ca737ae79c735::t_08e84d466e5bfc 1-6,9,12-14,16-17,23,33
+  s_2ca737ae79c735::t_dafa8546a0b80d 7-8,10-11,15,18-22,24-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "ee0763cd2022825572a1da5580c9ce97b0a155a7",
+  "prompts": {},
+  "sessions": {
+    "s_2ca737ae79c735": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "0af62c2b-6fa8-44d6-b091-2dcc8db8f4dc",
+        "model": "copilot/gpt-5.6-terra"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
