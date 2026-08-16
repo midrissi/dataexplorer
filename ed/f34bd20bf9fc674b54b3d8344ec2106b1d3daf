@@ -1,0 +1,49 @@
+apps/dataexplorer/src/lib/unauthorized-response.ts
+  s_4a077d68bdc44c::t_537d61d3f1ef78 1-14
+apps/dataexplorer/src/lib/logging-fetch.ts
+  s_4a077d68bdc44c::t_537d61d3f1ef78 5,137-139,147-149,159-164,293-297
+  s_4a077d68bdc44c::t_da1fe439e42853 140-146,150
+  s_4a077d68bdc44c::t_c1651506f59166 151-158
+packages/ui/src/components/toast.tsx
+  s_4a077d68bdc44c::t_537d61d3f1ef78 105,120,154-157
+  s_4a077d68bdc44c::t_749b2e330e4bec 158
+apps/dataexplorer/src/i18n/en.ts
+  s_4a077d68bdc44c::t_537d61d3f1ef78 72-74
+apps/dataexplorer/src/App.tsx
+  s_4a077d68bdc44c::t_537d61d3f1ef78 18-19,21,39,205-206,208-222
+  s_4a077d68bdc44c::t_b7540916448441 207,223
+  h_90186079e5a8a0 2,20
+  s_4a077d68bdc44c::t_5cc2b8ac7a4eb1 224
+apps/dataexplorer/src/i18n/fr.ts
+  s_4a077d68bdc44c::t_537d61d3f1ef78 77-79
+apps/dataexplorer/src/lib/logging-fetch.test.ts
+  s_4a077d68bdc44c::t_e7165235f47d7f 5-6,8,133-142,144-158
+  h_90186079e5a8a0 7
+  s_4a077d68bdc44c::t_da1fe439e42853 143
+  s_4a077d68bdc44c::t_655c34cd5d710a 159-160
+packages/ui/src/hooks/use-toast.tsx
+  s_4a077d68bdc44c::t_537d61d3f1ef78 24,141
+apps/dataexplorer/src/i18n/es.ts
+  s_4a077d68bdc44c::t_537d61d3f1ef78 77-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "edf34bd20bf9fc674b54b3d8344ec2106b1d3daf",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_4a077d68bdc44c": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "577d5b94-1e24-4112-ab3a-f14246f6d970",
+        "model": "copilot/gpt-5.6-terra"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
