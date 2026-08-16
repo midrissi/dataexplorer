@@ -1,0 +1,109 @@
+apps/dataexplorer/src/i18n/en.ts
+  s_2ca737ae79c735::t_9adb68559129e9 897
+  s_2ca737ae79c735::t_8033717a06db6e 2079
+  s_2ca737ae79c735::t_d11ab41b9d1f9e 2080-2081
+  s_2ca737ae79c735::t_bc45e148ac7a9b 2121-2123
+  s_2ca737ae79c735::t_364b4539d7d507 2120
+  s_2ca737ae79c735::t_fbef52da857b60 870-872
+apps/dataexplorer/src/lib/entity-io/entity-io.test.ts
+  s_2ca737ae79c735::t_2b28be6ad92d72 146-149
+  s_2ca737ae79c735::t_8033717a06db6e 140-145,213-214
+  s_2ca737ae79c735::t_cd95938e7f09f4 186-190
+  s_2ca737ae79c735::t_e16b38e702131a 215-242
+  s_2ca737ae79c735::t_2746e540794834 9,177-185,191-212
+  s_2ca737ae79c735::t_ef9958efcb57b3 150-156,165-176
+  s_2ca737ae79c735::t_61bca4679b922a 157-164
+  h_90186079e5a8a0 15
+apps/dataexplorer/src/components/EntityIo/entity-io-anonymize-progress.css
+  s_2ca737ae79c735::t_d11ab41b9d1f9e 32-33,43-45
+  s_2ca737ae79c735::t_bec75850987f84 46-47
+apps/dataexplorer/src/components/HttpClient/HttpClient.tsx
+  s_2ca737ae79c735::t_3f407728b3d803 1039
+  h_90186079e5a8a0 64
+apps/dataexplorer/src/components/RequestKeyValue/RequestHeadersParamsEditor.tsx
+  s_2ca737ae79c735::t_3f407728b3d803 6,110
+apps/dataexplorer/src/lib/http-client.test.ts
+  s_2ca737ae79c735::t_3f407728b3d803 15,121-124
+  s_2ca737ae79c735::t_88b6fe13abd761 125-126
+apps/dataexplorer/src/lib/api.test.ts
+  s_2ca737ae79c735::t_548c362f7701a3 514,518-522
+apps/dataexplorer/src/components/EntityIo/EntityIoAnonymizeProgress.tsx
+  s_2ca737ae79c735::t_8033717a06db6e 7,31-32,39-40
+  s_2ca737ae79c735::t_d11ab41b9d1f9e 42,56-65
+  s_2ca737ae79c735::t_f55f05ba02e9cd 1-2,15,19,80-91
+  s_2ca737ae79c735::t_f4401d97be6072 55
+  s_2ca737ae79c735::t_61bca4679b922a 33,41
+apps/dataexplorer/src/lib/entity-io/anonymize.ts
+  s_2ca737ae79c735::t_cf896102e7b63f 271
+  s_2ca737ae79c735::t_61bca4679b922a 85-86
+  s_2ca737ae79c735::t_304e0e818db1a6 251-252
+  s_2ca737ae79c735::t_f55f05ba02e9cd 115-118,198-199,203,253-254,263,268
+  s_2ca737ae79c735::t_86b7bbbd31df1f 238-240,243-244,261-262,264-266,269-270,272-278
+  s_2ca737ae79c735::t_8033717a06db6e 5,82-84,222-237,241-242,245-250,255-260,267,279-280
+  s_2ca737ae79c735::t_6b67990bce2450 281
+  h_90186079e5a8a0 1
+apps/dataexplorer/src/i18n/es.ts
+  s_2ca737ae79c735::t_bc45e148ac7a9b 2150-2152
+  s_2ca737ae79c735::t_fbef52da857b60 882-884
+  s_2ca737ae79c735::t_364b4539d7d507 2149
+  s_2ca737ae79c735::t_850b7c59babba8 910-911
+  s_2ca737ae79c735::t_8033717a06db6e 2108
+  h_90186079e5a8a0 2109-2110
+apps/dataexplorer/src/components/EntityIo/AnonymizeFieldRow.tsx
+  s_2ca737ae79c735::t_bc45e148ac7a9b 2,22,36,91-97,99
+apps/dataexplorer/src/components/RequestKeyValue/KeyValueEditor.tsx
+  s_2ca737ae79c735::t_bc45e148ac7a9b 1,46,60,147-153,196,231-242,313,326
+apps/dataexplorer/src/components/EntityIo/EntityAnonymizeDialog.tsx
+  s_2ca737ae79c735::t_8033717a06db6e 62,495,505,507-511
+  s_2ca737ae79c735::t_f55f05ba02e9cd 40,154,475,490,502-504,513-516,520-524,526-527,539-540,543,562,569,597-598,601,615,622,641-642,645,660,667,685-687
+  s_2ca737ae79c735::t_bc45e148ac7a9b 352-365
+  s_2ca737ae79c735::t_364b4539d7d507 939-961
+  s_2ca737ae79c735::t_a1332fe3643ccc 56,506
+  h_90186079e5a8a0 512,525,528-529,532,544,602,646
+apps/dataexplorer/src/lib/http-client.ts
+  s_2ca737ae79c735::t_3f407728b3d803 129-130,133,138-139,141-147,151-154
+  s_2ca737ae79c735::t_76c3fde501e803 155
+apps/dataexplorer/src/i18n/fr.ts
+  s_2ca737ae79c735::t_8033717a06db6e 2115
+  h_90186079e5a8a0 2116-2117
+  s_2ca737ae79c735::t_fbef52da857b60 883-885,2158
+  s_2ca737ae79c735::t_9adb68559129e9 911-912
+  s_2ca737ae79c735::t_969bdcb69b421e 2157
+  s_2ca737ae79c735::t_bc45e148ac7a9b 2159-2161
+apps/dataexplorer/src/lib/api.ts
+  s_2ca737ae79c735::t_f55f05ba02e9cd 1198,1206,1217
+  s_2ca737ae79c735::t_548c362f7701a3 1309
+  h_90186079e5a8a0 1297-1298,1312
+  h_90186079e5a8a0 1295-1296,1299
+apps/dataexplorer/src/lib/entity-io/index.ts
+  s_2ca737ae79c735::t_39a7f08c0203be 10
+  s_2ca737ae79c735::t_ee72409013f461 11
+  h_90186079e5a8a0 16
+apps/dataexplorer/src/lib/env/dynamic.test.ts
+  s_2ca737ae79c735::t_a1332fe3643ccc 108,117-119
+apps/dataexplorer/src/components/HttpClient/HttpFilePicker.tsx
+  s_2ca737ae79c735::t_9adb68559129e9 54,78,83,86-87,91-95,99-100,126,176,199,222,272
+apps/dataexplorer/src/lib/env/dynamic.ts
+  s_2ca737ae79c735::t_8033717a06db6e 198-200
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "4c5b0bf2749320ba3c4f449626b9a6030b47d333",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_2ca737ae79c735": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "0af62c2b-6fa8-44d6-b091-2dcc8db8f4dc",
+        "model": "copilot/gpt-5.6-terra"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
