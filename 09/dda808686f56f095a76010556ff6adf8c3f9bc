@@ -1,0 +1,44 @@
+apps/dataexplorer/src/components/EntityIo/EntityAnonymizeDialog.tsx
+  s_4a077d68bdc44c::t_bf6082120c9991 40,193,455,458,462,471,475
+apps/dataexplorer/src/lib/entity-io/entity-io.test.ts
+  s_4a077d68bdc44c::t_4af09d49f71766 304-318,320-322
+  h_90186079e5a8a0 319
+  s_4a077d68bdc44c::t_d2db7181241d63 152-158,165-166
+  s_4a077d68bdc44c::t_faa56978f8e6df 159-164
+packages/ui/src/components/env-template-autocomplete.test.ts
+  s_4a077d68bdc44c::t_060648db8977de 85-90,92-93,174-181
+  s_4a077d68bdc44c::t_8a8b5e6f5f1b47 91
+  s_4a077d68bdc44c::t_d57554d806ad2f 182
+packages/ui/src/components/env-template-autocomplete.ts
+  s_4a077d68bdc44c::t_060648db8977de 104-108,141-146,200-207
+apps/dataexplorer/src/components/QueryBuilder/index.tsx
+  s_4a077d68bdc44c::t_2a0c7fd82a68d6 209,219
+  s_4a077d68bdc44c::t_f8873d4de5b43f 167,205-208,210,251-252,256-262,264
+apps/dataexplorer/src/components/Lists/ListsSwitcher.tsx
+  s_4a077d68bdc44c::t_e65f2f2681c0be 31-43,106,166-174,262-270
+apps/dataexplorer/src/lib/entity-io/anonymize.ts
+  s_4a077d68bdc44c::t_be5fcfde161f34 71-72
+  s_4a077d68bdc44c::t_d2db7181241d63 86,122-128
+  s_4a077d68bdc44c::t_7aafe2afeffb06 73-75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "09dda808686f56f095a76010556ff6adf8c3f9bc",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_4a077d68bdc44c": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "577d5b94-1e24-4112-ab3a-f14246f6d970",
+        "model": "copilot/gpt-5.6-terra"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
