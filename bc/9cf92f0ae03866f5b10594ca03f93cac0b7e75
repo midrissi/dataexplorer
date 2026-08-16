@@ -1,0 +1,26 @@
+apps/dataexplorer/src/components/HttpClient/HttpClient.tsx
+  s_2ca737ae79c735::t_44ba4ce923e4cf 386-413,1216
+apps/dataexplorer/src/lib/http-client.ts
+  s_2ca737ae79c735::t_44ba4ce923e4cf 391-392,430,432-439
+  s_2ca737ae79c735::t_c966a39f0ee3d3 240,243,248-252
+  s_2ca737ae79c735::t_751978b55b7945 253-254
+apps/dataexplorer/src/lib/http-client.test.ts
+  s_2ca737ae79c735::t_44ba4ce923e4cf 137-138,155-159
+  s_2ca737ae79c735::t_c966a39f0ee3d3 169-177
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "bc9cf92f0ae03866f5b10594ca03f93cac0b7e75",
+  "prompts": {},
+  "sessions": {
+    "s_2ca737ae79c735": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "0af62c2b-6fa8-44d6-b091-2dcc8db8f4dc",
+        "model": "copilot/gpt-5.6-terra"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
