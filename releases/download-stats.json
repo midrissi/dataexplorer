@@ -1,0 +1,53 @@
+{
+  "total": 5,
+  "releaseCount": 2,
+  "platforms": [
+    {
+      "id": "macos",
+      "label": "macOS",
+      "downloads": 4
+    },
+    {
+      "id": "web",
+      "label": "Web",
+      "downloads": 1
+    },
+    {
+      "id": "android",
+      "label": "Android",
+      "downloads": 0
+    },
+    {
+      "id": "ios",
+      "label": "iOS",
+      "downloads": 0
+    },
+    {
+      "id": "linux",
+      "label": "Linux",
+      "downloads": 0
+    },
+    {
+      "id": "windows",
+      "label": "Windows",
+      "downloads": 0
+    }
+  ],
+  "fetchedAt": "2026-08-17T19:45:38.410Z",
+  "sourceUrl": "https://github.com/midrissi/4d-dataexplorer/releases",
+  "mocked": false,
+  "releases": [
+    {
+      "tag": "v1.4.0-801baf8",
+      "file": "releases/1.4.0-801baf8.json",
+      "total": 5,
+      "publishedAt": "2026-08-17T14:00:19Z"
+    },
+    {
+      "tag": "v1.4.0-4290b4d",
+      "file": "releases/1.4.0-4290b4d.json",
+      "total": 0,
+      "publishedAt": "2026-08-17T19:04:42Z"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "tag": "v1.4.0-4290b4d",
+  "name": "Release v1.4.0-4290b4d",
+  "publishedAt": "2026-08-17T19:04:42Z",
+  "htmlUrl": "https://github.com/midrissi/4d-dataexplorer/releases/tag/v1.4.0-4290b4d",
+  "total": 0,
+  "platforms": [
+    {
+      "id": "android",
+      "label": "Android",
+      "downloads": 0
+    },
+    {
+      "id": "ios",
+      "label": "iOS",
+      "downloads": 0
+    },
+    {
+      "id": "linux",
+      "label": "Linux",
+      "downloads": 0
+    },
+    {
+      "id": "macos",
+      "label": "macOS",
+      "downloads": 0
+    },
+    {
+      "id": "web",
+      "label": "Web",
+      "downloads": 0
+    },
+    {
+      "id": "windows",
+      "label": "Windows",
+      "downloads": 0
+    }
+  ],
+  "assets": [
+    {
+      "name": "Data-Explorer_1.4.0-4290b4d_android-aarch64.apk",
+      "downloadCount": 0,
+      "size": 29226234,
+      "contentType": "application/vnd.android.package-archive",
+      "platform": "android",
+      "browserDownloadUrl": "https://github.com/midrissi/4d-dataexplorer/releases/download/v1.4.0-4290b4d/Data-Explorer_1.4.0-4290b4d_android-aarch64.apk"
+    },
+    {
+      "name": "Data-Explorer_1.4.0-4290b4d_ios-sim-release.zip",
+      "downloadCount": 0,
+      "size": 11032250,
+      "contentType": "application/zip",
+      "platform": "ios",
+      "browserDownloadUrl": "https://github.com/midrissi/4d-dataexplorer/releases/download/v1.4.0-4290b4d/Data-Explorer_1.4.0-4290b4d_ios-sim-release.zip"
+    }
+  ]
+}
