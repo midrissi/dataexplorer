@@ -73,7 +73,203 @@ If the REST server requires authentication, Data Explorer shows its **access key
 
 ### Build locally
 
-From the repository root:
+Build a Docker image from the published **[DataExplorer.zip](https://github.com/midrissi/4d-dataexplorer/releases/latest/download/DataExplorer.zip)**.
+
+1. Create a folder (for example `dataexplorer-docker`) and add these files:
+
+::: code-group
+
+```dockerfile [Dockerfile]
+# syntax=docker/dockerfile:1
+FROM nginx:1.27-alpine
+
+ARG DATAEXPLORER_ZIP_URL=https://github.com/midrissi/4d-dataexplorer/releases/latest/download/DataExplorer.zip
+
+RUN apk add --no-cache curl unzip \
+  && curl -fsSL -o /tmp/DataExplorer.zip "${DATAEXPLORER_ZIP_URL}" \
+  && unzip -q /tmp/DataExplorer.zip -d /usr/share/nginx/html \
+  && rm /tmp/DataExplorer.zip \
+  && apk del curl unzip
+
+ENV BACKEND_URL=http://host.docker.internal:7080
+ENV PUBLISHED_PORT=8080
+
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY docker-entrypoint.sh /docker-welcome-entrypoint.sh
+RUN chmod +x /docker-welcome-entrypoint.sh
+
+EXPOSE 80
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -qO- http://127.0.0.1/health || exit 1
+
+ENTRYPOINT ["/docker-welcome-entrypoint.sh"]
+```
+
+```nginx [nginx.conf.template]
+server {
+    listen 80;
+    server_name _;
+
+    access_log /var/log/nginx/access.log;
+    error_log /var/log/nginx/error.log warn;
+
+    # DataExplorer static build (Vite base: /dataexplorer/)
+    location /dataexplorer/ {
+        root /usr/share/nginx/html;
+        try_files $uri $uri/ /dataexplorer/index.html;
+    }
+
+    location = /dataexplorer {
+        return 301 /dataexplorer/;
+    }
+
+    # Proxy REST / auth / static assets to the 4D backend
+    location /rest {
+        proxy_pass ${BACKEND_URL};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_ssl_verify off;
+    }
+
+    location /api {
+        proxy_pass ${BACKEND_URL};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_ssl_verify off;
+    }
+
+    location /login.html {
+        proxy_pass ${BACKEND_URL};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_ssl_verify off;
+    }
+
+    location /js {
+        proxy_pass ${BACKEND_URL};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_ssl_verify off;
+    }
+
+    location /css {
+        proxy_pass ${BACKEND_URL};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_ssl_verify off;
+    }
+
+    location /img {
+        proxy_pass ${BACKEND_URL};
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_ssl_verify off;
+    }
+
+    location = /health {
+        access_log off;
+        default_type text/plain;
+        return 200 'ok';
+    }
+
+    location = / {
+        return 302 /dataexplorer/;
+    }
+}
+```
+
+```sh [docker-entrypoint.sh]
+#!/bin/sh
+set -eu
+
+PUBLISHED_PORT="${PUBLISHED_PORT:-8080}"
+BACKEND_URL="${BACKEND_URL:-http://host.docker.internal:7080}"
+
+# Keep the official nginx entrypoint quiet (no envsubst chatter).
+export NGINX_ENTRYPOINT_QUIET_LOGS=1
+
+BOLD="$(printf '\033[1m')"
+DIM="$(printf '\033[2m')"
+CYAN="$(printf '\033[36m')"
+ORANGE="$(printf '\033[38;5;208m')"
+GREEN="$(printf '\033[32m')"
+RESET="$(printf '\033[0m')"
+
+# Clear the terminal when attached interactively (ignore failures in CI/non-TTY).
+printf '\033c' 2>/dev/null || true
+
+cat <<EOF
+
+  ${ORANGE}${BOLD}
+       🐳  4D Data Explorer
+  ${RESET}${DIM}       nginx · REST proxy · ready to browse${RESET}
+
+  ${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}
+
+  ${BOLD}🌐  Open${RESET}
+      ${GREEN}→${RESET}  http://localhost:${PUBLISHED_PORT}/dataexplorer/
+
+  ${BOLD}🔌  Backend${RESET}
+      ${GREEN}→${RESET}  ${BACKEND_URL}
+
+  ${BOLD}💚  Health${RESET}
+      ${GREEN}→${RESET}  http://localhost:${PUBLISHED_PORT}/health
+
+  ${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}
+
+  ${BOLD}💡  Tip${RESET}
+      Match ${ORANGE}PUBLISHED_PORT${RESET} to your ${ORANGE}-p${RESET} host port:
+      ${DIM}docker run -p 3015:80 -e PUBLISHED_PORT=3015 …${RESET}
+
+  ${DIM}⌨️   Press Ctrl+C to stop${RESET}
+
+
+EOF
+
+# Validate config first so failures are visible in the terminal.
+if ! /docker-entrypoint.sh nginx -t >/tmp/nginx-test.log 2>&1; then
+  printf '%s\n' "${ORANGE}${BOLD}⚠️  nginx configuration failed:${RESET}"
+  cat /tmp/nginx-test.log
+  exit 1
+fi
+
+# Foreground nginx; send boot chatter to a log file so the welcome banner
+# stays the main terminal output. Real runtime errors land in error.log.
+exec /docker-entrypoint.sh nginx -g "daemon off; error_log /var/log/nginx/error.log warn;" 2>/var/log/nginx/boot.log
+```
+
+:::
+
+The zip contains a top-level `dataexplorer/` folder, so it lands at `/usr/share/nginx/html/dataexplorer/`.
+
+Pin a specific release:
+
+```bash
+docker build \
+  --build-arg DATAEXPLORER_ZIP_URL=https://github.com/midrissi/4d-dataexplorer/releases/download/v1.4.0/DataExplorer.zip \
+  -t dataexplorer .
+```
+
+2. Build and run (from your build folder):
 
 ```bash
 docker build -t dataexplorer .
@@ -83,5 +279,7 @@ docker run --rm -p 8080:80 \
   --add-host=host.docker.internal:host-gateway \
   dataexplorer
 ```
+
+To build from source instead, use the root `Dockerfile` in this repository.
 
 ---
