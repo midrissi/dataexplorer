@@ -14,12 +14,6 @@ export type DocFeature = {
 export const DOC_FEATURES: DocFeature[] = [
   // Getting started
   {
-    id: 'launch-from-4d',
-    label: 'Launch from 4D',
-    category: 'Getting started',
-    patterns: ['Data Explorer In Browser', 'Getting started'],
-  },
-  {
     id: 'access-key-fallback',
     label: 'Access key (direct URL)',
     category: 'Getting started',

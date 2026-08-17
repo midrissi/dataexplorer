@@ -133,7 +133,7 @@ export const introMetaRows: DocTableRow[] = [
     label: '**URL**',
     value: '`http://localhost:7080/dataexplorer/` (or your 4D server path)',
   },
-  { label: '**Authentication**', value: 'Automatic when opened from 4D' },
+  { label: '**Authentication**', value: 'Access key when REST auth is required' },
 ]
 
 export const panelColumns: DocTableColumn[] = [
