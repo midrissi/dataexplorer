@@ -56,8 +56,7 @@ function bar(downloads: number, max: number, width = 16): string {
 }
 
 const outDir = parseOutDir(process.argv.slice(2))
-const token =
-  process.env.RELEASE_GITHUB_TOKEN || process.env.GITHUB_TOKEN || process.env.GH_TOKEN
+const token = process.env.RELEASE_GITHUB_TOKEN || process.env.GITHUB_TOKEN || process.env.GH_TOKEN
 const started = Date.now()
 const releasesDir = join(outDir, DOWNLOAD_STATS_RELEASES_DIR)
 const summaryPath = join(releasesDir, DOWNLOAD_STATS_FILENAME)
