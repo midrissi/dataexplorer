@@ -1,0 +1,163 @@
+apps/dataexplorer/src/components/Lists/use-lists-editor.ts
+  s_a1cbc4c5732fdb::t_3c1784a41ed903 264
+  s_a1cbc4c5732fdb::t_d9ba95f0c9248f 23-26,35-37
+  s_a1cbc4c5732fdb::t_70159c683b0096 1-9,11-14,16,22,27-34,38-199,257-263,265-272,275-276
+  s_a1cbc4c5732fdb::t_f9dc361b5e9936 273-274
+  s_a1cbc4c5732fdb::t_56d397df05468b 200-248,251,253,255-256
+  s_a1cbc4c5732fdb::t_ab7aa3fc6ff0e2 17-21,254
+  s_a1cbc4c5732fdb::t_6dcf619b48bd15 10,15
+  s_a1cbc4c5732fdb::t_1442cb34f65c61 249-250,252
+apps/dataexplorer/src/components/Lists/DataclassListRow.tsx
+  s_a1cbc4c5732fdb::t_dd0eaf8565e3cc 76-78
+  s_a1cbc4c5732fdb::t_648568b71278e6 7-12
+  s_a1cbc4c5732fdb::t_640dce444d0fbd 1-6,13-30,34-48,52-75,79-164
+  s_a1cbc4c5732fdb::t_c57189f6c2de1b 31-33,49-51
+packages/rest/src/utils/distinct.test.ts
+  s_a1cbc4c5732fdb::t_92d156ebb665cd 1-36
+apps/dataexplorer/src/components/EntityIo/EntityAnonymizeSettingsPanel.tsx
+  s_a1cbc4c5732fdb::t_d1e9fd59e7c5a3 1-75
+apps/dataexplorer/src/components/EntityIo/use-anonymize-plan.ts
+  s_a1cbc4c5732fdb::t_aa9192e604ba61 1-161
+packages/rest/src/utils/index.ts
+  s_a1cbc4c5732fdb::t_5103056eb7e3ee 1
+apps/dataexplorer/src/components/Lists/list-scope-transfer.ts
+  s_a1cbc4c5732fdb::t_6587babe933009 1-55,59-97
+  s_a1cbc4c5732fdb::t_ab7aa3fc6ff0e2 56-58
+apps/dataexplorer/src/components/EntityIo/EntityAnonymizeActionsMenu.tsx
+  s_a1cbc4c5732fdb::t_e8ab698834d8aa 1-19,21-90
+  s_a1cbc4c5732fdb::t_8462fdf9f34e77 20
+packages/ui/src/components/env-template-autocomplete-ui.tsx
+  s_a1cbc4c5732fdb::t_07aa031ea06ea1 1-9
+apps/dataexplorer/src/i18n/fr.ts
+  s_a1cbc4c5732fdb::t_4307759a3c1ef7 1214-1220
+packages/rest/src/resources/entityset.resource.ts
+  s_a1cbc4c5732fdb::t_78b0212105275c 12
+  s_a1cbc4c5732fdb::t_5a63cc2eb5e58a 170-171
+apps/dataexplorer/src/i18n/es.ts
+  s_a1cbc4c5732fdb::t_5e7cdef0f8faf8 1211-1217
+apps/dataexplorer/src/components/EntityIo/EntityAnonymizeFieldPlanPanel.tsx
+  s_a1cbc4c5732fdb::t_0347d5dbf44bd3 1-228
+packages/rest/src/utils/distinct.ts
+  s_a1cbc4c5732fdb::t_3f6ddd0ab8132c 1-24
+apps/dataexplorer/src/components/Lists/format-list-values-preview.ts
+  s_a1cbc4c5732fdb::t_88f07b7a909834 1-8
+apps/dataexplorer/src/components/Lists/ListRowChrome.tsx
+  s_a1cbc4c5732fdb::t_06ffe3d32edbca 43-45
+  s_a1cbc4c5732fdb::t_e5fe8b51969e85 31,48
+  s_a1cbc4c5732fdb::t_5d094ab3eed683 26-28
+  s_a1cbc4c5732fdb::t_301a384a62eb49 81
+  s_a1cbc4c5732fdb::t_40a9752ebc1444 106
+  s_a1cbc4c5732fdb::t_5fc4890909f419 1-7,9-12,15-25,29-30,33-42,46-47,50-80,82,88-105,107-109
+  s_a1cbc4c5732fdb::t_61a57223ed77a2 83-87
+  s_a1cbc4c5732fdb::t_f7b1c7551d13b7 13-14
+  s_a1cbc4c5732fdb::t_197448d41f9233 32,49
+  s_a1cbc4c5732fdb::t_bae8be738d71c1 8
+packages/ui/src/components/use-env-template-autocomplete.ts
+  s_a1cbc4c5732fdb::t_f0cf68a25ef343 1-295
+apps/dataexplorer/src/lib/env/pick-lists.test.ts
+  s_a1cbc4c5732fdb::t_94a8a0b5afcc0b 222-296
+  s_a1cbc4c5732fdb::t_4e70b3f1ffe95d 15
+  s_a1cbc4c5732fdb::t_c93b8defd0433d 3,11,13-14
+  s_a1cbc4c5732fdb::t_2bcaf15563bee6 145-155
+  s_a1cbc4c5732fdb::t_963b22d8ff2e6a 67-68
+apps/dataexplorer/src/i18n/en.ts
+  s_a1cbc4c5732fdb::t_a930b5333650e0 1192-1198
+apps/dataexplorer/src/components/EntityIo/use-anonymize-sample.ts
+  s_a1cbc4c5732fdb::t_3779356a260017 1-121
+apps/dataexplorer/src/components/Lists/format-list-values-preview.test.ts
+  s_a1cbc4c5732fdb::t_761cc86a0a570c 1-24
+packages/ui/src/components/env-template-autocomplete.test.ts
+  s_a1cbc4c5732fdb::t_bee51ea44f3f51 7
+  s_a1cbc4c5732fdb::t_6265cfb5ac805f 197-207
+  s_a1cbc4c5732fdb::t_91750d9b89a82c 217-227
+  s_a1cbc4c5732fdb::t_b63c79ba0d0b3e 193-196,208-216,228-234
+apps/dataexplorer/src/components/EntityIo/use-anonymize-run.ts
+  s_a1cbc4c5732fdb::t_d4f9bdd7d3427b 1-8,10-228
+  h_90186079e5a8a0 9
+apps/dataexplorer/src/lib/entity-io/anonymize.ts
+  s_a1cbc4c5732fdb::t_90f53ddae43f1b 171-173
+  s_a1cbc4c5732fdb::t_79bd9ee3b7ab60 63
+  s_a1cbc4c5732fdb::t_d1c64587205bad 28-33,35,40-46,48-58,60-62,64-70,75-88
+  s_a1cbc4c5732fdb::t_89294f8f1b7332 89
+packages/ui/src/components/env-template-suggest-list.tsx
+  s_a1cbc4c5732fdb::t_c204d486331dda 1-99
+apps/dataexplorer/src/components/Lists/ListsPage.tsx
+  s_a1cbc4c5732fdb::t_9debd6f9931641 71-72,75
+  s_a1cbc4c5732fdb::t_e95cc7ab85788b 147
+apps/dataexplorer/src/components/Lists/ListsEditor.tsx
+  s_a1cbc4c5732fdb::t_4f85445fd6b43c 5,25,113-114
+  s_a1cbc4c5732fdb::t_8c9dc30ceb2ee0 10-16,34-36
+  s_a1cbc4c5732fdb::t_07c7422cb851bc 1-2,6-8,18-24,26-33,82,84-91,95,100,102-112,115-118,122
+  s_a1cbc4c5732fdb::t_a6e91871aa0fe9 92-94,119-121
+  s_a1cbc4c5732fdb::t_dcfb80d01928ab 9
+packages/rest/src/resources/query-builder.ts
+  s_a1cbc4c5732fdb::t_8c999cc2713bea 312-313
+  s_a1cbc4c5732fdb::t_7e22b16614e796 12
+apps/dataexplorer/src/lib/entity-io/entity-io.test.ts
+  s_a1cbc4c5732fdb::t_a5f63f86c8c907 127-143
+  s_a1cbc4c5732fdb::t_968ef52ab69d6e 395-416
+apps/dataexplorer/src/components/Lists/HardcodedListRow.tsx
+  s_a1cbc4c5732fdb::t_a7b4a1ec724663 51-53
+  s_a1cbc4c5732fdb::t_78f8f07ad49551 1-7,10-21,25-33,37-50,55-62,70-81
+  s_a1cbc4c5732fdb::t_08dfc46dde5536 63-69
+  s_a1cbc4c5732fdb::t_d4c0476a229cdf 22-24,34-36
+  s_a1cbc4c5732fdb::t_e89f7ddd5ec63c 54
+  s_a1cbc4c5732fdb::t_b3be63e33a216f 8
+  s_a1cbc4c5732fdb::t_71132446714096 9
+apps/dataexplorer/src/components/EntityIo/EntityAnonymizeDialog.tsx
+  s_a1cbc4c5732fdb::t_c32ed81029a0a9 1-3,14-18,20-24,42-47,49-53,55-75,118-122,131,135-142,156-196
+  s_a1cbc4c5732fdb::t_32ae07fd7affae 99,104
+  s_a1cbc4c5732fdb::t_492cc42f83acaf 48,54
+apps/dataexplorer/src/components/Lists/list-scope-transfer.test.ts
+  s_a1cbc4c5732fdb::t_91a40e5a37157b 47-50
+  s_a1cbc4c5732fdb::t_49c0390af86637 1-46,51-85
+apps/dataexplorer/src/components/EntityIo/use-anonymize-lists.ts
+  s_a1cbc4c5732fdb::t_5c03e2a7f58ee4 1-48,50-52,61-144
+  s_a1cbc4c5732fdb::t_2f015513b477db 49,53-60
+apps/dataexplorer/src/components/Lists/ListRowActionsMenu.tsx
+  s_a1cbc4c5732fdb::t_bfacb265ea2d44 1-48,53-77
+  s_a1cbc4c5732fdb::t_ab7aa3fc6ff0e2 49-52
+apps/dataexplorer/src/components/Lists/lists-switcher-entries.test.ts
+  s_a1cbc4c5732fdb::t_d1d6ac64484063 1-33,35-59
+  s_a1cbc4c5732fdb::t_6e3bc6d7d78e0d 34
+apps/dataexplorer/src/components/Lists/lists-switcher-entries.ts
+  s_a1cbc4c5732fdb::t_125a6099ee60d0 1-55
+apps/dataexplorer/src/lib/env/pick-lists-runtime.ts
+  s_a1cbc4c5732fdb::t_8a09956864e301 25-40,44-75
+apps/dataexplorer/src/components/Lists/ListsSwitcherEntryList.tsx
+  s_a1cbc4c5732fdb::t_6dead6b960ab02 1-74
+apps/dataexplorer/src/lib/env/pick-lists.ts
+  s_a1cbc4c5732fdb::t_1494d331b82d5d 222,228-231
+  s_a1cbc4c5732fdb::t_549f292e0c2eeb 232,405-428
+apps/dataexplorer/src/components/EntityIo/anonymize-dialog-helpers.ts
+  s_a1cbc4c5732fdb::t_53e37a66bf9972 1-65
+packages/rest/src/resources/query-builder.test.ts
+  s_a1cbc4c5732fdb::t_5680dcfd3692bf 254-266
+apps/dataexplorer/src/components/Lists/ListsSwitcher.tsx
+  s_a1cbc4c5732fdb::t_8f2b79e27ade9b 12-13,17-18,38,56-73,101,175
+apps/dataexplorer/src/components/EntityIo/anonymize-dialog-helpers.test.ts
+  s_a1cbc4c5732fdb::t_ad853219508c4c 1-62
+apps/dataexplorer/src/components/EntityIo/EntityAnonymizePreviewPanel.tsx
+  s_a1cbc4c5732fdb::t_18b94990efe27c 1-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "801baf8a740084b9a25de82c091e5b217f494f34",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_a1cbc4c5732fdb": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ce72750b-41c3-46ac-9d30-958cad412d29",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
