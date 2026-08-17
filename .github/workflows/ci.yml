@@ -16,7 +16,6 @@ concurrency:
 permissions:
   contents: write
   packages: write
-  pages: write
   id-token: write
   attestations: write
 
@@ -207,55 +206,13 @@ jobs:
           cache-to: type=gha,mode=max
           platforms: linux/amd64,linux/arm64
 
-  check-pages:
-    name: Check GitHub Pages
+  deploy-docs:
+    name: Deploy Docs
     needs: [e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    outputs:
-      enabled: ${{ steps.check.outputs.enabled }}
-    steps:
-      - name: Verify Pages is configured for GitHub Actions
-        id: check
-        uses: actions/github-script@v9
-        with:
-          script: |
-            try {
-              const { data } = await github.rest.repos.getPages({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-              });
-              const enabled = data?.build_type === 'workflow';
-              core.setOutput('enabled', enabled ? 'true' : 'false');
-              if (!enabled) {
-                core.warning(
-                  `Pages build_type is "${data?.build_type ?? 'unknown'}", expected "workflow".`
-                );
-              }
-            } catch (error) {
-              core.setOutput('enabled', 'false');
-              if (error.status === 404) {
-                core.warning(
-                  'GitHub Pages is not enabled. Enable it at Settings → Pages → Build and deployment → GitHub Actions.'
-                );
-              } else {
-                throw error;
-              }
-            }
-
-  deploy-docs:
-    name: Deploy Docs
-    needs: [e2e, check-pages]
-    if: >-
-      github.event_name == 'push' &&
-      github.ref == 'refs/heads/main' &&
-      needs.e2e.result == 'success' &&
-      needs.check-pages.result == 'success' &&
-      needs.check-pages.outputs.enabled == 'true'
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
     steps:
       - name: Download docs artifact
         uses: actions/download-artifact@v8
@@ -263,14 +220,16 @@ jobs:
           name: docs-dist
           path: apps/docs/.vitepress/dist
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+      - name: Publish to midrissi/4d-dataexplorer gh-pages
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          path: apps/docs/.vitepress/dist
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
+          personal_token: ${{ secrets.RELEASE_GITHUB_TOKEN }}
+          external_repository: ${{ env.RELEASE_REPO }}
+          publish_dir: apps/docs/.vitepress/dist
+          publish_branch: gh-pages
+          force_orphan: true
+          user_name: github-actions[bot]
+          user_email: 41898282+github-actions[bot]@users.noreply.github.com
 
   # Semver web ZIP on package.json version tag (reuse Build artifact)
   release-web:
@@ -302,8 +261,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASE_GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
           TAG="v${{ steps.version.outputs.version }}"
-          if gh release view "$TAG" --repo "${{ env.RELEASE_REPO }}" >/dev/null 2>&1; then
+          REPO="${{ env.RELEASE_REPO }}"
+          if ! gh api "repos/${REPO}" >/dev/null; then
+            echo "::error::Cannot access ${REPO}. Check RELEASE_GITHUB_TOKEN (Contents: write, repo selected on the fine-grained PAT)."
+            exit 1
+          fi
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -314,12 +279,11 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           repository: ${{ env.RELEASE_REPO }}
+          token: ${{ secrets.RELEASE_GITHUB_TOKEN }}
           tag_name: v${{ steps.version.outputs.version }}
           name: Release v${{ steps.version.outputs.version }}
           files: apps/dataexplorer/DataExplorer.zip
           generate_release_notes: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_GITHUB_TOKEN }}
 
       - name: Update DataExplorer.zip asset
         if: steps.tag.outputs.exists == 'true'
@@ -530,6 +494,7 @@ jobs:
           args: ${{ matrix.args }}
           owner: midrissi
           repo: 4d-dataexplorer
+          token: ${{ secrets.RELEASE_GITHUB_TOKEN }}
           tagName: v${{ steps.version.outputs.version }}
           releaseName: Release v${{ steps.version.outputs.version }}
           releaseDraft: false
