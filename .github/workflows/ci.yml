@@ -27,6 +27,31 @@ env:
   RELEASE_REPO: midrissi/4d-dataexplorer
 
 jobs:
+  # ── Path filters (product release vs docs deploy) ───────────────────────────
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      product: ${{ steps.filter.outputs.product }}
+      docs: ${{ steps.filter.outputs.docs }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Filter paths
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            product:
+              - 'apps/mobile/**'
+              - 'apps/dataexplorer/**'
+              - 'apps/desktop/**'
+              - 'packages/**'
+              - '!packages/e2e/**'
+            docs:
+              - 'apps/docs/**'
+
   # ── Gate (once) ────────────────────────────────────────────────────────────
   lint-and-check:
     name: Lint & Check
@@ -36,7 +61,10 @@ jobs:
   test:
     name: Unit Tests
     runs-on: ubuntu-latest
-    needs: lint-and-check
+    needs: [lint-and-check, changes]
+    if: >-
+      needs.changes.outputs.product == 'true' ||
+      github.event_name == 'workflow_dispatch'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -74,7 +102,11 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
-    needs: lint-and-check
+    needs: [lint-and-check, changes]
+    if: >-
+      needs.changes.outputs.product == 'true' ||
+      needs.changes.outputs.docs == 'true' ||
+      github.event_name == 'workflow_dispatch'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -103,7 +135,10 @@ jobs:
   e2e:
     name: E2E Tests
     runs-on: ubuntu-latest
-    needs: [build, test]
+    needs: [build, test, changes]
+    if: >-
+      needs.changes.outputs.product == 'true' ||
+      github.event_name == 'workflow_dispatch'
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -151,7 +186,10 @@ jobs:
   docker:
     name: Docker
     runs-on: ubuntu-latest
-    needs: [e2e]
+    needs: [e2e, changes]
+    if: >-
+      needs.changes.outputs.product == 'true' ||
+      github.event_name == 'workflow_dispatch'
     permissions:
       contents: read
       packages: write
@@ -208,8 +246,12 @@ jobs:
 
   deploy-docs:
     name: Deploy Docs
-    needs: [e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [build, changes]
+    if: >-
+      (github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      needs.changes.outputs.docs == 'true') ||
+      github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -235,8 +277,12 @@ jobs:
   release-web:
     name: Release Web ZIP
     runs-on: ubuntu-latest
-    needs: [e2e]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [e2e, changes]
+    if: >-
+      (github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      needs.changes.outputs.product == 'true') ||
+      github.event_name == 'workflow_dispatch'
     permissions:
       contents: write
     steps:
@@ -298,8 +344,11 @@ jobs:
   # ── Desktop (SHA-stamped release; gated by lint) ───────────────────────────
   create-release:
     name: Create Desktop Release
-    needs: [e2e]
-    if: github.event_name != 'pull_request'
+    needs: [e2e, changes]
+    if: >-
+      github.event_name != 'pull_request' &&
+      (needs.changes.outputs.product == 'true' ||
+      github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -344,9 +393,11 @@ jobs:
   # On main, attach APK + iOS zip to the same SHA-stamped release as desktop.
   mobile:
     name: Mobile
-    needs: [e2e, create-release]
+    needs: [e2e, create-release, changes]
     if: >-
       always() &&
+      (needs.changes.outputs.product == 'true' ||
+      github.event_name == 'workflow_dispatch') &&
       needs.e2e.result == 'success' &&
       (needs.create-release.result == 'success' || needs.create-release.result == 'skipped')
     uses: ./.github/workflows/mobile.yml
@@ -358,10 +409,12 @@ jobs:
 
   build-desktop:
     name: Build Desktop (${{ matrix.name }})
-    needs: [e2e, create-release]
+    needs: [e2e, create-release, changes]
     # Run on PRs even when create-release is skipped; never continue if tests failed
     if: >-
       always() &&
+      (needs.changes.outputs.product == 'true' ||
+      github.event_name == 'workflow_dispatch') &&
       needs.e2e.result == 'success' &&
       (needs.create-release.result == 'success' || needs.create-release.result == 'skipped')
     runs-on: ${{ matrix.platform }}
@@ -580,9 +633,11 @@ jobs:
   # Web ZIP on the SHA-stamped desktop release (reuse Build artifact)
   upload-web-zip:
     name: Upload DataExplorer.zip
-    needs: [e2e, create-release]
+    needs: [e2e, create-release, changes]
     if: >-
       github.event_name != 'pull_request' &&
+      (needs.changes.outputs.product == 'true' ||
+      github.event_name == 'workflow_dispatch') &&
       needs.e2e.result == 'success' &&
       needs.create-release.result == 'success'
     runs-on: ubuntu-latest

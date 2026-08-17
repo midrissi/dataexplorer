@@ -65,7 +65,7 @@ export const CAPTURED_SCREENSHOTS = [
 ] as const
 
 /** Manually added assets (same image in dark/ and light/). */
-export const MANUAL_SCREENSHOTS = ['01-4d-open-in-browser'] as const
+export const MANUAL_SCREENSHOTS = [] as const
 
 export type CapturedScreenshot = (typeof CAPTURED_SCREENSHOTS)[number]
 

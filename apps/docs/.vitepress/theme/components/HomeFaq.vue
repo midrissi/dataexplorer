@@ -52,11 +52,11 @@ const faqs: FaqItem[] = [
     answerKey: 'channels',
   },
   {
-    id: 'open-4d',
+    id: 'open-access-key',
     num: '06',
-    topic: '4D',
-    question: 'How do I open Data Explorer from 4D or with an access key?',
-    answerKey: 'open4d',
+    topic: 'Connect',
+    question: 'How do I connect with an access key?',
+    answerKey: 'accessKey',
   },
   {
     id: 'safe',
@@ -189,15 +189,14 @@ curl -fsSL {{ LATEST_SCRIPT }} | bash</code></pre>
             </ul>
           </template>
 
-          <template v-else-if="item.answerKey === 'open4d'">
+          <template v-else-if="item.answerKey === 'accessKey'">
             <p>
               After unzipping into <code>WebFolder</code>, open
               <code>http://&lt;host&gt;:&lt;port&gt;/dataexplorer/index.html</code>
-              (your 4D web server URL). You can also choose
-              <strong>Records → Data Explorer In Browser</strong> so your session is passed through.
+              (your 4D web server URL).
             </p>
             <p>
-              Opening the URL directly with REST auth required? Enter your
+              If REST authentication is required, enter your
               <strong>access key</strong> on the login screen.
             </p>
             <p class="home-faq__actions">

@@ -74,7 +74,7 @@
     <rect x="290" y="422" width="210" height="44" rx="22" fill="#1c2433" stroke="#df5e3b" stroke-width="1.5"/>
     <text x="395" y="449" text-anchor="middle" fill="#e7ebf2">Run with Docker</text>
     <rect x="516" y="422" width="250" height="44" rx="22" fill="#1c2433" stroke="#3b4253"/>
-    <text x="641" y="449" text-anchor="middle" fill="#b0b8c5">Open from 4D browser</text>
+    <text x="641" y="449" text-anchor="middle" fill="#b0b8c5">DataExplorer.zip</text>
   </g>
 
   <text x="64" y="530" fill="#7c8799" font-family="DM Sans, Helvetica, Arial, sans-serif" font-size="18">Guide · Download · Release notes · GitHub</text>

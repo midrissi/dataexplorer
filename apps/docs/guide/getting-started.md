@@ -4,7 +4,7 @@ title: Getting started
 
 # Getting started
 
-Install the **Data Explorer** web assets in your 4D **WebFolder**, open `/dataexplorer/index.html` on the database web server, or [run the Docker image](#run-with-docker) against your 4D REST backend.
+Unzip Data Explorer into your database **WebFolder**, open `/dataexplorer/index.html` on the database web server, or [run the Docker image](#run-with-docker) against your 4D REST backend.
 
 ## Install Data Explorer (web)
 
@@ -21,25 +21,18 @@ Start the 4D web server, then open the full database URL plus `/dataexplorer/ind
 
 Use the host and port of your 4D web server.
 
-You can also open Data Explorer from 4D so your session is passed to the browser automatically:
-
-![Open Data Explorer from the Records menu](/screenshots/01-4d-open-in-browser.png)
-
-1. Open your 4D project in **4D** (single-user or connected to a 4D Server).
-2. In the menu bar, choose **Records** → **Data Explorer In Browser**.
-
 The app loads the catalog and dataclass metadata, then opens the **Home** screen.
 
 ## Opening via URL (access key)
 
-If you open the URL directly in a browser (without launching from 4D) and the REST server requires authentication, Data Explorer shows an **access key** screen.
+If the REST server requires authentication, Data Explorer shows an **access key** screen.
 
 ![Access key screen](/screenshots/01-access-key.png)
 
 1. Enter your REST **access key**.
 2. Click **Validate** to connect.
 
-This path is mainly for development or when bookmarking the app outside 4D.
+This path is for development or when bookmarking the app.
 
 ## Run with Docker
 
