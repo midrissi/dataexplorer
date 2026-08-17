@@ -90,7 +90,7 @@ release:
     - if: $CI_COMMIT_TAG
   script:
     - bun run build
-    - mv apps/dataexplorer/DataBrowser . && zip -r DataExplorer.zip DataBrowser
+    - bash scripts/pack-dataexplorer-zip.sh apps/dataexplorer/DataBrowser DataExplorer.zip
   artifacts:
     name: DataExplorer-${CI_COMMIT_TAG}
     paths:

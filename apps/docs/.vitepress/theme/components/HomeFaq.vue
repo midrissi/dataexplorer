@@ -124,9 +124,9 @@ curl -fsSL {{ LATEST_SCRIPT }} | bash</code></pre>
               <li>
                 <strong>Web ZIP (4D)</strong> —
                 <a :href="LATEST_WEB_ZIP" rel="noopener"><code>DataExplorer.zip</code></a>
-                → extract into <code>Resources/WEBJS/</code> so files land in
-                <code>DataBrowser/</code> →
-                <strong>Records → Data Explorer In Browser</strong>.
+                → extract into the database <code>WebFolder</code> so files land in
+                <code>dataexplorer/</code> → open
+                <code>http://&lt;host&gt;:&lt;port&gt;/dataexplorer/index.html</code>.
               </li>
               <li>
                 <strong>Docker</strong> — pull
@@ -178,19 +178,22 @@ curl -fsSL {{ LATEST_SCRIPT }} | bash</code></pre>
                 app.
               </li>
               <li>
-                <strong>DataExplorer.zip</strong> — web assets served by 4D at
-                <code>/dataexplorer/</code>. Best when users already work in the browser from 4D.
+                <strong>DataExplorer.zip</strong> — unzip into the database
+                <code>WebFolder</code>, then open
+                <code>/dataexplorer/index.html</code> on the 4D web server.
               </li>
               <li>
                 <strong>Docker</strong> — same web UI in a container proxying REST to your 4D host.
-                Demos, CI, or hosts without unpacking into <code>WEBJS</code>.
+                Demos, CI, or hosts without unpacking into <code>WebFolder</code>.
               </li>
             </ul>
           </template>
 
           <template v-else-if="item.answerKey === 'open4d'">
             <p>
-              After the web ZIP: in 4D choose
+              After unzipping into <code>WebFolder</code>, open
+              <code>http://&lt;host&gt;:&lt;port&gt;/dataexplorer/index.html</code>
+              (your 4D web server URL). You can also choose
               <strong>Records → Data Explorer In Browser</strong> so your session is passed through.
             </p>
             <p>

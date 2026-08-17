@@ -23,6 +23,8 @@ permissions:
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
+  # Built installers / DataExplorer.zip always attach here (never git source archives).
+  RELEASE_REPO: midrissi/4d-dataexplorer
 
 jobs:
   # ── Gate (once) ────────────────────────────────────────────────────────────
@@ -287,12 +289,8 @@ jobs:
           name: DataBrowser
           path: apps/dataexplorer/DataBrowser
 
-      - name: Create release archive
-        run: |
-          set -euo pipefail
-          cd apps/dataexplorer
-          test -d DataBrowser
-          zip -r DataExplorer.zip DataBrowser
+      - name: Create DataExplorer.zip
+        run: bash scripts/pack-dataexplorer-zip.sh
 
       - name: Get version
         id: version
@@ -304,7 +302,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="v${{ steps.version.outputs.version }}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
+          if gh release view "$TAG" --repo "${{ env.RELEASE_REPO }}" >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -314,6 +312,7 @@ jobs:
         if: steps.tag.outputs.exists != 'true'
         uses: softprops/action-gh-release@v3
         with:
+          repository: ${{ env.RELEASE_REPO }}
           tag_name: v${{ steps.version.outputs.version }}
           name: Release v${{ steps.version.outputs.version }}
           files: apps/dataexplorer/DataExplorer.zip
@@ -328,6 +327,7 @@ jobs:
         run: |
           gh release upload "v${{ steps.version.outputs.version }}" \
             apps/dataexplorer/DataExplorer.zip \
+            --repo "${{ env.RELEASE_REPO }}" \
             --clobber
 
   # ── Desktop (SHA-stamped release; gated by lint) ───────────────────────────
@@ -366,11 +366,13 @@ jobs:
         run: |
           set -euo pipefail
           TAG="${{ steps.meta.outputs.tag }}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
+          if gh release view "$TAG" --repo "${{ env.RELEASE_REPO }}" >/dev/null 2>&1; then
             echo "Release $TAG already exists (assets replaced on upload)"
           else
             # Do not mark as Latest until every platform build has uploaded assets.
-            gh release create "$TAG" --title "Release $TAG" --notes "" --latest=false
+            # Only built artifacts are attached later — never the git source tree.
+            gh release create "$TAG" --repo "${{ env.RELEASE_REPO }}" \
+              --title "Release $TAG" --notes "" --latest=false
           fi
 
   # Mobile builds only after lint → unit/build → e2e are green.
@@ -525,6 +527,8 @@ jobs:
           projectPath: apps/desktop
           tauriScript: bunx tauri
           args: ${{ matrix.args }}
+          owner: midrissi
+          repo: 4d-dataexplorer
           tagName: v${{ steps.version.outputs.version }}
           releaseName: Release v${{ steps.version.outputs.version }}
           releaseDraft: false
@@ -556,7 +560,8 @@ jobs:
           ZIP_NAME="Data-Explorer_${VERSION}_${ARCH}.zip"
           STAMP_DIR="$BUNDLE_DIR/quarantine-stamp"
           rm -rf "$STAMP_DIR"
-          bash apps/desktop/scripts/stamp-macos-quarantine-assets.sh "$VERSION" "$STAMP_DIR"
+          RELEASE_REPO="${{ env.RELEASE_REPO }}" \
+            bash apps/desktop/scripts/stamp-macos-quarantine-assets.sh "$VERSION" "$STAMP_DIR"
           STAGE="$BUNDLE_DIR/zip-stage"
           rm -rf "$STAGE"
           mkdir -p "$STAGE"
@@ -592,7 +597,9 @@ jobs:
               "${{ steps.macpkg.outputs.install_ps1_path }}"
             )
           fi
-          gh release upload "$TAG" "${UPLOAD_ARGS[@]}" --clobber
+          gh release upload "$TAG" "${UPLOAD_ARGS[@]}" \
+            --repo "${{ env.RELEASE_REPO }}" \
+            --clobber
 
       - name: Upload desktop bundles artifact
         if: always()
@@ -617,6 +624,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
       - name: Download DataBrowser artifact
         uses: actions/download-artifact@v8
         with:
@@ -624,11 +634,7 @@ jobs:
           path: apps/dataexplorer/DataBrowser
 
       - name: Create DataExplorer.zip
-        run: |
-          set -euo pipefail
-          cd apps/dataexplorer
-          test -d DataBrowser
-          zip -r DataExplorer.zip DataBrowser
+        run: bash scripts/pack-dataexplorer-zip.sh
 
       - name: Upload to release
         env:
@@ -639,7 +645,7 @@ jobs:
           TAG="${{ needs.create-release.outputs.tag }}"
           gh release upload "$TAG" \
             apps/dataexplorer/DataExplorer.zip \
-            --repo "${{ github.repository }}" \
+            --repo "${{ env.RELEASE_REPO }}" \
             --clobber
 
   finalize-release:
@@ -668,7 +674,7 @@ jobs:
           set -euo pipefail
           bun apps/desktop/scripts/rewrite-updater-json-urls.ts \
             --tag "${{ needs.create-release.outputs.tag }}" \
-            --repo "${{ github.repository }}"
+            --repo "${{ env.RELEASE_REPO }}"
 
       - name: Set release as latest
         env:
@@ -677,7 +683,7 @@ jobs:
         run: |
           set -euo pipefail
           TAG="${{ needs.create-release.outputs.tag }}"
-          gh release edit "$TAG" --repo "${{ github.repository }}" --latest
+          gh release edit "$TAG" --repo "${{ env.RELEASE_REPO }}" --latest
 
   # Drop SHA-stamped releases that never finished (cancel, fail, or skip).
   cleanup-unfinished-release:
@@ -703,15 +709,15 @@ jobs:
             echo "No tag to clean up"
             exit 0
           fi
-          if ! gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+          if ! gh release view "$TAG" --repo "${{ env.RELEASE_REPO }}" >/dev/null 2>&1; then
             echo "Release $TAG already gone"
             exit 0
           fi
           # Never delete a release that was promoted to Latest.
-          IS_LATEST="$(gh release view "$TAG" --repo "${{ github.repository }}" --json isLatest -q .isLatest)"
+          IS_LATEST="$(gh release view "$TAG" --repo "${{ env.RELEASE_REPO }}" --json isLatest -q .isLatest)"
           if [ "$IS_LATEST" = "true" ]; then
             echo "Release $TAG is latest; leaving in place"
             exit 0
           fi
           echo "Deleting unfinished release $TAG"
-          gh release delete "$TAG" --repo "${{ github.repository }}" --yes --cleanup-tag
+          gh release delete "$TAG" --repo "${{ env.RELEASE_REPO }}" --yes --cleanup-tag
