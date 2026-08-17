@@ -40,8 +40,11 @@ jobs:
 
       - name: Filter paths
         id: filter
-        uses: dorny/paths-filter@v3
+        uses: dorny/paths-filter@v4
         with:
+          # Default "some" treats !patterns as positive matches — so
+          # !packages/e2e/** matched every non-e2e change (docs, ci, scripts).
+          predicate-quantifier: some-with-excludes
           filters: |
             product:
               - 'apps/mobile/**'
