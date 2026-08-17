@@ -18,26 +18,100 @@ if [[ ! -f "$GRADLE" ]]; then
   exit 0
 fi
 
+write_keystore_properties() {
+  local store_file="$1" password="$2" alias="$3" store_type="$4"
+  DE_KS_STORE="$store_file" DE_KS_PASS="$password" DE_KS_ALIAS="$alias" DE_KS_TYPE="$store_type" \
+    python3 - "$PROPS" <<'PY'
+from pathlib import Path
+import os, sys
+
+def escape(value: str) -> str:
+    out = []
+    for i, ch in enumerate(value):
+        if ch == "\\":
+            out.append("\\\\")
+        elif ch == "\n":
+            out.append("\\n")
+        elif ch == "\r":
+            out.append("\\r")
+        elif ch == "\t":
+            out.append("\\t")
+        elif ch in ":=#!" or (i == 0 and ch in " \t\f"):
+            out.append("\\" + ch)
+        else:
+            out.append(ch)
+    return "".join(out)
+
+Path(sys.argv[1]).write_text(
+    "password=" + escape(os.environ["DE_KS_PASS"]) + "\n"
+    "keyAlias=" + escape(os.environ["DE_KS_ALIAS"]) + "\n"
+    "storeFile=" + escape(os.environ["DE_KS_STORE"]) + "\n"
+    "storeType=" + escape(os.environ["DE_KS_TYPE"]) + "\n",
+    encoding="latin-1",
+)
+print(f"wrote {sys.argv[1]}")
+PY
+}
+
+detect_store_type() {
+  python3 - "$1" <<'PY'
+from pathlib import Path
+import sys
+data = Path(sys.argv[1]).read_bytes()[:8]
+print("jks" if data.startswith(bytes.fromhex("feedfeed")) else "pkcs12")
+PY
+}
+
+keystore_unlocks() {
+  local store_file="$1" password="$2" alias="$3" store_type="$4"
+  if [[ "$store_type" == "pkcs12" ]] && command -v openssl >/dev/null 2>&1; then
+    if DE_P12_PASS="$password" openssl pkcs12 -in "$store_file" -nokeys -passin env:DE_P12_PASS >/dev/null 2>&1; then
+      return 0
+    fi
+    return 1
+  fi
+  if command -v keytool >/dev/null 2>&1; then
+    keytool -list -keystore "$store_file" -storetype "$store_type" \
+      -storepass "$password" -alias "$alias" >/dev/null 2>&1
+    return $?
+  fi
+  echo "warning: neither openssl nor keytool available to verify the keystore" >&2
+  return 0
+}
+
+# Trim CR/newlines that often sneak into GitHub secret paste. Do not strip
+# interior spaces from the password.
+ANDROID_KEY_BASE64="$(printf '%s' "${ANDROID_KEY_BASE64:-}" | tr -d '\r\n[:space:]')"
+ANDROID_KEY_ALIAS="$(printf '%s' "${ANDROID_KEY_ALIAS:-}" | tr -d '\r\n' | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+ANDROID_KEY_PASSWORD="$(printf '%s' "${ANDROID_KEY_PASSWORD:-}" | tr -d '\r')"
+ANDROID_KEY_PASSWORD="${ANDROID_KEY_PASSWORD%$'\n'}"
+
 if [[ ! -f "$PROPS" ]]; then
-  if [[ -n "${ANDROID_KEY_BASE64:-}" && -n "${ANDROID_KEY_ALIAS:-}" && -n "${ANDROID_KEY_PASSWORD:-}" ]]; then
+  used_private=0
+  if [[ -n "$ANDROID_KEY_BASE64" && -n "$ANDROID_KEY_ALIAS" && -n "$ANDROID_KEY_PASSWORD" ]]; then
     STORE_PATH="${RUNNER_TEMP:-/tmp}/dataexplorer-android-upload.p12"
-    # Support either .p12 or .jks bytes in the secret.
-    echo "$ANDROID_KEY_BASE64" | base64 --decode >"$STORE_PATH"
-    cat >"$PROPS" <<EOF
-password=${ANDROID_KEY_PASSWORD}
-keyAlias=${ANDROID_KEY_ALIAS}
-storeFile=${STORE_PATH}
-EOF
-    echo "wrote $PROPS from ANDROID_KEY_* secrets"
-  elif [[ -f "$SIDELOAD_STORE" ]]; then
-    cat >"$PROPS" <<EOF
-password=dataexplorer-sideload
-keyAlias=sideload
-storeFile=${SIDELOAD_STORE}
-EOF
-    echo "wrote $PROPS using committed sideload keystore"
-  else
-    echo "warning: no keystore.properties and no sideload.p12 — release APK may be unsigned" >&2
+    python3 - "$STORE_PATH" "$ANDROID_KEY_BASE64" <<'PY'
+from pathlib import Path
+import base64, sys
+Path(sys.argv[1]).write_bytes(base64.b64decode(sys.argv[2]))
+PY
+    STORE_TYPE="$(detect_store_type "$STORE_PATH")"
+    if keystore_unlocks "$STORE_PATH" "$ANDROID_KEY_PASSWORD" "$ANDROID_KEY_ALIAS" "$STORE_TYPE"; then
+      write_keystore_properties "$STORE_PATH" "$ANDROID_KEY_PASSWORD" "$ANDROID_KEY_ALIAS" "$STORE_TYPE"
+      echo "using ANDROID_KEY_* secrets ($STORE_TYPE)"
+      used_private=1
+    else
+      echo "::warning::ANDROID_KEY_* secrets did not unlock the keystore (wrong password, alias, or bytes). Falling back to sideload.p12." >&2
+      rm -f "$STORE_PATH"
+    fi
+  fi
+  if [[ "$used_private" -eq 0 ]]; then
+    if [[ -f "$SIDELOAD_STORE" ]]; then
+      write_keystore_properties "$SIDELOAD_STORE" "dataexplorer-sideload" "sideload" "pkcs12"
+      echo "using committed sideload keystore"
+    else
+      echo "warning: no keystore.properties and no sideload.p12 — release APK may be unsigned" >&2
+    fi
   fi
 fi
 
@@ -83,6 +157,7 @@ signingConfigs {{
             keyPassword = keystoreProperties["password"] as String
             storeFile = file(keystoreProperties["storeFile"] as String)
             storePassword = keystoreProperties["password"] as String
+            storeType = (keystoreProperties["storeType"] as String?) ?: "pkcs12"
         }} else {{
             // Last-resort local installs when prepare did not write keystore.properties.
             initWith(getByName("debug"))
