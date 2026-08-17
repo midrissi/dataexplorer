@@ -209,7 +209,7 @@ Examples: `feat(dataexplorer): …`, `fix(rest): …`, `docs: …`, `chore(deps)
 ## Useful links
 
 - User docs (source): [`apps/docs`](./apps/docs) — getting started includes Docker for end users
-- Releases / `DataExplorer.zip`: https://github.com/midrissi/4d-dataexplorer/releases
+- Releases / `DataExplorer.zip` (unzip into the database WebFolder, then open `/dataexplorer/index.html`): https://github.com/midrissi/4d-dataexplorer/releases
 - Container package: https://github.com/midrissi/4d-dataexplorer/pkgs/container/4d-dataexplorer
 
 ## License

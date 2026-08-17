@@ -4,27 +4,29 @@ title: Getting started
 
 # Getting started
 
-Install the **Data Explorer** web assets in your 4D application, open Data Explorer from the **Records** menu, or [run the Docker image](#run-with-docker) against your 4D REST backend.
+Install the **Data Explorer** web assets in your 4D **WebFolder**, open `/dataexplorer/index.html` on the database web server, or [run the Docker image](#run-with-docker) against your 4D REST backend.
 
 ## Install Data Explorer (web)
 
 1. Download **[DataExplorer.zip](https://github.com/midrissi/4d-dataexplorer/releases/latest/download/DataExplorer.zip)** from the [latest GitHub release](https://github.com/midrissi/4d-dataexplorer/releases/latest).
-2. Extract the archive into the **`Resources/WEBJS`** folder (same path for **4D** and **4D Server**):
-    - macOS: `<4D.app>/Contents/Resources/WEBJS/`
-    - Windows: `<4D folder>/Resources/WEBJS/`
-3. After extraction, the app files must be at **`Resources/WEBJS/DataBrowser/`** (for example `index.html` inside that folder). The zip keeps the `DataBrowser` folder name so 4D continues to serve the bundle at `/dataexplorer/`.
+2. Extract the archive into the database **WebFolder** (the 4D HTML root, next to your project or as set in **Settings → Web**).
+3. After extraction you must have **`WebFolder/dataexplorer/index.html`**.
 
-The REST server serves this bundle at `/dataexplorer/` once the files are in place.
+## Run
 
-## Open from 4D
+Start the 4D web server, then open the full database URL plus `/dataexplorer/index.html` in a browser. For example:
 
-Open Data Explorer from 4D so your session is passed to the browser automatically.
+- `http://127.0.0.1/dataexplorer/index.html`
+- `http://localhost:8080/dataexplorer/index.html`
+
+Use the host and port of your 4D web server.
+
+You can also open Data Explorer from 4D so your session is passed to the browser automatically:
 
 ![Open Data Explorer from the Records menu](/screenshots/01-4d-open-in-browser.png)
 
 1. Open your 4D project in **4D** (single-user or connected to a 4D Server).
 2. In the menu bar, choose **Records** → **Data Explorer In Browser**.
-3. Your default browser opens Data Explorer (for example at `http://localhost:7080/dataexplorer/`).
 
 The app loads the catalog and dataclass metadata, then opens the **Home** screen.
 

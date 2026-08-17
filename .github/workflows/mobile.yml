@@ -36,6 +36,9 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  RELEASE_REPO: midrissi/4d-dataexplorer
+
 jobs:
   build-android:
     name: Build Android
@@ -286,10 +289,11 @@ jobs:
         run: |
           set -euo pipefail
           TAG="${{ inputs.release_tag }}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
+          if gh release view "$TAG" --repo "${{ env.RELEASE_REPO }}" >/dev/null 2>&1; then
             echo "Release $TAG already exists"
           else
             gh release create "$TAG" \
+              --repo "${{ env.RELEASE_REPO }}" \
               --title "Release $TAG" \
               --notes "Mobile + desktop build artifacts for \`$TAG\`." \
               --latest=false
@@ -304,4 +308,5 @@ jobs:
           gh release upload "$TAG" \
             "${{ steps.pack.outputs.apk }}" \
             "${{ steps.pack.outputs.ios_zip }}" \
+            --repo "${{ env.RELEASE_REPO }}" \
             --clobber

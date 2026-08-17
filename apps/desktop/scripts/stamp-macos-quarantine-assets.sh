@@ -6,7 +6,7 @@ set -euo pipefail
 
 VERSION="${1:?version required (e.g. 1.2.3)}"
 OUT_DIR="${2:?output directory required}"
-REPO="${GITHUB_REPOSITORY:-midrissi/4d-dataexplorer}"
+REPO="${RELEASE_REPO:-${GITHUB_REPOSITORY:-midrissi/4d-dataexplorer}}"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 TAG="v${VERSION#v}"
