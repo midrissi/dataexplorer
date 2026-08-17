@@ -33,7 +33,7 @@ jobs:
 
       - name: Build snapshot
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_GITHUB_TOKEN: ${{ secrets.RELEASE_GITHUB_TOKEN }}
         run: bun scripts/update-download-stats.ts --out-dir /tmp/download-stats-out
 
       - name: Publish snapshot to data/download-stats
