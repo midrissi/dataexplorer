@@ -494,7 +494,6 @@ jobs:
           args: ${{ matrix.args }}
           owner: midrissi
           repo: 4d-dataexplorer
-          token: ${{ secrets.RELEASE_GITHUB_TOKEN }}
           tagName: v${{ steps.version.outputs.version }}
           releaseName: Release v${{ steps.version.outputs.version }}
           releaseDraft: false
