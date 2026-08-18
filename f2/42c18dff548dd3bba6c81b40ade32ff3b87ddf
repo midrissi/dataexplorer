@@ -1,0 +1,15 @@
+apps/dataexplorer/index.html
+  h_90186079e5a8a0 10,15
+  h_90186079e5a8a0 4-9,11-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "f242c18dff548dd3bba6c81b40ade32ff3b87ddf",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
