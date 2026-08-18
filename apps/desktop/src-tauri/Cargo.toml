@@ -34,7 +34,8 @@ reqwest = { version = "0.12", default-features = false, features = [
     "charset",
 ] }
 # Used to cancel mid-flight `desktop_http_request` work from the webview.
-tokio = { version = "1", default-features = false, features = ["sync", "macros"] }
+tokio = { version = "1", default-features = false, features = ["sync", "macros", "net", "io-util", "time"] }
+getrandom = "0.2"
 
 [target.'cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))'.dependencies]
 tauri-plugin-updater = "2"

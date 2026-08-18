@@ -44,11 +44,17 @@ import {
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { AppBrandIcon } from '~/components/AppBrandIcon'
 import { AppearanceControls } from '~/components/AppearanceControls'
+import {
+  CopySessionStatusBanner,
+  CopySessionUrlControl,
+} from '~/components/CopySession/CopySessionUrlControl'
+import { useCopySessionWizard } from '~/components/CopySession/useCopySessionWizard'
 import { DesktopUpdateFooterControl } from '~/components/DesktopUpdateFooterControl'
 import { OnlineStatusFooterControl } from '~/components/OnlineStatusFooterControl'
 import { VirtualIconGrid } from '~/components/VirtualIconGrid'
 import { useTranslation } from '~/i18n'
 import { formatThrownError } from '~/lib/api'
+import { mergeCookieEntries } from '~/lib/copy-session'
 import { normalizeDesktopVersion } from '~/lib/desktop-releases'
 import { resolveLucideIcon } from '~/lib/lucide-icon'
 import { setSkipSSL as setPlatformSkipSSL } from '~/lib/platform'
@@ -60,9 +66,12 @@ import {
   saveConnection,
   setActiveConnection,
 } from '~desktop/lib/connection-store'
+import { createDesktopCopySessionBridge } from '~desktop/lib/copy-session'
 import { desktopFetch } from '~desktop/lib/http'
 import { ConnectionCard } from './ConnectionCard'
 import { ConnectionHomeUpdateCard } from './ConnectionHomeUpdateCard'
+
+const copySessionBridge = createDesktopCopySessionBridge()
 
 type ConnectionScreenProps = {
   onConnect: (connection: ConnectionConfig) => void
@@ -108,6 +117,14 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
   const deferredIconSearch = useDeferredValue(iconSearch)
   const [readonly, setReadonly] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+  const copySession = useCopySessionWizard({
+    baseUrl,
+    bridge: copySessionBridge,
+    onCookies: (incoming) => {
+      setCookies((prev) => mergeCookieEntries(prev, incoming))
+      setShowAdvanced(true)
+    },
+  })
 
   // Resizable recent-connections sidebar
   const [sidebarWidth, setSidebarWidth] = useState(320)
@@ -876,11 +893,32 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                             placeholder="http://localhost:8044"
                             value={baseUrl}
                             onChange={(e) => setBaseUrl(e.target.value)}
-                            className="h-6 pl-8 text-xs"
+                            className={cn(
+                              'h-6 pl-8 text-xs',
+                              copySession.showControl && 'pr-[6.75rem]'
+                            )}
                             required
                             autoFocus
                           />
+                          <CopySessionUrlControl
+                            compact
+                            show={copySession.showControl}
+                            catalogPath={copySession.catalogPath}
+                            onCatalogPathChange={copySession.setCatalogPath}
+                            status={copySession.status}
+                            browsers={copySession.browsers}
+                            onSignIn={() => void copySession.signIn()}
+                            onCopyLink={copySession.copyLink}
+                            onOpenWith={(id) => void copySession.openWithBrowser(id)}
+                            onDownloadSingleton={copySession.downloadSingleton}
+                          />
                         </div>
+                        <CopySessionStatusBanner
+                          compact
+                          status={copySession.status}
+                          error={copySession.error}
+                          onCancel={copySession.cancel}
+                        />
                         <div className="flex flex-wrap gap-1">
                           {PREDEFINED_URLS.map((url) => (
                             <button

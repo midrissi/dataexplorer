@@ -15,6 +15,7 @@
     "allow-list-http-jar-cookies",
     "allow-desktop-http-request",
     "allow-check-desktop-update-for-tag",
+    "allow-copy-session-listener",
     {
       "identifier": "fs:scope",
       "allow": [

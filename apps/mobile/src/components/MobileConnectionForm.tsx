@@ -11,7 +11,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 import { AppearanceControls } from '~/components/AppearanceControls'
 import { useTranslation } from '~/i18n'
 import type { ColorPreset } from '~/store/settings'
@@ -63,6 +63,8 @@ type MobileConnectionFormProps = {
   onCancelTest: () => void
   onSave: () => void
   onConnect: () => void
+  urlEndAdornment?: ReactNode
+  urlFooter?: ReactNode
 }
 
 export function MobileConnectionForm({
@@ -109,6 +111,8 @@ export function MobileConnectionForm({
   onCancelTest,
   onSave,
   onConnect,
+  urlEndAdornment,
+  urlFooter,
 }: MobileConnectionFormProps) {
   const { t } = useTranslation()
   const canSubmit = Boolean(baseUrl.trim()) && !submitting && !testing
@@ -164,6 +168,8 @@ export function MobileConnectionForm({
           value={baseUrl}
           recentUrls={recentUrls}
           onChange={onBaseUrlChange}
+          endAdornment={urlEndAdornment}
+          footer={urlFooter}
         />
 
         <div className="space-y-2">

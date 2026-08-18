@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod copy_session;
+
 use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 use std::time::Duration;
@@ -388,11 +390,14 @@ fn main() {
                 .build(),
         )
         .manage(PendingHttpCancels::default())
+        .manage(copy_session::CopySessionListenerState::default())
         .invoke_handler(tauri::generate_handler![
             list_http_jar_cookies,
             desktop_http_request,
             desktop_http_cancel,
-            check_desktop_update_for_tag
+            check_desktop_update_for_tag,
+            copy_session::start_copy_session_listener,
+            copy_session::cancel_copy_session_listener
         ])
         .setup(|app| {
             // Register desktop-only plugins used by the auto-updater. These are
