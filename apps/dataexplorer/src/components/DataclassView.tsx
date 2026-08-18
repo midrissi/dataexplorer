@@ -26,6 +26,7 @@ import {
   useIsSchemaBuilderTabActive,
   useIsSettingsTabActive,
   useIsStaticTabActive,
+  useIsTrustedFoldersTabActive,
   useTabsStore,
 } from '~/store/tabs'
 import { ResizableHandle, ResizableVerticalHandle } from './ResizablePanel'
@@ -70,6 +71,11 @@ const EnvironmentsTabView = lazy(() =>
 const ListsTabView = lazy(() =>
   import('./Lists/ListsTabView').then((m) => ({
     default: m.ListsTabView,
+  }))
+)
+const TrustedFoldersTabView = lazy(() =>
+  import('./TrustedFolders/TrustedFoldersTabView').then((m) => ({
+    default: m.TrustedFoldersTabView,
   }))
 )
 
@@ -214,6 +220,7 @@ export function DataclassView() {
   const isRestExportBuilderTabActive = useIsRestExportBuilderTabActive()
   const isEnvironmentsTabActive = useIsEnvironmentsTabActive()
   const isListsTabActive = useIsListsTabActive()
+  const isTrustedFoldersTabActive = useIsTrustedFoldersTabActive()
 
   const activeDataclassTabId = useMemo(() => {
     const tab = tabs.find((t) => t.id === activeTabId)
@@ -401,6 +408,12 @@ export function DataclassView() {
     overlay = (
       <Suspense fallback={<OverlayFallback label={loadingLabel} />}>
         <ListsTabView />
+      </Suspense>
+    )
+  } else if (isTrustedFoldersTabActive) {
+    overlay = (
+      <Suspense fallback={<OverlayFallback label={loadingLabel} />}>
+        <TrustedFoldersTabView />
       </Suspense>
     )
   } else if (!activeDataclassTabId && !activeMethodExecutorTabId && !activeHttpClientTabId) {

@@ -5,6 +5,8 @@ export type FieldTemplateHint = {
   name: string
   /** Dataclass attribute type (`string`, `date`, `bool`, `int`, …). */
   type?: string
+  /** Trusted-folder aliases to suggest on image/blob fields. */
+  fileAliases?: readonly string[]
 }
 
 type SynonymRule = {
@@ -192,6 +194,15 @@ export function proposeFieldTemplateKeys(hint: FieldTemplateHint): string[] {
 
   for (const key of typeDefaultKeys(hint.type)) {
     bump(key, 40)
+  }
+
+  const attrType = hint.type?.trim().toLowerCase()
+  if ((attrType === 'image' || attrType === 'blob') && hint.fileAliases) {
+    for (const alias of hint.fileAliases) {
+      const trimmed = alias.trim()
+      if (!trimmed) continue
+      bump(`$files.${trimmed}`, 180)
+    }
   }
 
   return [...ranked.entries()]

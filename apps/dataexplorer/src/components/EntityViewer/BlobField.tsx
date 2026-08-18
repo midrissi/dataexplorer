@@ -2,6 +2,7 @@ import { Button, cn, Label } from '@4d/ui'
 import { FileText, Loader2, Upload, X } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import { BinaryObjectViewer } from '~/components/BinaryObjectViewer'
+import { TrustedFolderUploadButton } from '~/components/TrustedFolders/TrustedFolderUploadButton'
 import { useTranslation } from '~/i18n'
 import { api } from '~/lib/api'
 import { getDeferredBlobUrl } from '~/lib/entity-viewer/deferred'
@@ -172,6 +173,11 @@ export function BlobField({
                         </>
                       )}
                     </Button>
+                    <TrustedFolderUploadButton
+                      disabled={uploading}
+                      size="xs"
+                      onFile={(file) => void handleFileUpload(file)}
+                    />
                     <Button
                       type="button"
                       variant="outline"
@@ -220,6 +226,11 @@ export function BlobField({
                         </>
                       )}
                     </Button>
+                    <TrustedFolderUploadButton
+                      disabled={uploading}
+                      size="xs"
+                      onFile={(file) => void handleFileUpload(file)}
+                    />
                     <p className="mt-2 text-muted-foreground text-xs">
                       {t('entity.orDragAndDropHere')}
                     </p>

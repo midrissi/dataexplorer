@@ -73,6 +73,7 @@ function groupIcon(title: string): LucideIcon {
   if (t.includes('profile') || t.includes('profil') || t.includes('setting')) return Settings
   if (t.includes('appearance') || t.includes('theme') || t.includes('apparence')) return Palette
   if (t.includes('dataclass') || t.includes('entit') || t.includes('data')) return Database
+  if (t.includes('folder') || t.includes('dossier') || t.includes('carpeta')) return FolderOpen
   if (t.includes('home') || t.includes('navigation')) return Rocket
   return FolderOpen
 }

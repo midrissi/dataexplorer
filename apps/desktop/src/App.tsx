@@ -13,6 +13,7 @@ import {
   resetConnectionConfig,
   setConnectionConfig,
 } from '~/lib/platform'
+import { registerTrustedFolderFsAPI } from '~/lib/trusted-folders'
 import { ThemeProvider } from '~/providers/ThemeProvider'
 import { useSettingsStore } from '~/store/settings'
 import { ConnectionScreen } from '~desktop/components/ConnectionScreen'
@@ -27,12 +28,14 @@ import {
 import { tauriDownloadBytes } from '~desktop/lib/download-bytes'
 import { desktopFetch } from '~desktop/lib/http'
 import { reloadDesktopInterface, setupDesktopMenu } from '~desktop/lib/menu'
+import { tauriTrustedFolderFs } from '~desktop/lib/trusted-folders-fs'
 
 // Route REST requests through Tauri's HTTP plugin to bypass browser CORS
 registerPlatformFetch(desktopFetch)
 
 // Browser <a download> is ignored in WebView — use a native save dialog instead
 registerDownloadBytes(tauriDownloadBytes)
+registerTrustedFolderFsAPI(tauriTrustedFolderFs)
 
 // Register the desktop connection store API so shared components can use it
 registerConnectionStoreAPI({

@@ -32,6 +32,7 @@ function createMockContext(overrides: Partial<CommandContext> = {}): CommandCont
     openRestExportBuilderTab: mock(() => {}),
     openEnvironmentsTab: mock(() => {}),
     openListsTab: mock(() => {}),
+    openTrustedFoldersTab: mock(() => {}),
     setIsEditing: mock(() => {}),
     setViewMode: mock(() => {}),
     closeTab: mock(() => {}),

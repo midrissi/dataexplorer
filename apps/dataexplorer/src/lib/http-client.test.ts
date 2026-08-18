@@ -4,6 +4,7 @@ import {
   analyzeHttpClientNetworkError,
   applyParamsToPath,
   buildHttpRequest,
+  buildHttpRequestAsync,
   buildRestPathSuggestions,
   createEmptyHttpDraft,
   DESKTOP_HTTP_ACCEPT,
@@ -25,6 +26,27 @@ import {
   upsertBuiltInHeaderOverride,
 } from './http-client'
 import { getCookies, registerPlatformFetch, setConnectionConfig, setCookies } from './platform'
+import { saveTrustedFolders } from './storage'
+import { registerTrustedFolderFsAPI } from './trusted-folders'
+
+function ensureMemoryLocalStorage(): void {
+  if (typeof globalThis.localStorage !== 'undefined') return
+  const map = new Map<string, string>()
+  globalThis.localStorage = {
+    getItem: (key: string) => map.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      map.set(key, String(value))
+    },
+    removeItem: (key: string) => {
+      map.delete(key)
+    },
+    clear: () => map.clear(),
+    key: (index: number) => [...map.keys()][index] ?? null,
+    get length() {
+      return map.size
+    },
+  }
+}
 
 function withDesktop(run: () => void): void {
   const previous = (globalThis as { window?: Window & typeof globalThis }).window
@@ -648,5 +670,38 @@ describe('formatHttpClientNetworkError', () => {
         })
       }
     }
+  })
+})
+
+describe('http client trusted file templates', () => {
+  beforeEach(() => {
+    ensureMemoryLocalStorage()
+  })
+
+  afterEach(() => {
+    registerTrustedFolderFsAPI(null)
+    saveTrustedFolders([])
+  })
+
+  it('resolves binaryTemplate into the request body', async () => {
+    saveTrustedFolders([{ id: '1', alias: 'photos', path: '/tmp/photos', recursive: true }])
+    registerTrustedFolderFsAPI({
+      pickDirectory: async () => null,
+      listDir: async () => [{ name: 'cat.jpg', path: '/tmp/photos/cat.jpg', kind: 'file' }],
+      readFile: async () => ({ name: 'cat.jpg', bytes: new Uint8Array([9, 8, 7]) }),
+    })
+    const draft = createEmptyHttpDraft({
+      method: 'POST',
+      path: '/rest/$upload?$rawPict=true',
+      body: normalizeHttpBody({
+        mode: 'binary',
+        binaryTemplate: '{{$files.photos/cat.jpg}}',
+      }),
+    })
+    const built = await buildHttpRequestAsync(draft)
+    expect(built.body).toBeInstanceOf(File)
+    expect((built.body as File).name).toBe('cat.jpg')
+    expect((built.body as File).size).toBe(3)
+    expect(built.headers['Content-Type']).toBe('image/jpeg')
   })
 })

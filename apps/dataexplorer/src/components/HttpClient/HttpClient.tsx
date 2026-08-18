@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
   Switch,
+  useToast,
 } from '@4d/ui'
 import { CodeEditor } from '@4d/ui/code-editor'
 import type { LucideIcon } from 'lucide-react'
@@ -45,6 +46,7 @@ import { PostmanExportModal } from '~/components/PostmanExport'
 import { KeyValueEditor } from '~/components/RequestKeyValue'
 import { RequestResponseSplit } from '~/components/RequestResponseSplit'
 import { SuggestInput } from '~/components/SuggestInput'
+import { TrustedFileTemplateField } from '~/components/TrustedFolders/TrustedFileTemplateField'
 import { useTranslation } from '~/i18n'
 import { api } from '~/lib/api'
 import { formatDecodedUrl } from '~/lib/console-format'
@@ -84,6 +86,7 @@ import {
   type PostmanExportItemInput,
 } from '~/lib/postman'
 import { areQueryExplainParamsEnabled, setQueryExplainParams } from '~/lib/query-explain/params'
+import { trustedFolderErrorI18n } from '~/lib/trusted-folders'
 import { useDataExplorerStore } from '~/store'
 import {
   createHttpId,
@@ -239,6 +242,7 @@ function SettingsToggleRow({
 
 export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSeed }) {
   const { t } = useTranslation()
+  const toast = useToast()
   const mobile = isMobileShell()
   const editorPrefs = useCodeEditorPrefs()
   const updateEditorPrefs = useUpdateCodeEditorPrefs()
@@ -392,6 +396,7 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
         ...prev.body,
         binaryFileName: file.name,
         binaryContentType: contentType,
+        binaryTemplate: undefined,
       }
       if (contentTypeTouchedRef.current) return { ...prev, body }
 
@@ -614,6 +619,9 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
           error: result.error,
         })
       }
+    } catch (err) {
+      const mapped = trustedFolderErrorI18n(err)
+      toast({ title: t(mapped.key, mapped.params), variant: 'destructive' })
     } finally {
       setSending(false)
     }
@@ -1208,22 +1216,45 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
                     ) : null}
 
                     {draft.body.mode === 'binary' ? (
-                      <HttpFilePicker
-                        variant="panel"
-                        fileName={draft.body.binaryFileName}
-                        contentType={draft.body.binaryContentType}
-                        fileSize={binaryFileSize}
-                        onPick={setBinaryFile}
-                        onClear={() => {
-                          binaryFileRef.current = null
-                          setBinaryFileSize(undefined)
-                          setBody({
-                            binaryFileName: undefined,
-                            binaryContentType: undefined,
-                            binaryBase64: undefined,
-                          })
-                        }}
-                      />
+                      <div className="space-y-2">
+                        <HttpFilePicker
+                          variant="panel"
+                          fileName={draft.body.binaryFileName}
+                          contentType={draft.body.binaryContentType}
+                          fileSize={binaryFileSize}
+                          onPick={setBinaryFile}
+                          onClear={() => {
+                            binaryFileRef.current = null
+                            setBinaryFileSize(undefined)
+                            setBody({
+                              binaryFileName: undefined,
+                              binaryContentType: undefined,
+                              binaryBase64: undefined,
+                              binaryTemplate: undefined,
+                            })
+                          }}
+                        />
+                        <div className="space-y-1 px-1">
+                          <Label className="text-[11px] text-muted-foreground">
+                            {t('httpClient.fileTemplate')}
+                          </Label>
+                          <TrustedFileTemplateField
+                            value={draft.body.binaryTemplate ?? ''}
+                            onChange={(binaryTemplate) => {
+                              binaryFileRef.current = null
+                              setBinaryFileSize(undefined)
+                              setBody({
+                                binaryTemplate: binaryTemplate || undefined,
+                                binaryFileName: undefined,
+                                binaryBase64: undefined,
+                              })
+                            }}
+                          />
+                          <p className="text-[11px] text-muted-foreground">
+                            {t('httpClient.fileTemplateHint')}
+                          </p>
+                        </div>
+                      </div>
                     ) : null}
                   </div>
                 ) : null}

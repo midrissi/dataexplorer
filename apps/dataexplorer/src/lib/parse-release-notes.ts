@@ -36,7 +36,7 @@ export function classifySectionKind(title: string): ReleaseNoteSectionKind {
   const normalized = title.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
 
   if (/\b(overview|apercu|resumen)\b/.test(normalized)) return 'overview'
-  if (/\b(features|fonctionnalites|funcionalidades|caracteristicas)\b/.test(normalized)) {
+  if (/\b(features|fonctionnalites|funcionalidades|funciones|caracteristicas)\b/.test(normalized)) {
     return 'features'
   }
   if (/\b(fixes|corrections|correcciones)\b/.test(normalized)) return 'fixes'

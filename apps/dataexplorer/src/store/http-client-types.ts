@@ -26,6 +26,8 @@ export type HttpFormDataField =
       /** Base64 payload for persistence across remounts; omitted when only a File handle is used. */
       fileBase64?: string
       contentType?: string
+      /** `{{$files.alias}}` or `{{$files.alias/path}}` — resolved at send time. */
+      fileTemplate?: string
     }
 
 export type HttpBodyMode = 'none' | 'form-data' | 'urlencoded' | 'raw' | 'binary'
@@ -42,6 +44,8 @@ export type HttpBodyState = {
   binaryFileName?: string
   binaryBase64?: string
   binaryContentType?: string
+  /** `{{$files.alias}}` or `{{$files.alias/path}}` — resolved at send time. */
+  binaryTemplate?: string
 }
 
 export type HttpClientSettings = {

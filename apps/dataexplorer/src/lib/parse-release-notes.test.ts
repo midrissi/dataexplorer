@@ -61,6 +61,7 @@ describe('parseReleaseNotes', () => {
 
   it('classifies localized section titles', () => {
     expect(classifySectionKind('Fonctionnalités')).toBe('features')
+    expect(classifySectionKind('Funciones')).toBe('features')
     expect(classifySectionKind('Correcciones')).toBe('fixes')
     expect(classifySectionKind('Aperçu')).toBe('overview')
   })

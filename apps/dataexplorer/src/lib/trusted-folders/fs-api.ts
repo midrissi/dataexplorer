@@ -1,0 +1,26 @@
+import type { TrustedFolderDirEntry, TrustedFolderFileBytes } from './types'
+
+/**
+ * Native filesystem bridge registered by the desktop/mobile shell.
+ * The shared web app never imports `@tauri-apps/plugin-*` directly.
+ */
+export type TrustedFolderFsAPI = {
+  pickDirectory: () => Promise<string | null>
+  listDir: (path: string) => Promise<TrustedFolderDirEntry[]>
+  readFile: (path: string) => Promise<TrustedFolderFileBytes>
+}
+
+let _api: TrustedFolderFsAPI | null = null
+
+/** Register the native FS implementation (called by the Tauri app). */
+export function registerTrustedFolderFsAPI(api: TrustedFolderFsAPI | null): void {
+  _api = api
+}
+
+export function getTrustedFolderFsAPI(): TrustedFolderFsAPI | null {
+  return _api
+}
+
+export function hasTrustedFolderFs(): boolean {
+  return _api != null
+}

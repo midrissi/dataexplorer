@@ -27,7 +27,7 @@ The full resolved URL is shown under the bar. Use **⌘/Ctrl+Enter** to send whe
 |-----|---------|
 | **Params** | Query string key/value pairs (for example `$filter`, `$top`); table rows can be reordered |
 | **Headers** | Custom request headers; same sortable table as params |
-| **Body** | None, form data (Key / Type / Value table), `x-www-form-urlencoded`, raw (Monaco), or binary file |
+| **Body** | None, form data (Key / Type / Value table), `x-www-form-urlencoded`, raw (Monaco), or binary (picked file or a [trusted folder](/guide/trusted-folders) <code v-pre>{{$files…}}</code> template on desktop/mobile) |
 | **Settings** | Cookies, timeout, redirects, desktop TLS, and optional 4D REST query plan/path |
 
 ![HTTP Client settings](/screenshots/28-http-client-settings.png)
@@ -102,6 +102,7 @@ In the [Console panel](/guide/console) network log, use **Open in HTTP Client** 
 ### Tips
 
 - Prefer the **desktop** app for requests that need unrestricted cookies, redirects, or TLS options — browser builds are limited by CORS and cookie rules.
+- On desktop/mobile, binary and form-data file values accept [trusted folder](/guide/trusted-folders) templates such as <code v-pre>{{$files.photos}}</code> so each send can pick a live file from disk.
 - Clear the **Server** field to leave a blank custom origin; it does not snap back until you choose a matching origin again.
 - Connection cookies apply only when targeting the **current** server (see **Settings → Session**).
 - For 4D REST `$filter` / `$orderby`, the client matches Query Builder encoding: the expression is wrapped in quotes, spaces stay spaces (not `+`), and only `&` / `=` are percent-encoded. You can paste the Query Builder expression with or without surrounding quotes.

@@ -21,7 +21,7 @@ The sidebar is grouped by topic:
 - **Working with data** — browse, query, view, [selection tools](/guide/selection-tools), methods, structure graph
 - **AI** — chat assistant, [AI actions & tasks](/guide/ai-actions), metadata
 - **Tools** — command palette, [console](/guide/console), [ORDA terminal](/guide/terminal), HTTP Client, [REST Export](/guide/rest-export), schema builder
-- **Configuration** — settings, shortcuts, language, profiles
+- **Configuration** — settings, [environment variables](/guide/environments), [trusted folders](/guide/trusted-folders), shortcuts, language, profiles
 - **Development** — contributing and local setup
 
 Start with [Getting started](/guide/getting-started) or [macOS desktop first launch](/guide/macos-desktop).

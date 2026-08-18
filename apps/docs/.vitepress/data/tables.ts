@@ -59,6 +59,11 @@ export const footerRows: DocTableRow[] = [
     action:
       'Switch active profile/database environments; open the [environment editor](/guide/environments)',
   },
+  {
+    control: 'Trusted folders',
+    action:
+      'Open the [trusted folders](/guide/trusted-folders) editor (desktop/mobile `$files` uploads)',
+  },
   { control: 'Profile badge', action: 'Switch profile (when multiple profiles exist)' },
   { control: 'Gear', action: 'Open **Settings**' },
   { control: 'Languages', action: 'Change UI language' },

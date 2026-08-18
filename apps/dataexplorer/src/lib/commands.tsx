@@ -107,6 +107,7 @@ export type CommandContext = {
   openRestExportBuilderTab: () => void
   openEnvironmentsTab: () => void
   openListsTab: () => void
+  openTrustedFoldersTab: () => void
   // Entities
   entities: Entity[]
   selectedEntityId: string | null
@@ -498,6 +499,18 @@ function buildNavigationCommandsContinued(ctx: CommandContext): Command[] {
       category: 'Navigation',
       action: () => {
         ctx.openListsTab()
+        ctx.onClose()
+      },
+    },
+    {
+      id: 'open-trusted-folders',
+      label: ctx.t('command.openTrustedFolders'),
+      description: ctx.t('commandDesc.openTrustedFolders'),
+      keywords: ['trusted', 'folder', 'files', '$files', 'upload', 'photos'],
+      icon: <FolderOpen className="h-4 w-4" />,
+      category: 'Navigation',
+      action: () => {
+        ctx.openTrustedFoldersTab()
         ctx.onClose()
       },
     },

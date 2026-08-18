@@ -13,6 +13,7 @@ import {
   isSchemaBuilderTab,
   isSettingsTab,
   isStaticTab,
+  isTrustedFoldersTab,
   type Tab,
 } from '~/store/tabs'
 
@@ -102,6 +103,9 @@ export function getTabOverviewDetails(
   }
   if (isListsTab(tab)) {
     return { subtitle: t('tabs.lists'), chips: [] }
+  }
+  if (isTrustedFoldersTab(tab)) {
+    return { subtitle: t('tabs.trustedFolders'), chips: [] }
   }
   if (isStaticTab(tab)) {
     return { subtitle: t('tabs.releaseNotes'), chips: [] }

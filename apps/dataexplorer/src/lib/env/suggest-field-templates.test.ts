@@ -36,6 +36,16 @@ describe('proposeFieldTemplateKeys', () => {
     const keys = proposeFieldTemplateKeys({ name: 'email' })
     expect(keys.some((k) => k.toLowerCase() === '$this.email')).toBe(false)
   })
+
+  it('suggests $files aliases for image attributes', () => {
+    const keys = proposeFieldTemplateKeys({
+      name: 'portrait',
+      type: 'image',
+      fileAliases: ['photos'],
+    })
+    expect(keys[0]).toBe('$files.photos')
+    expect(keys).toContain('$faker.image.avatar')
+  })
 })
 
 describe('buildFieldTemplateSuggestions / merge', () => {

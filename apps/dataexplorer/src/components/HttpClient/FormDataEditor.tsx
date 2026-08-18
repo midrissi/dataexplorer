@@ -31,6 +31,7 @@ import { GripVertical, Inbox, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { EmptyPanel, EmptyPanelAction } from '~/components/EmptyPanel'
 import { useTemplatedEnvFieldProps } from '~/components/Environments/use-templated-env-field-props'
+import { TrustedFileTemplateField } from '~/components/TrustedFolders/TrustedFileTemplateField'
 import { useTranslation } from '~/i18n'
 import { createHttpId, type HttpFormDataField } from '~/store/http-client-types'
 import { HttpFilePicker } from './HttpFilePicker'
@@ -146,23 +147,43 @@ function SortableFormDataRow({
             {...envField}
           />
         ) : (
-          <HttpFilePicker
-            fileName={field.fileName}
-            contentType={field.contentType}
-            fileSize={fileSize}
-            onPick={(file) => {
-              onFileChosen(field.id, file)
-              onUpdate(index, {
-                kind: 'file',
-                fileName: file.name,
-                contentType: file.type || undefined,
-              })
-            }}
-            onClear={() => {
-              onFileCleared(field.id)
-              onUpdate(index, { kind: 'file', fileName: undefined, contentType: undefined })
-            }}
-          />
+          <div className="flex min-w-0 flex-col gap-0.5 px-1 py-0.5">
+            <HttpFilePicker
+              fileName={field.fileName}
+              contentType={field.contentType}
+              fileSize={fileSize}
+              onPick={(file) => {
+                onFileChosen(field.id, file)
+                onUpdate(index, {
+                  kind: 'file',
+                  fileName: file.name,
+                  contentType: file.type || undefined,
+                  fileTemplate: undefined,
+                })
+              }}
+              onClear={() => {
+                onFileCleared(field.id)
+                onUpdate(index, {
+                  kind: 'file',
+                  fileName: undefined,
+                  contentType: undefined,
+                  fileTemplate: undefined,
+                })
+              }}
+            />
+            <TrustedFileTemplateField
+              value={field.fileTemplate ?? ''}
+              onChange={(fileTemplate) => {
+                onFileCleared(field.id)
+                onUpdate(index, {
+                  kind: 'file',
+                  fileTemplate: fileTemplate || undefined,
+                  fileName: fileTemplate ? fileTemplate : undefined,
+                  contentType: undefined,
+                })
+              }}
+            />
+          </div>
         )}
       </div>
 
@@ -231,6 +252,7 @@ export function FormDataEditor({
             fileName: patch.fileName,
             fileBase64: patch.fileBase64,
             contentType: patch.contentType,
+            fileTemplate: patch.fileTemplate,
           }
         }
         return { ...field, ...patch } as HttpFormDataField

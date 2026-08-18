@@ -153,6 +153,10 @@ The same filters work on <code>$faker.helpers.arrayElement</code>, <code>arrayEl
 
 In JSON / entity payloads, a leaf that is **exactly** one <code>$object</code> / <code>$sample</code> / <code>$unique</code> / <code>$repeat</code> / <code>$vector</code> template rehydrates to a real object or array (not a JSON string).
 
+### Trusted folders (`$files`)
+
+On desktop/mobile, [trusted folders](/guide/trusted-folders) expose local files as <code>&#123;&#123;$files.alias&#125;&#125;</code> (random), <code>&#123;&#123;$files.alias/file.jpg&#125;&#125;</code> (specific), or <code>&#123;&#123;$files.alias/**/*.png&#125;&#125;</code> (glob). These resolve to a real file for HTTP Client binary / form-data bodies, entity image/blob `$upload`, and Anonymize image fields — not as strings in URLs. The explorer copies those templates with click-to-copy (tooltip becomes **Copied!**).
+
 ### Clock aliases
 
 Wall-clock values that are not Faker methods:

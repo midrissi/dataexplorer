@@ -21,6 +21,7 @@ import {
   Download,
   FileDown,
   FileText,
+  FolderTree,
   Home,
   List,
   Network,
@@ -64,6 +65,7 @@ import {
   isSchemaBuilderTab,
   isSettingsTab,
   isStaticTab,
+  isTrustedFoldersTab,
   type Tab,
   useTabsStore,
 } from '~/store/tabs'
@@ -145,6 +147,9 @@ export function TabBar() {
       }
       if (isListsTab(tab)) {
         return mobile ? t('tabs.listsShort') : t('tabs.lists')
+      }
+      if (isTrustedFoldersTab(tab)) {
+        return mobile ? t('tabs.trustedFoldersShort') : t('tabs.trustedFolders')
       }
       if (isStaticTab(tab)) return t(STATIC_TAB_TITLE_KEYS[tab.staticId] ?? 'tabs.releaseNotes')
       if (isDataclassTab(tab) && tab.customTitle) {
@@ -402,7 +407,8 @@ export function TabBar() {
         isHttpClientTab(tab) ||
         isRestExportBuilderTab(tab) ||
         isEnvironmentsTab(tab) ||
-        isListsTab(tab)
+        isListsTab(tab) ||
+        isTrustedFoldersTab(tab)
       ) {
         return 0
       }
@@ -486,6 +492,7 @@ export function TabBar() {
       if (isRestExportBuilderTab(tab)) return <FileDown className={className} />
       if (isEnvironmentsTab(tab)) return <Variable className={className} />
       if (isListsTab(tab)) return <List className={className} />
+      if (isTrustedFoldersTab(tab)) return <FolderTree className={className} />
       if (isStaticTab(tab)) return <FileText className={className} />
       if (isDataclassTab(tab)) {
         return (
@@ -547,6 +554,7 @@ export function TabBar() {
               const isRestExport = isRestExportBuilderTab(tab)
               const isEnvironments = isEnvironmentsTab(tab)
               const isLists = isListsTab(tab)
+              const isTrustedFolders = isTrustedFoldersTab(tab)
               const isDataclass = isDataclassTab(tab)
               const showCount =
                 !isHome &&
@@ -559,7 +567,8 @@ export function TabBar() {
                 !isHttpClient &&
                 !isRestExport &&
                 !isEnvironments &&
-                !isLists
+                !isLists &&
+                !isTrustedFolders
 
               // Get customization for dataclass tabs
               const customization = isDataclass

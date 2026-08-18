@@ -2,6 +2,8 @@ import { mapWithConcurrency } from '~/lib/dataclass-counts'
 import { getEnvFaker } from '~/lib/env/dynamic'
 import { resolveEnvString } from '~/lib/env/runtime'
 import { proposeFieldTemplateKeys } from '~/lib/env/suggest-field-templates'
+import { getTrustedFolders } from '~/lib/storage'
+import { parseStandaloneFilesTemplate, resolveTrustedFile } from '~/lib/trusted-folders'
 import { isSystemEntityKey } from './helpers'
 import type { EntityIoAttribute } from './types'
 
@@ -282,6 +284,15 @@ export function isImageAnonymizeField(field: AnonymizeFieldPlan): boolean {
   return field.type?.toLowerCase() === 'image' && field.mode === 'faker'
 }
 
+function isFilesTemplateString(value: string): boolean {
+  try {
+    parseStandaloneFilesTemplate(value)
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** Limit concurrent remote fetches and 4D `$upload` calls per anonymization run. */
 export const IMAGE_UPLOAD_CONCURRENCY = 6
 
@@ -289,6 +300,8 @@ export const IMAGE_UPLOAD_CONCURRENCY = 6
  * Replace generated image URLs with 4D `$upload` IDs before entities are exported or written.
  * Uploads run with bounded concurrency to avoid serial network latency while protecting the
  * connected 4D server from an unbounded burst of `$upload` requests.
+ *
+ * `{{$files…}}` templates load a local trusted-folder file instead of fetching a URL.
  */
 export async function uploadAnonymizedImages(
   entities: Record<string, unknown>[],
@@ -304,20 +317,36 @@ export async function uploadAnonymizedImages(
   const total = entities.length * imageFields.length
   if (total === 0) return entities
 
+  const folders = getTrustedFolders()
   let uploaded = 0
   const jobs = entities.flatMap((entity) => imageFields.map((field) => ({ entity, field })))
   await mapWithConcurrency(jobs, concurrency, async ({ entity, field }) => {
     throwIfAborted(signal)
-    const url = entity[field.name]
-    if (typeof url !== 'string' || !url.trim()) {
+    const raw = entity[field.name]
+    const asText = typeof raw === 'string' ? raw.trim() : ''
+    const templateCandidate = isFilesTemplateString(asText)
+      ? asText
+      : field.fakerKey && isFilesTemplateString(field.fakerKey)
+        ? field.fakerKey.trim()
+        : null
+    if (templateCandidate) {
+      const file = await resolveTrustedFile(templateCandidate, folders)
+      throwIfAborted(signal)
+      const result = await uploadImage(file)
+      entity[field.name] = { ID: result.ID }
+      uploaded += 1
+      onProgress(uploaded, total)
+      return
+    }
+    if (!asText) {
       throw new Error(`Image template for ${field.name} did not produce a URL`)
     }
-    const response = await fetchImage(url, signal)
+    const response = await fetchImage(asText, signal)
     if (!response.ok) throw new Error(`Could not fetch generated image: ${response.status}`)
     const blob = await response.blob()
     throwIfAborted(signal)
     const contentType = blob.type || response.headers.get('content-type') || 'image/png'
-    const file = new File([blob], imageFilename(url, contentType), { type: contentType })
+    const file = new File([blob], imageFilename(asText, contentType), { type: contentType })
     const result = await uploadImage(file)
     entity[field.name] = { ID: result.ID }
     uploaded += 1

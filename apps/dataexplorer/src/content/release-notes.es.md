@@ -6,7 +6,7 @@
 
 ### Resumen
 
-La versión `1.4.x` añade **variables de entorno** (capas globales, perfil y base con `{{templates}}`, filtros pipe y dinámicas Faker); añade el **terminal ORDA** (modos REPL y Código con archivos snippet) en un dock inferior compartido con la Consola; añade **exportación REST** (colección v2.1 y OpenAPI 3.1 desde el catálogo, el Cliente HTTP y el Ejecutor de métodos); añade **herramientas de selección** (análisis `$distinct` / `$compute`, exportación/importación multi-formato y anonimización Faker con descarga, importar como nuevos o actualización in situ); añade **favoritos** para el Cliente HTTP y el Ejecutor de métodos; publica las apps **iOS y Android**; mejora el Ejecutor de métodos (params/cabeceras Advanced, `$method=entityset` por defecto, errores en el panel de resultado, estados vacíos y atajos mod-clic); mejora el registro de red de la consola (cuerpo en pending, abrir mientras pending, cancelar); y pule la UX móvil (Cliente HTTP y dock).
+La versión `1.4.x` añade **variables de entorno** (capas globales, perfil y base con `{{templates}}`, filtros pipe y dinámicas Faker); añade **carpetas de confianza** en escritorio y móvil (plantillas `{{$files.alias}}` para `$upload`); añade el **terminal ORDA** (modos REPL y Código con archivos snippet) en un dock inferior compartido con la Consola; añade **exportación REST** (colección v2.1 y OpenAPI 3.1 desde el catálogo, el Cliente HTTP y el Ejecutor de métodos); añade **herramientas de selección** (análisis `$distinct` / `$compute`, exportación/importación multi-formato y anonimización Faker con descarga, importar como nuevos o actualización in situ); añade **favoritos** para el Cliente HTTP y el Ejecutor de métodos; publica las apps **iOS y Android**; mejora el Ejecutor de métodos (params/cabeceras Advanced, `$method=entityset` por defecto, errores en el panel de resultado, estados vacíos y atajos mod-clic); mejora el registro de red de la consola (cuerpo en pending, abrir mientras pending, cancelar); y pule la UX móvil (Cliente HTTP y dock).
 
 ### Funciones
 
@@ -23,6 +23,15 @@ La versión `1.4.x` añade **variables de entorno** (capas globales, perfil y ba
 - **Chips y autocompletado** — Las variables conocidas se destacan como chips; sugerencias para claves de entorno, alias, helpers y rutas `$faker.*`; las claves sin resolver permanecen visibles como `{{…}}`.
 - **Exportar / Importar** — Comparta entornos como JSON desde la barra del editor.
 - **API del terminal** — Helpers `app.environment` y comandos `.env` / `.envs`.
+
+#### Carpetas de confianza
+
+- **Lista de permitidos** — En escritorio y móvil, añada carpetas locales (Home, Escritorio, Documentos o Descargas) con un alias. Los alias permanecen en este dispositivo y no forman parte de la exportación de perfil.
+- **Plantillas $files** — `{{$files.photos}}` elige un archivo al azar, `{{$files.photos/cat.jpg}}` una ruta concreta, y `{{$files.photos/**/*.png}}` una coincidencia glob; opciones `| ext:` y `| recursive:false`.
+- **Gestor de archivos** — Vista de lista o iconos, barra lateral y vista previa redimensionables, vista previa de imagen, y persistencia de la selección / carpetas expandidas.
+- **Copiar plantillas** — Las acciones de vista previa copian los tokens `$files` con un tooltip de clic para copiar que pasa a Copiado.
+- **Confirmar al quitar** — Quitar una carpeta de confianza pide confirmación; los archivos en disco no se eliminan.
+- **Navegación por teclado** — Flechas, Inicio/Fin, Intro y Retroceso en el explorador; ↓ desde el filtro enfoca la lista.
 
 #### Terminal ORDA
 
@@ -89,7 +98,7 @@ La versión `1.4.x` añade **variables de entorno** (capas globales, perfil y ba
 
 ### Documentación
 
-- Páginas de la guía [Consola](https://midrissi.github.io/4d-dataexplorer/guide/console.html), [Terminal ORDA](https://midrissi.github.io/4d-dataexplorer/guide/terminal.html), [Exportación REST](https://midrissi.github.io/4d-dataexplorer/guide/rest-export.html), [Variables de entorno](https://midrissi.github.io/4d-dataexplorer/guide/environments.html), [Herramientas de selección](https://midrissi.github.io/4d-dataexplorer/guide/selection-tools.html) y [Apps móviles](https://midrissi.github.io/4d-dataexplorer/guide/mobile.html).
+- Páginas de la guía [Consola](https://midrissi.github.io/4d-dataexplorer/guide/console.html), [Terminal ORDA](https://midrissi.github.io/4d-dataexplorer/guide/terminal.html), [Exportación REST](https://midrissi.github.io/4d-dataexplorer/guide/rest-export.html), [Variables de entorno](https://midrissi.github.io/4d-dataexplorer/guide/environments.html), [Carpetas de confianza](https://midrissi.github.io/4d-dataexplorer/guide/trusted-folders.html), [Herramientas de selección](https://midrissi.github.io/4d-dataexplorer/guide/selection-tools.html) y [Apps móviles](https://midrissi.github.io/4d-dataexplorer/guide/mobile.html).
 - La galería de inicio incluye el editor de entornos y capturas actualizadas (claro / oscuro).
 
 ### Correcciones
