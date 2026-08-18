@@ -20,6 +20,10 @@ export type TrustedFolderDirEntry = {
   size?: number
   /** Last modification time in epoch milliseconds, when known. */
   modifiedMs?: number
+  /** Creation time in epoch milliseconds, when known. */
+  createdMs?: number
+  /** Last access time in epoch milliseconds, when known. */
+  accessedMs?: number
   /** Immediate child count for directories, when known. */
   childCount?: number
 }
@@ -27,6 +31,8 @@ export type TrustedFolderDirEntry = {
 export type TrustedFolderStat = {
   size: number
   modifiedMs: number | null
+  createdMs?: number | null
+  accessedMs?: number | null
   isDirectory: boolean
 }
 

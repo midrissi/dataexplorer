@@ -11,6 +11,8 @@ import {
   normalizeTrustedFolders,
   type TrustedFolder,
 } from '~/lib/trusted-folders'
+import type { TrustedFolderListColumn } from '~/lib/trusted-folders/list-columns'
+import { normalizeListColumns } from '~/lib/trusted-folders/list-columns'
 import {
   clampPreviewWidth,
   clampSidebarWidth,
@@ -32,6 +34,7 @@ type TrustedFoldersState = {
   getUi: () => ReturnType<typeof getTrustedFoldersUi>
   setSelectedFolderId: (id: string | null) => void
   setViewMode: (viewMode: TrustedFoldersViewMode) => void
+  setListColumns: (listColumns: readonly TrustedFolderListColumn[]) => void
   setSidebarWidth: (width: number) => void
   setPreviewWidth: (width: number) => void
   getExplorer: (folderId: string) => TrustedFolderExplorerState
@@ -102,6 +105,19 @@ export const useTrustedFoldersStore = create<TrustedFoldersState>()((set, get) =
     const ui = getTrustedFoldersUi()
     if (ui.viewMode === viewMode) return
     saveTrustedFoldersUi({ ...ui, viewMode })
+    get().touch()
+  },
+
+  setListColumns: (listColumns) => {
+    const ui = getTrustedFoldersUi()
+    const next = [...listColumns]
+    if (
+      next.length === ui.listColumns.length &&
+      next.every((id, index) => id === ui.listColumns[index])
+    ) {
+      return
+    }
+    saveTrustedFoldersUi({ ...ui, listColumns: normalizeListColumns(next) })
     get().touch()
   },
 

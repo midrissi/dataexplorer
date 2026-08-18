@@ -7,7 +7,15 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@4d/ui'
-import { ChevronRight, Folder, LayoutGrid, List, RefreshCw, Search } from 'lucide-react'
+import {
+  ChevronRight,
+  ChevronsDownUp,
+  Folder,
+  LayoutGrid,
+  List,
+  RefreshCw,
+  Search,
+} from 'lucide-react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { EmptyPanel } from '~/components/EmptyPanel'
@@ -16,7 +24,9 @@ import {
   handleTrustedTreeKeyDown,
   tfItems,
 } from '~/components/TrustedFolders/file-manager-keyboard'
+import { TrustedFolderColumnsMenu } from '~/components/TrustedFolders/TrustedFolderColumnsMenu'
 import { TrustedFolderIconGrid } from '~/components/TrustedFolders/TrustedFolderIconGrid'
+import { TrustedFolderListHeader } from '~/components/TrustedFolders/TrustedFolderListHeader'
 import { TrustedFolderPreviewPane } from '~/components/TrustedFolders/TrustedFolderPreviewPane'
 import { TrustedFolderTreeNode } from '~/components/TrustedFolders/TrustedFolderTreeNode'
 import { useTranslation } from '~/i18n'
@@ -34,6 +44,7 @@ import {
   type TrustedFolder,
   type TrustedFolderDirEntry,
 } from '~/lib/trusted-folders'
+import { listGridTemplate } from '~/lib/trusted-folders/list-columns'
 import { clampPreviewWidth } from '~/lib/trusted-folders/ui-state'
 import { useTrustedFoldersStore } from '~/store/trusted-folders'
 
@@ -52,6 +63,7 @@ export function TrustedFolderExplorer({
   const searchRef = useRef<HTMLInputElement>(null)
   const getUi = useTrustedFoldersStore((s) => s.getUi)
   const setViewMode = useTrustedFoldersStore((s) => s.setViewMode)
+  const setListColumns = useTrustedFoldersStore((s) => s.setListColumns)
   const persistPreviewWidth = useTrustedFoldersStore((s) => s.setPreviewWidth)
   const getExplorer = useTrustedFoldersStore((s) => s.getExplorer)
   const patchExplorer = useTrustedFoldersStore((s) => s.patchExplorer)
@@ -61,6 +73,8 @@ export function TrustedFolderExplorer({
   const [previewWidth, setPreviewWidth] = useState(ui.previewWidth)
   const explorer = getExplorer(folder.id)
   const viewMode = ui.viewMode
+  const listColumns = ui.listColumns
+  const gridTemplate = useMemo(() => listGridTemplate(listColumns), [listColumns])
   const expandedPaths = useMemo(() => new Set(explorer.expandedPaths), [explorer.expandedPaths])
 
   const [query, setQuery] = useState('')
@@ -174,8 +188,8 @@ export function TrustedFolderExplorer({
   ])
 
   useEffect(() => {
-    if (viewMode === 'icons') void reloadDir()
-  }, [reloadDir, viewMode])
+    void reloadDir()
+  }, [reloadDir])
 
   const filteredRoot = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -198,11 +212,14 @@ export function TrustedFolderExplorer({
     }))
   }, [currentDirRel])
 
+  const listingEntries = viewMode === 'icons' || currentDirRel ? filteredDir : filteredRoot
   const listingSummary = formatDirListingSummary(
-    countDirKinds(viewMode === 'icons' ? filteredDir : filteredRoot),
+    countDirKinds(listingEntries),
     t,
-    viewMode === 'icons' ? sumKnownFileSizes(filteredDir) : sumKnownFileSizes(filteredRoot)
+    sumKnownFileSizes(listingEntries)
   )
+  const treeEntries = currentDirRel ? filteredDir : filteredRoot
+  const treeParentPath = currentDirRel ? currentAbs : folder.path
 
   const selectEntry = (entry: TrustedFolderDirEntry) => {
     setSelectedEntry(entry)
@@ -222,6 +239,12 @@ export function TrustedFolderExplorer({
     if (next.has(path)) next.delete(path)
     else next.add(path)
     patchExplorer(folder.id, { expandedPaths: [...next] })
+  }
+
+  const canCollapseAll = viewMode === 'tree' && explorer.expandedPaths.length > 0
+  const collapseAll = () => {
+    if (!canCollapseAll) return
+    patchExplorer(folder.id, { expandedPaths: [] })
   }
 
   const openDirectory = (entry: TrustedFolderDirEntry) => {
@@ -276,6 +299,8 @@ export function TrustedFolderExplorer({
       expandedPaths,
       onSelect: selectEntry,
       onToggleExpand: toggleExpand,
+      onOpenDirectory: openDirectory,
+      onGoUp: goUp,
       onActivateFile: onPickFile,
     })
   }
@@ -309,6 +334,27 @@ export function TrustedFolderExplorer({
               <LayoutGrid className="h-3.5 w-3.5" />
             </ViewModeButton>
           </div>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 shrink-0"
+                  onClick={collapseAll}
+                  disabled={!canCollapseAll}
+                  aria-label={t('trustedFolders.collapseAll')}
+                >
+                  <ChevronsDownUp className="h-3.5 w-3.5" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>{t('trustedFolders.collapseAll')}</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+          {viewMode === 'tree' ? (
+            <TrustedFolderColumnsMenu columns={listColumns} onChange={setListColumns} />
+          ) : null}
           <Button
             type="button"
             variant="ghost"
@@ -316,14 +362,14 @@ export function TrustedFolderExplorer({
             className="h-7 w-7 shrink-0"
             onClick={() => {
               void reloadRoot()
-              if (viewMode === 'icons') void reloadDir()
+              void reloadDir()
             }}
             aria-label={t('trustedFolders.refresh')}
           >
             <RefreshCw className={loading ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} />
           </Button>
         </div>
-        {viewMode === 'icons' ? (
+        {viewMode === 'icons' || currentDirRel ? (
           <nav
             className="flex min-w-0 shrink-0 items-center gap-2 overflow-hidden border-border/60 border-b px-2 py-1"
             aria-label={t('trustedFolders.breadcrumb')}
@@ -363,14 +409,17 @@ export function TrustedFolderExplorer({
                 </span>
               ))}
             </div>
-            {listingSummary ? (
+            {viewMode === 'icons' && listingSummary ? (
               <span className="shrink-0 text-[11px] text-muted-foreground">{listingSummary}</span>
             ) : null}
           </nav>
-        ) : listingSummary ? (
-          <div className="flex shrink-0 items-center justify-end border-border/60 border-b px-3 py-1">
-            <span className="text-[11px] text-muted-foreground">{listingSummary}</span>
-          </div>
+        ) : null}
+        {viewMode === 'tree' ? (
+          <TrustedFolderListHeader
+            columns={listColumns}
+            gridTemplate={gridTemplate}
+            summary={listingSummary}
+          />
         ) : null}
         <ScrollArea
           className="min-h-0 flex-1"
@@ -403,7 +452,7 @@ export function TrustedFolderExplorer({
                 />
               </div>
             )
-          ) : filteredRoot.length === 0 ? (
+          ) : treeEntries.length === 0 ? (
             <EmptyPanel
               icon={Folder}
               title={t('trustedFolders.emptyFolderTitle')}
@@ -416,20 +465,24 @@ export function TrustedFolderExplorer({
               ref={fileManagerRef}
               role="tree"
               aria-label={folder.alias}
-              className="p-1"
+              className="px-2"
               onKeyDown={onTreeKeyDown}
             >
-              {filteredRoot.map((entry, index) => (
+              {treeEntries.map((entry, index) => (
                 <TrustedFolderTreeNode
                   key={entry.path}
                   entry={entry}
                   depth={0}
-                  parentPath={folder.path}
+                  parentPath={treeParentPath}
                   isFirst={index === 0}
                   selectedPath={selected?.path ?? null}
                   expandedPaths={expandedPaths}
+                  columns={listColumns}
+                  gridTemplate={gridTemplate}
                   onSelect={selectEntry}
                   onToggleExpand={toggleExpand}
+                  onOpenDirectory={openDirectory}
+                  onPickFile={onPickFile}
                 />
               ))}
             </div>
