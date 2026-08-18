@@ -441,6 +441,26 @@ export function applyListsImport(
   return base ? { base } : null
 }
 
+/** Collect string leaves that still contain `{{…}}` (for list prefetch). */
+export function collectTemplateTexts(value: unknown): string[] {
+  const out: string[] = []
+  const walk = (node: unknown) => {
+    if (typeof node === 'string') {
+      if (node.includes('{{')) out.push(node)
+      return
+    }
+    if (Array.isArray(node)) {
+      for (const item of node) walk(item)
+      return
+    }
+    if (node && typeof node === 'object') {
+      for (const child of Object.values(node as Record<string, unknown>)) walk(child)
+    }
+  }
+  walk(value)
+  return out
+}
+
 /**
  * Scan template text(s) for `from:ds.Dataclass.Attribute` inline list references.
  * Also captures optional `| top:N` and `| entityset:ID` filters.

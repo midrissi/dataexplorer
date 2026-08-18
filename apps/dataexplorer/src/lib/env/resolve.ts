@@ -300,16 +300,23 @@ function valueStillHasTemplates(node: unknown): boolean {
   return false
 }
 
+export type ResolveEnvDeepWithThisOptions = Omit<ResolveEnvOptions, 'this'> & {
+  maxPasses?: number
+}
+
 /**
  * Deep-resolve with `$this` rebuilt from the current snapshot each pass (sibling refs).
  * Stops early when stable or when no templates remain. Cyclic `$this` refs stay unresolved.
+ * Pass `lists` so `$pick | from:ds.Class.Attr` / `$lists.name` resolve the same as anonymize.
  */
 export function resolveEnvTemplatesDeepWithThis<T>(
   value: T,
   map: ReadonlyMap<string, string> | Record<string, string>,
   getThis: (current: T) => EnvTemplateThis | undefined,
-  maxPasses = DEFAULT_THIS_PASSES
+  extra?: ResolveEnvDeepWithThisOptions
 ): { value: T; unresolved: string[] } {
+  const maxPasses = extra?.maxPasses ?? DEFAULT_THIS_PASSES
+  const lists = extra?.lists
   let current = value
   let unresolved: string[] = []
 
@@ -318,7 +325,7 @@ export function resolveEnvTemplatesDeepWithThis<T>(
       return { value: current, unresolved: [] }
     }
     const thisRoot = getThis(current)
-    const result = resolveEnvTemplatesDeep(current, map, { this: thisRoot })
+    const result = resolveEnvTemplatesDeep(current, map, { this: thisRoot, lists })
     unresolved = result.unresolved
     const next = result.value
     if (stableDeepEqual(current, next)) {

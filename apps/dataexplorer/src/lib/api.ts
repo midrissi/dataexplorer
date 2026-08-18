@@ -19,7 +19,7 @@ import {
 import type { MethodToolInvokeInput } from '@4djs/assistant/tools'
 import { consoleService } from '~/lib/console'
 import { COUNT_FETCH_CONCURRENCY, mapWithConcurrency } from '~/lib/dataclass-counts'
-import { resolveEnvTemplates, resolveEnvTemplatesDeepWithThis } from '~/lib/env'
+import { loadListsForValues, resolveEnvTemplates, resolveEnvTemplatesDeepWithThis } from '~/lib/env'
 import { coerceEntityDataBySchema } from '~/lib/env/coerce-entity-data'
 import { getActiveEnvMap } from '~/lib/env/runtime'
 import { buildEntityThis, buildQueryThis } from '~/lib/env/this-context-builders'
@@ -46,6 +46,18 @@ export type CreateManyEntitiesOptions = {
 
 function throwIfAborted(signal?: AbortSignal) {
   if (signal?.aborted) throw new DOMException('Request cancelled', 'AbortError')
+}
+
+function resolveEntityEnvTemplates<T>(
+  value: T,
+  lists: Record<string, readonly string[]>
+): { value: T; unresolved: string[] } {
+  return resolveEnvTemplatesDeepWithThis(
+    value,
+    getActiveEnvMap(),
+    (current) => buildEntityThis(current as Record<string, unknown>),
+    { lists }
+  )
 }
 
 /**
@@ -901,13 +913,14 @@ export const api = {
    * Create a new entity
    */
   createEntity: async (dataclassName: string, data: Record<string, unknown>) => {
-    const resolved = resolveEnvTemplatesDeepWithThis(data, getActiveEnvMap(), (current) =>
-      buildEntityThis(current as Record<string, unknown>)
-    )
+    const [lists, schema] = await Promise.all([
+      loadListsForValues([data]),
+      api.getDataclassSchema(dataclassName),
+    ])
+    const resolved = resolveEntityEnvTemplates(data, lists)
     if (resolved.unresolved.length > 0) {
       consoleService.warn(`Unresolved environment variables: ${resolved.unresolved.join(', ')}`)
     }
-    const schema = await api.getDataclassSchema(dataclassName)
     const value = coerceEntityDataBySchema(
       resolved.value as Record<string, unknown>,
       schema.attributes
@@ -924,11 +937,13 @@ export const api = {
    * Update an existing entity
    */
   updateEntity: async (dataclassName: string, key: string, data: Record<string, unknown>) => {
+    const [lists, schema] = await Promise.all([
+      loadListsForValues([data, key]),
+      api.getDataclassSchema(dataclassName),
+    ])
     const thisRoot = buildEntityThis(data)
-    const keyResolved = resolveEnvTemplates(key, getActiveEnvMap(), { this: thisRoot })
-    const resolved = resolveEnvTemplatesDeepWithThis(data, getActiveEnvMap(), (current) =>
-      buildEntityThis(current as Record<string, unknown>)
-    )
+    const keyResolved = resolveEnvTemplates(key, getActiveEnvMap(), { this: thisRoot, lists })
+    const resolved = resolveEntityEnvTemplates(data, lists)
     const unresolved = [...keyResolved.unresolved]
     for (const u of resolved.unresolved) {
       if (!unresolved.includes(u)) unresolved.push(u)
@@ -936,7 +951,6 @@ export const api = {
     if (unresolved.length > 0) {
       consoleService.warn(`Unresolved environment variables: ${unresolved.join(', ')}`)
     }
-    const schema = await api.getDataclassSchema(dataclassName)
     const value = coerceEntityDataBySchema(
       resolved.value as Record<string, unknown>,
       schema.attributes
@@ -1035,7 +1049,10 @@ export const api = {
     }
 
     throwIfAborted(options?.signal)
-    const schema = await api.getDataclassSchema(dataclassName)
+    const [schema, lists] = await Promise.all([
+      api.getDataclassSchema(dataclassName),
+      loadListsForValues(entities),
+    ])
     const prepared: Record<string, unknown>[] = []
     const unresolved: string[] = []
     const total = entities.length
@@ -1043,9 +1060,7 @@ export const api = {
     for (let index = 0; index < entities.length; index++) {
       throwIfAborted(options?.signal)
       const entity = entities[index]
-      const resolved = resolveEnvTemplatesDeepWithThis(entity, getActiveEnvMap(), (current) =>
-        buildEntityThis(current as Record<string, unknown>)
-      )
+      const resolved = resolveEntityEnvTemplates(entity, lists)
       for (const key of resolved.unresolved) {
         if (!unresolved.includes(key)) unresolved.push(key)
       }

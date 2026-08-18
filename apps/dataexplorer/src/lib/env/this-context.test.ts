@@ -157,6 +157,17 @@ describe('resolveEnvTemplatesDeepWithThis', () => {
     })
     expect(result.unresolved.length).toBeGreaterThan(0)
   })
+
+  it('resolves $pick from ds.Class.Attr when lists are provided', () => {
+    const result = resolveEnvTemplatesDeepWithThis(
+      { ID_employee: '{{$pick|from:ds.Employee.ID}}' },
+      {},
+      (current) => current,
+      { lists: { 'ds.Employee.ID': ['42'] } }
+    )
+    expect(result.unresolved).toEqual([])
+    expect(result.value).toEqual({ ID_employee: '42' })
+  })
 })
 
 describe('listThisSuggestionKeys', () => {
