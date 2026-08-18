@@ -1,4 +1,4 @@
-import type { TrustedFolderDirEntry, TrustedFolderFileBytes } from './types'
+import type { TrustedFolderDirEntry, TrustedFolderFileBytes, TrustedFolderStat } from './types'
 
 /**
  * Native filesystem bridge registered by the desktop/mobile shell.
@@ -8,6 +8,8 @@ export type TrustedFolderFsAPI = {
   pickDirectory: () => Promise<string | null>
   listDir: (path: string) => Promise<TrustedFolderDirEntry[]>
   readFile: (path: string) => Promise<TrustedFolderFileBytes>
+  /** Optional; used to fill file sizes after a fast directory listing. */
+  statPath?: (path: string) => Promise<TrustedFolderStat>
 }
 
 let _api: TrustedFolderFsAPI | null = null

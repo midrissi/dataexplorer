@@ -1,3 +1,11 @@
+export {
+  attachFileStats,
+  countDirKinds,
+  countItemsInFirstRow,
+  formatDirListingSummary,
+  formatEntryMeta,
+  sumKnownFileSizes,
+} from './dir-summary'
 export { trustedFolderErrorI18n } from './error-i18n'
 export {
   bytesToFile,
@@ -7,6 +15,11 @@ export {
   fileExtensionTone,
   isImageFileName,
 } from './file-meta'
+export {
+  ellipsizeMiddle,
+  estimatedCharsPerLine,
+  wrapFilenameTwoLines,
+} from './filename-ellipsis'
 export {
   getTrustedFolderFsAPI,
   hasTrustedFolderFs,
@@ -41,6 +54,12 @@ export {
   splitSafeRelativePath,
 } from './path'
 export {
+  buildPreviewFacts,
+  formatModifiedAt,
+  isUsableImageSize,
+  type PreviewFact,
+} from './preview-facts'
+export {
   findTrustedFolder,
   listTrustedDir,
   resolveFilesTemplateRef,
@@ -54,5 +73,6 @@ export type {
   TrustedFolderDirKind,
   TrustedFolderErrorCode,
   TrustedFolderFileBytes,
+  TrustedFolderStat,
 } from './types'
 export { TrustedFolderError } from './types'

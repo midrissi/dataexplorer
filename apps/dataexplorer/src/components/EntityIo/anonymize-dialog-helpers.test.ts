@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'bun:test'
 import {
+  anonymizeCountParts,
+  anonymizePreviewTop,
   isAnonymizeAbortError,
   mergeReadyLists,
-  parseAnonymizeSeed,
+  parseAnonymizeLimit,
   previewModeForFormat,
+  resolveAnonymizeLimit,
 } from './anonymize-dialog-helpers'
 
 describe('mergeReadyLists', () => {
@@ -26,13 +29,59 @@ describe('mergeReadyLists', () => {
   })
 })
 
-describe('parseAnonymizeSeed', () => {
-  it('parses finite numbers and ignores blank or NaN', () => {
-    expect(parseAnonymizeSeed('42')).toBe(42)
-    expect(parseAnonymizeSeed(' 7 ')).toBe(7)
-    expect(parseAnonymizeSeed('')).toBeUndefined()
-    expect(parseAnonymizeSeed('   ')).toBeUndefined()
-    expect(parseAnonymizeSeed('nope')).toBeUndefined()
+describe('parseAnonymizeLimit', () => {
+  it('parses positive integers and ignores invalid values', () => {
+    expect(parseAnonymizeLimit('10')).toBe(10)
+    expect(parseAnonymizeLimit(' 3 ')).toBe(3)
+    expect(parseAnonymizeLimit('')).toBeUndefined()
+    expect(parseAnonymizeLimit('0')).toBeUndefined()
+    expect(parseAnonymizeLimit('-2')).toBeUndefined()
+    expect(parseAnonymizeLimit('1.5')).toBeUndefined()
+    expect(parseAnonymizeLimit('nope')).toBeUndefined()
+  })
+})
+
+describe('resolveAnonymizeLimit', () => {
+  it('defaults to the entity-set count and clamps user input', () => {
+    expect(resolveAnonymizeLimit('', 142)).toBe(142)
+    expect(resolveAnonymizeLimit('10', 142)).toBe(10)
+    expect(resolveAnonymizeLimit('999', 142)).toBe(142)
+    expect(resolveAnonymizeLimit('', null)).toBeUndefined()
+    expect(resolveAnonymizeLimit('8', null)).toBe(8)
+  })
+})
+
+describe('anonymizeCountParts', () => {
+  it('returns limit, entity-set, and dataclass counts', () => {
+    expect(anonymizeCountParts('', 142, 900)).toEqual({
+      limit: 142,
+      entitySet: 142,
+      dataclass: 900,
+    })
+    expect(anonymizeCountParts('10', 142, 900)).toEqual({
+      limit: 10,
+      entitySet: 142,
+      dataclass: 900,
+    })
+    expect(anonymizeCountParts('999', 142, 900)).toEqual({
+      limit: 142,
+      entitySet: 142,
+      dataclass: 900,
+    })
+    expect(anonymizeCountParts('', null, null)).toBeNull()
+    expect(anonymizeCountParts('5', null, 20)).toEqual({
+      limit: 5,
+      entitySet: null,
+      dataclass: 20,
+    })
+  })
+})
+
+describe('anonymizePreviewTop', () => {
+  it('caps the preview sample at 5 or the resolved limit', () => {
+    expect(anonymizePreviewTop(undefined)).toBe(5)
+    expect(anonymizePreviewTop(142)).toBe(5)
+    expect(anonymizePreviewTop(2)).toBe(2)
   })
 })
 

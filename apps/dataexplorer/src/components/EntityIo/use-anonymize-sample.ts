@@ -9,7 +9,12 @@ import {
   getEntityIoFormat,
   stripForCreate,
 } from '~/lib/entity-io'
-import { fetchAnonymizeSampleRows, parseAnonymizeSeed } from './anonymize-dialog-helpers'
+import {
+  anonymizePreviewTop,
+  fetchAnonymizeSampleRows,
+  parseAnonymizeSeed,
+  resolveAnonymizeLimit,
+} from './anonymize-dialog-helpers'
 
 export function useAnonymizeSample({
   open,
@@ -17,6 +22,8 @@ export function useAnonymizeSample({
   entitySetId,
   plan,
   seed,
+  limit,
+  selectionCount,
   formatId,
   primaryKey,
   mappableAttributes,
@@ -27,6 +34,8 @@ export function useAnonymizeSample({
   entitySetId: string
   plan: AnonymizeFieldPlan[]
   seed: string
+  limit: string
+  selectionCount: number | null
   formatId: EntityIoFormatId
   primaryKey: string | undefined
   mappableAttributes: EntityIoAttribute[]
@@ -38,6 +47,7 @@ export function useAnonymizeSample({
   const [loading, setLoading] = useState(false)
   const deferredPreviewPlan = useDeferredValue(plan)
   const hasEntitySet = Boolean(entitySetId)
+  const previewCap = anonymizePreviewTop(resolveAnonymizeLimit(limit, selectionCount))
 
   const anonymizeThisRoot = useMemo(
     () => ({
@@ -90,13 +100,14 @@ export function useAnonymizeSample({
   }, [open, hasEntitySet, dataclassName, entitySetId, t, toast])
 
   const preview = useMemo(() => {
-    if (sampleRows.length === 0 || deferredPreviewPlan.length === 0) return []
-    return anonymizeEntities(sampleRows, {
+    const rows = sampleRows.slice(0, previewCap)
+    if (rows.length === 0 || deferredPreviewPlan.length === 0) return []
+    return anonymizeEntities(rows, {
       plan: deferredPreviewPlan,
       seed: parseAnonymizeSeed(seed),
       lists,
     })
-  }, [sampleRows, deferredPreviewPlan, seed, lists])
+  }, [sampleRows, previewCap, deferredPreviewPlan, seed, lists])
 
   // Preview mirrors the download payload so the chosen format is what gets highlighted.
   const previewText = useMemo(() => {

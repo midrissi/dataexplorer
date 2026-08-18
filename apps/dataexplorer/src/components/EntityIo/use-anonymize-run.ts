@@ -17,7 +17,11 @@ import {
 } from '~/lib/entity-io'
 import type { EntityIoTarget } from '~/lib/eventBus'
 import { eventBus } from '~/lib/eventBus'
-import { isAnonymizeAbortError, parseAnonymizeSeed } from './anonymize-dialog-helpers'
+import {
+  isAnonymizeAbortError,
+  parseAnonymizeSeed,
+  resolveAnonymizeLimit,
+} from './anonymize-dialog-helpers'
 import type { AnonymizeProgress } from './EntityIoAnonymizeProgress'
 import type { EnsureReferencedListsResult } from './use-anonymize-lists'
 
@@ -27,6 +31,7 @@ export function useAnonymizeRun({
   target,
   plan,
   seed,
+  limit,
   formatId,
   primaryKey,
   confirm,
@@ -36,6 +41,7 @@ export function useAnonymizeRun({
   target: EntityIoTarget | null
   plan: AnonymizeFieldPlan[]
   seed: string
+  limit: string
   formatId: EntityIoFormatId
   primaryKey: string | undefined
   confirm: ConfirmFn
@@ -58,14 +64,23 @@ export function useAnonymizeRun({
           .join(': ')
       )
     }
-    setProgress({ phase: 'fetching', current: 0, total: target.selectionCount ?? 0 })
+    const max = resolveAnonymizeLimit(limit, target.selectionCount)
+    setProgress({
+      phase: 'fetching',
+      current: 0,
+      total: max ?? target.selectionCount ?? 0,
+    })
     const fetched = await api.fetchAllEntities({
       dataclass: target.dataclassName,
       entitySetId: target.entitySetId,
+      limit: max,
       onProgress: (current, total) => setProgress({ phase: 'fetching', current, total }),
       signal,
     })
-    const entities = fetched.entities as Record<string, unknown>[]
+    const entities = (max != null ? fetched.entities.slice(0, max) : fetched.entities) as Record<
+      string,
+      unknown
+    >[]
     setProgress({ phase: 'anonymizing', current: 0, total: entities.length })
     const anonymized = await anonymizeEntitiesWithProgress(
       entities,

@@ -1,13 +1,18 @@
 import { cn } from '@4d/ui'
 import { ChevronRight, File, Folder } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from '~/i18n'
 import {
+  attachFileStats,
   extensionLabel,
   fileExtensionTone,
+  formatEntryMeta,
+  getTrustedFolderFsAPI,
   listTrustedDir,
   sortTrustedDirEntries,
   type TrustedFolderDirEntry,
 } from '~/lib/trusted-folders'
+import { formatBytes } from '~/lib/utils'
 
 export function TrustedFolderTreeNode({
   entry,
@@ -28,19 +33,27 @@ export function TrustedFolderTreeNode({
   onSelect: (entry: TrustedFolderDirEntry) => void
   onToggleExpand: (path: string) => void
 }) {
+  const { t } = useTranslation()
   const [children, setChildren] = useState<TrustedFolderDirEntry[] | null>(null)
   const [loading, setLoading] = useState(false)
   const isDir = entry.kind === 'directory'
   const selected = selectedPath === entry.path
   const isTabStop = selected || (selectedPath == null && isFirst)
   const expanded = isDir && expandedPaths.has(entry.path)
+  const meta = formatEntryMeta(entry, t, formatBytes)
 
   const loadChildren = useCallback(async () => {
     if (!isDir) return
     setLoading(true)
     try {
       const listed = await listTrustedDir(entry.path)
-      setChildren(sortTrustedDirEntries(listed))
+      const sorted = sortTrustedDirEntries(listed)
+      setChildren(sorted)
+      const statPath = getTrustedFolderFsAPI()?.statPath
+      if (statPath) {
+        const enriched = await attachFileStats(sorted, statPath)
+        setChildren(sortTrustedDirEntries(enriched))
+      }
     } catch {
       setChildren([])
     } finally {
@@ -93,10 +106,14 @@ export function TrustedFolderTreeNode({
           <File className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
         )}
         <span className="min-w-0 truncate">{entry.name}</span>
+        {meta ? (
+          <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">{meta}</span>
+        ) : null}
         {!isDir ? (
           <span
             className={cn(
-              'ml-auto shrink-0 rounded px-1 py-px font-mono text-[9px]',
+              'shrink-0 rounded px-1 py-px font-mono text-[9px]',
+              !meta && 'ml-auto',
               fileExtensionTone(entry.name)
             )}
           >
