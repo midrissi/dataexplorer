@@ -21,8 +21,7 @@ permissions:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
-  # Built installers / DataExplorer.zip attach here (never git source archives).
+  # Built installers / DataExplorer.zip / GHCR image attach here (never git source archives).
   # Cross-repo writes need a PAT: Settings → Secrets → RELEASE_GITHUB_TOKEN
   RELEASE_REPO: midrissi/4d-dataexplorer
 
@@ -219,14 +218,17 @@ jobs:
         uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.RELEASE_GITHUB_TOKEN }}
 
       - name: Extract metadata (tags, labels)
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          images: ${{ env.REGISTRY }}/${{ env.RELEASE_REPO }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ env.RELEASE_REPO }}
+            org.opencontainers.image.url=https://github.com/${{ env.RELEASE_REPO }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
             type=semver,pattern={{version}}
