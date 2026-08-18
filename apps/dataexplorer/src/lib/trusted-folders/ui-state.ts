@@ -1,3 +1,9 @@
+import {
+  DEFAULT_LIST_COLUMNS,
+  normalizeListColumns,
+  type TrustedFolderListColumn,
+} from './list-columns'
+
 export type TrustedFoldersViewMode = 'tree' | 'icons'
 
 export type TrustedFolderExplorerState = {
@@ -12,6 +18,7 @@ export type TrustedFoldersUiState = {
   previewWidth: number
   viewMode: TrustedFoldersViewMode
   selectedFolderId: string | null
+  listColumns: TrustedFolderListColumn[]
   explorers: Record<string, TrustedFolderExplorerState>
 }
 
@@ -20,6 +27,7 @@ export const DEFAULT_TRUSTED_FOLDERS_UI: TrustedFoldersUiState = {
   previewWidth: 224,
   viewMode: 'tree',
   selectedFolderId: null,
+  listColumns: [...DEFAULT_LIST_COLUMNS],
   explorers: {},
 }
 
@@ -81,6 +89,7 @@ export function normalizeTrustedFoldersUi(raw: unknown): TrustedFoldersUiState {
     previewWidth: clamp(Number(record.previewWidth), MIN_PREVIEW, MAX_PREVIEW),
     viewMode,
     selectedFolderId: asString(record.selectedFolderId),
+    listColumns: normalizeListColumns(record.listColumns),
     explorers,
   }
 }

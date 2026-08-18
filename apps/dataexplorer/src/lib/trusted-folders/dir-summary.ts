@@ -112,6 +112,8 @@ export async function attachFileStats(
         path: entry.path,
         size: info.size,
         modifiedMs: info.modifiedMs ?? undefined,
+        createdMs: info.createdMs ?? undefined,
+        accessedMs: info.accessedMs ?? undefined,
       }
     } catch {
       return { path: entry.path }
@@ -121,7 +123,13 @@ export async function attachFileStats(
   return entries.map((entry) => {
     const extra = byPath.get(entry.path)
     if (!extra || extra.size == null) return entry
-    return { ...entry, size: extra.size, modifiedMs: extra.modifiedMs }
+    return {
+      ...entry,
+      size: extra.size,
+      modifiedMs: extra.modifiedMs,
+      createdMs: extra.createdMs,
+      accessedMs: extra.accessedMs,
+    }
   })
 }
 

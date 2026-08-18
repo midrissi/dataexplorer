@@ -63,10 +63,18 @@ describe('dir-summary', () => {
     const next = await attachFileStats(entries, async () => ({
       size: 99,
       modifiedMs: 1,
+      createdMs: 2,
+      accessedMs: 3,
       isDirectory: false,
     }))
     expect(next[0]).toEqual(entries[0])
-    expect(next[1]).toMatchObject({ name: 'car.png', size: 99, modifiedMs: 1 })
+    expect(next[1]).toMatchObject({
+      name: 'car.png',
+      size: 99,
+      modifiedMs: 1,
+      createdMs: 2,
+      accessedMs: 3,
+    })
   })
 
   it('maps a pool in order', async () => {

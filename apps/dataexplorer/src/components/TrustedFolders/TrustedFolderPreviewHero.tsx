@@ -27,12 +27,12 @@ export function TrustedFolderPreviewHero({
     <div
       className={cn(
         'flex min-h-28 flex-col items-center justify-center gap-2 rounded-md border',
-        isDir ? 'border-amber-500/20 bg-amber-500/10' : 'border-border/70 border-dashed bg-muted/20'
+        isDir ? 'border-primary/20 bg-primary/10' : 'border-border/70 border-dashed bg-muted/20'
       )}
       aria-hidden
     >
       {isDir ? (
-        <Folder className="h-10 w-10 text-amber-600 dark:text-amber-400" />
+        <Folder className="h-10 w-10 text-primary" />
       ) : (
         <>
           <File className="h-9 w-9 text-muted-foreground" />

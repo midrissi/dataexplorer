@@ -27,6 +27,8 @@ export function handleTrustedTreeKeyDown(
     expandedPaths: ReadonlySet<string>
     onSelect: (entry: TrustedFolderDirEntry) => void
     onToggleExpand: (path: string) => void
+    onOpenDirectory?: (entry: TrustedFolderDirEntry) => void
+    onGoUp?: () => void
     onActivateFile?: (entry: TrustedFolderDirEntry) => void
   }
 ): void {
@@ -38,7 +40,8 @@ export function handleTrustedTreeKeyDown(
     key !== 'ArrowRight' &&
     key !== 'Home' &&
     key !== 'End' &&
-    key !== 'Enter'
+    key !== 'Enter' &&
+    key !== 'Backspace'
   ) {
     return
   }
@@ -103,8 +106,15 @@ export function handleTrustedTreeKeyDown(
     if (parent) selectEl(parent)
     return
   }
-  if (key === 'Enter' && opts.onActivateFile && current.dataset.tfKind === 'file') {
+  if (key === 'Enter') {
     event.preventDefault()
-    opts.onActivateFile(tfEntryFromEl(current))
+    const entry = tfEntryFromEl(current)
+    if (entry.kind === 'directory') opts.onOpenDirectory?.(entry)
+    else if (opts.onActivateFile) opts.onActivateFile(entry)
+    return
+  }
+  if (key === 'Backspace') {
+    event.preventDefault()
+    opts.onGoUp?.()
   }
 }

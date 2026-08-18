@@ -1,18 +1,17 @@
 import { cn } from '@4d/ui'
 import { ChevronRight, File, Folder } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import { TrustedFolderListCells } from '~/components/TrustedFolders/TrustedFolderListCells'
 import { useTranslation } from '~/i18n'
+import { getIntlLocale } from '~/i18n/labels'
 import {
   attachFileStats,
-  extensionLabel,
-  fileExtensionTone,
-  formatEntryMeta,
   getTrustedFolderFsAPI,
   listTrustedDir,
   sortTrustedDirEntries,
   type TrustedFolderDirEntry,
 } from '~/lib/trusted-folders'
-import { formatBytes } from '~/lib/utils'
+import type { TrustedFolderListColumn } from '~/lib/trusted-folders/list-columns'
 
 export function TrustedFolderTreeNode({
   entry,
@@ -21,8 +20,12 @@ export function TrustedFolderTreeNode({
   isFirst = false,
   selectedPath,
   expandedPaths,
+  columns,
+  gridTemplate,
   onSelect,
   onToggleExpand,
+  onOpenDirectory,
+  onPickFile,
 }: {
   entry: TrustedFolderDirEntry
   depth: number
@@ -30,17 +33,21 @@ export function TrustedFolderTreeNode({
   isFirst?: boolean
   selectedPath: string | null
   expandedPaths: ReadonlySet<string>
+  columns: readonly TrustedFolderListColumn[]
+  gridTemplate: string
   onSelect: (entry: TrustedFolderDirEntry) => void
   onToggleExpand: (path: string) => void
+  onOpenDirectory: (entry: TrustedFolderDirEntry) => void
+  onPickFile?: (entry: TrustedFolderDirEntry) => void
 }) {
-  const { t } = useTranslation()
+  const { language } = useTranslation()
+  const locale = getIntlLocale(language)
   const [children, setChildren] = useState<TrustedFolderDirEntry[] | null>(null)
   const [loading, setLoading] = useState(false)
   const isDir = entry.kind === 'directory'
   const selected = selectedPath === entry.path
   const isTabStop = selected || (selectedPath == null && isFirst)
   const expanded = isDir && expandedPaths.has(entry.path)
-  const meta = formatEntryMeta(entry, t, formatBytes)
 
   const loadChildren = useCallback(async () => {
     if (!isDir) return
@@ -70,6 +77,12 @@ export function TrustedFolderTreeNode({
     if (isDir) onToggleExpand(entry.path)
   }
 
+  const open = () => {
+    onSelect(entry)
+    if (isDir) onOpenDirectory(entry)
+    else onPickFile?.(entry)
+  }
+
   return (
     <div>
       <button
@@ -83,43 +96,42 @@ export function TrustedFolderTreeNode({
         data-tf-name={entry.name}
         data-tf-parent={parentPath}
         className={cn(
-          'flex w-full items-center gap-1 rounded-sm px-1 py-0.5 text-left text-xs hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'grid w-full items-center gap-2 rounded-sm py-0.5 text-left text-xs hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           selected && 'bg-muted text-foreground'
         )}
-        style={{ paddingLeft: 4 + depth * 12 }}
-        onClick={toggle}
+        style={{ gridTemplateColumns: gridTemplate }}
+        onClick={() => onSelect(entry)}
+        onDoubleClick={open}
       >
-        {isDir ? (
-          <ChevronRight
-            className={cn(
-              'h-3 w-3 shrink-0 text-muted-foreground transition-transform',
-              expanded && 'rotate-90'
-            )}
-            aria-hidden
-          />
-        ) : (
-          <span className="inline-block w-3 shrink-0" />
-        )}
-        {isDir ? (
-          <Folder className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
-        ) : (
-          <File className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-        )}
-        <span className="min-w-0 truncate">{entry.name}</span>
-        {meta ? (
-          <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">{meta}</span>
-        ) : null}
-        {!isDir ? (
-          <span
-            className={cn(
-              'shrink-0 rounded px-1 py-px font-mono text-[9px]',
-              !meta && 'ml-auto',
-              fileExtensionTone(entry.name)
-            )}
-          >
-            {extensionLabel(entry.name)}
-          </span>
-        ) : null}
+        <span className="flex min-w-0 items-center gap-1" style={{ paddingLeft: 4 + depth * 12 }}>
+          {isDir ? (
+            <ChevronRight
+              className={cn(
+                'h-3 w-3 shrink-0 cursor-pointer text-muted-foreground transition-transform',
+                expanded && 'rotate-90'
+              )}
+              aria-hidden
+              onClick={(event) => {
+                event.preventDefault()
+                event.stopPropagation()
+                toggle()
+              }}
+              onDoubleClick={(event) => {
+                event.preventDefault()
+                event.stopPropagation()
+              }}
+            />
+          ) : (
+            <span className="inline-block w-3 shrink-0" />
+          )}
+          {isDir ? (
+            <Folder className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+          ) : (
+            <File className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+          )}
+          <span className="min-w-0 truncate">{entry.name}</span>
+        </span>
+        <TrustedFolderListCells entry={entry} columns={columns} locale={locale} />
       </button>
       {isDir && expanded ? (
         <div>
@@ -139,8 +151,12 @@ export function TrustedFolderTreeNode({
                 parentPath={entry.path}
                 selectedPath={selectedPath}
                 expandedPaths={expandedPaths}
+                columns={columns}
+                gridTemplate={gridTemplate}
                 onSelect={onSelect}
                 onToggleExpand={onToggleExpand}
+                onOpenDirectory={onOpenDirectory}
+                onPickFile={onPickFile}
               />
             ))
           )}

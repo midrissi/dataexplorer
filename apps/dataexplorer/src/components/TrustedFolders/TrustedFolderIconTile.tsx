@@ -52,8 +52,8 @@ export function TrustedFolderIconTile({
     >
       <div className="w-full overflow-hidden rounded-md">
         {isDir ? (
-          <div className="flex aspect-square items-center justify-center rounded-md border border-amber-500/20 bg-amber-500/10">
-            <Folder className="h-8 w-8 text-amber-600 dark:text-amber-400" aria-hidden />
+          <div className="flex aspect-square items-center justify-center rounded-md border border-primary/20 bg-primary/10">
+            <Folder className="h-8 w-8 text-primary" aria-hidden />
           </div>
         ) : isImageFileName(entry.name) ? (
           <div className="aspect-square overflow-hidden rounded-md border bg-muted/30">

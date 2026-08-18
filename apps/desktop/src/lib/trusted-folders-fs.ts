@@ -9,6 +9,12 @@ function joinChild(parent: string, name: string): string {
   return `${trimmed}${sep}${name}`
 }
 
+function dateMs(value: Date | null | undefined): number | undefined {
+  if (!(value instanceof Date)) return undefined
+  const ms = value.getTime()
+  return Number.isFinite(ms) ? ms : undefined
+}
+
 function mapScopeError(err: unknown): never {
   const message = err instanceof Error ? err.message : String(err)
   if (/scope|forbidden|not allowed|denied|path not allowed/i.test(message)) {
@@ -23,14 +29,20 @@ function mapScopeError(err: unknown): never {
 async function withDirectoryMeta(
   entry: TrustedFolderDirEntry,
   readDir: (path: string) => Promise<Array<{ name?: string }>>,
-  stat: (path: string) => Promise<{ mtime: Date | null }>
+  stat: (path: string) => Promise<{
+    mtime: Date | null
+    birthtime?: Date | null
+    atime?: Date | null
+  }>
 ): Promise<TrustedFolderDirEntry> {
   try {
     const [children, info] = await Promise.all([readDir(entry.path), stat(entry.path)])
     return {
       ...entry,
       childCount: children.filter((child) => Boolean(child.name)).length,
-      modifiedMs: info.mtime ? info.mtime.getTime() : undefined,
+      modifiedMs: dateMs(info.mtime),
+      createdMs: dateMs(info.birthtime),
+      accessedMs: dateMs(info.atime),
     }
   } catch {
     return entry
@@ -75,7 +87,9 @@ export const tauriTrustedFolderFs: TrustedFolderFsAPI = {
       const info = await stat(path)
       return {
         size: info.size,
-        modifiedMs: info.mtime ? info.mtime.getTime() : null,
+        modifiedMs: dateMs(info.mtime) ?? null,
+        createdMs: dateMs(info.birthtime) ?? null,
+        accessedMs: dateMs(info.atime) ?? null,
         isDirectory: info.isDirectory,
       }
     } catch (err) {
