@@ -1,0 +1,120 @@
+packages/ui/src/components/job-progress.css
+  s_a1cbc4c5732fdb::t_73b5570ccf3a74 1,6,9,22,31,40,43,48,58,66,68,71,82,93,103-105,110
+apps/dataexplorer/src/components/CreateEntityProgress.tsx
+  s_a1cbc4c5732fdb::t_a3777f2b107401 70
+  s_a1cbc4c5732fdb::t_967bdf5ae8e5e5 59,62
+  s_a1cbc4c5732fdb::t_bae147002a474b 26,30,32,34-37
+  s_a1cbc4c5732fdb::t_1a7faf8ed2ba6f 1-25,27-29,31,33,38-58,60-61,63-69,71-78
+apps/dataexplorer/src/components/Lists/ListsEditor.tsx
+  s_a1cbc4c5732fdb::t_6f3aa8e040905d 103
+  s_a1cbc4c5732fdb::t_fd0ba013800047 76,85
+  s_a1cbc4c5732fdb::t_89172004b9a301 5
+apps/dataexplorer/src/components/Lists/ListsSwitcher.tsx
+  s_a1cbc4c5732fdb::t_677529c18effc1 44
+  s_a1cbc4c5732fdb::t_aff40b7d25595a 13
+apps/dataexplorer/src/components/Lists/HardcodedListRow.tsx
+  s_a1cbc4c5732fdb::t_bdab700e3cd59b 27
+  s_a1cbc4c5732fdb::t_cb4332e7bec424 43
+  s_a1cbc4c5732fdb::t_f2899c6419bb68 15
+apps/dataexplorer/src/lib/abort.ts
+  s_a1cbc4c5732fdb::t_e73932bd1a68fd 1-6
+apps/dataexplorer/src/components/EntityIo/use-anonymize-lists.ts
+  s_a1cbc4c5732fdb::t_a4d0c7b4086968 11
+  s_a1cbc4c5732fdb::t_f62f97446b81bc 30,38,40,43,46
+apps/dataexplorer/src/components/Lists/ListsPage.tsx
+  s_a1cbc4c5732fdb::t_6ffa19c12a07be 3
+  s_a1cbc4c5732fdb::t_dba629443ef0e5 44
+apps/dataexplorer/src/components/Lists/DataclassListRow.tsx
+  s_a1cbc4c5732fdb::t_64d542b670b222 36
+  s_a1cbc4c5732fdb::t_11084c5217a3b8 105
+  s_a1cbc4c5732fdb::t_43f592df43b300 87-91
+  s_a1cbc4c5732fdb::t_752f6b14f34082 18
+  s_a1cbc4c5732fdb::t_c57427d4822652 68
+  s_a1cbc4c5732fdb::t_27a9b9a57f44cf 106-154
+apps/dataexplorer/src/components/EntityList.tsx
+  s_a1cbc4c5732fdb::t_a48acbdaeb507c 1538-1540
+  s_a1cbc4c5732fdb::t_66888e487f1aa6 1544-1545
+packages/ui/src/components/job-progress.tsx
+  s_a1cbc4c5732fdb::t_e8634cb98d841e 70
+  s_a1cbc4c5732fdb::t_6ae7fac20074c5 40
+  s_a1cbc4c5732fdb::t_c5f39843822f71 77-79
+  s_a1cbc4c5732fdb::t_9c06f270a993cb 17
+  s_a1cbc4c5732fdb::t_f441e1f6c1752b 2-16,18-29,31-39,41-69,71-76
+  s_a1cbc4c5732fdb::t_b1925c44b847f7 1
+  s_a1cbc4c5732fdb::t_2f8202f9309679 30
+apps/dataexplorer/src/components/Lists/ListRowChrome.tsx
+  s_a1cbc4c5732fdb::t_26785e53be9c2a 3,15,23,38,53-60
+  s_a1cbc4c5732fdb::t_d768a02a229353 62-80,88,113-114
+  s_a1cbc4c5732fdb::t_a3ffb5e4094e8d 91-112
+  s_a1cbc4c5732fdb::t_1d46b66f451a88 89-90
+  s_a1cbc4c5732fdb::t_18a4efbe67837b 10-13,81,84-87,126
+  s_a1cbc4c5732fdb::t_34a849c23d4551 61
+apps/dataexplorer/src/components/EntityIo/EntityIoAnonymizeProgress.tsx
+  s_a1cbc4c5732fdb::t_a03d1b020f9bf6 59
+  s_a1cbc4c5732fdb::t_69afee82f84a04 1-2,43-58,60-65
+apps/dataexplorer/src/lib/env/index.ts
+  s_a1cbc4c5732fdb::t_89172004b9a301 76
+apps/dataexplorer/src/components/CreateEntityDialog.tsx
+  s_a1cbc4c5732fdb::t_6a3bdc68a97840 576-611
+  s_a1cbc4c5732fdb::t_c56a6f8f8f6b5b 612
+  s_a1cbc4c5732fdb::t_63f39b5658cdff 565-575
+  s_a1cbc4c5732fdb::t_42d1067c2d3dac 72-78
+  s_a1cbc4c5732fdb::t_acd73ad892ad06 102,104
+  s_a1cbc4c5732fdb::t_38cc9a9ba56cde 134
+  s_a1cbc4c5732fdb::t_c96217f7bff594 29-32,35
+  s_a1cbc4c5732fdb::t_8cf25ddae812be 135-137
+  s_a1cbc4c5732fdb::t_fd12af104fdcb3 171-177,183-184,186,188-207,209-210
+apps/dataexplorer/src/i18n/en.ts
+  s_a1cbc4c5732fdb::t_4668293953d32b 1202
+  s_a1cbc4c5732fdb::t_0377394d0d988d 2580-2587
+packages/ui/src/index.ts
+  s_a1cbc4c5732fdb::t_c7f98a6f5efcbf 115
+apps/dataexplorer/src/lib/api.test.ts
+  s_a1cbc4c5732fdb::t_09f80361608794 465-481
+apps/dataexplorer/src/lib/api.ts
+  s_a1cbc4c5732fdb::t_150d9da4fece3e 1023-1027,1037,1041-1045,1055-1059,1066,1068,1072
+  s_a1cbc4c5732fdb::t_1a542bfdf94ee4 37-50
+apps/dataexplorer/src/components/Environments/use-templated-env-field-props.ts
+  s_a1cbc4c5732fdb::t_e1a9a30ef238d8 32
+  s_a1cbc4c5732fdb::t_863264c045517f 166-179
+apps/dataexplorer/src/components/Lists/use-lists-editor.ts
+  s_a1cbc4c5732fdb::t_c87cf9555ae2fa 85,88
+  s_a1cbc4c5732fdb::t_4ac9deb4463c9a 160-161,165-166,172,175
+apps/dataexplorer/src/components/EntityIo/anonymize-dialog-helpers.ts
+  s_a1cbc4c5732fdb::t_fe839e2ad38227 2
+  s_a1cbc4c5732fdb::t_487d7e0c0eedb6 45
+apps/dataexplorer/src/lib/env/pick-lists.test.ts
+  s_a1cbc4c5732fdb::t_b46244b05c2a99 94-103
+  s_a1cbc4c5732fdb::t_48996ffa8e13d4 82-88
+  s_a1cbc4c5732fdb::t_89172004b9a301 15,90-92
+  s_a1cbc4c5732fdb::t_90e6a009938b53 71-81,89,93,104
+apps/dataexplorer/src/store/index.ts
+  s_a1cbc4c5732fdb::t_b2e755c9300921 559-561,564-566
+  s_a1cbc4c5732fdb::t_713fa38ebae502 119-124
+  s_a1cbc4c5732fdb::t_92251c8b1b2d4f 562,567,571-574
+apps/dataexplorer/src/i18n/es.ts
+  s_a1cbc4c5732fdb::t_69f1200f4ce252 1221
+  s_a1cbc4c5732fdb::t_907e7a72c638d0 2614-2621
+apps/dataexplorer/src/lib/env/pick-lists.ts
+  s_a1cbc4c5732fdb::t_044e34e7886ba2 62-65,73-80
+  s_a1cbc4c5732fdb::t_aea1b892e78678 66-72,81-83
+apps/dataexplorer/src/i18n/fr.ts
+  s_a1cbc4c5732fdb::t_be95982ba75366 1224
+  s_a1cbc4c5732fdb::t_14e000399c2167 2627-2634
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "4290b4daadfae585182d21e3a2f7e3492767b8db",
+  "prompts": {},
+  "sessions": {
+    "s_a1cbc4c5732fdb": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ce72750b-41c3-46ac-9d30-958cad412d29",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
