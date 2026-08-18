@@ -2,7 +2,8 @@
  * Single source of truth for all user-facing labels in the app.
  * English is the default language; French and Spanish are supported.
  * Keys use dot notation (e.g. app.title, loading.connecting).
- * Each language is defined in its own file: en.ts, fr.ts, es.ts.
+ * Each language lives under locales/{en,fr,es}/ (one file per feature).
+ * en.ts, fr.ts, and es.ts re-export the composed objects.
  */
 
 import { en } from './en'

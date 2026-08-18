@@ -1,0 +1,43 @@
+/**
+ * French labels. Spreads English and overrides translated keys.
+ */
+
+import { en } from '../en'
+
+import { app } from './app'
+import { assistant } from './assistant'
+import { commands } from './commands'
+import { desktop } from './desktop'
+import { entity } from './entity'
+import { entityIo } from './entityIo'
+import { environments } from './environments'
+import { files } from './files'
+import { httpClient } from './httpClient'
+import { methodExecutor } from './methodExecutor'
+import { navigation } from './navigation'
+import { query } from './query'
+import { settings } from './settings'
+import { sharing } from './sharing'
+import { tools } from './tools'
+
+export const fr: typeof en = {
+  ...en,
+  ...app,
+  ...desktop,
+  ...tools,
+  ...navigation,
+  ...httpClient,
+  ...methodExecutor,
+  ...environments,
+  ...files,
+  ...settings,
+  ...commands,
+  ...entity,
+  entity: {
+    ...entity.entity,
+    ...entityIo,
+  },
+  ...query,
+  ...assistant,
+  ...sharing,
+}
