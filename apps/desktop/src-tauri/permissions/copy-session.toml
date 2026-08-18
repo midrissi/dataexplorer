@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-copy-session-listener"
+description = "Allow starting and cancelling the one-shot localhost listener used to receive a copied 4D session"
+commands.allow = ["start_copy_session_listener", "cancel_copy_session_listener"]

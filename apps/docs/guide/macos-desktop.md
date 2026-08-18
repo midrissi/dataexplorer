@@ -64,6 +64,21 @@ Each macOS desktop ZIP from CI includes:
 - `README.html` — offline guide (URLs stamped for that release)
 - `fix-macos-quarantine.sh` — the same per-version script (run via `bash`, not double-click)
 
+## Copy a browser session
+
+On the connection screen, fill the **Server URL** then use **Sign in** on the right of the field. Data Explorer opens `/rest/$singleton/CopySession/copySession` in a browser (copy the link, or open it in Chrome / Firefox / Safari / Edge). Confirm on the 4D page to send the session cookies back to the app.
+
+Install the `CopySession` shared singleton class in your 4D project (use **Download CopySession class** from the Sign in menu and drop `CopySession.4dm` into `Project/Sources/Classes/`). Edit the trusted URL list at the top of that class if the callback is not localhost.
+
+Optional: keep a one-line datastore wrapper so `/rest/$catalog/copySession` still works:
+
+```4d
+exposed onHTTPGet Function copySession($callbackUrl : Text; $state : Text) : 4D.OutgoingMessage
+	return cs.CopySession.me.copySession($callbackUrl; $state)
+```
+
+Default trusted callbacks: `http://localhost:*`, `http://127.0.0.1:*`, their `https` variants, and `dataexplorer://*` (mobile).
+
 ## Related links
 
 - [GitHub Releases](https://github.com/midrissi/4d-dataexplorer/releases)

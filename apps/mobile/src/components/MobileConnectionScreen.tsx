@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  CopySessionStatusBanner,
+  CopySessionUrlControl,
+} from '~/components/CopySession/CopySessionUrlControl'
+import { useCopySessionWizard } from '~/components/CopySession/useCopySessionWizard'
 import { useTranslation } from '~/i18n'
 import { formatThrownError } from '~/lib/api'
+import { mergeCookieEntries } from '~/lib/copy-session'
 import { setSkipSSL as setPlatformSkipSSL } from '~/lib/platform'
 import { COLOR_PRESETS, type ColorPreset, ICON_PRESETS } from '~/store/settings'
 import {
@@ -11,9 +17,12 @@ import {
   setActiveConnection,
 } from '~desktop/lib/connection-store'
 import { desktopFetch } from '~desktop/lib/http'
+import { createMobileCopySessionBridge } from '~mobile/lib/copy-session'
 import { MobileConnectionForm } from './MobileConnectionForm'
 import { MobileConnectionHome } from './MobileConnectionHome'
 import type { KeyValueEntry } from './MobileKeyValueEntries'
+
+const copySessionBridge = createMobileCopySessionBridge()
 
 type MobileConnectionScreenProps = {
   onConnect: (connection: ConnectionConfig) => void
@@ -61,6 +70,14 @@ export function MobileConnectionScreen({ onConnect, initialEdit }: MobileConnect
   const [timeout, setTimeoutMs] = useState('')
   const [readonly, setReadonly] = useState(false)
   const [showAdvanced, setShowAdvanced] = useState(false)
+  const copySession = useCopySessionWizard({
+    baseUrl,
+    bridge: copySessionBridge,
+    onCookies: (incoming) => {
+      setCookies((prev) => mergeCookieEntries(prev, incoming))
+      setShowAdvanced(true)
+    },
+  })
 
   const abortActiveTest = useCallback(() => {
     testAbortRef.current?.abort()
@@ -457,6 +474,26 @@ export function MobileConnectionScreen({ onConnect, initialEdit }: MobileConnect
         onCancelTest={handleCancelTest}
         onSave={() => void handleSaveOnly()}
         onConnect={() => void handleSaveAndConnect()}
+        urlEndAdornment={
+          <CopySessionUrlControl
+            show={copySession.showControl}
+            catalogPath={copySession.catalogPath}
+            onCatalogPathChange={copySession.setCatalogPath}
+            status={copySession.status}
+            browsers={copySession.browsers}
+            onSignIn={() => void copySession.signIn()}
+            onCopyLink={copySession.copyLink}
+            onOpenWith={(id) => void copySession.openWithBrowser(id)}
+            onDownloadSingleton={copySession.downloadSingleton}
+          />
+        }
+        urlFooter={
+          <CopySessionStatusBanner
+            status={copySession.status}
+            error={copySession.error}
+            onCancel={copySession.cancel}
+          />
+        }
       />
     )
   }

@@ -1,6 +1,14 @@
 import { Button, cn, Input, Label } from '@4d/ui'
 import { Clock3, Globe2, Sparkles, Wifi } from 'lucide-react'
-import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from 'react'
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from '~/i18n'
 import {
   applyServerUrlPort,
@@ -16,6 +24,8 @@ type MobileServerUrlFieldProps = {
   value: string
   recentUrls?: string[]
   onChange: (value: string) => void
+  endAdornment?: ReactNode
+  footer?: ReactNode
 }
 
 function kindIcon(kind: ServerUrlSuggestionKind) {
@@ -29,6 +39,8 @@ export function MobileServerUrlField({
   value,
   recentUrls = [],
   onChange,
+  endAdornment,
+  footer,
 }: MobileServerUrlFieldProps) {
   const { t } = useTranslation()
   const listboxId = useId()
@@ -100,7 +112,7 @@ export function MobileServerUrlField({
           />
           <Input
             id={id}
-            className="h-11 pr-3 pl-10 text-base"
+            className={cn('h-11 pl-10 text-base', endAdornment ? 'pr-28' : 'pr-3')}
             value={value}
             onChange={(e) => {
               onChange(e.target.value)
@@ -125,7 +137,9 @@ export function MobileServerUrlField({
               open && suggestions[activeIndex] ? `${listboxId}-opt-${activeIndex}` : undefined
             }
           />
+          {endAdornment}
         </div>
+        {footer}
 
         {open && suggestions.length > 0 ? (
           <div
