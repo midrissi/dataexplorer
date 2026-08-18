@@ -45,7 +45,7 @@
     "deep-link": {
       "mobile": [
         {
-          "scheme": "dataexplorer",
+          "scheme": ["dataexplorer"],
           "appLink": false
         }
       ]
