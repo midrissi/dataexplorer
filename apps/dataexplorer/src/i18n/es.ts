@@ -1976,6 +1976,10 @@ export const es = {
     downloadBlob: 'Descargar',
     downloadImage: 'Descargar imagen',
     shareImage: 'Compartir',
+    viewImage: 'Ver imagen',
+    imagePreview: 'Vista previa de la imagen',
+    imageZoomHint:
+      'Acercar, alejar o restablecer. Use + / − / 0, la rueda del ratón, o arrastre para mover.',
     failedToDownloadImage: 'Error al descargar la imagen',
     failedToShareImage: 'Error al compartir la imagen',
     pullToRefresh: 'Desliza para actualizar',

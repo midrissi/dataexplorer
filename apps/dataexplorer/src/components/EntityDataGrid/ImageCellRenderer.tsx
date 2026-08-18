@@ -2,13 +2,17 @@ import { Popover, PopoverContent, PopoverTrigger, Value } from '@4d/ui'
 import type { ICellRendererParams } from 'ag-grid-community'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { DeferredImage } from '~/components/DeferredImage'
+import { ImageZoomDialog } from '~/components/ImageZoomDialog'
+import { useTranslation } from '~/i18n'
 import { getImageUri } from '~/lib/fieldPaths'
 
-/** Image cell renderer — small thumbnail; hover opens a larger preview popover. */
+/** Image cell renderer — thumbnail; hover previews, click opens a zoomable modal. */
 export function ImageCellRenderer(props: ICellRendererParams) {
+  const { t } = useTranslation()
   const value = props.value
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [open, setOpen] = useState(false)
+  const [zoomOpen, setZoomOpen] = useState(false)
 
   const clearCloseTimer = useCallback(() => {
     if (closeTimerRef.current != null) {
@@ -18,9 +22,10 @@ export function ImageCellRenderer(props: ICellRendererParams) {
   }, [])
 
   const openPreview = useCallback(() => {
+    if (zoomOpen) return
     clearCloseTimer()
     setOpen(true)
-  }, [clearCloseTimer])
+  }, [clearCloseTimer, zoomOpen])
 
   const scheduleClosePreview = useCallback(() => {
     clearCloseTimer()
@@ -48,7 +53,7 @@ export function ImageCellRenderer(props: ICellRendererParams) {
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="inline-flex cursor-zoom-in border-0 bg-transparent p-0"
+            className="inline-flex cursor-zoom-in border-0 bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             onMouseEnter={openPreview}
             onMouseLeave={scheduleClosePreview}
             onFocus={openPreview}
@@ -56,12 +61,13 @@ export function ImageCellRenderer(props: ICellRendererParams) {
             onClick={(e) => {
               e.stopPropagation()
               clearCloseTimer()
-              setOpen((v) => !v)
+              setOpen(false)
+              setZoomOpen(true)
             }}
             onMouseDown={(e) => {
               e.stopPropagation()
             }}
-            aria-label={fieldName}
+            aria-label={t('entity.viewImage')}
           >
             <DeferredImage
               value={value}
@@ -81,14 +87,26 @@ export function ImageCellRenderer(props: ICellRendererParams) {
           onMouseEnter={openPreview}
           onMouseLeave={scheduleClosePreview}
         >
-          <DeferredImage
-            value={value}
-            alt={fieldName}
-            className="max-h-[min(20rem,60vh)] max-w-[min(20rem,80vw)] rounded-md object-contain"
-            loading="eager"
-          />
+          <button
+            type="button"
+            className="cursor-zoom-in border-0 bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={(e) => {
+              e.stopPropagation()
+              setOpen(false)
+              setZoomOpen(true)
+            }}
+            aria-label={t('entity.viewImage')}
+          >
+            <DeferredImage
+              value={value}
+              alt={fieldName}
+              className="max-h-[min(20rem,60vh)] max-w-[min(20rem,80vw)] rounded-md object-contain"
+              loading="eager"
+            />
+          </button>
         </PopoverContent>
       </Popover>
+      <ImageZoomDialog open={zoomOpen} onOpenChange={setZoomOpen} value={value} alt={fieldName} />
     </div>
   )
 }
