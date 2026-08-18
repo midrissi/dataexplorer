@@ -1,0 +1,26 @@
+.github/workflows/ci.yml
+  s_d22ba950e286f5::t_1c1a327e6f039c 221-222,229-231
+  s_d22ba950e286f5::t_de8f71040bafaa 228
+  s_d22ba950e286f5::t_b606cd31375f0f 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "afe0d321dd94addd42b1f44f71321a9e2201b15f",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_d22ba950e286f5": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "68b62cd9-926e-440a-96b6-29d793645287",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
