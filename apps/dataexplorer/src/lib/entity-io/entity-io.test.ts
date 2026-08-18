@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'bun:test'
+import { saveTrustedFolders } from '~/lib/storage'
+import { registerTrustedFolderFsAPI } from '~/lib/trusted-folders'
 import {
   anonymizeEntities,
   anonymizeEntitiesWithProgress,
@@ -15,6 +17,25 @@ import {
   uploadAnonymizedImages,
 } from './index'
 import type { EntityIoFormat, EntityIoFormatId } from './types'
+
+function ensureMemoryLocalStorage(): void {
+  if (typeof globalThis.localStorage !== 'undefined') return
+  const map = new Map<string, string>()
+  globalThis.localStorage = {
+    getItem: (key: string) => map.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      map.set(key, String(value))
+    },
+    removeItem: (key: string) => {
+      map.delete(key)
+    },
+    clear: () => map.clear(),
+    key: (index: number) => [...map.keys()][index] ?? null,
+    get length() {
+      return map.size
+    },
+  }
+}
 
 function requireFormat(id: EntityIoFormatId): EntityIoFormat {
   const format = getEntityIoFormat(id)
@@ -270,6 +291,50 @@ describe('anonymize', () => {
 
     expect(fetchCalls).toBe(0)
     expect(uploadCalls).toBe(0)
+  })
+
+  it('uploads a trusted-folder file instead of fetching a URL', async () => {
+    ensureMemoryLocalStorage()
+    saveTrustedFolders([{ id: '1', alias: 'photos', path: '/tmp/photos', recursive: true }])
+    registerTrustedFolderFsAPI({
+      pickDirectory: async () => null,
+      listDir: async () => [{ name: 'cat.jpg', path: '/tmp/photos/cat.jpg', kind: 'file' }],
+      readFile: async () => ({
+        name: 'cat.jpg',
+        bytes: new Uint8Array([1, 2, 3]),
+        mime: 'image/jpeg',
+      }),
+    })
+    try {
+      const uploaded: File[] = []
+      let fetched = 0
+      const rows = await uploadAnonymizedImages(
+        [{ portrait: '{{$files.photos/cat.jpg}}' }],
+        [
+          {
+            name: 'portrait',
+            type: 'image',
+            mode: 'faker',
+            fakerKey: '{{$files.photos/cat.jpg}}',
+          },
+        ],
+        async (file) => {
+          uploaded.push(file)
+          return { ID: 'TRUSTED-UPLOAD' }
+        },
+        () => {},
+        async () => {
+          fetched += 1
+          return new Response()
+        }
+      )
+      expect(fetched).toBe(0)
+      expect(uploaded[0]?.name).toBe('cat.jpg')
+      expect(rows[0]?.portrait).toEqual({ ID: 'TRUSTED-UPLOAD' })
+    } finally {
+      registerTrustedFolderFsAPI(null)
+      saveTrustedFolders([])
+    }
   })
 
   it('skips primary key and replaces mapped fields', () => {

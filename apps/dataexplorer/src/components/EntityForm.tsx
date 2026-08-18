@@ -17,6 +17,7 @@ import {
 } from '~/components/BinaryObjectViewer'
 import { EntityFormTemplatedAttrField } from '~/components/EntityFormTemplatedAttrField'
 import { EntityFormValueOrTemplateField } from '~/components/EntityFormValueOrTemplateField'
+import { TrustedFolderUploadButton } from '~/components/TrustedFolders/TrustedFolderUploadButton'
 import { useEditorLabels, useTranslation } from '~/i18n'
 import { useCodeEditorPrefs, useUpdateCodeEditorPrefs } from '~/store/settings'
 
@@ -352,6 +353,12 @@ function EntityFormUploadField({
                   </>
                 )}
               </Button>
+              <TrustedFolderUploadButton
+                disabled={uploading}
+                size="xs"
+                accept={isImage ? 'image/*,.pdf' : undefined}
+                onFile={(file) => void handleFileUpload(file)}
+              />
               <Button
                 type="button"
                 variant="outline"
@@ -397,6 +404,12 @@ function EntityFormUploadField({
                 </>
               )}
             </Button>
+            <TrustedFolderUploadButton
+              disabled={uploading}
+              size="xs"
+              accept={isImage ? 'image/*,.pdf' : undefined}
+              onFile={(file) => void handleFileUpload(file)}
+            />
             <p className="mt-2 text-muted-foreground text-xs">{t('entity.orDragAndDropHere')}</p>
           </>
         )}

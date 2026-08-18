@@ -67,3 +67,5 @@ Actions:
 | **Anonymize existing** | Overwrite mapped fields on the **current entity set** (confirmation required; sends `__KEY` / `__STAMP` plus changed fields only) |
 
 Templates support pipe filters (for example <code>&#123;&#123;$faker.internet.username | lower&#125;&#125;</code>) and autocomplete, consistent with create-entity templating.
+
+Writable **Image** attributes also accept [trusted folder](/guide/trusted-folders) templates such as <code v-pre>{{$files.photos}}</code> (desktop/mobile). The run loads the local file and uploads it through `$upload` instead of fetching a remote Faker image URL.

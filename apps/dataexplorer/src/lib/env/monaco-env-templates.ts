@@ -10,6 +10,8 @@ import {
 } from '~/lib/env'
 import { getActiveEnvMap } from '~/lib/env/runtime'
 import { isThisTemplateKey } from '~/lib/env/this-context'
+import { getTrustedFolders } from '~/lib/storage'
+import { isFilesTemplateKey, listFilesSuggestionKeys, parseFilesKey } from '~/lib/trusted-folders'
 
 const DECORATION_KEY = 'env-template-decorations'
 
@@ -60,7 +62,8 @@ export function applyEnvTemplateDecorations(
       mapped !== undefined ||
       dynamicSample !== undefined ||
       helperSample !== null ||
-      isThisTemplateKey(key)
+      isThisTemplateKey(key) ||
+      isKnownFilesKey(key)
     const decoration: Monaco.editor.IModelDeltaDecoration = {
       range,
       options: {
@@ -165,7 +168,29 @@ export function registerEnvTemplateCompletionProvider(
           sortText: `1-${item.key}`,
         })
       }
+      for (const key of listFilesSuggestionKeys(
+        getTrustedFolders().map((folder) => folder.alias)
+      )) {
+        if (prefix && !key.startsWith(prefix)) continue
+        if (seen.has(key)) continue
+        seen.add(key)
+        suggestions.push({
+          label: key,
+          kind: monaco.languages.CompletionItemKind.File,
+          insertText: key,
+          detail: 'Trusted folder (random file)',
+          range,
+          sortText: `0.45-${key}`,
+        })
+      }
       return { suggestions }
     },
   })
+}
+
+function isKnownFilesKey(key: string): boolean {
+  if (!isFilesTemplateKey(key)) return false
+  const parsed = parseFilesKey(key)
+  if (!parsed) return false
+  return getTrustedFolders().some((folder) => folder.alias === parsed.alias)
 }

@@ -1,0 +1,137 @@
+import { create } from 'zustand'
+import {
+  getTrustedFolders,
+  getTrustedFoldersUi,
+  saveTrustedFolders,
+  saveTrustedFoldersUi,
+} from '~/lib/storage'
+import {
+  createTrustedFolder,
+  nextUniqueAlias,
+  normalizeTrustedFolders,
+  type TrustedFolder,
+} from '~/lib/trusted-folders'
+import {
+  clampPreviewWidth,
+  clampSidebarWidth,
+  emptyExplorerState,
+  normalizeExplorerState,
+  type TrustedFolderExplorerState,
+  type TrustedFoldersViewMode,
+} from '~/lib/trusted-folders/ui-state'
+
+type TrustedFoldersState = {
+  revision: number
+  touch: () => void
+  getFolders: () => TrustedFolder[]
+  getAliases: () => string[]
+  setFolders: (folders: readonly TrustedFolder[]) => void
+  addFolder: (input: { path: string; alias?: string; recursive?: boolean }) => TrustedFolder
+  updateFolder: (id: string, patch: Partial<Pick<TrustedFolder, 'alias' | 'recursive'>>) => void
+  removeFolder: (id: string) => void
+  getUi: () => ReturnType<typeof getTrustedFoldersUi>
+  setSelectedFolderId: (id: string | null) => void
+  setViewMode: (viewMode: TrustedFoldersViewMode) => void
+  setSidebarWidth: (width: number) => void
+  setPreviewWidth: (width: number) => void
+  getExplorer: (folderId: string) => TrustedFolderExplorerState
+  patchExplorer: (folderId: string, patch: Partial<TrustedFolderExplorerState>) => void
+}
+
+export const useTrustedFoldersStore = create<TrustedFoldersState>()((set, get) => ({
+  revision: 0,
+  touch: () => set((state) => ({ revision: state.revision + 1 })),
+
+  getFolders: () => getTrustedFolders(),
+
+  getAliases: () =>
+    getTrustedFolders()
+      .map((folder) => folder.alias.trim())
+      .filter(Boolean),
+
+  setFolders: (folders) => {
+    saveTrustedFolders(normalizeTrustedFolders(folders))
+    get().touch()
+  },
+
+  addFolder: (input) => {
+    const existing = getTrustedFolders()
+    const alias = nextUniqueAlias(input.alias?.trim() || input.path, existing)
+    const folder = createTrustedFolder({
+      path: input.path,
+      alias,
+      recursive: input.recursive,
+    })
+    saveTrustedFolders([...existing, folder])
+    const ui = getTrustedFoldersUi()
+    saveTrustedFoldersUi({ ...ui, selectedFolderId: folder.id })
+    get().touch()
+    return folder
+  },
+
+  updateFolder: (id, patch) => {
+    const next = getTrustedFolders().map((folder) =>
+      folder.id === id ? { ...folder, ...patch } : folder
+    )
+    saveTrustedFolders(next)
+    get().touch()
+  },
+
+  removeFolder: (id) => {
+    saveTrustedFolders(getTrustedFolders().filter((folder) => folder.id !== id))
+    const ui = getTrustedFoldersUi()
+    const { [id]: _removed, ...explorers } = ui.explorers
+    saveTrustedFoldersUi({
+      ...ui,
+      selectedFolderId: ui.selectedFolderId === id ? null : ui.selectedFolderId,
+      explorers,
+    })
+    get().touch()
+  },
+
+  getUi: () => getTrustedFoldersUi(),
+
+  setSelectedFolderId: (id) => {
+    const ui = getTrustedFoldersUi()
+    if (ui.selectedFolderId === id) return
+    saveTrustedFoldersUi({ ...ui, selectedFolderId: id })
+    get().touch()
+  },
+
+  setViewMode: (viewMode) => {
+    const ui = getTrustedFoldersUi()
+    if (ui.viewMode === viewMode) return
+    saveTrustedFoldersUi({ ...ui, viewMode })
+    get().touch()
+  },
+
+  setSidebarWidth: (width) => {
+    const ui = getTrustedFoldersUi()
+    const sidebarWidth = clampSidebarWidth(width)
+    if (ui.sidebarWidth === sidebarWidth) return
+    saveTrustedFoldersUi({ ...ui, sidebarWidth })
+    get().touch()
+  },
+
+  setPreviewWidth: (width) => {
+    const ui = getTrustedFoldersUi()
+    const previewWidth = clampPreviewWidth(width)
+    if (ui.previewWidth === previewWidth) return
+    saveTrustedFoldersUi({ ...ui, previewWidth })
+    get().touch()
+  },
+
+  getExplorer: (folderId) =>
+    normalizeExplorerState(getTrustedFoldersUi().explorers[folderId] ?? emptyExplorerState()),
+
+  patchExplorer: (folderId, patch) => {
+    const ui = getTrustedFoldersUi()
+    const current = normalizeExplorerState(ui.explorers[folderId] ?? emptyExplorerState())
+    const next = normalizeExplorerState({ ...current, ...patch })
+    saveTrustedFoldersUi({
+      ...ui,
+      explorers: { ...ui.explorers, [folderId]: next },
+    })
+    get().touch()
+  },
+}))

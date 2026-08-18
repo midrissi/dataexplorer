@@ -28,9 +28,11 @@ import {
 } from '~/lib/env/this-context'
 import type { EnvScope, EnvVarLookup } from '~/lib/env/types'
 import { getCurrentBaseId } from '~/lib/storage'
+import { isFilesTemplateKey, listFilesSuggestionKeys, parseFilesKey } from '~/lib/trusted-folders'
 import { setEnvVarCurrentValue, useEnvironmentsStore } from '~/store/environments'
 import { useListsStore } from '~/store/lists'
 import { useTabsStore } from '~/store/tabs'
+import { useTrustedFoldersStore } from '~/store/trusted-folders'
 
 /**
  * Inline `ds.Dataclass.Attribute` suggestions built from the cached catalog.
@@ -98,7 +100,7 @@ function useInlineListRefSuggestions(): readonly EnvTemplateSuggestion[] {
       cancelled = true
     }
   }, [baseId])
-  return inlineRefCache?.baseId === baseId ? inlineRefCache.items : []
+  return inlineRefCache && inlineRefCache.baseId === baseId ? inlineRefCache.items : []
 }
 
 /** Normalize chip lookup arg to a full `{{…}}` token when possible. */
@@ -177,6 +179,12 @@ export function useTemplatedEnvFieldProps(options?: TemplatedEnvFieldOptions) {
   // Callers (e.g. anonymize) may pass scoped/loaded lists; otherwise use merged declarations.
   const lists = options?.lists ?? storeLists
   const listNames = options?.listNames ?? storeListNames
+  const foldersRevision = useTrustedFoldersStore((s) => s.revision)
+  const getFolderAliases = useTrustedFoldersStore((s) => s.getAliases)
+  const fileAliases = useMemo(() => {
+    void foldersRevision
+    return getFolderAliases()
+  }, [foldersRevision, getFolderAliases])
   const afterManageVariables = options?.onManageVariables
   // Re-render when env data changes so chip lookups / suggestions stay fresh.
   const revision = useEnvironmentsStore((s) => s.revision)
@@ -196,6 +204,7 @@ export function useTemplatedEnvFieldProps(options?: TemplatedEnvFieldOptions) {
       base: t('environments.scopeBase'),
       dynamic: t('environments.scopeDynamic'),
       context: t('environments.scopeContext'),
+      files: t('environments.scopeFiles'),
     }),
     [t]
   )
@@ -232,6 +241,20 @@ export function useTemplatedEnvFieldProps(options?: TemplatedEnvFieldOptions) {
             unresolved: true,
             dynamic: true,
           }
+        }
+      } else if (isFilesTemplateKey(key)) {
+        const parsedFiles = parseFilesKey(key)
+        const known = parsedFiles ? fileAliases.includes(parsedFiles.alias) : false
+        base = {
+          value: known
+            ? parsedFiles?.relativePath
+              ? parsedFiles.relativePath
+              : t('trustedFolders.useRandom')
+            : '',
+          scope: 'dynamic',
+          scopeLabel: labels.files,
+          unresolved: !known,
+          dynamic: true,
         }
       } else if (isListsRefKey(key)) {
         const name = parseListsRefName(key)
@@ -275,7 +298,10 @@ export function useTemplatedEnvFieldProps(options?: TemplatedEnvFieldOptions) {
         if (unresolved.length > 0) {
           // `$this.field` can point at another templated value (`{{$faker…}}`). The path is
           // valid — it resolves at send time — so don't paint the chip as an error typo.
-          if ((isThisTemplateKey(key) || isListsRefKey(key)) && !base.unresolved) {
+          if (
+            (isThisTemplateKey(key) || isListsRefKey(key) || isFilesTemplateKey(key)) &&
+            !base.unresolved
+          ) {
             return {
               ...base,
               value: base.value || '…',
@@ -325,7 +351,7 @@ export function useTemplatedEnvFieldProps(options?: TemplatedEnvFieldOptions) {
 
       return base
     },
-    [labels, thisRoot, lists, listNames, revision]
+    [labels, thisRoot, lists, listNames, fileAliases, revision, t]
   )
 
   const writeTargets = useMemo((): EnvWriteTarget[] => {
@@ -399,6 +425,16 @@ export function useTemplatedEnvFieldProps(options?: TemplatedEnvFieldOptions) {
         group: 'context',
       })
     }
+    const fileItems: EnvTemplateSuggestion[] = []
+    for (const key of listFilesSuggestionKeys(fileAliases)) {
+      if (seen.has(key)) continue
+      seen.add(key)
+      fileItems.push({
+        key,
+        detail: t('trustedFolders.useRandom'),
+        group: 'files',
+      })
+    }
 
     const helperItems: EnvTemplateSuggestion[] = []
     for (const item of HELPER_TEMPLATE_DEFS) {
@@ -418,12 +454,16 @@ export function useTemplatedEnvFieldProps(options?: TemplatedEnvFieldOptions) {
     const catalog = [
       ...envItems,
       ...contextItems,
+      ...fileItems,
       ...helperItems,
       ...dynamicItems,
       ...inlineRefSuggestions,
     ]
-    return mergeFieldTemplateSuggestions(catalog, options?.field)
-  }, [revision, thisRoot, lists, listNames, options?.field, inlineRefSuggestions])
+    return mergeFieldTemplateSuggestions(
+      catalog,
+      options?.field ? { ...options.field, fileAliases } : undefined
+    )
+  }, [revision, thisRoot, lists, listNames, fileAliases, options?.field, inlineRefSuggestions, t])
 
   const variableGroupLabels = useMemo(
     () => ({
@@ -431,6 +471,7 @@ export function useTemplatedEnvFieldProps(options?: TemplatedEnvFieldOptions) {
       environment: t('environments.suggestGroupEnvironment'),
       dynamic: t('environments.suggestGroupDynamic'),
       context: t('environments.suggestGroupContext'),
+      files: t('environments.scopeFiles'),
       filter: t('environments.suggestGroupFilter'),
     }),
     [t]

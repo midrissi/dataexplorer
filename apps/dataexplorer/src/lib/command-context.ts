@@ -81,6 +81,7 @@ export function createCommandContext(overrides: CommandContextOverrides = {}): C
     openRestExportBuilderTab: () => tabsState.openRestExportBuilderTab(),
     openEnvironmentsTab: () => tabsState.openEnvironmentsTab(),
     openListsTab: () => tabsState.openListsTab(),
+    openTrustedFoldersTab: () => tabsState.openTrustedFoldersTab(),
     entities: dataState.entities,
     selectedEntityId: dataState.selectedEntityId,
     isEditing: dataState.isEditing,

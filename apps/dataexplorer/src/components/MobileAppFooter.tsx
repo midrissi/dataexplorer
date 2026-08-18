@@ -10,6 +10,7 @@ import {
 import {
   FileDown,
   FileText,
+  FolderTree,
   Info,
   List,
   MoreHorizontal,
@@ -164,6 +165,15 @@ export function MobileAppFooter() {
             >
               <List className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
               {t('tabs.lists')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className={mobileMenuItemClass()}
+              onClick={(event) =>
+                useTabsStore.getState().openTrustedFoldersTab({ forceNew: isModClick(event) })
+              }
+            >
+              <FolderTree className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+              {t('tabs.trustedFolders')}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem className={mobileMenuItemClass()} onClick={() => openSettingsTab()}>

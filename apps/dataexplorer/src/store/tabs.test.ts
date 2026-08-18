@@ -13,6 +13,7 @@ import {
   isSchemaBuilderTab,
   isSettingsTab,
   isStaticTab,
+  isTrustedFoldersTab,
   RELEASE_NOTES_STATIC_ID,
   useTabsStore,
 } from './tabs'
@@ -1008,5 +1009,28 @@ describe('store/tabs', () => {
         expect(tab.assistantToolsExpanded).toBe(true)
       }
     })
+  })
+})
+
+describe('trusted folders tabs', () => {
+  beforeEach(() => {
+    setCurrentBaseId('test-uniq')
+    useTabsStore.setState({ tabs: [], activeTabId: null })
+  })
+
+  it('opens a singleton trusted folders tab', () => {
+    const store = useTabsStore.getState()
+    store.openTrustedFoldersTab()
+    const first = useTabsStore.getState().activeTabId
+    store.openTrustedFoldersTab()
+    expect(useTabsStore.getState().activeTabId).toBe(first)
+    expect(useTabsStore.getState().tabs.filter(isTrustedFoldersTab)).toHaveLength(1)
+  })
+
+  it('forceNew opens another trusted folders tab', () => {
+    const store = useTabsStore.getState()
+    store.openTrustedFoldersTab()
+    store.openTrustedFoldersTab({ forceNew: true })
+    expect(useTabsStore.getState().tabs.filter(isTrustedFoldersTab)).toHaveLength(2)
   })
 })

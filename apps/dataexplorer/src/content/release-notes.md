@@ -6,7 +6,7 @@
 
 ### Overview
 
-Version `1.4.x` adds **environment variables** (globals, profile, and database layers with `{{templates}}`, pipe filters, and Faker-powered dynamics); adds the **ORDA Terminal** (REPL and Code modes with snippet files) in a shared bottom dock with the Console; adds **REST Export** (Collection v2.1 and OpenAPI 3.1 from the catalog, HTTP Client, and Method Executor); adds **Selection tools** (analyze with `$distinct` / `$compute`, multi-format export/import, and Faker anonymize with download, import-as-new, or in-place update); adds **favourites** for HTTP Client and Method Executor; ships **iOS and Android** mobile apps; improves Method Executor (Advanced params/headers, default `$method=entityset`, result-panel errors, empty states, and mod-click tab shortcuts); improves console network logging (pending request body, open while pending, cancel); and polishes mobile HTTP Client and dock UX.
+Version `1.4.x` adds **environment variables** (globals, profile, and database layers with `{{templates}}`, pipe filters, and Faker-powered dynamics); adds **trusted folders** on desktop and mobile (`{{$files.alias}}` templates for 4D `$upload`); adds the **ORDA Terminal** (REPL and Code modes with snippet files) in a shared bottom dock with the Console; adds **REST Export** (Collection v2.1 and OpenAPI 3.1 from the catalog, HTTP Client, and Method Executor); adds **Selection tools** (analyze with `$distinct` / `$compute`, multi-format export/import, and Faker anonymize with download, import-as-new, or in-place update); adds **favourites** for HTTP Client and Method Executor; ships **iOS and Android** mobile apps; improves Method Executor (Advanced params/headers, default `$method=entityset`, result-panel errors, empty states, and mod-click tab shortcuts); improves console network logging (pending request body, open while pending, cancel); and polishes mobile HTTP Client and dock UX.
 
 ### Features
 
@@ -23,6 +23,15 @@ Version `1.4.x` adds **environment variables** (globals, profile, and database l
 - **Chips & autocomplete** — Known variables highlight as chips; completions cover environment keys, aliases, helpers, and `$faker.*` paths; unresolved keys stay visible as `{{…}}`.
 - **Export / Import** — Share environments as JSON from the editor toolbar.
 - **Terminal API** — `app.environment` helpers plus `.env` / `.envs` dot commands.
+
+#### Trusted folders
+
+- **Device allowlist** — On desktop and mobile, add local folders (Home, Desktop, Documents, or Downloads) with an alias. Aliases stay on this device and are not part of profile export.
+- **$files templates** — `{{$files.photos}}` picks a random file, `{{$files.photos/cat.jpg}}` a specific path, and `{{$files.photos/**/*.png}}` a glob match; optional `| ext:` and `| recursive:false`.
+- **File manager** — List or icon view, resizable sidebar and preview, image preview, and persisted selection / expanded folders.
+- **Copy templates** — Preview actions copy `$files` tokens with a click-to-copy tooltip that becomes Copied.
+- **Confirm remove** — Removing a trusted folder asks for confirmation; files on disk are not deleted.
+- **Keyboard navigation** — Arrow keys, Home/End, Enter, and Backspace in the explorer; ↓ from the filter field focuses the list.
 
 #### ORDA Terminal
 
@@ -89,7 +98,7 @@ Version `1.4.x` adds **environment variables** (globals, profile, and database l
 
 ### Docs
 
-- Guide pages for [Console](https://midrissi.github.io/4d-dataexplorer/guide/console.html), [ORDA Terminal](https://midrissi.github.io/4d-dataexplorer/guide/terminal.html), [REST Export](https://midrissi.github.io/4d-dataexplorer/guide/rest-export.html), [Environment variables](https://midrissi.github.io/4d-dataexplorer/guide/environments.html), [Selection tools](https://midrissi.github.io/4d-dataexplorer/guide/selection-tools.html), and [Mobile apps](https://midrissi.github.io/4d-dataexplorer/guide/mobile.html).
+- Guide pages for [Console](https://midrissi.github.io/4d-dataexplorer/guide/console.html), [ORDA Terminal](https://midrissi.github.io/4d-dataexplorer/guide/terminal.html), [REST Export](https://midrissi.github.io/4d-dataexplorer/guide/rest-export.html), [Environment variables](https://midrissi.github.io/4d-dataexplorer/guide/environments.html), [Trusted folders](https://midrissi.github.io/4d-dataexplorer/guide/trusted-folders.html), [Selection tools](https://midrissi.github.io/4d-dataexplorer/guide/selection-tools.html), and [Mobile apps](https://midrissi.github.io/4d-dataexplorer/guide/mobile.html).
 - Home gallery includes the Environment editor and updated screenshots (including light / dark captures).
 
 ### Fixes

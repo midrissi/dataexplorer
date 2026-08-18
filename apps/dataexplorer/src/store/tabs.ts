@@ -260,6 +260,13 @@ export type ListsTab = BaseTab & {
 }
 
 /**
+ * Trusted folders tab — manage device-local folders for `{{$files…}}`.
+ */
+export type TrustedFoldersTab = BaseTab & {
+  type: 'trusted-folders'
+}
+
+/**
  * Union type for all tab types.
  * Use type guards (isHomeTab, isDataclassTab, isSettingsTab, isGraphTab, isStaticTab, isSchemaBuilderTab, isAssistantMetadataTab) to narrow the type.
  */
@@ -276,6 +283,7 @@ export type Tab =
   | RestExportBuilderTab
   | EnvironmentsTab
   | ListsTab
+  | TrustedFoldersTab
 
 // =============================================================================
 // Type Guards
@@ -348,6 +356,10 @@ export function isEnvironmentsTab(tab: Tab): tab is EnvironmentsTab {
 
 export function isListsTab(tab: Tab): tab is ListsTab {
   return tab.type === 'lists'
+}
+
+export function isTrustedFoldersTab(tab: Tab): tab is TrustedFoldersTab {
+  return tab.type === 'trusted-folders'
 }
 
 // =============================================================================
@@ -547,6 +559,12 @@ const createListsTab = (scope: ListsScope = 'globals'): ListsTab => ({
   scope,
 })
 
+const createTrustedFoldersTab = (): TrustedFoldersTab => ({
+  id: generateTabId(),
+  type: 'trusted-folders',
+  isPinned: false,
+})
+
 // =============================================================================
 // Store Types
 // =============================================================================
@@ -593,6 +611,7 @@ type TabsState = {
   openRestExportBuilderTab: (options?: { forceNew?: boolean }) => void
   openEnvironmentsTab: (options?: { forceNew?: boolean }) => void
   openListsTab: (options?: { forceNew?: boolean; scope?: ListsScope }) => void
+  openTrustedFoldersTab: (options?: { forceNew?: boolean }) => void
   /** Called by DataclassGraph when mounted and ready to receive highlight events */
   notifyGraphTabReady: () => void
   closeTab: (tabId: string) => void
@@ -1112,6 +1131,22 @@ export const useTabsStore = create<TabsState>()(
           }
 
           const newTab = createListsTab(options?.scope ?? 'globals')
+          const pinnedCount = tabs.filter((t) => t.isPinned).length
+          const newTabs = [...tabs.slice(0, pinnedCount), newTab, ...tabs.slice(pinnedCount)]
+          set({ tabs: newTabs, activeTabId: newTab.id })
+        },
+
+        openTrustedFoldersTab: (options) => {
+          const { tabs } = get()
+          if (!options?.forceNew) {
+            const existingTab = tabs.find((t) => t.type === 'trusted-folders')
+            if (existingTab) {
+              set({ activeTabId: existingTab.id })
+              return
+            }
+          }
+
+          const newTab = createTrustedFoldersTab()
           const pinnedCount = tabs.filter((t) => t.isPinned).length
           const newTabs = [...tabs.slice(0, pinnedCount), newTab, ...tabs.slice(pinnedCount)]
           set({ tabs: newTabs, activeTabId: newTab.id })
@@ -1766,4 +1801,14 @@ export const useIsListsTabActive = () => {
 export const useActiveListsTab = () => {
   const activeTab = useActiveTab()
   return activeTab && isListsTab(activeTab) ? activeTab : null
+}
+
+export const useIsTrustedFoldersTabActive = () => {
+  const activeTab = useActiveTab()
+  return activeTab ? isTrustedFoldersTab(activeTab) : false
+}
+
+export const useActiveTrustedFoldersTab = () => {
+  const activeTab = useActiveTab()
+  return activeTab && isTrustedFoldersTab(activeTab) ? activeTab : null
 }

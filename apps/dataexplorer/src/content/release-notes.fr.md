@@ -6,7 +6,7 @@
 
 ### Aperçu
 
-La version `1.4.x` ajoute les **variables d'environnement** (couches globales, profil et base avec `{{templates}}`, filtres pipe et dynamiques Faker) ; ajoute le **terminal ORDA** (modes REPL et Code avec fichiers snippets) dans un dock bas partagé avec la Console ; ajoute **l’export REST** (collection v2.1 et OpenAPI 3.1 depuis le catalogue, le Client HTTP et l’Exécuteur de méthodes) ; ajoute les **outils de sélection** (analyse `$distinct` / `$compute`, export/import multi-formats, anonymisation Faker avec téléchargement, import comme nouveaux ou mise à jour in-place) ; ajoute les **favoris** pour le Client HTTP et l’Exécuteur de méthodes ; publie les applications **iOS et Android** ; améliore l’Exécuteur de méthodes (params/en-têtes Advanced, `$method=entityset` par défaut, erreurs dans le panneau résultat, états vides, raccourcis mod-clic) ; améliore le journal réseau de la console (corps pendant le pending, ouverture pendant le pending, annulation) ; et peaufine l'expérience mobile (Client HTTP et dock).
+La version `1.4.x` ajoute les **variables d'environnement** (couches globales, profil et base avec `{{templates}}`, filtres pipe et dynamiques Faker) ; ajoute les **dossiers de confiance** sur desktop et mobile (templates `{{$files.alias}}` pour `$upload`) ; ajoute le **terminal ORDA** (modes REPL et Code avec fichiers snippets) dans un dock bas partagé avec la Console ; ajoute **l’export REST** (collection v2.1 et OpenAPI 3.1 depuis le catalogue, le Client HTTP et l’Exécuteur de méthodes) ; ajoute les **outils de sélection** (analyse `$distinct` / `$compute`, export/import multi-formats, anonymisation Faker avec téléchargement, import comme nouveaux ou mise à jour in-place) ; ajoute les **favoris** pour le Client HTTP et l’Exécuteur de méthodes ; publie les applications **iOS et Android** ; améliore l’Exécuteur de méthodes (params/en-têtes Advanced, `$method=entityset` par défaut, erreurs dans le panneau résultat, états vides, raccourcis mod-clic) ; améliore le journal réseau de la console (corps pendant le pending, ouverture pendant le pending, annulation) ; et peaufine l'expérience mobile (Client HTTP et dock).
 
 ### Fonctionnalités
 
@@ -23,6 +23,15 @@ La version `1.4.x` ajoute les **variables d'environnement** (couches globales, p
 - **Chips et autocomplétion** — Les variables connues s'affichent en chips ; suggestions pour clés d'environnement, alias, helpers et chemins `$faker.*` ; les clés non résolues restent visibles en `{{…}}`.
 - **Export / Import** — Partagez les environnements en JSON depuis la barre d'outils de l'éditeur.
 - **API Terminal** — Helpers `app.environment` et commandes `.env` / `.envs`.
+
+#### Dossiers de confiance
+
+- **Liste d’autorisation** — Sur desktop et mobile, ajoutez des dossiers locaux (Home, Bureau, Documents ou Téléchargements) avec un alias. Les alias restent sur cet appareil et ne font pas partie de l’export de profil.
+- **Templates $files** — `{{$files.photos}}` choisit un fichier au hasard, `{{$files.photos/cat.jpg}}` un chemin précis, et `{{$files.photos/**/*.png}}` une correspondance glob ; options `| ext:` et `| recursive:false`.
+- **Gestionnaire de fichiers** — Vue liste ou icônes, barre latérale et aperçu redimensionnables, aperçu d’image, et mémorisation de la sélection / des dossiers déployés.
+- **Copier les templates** — Les actions d’aperçu copient les jetons `$files` avec une infobulle clic-pour-copier qui devient Copié.
+- **Confirmation de retrait** — Retirer un dossier de confiance demande une confirmation ; les fichiers sur le disque ne sont pas supprimés.
+- **Navigation clavier** — Flèches, Début/Fin, Entrée et Retour arrière dans l’explorateur ; ↓ depuis le champ filtre donne le focus à la liste.
 
 #### Terminal ORDA
 
@@ -89,7 +98,7 @@ La version `1.4.x` ajoute les **variables d'environnement** (couches globales, p
 
 ### Documentation
 
-- Pages guide [Console](https://midrissi.github.io/4d-dataexplorer/guide/console.html), [Terminal ORDA](https://midrissi.github.io/4d-dataexplorer/guide/terminal.html), [Export REST](https://midrissi.github.io/4d-dataexplorer/guide/rest-export.html), [Variables d'environnement](https://midrissi.github.io/4d-dataexplorer/guide/environments.html), [Outils de sélection](https://midrissi.github.io/4d-dataexplorer/guide/selection-tools.html) et [Applications mobiles](https://midrissi.github.io/4d-dataexplorer/guide/mobile.html).
+- Pages guide [Console](https://midrissi.github.io/4d-dataexplorer/guide/console.html), [Terminal ORDA](https://midrissi.github.io/4d-dataexplorer/guide/terminal.html), [Export REST](https://midrissi.github.io/4d-dataexplorer/guide/rest-export.html), [Variables d'environnement](https://midrissi.github.io/4d-dataexplorer/guide/environments.html), [Dossiers de confiance](https://midrissi.github.io/4d-dataexplorer/guide/trusted-folders.html), [Outils de sélection](https://midrissi.github.io/4d-dataexplorer/guide/selection-tools.html) et [Applications mobiles](https://midrissi.github.io/4d-dataexplorer/guide/mobile.html).
 - La galerie d'accueil inclut l'éditeur d'environnements et des captures mises à jour (clair / sombre).
 
 ### Corrections

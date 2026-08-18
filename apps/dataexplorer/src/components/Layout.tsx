@@ -98,6 +98,7 @@ import { useMobileCatalog } from './MobileCatalogContext'
 import { OnlineStatusFooterControl } from './OnlineStatusFooterControl'
 import { OpenInNewTabHint } from './OpenInNewTabHint'
 import { ResizableVerticalHandle } from './ResizablePanel'
+import { TrustedFoldersFooterButton } from './TrustedFolders/TrustedFoldersFooterButton'
 import { ViewportWarningFooterControl } from './ViewportWarningFooterControl'
 
 export function Layout({
@@ -781,6 +782,7 @@ export function Layout({
           <div className="flex shrink-0 justify-end gap-0.5">
             <EnvSwitcher side="top" align="end" size="sm" />
             <ListsSwitcher side="top" align="end" size="sm" />
+            <TrustedFoldersFooterButton />
 
             <TooltipProvider>
               <Tooltip>

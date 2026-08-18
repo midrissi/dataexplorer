@@ -4,52 +4,7 @@ import { type ChangeEvent, type DragEvent, useCallback, useEffect, useRef, useSt
 import { useTranslation } from '~/i18n'
 import { subscribeDesktopFileDragState, subscribeDesktopFileDrop } from '~/lib/desktop-file-drop'
 import { formatByteSize } from '~/lib/http-client'
-
-function fileExtensionTone(fileName: string): string {
-  const ext = fileName.split('.').pop()?.toLowerCase() ?? ''
-  if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'ico'].includes(ext)) {
-    return 'bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300'
-  }
-  if (['json', 'xml', 'yml', 'yaml', 'toml'].includes(ext)) {
-    return 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
-  }
-  if (['js', 'ts', 'tsx', 'jsx', 'css', 'html'].includes(ext)) {
-    return 'bg-sky-500/15 text-sky-800 dark:text-sky-300'
-  }
-  if (['pdf', 'doc', 'docx', 'txt', 'md'].includes(ext)) {
-    return 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
-  }
-  if (['zip', 'gz', 'tar', 'rar', '7z'].includes(ext)) {
-    return 'bg-orange-500/15 text-orange-800 dark:text-orange-300'
-  }
-  return 'bg-muted text-muted-foreground'
-}
-
-function extensionLabel(fileName: string): string {
-  const ext = fileName.split('.').pop()?.toUpperCase()
-  if (!ext || ext === fileName.toUpperCase() || ext.length > 5) return 'FILE'
-  return ext
-}
-
-function contentTypeFromFileName(fileName: string): string | undefined {
-  const ext = fileName.split('.').pop()?.toLowerCase()
-  const types: Record<string, string> = {
-    csv: 'text/csv',
-    gif: 'image/gif',
-    html: 'text/html',
-    jpeg: 'image/jpeg',
-    jpg: 'image/jpeg',
-    json: 'application/json',
-    pdf: 'application/pdf',
-    png: 'image/png',
-    svg: 'image/svg+xml',
-    txt: 'text/plain',
-    webp: 'image/webp',
-    xml: 'application/xml',
-    zip: 'application/zip',
-  }
-  return ext ? types[ext] : undefined
-}
+import { contentTypeFromFileName, extensionLabel, fileExtensionTone } from '~/lib/trusted-folders'
 
 export function HttpFilePicker({
   fileName,

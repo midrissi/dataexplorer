@@ -29,6 +29,8 @@ import {
   getTimeout,
   isDesktop,
 } from './platform'
+import { getTrustedFolders } from './storage'
+import { resolveTrustedFile } from './trusted-folders'
 
 export type HttpClientRequestDraft = {
   method: HttpMethod
@@ -1389,13 +1391,37 @@ export async function buildHttpRequestAsync(
   draft: HttpClientRequestDraft,
   options?: { fileMap?: Map<string, File>; binaryFile?: File | null }
 ): Promise<BuiltHttpRequest> {
+  const resolvedFiles = await resolveTrustedRequestFiles(draft, options)
   const { draft: resolvedDraft } = resolveHttpClientDraftEnv(draft)
-  const built = buildHttpRequest(draft, options)
+  const built = buildHttpRequest(draft, resolvedFiles)
   const methodAllowsBody = built.method !== 'GET' && built.method !== 'HEAD'
   if (methodAllowsBody && resolvedDraft.body.mode === 'form-data') {
-    built.body = await buildFormDataBody(resolvedDraft.body.formData, options?.fileMap)
+    built.body = await buildFormDataBody(resolvedDraft.body.formData, resolvedFiles.fileMap)
   }
   return built
+}
+
+async function resolveTrustedRequestFiles(
+  draft: HttpClientRequestDraft,
+  options?: { fileMap?: Map<string, File>; binaryFile?: File | null }
+): Promise<{ fileMap?: Map<string, File>; binaryFile?: File | null }> {
+  const folders = getTrustedFolders()
+  let binaryFile = options?.binaryFile ?? null
+  const binaryTemplate = draft.body.binaryTemplate?.trim()
+  if (binaryTemplate) {
+    binaryFile = await resolveTrustedFile(binaryTemplate, folders)
+  }
+  let fileMap = options?.fileMap
+  for (const field of draft.body.formData) {
+    if (field.kind !== 'file' || !field.enabled) continue
+    const fileTemplate = field.fileTemplate?.trim()
+    if (!fileTemplate) continue
+    const resolved = await resolveTrustedFile(fileTemplate, folders)
+    if (!fileMap) fileMap = new Map()
+    else if (fileMap === options?.fileMap) fileMap = new Map(fileMap)
+    fileMap.set(field.id, resolved)
+  }
+  return { fileMap, binaryFile }
 }
 
 function originsMatch(a: string, b: string): boolean {

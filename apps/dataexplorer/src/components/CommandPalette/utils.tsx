@@ -4,6 +4,7 @@ import {
   Database,
   FileDown,
   FileText,
+  FolderTree,
   Home,
   List,
   Network,
@@ -27,6 +28,7 @@ import {
   isSchemaBuilderTab,
   isSettingsTab,
   isStaticTab,
+  isTrustedFoldersTab,
   type Tab,
 } from '~/store/tabs'
 
@@ -57,6 +59,7 @@ export function getTabDisplayName(tab: Tab, t: TFunction): string {
   if (isRestExportBuilderTab(tab)) return t('tabs.restExport')
   if (isEnvironmentsTab(tab)) return t('tabs.environments')
   if (isListsTab(tab)) return t('tabs.lists')
+  if (isTrustedFoldersTab(tab)) return t('tabs.trustedFolders')
   if (isStaticTab(tab)) return t(STATIC_TAB_TITLE_KEYS[tab.staticId] ?? 'tabs.releaseNotes')
   if (isDataclassTab(tab)) return tab.dataclassName
   return t('tabs.home')
@@ -73,6 +76,7 @@ export function getTabIcon(tab: Tab): ReactNode {
   if (isRestExportBuilderTab(tab)) return <FileDown className="h-4 w-4" />
   if (isEnvironmentsTab(tab)) return <Variable className="h-4 w-4" />
   if (isListsTab(tab)) return <List className="h-4 w-4" />
+  if (isTrustedFoldersTab(tab)) return <FolderTree className="h-4 w-4" />
   if (isStaticTab(tab)) return <FileText className="h-4 w-4" />
   return <Database className="h-4 w-4" />
 }

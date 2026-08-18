@@ -2,6 +2,8 @@ import type { AssistantMetadataSchema } from './assistant-metadata-schema'
 import { normalizePickListDeclarations, type PickListDeclaration } from './env/pick-lists'
 import type { Environment } from './env/types'
 import { eventBus } from './eventBus'
+import { normalizeTrustedFolders, type TrustedFolder } from './trusted-folders'
+import { normalizeTrustedFoldersUi, type TrustedFoldersUiState } from './trusted-folders/ui-state'
 
 /**
  * Centralized localStorage management for Data Explorer
@@ -418,6 +420,50 @@ export function saveGlobalPickLists(pickLists: readonly PickListDeclaration[]): 
       GLOBAL_PICK_LISTS_KEY,
       JSON.stringify(normalizePickListDeclarations(pickLists))
     )
+  } catch {
+    // ignore quota / private mode
+  }
+}
+
+const TRUSTED_FOLDERS_KEY = 'dataexplorer-trusted-folders-v1'
+
+/**
+ * Read device-local trusted folders (absolute paths; not shared across machines).
+ */
+export function getTrustedFolders(): TrustedFolder[] {
+  try {
+    const raw = localStorage.getItem(TRUSTED_FOLDERS_KEY)
+    if (!raw) return []
+    return normalizeTrustedFolders(JSON.parse(raw))
+  } catch {
+    return []
+  }
+}
+
+/** Persist device-local trusted folders. */
+export function saveTrustedFolders(folders: readonly TrustedFolder[]): void {
+  try {
+    localStorage.setItem(TRUSTED_FOLDERS_KEY, JSON.stringify(normalizeTrustedFolders(folders)))
+  } catch {
+    // ignore quota / private mode
+  }
+}
+
+const TRUSTED_FOLDERS_UI_KEY = 'dataexplorer-trusted-folders-ui-v1'
+
+export function getTrustedFoldersUi(): TrustedFoldersUiState {
+  try {
+    const raw = localStorage.getItem(TRUSTED_FOLDERS_UI_KEY)
+    if (!raw) return normalizeTrustedFoldersUi(null)
+    return normalizeTrustedFoldersUi(JSON.parse(raw))
+  } catch {
+    return normalizeTrustedFoldersUi(null)
+  }
+}
+
+export function saveTrustedFoldersUi(state: TrustedFoldersUiState): void {
+  try {
+    localStorage.setItem(TRUSTED_FOLDERS_UI_KEY, JSON.stringify(normalizeTrustedFoldersUi(state)))
   } catch {
     // ignore quota / private mode
   }

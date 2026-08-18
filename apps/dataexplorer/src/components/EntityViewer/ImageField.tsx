@@ -3,6 +3,7 @@ import { Calculator, Image as ImageIcon, Loader2, Lock, Upload, X } from 'lucide
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { DownloadableImage } from '~/components/DownloadableImage'
 import { EmptyPanel, EmptyPanelAction } from '~/components/EmptyPanel'
+import { TrustedFolderUploadButton } from '~/components/TrustedFolders/TrustedFolderUploadButton'
 import { useTranslation } from '~/i18n'
 import { api } from '~/lib/api'
 import { getImageUri } from '~/lib/fieldPaths'
@@ -216,6 +217,11 @@ export function ImageField({
                     </>
                   )}
                 </Button>
+                <TrustedFolderUploadButton
+                  disabled={uploading}
+                  accept="image/*,.pdf"
+                  onFile={(file) => void handleFileUpload(file)}
+                />
                 <Button
                   type="button"
                   variant="outline"
@@ -272,16 +278,24 @@ export function ImageField({
               className="min-h-36 w-full"
               action={
                 isEditing && !isReadonly ? (
-                  <EmptyPanelAction
-                    icon={uploading ? Loader2 : Upload}
-                    disabled={uploading}
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      fileInputRef.current?.click()
-                    }}
-                  >
-                    {uploading ? t('entity.uploading') : t('entity.uploadImageOrPdf')}
-                  </EmptyPanelAction>
+                  <div className="flex flex-wrap items-center justify-center gap-1.5">
+                    <EmptyPanelAction
+                      icon={uploading ? Loader2 : Upload}
+                      disabled={uploading}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        fileInputRef.current?.click()
+                      }}
+                    >
+                      {uploading ? t('entity.uploading') : t('entity.uploadImageOrPdf')}
+                    </EmptyPanelAction>
+                    <TrustedFolderUploadButton
+                      disabled={uploading}
+                      accept="image/*,.pdf"
+                      size="xs"
+                      onFile={(file) => void handleFileUpload(file)}
+                    />
+                  </div>
                 ) : undefined
               }
             />

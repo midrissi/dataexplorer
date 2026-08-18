@@ -12,6 +12,7 @@ import {
   resetConnectionConfig,
   setConnectionConfig,
 } from '~/lib/platform'
+import { registerTrustedFolderFsAPI } from '~/lib/trusted-folders'
 import { ThemeProvider } from '~/providers/ThemeProvider'
 import { useSettingsStore } from '~/store/settings'
 import {
@@ -22,6 +23,7 @@ import {
   saveConnection,
 } from '~desktop/lib/connection-store'
 import { desktopFetch } from '~desktop/lib/http'
+import { tauriTrustedFolderFs } from '~desktop/lib/trusted-folders-fs'
 import { MobileConnectionScreen } from '~mobile/components/MobileConnectionScreen'
 import { tauriDownloadBytes } from '~mobile/lib/download-bytes'
 import { syncWebviewLayout } from '~mobile/lib/webview-safe-area'
@@ -31,6 +33,7 @@ registerPlatformFetch(desktopFetch)
 
 // Browser <a download> is ignored in WebView — use a native save dialog instead
 registerDownloadBytes(tauriDownloadBytes)
+registerTrustedFolderFsAPI(tauriTrustedFolderFs)
 
 registerConnectionStoreAPI({
   getActiveConnection,

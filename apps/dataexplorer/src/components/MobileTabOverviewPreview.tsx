@@ -14,6 +14,7 @@ import {
   isRestExportBuilderTab,
   isSchemaBuilderTab,
   isSettingsTab,
+  isTrustedFoldersTab,
   type Tab,
 } from '~/store/tabs'
 
@@ -328,7 +329,8 @@ export function MobileTabOverviewPreview({
     isAssistantMetadataTab(tab) ||
     isRestExportBuilderTab(tab) ||
     isEnvironmentsTab(tab) ||
-    isListsTab(tab)
+    isListsTab(tab) ||
+    isTrustedFoldersTab(tab)
   ) {
     body = <ListPreview isActive={isActive} icon={icon} rows={isHomeTab(tab) ? 4 : 5} />
   } else {

@@ -34,7 +34,7 @@ Use the toolbar to switch modes. The default mode for new tabs is set in Setting
 ### Form view
 
 - Type-aware inputs for numbers, dates, durations, booleans, and text
-- **Image** and **PDF** fields — preview and upload files (images use `$rawPict`, PDFs use `$binary`)
+- **Image** and **PDF** fields — preview and upload files (images use `$rawPict`, PDFs use `$binary`); on desktop/mobile, **From trusted folder** picks a local file or `$files` template
 - **Binary objects** — preview 4D private binary objects (blobs and pictures) inline
 - **Save** / **Cancel** when editing (`⌘ S` / `Esc` by default)
 
