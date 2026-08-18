@@ -6,7 +6,6 @@ import {
   ChevronDown,
   ChevronUp,
   Download,
-  Loader2,
   RefreshCw,
   RotateCcw,
   Search,
@@ -63,10 +62,23 @@ function formatPublishedAt(iso: string | null): string | null {
   }
 }
 
+/** Geometrically centered ring; Lucide Loader2’s arc wobbles when spun. */
+function BusySpinner({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        'inline-block size-3.5 shrink-0 animate-spin rounded-full border-2 border-current/30 border-t-current',
+        className
+      )}
+      aria-hidden
+    />
+  )
+}
+
 function TriggerIcon({ phase }: { phase: DesktopUpdaterPhase }) {
   const className = 'h-3 w-3'
   if (phase === 'checking' || phase === 'downloading') {
-    return <Loader2 className={cn(className, 'animate-spin')} />
+    return <BusySpinner />
   }
   if (phase === 'ready') return <RefreshCw className={className} />
   if (phase === 'available') return <Download className={className} />
@@ -524,7 +536,7 @@ export function DesktopUpdateFooterControl() {
               <div className="overflow-hidden rounded-md border border-border/70">
                 {releasesLoading && !releases ? (
                   <div className="flex items-center gap-2 px-3 py-4 text-[11px] text-muted-foreground">
-                    <Loader2 className="size-3 animate-spin" />
+                    <BusySpinner className="size-3" />
                     {t('desktopUpdater.loadingCatalog')}
                   </div>
                 ) : releasesError ? (
@@ -610,7 +622,7 @@ export function DesktopUpdateFooterControl() {
                                 }}
                               >
                                 {installingThis ? (
-                                  <Loader2 className="size-3 animate-spin" />
+                                  <BusySpinner className="size-3" />
                                 ) : (
                                   <Download className="size-3" />
                                 )}
