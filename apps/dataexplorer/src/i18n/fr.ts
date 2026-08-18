@@ -1984,6 +1984,10 @@ export const fr = {
     downloadBlob: 'Télécharger',
     downloadImage: 'Télécharger l’image',
     shareImage: 'Partager',
+    viewImage: 'Voir l’image',
+    imagePreview: 'Aperçu de l’image',
+    imageZoomHint:
+      'Agrandir, réduire ou réinitialiser. Utilisez + / − / 0, la molette, ou glissez pour déplacer.',
     failedToDownloadImage: 'Échec du téléchargement de l’image',
     failedToShareImage: 'Échec du partage de l’image',
     pullToRefresh: 'Tirer pour actualiser',

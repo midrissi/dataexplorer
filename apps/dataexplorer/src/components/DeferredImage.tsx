@@ -187,6 +187,7 @@ export function DeferredImage({
       className={className}
       loading={imgLoading}
       decoding="async"
+      draggable={false}
       onError={() => {
         setStatus('error')
         setDisplaySrc(null)

@@ -9,10 +9,10 @@ import {
   Input,
   Label,
 } from '@4d/ui'
-import { useEffect, useState } from 'react'
 import { useTranslation } from '~/i18n'
-import { isValidTrustedFolderAlias, nextUniqueAlias } from '~/lib/trusted-folders'
+import { isValidTrustedFolderAlias } from '~/lib/trusted-folders'
 import { useTrustedFoldersStore } from '~/store/trusted-folders'
+import { useTrustedFolderAliasDraft } from './useTrustedFolderAliasDraft'
 
 export function TrustedFolderAddDialog({
   open,
@@ -31,11 +31,7 @@ export function TrustedFolderAddDialog({
   const folders = getFolders()
   void revision
 
-  const [alias, setAlias] = useState('')
-  useEffect(() => {
-    if (!open) return
-    setAlias(nextUniqueAlias(path, folders))
-  }, [open, path, folders])
+  const [alias, setAlias] = useTrustedFolderAliasDraft(open, path, folders)
 
   const trimmed = alias.trim()
   const invalid = trimmed.length > 0 && !isValidTrustedFolderAlias(trimmed)

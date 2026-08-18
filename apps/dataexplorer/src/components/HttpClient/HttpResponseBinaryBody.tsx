@@ -15,6 +15,7 @@ import { HexViewer } from '~/components/HexViewer'
 import { HttpPreviewStage } from '~/components/HttpClient/HttpPreviewStage'
 import { PdfPreviewPanel } from '~/components/HttpClient/PdfPreviewPanel'
 import { TextPreviewPanel } from '~/components/HttpClient/TextPreviewPanel'
+import { ImageZoomDialog } from '~/components/ImageZoomDialog'
 import { useTranslation } from '~/i18n'
 import { downloadBytes } from '~/lib/download-bytes'
 import { formatByteSize, streamDownloadFromUrl } from '~/lib/http-client'
@@ -159,6 +160,7 @@ export function HttpResponseBinaryBody({
   /** Video/audio require an explicit click — auto-loading blob media freezes desktop webviews. */
   const [mediaPreviewArmed, setMediaPreviewArmed] = useState(false)
   const [objectUrl, setObjectUrl] = useState<string | null>(null)
+  const [zoomOpen, setZoomOpen] = useState(false)
   const objectUrlRef = useRef<string | null>(null)
   const responseKey = `${response.url}:${response.sizeBytes}:${response.durationMs}:${response.status}`
   const [seenResponseKey, setSeenResponseKey] = useState(responseKey)
@@ -388,11 +390,28 @@ export function HttpResponseBinaryBody({
           ) : (
             <div className="flex h-full min-h-0 w-full items-center justify-center overflow-auto p-4">
               {kind === 'image' && objectUrl ? (
-                <img
-                  src={objectUrl}
-                  alt={t('httpClient.binaryPreviewAlt')}
-                  className="max-h-full max-w-full object-contain drop-shadow-md"
-                />
+                <>
+                  <button
+                    type="button"
+                    className="cursor-zoom-in border-0 bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={() => setZoomOpen(true)}
+                    aria-label={t('entity.viewImage')}
+                    title={t('entity.viewImage')}
+                  >
+                    <img
+                      src={objectUrl}
+                      alt={t('httpClient.binaryPreviewAlt')}
+                      className="max-h-full max-w-full object-contain drop-shadow-md"
+                      draggable={false}
+                    />
+                  </button>
+                  <ImageZoomDialog
+                    open={zoomOpen}
+                    onOpenChange={setZoomOpen}
+                    src={objectUrl}
+                    alt={t('httpClient.binaryPreviewAlt')}
+                  />
+                </>
               ) : null}
               {kind === 'audio' && objectUrl ? (
                 // biome-ignore lint/a11y/useMediaCaption: response audio has no captions track

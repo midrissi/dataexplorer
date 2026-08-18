@@ -2,6 +2,7 @@ import { Button, cn } from '@4d/ui'
 import { Download, Loader2, Share } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { DeferredImage } from '~/components/DeferredImage'
+import { ImageZoomDialog } from '~/components/ImageZoomDialog'
 import { useTranslation } from '~/i18n'
 import { api } from '~/lib/api'
 import { canShareFiles, downloadBytes, shareBytes } from '~/lib/download-bytes'
@@ -62,6 +63,7 @@ type LoadedImage = {
 /**
  * Picture preview with download (and share when available).
  * Prefetches bytes so share/download stay inside the iOS user-gesture window.
+ * Click the picture to open a zoomable preview.
  */
 export function DownloadableImage({
   src,
@@ -72,6 +74,7 @@ export function DownloadableImage({
   compact = false,
 }: DownloadableImageProps) {
   const { t } = useTranslation()
+  const [zoomOpen, setZoomOpen] = useState(false)
   const [busy, setBusy] = useState<'download' | 'share' | null>(null)
   const cachedRef = useRef<LoadedImage | null>(null)
   const loadPromiseRef = useRef<Promise<LoadedImage> | null>(null)
@@ -159,7 +162,17 @@ export function DownloadableImage({
 
   return (
     <div className={cn('space-y-2', className)}>
-      <div className={cn('w-fit rounded-md border bg-muted/30 p-1', compact && 'p-0.5')}>
+      <button
+        type="button"
+        className={cn(
+          'w-fit cursor-zoom-in rounded-md border bg-muted/30 p-1 text-left',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
+          compact && 'p-0.5'
+        )}
+        onClick={() => setZoomOpen(true)}
+        aria-label={t('entity.viewImage')}
+        title={t('entity.viewImage')}
+      >
         <DeferredImage
           src={src}
           alt={alt}
@@ -169,7 +182,8 @@ export function DownloadableImage({
             imgClassName
           )}
         />
-      </div>
+      </button>
+      <ImageZoomDialog open={zoomOpen} onOpenChange={setZoomOpen} src={src} alt={alt} />
       <div className="flex flex-wrap gap-1.5">
         <Button
           type="button"
