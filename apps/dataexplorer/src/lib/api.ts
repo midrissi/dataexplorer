@@ -1240,16 +1240,44 @@ export const api = {
     filterParams?: Array<{ type: string; value: string }>
     attributes?: string[]
     pageSize?: number
+    /** Stop after this many entities. Uses a smaller page size when the cap fits in one request. */
+    limit?: number
     onProgress?: (fetched: number, total: number) => void
     signal?: AbortSignal
   }): Promise<{ dataclass: string; entities: Entity[]; count: number }> => {
     const pageSize = params.pageSize ?? 200
+    const cap = params.limit != null && params.limit > 0 ? params.limit : null
+
+    const report = (fetched: number, total: number) => {
+      const reportedTotal = cap != null ? Math.min(total, cap) : total
+      const reportedFetched = cap != null ? Math.min(fetched, cap) : fetched
+      params.onProgress?.(reportedFetched, reportedTotal)
+    }
+
+    if (cap != null && cap <= pageSize) {
+      if (params.signal?.aborted) throw new DOMException('Request cancelled', 'AbortError')
+      const page = await api.getEntities(params.dataclass, {
+        page: 1,
+        top: cap,
+        filter: params.filter,
+        filterParams: params.filterParams,
+        select: params.attributes,
+        entitySetId: params.entitySetId,
+        createEntitySet: params.entitySetId ? undefined : !!params.filter,
+      })
+      if (params.signal?.aborted) throw new DOMException('Request cancelled', 'AbortError')
+      const entities = page.entities.slice(0, cap)
+      report(entities.length, page.pagination.total)
+      return { dataclass: params.dataclass, entities, count: entities.length }
+    }
+
     const all: Entity[] = []
     let total = Number.POSITIVE_INFINITY
     let skip = 0
 
     while (skip < total) {
       if (params.signal?.aborted) throw new DOMException('Request cancelled', 'AbortError')
+      if (cap != null && all.length >= cap) break
       const page = await api.getEntities(params.dataclass, {
         page: Math.floor(skip / pageSize) + 1,
         top: pageSize,
@@ -1262,13 +1290,15 @@ export const api = {
       total = page.pagination.total
       if (params.signal?.aborted) throw new DOMException('Request cancelled', 'AbortError')
       all.push(...page.entities)
-      params.onProgress?.(all.length, total)
+      report(all.length, total)
       if (page.entities.length === 0) break
       skip += page.entities.length
       if (all.length >= total) break
+      if (cap != null && all.length >= cap) break
     }
 
-    return { dataclass: params.dataclass, entities: all, count: all.length }
+    const entities = cap != null ? all.slice(0, cap) : all
+    return { dataclass: params.dataclass, entities, count: entities.length }
   },
 
   /**

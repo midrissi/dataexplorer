@@ -21,11 +21,16 @@ import { TrustedFolderPreviewPane } from '~/components/TrustedFolders/TrustedFol
 import { TrustedFolderTreeNode } from '~/components/TrustedFolders/TrustedFolderTreeNode'
 import { useTranslation } from '~/i18n'
 import {
+  attachFileStats,
+  countDirKinds,
+  formatDirListingSummary,
+  getTrustedFolderFsAPI,
   joinTrustedPath,
   listTrustedDir,
   posixDirname,
   relativePathFromRoot,
   sortTrustedDirEntries,
+  sumKnownFileSizes,
   type TrustedFolder,
   type TrustedFolderDirEntry,
 } from '~/lib/trusted-folders'
@@ -61,8 +66,11 @@ export function TrustedFolderExplorer({
   const [query, setQuery] = useState('')
   const [rootEntries, setRootEntries] = useState<TrustedFolderDirEntry[]>([])
   const [dirEntries, setDirEntries] = useState<TrustedFolderDirEntry[]>([])
+  const [selectedEntry, setSelectedEntry] = useState<TrustedFolderDirEntry | null>(null)
   const [loading, setLoading] = useState(false)
   const focusAfterDirLoad = useRef(false)
+  const rootListingGen = useRef(0)
+  const dirListingGen = useRef(0)
   const selectedPathRef = useRef(explorer.selectedPath)
   selectedPathRef.current = explorer.selectedPath
 
@@ -76,30 +84,55 @@ export function TrustedFolderExplorer({
     }
   })()
 
-  const selected: TrustedFolderDirEntry | null = explorer.selectedPath
-    ? {
-        path: explorer.selectedPath,
-        name: explorer.selectedPath.split(/[\\/]/).filter(Boolean).pop() ?? explorer.selectedPath,
-        kind: explorer.selectedKind ?? 'file',
-      }
-    : null
+  const selected: TrustedFolderDirEntry | null = (() => {
+    if (!explorer.selectedPath) return null
+    const fromLists =
+      dirEntries.find((entry) => entry.path === explorer.selectedPath) ??
+      rootEntries.find((entry) => entry.path === explorer.selectedPath)
+    if (fromLists) return fromLists
+    if (selectedEntry?.path === explorer.selectedPath) return selectedEntry
+    return {
+      path: explorer.selectedPath,
+      name: explorer.selectedPath.split(/[\\/]/).filter(Boolean).pop() ?? explorer.selectedPath,
+      kind: explorer.selectedKind ?? 'file',
+    }
+  })()
+
+  const applyListing = useCallback(
+    (
+      listed: TrustedFolderDirEntry[],
+      setEntries: (entries: TrustedFolderDirEntry[]) => void,
+      genRef: { current: number }
+    ) => {
+      const gen = ++genRef.current
+      const sorted = sortTrustedDirEntries(listed)
+      setEntries(sorted)
+      const statPath = getTrustedFolderFsAPI()?.statPath
+      if (!statPath) return
+      void attachFileStats(sorted, statPath).then((enriched) => {
+        if (gen !== genRef.current) return
+        setEntries(sortTrustedDirEntries(enriched))
+      })
+    },
+    []
+  )
 
   const reloadRoot = useCallback(async () => {
     setLoading(true)
     try {
       const listed = await listTrustedDir(folder.path)
-      setRootEntries(sortTrustedDirEntries(listed))
+      applyListing(listed, setRootEntries, rootListingGen)
     } catch {
       setRootEntries([])
     } finally {
       setLoading(false)
     }
-  }, [folder.path])
+  }, [applyListing, folder.path])
 
   const reloadDir = useCallback(async () => {
     try {
       const listed = await listTrustedDir(currentAbs)
-      setDirEntries(sortTrustedDirEntries(listed))
+      applyListing(listed, setDirEntries, dirListingGen)
       if (focusAfterDirLoad.current) {
         focusAfterDirLoad.current = false
         requestAnimationFrame(() => {
@@ -113,7 +146,7 @@ export function TrustedFolderExplorer({
       focusAfterDirLoad.current = false
       setDirEntries([])
     }
-  }, [currentAbs])
+  }, [applyListing, currentAbs])
 
   useEffect(() => {
     void reloadRoot()
@@ -165,11 +198,23 @@ export function TrustedFolderExplorer({
     }))
   }, [currentDirRel])
 
+  const listingSummary = formatDirListingSummary(
+    countDirKinds(viewMode === 'icons' ? filteredDir : filteredRoot),
+    t,
+    viewMode === 'icons' ? sumKnownFileSizes(filteredDir) : sumKnownFileSizes(filteredRoot)
+  )
+
   const selectEntry = (entry: TrustedFolderDirEntry) => {
+    setSelectedEntry(entry)
     patchExplorer(folder.id, {
       selectedPath: entry.path,
       selectedKind: entry.kind,
     })
+  }
+
+  const clearSelection = () => {
+    setSelectedEntry(null)
+    patchExplorer(folder.id, { selectedPath: null, selectedKind: null })
   }
 
   const toggleExpand = (path: string) => {
@@ -189,6 +234,7 @@ export function TrustedFolderExplorer({
         selectedPath: entry.path,
         selectedKind: 'directory',
       })
+      setSelectedEntry(entry)
     } catch {
       patchExplorer(folder.id, { currentDir: null })
     }
@@ -279,43 +325,61 @@ export function TrustedFolderExplorer({
         </div>
         {viewMode === 'icons' ? (
           <nav
-            className="flex min-w-0 shrink-0 items-center gap-0.5 overflow-hidden border-border/60 border-b px-2 py-1 font-mono text-[11px]"
+            className="flex min-w-0 shrink-0 items-center gap-2 overflow-hidden border-border/60 border-b px-2 py-1"
             aria-label={t('trustedFolders.breadcrumb')}
           >
-            <button
-              type="button"
-              className="truncate rounded-sm px-1 py-0.5 hover:bg-muted"
-              onClick={() =>
-                patchExplorer(folder.id, {
-                  currentDir: null,
-                  selectedPath: null,
-                  selectedKind: null,
-                })
-              }
-            >
-              {folder.alias}
-            </button>
-            {crumbs.map((crumb) => (
-              <span key={crumb.relative} className="flex min-w-0 items-center">
-                <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
-                <button
-                  type="button"
-                  className="truncate rounded-sm px-1 py-0.5 hover:bg-muted"
-                  onClick={() =>
-                    patchExplorer(folder.id, {
-                      currentDir: crumb.relative,
-                      selectedPath: null,
-                      selectedKind: 'directory',
-                    })
-                  }
-                >
-                  {crumb.name}
-                </button>
-              </span>
-            ))}
+            <div className="flex min-w-0 flex-1 items-center gap-0.5 font-mono text-[11px]">
+              <button
+                type="button"
+                className="truncate rounded-sm px-1 py-0.5 hover:bg-muted"
+                onClick={() => {
+                  setSelectedEntry(null)
+                  patchExplorer(folder.id, {
+                    currentDir: null,
+                    selectedPath: null,
+                    selectedKind: null,
+                  })
+                }}
+              >
+                {folder.alias}
+              </button>
+              {crumbs.map((crumb) => (
+                <span key={crumb.relative} className="flex min-w-0 items-center">
+                  <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
+                  <button
+                    type="button"
+                    className="truncate rounded-sm px-1 py-0.5 hover:bg-muted"
+                    onClick={() => {
+                      setSelectedEntry(null)
+                      patchExplorer(folder.id, {
+                        currentDir: crumb.relative,
+                        selectedPath: null,
+                        selectedKind: 'directory',
+                      })
+                    }}
+                  >
+                    {crumb.name}
+                  </button>
+                </span>
+              ))}
+            </div>
+            {listingSummary ? (
+              <span className="shrink-0 text-[11px] text-muted-foreground">{listingSummary}</span>
+            ) : null}
           </nav>
+        ) : listingSummary ? (
+          <div className="flex shrink-0 items-center justify-end border-border/60 border-b px-3 py-1">
+            <span className="text-[11px] text-muted-foreground">{listingSummary}</span>
+          </div>
         ) : null}
-        <ScrollArea className="min-h-0 flex-1">
+        <ScrollArea
+          className="min-h-0 flex-1"
+          onClick={(event) => {
+            if (viewMode !== 'icons') return
+            if (event.target instanceof Element && event.target.closest('[data-tf-path]')) return
+            clearSelection()
+          }}
+        >
           {viewMode === 'icons' ? (
             filteredDir.length === 0 ? (
               <EmptyPanel
@@ -323,10 +387,10 @@ export function TrustedFolderExplorer({
                 title={t('trustedFolders.emptyFolderTitle')}
                 description={t('trustedFolders.emptyFolderDescription')}
                 size="sm"
-                className="min-h-40"
+                className="min-h-52"
               />
             ) : (
-              <div ref={fileManagerRef}>
+              <div ref={fileManagerRef} className="min-h-full">
                 <TrustedFolderIconGrid
                   entries={filteredDir}
                   selectedPath={selected?.path ?? null}
@@ -335,6 +399,7 @@ export function TrustedFolderExplorer({
                   onGoUp={goUp}
                   onPickFile={onPickFile}
                   onEscape={() => searchRef.current?.focus()}
+                  onClearSelection={clearSelection}
                 />
               </div>
             )

@@ -11,6 +11,7 @@ import {
   listAnonymizeMappableAttributes,
 } from '~/lib/entity-io'
 import type { EntityIoTarget } from '~/lib/eventBus'
+import { useDataExplorerStore } from '~/store'
 import { EntityAnonymizeActionsMenu } from './EntityAnonymizeActionsMenu'
 import { EntityAnonymizeFieldPlanPanel } from './EntityAnonymizeFieldPlanPanel'
 import { EntityAnonymizePreviewPanel } from './EntityAnonymizePreviewPanel'
@@ -37,12 +38,28 @@ export function EntityAnonymizeDialog({
   const [mappableAttributes, setMappableAttributes] = useState<EntityIoAttribute[]>([])
   const [primaryKey, setPrimaryKey] = useState<string | undefined>()
   const [seed, setSeed] = useState('')
+  const [limit, setLimit] = useState('')
   const [formatId, setFormatId] = useState<EntityIoFormatId>('json')
 
   const dataclassName = target?.dataclassName ?? ''
   const sampleEntitySetId = target?.entitySetId?.trim() ?? ''
   const hasEntitySet = Boolean(sampleEntitySetId)
+  const selectionCount = target?.selectionCount ?? null
+  const dataclassCount = useDataExplorerStore(
+    (s) => s.dataclasses.find((dc) => dc.name === dataclassName)?.count ?? null
+  )
+  const fetchDataclassCount = useDataExplorerStore((s) => s.fetchDataclassCount)
   const closeForManageVariables = useCallback(() => onOpenChange(false), [onOpenChange])
+
+  useEffect(() => {
+    if (!open || !dataclassName || dataclassCount != null) return
+    void fetchDataclassCount(dataclassName)
+  }, [open, dataclassName, dataclassCount, fetchDataclassCount])
+
+  useEffect(() => {
+    if (!open) return
+    setLimit(selectionCount != null && selectionCount > 0 ? String(selectionCount) : '')
+  }, [open, selectionCount])
 
   const planState = useAnonymizePlan({ mappableAttributes, confirm })
   const { setPlan } = planState
@@ -58,6 +75,8 @@ export function EntityAnonymizeDialog({
     entitySetId: sampleEntitySetId,
     plan: planState.plan,
     seed,
+    limit,
+    selectionCount,
     formatId,
     primaryKey,
     mappableAttributes,
@@ -67,6 +86,7 @@ export function EntityAnonymizeDialog({
     target,
     plan: planState.plan,
     seed,
+    limit,
     formatId,
     primaryKey,
     confirm,
@@ -155,8 +175,12 @@ export function EntityAnonymizeDialog({
 
           <EntityAnonymizeSettingsPanel
             seed={seed}
+            limit={limit}
             formatId={formatId}
+            selectionCount={selectionCount}
+            dataclassCount={dataclassCount}
             onSeedChange={setSeed}
+            onLimitChange={setLimit}
             onFormatChange={setFormatId}
           />
 

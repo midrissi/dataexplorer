@@ -1,0 +1,106 @@
+import { Badge, Button } from '@4d/ui'
+import { TrustedFolderPreviewActions } from '~/components/TrustedFolders/TrustedFolderPreviewActions'
+import { TrustedFolderPreviewFacts } from '~/components/TrustedFolders/TrustedFolderPreviewFacts'
+import { TrustedFolderPreviewHero } from '~/components/TrustedFolders/TrustedFolderPreviewHero'
+import { useTrustedFolderPreview } from '~/components/TrustedFolders/use-trusted-folder-preview'
+import { getIntlLocale, useTranslation } from '~/i18n'
+import {
+  buildPreviewFacts,
+  fileExtension,
+  filesTemplateToken,
+  posixDirname,
+  relativePathFromRoot,
+  type TrustedFolder,
+  type TrustedFolderDirEntry,
+} from '~/lib/trusted-folders'
+import { formatBytes } from '~/lib/utils'
+
+export function TrustedFolderPreviewSelected({
+  folder,
+  selected,
+  onPickFile,
+  pickLabel,
+}: {
+  folder: TrustedFolder
+  selected: TrustedFolderDirEntry
+  onPickFile?: (entry: TrustedFolderDirEntry) => void
+  pickLabel?: string
+}) {
+  const { t, language } = useTranslation()
+  const locale = getIntlLocale(language)
+  const { entry, children, dimensions, setDimensions } = useTrustedFolderPreview(selected)
+
+  const relative = entry.kind === 'file' ? relativePathFromRoot(folder.path, entry.path) : ''
+  const dirRelative =
+    entry.kind === 'directory'
+      ? relativePathFromRoot(folder.path, entry.path)
+      : relative
+        ? posixDirname(relative)
+        : ''
+  const ext = entry.kind === 'file' ? fileExtension(entry.name) : ''
+  const randomToken = filesTemplateToken(folder.alias)
+  const fileToken = relative ? filesTemplateToken(folder.alias, relative) : null
+  const typeGlob = ext ? filesTemplateToken(folder.alias, `**/*.${ext}`) : null
+  const folderGlob = filesTemplateToken(folder.alias, dirRelative ? `${dirRelative}/**` : '**')
+  const hereGlob =
+    ext && entry.kind === 'file'
+      ? filesTemplateToken(folder.alias, dirRelative ? `${dirRelative}/*.${ext}` : `*.${ext}`)
+      : null
+
+  const facts = buildPreviewFacts({
+    entry,
+    children,
+    dimensions,
+    t,
+    formatBytes,
+    locale,
+  })
+  const subtitle = relative || dirRelative
+  const showSubtitle = Boolean(subtitle && subtitle !== entry.name)
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-auto p-2">
+        <TrustedFolderPreviewHero
+          entry={entry}
+          alt={entry.name}
+          onDimensions={entry.kind === 'file' ? (size) => setDimensions(size) : undefined}
+        />
+
+        <div className="min-w-0 space-y-1">
+          <Badge variant="muted" className="font-normal text-[10px]">
+            {entry.kind === 'directory'
+              ? t('trustedFolders.kindFolder')
+              : t('trustedFolders.kindFile')}
+          </Badge>
+          <h2 className="break-all font-medium text-sm leading-snug" title={entry.name}>
+            {entry.name}
+          </h2>
+          {showSubtitle ? (
+            <p className="truncate font-mono text-[10px] text-muted-foreground" title={subtitle}>
+              {subtitle}
+            </p>
+          ) : null}
+        </div>
+
+        <TrustedFolderPreviewFacts facts={facts} />
+
+        <TrustedFolderPreviewActions
+          fileToken={fileToken}
+          typeGlob={typeGlob}
+          hereGlob={hereGlob}
+          folderGlob={folderGlob}
+          randomToken={randomToken}
+        />
+      </div>
+
+      {onPickFile && entry.kind === 'file' ? (
+        <div className="shrink-0 border-border/60 border-t p-2">
+          <Button type="button" size="xs" className="w-full" onClick={() => onPickFile(entry)}>
+            {pickLabel ?? t('trustedFolders.useFile')}
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  )
+}

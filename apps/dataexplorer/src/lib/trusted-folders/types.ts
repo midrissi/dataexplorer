@@ -16,6 +16,18 @@ export type TrustedFolderDirEntry = {
   /** Absolute path. */
   path: string
   kind: TrustedFolderDirKind
+  /** File size in bytes, when known. */
+  size?: number
+  /** Last modification time in epoch milliseconds, when known. */
+  modifiedMs?: number
+  /** Immediate child count for directories, when known. */
+  childCount?: number
+}
+
+export type TrustedFolderStat = {
+  size: number
+  modifiedMs: number | null
+  isDirectory: boolean
 }
 
 export type TrustedFolderFileBytes = {

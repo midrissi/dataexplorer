@@ -1,6 +1,7 @@
 import type { TrustedFolderFsAPI } from '~/lib/trusted-folders'
+import { mapPool } from '~/lib/trusted-folders/dir-summary'
 import { contentTypeFromFileName } from '~/lib/trusted-folders/file-meta'
-import { TrustedFolderError } from '~/lib/trusted-folders/types'
+import { type TrustedFolderDirEntry, TrustedFolderError } from '~/lib/trusted-folders/types'
 
 function joinChild(parent: string, name: string): string {
   const sep = parent.includes('\\') && !parent.startsWith('/') ? '\\' : '/'
@@ -19,6 +20,23 @@ function mapScopeError(err: unknown): never {
   throw err
 }
 
+async function withDirectoryMeta(
+  entry: TrustedFolderDirEntry,
+  readDir: (path: string) => Promise<Array<{ name?: string }>>,
+  stat: (path: string) => Promise<{ mtime: Date | null }>
+): Promise<TrustedFolderDirEntry> {
+  try {
+    const [children, info] = await Promise.all([readDir(entry.path), stat(entry.path)])
+    return {
+      ...entry,
+      childCount: children.filter((child) => Boolean(child.name)).length,
+      modifiedMs: info.mtime ? info.mtime.getTime() : undefined,
+    }
+  } catch {
+    return entry
+  }
+}
+
 /** Tauri dialog + fs implementation registered by desktop and mobile shells. */
 export const tauriTrustedFolderFs: TrustedFolderFsAPI = {
   async pickDirectory() {
@@ -30,15 +48,36 @@ export const tauriTrustedFolderFs: TrustedFolderFsAPI = {
 
   async listDir(path) {
     try {
-      const { readDir } = await import('@tauri-apps/plugin-fs')
+      const { readDir, stat } = await import('@tauri-apps/plugin-fs')
       const entries = await readDir(path)
-      return entries
+      const mapped: TrustedFolderDirEntry[] = entries
         .filter((entry) => Boolean(entry.name))
         .map((entry) => {
           const name = entry.name ?? ''
           const kind = entry.isDirectory ? 'directory' : 'file'
           return { name, path: joinChild(path, name), kind }
         })
+      const directories = mapped.filter((entry) => entry.kind === 'directory')
+      if (directories.length === 0) return mapped
+      const enriched = await mapPool(directories, 8, (entry) =>
+        withDirectoryMeta(entry, readDir, stat)
+      )
+      const byPath = new Map(enriched.map((entry) => [entry.path, entry]))
+      return mapped.map((entry) => byPath.get(entry.path) ?? entry)
+    } catch (err) {
+      mapScopeError(err)
+    }
+  },
+
+  async statPath(path) {
+    try {
+      const { stat } = await import('@tauri-apps/plugin-fs')
+      const info = await stat(path)
+      return {
+        size: info.size,
+        modifiedMs: info.mtime ? info.mtime.getTime() : null,
+        isDirectory: info.isDirectory,
+      }
     } catch (err) {
       mapScopeError(err)
     }
