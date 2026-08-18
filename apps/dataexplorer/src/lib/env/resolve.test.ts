@@ -111,6 +111,21 @@ describe('resolveEnvTemplates', () => {
     expect(result).toEqual({ text: '42', unresolved: [] })
   })
 
+  it('resolves compact $pick from a preloaded ds.Class.Attr list', () => {
+    const result = resolveEnvTemplates(
+      '{{$pick|from:ds.Employee.ID}}',
+      {},
+      { lists: { 'ds.Employee.ID': ['only'] } }
+    )
+    expect(result).toEqual({ text: 'only', unresolved: [] })
+  })
+
+  it('leaves $pick from ds.Class.Attr unresolved when the list was not loaded', () => {
+    const result = resolveEnvTemplates('{{$pick|from:ds.Employee.ID}}', {})
+    expect(result.text).toBe('{{$pick|from:ds.Employee.ID}}')
+    expect(result.unresolved).toEqual(['$pick|from:ds.Employee.ID'])
+  })
+
   it('leaves $pick with missing $lists unresolved', () => {
     const result = resolveEnvTemplates('{{$pick | from:$lists.companyKeys}}', {})
     expect(result.text).toBe('{{$pick | from:$lists.companyKeys}}')

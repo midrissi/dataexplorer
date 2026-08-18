@@ -1,13 +1,15 @@
 import { api } from '~/lib/api'
+import { getCurrentBaseId } from '~/lib/storage'
+import { useListsStore } from '~/store/lists'
 import {
   collectInlineListRefs,
+  collectReferencedPickListNames,
+  collectTemplateTexts,
   createPickListValuesCache,
   PICK_LIST_DEFAULT_LIMIT,
   type PickListDistinctLoader,
   stringifyDistinctValue,
-} from '~/lib/env'
-import { getCurrentBaseId } from '~/lib/storage'
-import { useListsStore } from '~/store/lists'
+} from './pick-lists'
 
 const inlineListValuesCache = createPickListValuesCache()
 
@@ -82,11 +84,11 @@ export function ensureCurrentPickLists(names: readonly string[]) {
 }
 
 /**
- * Load distinct values for inline `Dataclass.Attribute` references found in
+ * Load distinct values for inline `ds.Dataclass.Attribute` references found in
  * template text(s) and return a map ready to merge into `ResolveEnvOptions.lists`.
  *
  * Usage:
- *   const inlineLists = await loadInlineListRefs(['{{$pick | from:Employee.ID}}'])
+ *   const inlineLists = await loadInlineListRefs(['{{$pick | from:ds.Employee.ID}}'])
  *   resolveEnvTemplates(text, map, { lists: { ...namedLists, ...inlineLists } })
  */
 export async function loadInlineListRefs(
@@ -121,4 +123,47 @@ export async function loadInlineListRefs(
     }
   }
   return out
+}
+
+function uniqueReferencedPickListNames(texts: readonly string[]): string[] {
+  const out: string[] = []
+  const seen = new Set<string>()
+  for (const text of texts) {
+    for (const name of collectReferencedPickListNames(text)) {
+      if (seen.has(name)) continue
+      seen.add(name)
+      out.push(name)
+    }
+  }
+  return out
+}
+
+/**
+ * Prefetch named `$lists` and inline `ds.Class.Attr` values referenced by templates.
+ * Used by entity create/update so `$pick | from:ds.Employee.ID` resolves the same as anonymize.
+ */
+export async function loadListsForTemplateTexts(
+  texts: readonly string[]
+): Promise<Record<string, readonly string[]>> {
+  if (texts.length === 0) return useListsStore.getState().getPickListsResolveMap()
+
+  const namedNames = uniqueReferencedPickListNames(texts)
+  const [inlineLists, namedResult] = await Promise.all([
+    loadInlineListRefs(texts),
+    namedNames.length > 0
+      ? ensureCurrentPickLists(namedNames)
+      : Promise.resolve({ lists: {} as Record<string, readonly string[]> }),
+  ])
+  return {
+    ...useListsStore.getState().getPickListsResolveMap(),
+    ...namedResult.lists,
+    ...inlineLists,
+  }
+}
+
+/** Collect template strings from one or more JSON-compatible values, then prefetch lists. */
+export async function loadListsForValues(
+  values: readonly unknown[]
+): Promise<Record<string, readonly string[]>> {
+  return loadListsForTemplateTexts(values.flatMap(collectTemplateTexts))
 }

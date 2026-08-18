@@ -48,6 +48,7 @@ export {
   collectInlineListRefs,
   collectPickListNamesFromPlan,
   collectReferencedPickListNames,
+  collectTemplateTexts,
   createEmptyDataclassPickList,
   createEmptyHardcodedPickList,
   createEmptyPickListDeclaration,
@@ -80,6 +81,8 @@ export {
 export {
   ensureCurrentPickLists,
   loadInlineListRefs,
+  loadListsForTemplateTexts,
+  loadListsForValues,
   loadPickListDistinctValues,
 } from './pick-lists-runtime'
 export type { EnvTemplateSegment } from './resolve'
@@ -88,6 +91,7 @@ export {
   collectUnresolved,
   ENV_TEMPLATE_RE,
   parseEnvTemplateSegments,
+  type ResolveEnvDeepWithThisOptions,
   resolveEnvTemplates,
   resolveEnvTemplatesDeep,
   resolveEnvTemplatesDeepWithThis,

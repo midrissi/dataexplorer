@@ -5,6 +5,7 @@ import {
   collectInlineListRefs,
   collectPickListNamesFromPlan,
   collectReferencedPickListNames,
+  collectTemplateTexts,
   createPickListValuesCache,
   isValidPickListName,
   listDeclaredPickListNames,
@@ -187,6 +188,19 @@ describe('collectInlineListRefs', () => {
         attribute: 'ID',
       }),
     ])
+  })
+})
+
+describe('collectTemplateTexts', () => {
+  it('walks nested objects and arrays for {{…}} strings', () => {
+    expect(
+      collectTemplateTexts({
+        a: '{{$pick|from:ds.Employee.ID}}',
+        b: 'plain',
+        nested: [{ c: '{{$faker.person.firstName}}' }],
+      })
+    ).toEqual(['{{$pick|from:ds.Employee.ID}}', '{{$faker.person.firstName}}'])
+    expect(collectTemplateTexts({ a: 1, b: 'ok' })).toEqual([])
   })
 })
 
