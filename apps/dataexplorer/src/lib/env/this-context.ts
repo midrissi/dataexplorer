@@ -145,11 +145,11 @@ export function resolveThisPath(
 }
 
 /** String form for text substitution. Returns `null` when the value still embeds templates. */
-export function stringifyThisValue(value: unknown): string | null {
+export function stringifyThisValue(value: unknown, allowTemplates = false): string | null {
   if (value === undefined) return null
   if (value === null) return 'null'
   if (typeof value === 'string') {
-    if (stringHasEnvTemplate(value)) return null
+    if (!allowTemplates && stringHasEnvTemplate(value)) return null
     return value
   }
   if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') {
@@ -158,7 +158,7 @@ export function stringifyThisValue(value: unknown): string | null {
   try {
     const json = JSON.stringify(value)
     if (json === undefined) return null
-    if (stringHasEnvTemplate(json)) return null
+    if (!allowTemplates && stringHasEnvTemplate(json)) return null
     return json
   } catch {
     return null

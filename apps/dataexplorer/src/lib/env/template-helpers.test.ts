@@ -179,6 +179,14 @@ describe('resolveHelperTemplate', () => {
     })
   })
 
+  it('keeps first/last object fields whose args are not transform arity', () => {
+    const ok = resolveHelperTemplate('$object', [
+      { name: 'first', args: ['Ada'] },
+      { name: 'last', args: ['Lovelace'] },
+    ])
+    expect(ok?.structured).toEqual({ first: 'Ada', last: 'Lovelace' })
+  })
+
   it('rejects empty object (no fields)', () => {
     expect(
       resolveHelperTemplate('$object', [

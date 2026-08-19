@@ -5,6 +5,7 @@ import {
   extractGeneratorOptions,
   hasGeneratorOptionFilters,
   TRANSFORM_FILTER_NAMES,
+  transformAllowsEmbeddedTemplates,
 } from './template-filters'
 import {
   isHelperTemplateKey,
@@ -143,7 +144,10 @@ export function resolveEnvTemplates(
         pushUnresolved(seen, unresolved, label)
         return raw
       }
-      const asText = stringifyThisValue(hit.value)
+      const asText = stringifyThisValue(
+        hit.value,
+        transformAllowsEmbeddedTemplates(extracted.transforms)
+      )
       if (asText === null) {
         pushUnresolved(seen, unresolved, label)
         return raw

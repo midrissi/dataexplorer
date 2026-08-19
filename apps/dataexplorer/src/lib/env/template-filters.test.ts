@@ -94,6 +94,72 @@ describe('applyTransforms', () => {
       ])
     ).toBe('HELLO_WORLD')
   })
+
+  it('replaces and unwraps mustache leftovers', () => {
+    expect(applyTransforms('{{grant.kihn@4d.com}}', [{ name: 'unwrap', args: [] }])).toBe(
+      'grant.kihn@4d.com'
+    )
+    expect(applyTransforms('aa-bb-aa', [{ name: 'replace', args: ['aa', 'xx'] }])).toBe('xx-bb-xx')
+    expect(applyTransforms('aa-bb-aa', [{ name: 'replace_first', args: ['aa', 'xx'] }])).toBe(
+      'xx-bb-aa'
+    )
+    expect(applyTransforms('aa-bb-aa', [{ name: 'replace', args: ['aa', ''] }])).toBe('-bb-')
+    expect(applyTransforms('hello', [{ name: 'remove', args: ['l'] }])).toBe('heo')
+  })
+
+  it('slices and takes characters', () => {
+    expect(applyTransforms('grant.kihn', [{ name: 'substring', args: ['0', '5'] }])).toBe('grant')
+    expect(applyTransforms('grant.kihn', [{ name: 'slice', args: ['6'] }])).toBe('kihn')
+    expect(applyTransforms('grant.kihn', [{ name: 'first', args: ['5'] }])).toBe('grant')
+    expect(applyTransforms('grant.kihn', [{ name: 'last', args: [] }])).toBe('n')
+    expect(applyTransforms('grant.kihn', [{ name: 'drop', args: ['6'] }])).toBe('kihn')
+    expect(applyTransforms('grant.kihn@4d.com', [{ name: 'take_before', args: ['@'] }])).toBe(
+      'grant.kihn'
+    )
+    expect(applyTransforms('grant.kihn@4d.com', [{ name: 'take_after', args: ['@'] }])).toBe(
+      '4d.com'
+    )
+  })
+
+  it('applies padding, wrap, and empty fallback', () => {
+    expect(applyTransforms('ab', [{ name: 'pad_start', args: ['4', '0'] }])).toBe('00ab')
+    expect(applyTransforms('ab', [{ name: 'pad_end', args: ['4', '.'] }])).toBe('ab..')
+    expect(applyTransforms('ab', [{ name: 'pad', args: ['5', '-'] }])).toBe('-ab--')
+    expect(applyTransforms('kihn', [{ name: 'wrap', args: ['<', '>'] }])).toBe('<kihn>')
+    expect(applyTransforms('  ', [{ name: 'default', args: ['n/a'] }])).toBe('n/a')
+    expect(applyTransforms('Ada', [{ name: 'append', args: [' Lovelace'] }])).toBe('Ada Lovelace')
+    expect(applyTransforms('World', [{ name: 'prepend', args: ['Hello '] }])).toBe('Hello World')
+    expect(applyTransforms('ha', [{ name: 'repeat', args: ['3'] }])).toBe('hahaha')
+  })
+
+  it('applies extra case and encoding transforms', () => {
+    expect(applyTransforms('hello world', [{ name: 'capitalize', args: [] }])).toBe('Hello world')
+    expect(applyTransforms('hello world', [{ name: 'title', args: [] }])).toBe('Hello World')
+    expect(applyTransforms('ab', [{ name: 'reverse', args: [] }])).toBe('ba')
+    expect(applyTransforms('Hello World', [{ name: 'slug', args: [] }])).toBe('hello-world')
+    expect(applyTransforms('Ada Lovelace', [{ name: 'initials', args: [] }])).toBe('AL')
+    expect(applyTransforms('  a   b  ', [{ name: 'squeeze', args: [] }])).toBe('a b')
+    expect(applyTransforms('a\nb\r\nc', [{ name: 'strip_newlines', args: [] }])).toBe('abc')
+    expect(applyTransforms('hey', [{ name: 'length', args: [] }])).toBe('3')
+    expect(applyTransforms('a&b', [{ name: 'escape', args: [] }])).toBe('a&amp;b')
+    expect(applyTransforms('a%20b', [{ name: 'url_decode', args: [] }])).toBe('a b')
+    expect(applyTransforms('hi', [{ name: 'truncate', args: ['10'] }])).toBe('hi')
+    expect(applyTransforms('one two three', [{ name: 'truncatewords', args: ['2'] }])).toBe(
+      'one two...'
+    )
+  })
+
+  it('extracts replace as a transform', () => {
+    expect(extractGeneratorOptions([{ name: 'replace', args: ['{{', ''] }])).toEqual({
+      options: {},
+      transforms: [{ name: 'replace', args: ['{{', ''] }],
+    })
+    expect(extractGeneratorOptions([{ name: 'replace', args: [] }])).toBeNull()
+    expect(extractGeneratorOptions([{ name: 'slice', args: ['1', '3'] }])).toEqual({
+      options: {},
+      transforms: [{ name: 'substring', args: ['1', '3'] }],
+    })
+  })
 })
 
 describe('hasGeneratorOptionFilters', () => {
