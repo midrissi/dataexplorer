@@ -38,15 +38,96 @@ export function parseTemplateExpression(inner: string): EnvTemplateExpression | 
     }
     const name = part.slice(0, colon).trim()
     if (!name) continue
-    const argsRaw = part.slice(colon + 1)
-    const args = argsRaw
-      .split(',')
-      .map((a) => a.trim())
-      .filter((a) => a.length > 0)
-    filters.push({ name, args })
+    filters.push({ name, args: parseFilterArgs(part.slice(colon + 1)) })
   }
 
   return { key, filters }
+}
+
+/**
+ * Parse `arg1, arg2` after a filter colon.
+ * Supports `"quoted, args"`, empty `""`, and escapes (`\,` `\n` `\t` `\r` `\\` `\x7b` `\u007b`).
+ * Unquoted empty segments are dropped (`between:10, 100` still works).
+ */
+export function parseFilterArgs(raw: string): string[] {
+  const args: string[] = []
+  let i = 0
+  const n = raw.length
+
+  const skipWs = () => {
+    while (i < n && (raw[i] === ' ' || raw[i] === '\t')) i += 1
+  }
+
+  while (i < n) {
+    skipWs()
+    if (i >= n) break
+    if (raw[i] === ',') {
+      i += 1
+      continue
+    }
+
+    if (raw[i] === '"') {
+      i += 1
+      let text = ''
+      while (i < n) {
+        const ch = raw[i]
+        if (ch === '"') {
+          i += 1
+          break
+        }
+        if (ch === '\\') {
+          const decoded = readEscape(raw, i)
+          text += decoded.char
+          i = decoded.next
+          continue
+        }
+        text += ch
+        i += 1
+      }
+      args.push(text)
+      skipWs()
+      if (raw[i] === ',') i += 1
+      continue
+    }
+
+    let text = ''
+    while (i < n && raw[i] !== ',') {
+      if (raw[i] === '\\') {
+        const decoded = readEscape(raw, i)
+        text += decoded.char
+        i = decoded.next
+        continue
+      }
+      text += raw[i]
+      i += 1
+    }
+    const trimmed = text.trim()
+    if (trimmed.length > 0) args.push(trimmed)
+    if (raw[i] === ',') i += 1
+  }
+
+  return args
+}
+
+function readEscape(src: string, i: number): { char: string; next: number } {
+  const next = src[i + 1]
+  if (next === undefined) return { char: '\\', next: i + 1 }
+  if (next === 'n') return { char: '\n', next: i + 2 }
+  if (next === 't') return { char: '\t', next: i + 2 }
+  if (next === 'r') return { char: '\r', next: i + 2 }
+  if (next === 'u') {
+    const hex = src.slice(i + 2, i + 6)
+    if (/^[0-9a-fA-F]{4}$/.test(hex)) {
+      return { char: String.fromCharCode(Number.parseInt(hex, 16)), next: i + 6 }
+    }
+  }
+  if (next === 'x') {
+    const hex = src.slice(i + 2, i + 4)
+    if (/^[0-9a-fA-F]{2}$/.test(hex)) {
+      return { char: String.fromCharCode(Number.parseInt(hex, 16)), next: i + 4 }
+    }
+  }
+  return { char: next, next: i + 2 }
 }
 
 /** Base variable key from a brace interior (strips `| filters`). */

@@ -28,6 +28,8 @@
     "../dataexplorer/src/**/*test-helper*",
     "../dataexplorer/src/test-setup.ts",
     "../dataexplorer/src/test-rest-mock.ts",
+    "../desktop/src/**/*.test.ts",
+    "../desktop/src/**/*.test.tsx",
     "**/*.test.ts",
     "**/*.test.tsx"
   ],

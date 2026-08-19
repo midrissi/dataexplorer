@@ -84,6 +84,9 @@ describe('resolveThisPath', () => {
 describe('stringifyThisValue', () => {
   it('rejects strings that still contain templates', () => {
     expect(stringifyThisValue('{{$faker.person.firstName}}')).toBeNull()
+    expect(stringifyThisValue('{{$faker.person.firstName}}', true)).toBe(
+      '{{$faker.person.firstName}}'
+    )
     expect(stringifyThisValue('Ada')).toBe('Ada')
     expect(stringifyThisValue(3)).toBe('3')
     expect(stringifyThisValue({ a: 1 })).toBe('{"a":1}')
@@ -112,6 +115,15 @@ describe('$this in resolveEnvTemplates', () => {
     const result = resolveEnvTemplates('{{$this.missing}}', {}, { this: { a: 1 } })
     expect(result.text).toBe('{{$this.missing}}')
     expect(result.unresolved).toEqual(['$this.missing'])
+  })
+
+  it('unwraps $this values that still look like templates', () => {
+    const result = resolveEnvTemplates(
+      '{{$this.email | unwrap}}',
+      {},
+      { this: { email: '{{grant.kihn@example.com}}' } }
+    )
+    expect(result).toEqual({ text: 'grant.kihn@example.com', unresolved: [] })
   })
 })
 

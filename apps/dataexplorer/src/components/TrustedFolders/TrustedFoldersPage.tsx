@@ -1,39 +1,35 @@
-import { Button, useConfirm, useToast } from '@4d/ui'
+import { Button, useConfirm } from '@4d/ui'
 import { FolderPlus, FolderTree } from 'lucide-react'
 import { useState } from 'react'
-import { EmptyPanel, EmptyPanelAction } from '~/components/EmptyPanel'
+import { EmptyPanel } from '~/components/EmptyPanel'
 import { ResizableHandle } from '~/components/ResizablePanel'
 import { TrustedFolderAddDialog } from '~/components/TrustedFolders/TrustedFolderAddDialog'
+import { TrustedFolderEmptyPick } from '~/components/TrustedFolders/TrustedFolderEmptyPick'
 import { TrustedFolderExplorer } from '~/components/TrustedFolders/TrustedFolderExplorer'
 import { TrustedFolderSidebar } from '~/components/TrustedFolders/TrustedFolderSidebar'
+import { usePickTrustedFolder } from '~/components/TrustedFolders/usePickTrustedFolder'
 import { useTranslation } from '~/i18n'
-import {
-  getTrustedFolderFsAPI,
-  hasTrustedFolderFs,
-  TrustedFolderError,
-} from '~/lib/trusted-folders'
+import { hasTrustedFolderFs } from '~/lib/trusted-folders'
 import { clampSidebarWidth } from '~/lib/trusted-folders/ui-state'
 import { useTrustedFoldersStore } from '~/store/trusted-folders'
 
 export function TrustedFoldersPage() {
   const { t } = useTranslation()
-  const toast = useToast()
   const { confirm, ConfirmDialog } = useConfirm()
   const revision = useTrustedFoldersStore((s) => s.revision)
   const getFolders = useTrustedFoldersStore((s) => s.getFolders)
-  const addFolder = useTrustedFoldersStore((s) => s.addFolder)
   const updateFolder = useTrustedFoldersStore((s) => s.updateFolder)
   const removeFolder = useTrustedFoldersStore((s) => s.removeFolder)
   const getUi = useTrustedFoldersStore((s) => s.getUi)
   const setSelectedFolderId = useTrustedFoldersStore((s) => s.setSelectedFolderId)
   const persistSidebarWidth = useTrustedFoldersStore((s) => s.setSidebarWidth)
+  const { pickFolder, pendingPath, setPendingPath, confirmPending } = usePickTrustedFolder()
   void revision
 
   const folders = getFolders()
   const ui = getUi()
   const selectedId = ui.selectedFolderId
   const selected = folders.find((folder) => folder.id === selectedId) ?? folders[0] ?? null
-  const [pendingPath, setPendingPath] = useState<string | null>(null)
   const [sidebarWidth, setSidebarWidth] = useState(ui.sidebarWidth)
 
   const native = hasTrustedFolderFs()
@@ -51,25 +47,6 @@ export function TrustedFoldersPage() {
       variant: 'destructive',
     })
     if (ok) removeFolder(id)
-  }
-
-  const pickFolder = async () => {
-    const fs = getTrustedFolderFsAPI()
-    if (!fs) return
-    try {
-      const path = await fs.pickDirectory()
-      if (!path) return
-      setPendingPath(path)
-    } catch (err) {
-      const code = err instanceof TrustedFolderError ? err.code : null
-      toast({
-        title:
-          code === 'outside-scope'
-            ? t('trustedFolders.errorOutsideScope')
-            : t('trustedFolders.errorPick'),
-        variant: 'destructive',
-      })
-    }
   }
 
   return (
@@ -91,7 +68,7 @@ export function TrustedFoldersPage() {
               type="button"
               variant="ghost"
               size="sm"
-              className="h-6 px-2 text-[11px]"
+              className="h-6 px-2 text-[11px] text-muted-foreground"
               onClick={() => void pickFolder()}
             >
               <FolderPlus className="mr-1 h-3.5 w-3.5" aria-hidden />
@@ -109,18 +86,7 @@ export function TrustedFoldersPage() {
             className="h-full min-h-0"
           />
         ) : folders.length === 0 ? (
-          <EmptyPanel
-            icon={FolderTree}
-            title={t('trustedFolders.emptyTitle')}
-            description={t('trustedFolders.emptyDescription')}
-            size="lg"
-            className="h-full min-h-0"
-            action={
-              <EmptyPanelAction icon={FolderPlus} onClick={() => void pickFolder()}>
-                {t('trustedFolders.add')}
-              </EmptyPanelAction>
-            }
-          />
+          <TrustedFolderEmptyPick onPick={() => void pickFolder()} />
         ) : (
           <div
             className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row"
@@ -155,13 +121,11 @@ export function TrustedFoldersPage() {
       <TrustedFolderAddDialog
         open={pendingPath != null}
         path={pendingPath ?? ''}
-        onOpenChange={(open) => {
-          if (!open) setPendingPath(null)
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setPendingPath(null)
         }}
         onConfirm={(alias) => {
-          if (!pendingPath) return
-          addFolder({ path: pendingPath, alias })
-          setPendingPath(null)
+          confirmPending(alias)
         }}
       />
     </div>

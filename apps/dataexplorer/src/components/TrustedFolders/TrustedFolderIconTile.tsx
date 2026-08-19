@@ -42,7 +42,7 @@ export function TrustedFolderIconTile({
       className={cn(
         'flex w-full min-w-0 flex-col items-center gap-1 rounded-lg border border-transparent p-2 text-center transition-colors duration-fast',
         'hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        selected && 'border-border bg-muted ring-1 ring-ring/60'
+        selected && 'border-primary/30 bg-primary/10 ring-1 ring-primary/25'
       )}
       onClick={() => onSelect(entry)}
       onDoubleClick={() => {

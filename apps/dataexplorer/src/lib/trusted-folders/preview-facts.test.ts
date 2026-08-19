@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'bun:test'
-import { buildPreviewFacts, formatModifiedAt, isUsableImageSize } from './preview-facts'
+import {
+  buildPreviewFacts,
+  formatModifiedAt,
+  isUsableImageSize,
+  PREVIEW_FACT_PLACEHOLDER,
+} from './preview-facts'
 import type { TrustedFolderDirEntry } from './types'
 
 const t = (key: string, params?: Record<string, string | number>) => {
@@ -49,14 +54,19 @@ describe('buildPreviewFacts', () => {
       formatBytes,
       locale: 'en-US',
     })
+    expect(facts.map((row) => row.id)).toEqual(['contents', 'size', 'modified'])
     expect(facts.find((row) => row.id === 'contents')?.value).toBe(
       'trustedFolders.folderCountOne · trustedFolders.fileCountOne'
     )
-    expect(facts.find((row) => row.id === 'size')?.value).toBe('2048B')
-    expect(facts.some((row) => row.id === 'modified')).toBe(true)
+    expect(facts.find((row) => row.id === 'size')).toEqual({
+      id: 'size',
+      label: 'trustedFolders.size',
+      value: '2048B',
+    })
+    expect(facts.some((row) => row.id === 'modified' && !row.pending)).toBe(true)
   })
 
-  it('falls back to childCount when the listing is not ready', () => {
+  it('reserves folder slots while the listing is not ready', () => {
     const facts = buildPreviewFacts({
       entry: dir('Yellow', { childCount: 12 }),
       children: null,
@@ -66,11 +76,13 @@ describe('buildPreviewFacts', () => {
       locale: 'en',
     })
     expect(facts).toEqual([
-      { id: 'items', label: 'trustedFolders.items', value: 'trustedFolders.itemCount:12' },
+      { id: 'contents', label: 'trustedFolders.contents', value: 'trustedFolders.itemCount:12' },
+      { id: 'size', label: 'trustedFolders.size', pending: true },
+      { id: 'modified', label: 'trustedFolders.modified', pending: true },
     ])
   })
 
-  it('shows empty contents for an empty listing', () => {
+  it('shows empty contents for an empty listing without dropping rows', () => {
     const facts = buildPreviewFacts({
       entry: dir('Yellow', { childCount: 0 }),
       children: [],
@@ -79,11 +91,15 @@ describe('buildPreviewFacts', () => {
       formatBytes,
       locale: 'en',
     })
-    expect(facts[0]).toEqual({
-      id: 'contents',
-      label: 'trustedFolders.contents',
-      value: 'trustedFolders.emptyFolderBadge',
-    })
+    expect(facts).toEqual([
+      {
+        id: 'contents',
+        label: 'trustedFolders.contents',
+        value: 'trustedFolders.emptyFolderBadge',
+      },
+      { id: 'size', label: 'trustedFolders.size', value: PREVIEW_FACT_PLACEHOLDER },
+      { id: 'modified', label: 'trustedFolders.modified', value: PREVIEW_FACT_PLACEHOLDER },
+    ])
   })
 
   it('includes size, type, and image dimensions for files', () => {
@@ -98,5 +114,23 @@ describe('buildPreviewFacts', () => {
     expect(facts.map((row) => row.id)).toEqual(['size', 'dimensions', 'type', 'modified'])
     expect(facts.find((row) => row.id === 'dimensions')?.value).toBe('1920x1080')
     expect(facts.find((row) => row.id === 'type')?.value).toBe('image/png')
+  })
+
+  it('reserves image dimensions and file size until they are known', () => {
+    const facts = buildPreviewFacts({
+      entry: file('car.png'),
+      children: null,
+      dimensions: null,
+      t,
+      formatBytes,
+      locale: 'en',
+      statPending: true,
+    })
+    expect(facts).toEqual([
+      { id: 'size', label: 'trustedFolders.size', pending: true },
+      { id: 'dimensions', label: 'trustedFolders.dimensions', pending: true },
+      { id: 'type', label: 'trustedFolders.type', value: 'image/png' },
+      { id: 'modified', label: 'trustedFolders.modified', pending: true },
+    ])
   })
 })

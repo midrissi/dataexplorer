@@ -1,7 +1,9 @@
 import { Button, cn, Label } from '@4d/ui'
-import { FileText, Loader2, Upload, X } from 'lucide-react'
+import { Check, File, FileText, Loader2, Upload, X } from 'lucide-react'
 import { useCallback, useRef, useState } from 'react'
 import { BinaryObjectViewer } from '~/components/BinaryObjectViewer'
+import { EmptyPanel, EmptyPanelAction } from '~/components/EmptyPanel'
+import { EntityUploadEmptyPanel } from '~/components/EntityUploadEmptyPanel'
 import { TrustedFolderUploadButton } from '~/components/TrustedFolders/TrustedFolderUploadButton'
 import { useTranslation } from '~/i18n'
 import { api } from '~/lib/api'
@@ -109,15 +111,17 @@ export function BlobField({
         ) : (
           <section
             className={cn(
-              'flex flex-col items-center justify-center rounded-md border-2 border-muted-foreground/25 border-dashed p-4 transition-colors',
-              isDragging && 'border-primary bg-primary/5',
-              isEditing && !isReadonly && 'cursor-pointer hover:border-primary/50'
+              'rounded-lg transition-colors',
+              isDragging && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+              isEditing && !isReadonly && 'cursor-pointer'
             )}
             onDragEnter={handleDragEnter}
             onDragLeave={handleDragLeave}
             onDragOver={handleDragOver}
             onDrop={handleDrop}
-            onClick={() => {
+            onClick={(event) => {
+              const el = event.target instanceof Element ? event.target : null
+              if (el?.closest('[role="dialog"]')) return
               if (isEditing && !isReadonly && !uploading) fileInputRef.current?.click()
             }}
             onKeyDown={(e) => {
@@ -131,112 +135,80 @@ export function BlobField({
             aria-label={t('entity.fileDropZoneAria')}
           >
             {hasUpload || fileName ? (
-              <>
-                <p className="text-muted-foreground text-sm">
-                  {fileName ?? t('entity.fileUploaded')}
-                </p>
-                {existingBlobUrl && !fileName && (
-                  <a
-                    href={existingBlobUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="mt-2 inline-flex items-center gap-1.5 rounded-md border bg-muted/30 px-2 py-1 text-xs transition-colors hover:bg-muted"
-                    title={t('common.openInNewTab')}
-                  >
-                    <FileText className="h-3.5 w-3.5" />
-                    {t('entity.downloadBlob')}
-                  </a>
-                )}
-                {isEditing && !isReadonly && (
-                  <div className="mt-2 flex gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        fileInputRef.current?.click()
-                      }}
-                      disabled={uploading}
-                      className="h-6 gap-1 px-2 text-xs"
-                    >
-                      {uploading ? (
-                        <>
-                          <Loader2 className="h-3 w-3 animate-spin" />
-                          {t('entity.uploading')}
-                        </>
-                      ) : (
-                        <>
-                          <Upload className="h-3 w-3" />
-                          {t('entity.replace')}
-                        </>
-                      )}
-                    </Button>
-                    <TrustedFolderUploadButton
-                      disabled={uploading}
-                      size="xs"
-                      onFile={(file) => void handleFileUpload(file)}
-                    />
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        handleRemove()
-                      }}
-                      disabled={uploading}
-                      className="h-6 gap-1 px-2 text-destructive text-xs"
-                    >
-                      <X className="h-3 w-3" />
-                      {t('common.remove')}
-                    </Button>
-                  </div>
-                )}
-              </>
-            ) : (
-              <>
-                <Upload className="mb-2 h-8 w-8 text-muted-foreground" />
-                <p className="mb-2 text-muted-foreground text-sm">
-                  {isDragging ? t('entity.dropFileHere') : t('entity.noFile')}
-                </p>
-                {isEditing && !isReadonly && (
+              <EmptyPanel
+                icon={File}
+                badgeIcon={Check}
+                badgeTone="primary"
+                title={fileName ?? t('entity.fileUploaded')}
+                ghost="none"
+                bordered
+                size="sm"
+                className="min-h-28 w-full"
+                contentClassName="max-w-xs"
+                action={
                   <>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        fileInputRef.current?.click()
-                      }}
-                      disabled={uploading}
-                      className="h-6 gap-1 px-2 text-xs"
-                    >
-                      {uploading ? (
-                        <>
-                          <Loader2 className="h-3 w-3 animate-spin" />
-                          {t('entity.uploading')}
-                        </>
-                      ) : (
-                        <>
-                          <Upload className="h-3 w-3" />
-                          {t('entity.uploadFile')}
-                        </>
-                      )}
-                    </Button>
-                    <TrustedFolderUploadButton
-                      disabled={uploading}
-                      size="xs"
-                      onFile={(file) => void handleFileUpload(file)}
-                    />
-                    <p className="mt-2 text-muted-foreground text-xs">
-                      {t('entity.orDragAndDropHere')}
-                    </p>
+                    {existingBlobUrl && !fileName ? (
+                      <a
+                        href={existingBlobUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="inline-flex h-6 items-center gap-1 rounded-md border border-border bg-background px-2 text-xs transition-colors hover:bg-muted"
+                        title={t('common.openInNewTab')}
+                      >
+                        <FileText className="h-3 w-3" />
+                        {t('entity.downloadBlob')}
+                      </a>
+                    ) : null}
+                    {isEditing && !isReadonly ? (
+                      <>
+                        <EmptyPanelAction
+                          icon={uploading ? Loader2 : Upload}
+                          disabled={uploading}
+                          className={uploading ? '[&_svg]:animate-spin' : undefined}
+                          onClick={(event) => {
+                            event.stopPropagation()
+                            fileInputRef.current?.click()
+                          }}
+                        >
+                          {uploading ? t('entity.uploading') : t('entity.replace')}
+                        </EmptyPanelAction>
+                        <TrustedFolderUploadButton
+                          disabled={uploading}
+                          size="xs"
+                          onFile={(file) => void handleFileUpload(file)}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="xs"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            handleRemove()
+                          }}
+                          disabled={uploading}
+                          className="text-destructive hover:text-destructive"
+                        >
+                          <X />
+                          {t('common.remove')}
+                        </Button>
+                      </>
+                    ) : null}
                   </>
-                )}
-              </>
+                }
+              />
+            ) : (
+              <EntityUploadEmptyPanel
+                variant="file"
+                isDragging={isDragging}
+                uploading={uploading}
+                showActions={isEditing && !isReadonly}
+                onBrowse={(event) => {
+                  event.stopPropagation()
+                  fileInputRef.current?.click()
+                }}
+                onTrustedFile={(file) => void handleFileUpload(file)}
+              />
             )}
           </section>
         )}

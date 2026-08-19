@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { cn } from '../lib/utils'
 
 export type SegmentedControlOption<T extends string> = {
@@ -12,7 +12,7 @@ export type SegmentedControlOption<T extends string> = {
 export type SegmentedControlProps<T extends string> = {
   value: T
   options: SegmentedControlOption<T>[]
-  onValueChange: (value: T) => void
+  onValueChange: (value: T, event: MouseEvent<HTMLButtonElement>) => void
   className?: string
   /** Stretch segments evenly across the available width. */
   fullWidth?: boolean
@@ -23,6 +23,7 @@ export type SegmentedControlProps<T extends string> = {
   size?: 'sm' | 'md'
   /** Accessible name for the group. */
   'aria-label'?: string
+  title?: string
 }
 
 /**
@@ -37,10 +38,12 @@ export function SegmentedControl<T extends string>({
   fullWidth = false,
   size = 'sm',
   'aria-label': ariaLabel,
+  title,
 }: SegmentedControlProps<T>) {
   const md = size === 'md'
   return (
     <fieldset
+      title={title}
       className={cn(
         'm-0 inline-flex w-fit min-w-0 max-w-full flex-wrap items-center gap-0.5 rounded-md border bg-muted/40 p-0.5',
         md ? 'min-h-9' : 'min-h-6 rounded-sm p-px',
@@ -58,7 +61,7 @@ export function SegmentedControl<T extends string>({
             type="button"
             aria-pressed={active}
             aria-label={option.ariaLabel}
-            onClick={() => onValueChange(option.value)}
+            onClick={(event) => onValueChange(option.value, event)}
             className={cn(
               'inline-flex touch-manipulation items-center justify-center gap-1 rounded-sm font-medium transition-colors',
               md ? 'h-8 gap-1.5 px-2.5 text-xs' : 'h-5 px-1.5 text-[11px]',

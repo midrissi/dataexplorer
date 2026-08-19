@@ -734,9 +734,10 @@
 		<field name="role" uuid="5279A0D073F3464A92635653BA247E42" type="10" limiting_length="255" id="7">
 			<field_extra position="6"/>
 		</field>
+		<field name="photo" uuid="713064B20C7B4865A25ED5A6A63FC6B1" type="12" id="8"/>
 		<primary_key field_name="ID" field_uuid="756CB4038F5043FA89898815E30F989A"/>
 		<table_extra>
-			<editor_table_info fields_ordering="2" displayable_fields_count="10">
+			<editor_table_info displayable_fields_count="10">
 				<color red="71" green="119" blue="215" alpha="255"/>
 				<coordinates left="420" top="40" width="196" height="256"/>
 			</editor_table_info>

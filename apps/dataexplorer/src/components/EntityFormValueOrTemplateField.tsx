@@ -1,4 +1,3 @@
-import { dateValueToInputValue } from '@4d/rest'
 import {
   Checkbox,
   DatePicker,
@@ -9,70 +8,25 @@ import {
   TemplatedTextInput,
 } from '@4d/ui'
 import { Braces, CalendarDays, Hash, ToggleLeft } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTemplatedEnvFieldProps } from '~/components/Environments/use-templated-env-field-props'
 import { getIntlLocale, useTranslation } from '~/i18n'
 import {
-  isNumberAttrType,
-  stringHasEnvTemplate,
-  toDateOnlyString,
-} from '~/lib/env/coerce-entity-data'
+  boolDisplayValue,
+  dateDisplayValue,
+  type EntityFormFieldMode,
+  type EntityFormSwitchableKind,
+  numberDisplayValue,
+  toPickerBoolValue,
+  toPickerDateValue,
+  toPickerNumberValue,
+} from '~/lib/entity-form-field-mode'
 import type { EnvTemplateThis } from '~/lib/env/this-context'
 
-type FieldMode = 'value' | 'template'
-type FieldKind = 'number' | 'date' | 'bool'
-
-function fieldKind(attrType: string): FieldKind {
+function fieldKind(attrType: string): Exclude<EntityFormSwitchableKind, 'file'> {
   if (attrType === 'bool') return 'bool'
-  if (isNumberAttrType(attrType)) return 'number'
-  return 'date'
-}
-
-function initialMode(fieldValue: unknown): FieldMode {
-  return typeof fieldValue === 'string' && stringHasEnvTemplate(fieldValue) ? 'template' : 'value'
-}
-
-function dateDisplayValue(fieldValue: unknown): string {
-  if (fieldValue != null && typeof fieldValue === 'string' && stringHasEnvTemplate(fieldValue)) {
-    return fieldValue
-  }
-  return dateValueToInputValue(fieldValue) || (fieldValue != null ? String(fieldValue) : '')
-}
-
-function numberDisplayValue(fieldValue: unknown): string {
-  return fieldValue != null ? String(fieldValue) : ''
-}
-
-function boolDisplayValue(fieldValue: unknown): string {
-  if (fieldValue == null) return ''
-  if (typeof fieldValue === 'boolean') return fieldValue ? 'true' : 'false'
-  return String(fieldValue)
-}
-
-function toPickerDateValue(fieldValue: unknown): string {
-  if (fieldValue == null) return ''
-  if (typeof fieldValue === 'string') {
-    if (stringHasEnvTemplate(fieldValue)) return ''
-    return toDateOnlyString(fieldValue) ?? dateValueToInputValue(fieldValue)
-  }
-  return dateValueToInputValue(fieldValue)
-}
-
-function toPickerNumberValue(fieldValue: unknown): string {
-  if (fieldValue == null) return ''
-  if (typeof fieldValue === 'string' && stringHasEnvTemplate(fieldValue)) return ''
-  const num = typeof fieldValue === 'number' ? fieldValue : Number(fieldValue)
-  return Number.isFinite(num) ? String(num) : ''
-}
-
-function toPickerBoolValue(fieldValue: unknown): boolean {
-  if (typeof fieldValue === 'boolean') return fieldValue
-  if (typeof fieldValue === 'string') {
-    const lower = fieldValue.trim().toLowerCase()
-    if (lower === 'true') return true
-    if (lower === 'false') return false
-  }
-  return false
+  if (attrType === 'date') return 'date'
+  return 'number'
 }
 
 export function EntityFormValueOrTemplateField({
@@ -81,6 +35,8 @@ export function EntityFormValueOrTemplateField({
   fieldId,
   fieldValue,
   thisRoot,
+  mode,
+  onModeChange,
   onFieldChange,
 }: {
   attrName: string
@@ -88,11 +44,12 @@ export function EntityFormValueOrTemplateField({
   fieldId: string
   fieldValue: unknown
   thisRoot: EnvTemplateThis
+  mode: EntityFormFieldMode
+  onModeChange: (next: EntityFormFieldMode, applyToAll: boolean) => void
   onFieldChange: (field: string, value: unknown) => void
 }) {
   const { t, language } = useTranslation()
   const kind = fieldKind(attrType)
-  const [mode, setMode] = useState<FieldMode>(() => initialMode(fieldValue))
   const fieldEnv = useTemplatedEnvFieldProps({
     thisRoot,
     field: { name: attrName, type: attrType },
@@ -112,7 +69,7 @@ export function EntityFormValueOrTemplateField({
     [attrName, t]
   )
 
-  const modeOptions = useMemo((): SegmentedControlOption<FieldMode>[] => {
+  const modeOptions = useMemo((): SegmentedControlOption<EntityFormFieldMode>[] => {
     const templateOption = {
       value: 'template' as const,
       label: t('entity.fieldModeTemplate'),
@@ -152,29 +109,6 @@ export function EntityFormValueOrTemplateField({
     ]
   }, [attrName, kind, t])
 
-  const handleModeChange = (next: FieldMode) => {
-    if (next === mode) return
-    if (next === 'value') {
-      if (kind === 'date') {
-        onFieldChange(attrName, toPickerDateValue(fieldValue) || null)
-      } else if (kind === 'bool') {
-        onFieldChange(attrName, toPickerBoolValue(fieldValue))
-      } else {
-        const raw = toPickerNumberValue(fieldValue)
-        onFieldChange(attrName, raw === '' ? null : raw)
-      }
-    } else {
-      const asText =
-        kind === 'date'
-          ? dateDisplayValue(fieldValue)
-          : kind === 'bool'
-            ? boolDisplayValue(fieldValue)
-            : numberDisplayValue(fieldValue)
-      onFieldChange(attrName, asText === '' ? null : asText)
-    }
-    setMode(next)
-  }
-
   const templateValue =
     kind === 'date'
       ? dateDisplayValue(fieldValue)
@@ -198,8 +132,9 @@ export function EntityFormValueOrTemplateField({
         <SegmentedControl
           value={mode}
           options={modeOptions}
-          onValueChange={handleModeChange}
+          onValueChange={(next, event) => onModeChange(next, event.shiftKey)}
           aria-label={t('entity.fieldModeGroupAria', { field: attrName })}
+          title={t('entity.fieldModeShiftClickHint')}
         />
       </div>
       {mode === 'template' ? (

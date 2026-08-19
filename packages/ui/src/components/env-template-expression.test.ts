@@ -53,6 +53,25 @@ describe('parseTemplateExpression', () => {
       filters: [{ name: 'upper', args: [] }],
     })
   })
+
+  it('parses quoted args, escapes, and empty replacements', () => {
+    expect(parseTemplateExpression('email | replace:"hello, world",hi')).toEqual({
+      key: 'email',
+      filters: [{ name: 'replace', args: ['hello, world', 'hi'] }],
+    })
+    expect(parseTemplateExpression('email | replace:a\\,b,c')).toEqual({
+      key: 'email',
+      filters: [{ name: 'replace', args: ['a,b', 'c'] }],
+    })
+    expect(parseTemplateExpression('email | replace:foo,""')).toEqual({
+      key: 'email',
+      filters: [{ name: 'replace', args: ['foo', ''] }],
+    })
+    expect(parseTemplateExpression('email | replace:\\x7b\\x7b')).toEqual({
+      key: 'email',
+      filters: [{ name: 'replace', args: ['{{'] }],
+    })
+  })
 })
 
 describe('getEnvTemplateBaseKey', () => {

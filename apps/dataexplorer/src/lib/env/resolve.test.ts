@@ -95,6 +95,18 @@ describe('resolveEnvTemplates', () => {
     )
   })
 
+  it('unwraps leftover mustaches and replaces substrings', () => {
+    expect(
+      resolveEnvTemplates('{{email | unwrap}}', { email: '{{grant.kihn@example.com}}' }).text
+    ).toBe('grant.kihn@example.com')
+    expect(resolveEnvTemplates('{{name | replace:a,o}}', { name: 'grant' }).text).toBe('gront')
+    expect(
+      resolveEnvTemplates('{{email | replace:\\x7b\\x7b | replace:\\x7d\\x7d}}', {
+        email: '{{grant.kihn@example.com}}',
+      }).text
+    ).toBe('grant.kihn@example.com')
+  })
+
   it('resolves $pick from a list', () => {
     const result = resolveEnvTemplates('{{$pick | from:only}}', {})
     expect(result).toEqual({ text: 'only', unresolved: [] })

@@ -1,11 +1,26 @@
-import { Skeleton } from '@4d/ui'
+import { cn, Skeleton } from '@4d/ui'
 import { File } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ImageZoomDialog } from '~/components/ImageZoomDialog'
 import { useTranslation } from '~/i18n'
 import { bytesToFile, getTrustedFolderFsAPI } from '~/lib/trusted-folders'
+import {
+  loadPreviewObjectUrl,
+  peekPreviewObjectUrl,
+  releasePreviewObjectUrl,
+  retainPreviewObjectUrl,
+} from '~/lib/trusted-folders/preview-object-url'
 
-export function TrustedFolderImagePreview({
+type PreviewFrame = { path: string; url: string }
+
+async function readTrustedFolderBlob(path: string): Promise<Blob> {
+  const fs = getTrustedFolderFsAPI()
+  if (!fs) throw new Error('no-fs')
+  const file = await fs.readFile(path)
+  return bytesToFile(file.name, file.bytes, file.mime)
+}
+
+function TrustedFolderImagePreviewComponent({
   path,
   compact = false,
   alt = '',
@@ -17,80 +32,125 @@ export function TrustedFolderImagePreview({
   onDimensions?: (size: { width: number; height: number }) => void
 }) {
   const { t } = useTranslation()
-  const [url, setUrl] = useState<string | null>(null)
+  const [frame, setFrame] = useState<PreviewFrame | null>(() => {
+    const url = peekPreviewObjectUrl(path)
+    return url ? { path, url } : null
+  })
+  const [failed, setFailed] = useState(false)
   const [zoomOpen, setZoomOpen] = useState(false)
+  const imgRef = useRef<HTMLImageElement>(null)
   const onDimensionsRef = useRef(onDimensions)
   onDimensionsRef.current = onDimensions
 
   useEffect(() => {
-    setUrl(null)
+    let cancelled = false
+    let retained = false
+    setFailed(false)
     setZoomOpen(false)
-    let revoked = false
-    let objectUrl: string | null = null
+
+    const retain = () => {
+      if (retained) return
+      retainPreviewObjectUrl(path)
+      retained = true
+    }
+
     void (async () => {
-      const fs = getTrustedFolderFsAPI()
-      if (!fs) return
       try {
-        const file = await fs.readFile(path)
-        const blob = bytesToFile(file.name, file.bytes, file.mime)
-        objectUrl = URL.createObjectURL(blob)
-        if (!revoked) setUrl(objectUrl)
+        const url = await loadPreviewObjectUrl(path, () => readTrustedFolderBlob(path))
+        if (cancelled) return
+        retain()
+        setFrame({ path, url })
       } catch {
-        if (!revoked) setUrl(null)
+        if (!cancelled) {
+          setFailed(true)
+          onDimensionsRef.current?.({ width: 0, height: 0 })
+        }
       }
     })()
+
     return () => {
-      revoked = true
-      setUrl(null)
-      setZoomOpen(false)
-      if (objectUrl) URL.revokeObjectURL(objectUrl)
+      cancelled = true
+      if (retained) releasePreviewObjectUrl(path)
     }
   }, [path])
 
-  const reportSize = (image: HTMLImageElement) => {
-    if (image.naturalWidth < 1 || image.naturalHeight < 1) return
-    onDimensionsRef.current?.({ width: image.naturalWidth, height: image.naturalHeight })
-  }
+  useLayoutEffect(() => {
+    const image = imgRef.current
+    if (!image || frame?.path !== path || !image.complete) return
+    onDimensionsRef.current?.({
+      width: image.naturalWidth,
+      height: image.naturalHeight,
+    })
+  }, [frame, path])
 
-  if (!url) {
-    if (compact) {
-      return (
-        <div className="flex h-full min-h-16 items-center justify-center rounded-sm bg-muted/40">
-          <File className="h-5 w-5 text-muted-foreground" aria-hidden />
-        </div>
-      )
-    }
-    return <Skeleton className="min-h-36 w-full rounded-md" />
-  }
-
-  const image = (
-    <img
-      src={url}
-      alt={alt}
-      onLoad={(event) => reportSize(event.currentTarget)}
-      className={
-        compact
-          ? 'h-full w-full rounded-sm bg-muted/20 object-cover'
-          : 'max-h-44 w-full bg-muted/20 object-contain'
-      }
-      draggable={false}
-    />
-  )
-
-  if (compact) return image
+  const url = frame?.url ?? null
+  const showSkeleton = !failed && !url
 
   return (
-    <>
-      <button
-        type="button"
-        className="w-full cursor-zoom-in overflow-hidden rounded-md border bg-muted/20 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        onClick={() => setZoomOpen(true)}
-        aria-label={t('entity.viewImage')}
-        title={t('entity.viewImage')}
-      >
-        {image}
-      </button>
-      <ImageZoomDialog open={zoomOpen} onOpenChange={setZoomOpen} src={url} alt={alt} />
-    </>
+    <div
+      className={cn(
+        'relative overflow-hidden bg-muted/20',
+        compact ? 'h-full w-full' : 'h-36 w-full rounded-md border'
+      )}
+    >
+      {showSkeleton ? (
+        <Skeleton className="absolute inset-0 rounded-[inherit]" aria-hidden />
+      ) : null}
+      {failed ? (
+        <div className="absolute inset-0 flex items-center justify-center bg-muted/40">
+          <File
+            className={cn('text-muted-foreground', compact ? 'h-5 w-5' : 'h-9 w-9')}
+            aria-hidden
+          />
+        </div>
+      ) : null}
+      {url && !failed ? (
+        compact ? (
+          <img
+            ref={imgRef}
+            src={url}
+            alt={alt}
+            onLoad={(event) => {
+              onDimensionsRef.current?.({
+                width: event.currentTarget.naturalWidth,
+                height: event.currentTarget.naturalHeight,
+              })
+            }}
+            className="h-full w-full object-cover"
+            draggable={false}
+          />
+        ) : (
+          <button
+            type="button"
+            className="absolute inset-0 cursor-zoom-in text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => setZoomOpen(true)}
+            aria-label={t('entity.viewImage')}
+            title={t('entity.viewImage')}
+          >
+            <img
+              ref={imgRef}
+              src={url}
+              alt={alt}
+              onLoad={(event) => {
+                onDimensionsRef.current?.({
+                  width: event.currentTarget.naturalWidth,
+                  height: event.currentTarget.naturalHeight,
+                })
+              }}
+              className="h-full w-full object-contain"
+              draggable={false}
+            />
+          </button>
+        )
+      ) : null}
+      {zoomOpen && url && !compact ? (
+        <ImageZoomDialog open={zoomOpen} onOpenChange={setZoomOpen} src={url} alt={alt} />
+      ) : null}
+    </div>
   )
 }
+
+export const TrustedFolderImagePreview = memo(
+  TrustedFolderImagePreviewComponent,
+  (prev, next) => prev.path === next.path && prev.compact === next.compact && prev.alt === next.alt
+)

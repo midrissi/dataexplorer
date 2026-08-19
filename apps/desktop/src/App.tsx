@@ -29,6 +29,7 @@ import { tauriDownloadBytes } from '~desktop/lib/download-bytes'
 import { desktopFetch } from '~desktop/lib/http'
 import { reloadDesktopInterface, setupDesktopMenu } from '~desktop/lib/menu'
 import { tauriTrustedFolderFs } from '~desktop/lib/trusted-folders-fs'
+import { bindDesktopZoomInput, restoreDesktopZoom } from '~desktop/lib/zoom'
 
 // Route REST requests through Tauri's HTTP plugin to bypass browser CORS
 registerPlatformFetch(desktopFetch)
@@ -62,6 +63,7 @@ export function DesktopApp() {
     let cancelled = false
     const reveal = async () => {
       try {
+        await restoreDesktopZoom()
         const { getCurrentWindow } = await import('@tauri-apps/api/window')
         const appWindow = getCurrentWindow()
         if (cancelled) return
@@ -119,7 +121,7 @@ export function DesktopApp() {
     }
   }, [])
 
-  // Install desktop-native app menu entries (About under Help, Reload under View).
+  // Install desktop-native app menu entries (About under Help, Reload/Zoom under View).
   useEffect(() => {
     const appName = t('app.title')
     void setupDesktopMenu({
@@ -128,6 +130,9 @@ export function DesktopApp() {
       help: t('desktopMenu.help'),
       view: t('desktopMenu.view'),
       reload: t('desktopMenu.reload'),
+      zoomIn: t('desktopMenu.zoomIn'),
+      zoomOut: t('desktopMenu.zoomOut'),
+      actualSize: t('desktopMenu.actualSize'),
       services: t('desktopMenu.services'),
       hide: t('desktopMenu.hide', { appName }),
       hideOthers: t('desktopMenu.hideOthers'),
@@ -148,6 +153,9 @@ export function DesktopApp() {
     window.addEventListener('keydown', onKeyDown, true)
     return () => window.removeEventListener('keydown', onKeyDown, true)
   }, [])
+
+  // Cmd/Ctrl +/-/0 and Ctrl/Cmd+wheel — browser-style page zoom.
+  useEffect(() => bindDesktopZoomInput(), [])
 
   // On mount, check if there's an active connection
   // biome-ignore lint/correctness/useExhaustiveDependencies: run once on mount only

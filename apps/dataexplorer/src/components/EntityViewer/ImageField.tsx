@@ -1,8 +1,8 @@
 import { Button, cn, Label, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@4d/ui'
-import { Calculator, Image as ImageIcon, Loader2, Lock, Upload, X } from 'lucide-react'
+import { Calculator, Loader2, Lock, Upload, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { DownloadableImage } from '~/components/DownloadableImage'
-import { EmptyPanel, EmptyPanelAction } from '~/components/EmptyPanel'
+import { EntityUploadEmptyPanel } from '~/components/EntityUploadEmptyPanel'
 import { TrustedFolderUploadButton } from '~/components/TrustedFolders/TrustedFolderUploadButton'
 import { useTranslation } from '~/i18n'
 import { api } from '~/lib/api'
@@ -247,7 +247,9 @@ export function ImageField({
             onDragLeave={handleDragLeave}
             onDragOver={handleDragOver}
             onDrop={handleDrop}
-            onClick={() => {
+            onClick={(event) => {
+              const el = event.target instanceof Element ? event.target : null
+              if (el?.closest('[role="dialog"]')) return
               if (isEditing && !isReadonly && !uploading) {
                 fileInputRef.current?.click()
               }
@@ -262,42 +264,16 @@ export function ImageField({
             tabIndex={isEditing && !isReadonly ? 0 : undefined}
             aria-label={t('entity.imageDropZoneAria')}
           >
-            <EmptyPanel
-              icon={ImageIcon}
-              badgeIcon={isEditing && !isReadonly ? Upload : undefined}
-              badgeTone="primary"
-              title={isDragging ? t('entity.dropImageOrPdfHere') : t('entity.noImage')}
-              description={
-                isEditing && !isReadonly
-                  ? t('entity.orDragAndDropHere')
-                  : t('entity.noImageDescription')
-              }
-              ghost="rows"
-              bordered
-              size="sm"
-              className="min-h-36 w-full"
-              action={
-                isEditing && !isReadonly ? (
-                  <div className="flex flex-wrap items-center justify-center gap-1.5">
-                    <EmptyPanelAction
-                      icon={uploading ? Loader2 : Upload}
-                      disabled={uploading}
-                      onClick={(event) => {
-                        event.stopPropagation()
-                        fileInputRef.current?.click()
-                      }}
-                    >
-                      {uploading ? t('entity.uploading') : t('entity.uploadImageOrPdf')}
-                    </EmptyPanelAction>
-                    <TrustedFolderUploadButton
-                      disabled={uploading}
-                      accept="image/*,.pdf"
-                      size="xs"
-                      onFile={(file) => void handleFileUpload(file)}
-                    />
-                  </div>
-                ) : undefined
-              }
+            <EntityUploadEmptyPanel
+              variant="image"
+              isDragging={isDragging}
+              uploading={uploading}
+              showActions={isEditing && !isReadonly}
+              onBrowse={(event) => {
+                event.stopPropagation()
+                fileInputRef.current?.click()
+              }}
+              onTrustedFile={(file) => void handleFileUpload(file)}
             />
           </section>
         )}
