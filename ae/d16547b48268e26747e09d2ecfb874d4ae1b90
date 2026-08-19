@@ -1,0 +1,67 @@
+apps/dataexplorer/src/content/release-notes.es.md
+  s_c3436d6b5c2178::t_29200071eb196d 18
+packages/ui/src/components/env-template-expression.test.ts
+  s_c3436d6b5c2178::t_731a506a71888c 56
+  s_c3436d6b5c2178::t_650d99913798a2 57-73
+  s_c3436d6b5c2178::t_5738bedf3872c0 74
+apps/dataexplorer/src/content/terminal-help.md
+  s_c3436d6b5c2178::t_e91ec846e7f408 62-66
+apps/dataexplorer/src/content/release-notes.fr.md
+  s_c3436d6b5c2178::t_17eea1243db1c9 18
+packages/ui/src/index.ts
+  s_c3436d6b5c2178::t_f172df6c79983b 106
+apps/dataexplorer/src/lib/env/this-context.test.ts
+  s_c3436d6b5c2178::t_5d342a76a1d2e9 119-127
+  s_c3436d6b5c2178::t_94ae90a437c8ff 87-89
+apps/dataexplorer/src/lib/env/template-filters.test.ts
+  s_c3436d6b5c2178::t_2f8f208599e8e8 97-139,141-162
+  s_c3436d6b5c2178::t_e9e2bece8e3031 140
+apps/dataexplorer/src/lib/env/template-filters.ts
+  s_c3436d6b5c2178::t_15495c42d2a6d0 258
+  s_c3436d6b5c2178::t_e5c86e8e44f264 495-496
+  s_c3436d6b5c2178::t_0d2e3ddcc37224 7-17,24,26-63,65-84,97,109-121,154-161,166-257,259-360,374-377,448,456-470,472,474-494,497-516,518-556,558-594,603-608
+packages/ui/src/components/env-template-autocomplete.ts
+  s_c3436d6b5c2178::t_df594551235e4f 26-27,32,34-68
+apps/dataexplorer/src/lib/env/template-helpers.test.ts
+  s_c3436d6b5c2178::t_ac44fd006f2c90 182-189
+apps/dataexplorer/src/lib/env/this-context.ts
+  s_c3436d6b5c2178::t_b3ec15c0d34f40 148,152,161
+apps/docs/guide/environments.md
+  s_c3436d6b5c2178::t_b94b3c6499013a 69-87
+  s_c3436d6b5c2178::t_bcc8c29494e1b4 95-96,98-100
+apps/dataexplorer/src/content/release-notes.md
+  s_c3436d6b5c2178::t_5fb0f28e73f498 18
+apps/dataexplorer/src/lib/env/resolve.ts
+  s_c3436d6b5c2178::t_ca71401a6bdd65 147-150
+  s_c3436d6b5c2178::t_6d73ffd0f2bd91 8
+apps/dataexplorer/src/lib/env/resolve.test.ts
+  s_c3436d6b5c2178::t_f2b1ee04abaf54 98-109
+apps/dataexplorer/src/lib/env/template-helpers.ts
+  s_c3436d6b5c2178::t_bc1481d82f970b 501
+  s_c3436d6b5c2178::t_eddad0d865b6ff 10
+  s_c3436d6b5c2178::t_49dc4909bd762e 502-503
+packages/ui/src/components/env-template-expression.ts
+  s_c3436d6b5c2178::t_82140295e96099 41
+  s_c3436d6b5c2178::t_b85ea449e3ea74 47-132
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "aed16547b48268e26747e09d2ecfb874d4ae1b90",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_c3436d6b5c2178": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a19074af-9403-4d6f-ada4-06b930c10da0",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
