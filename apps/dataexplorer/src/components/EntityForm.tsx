@@ -1,6 +1,6 @@
-import { Button, cn, Input, Label, ScrollArea } from '@4d/ui'
+import { Input, Label, ScrollArea } from '@4d/ui'
 import { CodeEditor } from '@4d/ui/code-editor'
-import { Loader2, Upload, X } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import {
   forwardRef,
   useCallback,
@@ -16,8 +16,8 @@ import {
   PRIVATE_BINARY_OBJECT_KEY,
 } from '~/components/BinaryObjectViewer'
 import { EntityFormTemplatedAttrField } from '~/components/EntityFormTemplatedAttrField'
+import { EntityFormUploadField } from '~/components/EntityFormUploadField'
 import { EntityFormValueOrTemplateField } from '~/components/EntityFormValueOrTemplateField'
-import { TrustedFolderUploadButton } from '~/components/TrustedFolders/TrustedFolderUploadButton'
 import { useEditorLabels, useTranslation } from '~/i18n'
 import { useCodeEditorPrefs, useUpdateCodeEditorPrefs } from '~/store/settings'
 
@@ -189,6 +189,13 @@ function EntityFormDurationField({
 import { ErrorList } from '~/components/ErrorList'
 import { api } from '~/lib/api'
 import { durationValueToInputValue, parseDurationInput } from '~/lib/duration'
+import {
+  type EntityFormFieldMode,
+  entityFormValueForMode,
+  initialEntityFormFieldMode,
+  isSwitchableEntityAttrType,
+  switchableEntityAttrKind,
+} from '~/lib/entity-form-field-mode'
 import { isNumberAttrType, prepareEntityFormData } from '~/lib/env/coerce-entity-data'
 
 export type EntityFormMode = 'create' | 'edit'
@@ -216,213 +223,6 @@ function getDisplayableAttributes(
     if (attr.readOnly) return false
     return true
   })
-}
-
-// Upload field for image/blob attributes (works for create and edit)
-function EntityFormUploadField({
-  attr,
-  fieldValue,
-  onFieldChange,
-  fieldIdPrefix,
-}: {
-  attr: SchemaAttr
-  fieldValue: unknown
-  onFieldChange: (field: string, value: unknown) => void
-  fieldIdPrefix: string
-}) {
-  const { t } = useTranslation()
-  const isImage = attr.type === 'image'
-  const hasUpload = fieldValue && typeof fieldValue === 'object' && 'ID' in fieldValue
-  const [uploading, setUploading] = useState(false)
-  const [fileName, setFileName] = useState<string | null>(null)
-  const fileInputRef = useRef<HTMLInputElement>(null)
-  const fieldId = `${fieldIdPrefix}-${attr.name}`
-
-  const handleFileUpload = useCallback(
-    async (file: File) => {
-      setUploading(true)
-      try {
-        const isImageFile =
-          isImage && (file.type.startsWith('image/') || file.type === 'application/pdf')
-        const result = await api.uploadFile(file, isImageFile)
-        onFieldChange(attr.name, { ID: result.ID })
-        setFileName(file.name)
-      } catch (err) {
-        alert(err instanceof Error ? err.message : t('entity.failedToUploadFile'))
-      } finally {
-        setUploading(false)
-        if (fileInputRef.current) fileInputRef.current.value = ''
-      }
-    },
-    [attr.name, isImage, onFieldChange, t]
-  )
-
-  const handleFileSelect = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0]
-      if (file) void handleFileUpload(file)
-    },
-    [handleFileUpload]
-  )
-
-  const handleRemove = useCallback(() => {
-    onFieldChange(attr.name, null)
-    setFileName(null)
-    if (fileInputRef.current) fileInputRef.current.value = ''
-  }, [attr.name, onFieldChange])
-
-  const [isDragging, setIsDragging] = useState(false)
-  const handleDragEnter = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setIsDragging(true)
-  }, [])
-  const handleDragLeave = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    setIsDragging(false)
-  }, [])
-  const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-  }, [])
-  const handleDrop = useCallback(
-    async (e: React.DragEvent) => {
-      e.preventDefault()
-      e.stopPropagation()
-      setIsDragging(false)
-      const file = e.dataTransfer.files?.[0]
-      if (file) void handleFileUpload(file)
-    },
-    [handleFileUpload]
-  )
-
-  const dropLabel = isImage ? t('entity.dropImageOrPdfHere') : t('entity.dropFileHere')
-  const uploadLabel = isImage ? t('entity.uploadImageOrPdf') : t('entity.uploadFile')
-
-  return (
-    <div key={attr.name} className="space-y-1.5">
-      <Label htmlFor={fieldId} className="text-sm">
-        {attr.name}
-      </Label>
-      <section
-        className={cn(
-          'flex flex-col items-center justify-center rounded-md border-2 border-muted-foreground/25 border-dashed p-4 transition-colors',
-          isDragging && 'border-primary bg-primary/5',
-          'cursor-pointer hover:border-primary/50'
-        )}
-        onDragEnter={handleDragEnter}
-        onDragLeave={handleDragLeave}
-        onDragOver={handleDragOver}
-        onDrop={handleDrop}
-        onClick={() => !uploading && fileInputRef.current?.click()}
-        onKeyDown={(e) => {
-          if ((e.key === 'Enter' || e.key === ' ') && !uploading) {
-            e.preventDefault()
-            fileInputRef.current?.click()
-          }
-        }}
-        aria-label={t('entity.fileDropZoneAria')}
-      >
-        {hasUpload || fileName ? (
-          <>
-            <span className="text-muted-foreground text-sm">
-              {fileName ?? t('entity.fileUploaded')}
-            </span>
-            <div className="mt-2 flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  fileInputRef.current?.click()
-                }}
-                disabled={uploading}
-                className="h-6 gap-1 px-2 text-xs"
-              >
-                {uploading ? (
-                  <>
-                    <Loader2 className="h-3 w-3 animate-spin" />
-                    {t('entity.uploading')}
-                  </>
-                ) : (
-                  <>
-                    <Upload className="h-3 w-3" />
-                    {t('entity.replace')}
-                  </>
-                )}
-              </Button>
-              <TrustedFolderUploadButton
-                disabled={uploading}
-                size="xs"
-                accept={isImage ? 'image/*,.pdf' : undefined}
-                onFile={(file) => void handleFileUpload(file)}
-              />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  handleRemove()
-                }}
-                disabled={uploading}
-                className="h-6 gap-1 px-2 text-destructive text-xs hover:text-destructive"
-              >
-                <X className="h-3 w-3" />
-                {t('common.remove')}
-              </Button>
-            </div>
-          </>
-        ) : (
-          <>
-            <Upload className="mb-2 h-8 w-8 text-muted-foreground" />
-            <p className="mb-2 text-muted-foreground text-sm">
-              {isDragging ? dropLabel : t('entity.noFile')}
-            </p>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={(e) => {
-                e.stopPropagation()
-                fileInputRef.current?.click()
-              }}
-              disabled={uploading}
-              className="h-6 gap-1 px-2 text-xs"
-            >
-              {uploading ? (
-                <>
-                  <Loader2 className="h-3 w-3 animate-spin" />
-                  {t('entity.uploading')}
-                </>
-              ) : (
-                <>
-                  <Upload className="h-3 w-3" />
-                  {uploadLabel}
-                </>
-              )}
-            </Button>
-            <TrustedFolderUploadButton
-              disabled={uploading}
-              size="xs"
-              accept={isImage ? 'image/*,.pdf' : undefined}
-              onFile={(file) => void handleFileUpload(file)}
-            />
-            <p className="mt-2 text-muted-foreground text-xs">{t('entity.orDragAndDropHere')}</p>
-          </>
-        )}
-      </section>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept={isImage ? 'image/*,.pdf' : undefined}
-        onChange={handleFileSelect}
-        className="hidden"
-      />
-    </div>
-  )
 }
 
 export interface EntityFormProps {
@@ -509,6 +309,21 @@ export const EntityForm = forwardRef<EntityFormHandle, EntityFormProps>(function
     () => getDisplayableAttributes(schema, mode),
     [schema, mode]
   )
+  const switchableAttributes = useMemo(
+    () => displayableAttributes.filter((attr) => isSwitchableEntityAttrType(attr.type)),
+    [displayableAttributes]
+  )
+
+  const [fieldModes, setFieldModes] = useState<Record<string, EntityFormFieldMode>>({})
+  useEffect(() => {
+    setFieldModes(() => {
+      const next: Record<string, EntityFormFieldMode> = {}
+      for (const attr of switchableAttributes) {
+        next[attr.name] = initialEntityFormFieldMode(initialData[attr.name])
+      }
+      return next
+    })
+  }, [initialData, switchableAttributes])
 
   const canSubmit = displayableAttributes.length > 0
   useEffect(() => {
@@ -518,6 +333,32 @@ export const EntityForm = forwardRef<EntityFormHandle, EntityFormProps>(function
   const handleFormFieldChange = useCallback((field: string, value: unknown) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
   }, [])
+
+  const handleFieldModeChange = useCallback(
+    (attrName: string, nextMode: EntityFormFieldMode, applyToAll: boolean) => {
+      const current = fieldModes[attrName] ?? 'value'
+      if (!applyToAll && nextMode === current) return
+      const targets = applyToAll
+        ? switchableAttributes
+        : switchableAttributes.filter((attr) => attr.name === attrName)
+      if (targets.length === 0) return
+      setFieldModes((prev) => {
+        const next = { ...prev }
+        for (const attr of targets) next[attr.name] = nextMode
+        return next
+      })
+      setFormData((prev) => {
+        const next = { ...prev }
+        for (const attr of targets) {
+          const kind = switchableEntityAttrKind(attr.type)
+          if (!kind) continue
+          next[attr.name] = entityFormValueForMode(kind, prev[attr.name], nextMode)
+        }
+        return next
+      })
+    },
+    [fieldModes, switchableAttributes]
+  )
 
   const submit = useCallback(async () => {
     setError(null)
@@ -595,6 +436,9 @@ export const EntityForm = forwardRef<EntityFormHandle, EntityFormProps>(function
           key={attr.name}
           attr={attr}
           fieldValue={fieldValue}
+          thisRoot={formData}
+          mode={fieldModes[attr.name] ?? initialEntityFormFieldMode(fieldValue)}
+          onModeChange={(next, applyToAll) => handleFieldModeChange(attr.name, next, applyToAll)}
           onFieldChange={handleFormFieldChange}
           fieldIdPrefix={fieldIdPrefix}
         />
@@ -610,6 +454,8 @@ export const EntityForm = forwardRef<EntityFormHandle, EntityFormProps>(function
           fieldId={fieldId}
           fieldValue={fieldValue}
           thisRoot={formData}
+          mode={fieldModes[attr.name] ?? initialEntityFormFieldMode(fieldValue)}
+          onModeChange={(next, applyToAll) => handleFieldModeChange(attr.name, next, applyToAll)}
           onFieldChange={handleFormFieldChange}
         />
       )

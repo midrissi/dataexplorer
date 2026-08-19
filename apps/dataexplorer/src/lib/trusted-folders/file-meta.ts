@@ -67,6 +67,38 @@ export function isImageFileName(fileName: string): boolean {
   )
 }
 
+/** Whether `fileName` is allowed by an `<input accept>` list such as `image/*,.pdf`. */
+export function fileMatchesAccept(fileName: string, accept: string | undefined): boolean {
+  if (!accept?.trim()) return true
+  const name = fileName.toLowerCase()
+  const ext = fileExtension(fileName)
+  const mime = contentTypeFromFileName(fileName)
+
+  for (const raw of accept.split(',')) {
+    const token = raw.trim().toLowerCase()
+    if (!token) continue
+    if (token === '*/*') return true
+    if (token.startsWith('.')) {
+      if (name.endsWith(token)) return true
+      continue
+    }
+    if (token.endsWith('/*')) {
+      const type = token.slice(0, -2)
+      if (type === 'image' && isImageFileName(fileName)) return true
+      if (mime?.startsWith(`${type}/`)) return true
+      continue
+    }
+    if (token.includes('/')) {
+      if (mime === token) return true
+      const sub = token.split('/')[1]
+      if (sub && ext === sub) return true
+      continue
+    }
+    if (ext === token) return true
+  }
+  return false
+}
+
 export function bytesToFile(name: string, bytes: Uint8Array, mime?: string): File {
   const copy = new Uint8Array(bytes.byteLength)
   copy.set(bytes)

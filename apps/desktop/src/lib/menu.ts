@@ -1,5 +1,11 @@
 import { emitOpenAboutDialog, onOpenAboutDialog } from '~/lib/about-dialog'
 import { isDesktop } from '~/lib/platform'
+import {
+  applyDesktopZoomAction,
+  ZOOM_IN_ITEM_ID,
+  ZOOM_OUT_ITEM_ID,
+  ZOOM_RESET_ITEM_ID,
+} from './zoom'
 
 export const OPEN_ABOUT_DIALOG_EVENT = 'app://open-about-dialog'
 
@@ -9,6 +15,9 @@ export type DesktopMenuLabels = {
   help: string
   view: string
   reload: string
+  zoomIn: string
+  zoomOut: string
+  actualSize: string
   services: string
   hide: string
   hideOthers: string
@@ -22,6 +31,9 @@ const DEFAULT_LABELS: DesktopMenuLabels = {
   help: 'Help',
   view: 'View',
   reload: 'Reload',
+  zoomIn: 'Zoom In',
+  zoomOut: 'Zoom Out',
+  actualSize: 'Actual Size',
   services: 'Services',
   hide: 'Hide {appName}',
   hideOthers: 'Hide Others',
@@ -35,6 +47,15 @@ const ABOUT_ITEM_ID = 'open-about-dialog'
 /** Browser-style reload (⌘R / Ctrl+R). */
 const RELOAD_ACCELERATOR = 'CmdOrCtrl+R'
 const RELOAD_ITEM_ID = 'reload-interface'
+const ZOOM_IN_ACCELERATOR = 'CmdOrCtrl+Plus'
+const ZOOM_OUT_ACCELERATOR = 'CmdOrCtrl+-'
+const ZOOM_RESET_ACCELERATOR = 'CmdOrCtrl+0'
+const VIEW_ITEM_IDS = [
+  RELOAD_ITEM_ID,
+  ZOOM_IN_ITEM_ID,
+  ZOOM_OUT_ITEM_ID,
+  ZOOM_RESET_ITEM_ID,
+] as const
 
 let setupMenuPromise: Promise<void> | null = null
 let lastAppliedSignature: string | null = null
@@ -73,11 +94,12 @@ async function findSubmenuByLabels(
 
 async function removeExistingMenuItemsById(
   submenu: Awaited<ReturnType<typeof import('@tauri-apps/api/menu')['Submenu']['new']>>,
-  id: string
+  ids: readonly string[]
 ) {
+  const wanted = new Set(ids)
   const items = await submenu.items()
   for (const item of items) {
-    if (item.id === id) {
+    if (wanted.has(item.id)) {
       await submenu.remove(item)
     }
   }
@@ -107,7 +129,7 @@ async function removeExistingAboutItems(
 }
 
 /**
- * Installs desktop-native app menu customizations (About under Help, Reload under View).
+ * Installs desktop-native app menu customizations (About under Help, Reload/Zoom under View).
  *
  * Idempotent for the same label set — safe to call from React effects in
  * Strict Mode. Rebuilds when labels change (e.g. language switch).
@@ -148,6 +170,31 @@ export async function setupDesktopMenu(labels?: Partial<DesktopMenuLabels>): Pro
       },
     })
 
+    const zoomInItem = await MenuItem.new({
+      id: ZOOM_IN_ITEM_ID,
+      text: resolved.zoomIn,
+      accelerator: ZOOM_IN_ACCELERATOR,
+      action: () => {
+        void applyDesktopZoomAction('in')
+      },
+    })
+    const zoomOutItem = await MenuItem.new({
+      id: ZOOM_OUT_ITEM_ID,
+      text: resolved.zoomOut,
+      accelerator: ZOOM_OUT_ACCELERATOR,
+      action: () => {
+        void applyDesktopZoomAction('out')
+      },
+    })
+    const zoomResetItem = await MenuItem.new({
+      id: ZOOM_RESET_ITEM_ID,
+      text: resolved.actualSize,
+      accelerator: ZOOM_RESET_ACCELERATOR,
+      action: () => {
+        void applyDesktopZoomAction('reset')
+      },
+    })
+
     if (isMacOS()) {
       try {
         // App menu: standard macOS items only (About lives under Help).
@@ -180,13 +227,17 @@ export async function setupDesktopMenu(labels?: Partial<DesktopMenuLabels>): Pro
         'Vista',
       ])
       if (viewSubmenu) {
-        await removeExistingMenuItemsById(viewSubmenu, RELOAD_ITEM_ID)
+        await removeExistingMenuItemsById(viewSubmenu, VIEW_ITEM_IDS)
+        // Prepend in reverse so Reload stays at the top of View.
+        await viewSubmenu.prepend(zoomResetItem)
+        await viewSubmenu.prepend(zoomOutItem)
+        await viewSubmenu.prepend(zoomInItem)
         await viewSubmenu.prepend(reloadItem)
       } else {
         viewSubmenu = await Submenu.new({
           id: 'view-menu',
           text: resolved.view,
-          items: [reloadItem],
+          items: [reloadItem, zoomInItem, zoomOutItem, zoomResetItem],
         })
         // Insert after the first submenu (App on macOS / File elsewhere).
         const insertAt = Math.min(1, (await menu.items()).length)

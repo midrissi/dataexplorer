@@ -85,6 +85,7 @@ export const files = {
     emptyTitle: 'No trusted folders yet',
     emptyDescription:
       'Add a local folder. Use {{$files.alias}} for a random file, {{$files.alias/name.jpg}} for a specific file, or {{$files.alias/**/*.png}} for a random match.',
+    emptyPickHint: 'Click anywhere to choose a folder on disk.',
     emptyFolderTitle: 'Empty folder',
     emptyFolderDescription: 'This folder has no files, or access was denied.',
     webTitle: 'Desktop only',
@@ -125,6 +126,7 @@ export const files = {
     useRandom: 'Use random file',
     pickerTitle: 'Trusted folders',
     pickerDescription: 'Pick a specific file or use a random file from the folder.',
+    pickerFoldersLabel: 'Folders',
     browse: 'Browse trusted folders',
     templatePlaceholder: '{{$files.photos}}',
     switcherLabel: 'Trusted folders',
@@ -138,6 +140,7 @@ export const files = {
     errorEmpty: 'No matching files in trusted folder "{alias}"',
     errorInvalidPath: 'Path must stay inside the trusted folder',
     errorInvalidTemplate: 'File template must be a single {{$files…}} expression',
+    errorFileType: 'This file type is not allowed here',
   },
   favouriteMeta: {
     editTitle: 'Edit favourite',

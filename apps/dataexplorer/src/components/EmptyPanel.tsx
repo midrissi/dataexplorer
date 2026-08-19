@@ -230,15 +230,24 @@ export function EmptyPanelAction({
   disabled,
   icon: ActionIcon,
   variant = 'outline',
+  className,
 }: {
   children: ReactNode
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void
   disabled?: boolean
   icon?: LucideIcon
   variant?: 'outline' | 'ghost' | 'default' | 'secondary'
+  className?: string
 }) {
   return (
-    <Button type="button" variant={variant} size="xs" onClick={onClick} disabled={disabled}>
+    <Button
+      type="button"
+      variant={variant}
+      size="xs"
+      onClick={onClick}
+      disabled={disabled}
+      className={className}
+    >
       {ActionIcon ? <ActionIcon /> : null}
       {children}
     </Button>

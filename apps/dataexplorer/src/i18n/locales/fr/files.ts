@@ -84,6 +84,7 @@ export const files = {
     emptyTitle: 'Aucun dossier de confiance',
     emptyDescription:
       'Ajoutez un dossier local. {{$files.alias}} choisit un fichier au hasard ; {{$files.alias/nom.jpg}} un fichier précis ; {{$files.alias/**/*.png}} une correspondance aléatoire.',
+    emptyPickHint: 'Cliquez n’importe où pour choisir un dossier sur le disque.',
     emptyFolderTitle: 'Dossier vide',
     emptyFolderDescription: 'Ce dossier ne contient aucun fichier, ou l’accès a été refusé.',
     webTitle: 'Application de bureau uniquement',
@@ -125,6 +126,7 @@ export const files = {
     useRandom: 'Fichier aléatoire',
     pickerTitle: 'Dossiers de confiance',
     pickerDescription: 'Choisissez un fichier précis ou un fichier aléatoire du dossier.',
+    pickerFoldersLabel: 'Dossiers',
     browse: 'Parcourir les dossiers de confiance',
     templatePlaceholder: '{{$files.photos}}',
     switcherLabel: 'Dossiers de confiance',
@@ -138,6 +140,7 @@ export const files = {
     errorEmpty: 'Aucun fichier correspondant dans le dossier « {alias} »',
     errorInvalidPath: 'Le chemin doit rester dans le dossier de confiance',
     errorInvalidTemplate: 'Le modèle doit être une seule expression {{$files…}}',
+    errorFileType: 'Ce type de fichier n’est pas autorisé ici',
   },
   favouriteMeta: {
     editTitle: 'Modifier le favori',
