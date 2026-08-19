@@ -149,6 +149,7 @@ describe('anonymize', () => {
       parseAnonymizeFieldPlan({
         ID_employee: '{{$pick|from:ds.Employee.ID}}',
         role: '{{$pick|from:USER,MANAGER,ADMIN,SUPER_ADMIN}}',
+        email: '{{$this.firstname|kebab}}.{{$this.lastname|kebab}}@4d.com',
       })
     ).toEqual([
       {
@@ -161,6 +162,14 @@ describe('anonymize', () => {
         mode: 'faker',
         fakerKey: '{{$pick|from:USER,MANAGER,ADMIN,SUPER_ADMIN}}',
       },
+      {
+        name: 'email',
+        mode: 'faker',
+        fakerKey: '{{$this.firstname|kebab}}.{{$this.lastname|kebab}}@4d.com',
+      },
+    ])
+    expect(parseAnonymizeFieldPlan({ firstName: '$faker.person.firstName' })).toEqual([
+      { name: 'firstName', mode: 'faker', fakerKey: '{{$faker.person.firstName}}' },
     ])
   })
 
@@ -430,6 +439,25 @@ describe('anonymize', () => {
 
     expect(entity?.firstName).toBe('Anonymous')
     expect(entity?.email).toBe('anonymous')
+  })
+
+  it('composes mixed $this templates without wrapping the resolved value', () => {
+    const [entity] = anonymizeEntities(
+      [{ firstname: 'Grant', lastname: 'Kihn', email: 'private@example.com' }],
+      {
+        plan: [
+          { name: 'firstname', mode: 'keep' },
+          { name: 'lastname', mode: 'keep' },
+          {
+            name: 'email',
+            mode: 'faker',
+            fakerKey: '{{$this.firstname|kebab}}.{{$this.lastname|kebab}}@4d.com',
+          },
+        ],
+      }
+    )
+
+    expect(entity?.email).toBe('grant.kihn@4d.com')
   })
 
   it('picks FK and attribute values from prepared $lists', () => {
