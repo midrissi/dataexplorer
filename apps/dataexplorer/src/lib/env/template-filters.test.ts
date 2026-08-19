@@ -117,7 +117,7 @@ describe('applyTransforms', () => {
       'grant.kihn'
     )
     expect(applyTransforms('grant.kihn@example.com', [{ name: 'take_after', args: ['@'] }])).toBe(
-      '4d.com'
+      'example.com'
     )
   })
 
