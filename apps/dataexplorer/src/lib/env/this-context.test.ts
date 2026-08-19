@@ -121,9 +121,9 @@ describe('$this in resolveEnvTemplates', () => {
     const result = resolveEnvTemplates(
       '{{$this.email | unwrap}}',
       {},
-      { this: { email: '{{grant.kihn@4d.com}}' } }
+      { this: { email: '{{grant.kihn@example.com}}' } }
     )
-    expect(result).toEqual({ text: 'grant.kihn@4d.com', unresolved: [] })
+    expect(result).toEqual({ text: 'grant.kihn@example.com', unresolved: [] })
   })
 })
 

@@ -20,13 +20,16 @@ import {
   Play,
   RotateCw,
   Sparkles,
+  Variable,
 } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { ObjectTree } from '~/components/Console/ObjectTree'
 import { EmptyPanel } from '~/components/EmptyPanel'
 import {
   EnvTemplatePlaygroundExamples,
   PLAYGROUND_EXAMPLES,
   PLAYGROUND_THIS,
+  PLAYGROUND_THIS_JSON,
   type PlaygroundExample,
   type PlaygroundExampleId,
   PlaygroundSection,
@@ -61,7 +64,7 @@ export function EnvTemplatePlaygroundDialog({
     PLAYGROUND_EXAMPLES[0].id
   )
   const [result, setResult] = useState<EvalResult | null>(null)
-  const [copiedSource, setCopiedSource] = useState<'template' | 'result' | null>(null)
+  const [copiedSource, setCopiedSource] = useState<'template' | 'result' | 'this' | null>(null)
   const draftRef = useRef(draft)
   draftRef.current = draft
 
@@ -91,7 +94,7 @@ export function EnvTemplatePlaygroundDialog({
     setCopiedSource((prev) => (prev === 'template' ? null : prev))
   }
 
-  const copyText = async (text: string, source: 'template' | 'result') => {
+  const copyText = async (text: string, source: 'template' | 'result' | 'this') => {
     if (!text) return
     try {
       await navigator.clipboard.writeText(text)
@@ -110,7 +113,7 @@ export function EnvTemplatePlaygroundDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className={cn(
-          'flex max-h-[min(92vh,44rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl',
+          'flex h-[min(92vh,44rem)] max-h-[min(92vh,44rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl',
           mobile && 'max-w-[calc(100vw-1rem)]'
         )}
       >
@@ -133,11 +136,11 @@ export function EnvTemplatePlaygroundDialog({
           </div>
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3 sm:px-4">
-          <div className="grid min-h-0 gap-3 sm:grid-cols-[minmax(11rem,14rem)_minmax(0,1fr)] sm:items-stretch">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-3 sm:overflow-hidden sm:px-4">
+          <div className="grid min-h-0 flex-1 gap-3 sm:grid-cols-[minmax(11rem,14rem)_minmax(0,1fr)] sm:grid-rows-[minmax(0,1fr)]">
             <EnvTemplatePlaygroundExamples selectedId={selectedId} onSelect={loadExample} />
 
-            <div className="flex min-h-0 flex-col gap-3">
+            <div className="flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain">
               <PlaygroundSection
                 icon={Braces}
                 title={t('environments.testTemplatesInputLabel')}
@@ -183,6 +186,41 @@ export function EnvTemplatePlaygroundDialog({
                 <p className="mt-1.5 px-0.5 text-[10px] text-muted-foreground">
                   {t('environments.testTemplatesShortcut', { mod: platformModLabel() })}
                 </p>
+              </PlaygroundSection>
+
+              <PlaygroundSection
+                icon={Variable}
+                title={t('environments.testTemplatesThisLabel')}
+                collapsible
+                defaultCollapsed
+                expandLabel={t('environments.testTemplatesExpandThis')}
+                collapseLabel={t('environments.testTemplatesCollapseThis')}
+                count={
+                  <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+                    {Object.keys(PLAYGROUND_THIS).length}
+                  </span>
+                }
+                actions={
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="h-6 gap-1 px-2 text-[11px] text-muted-foreground"
+                    onClick={() => void copyText(PLAYGROUND_THIS_JSON, 'this')}
+                  >
+                    {copiedSource === 'this' ? (
+                      <Check className="size-3" aria-hidden />
+                    ) : (
+                      <Copy className="size-3" aria-hidden />
+                    )}
+                    {copiedSource === 'this'
+                      ? t('environments.testTemplatesCopied')
+                      : t('environments.testTemplatesCopyThis')}
+                  </Button>
+                }
+                bodyClassName="max-h-44 overflow-y-auto p-2"
+              >
+                <ObjectTree value={PLAYGROUND_THIS} label="$this" defaultOpen={false} />
               </PlaygroundSection>
 
               <PlaygroundSection

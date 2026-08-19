@@ -96,8 +96,8 @@ describe('applyTransforms', () => {
   })
 
   it('replaces and unwraps mustache leftovers', () => {
-    expect(applyTransforms('{{grant.kihn@4d.com}}', [{ name: 'unwrap', args: [] }])).toBe(
-      'grant.kihn@4d.com'
+    expect(applyTransforms('{{grant.kihn@example.com}}', [{ name: 'unwrap', args: [] }])).toBe(
+      'grant.kihn@example.com'
     )
     expect(applyTransforms('aa-bb-aa', [{ name: 'replace', args: ['aa', 'xx'] }])).toBe('xx-bb-xx')
     expect(applyTransforms('aa-bb-aa', [{ name: 'replace_first', args: ['aa', 'xx'] }])).toBe(
@@ -113,10 +113,10 @@ describe('applyTransforms', () => {
     expect(applyTransforms('grant.kihn', [{ name: 'first', args: ['5'] }])).toBe('grant')
     expect(applyTransforms('grant.kihn', [{ name: 'last', args: [] }])).toBe('n')
     expect(applyTransforms('grant.kihn', [{ name: 'drop', args: ['6'] }])).toBe('kihn')
-    expect(applyTransforms('grant.kihn@4d.com', [{ name: 'take_before', args: ['@'] }])).toBe(
+    expect(applyTransforms('grant.kihn@example.com', [{ name: 'take_before', args: ['@'] }])).toBe(
       'grant.kihn'
     )
-    expect(applyTransforms('grant.kihn@4d.com', [{ name: 'take_after', args: ['@'] }])).toBe(
+    expect(applyTransforms('grant.kihn@example.com', [{ name: 'take_after', args: ['@'] }])).toBe(
       '4d.com'
     )
   })

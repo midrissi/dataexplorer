@@ -149,7 +149,7 @@ describe('anonymize', () => {
       parseAnonymizeFieldPlan({
         ID_employee: '{{$pick|from:ds.Employee.ID}}',
         role: '{{$pick|from:USER,MANAGER,ADMIN,SUPER_ADMIN}}',
-        email: '{{$this.firstname|kebab}}.{{$this.lastname|kebab}}@4d.com',
+        email: '{{$this.firstname|kebab}}.{{$this.lastname|kebab}}@example.com',
       })
     ).toEqual([
       {
@@ -165,7 +165,7 @@ describe('anonymize', () => {
       {
         name: 'email',
         mode: 'faker',
-        fakerKey: '{{$this.firstname|kebab}}.{{$this.lastname|kebab}}@4d.com',
+        fakerKey: '{{$this.firstname|kebab}}.{{$this.lastname|kebab}}@example.com',
       },
     ])
     expect(parseAnonymizeFieldPlan({ firstName: '$faker.person.firstName' })).toEqual([
@@ -451,13 +451,13 @@ describe('anonymize', () => {
           {
             name: 'email',
             mode: 'faker',
-            fakerKey: '{{$this.firstname|kebab}}.{{$this.lastname|kebab}}@4d.com',
+            fakerKey: '{{$this.firstname|kebab}}.{{$this.lastname|kebab}}@example.com',
           },
         ],
       }
     )
 
-    expect(entity?.email).toBe('grant.kihn@4d.com')
+    expect(entity?.email).toBe('grant.kihn@example.com')
   })
 
   it('picks FK and attribute values from prepared $lists', () => {
