@@ -59,7 +59,11 @@ You can also embed `{{variable}}` in snippet source — values are substituted f
 
 **Pipe filters** (Liquid-style) apply to env vars and dynamics:
 
-- `{{name | upper}}` (also `lower`, `snake`, `camel`, `pascal`, `kebab`, `trim`) — transform the resolved string
+- `{{name | upper}}` (also `lower`, `capitalize`, `title`, `snake`, `camel`, `pascal`, `kebab`, `slug`, `trim`, `ltrim`, `rtrim`, `squeeze`, `reverse`, `unwrap`) — transform the resolved string
+- `{{email | unwrap}}` / `{{email | replace:\x7b\x7b | replace:\x7d\x7d}}` — strip leftover `{{…}}` (quotes / `\,` / `\x7b` for special arg characters)
+- `{{name | replace:a,o}}` / `{{name | remove:_}}` / `{{name | substring:0,5}}` / `{{name | first:3}}` / `{{email | take_before:@}}` — replace, slice, and split
+- `{{name | append:@4d.com}}` / `{{id | pad_start:4,0}}` / `{{nick | default:anonymous}}` / `{{bio | truncate:80}}` — compose and clip
+- `{{q | url_encode}}` / `{{html | escape}}` / `{{token | base64}}` — encoding
 - `{{$faker.person.firstName | hash:md5}}` — digest hex (`md5`, `sha1`, `sha256`, `sha384`, `sha512`)
 - `{{$faker.person.firstName | female}}` / `{{$faker.person.firstName | male}}` — gendered names (also `$faker.internet.email`, …)
 - `{{$faker.number.int | between:10,100}}` or `{{$faker.number.int | min:10 | max:100}}` — integer in range

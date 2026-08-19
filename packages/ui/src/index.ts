@@ -103,6 +103,7 @@ export {
   type EnvTemplateExpression,
   type EnvTemplateFilter,
   getEnvTemplateBaseKey,
+  parseFilterArgs,
   parseTemplateExpression,
 } from './components/env-template-expression'
 export {

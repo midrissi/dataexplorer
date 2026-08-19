@@ -7,7 +7,7 @@
 
 import type { EnvTemplateFilter } from '@4d/ui'
 import { type DynamicGenerateOptions, getEnvFaker, resolveDynamicEnvVar } from './dynamic'
-import { TRANSFORM_FILTER_NAMES } from './template-filters'
+import { normalizeTransformFilter, TRANSFORM_FILTER_NAMES } from './template-filters'
 import {
   isInlineListRef,
   isListsRefKey,
@@ -492,11 +492,13 @@ export function resolveHelperTemplate(
       for (const filter of filters) {
         const name = filter.name.toLowerCase()
         if (
-          TRANSFORM_FILTER_NAMES.has(name) ||
           GENERATOR_OPTION_NAMES.has(name) ||
           RESERVED_HELPER_FILTERS.has(name) ||
           INLINE_LIST_FILTERS.has(name)
         ) {
+          continue
+        }
+        if (TRANSFORM_FILTER_NAMES.has(name) && normalizeTransformFilter(name, filter.args)) {
           continue
         }
         if (filter.args.length !== 1) return null
