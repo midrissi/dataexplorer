@@ -7,6 +7,8 @@
     "dev": "vite --port 3003",
     "build": "tsc && vite build",
     "typecheck": "tsc --noEmit",
+    "test": "bun test src/lib/zoom.test.ts",
+    "test:coverage": "bun test src/lib/zoom.test.ts --coverage --coverage-reporter=text --coverage-reporter=lcov",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "updater:keygen": "bun scripts/generate-updater-key.ts"

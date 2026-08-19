@@ -6,6 +6,7 @@
     "core:default",
     "core:window:allow-show",
     "core:window:allow-set-focus",
+    "core:webview:allow-set-webview-zoom",
     "store:default",
     "window-state:default",
     "updater:default",

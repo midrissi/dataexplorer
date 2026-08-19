@@ -19,6 +19,7 @@ import {
 import type { MethodToolInvokeInput } from '@4djs/assistant/tools'
 import { consoleService } from '~/lib/console'
 import { COUNT_FETCH_CONCURRENCY, mapWithConcurrency } from '~/lib/dataclass-counts'
+import { materializeEntityMediaFields } from '~/lib/entity-media-templates'
 import { loadListsForValues, resolveEnvTemplates, resolveEnvTemplatesDeepWithThis } from '~/lib/env'
 import { coerceEntityDataBySchema } from '~/lib/env/coerce-entity-data'
 import { getActiveEnvMap } from '~/lib/env/runtime'
@@ -921,10 +922,13 @@ export const api = {
     if (resolved.unresolved.length > 0) {
       consoleService.warn(`Unresolved environment variables: ${resolved.unresolved.join(', ')}`)
     }
-    const value = coerceEntityDataBySchema(
+    const coerced = coerceEntityDataBySchema(
       resolved.value as Record<string, unknown>,
       schema.attributes
     )
+    const value = await materializeEntityMediaFields(coerced, schema.attributes, {
+      uploadFile: (file, isImage) => api.uploadFile(file, isImage),
+    })
     const result = await client.dataclass(dataclassName).create(value)
     return {
       dataclass: dataclassName,
@@ -951,10 +955,13 @@ export const api = {
     if (unresolved.length > 0) {
       consoleService.warn(`Unresolved environment variables: ${unresolved.join(', ')}`)
     }
-    const value = coerceEntityDataBySchema(
+    const coerced = coerceEntityDataBySchema(
       resolved.value as Record<string, unknown>,
       schema.attributes
     )
+    const value = await materializeEntityMediaFields(coerced, schema.attributes, {
+      uploadFile: (file, isImage) => api.uploadFile(file, isImage),
+    })
     const result = await client.dataclass(dataclassName).update(keyResolved.text, value)
     return {
       dataclass: dataclassName,
@@ -1065,7 +1072,11 @@ export const api = {
         if (!unresolved.includes(key)) unresolved.push(key)
       }
       prepared.push(
-        coerceEntityDataBySchema(resolved.value as Record<string, unknown>, schema.attributes)
+        await materializeEntityMediaFields(
+          coerceEntityDataBySchema(resolved.value as Record<string, unknown>, schema.attributes),
+          schema.attributes,
+          { uploadFile: (file, isImage) => api.uploadFile(file, isImage) }
+        )
       )
       const done = index + 1
       if (done === total || done % CREATE_ENTITIES_PREPARE_YIELD === 0) {

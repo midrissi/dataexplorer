@@ -1,4 +1,5 @@
 import { Badge, Button } from '@4d/ui'
+import { memo } from 'react'
 import { TrustedFolderPreviewActions } from '~/components/TrustedFolders/TrustedFolderPreviewActions'
 import { TrustedFolderPreviewFacts } from '~/components/TrustedFolders/TrustedFolderPreviewFacts'
 import { TrustedFolderPreviewHero } from '~/components/TrustedFolders/TrustedFolderPreviewHero'
@@ -15,7 +16,7 @@ import {
 } from '~/lib/trusted-folders'
 import { formatBytes } from '~/lib/utils'
 
-export function TrustedFolderPreviewSelected({
+function TrustedFolderPreviewSelectedComponent({
   folder,
   selected,
   onPickFile,
@@ -28,7 +29,8 @@ export function TrustedFolderPreviewSelected({
 }) {
   const { t, language } = useTranslation()
   const locale = getIntlLocale(language)
-  const { entry, children, dimensions, setDimensions } = useTrustedFolderPreview(selected)
+  const { entry, children, dimensions, setDimensions, listingPending, statPending } =
+    useTrustedFolderPreview(selected)
 
   const relative = entry.kind === 'file' ? relativePathFromRoot(folder.path, entry.path) : ''
   const dirRelative =
@@ -54,6 +56,8 @@ export function TrustedFolderPreviewSelected({
     t,
     formatBytes,
     locale,
+    listingPending,
+    statPending,
   })
   const subtitle = relative || dirRelative
   const showSubtitle = Boolean(subtitle && subtitle !== entry.name)
@@ -64,7 +68,7 @@ export function TrustedFolderPreviewSelected({
         <TrustedFolderPreviewHero
           entry={entry}
           alt={entry.name}
-          onDimensions={entry.kind === 'file' ? (size) => setDimensions(size) : undefined}
+          onDimensions={entry.kind === 'file' ? setDimensions : undefined}
         />
 
         <div className="min-w-0 space-y-1">
@@ -104,3 +108,19 @@ export function TrustedFolderPreviewSelected({
     </div>
   )
 }
+
+export const TrustedFolderPreviewSelected = memo(
+  TrustedFolderPreviewSelectedComponent,
+  (prev, next) =>
+    prev.pickLabel === next.pickLabel &&
+    prev.onPickFile === next.onPickFile &&
+    prev.folder.id === next.folder.id &&
+    prev.folder.path === next.folder.path &&
+    prev.folder.alias === next.folder.alias &&
+    prev.selected.path === next.selected.path &&
+    prev.selected.kind === next.selected.kind &&
+    prev.selected.name === next.selected.name &&
+    prev.selected.size === next.selected.size &&
+    prev.selected.modifiedMs === next.selected.modifiedMs &&
+    prev.selected.childCount === next.selected.childCount
+)

@@ -52,10 +52,12 @@ export function TrustedFolderExplorer({
   folder,
   onPickFile,
   pickLabel,
+  showPickAction = true,
 }: {
   folder: TrustedFolder
   onPickFile?: (entry: TrustedFolderDirEntry) => void
   pickLabel?: string
+  showPickAction?: boolean
 }) {
   const { t } = useTranslation()
   const revision = useTrustedFoldersStore((s) => s.revision)
@@ -98,7 +100,7 @@ export function TrustedFolderExplorer({
     }
   })()
 
-  const selected: TrustedFolderDirEntry | null = (() => {
+  const selected = useMemo((): TrustedFolderDirEntry | null => {
     if (!explorer.selectedPath) return null
     const fromLists =
       dirEntries.find((entry) => entry.path === explorer.selectedPath) ??
@@ -110,7 +112,7 @@ export function TrustedFolderExplorer({
       name: explorer.selectedPath.split(/[\\/]/).filter(Boolean).pop() ?? explorer.selectedPath,
       kind: explorer.selectedKind ?? 'file',
     }
-  })()
+  }, [dirEntries, explorer.selectedKind, explorer.selectedPath, rootEntries, selectedEntry])
 
   const applyListing = useCallback(
     (
@@ -309,15 +311,18 @@ export function TrustedFolderExplorer({
     <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <div className="flex shrink-0 items-center gap-1.5 border-border/60 border-b px-2 py-1.5">
-          <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-          <Input
-            ref={searchRef}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={onSearchKeyDown}
-            placeholder={t('trustedFolders.searchFiles')}
-            className="h-7 min-w-0 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
-          />
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-muted/40 px-2">
+            <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+            <Input
+              ref={searchRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={onSearchKeyDown}
+              placeholder={t('trustedFolders.searchFiles')}
+              aria-label={t('trustedFolders.searchFiles')}
+              className="h-7 min-w-0 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
+            />
+          </div>
           <div className="flex h-6 shrink-0 items-center rounded-sm border bg-muted/40 p-px">
             <ViewModeButton
               active={viewMode === 'tree'}
@@ -501,7 +506,7 @@ export function TrustedFolderExplorer({
           persistPreviewWidth(224)
         }}
       />
-      <div
+      <aside
         className="hidden min-h-0 shrink-0 flex-col overflow-hidden md:flex"
         style={{ width: previewWidth }}
       >
@@ -510,8 +515,9 @@ export function TrustedFolderExplorer({
           selected={selected}
           onPickFile={onPickFile}
           pickLabel={pickLabel}
+          showPickAction={showPickAction}
         />
-      </div>
+      </aside>
     </div>
   )
 }

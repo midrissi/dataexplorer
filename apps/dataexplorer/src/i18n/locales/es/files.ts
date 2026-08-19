@@ -85,6 +85,7 @@ export const files = {
     emptyTitle: 'Aún no hay carpetas de confianza',
     emptyDescription:
       'Añada una carpeta local. {{$files.alias}} elige un archivo al azar; {{$files.alias/nombre.jpg}} uno concreto; {{$files.alias/**/*.png}} una coincidencia aleatoria.',
+    emptyPickHint: 'Haga clic en cualquier lugar para elegir una carpeta del disco.',
     emptyFolderTitle: 'Carpeta vacía',
     emptyFolderDescription: 'Esta carpeta no tiene archivos, o se denegó el acceso.',
     webTitle: 'Solo en escritorio',
@@ -125,6 +126,7 @@ export const files = {
     useRandom: 'Usar archivo aleatorio',
     pickerTitle: 'Carpetas de confianza',
     pickerDescription: 'Elija un archivo concreto o uno aleatorio de la carpeta.',
+    pickerFoldersLabel: 'Carpetas',
     browse: 'Explorar carpetas de confianza',
     templatePlaceholder: '{{$files.photos}}',
     switcherLabel: 'Carpetas de confianza',
@@ -138,6 +140,7 @@ export const files = {
     errorEmpty: 'No hay archivos coincidentes en la carpeta "{alias}"',
     errorInvalidPath: 'La ruta debe permanecer dentro de la carpeta de confianza',
     errorInvalidTemplate: 'La plantilla debe ser una sola expresión {{$files…}}',
+    errorFileType: 'Este tipo de archivo no está permitido aquí',
   },
   favouriteMeta: {
     editTitle: 'Editar favorito',

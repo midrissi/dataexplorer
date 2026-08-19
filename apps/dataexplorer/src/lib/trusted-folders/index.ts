@@ -13,6 +13,7 @@ export {
   extensionLabel,
   fileExtension,
   fileExtensionTone,
+  fileMatchesAccept,
   isImageFileName,
 } from './file-meta'
 export {

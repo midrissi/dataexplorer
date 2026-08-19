@@ -1,5 +1,6 @@
 import { cn } from '@4d/ui'
 import { File, Folder } from 'lucide-react'
+import { memo } from 'react'
 import { TrustedFolderImagePreview } from '~/components/TrustedFolders/TrustedFolderImagePreview'
 import {
   extensionLabel,
@@ -8,7 +9,7 @@ import {
   type TrustedFolderDirEntry,
 } from '~/lib/trusted-folders'
 
-export function TrustedFolderPreviewHero({
+function TrustedFolderPreviewHeroComponent({
   entry,
   alt,
   onDimensions,
@@ -26,7 +27,7 @@ export function TrustedFolderPreviewHero({
   return (
     <div
       className={cn(
-        'flex min-h-28 flex-col items-center justify-center gap-2 rounded-md border',
+        'flex h-36 flex-col items-center justify-center gap-2 rounded-md border',
         isDir ? 'border-primary/20 bg-primary/10' : 'border-border/70 border-dashed bg-muted/20'
       )}
       aria-hidden
@@ -49,3 +50,12 @@ export function TrustedFolderPreviewHero({
     </div>
   )
 }
+
+export const TrustedFolderPreviewHero = memo(
+  TrustedFolderPreviewHeroComponent,
+  (prev, next) =>
+    prev.alt === next.alt &&
+    prev.entry.path === next.entry.path &&
+    prev.entry.kind === next.entry.kind &&
+    prev.entry.name === next.entry.name
+)

@@ -4,13 +4,16 @@ import {
   formatEntryMeta,
   sumKnownFileSizes,
 } from './dir-summary'
-import { contentTypeFromFileName } from './file-meta'
+import { contentTypeFromFileName, isImageFileName } from './file-meta'
 import type { TrustedFolderDirEntry } from './types'
+
+export const PREVIEW_FACT_PLACEHOLDER = '\u2014'
 
 export type PreviewFact = {
   id: string
   label: string
-  value: string
+  value?: string
+  pending?: boolean
 }
 
 type Translate = (key: string, params?: Record<string, string | number>) => string
@@ -24,6 +27,20 @@ export function isUsableImageSize(size: { width: number; height: number } | null
   return size != null && size.width >= 1 && size.height >= 1
 }
 
+function pushFact(
+  facts: PreviewFact[],
+  id: string,
+  label: string,
+  value: string | null | undefined,
+  pending: boolean
+) {
+  if (pending) {
+    facts.push({ id, label, pending: true })
+    return
+  }
+  facts.push({ id, label, value: value || PREVIEW_FACT_PLACEHOLDER })
+}
+
 export function buildPreviewFacts({
   entry,
   children,
@@ -31,6 +48,8 @@ export function buildPreviewFacts({
   t,
   formatBytes,
   locale,
+  listingPending,
+  statPending,
 }: {
   entry: TrustedFolderDirEntry
   children: readonly TrustedFolderDirEntry[] | null
@@ -38,54 +57,69 @@ export function buildPreviewFacts({
   t: Translate
   formatBytes: (bytes: number) => string
   locale: string
+  listingPending?: boolean
+  statPending?: boolean
 }): PreviewFact[] {
   const facts: PreviewFact[] = []
   const modified = formatModifiedAt(entry.modifiedMs, locale)
+  const waitingForListing = listingPending ?? (entry.kind === 'directory' && children === null)
+  const waitingForStat = statPending ?? false
 
   if (entry.kind === 'directory') {
-    if (children) {
-      const counts = countDirKinds(children)
-      const summary = formatDirListingSummary(counts, t)
-      facts.push({
-        id: 'contents',
-        label: t('trustedFolders.contents'),
-        value: summary || t('trustedFolders.emptyFolderBadge'),
-      })
-      const totalSize = sumKnownFileSizes(children)
-      if (typeof totalSize === 'number') {
-        facts.push({ id: 'size', label: t('trustedFolders.size'), value: formatBytes(totalSize) })
-      }
-    } else {
-      const items = formatEntryMeta(entry, t, formatBytes)
-      if (items) {
-        facts.push({ id: 'items', label: t('trustedFolders.items'), value: items })
-      }
-    }
-    if (modified) {
-      facts.push({ id: 'modified', label: t('trustedFolders.modified'), value: modified })
-    }
+    const listedSummary = children
+      ? formatDirListingSummary(countDirKinds(children), t) || t('trustedFolders.emptyFolderBadge')
+      : null
+    const childCountSummary = formatEntryMeta(entry, t, formatBytes)
+    pushFact(
+      facts,
+      'contents',
+      t('trustedFolders.contents'),
+      listedSummary ?? childCountSummary,
+      waitingForListing && !listedSummary && !childCountSummary
+    )
+    const totalSize = children ? sumKnownFileSizes(children) : null
+    pushFact(
+      facts,
+      'size',
+      t('trustedFolders.size'),
+      typeof totalSize === 'number' ? formatBytes(totalSize) : null,
+      waitingForListing
+    )
+    pushFact(
+      facts,
+      'modified',
+      t('trustedFolders.modified'),
+      modified,
+      waitingForListing && !modified
+    )
     return facts
   }
 
-  if (typeof entry.size === 'number') {
-    facts.push({ id: 'size', label: t('trustedFolders.size'), value: formatBytes(entry.size) })
-  }
-  if (isUsableImageSize(dimensions) && dimensions) {
-    facts.push({
-      id: 'dimensions',
-      label: t('trustedFolders.dimensions'),
-      value: t('trustedFolders.dimensionsValue', {
-        width: Math.round(dimensions.width),
-        height: Math.round(dimensions.height),
-      }),
-    })
+  pushFact(
+    facts,
+    'size',
+    t('trustedFolders.size'),
+    typeof entry.size === 'number' ? formatBytes(entry.size) : null,
+    waitingForStat && typeof entry.size !== 'number'
+  )
+  if (isImageFileName(entry.name)) {
+    pushFact(
+      facts,
+      'dimensions',
+      t('trustedFolders.dimensions'),
+      isUsableImageSize(dimensions) && dimensions
+        ? t('trustedFolders.dimensionsValue', {
+            width: Math.round(dimensions.width),
+            height: Math.round(dimensions.height),
+          })
+        : null,
+      dimensions === null
+    )
   }
   const mime = contentTypeFromFileName(entry.name)
   if (mime) {
     facts.push({ id: 'type', label: t('trustedFolders.type'), value: mime })
   }
-  if (modified) {
-    facts.push({ id: 'modified', label: t('trustedFolders.modified'), value: modified })
-  }
+  pushFact(facts, 'modified', t('trustedFolders.modified'), modified, waitingForStat && !modified)
   return facts
 }
