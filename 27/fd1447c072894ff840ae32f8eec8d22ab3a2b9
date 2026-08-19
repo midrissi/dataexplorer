@@ -1,0 +1,24 @@
+apps/dataexplorer/src/lib/env/template-filters.test.ts
+  s_c3436d6b5c2178::t_559fa3736275d3 120
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "27fd1447c072894ff840ae32f8eec8d22ab3a2b9",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_c3436d6b5c2178": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a19074af-9403-4d6f-ada4-06b930c10da0",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
