@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitepress'
 import { imageZoomPlugin } from './theme/markdown/image-zoom'
+import { vueMustachePlugin } from './theme/markdown/vue-mustache'
 
 const DATAEXPLORER_DOWNLOAD_URL =
   'https://github.com/midrissi/4d-dataexplorer/releases/latest/download/DataExplorer.zip'
@@ -179,6 +180,7 @@ export default defineConfig({
     },
     config(md) {
       imageZoomPlugin(md)
+      vueMustachePlugin(md)
     },
   },
 })
