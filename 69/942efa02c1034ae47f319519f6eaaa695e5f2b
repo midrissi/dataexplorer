@@ -1,0 +1,29 @@
+apps/dataexplorer/src/lib/entity-io/entity-io.test.ts
+  s_c3436d6b5c2178::t_dde13530cb60cb 444-462
+  s_c3436d6b5c2178::t_8f282786b7c11e 152,165-168
+  s_c3436d6b5c2178::t_ff22b99b769843 171-172
+  s_c3436d6b5c2178::t_5f8fd2b665663e 169-170
+apps/dataexplorer/src/lib/entity-io/anonymize.ts
+  s_c3436d6b5c2178::t_44efc00ef2f3a4 181,184-186
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "69942efa02c1034ae47f319519f6eaaa695e5f2b",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_c3436d6b5c2178": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a19074af-9403-4d6f-ada4-06b930c10da0",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
