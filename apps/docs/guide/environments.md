@@ -77,7 +77,7 @@ Liquid-style filters apply left-to-right after the value is resolved (or generat
 | `substring` / `slice` | Slice (`start` or `start,end`; negatives like JS) | <code>&#123;&#123;name \| substring:0,5&#125;&#125;</code> |
 | `first` / `last` / `drop` | Take or skip characters | <code>&#123;&#123;name \| first:3&#125;&#125;</code> |
 | `take_before` / `take_after` | Split on first needle | <code>&#123;&#123;email \| take_before:@&#125;&#125;</code> |
-| `append` / `prepend` / `wrap` | Add prefix/suffix | <code>&#123;&#123;name \| append:@4d.com&#125;&#125;</code> |
+| `append` / `prepend` / `wrap` | Add prefix/suffix | <code>&#123;&#123;name \| append:@example.com&#125;&#125;</code> |
 | `truncate` / `truncatewords` | Length limits (`truncate:n` or `truncate:n,ellipsis`) | <code>&#123;&#123;bio \| truncate:80&#125;&#125;</code> |
 | `pad` / `pad_start` / `pad_end` | Pad to length | <code>&#123;&#123;id \| pad_start:4,0&#125;&#125;</code> |
 | `repeat` | Repeat `n` times | <code>&#123;&#123;sep \| repeat:3&#125;&#125;</code> |
@@ -97,7 +97,7 @@ Args cannot contain raw <code>&#123;&#125;</code> or <code>&#124;</code>. Use qu
 ```text
 {{email | unwrap}}
 {{email | replace:\x7b\x7b | replace:\x7d\x7d}}
-{{$this.firstname | kebab}}.{{$this.lastname | kebab}}@4d.com
+{{$this.firstname | kebab}}.{{$this.lastname | kebab}}@example.com
 {{$faker.person.fullName | female | upper}}
 {{$faker.person.firstName | hash:md5}}
 {{$faker.number.int | min:1 | max:50}}
