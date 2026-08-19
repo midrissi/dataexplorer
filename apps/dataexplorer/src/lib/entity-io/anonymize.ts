@@ -178,9 +178,12 @@ function coerceReplacement(original: unknown, replacement: string, fieldType?: s
   return replacement
 }
 
+/** Wrap a bare key (`$faker.person.firstName`) as `{{…}}`. Mixed templates stay as-is. */
 function asTemplate(expression: string): string {
   const trimmed = expression.trim()
-  return trimmed.startsWith('{{') && trimmed.endsWith('}}') ? trimmed : `{{${trimmed}}}`
+  // `{{first}}.{{last}}@4d.com` already contains tokens; wrapping it would leave leftover `{{ }}`.
+  if (trimmed.includes('{{')) return trimmed
+  return `{{${trimmed}}}`
 }
 
 /** Apply anonymization plan to a single entity (returns a new object). */
