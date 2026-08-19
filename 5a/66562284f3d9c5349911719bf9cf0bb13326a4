@@ -1,0 +1,79 @@
+apps/dataexplorer/src/components/Environments/EnvTemplatePlaygroundExamples.tsx
+  s_c3436d6b5c2178::t_0bf994bda95802 46-48
+  h_90186079e5a8a0 37,110-111,116
+  s_c3436d6b5c2178::t_8c61f7509093ef 98-109,112-115,117-133
+  s_c3436d6b5c2178::t_673e1c6662aca2 146-152
+  s_c3436d6b5c2178::t_e98a6e4020f95e 16-22
+  s_c3436d6b5c2178::t_b4b2e60bf97af4 34-35,38-40
+  s_c3436d6b5c2178::t_4031a70212a749 2-3
+  s_c3436d6b5c2178::t_e2367123fbb6c0 166
+  s_c3436d6b5c2178::t_f8a536ab1ac109 223-226,236-241,243-253,261-290,293,295
+  s_c3436d6b5c2178::t_bcad1b253fd38f 294
+  h_90186079e5a8a0 176
+apps/dataexplorer/src/content/terminal-help.md
+  h_90186079e5a8a0 65
+apps/dataexplorer/src/lib/entity-io/entity-io.test.ts
+  h_90186079e5a8a0 152,168,454,460
+apps/dataexplorer/src/components/Environments/EnvTemplatePlaygroundExamples.test.ts
+  s_c3436d6b5c2178::t_8d346367a5977c 3-5,7
+  s_c3436d6b5c2178::t_58bcf33388705f 30-31,33-34
+  h_90186079e5a8a0 6,21,28,32
+  s_c3436d6b5c2178::t_8f61ba887486f7 1-2,8-20,22-27,29,35
+apps/dataexplorer/src/lib/entity-io/anonymize.ts
+  h_90186079e5a8a0 184
+apps/dataexplorer/src/components/Environments/EnvTemplatePlaygroundDialog.tsx
+  s_c3436d6b5c2178::t_d81d16ad6added 26
+  s_c3436d6b5c2178::t_27df813bab8a45 139-140
+  s_c3436d6b5c2178::t_bf6fbadf0d8da9 192-193,203-220,222,224-225
+  s_c3436d6b5c2178::t_a3f698b6b787ec 116
+  s_c3436d6b5c2178::t_f3559149865f62 67
+  s_c3436d6b5c2178::t_692a77f96b1853 97
+  s_c3436d6b5c2178::t_2f4a8b118cd044 23
+  s_c3436d6b5c2178::t_b75033509793b4 143
+  s_c3436d6b5c2178::t_75d5f31e130335 194-202,221
+  s_c3436d6b5c2178::t_4223a9d1c92bbe 223
+  s_c3436d6b5c2178::t_197257fc185730 32
+  s_c3436d6b5c2178::t_694dc18bc58df7 191
+apps/dataexplorer/src/i18n/locales/fr/environments.ts
+  s_c3436d6b5c2178::t_326661de1b9e71 110-111
+  s_c3436d6b5c2178::t_2bceed85b37b44 112-113
+  s_c3436d6b5c2178::t_cf5665493c952f 123-129
+apps/dataexplorer/src/lib/env/this-context.test.ts
+  h_90186079e5a8a0 124,126
+apps/dataexplorer/src/i18n/locales/en/environments.ts
+  s_c3436d6b5c2178::t_661135ea7d82ff 107-108
+  s_c3436d6b5c2178::t_b27ef86a24ea0a 109-110
+  s_c3436d6b5c2178::t_5573a32351ddda 120-126
+apps/docs/guide/environments.md
+  h_90186079e5a8a0 80,100
+apps/dataexplorer/src/lib/env/template-filters.test.ts
+  h_90186079e5a8a0 99-100,116,119
+apps/dataexplorer/src/lib/env/resolve.test.ts
+  h_90186079e5a8a0 100-101,105,107
+  h_90186079e5a8a0 99
+apps/dataexplorer/src/i18n/locales/es/environments.ts
+  s_c3436d6b5c2178::t_2b6078078c905b 110-111
+  s_c3436d6b5c2178::t_09434304ec93c7 121-127
+  s_c3436d6b5c2178::t_f881099bac8849 108-109
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "5a66562284f3d9c5349911719bf9cf0bb13326a4",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_c3436d6b5c2178": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a19074af-9403-4d6f-ada4-06b930c10da0",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
