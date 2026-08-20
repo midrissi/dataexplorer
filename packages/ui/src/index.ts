@@ -165,6 +165,7 @@ export {
   type ToastProps,
   type ToastVariant,
   ToastViewport,
+  toastAccentVariants,
   toastIconWellVariants,
   toastProgressVariants,
   toastVariants,

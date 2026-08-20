@@ -160,6 +160,9 @@ export const settings = {
     confirmDisconnect: 'Confirmar antes de desconectar',
     confirmDisconnectHelp:
       'Pedir confirmación al desconectar del servidor. Actívalo de nuevo si elegiste omitir el aviso.',
+    treatZeroRelationKeyAsNull: 'Tratar la clave de relación 0 como vacía',
+    treatZeroRelationKeyAsNullHelp:
+      '4D suele guardar un registro relacionado vacío con la clave 0. Mostrar esas relaciones como nulas en lugar de cargarlas.',
     save: 'Guardar',
     aiSetup: 'Configuración de IA',
     aiSetupDescription:

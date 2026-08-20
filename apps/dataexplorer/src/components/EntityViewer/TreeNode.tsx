@@ -9,14 +9,20 @@ import {
 } from '~/components/BinaryObjectViewer'
 import { DownloadableImage } from '~/components/DownloadableImage'
 import { getIntlLocale, useTranslation } from '~/i18n'
-import { getDeferredBlobUrl, getDeferredRelation } from '~/lib/entity-viewer/deferred'
+import {
+  getDeferredBlobUrl,
+  getDeferredRelation,
+  shouldTreatDeferredRelationAsNull,
+} from '~/lib/entity-viewer/deferred'
 import {
   isDateStringPattern,
   isDurationFieldName,
   looksLikeDurationNumber,
 } from '~/lib/entity-viewer/tree-value'
 import { getImageUri } from '~/lib/fieldPaths'
+import { useTreatZeroRelationKeyAsNull } from '~/store/settings'
 import { DeferredRelation } from './DeferredRelation'
+import { NullRelatedEntityCard } from './NullRelatedEntityCard'
 
 export function TreeNode({
   keyName,
@@ -31,6 +37,7 @@ export function TreeNode({
 }) {
   const { t, language } = useTranslation()
   const locale = getIntlLocale(language)
+  const treatZeroRelationKeyAsNull = useTreatZeroRelationKeyAsNull()
   const [isExpanded, setIsExpanded] = useState(expandAll ?? false)
 
   const isObject = value !== null && typeof value === 'object'
@@ -143,6 +150,14 @@ export function TreeNode({
 
   // Deferred relation (related entity or entity set) — load asynchronously.
   const deferredRel = getDeferredRelation(value)
+  if (shouldTreatDeferredRelationAsNull(deferredRel, treatZeroRelationKeyAsNull)) {
+    return (
+      <NullRelatedEntityCard
+        attr={{ name: String(keyName), kind: 'relatedEntity', type: '' }}
+        foreignKeyValue={deferredRel?.key}
+      />
+    )
+  }
   if (deferredRel) {
     return (
       <DeferredRelation

@@ -124,6 +124,8 @@ export function SettingsPage() {
     setReadonlyMode,
     confirmDisconnect,
     setConfirmDisconnect,
+    treatZeroRelationKeyAsNull,
+    setTreatZeroRelationKeyAsNull,
     defaultViewMode,
     setDefaultViewMode,
     defaultEntityViewMode,
@@ -1742,6 +1744,22 @@ export function SettingsPage() {
         <div className={cn('space-y-3', mobile && 'order-4')}>
           <DatabaseIdentityPanel className="rounded-md" />
           <ServerConnectionSettings />
+          <div className="rounded-md border border-border bg-card p-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0 space-y-0.5">
+                <p className="font-medium text-sm">{t('settings.treatZeroRelationKeyAsNull')}</p>
+                <p className="text-muted-foreground text-xs leading-relaxed">
+                  {t('settings.treatZeroRelationKeyAsNullHelp')}
+                </p>
+              </div>
+              <Switch
+                checked={treatZeroRelationKeyAsNull}
+                onCheckedChange={setTreatZeroRelationKeyAsNull}
+                className="shrink-0"
+                aria-label={t('settings.treatZeroRelationKeyAsNull')}
+              />
+            </div>
+          </div>
           {isDesktop() ? (
             <div className="rounded-md border border-border bg-card p-3">
               <div className="flex items-center justify-between gap-3">

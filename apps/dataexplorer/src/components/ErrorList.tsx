@@ -60,6 +60,19 @@ export function ErrorList({
     </ul>
   )
 
+  const dismissButton = onDismiss ? (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className="h-6 w-6 shrink-0 text-destructive"
+      onClick={onDismiss}
+      aria-label={t('common.dismissAria')}
+    >
+      <X className="h-4 w-4" />
+    </Button>
+  ) : null
+
   const copyButton = (
     <ClickToCopy
       value={error}
@@ -85,7 +98,8 @@ export function ErrorList({
           <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-destructive/20">
             <AlertCircle className="h-3.5 w-3.5 text-destructive" />
           </div>
-          <p className="font-semibold text-destructive text-sm">{resolvedTitle}</p>
+          <p className="min-w-0 flex-1 font-semibold text-destructive text-sm">{resolvedTitle}</p>
+          {dismissButton}
         </div>
         <div className="mt-1.5">{listContent}</div>
         <div className="mt-1.5 border-destructive/20 border-t pt-1.5">{copyButton}</div>
@@ -110,18 +124,7 @@ export function ErrorList({
           {listContent}
           <div>{copyButton}</div>
         </div>
-        {onDismiss && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="h-6 w-6 shrink-0 text-destructive"
-            onClick={onDismiss}
-            aria-label={t('common.dismissAria')}
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        )}
+        {dismissButton}
       </div>
     )
   }
@@ -138,7 +141,8 @@ export function ErrorList({
         <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-destructive/20">
           <AlertCircle className="h-3.5 w-3.5 text-destructive" />
         </div>
-        <p className="font-semibold text-destructive text-sm">{resolvedTitle}</p>
+        <p className="min-w-0 flex-1 font-semibold text-destructive text-sm">{resolvedTitle}</p>
+        {dismissButton}
       </div>
       <div className="mt-1.5">{listContent}</div>
       <div className="mt-1.5 border-destructive/20 border-t pt-1.5">{copyButton}</div>

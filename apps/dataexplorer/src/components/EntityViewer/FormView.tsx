@@ -23,9 +23,16 @@ import { PullToRefresh } from '~/components/PullToRefresh'
 import { getIntlLocale, useEditorLabels, useTranslation } from '~/i18n'
 import { api } from '~/lib/api'
 import { isRelationAttribute } from '~/lib/entity-viewer/attributes'
-import { getDeferredRelation } from '~/lib/entity-viewer/deferred'
+import {
+  getDeferredRelation,
+  shouldTreatDeferredRelationAsNull,
+} from '~/lib/entity-viewer/deferred'
 import { isMobileShell } from '~/lib/platform'
-import { useCodeEditorPrefs, useUpdateCodeEditorPrefs } from '~/store/settings'
+import {
+  useCodeEditorPrefs,
+  useTreatZeroRelationKeyAsNull,
+  useUpdateCodeEditorPrefs,
+} from '~/store/settings'
 import { BlobField } from './BlobField'
 import { DeferredRelation } from './DeferredRelation'
 import { FormViewDurationField } from './FormViewDurationField'
@@ -55,6 +62,7 @@ export function FormView({
   const editorLabels = useEditorLabels()
   const codeEditorPrefs = useCodeEditorPrefs()
   const updateCodeEditorPrefs = useUpdateCodeEditorPrefs()
+  const treatZeroRelationKeyAsNull = useTreatZeroRelationKeyAsNull()
   const [schema, setSchema] = useState<Awaited<ReturnType<typeof api.getDataclassSchema>> | null>(
     null
   )
@@ -178,6 +186,17 @@ export function FormView({
     // Loadable relation (related entity or entity set) — render an inline loader
     // card instead of raw JSON. Detected by value so alias relations are caught too.
     const deferredRel = getDeferredRelation(value)
+    if (shouldTreatDeferredRelationAsNull(deferredRel, treatZeroRelationKeyAsNull)) {
+      return (
+        <NullRelatedEntityCard
+          key={attr.name}
+          attr={attr}
+          foreignKeyValue={
+            deferredRel?.key ?? (attr.foreignKey ? entity[attr.foreignKey] : undefined)
+          }
+        />
+      )
+    }
     if (deferredRel) {
       const relKind =
         attr.kind === 'relatedEntities'

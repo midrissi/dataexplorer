@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'bun:test'
-import { getDeferredBlobUrl, getDeferredRelation, isDeferredBlobUri } from './deferred'
+import {
+  getDeferredBlobUrl,
+  getDeferredRelation,
+  isDeferredBlobUri,
+  shouldTreatDeferredRelationAsNull,
+} from './deferred'
 
 describe('isDeferredBlobUri', () => {
   it('detects $binary=true query flag', () => {
@@ -25,6 +30,19 @@ describe('getDeferredRelation', () => {
     expect(getDeferredRelation({ __deferred: { uri: '/rest/Doc(1)/file?$binary=true' } })).toBe(
       null
     )
+  })
+})
+
+describe('shouldTreatDeferredRelationAsNull', () => {
+  const rel = { uri: '/rest/MATERIAL(0)', key: '0' }
+
+  it('is true only when the setting is on and the key is 0', () => {
+    expect(shouldTreatDeferredRelationAsNull(rel, true)).toBe(true)
+    expect(shouldTreatDeferredRelationAsNull(rel, false)).toBe(false)
+    expect(shouldTreatDeferredRelationAsNull({ uri: '/rest/MATERIAL(1)', key: '1' }, true)).toBe(
+      false
+    )
+    expect(shouldTreatDeferredRelationAsNull(null, true)).toBe(false)
   })
 })
 
