@@ -183,6 +183,12 @@ describe('store/settings', () => {
       expect(useSettingsStore.getState().readonlyMode).toBe(false)
     })
 
+    it('setTreatZeroRelationKeyAsNull updates state', () => {
+      expect(useSettingsStore.getState().treatZeroRelationKeyAsNull).toBe(true)
+      useSettingsStore.getState().setTreatZeroRelationKeyAsNull(false)
+      expect(useSettingsStore.getState().treatZeroRelationKeyAsNull).toBe(false)
+    })
+
     it('setSidebarCollapsed updates state', () => {
       useSettingsStore.getState().setSidebarCollapsed(true)
       expect(useSettingsStore.getState().sidebarCollapsed).toBe(true)

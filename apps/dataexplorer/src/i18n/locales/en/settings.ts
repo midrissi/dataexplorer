@@ -158,6 +158,9 @@ export const settings = {
     confirmDisconnect: 'Confirm before disconnecting',
     confirmDisconnectHelp:
       'Ask for confirmation when disconnecting from the server. Turn this back on if you chose to skip the prompt.',
+    treatZeroRelationKeyAsNull: 'Treat relation key 0 as empty',
+    treatZeroRelationKeyAsNullHelp:
+      '4D often stores an empty related record as key 0. Show those relations as null instead of loading them.',
     save: 'Save',
     aiSetup: 'AI setup',
     aiSetupDescription:

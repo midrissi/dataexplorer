@@ -162,6 +162,9 @@ export const settings = {
     confirmDisconnect: 'Confirmer avant de se déconnecter',
     confirmDisconnectHelp:
       'Demander une confirmation lors de la déconnexion. Réactivez cette option si vous avez choisi de ne plus afficher l’invite.',
+    treatZeroRelationKeyAsNull: 'Traiter la clé de relation 0 comme vide',
+    treatZeroRelationKeyAsNullHelp:
+      '4D stocke souvent un enregistrement lié vide avec la clé 0. Afficher ces relations comme nulles au lieu de les charger.',
     save: 'Enregistrer',
     aiSetup: 'Configuration IA',
     aiSetupDescription:

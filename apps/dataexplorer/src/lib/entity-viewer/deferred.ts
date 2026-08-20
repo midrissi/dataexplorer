@@ -18,6 +18,18 @@ export function getDeferredBlobUrl(value: unknown): string | null {
 
 export type DeferredRelationInfo = { uri: string; key?: string; image?: boolean }
 
+/** 4D often stores an empty N-to-1 relation as key `0` rather than null. */
+export function isZeroRelationKey(key: unknown): boolean {
+  return key === 0 || key === '0'
+}
+
+export function shouldTreatDeferredRelationAsNull(
+  rel: DeferredRelationInfo | null,
+  treatZeroKeyAsNull: boolean
+): boolean {
+  return Boolean(treatZeroKeyAsNull && rel && isZeroRelationKey(rel.key))
+}
+
 /**
  * Detect a 4D deferred relation (related entity or related entity set).
  * Images and BLOBs are excluded — they render as pictures / downloads.

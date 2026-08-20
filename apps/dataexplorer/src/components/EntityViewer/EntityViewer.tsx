@@ -1053,7 +1053,14 @@ export function EntityViewer(props: EntityViewerProps) {
         </div>
 
         {/* Error */}
-        {error && <ErrorList error={error} variant="banner" onDismiss={() => setError(null)} />}
+        {error && (
+          <ErrorList
+            error={error}
+            title={t('common.somethingWentWrong')}
+            variant="banner"
+            onDismiss={() => setError(null)}
+          />
+        )}
 
         {/* Content with tabs */}
         <Tabs

@@ -256,7 +256,12 @@ export function DeferredRelation({
 
       {status === 'error' && errorMsg && (
         <div className="px-2.5 pb-2">
-          <ErrorList error={errorMsg} variant="inline" />
+          <ErrorList
+            error={errorMsg}
+            title={t('entity.failedToLoadRelated')}
+            variant="inline"
+            onDismiss={collapse}
+          />
         </div>
       )}
 

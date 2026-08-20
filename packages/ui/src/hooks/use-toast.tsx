@@ -28,6 +28,10 @@ type ToastRecord = ToastInput & {
   id: string
 }
 
+type ToastTimer =
+  | { status: 'running'; timeoutId: ReturnType<typeof setTimeout>; endsAt: number }
+  | { status: 'paused'; remaining: number }
+
 type ToastContextValue = {
   toast: {
     (input: ToastInput): string
@@ -60,53 +64,85 @@ export function ToastProvider({
   closeLabel?: string
 }) {
   const [toasts, setToasts] = useState<ToastRecord[]>([])
-  const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map())
+  const timersRef = useRef<Map<string, ToastTimer>>(new Map())
 
-  const dismiss = useCallback((id?: string) => {
-    if (!id) {
-      for (const timer of timersRef.current.values()) clearTimeout(timer)
-      timersRef.current.clear()
-      setToasts([])
+  const clearTimer = useCallback((id: string) => {
+    const timer = timersRef.current.get(id)
+    if (timer?.status === 'running') clearTimeout(timer.timeoutId)
+    timersRef.current.delete(id)
+  }, [])
+
+  const armTimer = useCallback((id: string, ms: number) => {
+    if (ms <= 0) {
+      timersRef.current.delete(id)
+      setToasts((prev) => prev.filter((item) => item.id !== id))
       return
     }
-    const timer = timersRef.current.get(id)
-    if (timer) {
-      clearTimeout(timer)
+    const timeoutId = setTimeout(() => {
       timersRef.current.delete(id)
-    }
-    setToasts((prev) => prev.filter((item) => item.id !== id))
+      setToasts((prev) => prev.filter((item) => item.id !== id))
+    }, ms)
+    timersRef.current.set(id, { status: 'running', timeoutId, endsAt: Date.now() + ms })
   }, [])
 
-  const push = useCallback((input: ToastInput): string => {
-    const id = input.id ?? nextToastId()
-    const variant = input.variant ?? 'default'
-    const duration =
-      input.duration ?? (variant === 'destructive' ? ERROR_DURATION : DEFAULT_DURATION)
+  const dismiss = useCallback(
+    (id?: string) => {
+      if (!id) {
+        for (const [toastId] of timersRef.current) clearTimer(toastId)
+        setToasts([])
+        return
+      }
+      clearTimer(id)
+      setToasts((prev) => prev.filter((item) => item.id !== id))
+    },
+    [clearTimer]
+  )
 
-    setToasts((prev) => {
-      const next = [...prev.filter((item) => item.id !== id), { ...input, id, variant, duration }]
-      return next.slice(-MAX_TOASTS)
+  const pause = useCallback((id: string) => {
+    const timer = timersRef.current.get(id)
+    if (timer?.status !== 'running') return
+    clearTimeout(timer.timeoutId)
+    timersRef.current.set(id, {
+      status: 'paused',
+      remaining: Math.max(0, timer.endsAt - Date.now()),
     })
-
-    const existing = timersRef.current.get(id)
-    if (existing) clearTimeout(existing)
-
-    if (duration > 0) {
-      timersRef.current.set(
-        id,
-        setTimeout(() => {
-          timersRef.current.delete(id)
-          setToasts((prev) => prev.filter((item) => item.id !== id))
-        }, duration)
-      )
-    }
-
-    return id
   }, [])
+
+  const resume = useCallback(
+    (id: string) => {
+      const timer = timersRef.current.get(id)
+      if (timer?.status !== 'paused') return
+      armTimer(id, timer.remaining)
+    },
+    [armTimer]
+  )
+
+  const push = useCallback(
+    (input: ToastInput): string => {
+      const id = input.id ?? nextToastId()
+      const variant = input.variant ?? 'default'
+      const duration =
+        input.duration ?? (variant === 'destructive' ? ERROR_DURATION : DEFAULT_DURATION)
+
+      setToasts((prev) => {
+        const next = [...prev.filter((item) => item.id !== id), { ...input, id, variant, duration }]
+        return next.slice(-MAX_TOASTS)
+      })
+
+      clearTimer(id)
+      if (duration > 0) armTimer(id, duration)
+
+      return id
+    },
+    [armTimer, clearTimer]
+  )
 
   useEffect(() => {
     return () => {
-      for (const timer of timersRef.current.values()) clearTimeout(timer)
+      for (const [toastId] of timersRef.current) {
+        const timer = timersRef.current.get(toastId)
+        if (timer?.status === 'running') clearTimeout(timer.timeoutId)
+      }
       timersRef.current.clear()
     }
   }, [])
@@ -140,6 +176,8 @@ export function ToastProvider({
                   closeLabel={item.closeLabel ?? closeLabel}
                   action={item.action}
                   onClose={() => dismiss(item.id)}
+                  onPause={() => pause(item.id)}
+                  onResume={() => resume(item.id)}
                 />
               ))}
             </ToastViewport>,

@@ -190,6 +190,9 @@ const createSettingsStorage = () =>
             readonlyMode: (es.readonlyMode as boolean) ?? DEFAULT_SETTINGS.readonlyMode,
             confirmDisconnect:
               (es.confirmDisconnect as boolean) ?? DEFAULT_SETTINGS.confirmDisconnect,
+            treatZeroRelationKeyAsNull:
+              (es.treatZeroRelationKeyAsNull as boolean) ??
+              DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
             sidebarCollapsed: (es.sidebarCollapsed as boolean) ?? DEFAULT_SETTINGS.sidebarCollapsed,
             assistantOpen: (es.assistantOpen as boolean) ?? DEFAULT_SETTINGS.assistantOpen,
             consoleOpen: (es.consoleOpen as boolean) ?? DEFAULT_SETTINGS.consoleOpen,
@@ -274,6 +277,8 @@ const createSettingsStorage = () =>
           language: state.language ?? DEFAULT_SETTINGS.language,
           readonlyMode: state.readonlyMode ?? DEFAULT_SETTINGS.readonlyMode,
           confirmDisconnect: state.confirmDisconnect ?? DEFAULT_SETTINGS.confirmDisconnect,
+          treatZeroRelationKeyAsNull:
+            state.treatZeroRelationKeyAsNull ?? DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
           sidebarCollapsed: state.sidebarCollapsed ?? DEFAULT_SETTINGS.sidebarCollapsed,
           assistantOpen: state.assistantOpen ?? DEFAULT_SETTINGS.assistantOpen,
           consoleOpen: state.consoleOpen ?? DEFAULT_SETTINGS.consoleOpen,
@@ -709,6 +714,8 @@ export type ProfileSettings = {
   readonlyMode: boolean
   /** When true, disconnect asks for confirmation first. */
   confirmDisconnect: boolean
+  /** When true, a related-entity key of `0` is shown as an empty relation. */
+  treatZeroRelationKeyAsNull: boolean
   sidebarCollapsed: boolean
   assistantOpen: boolean
   consoleOpen: boolean
@@ -753,6 +760,9 @@ export type SettingsState = {
 
   // Confirm before disconnecting (desktop connection menu)
   confirmDisconnect: boolean
+
+  /** Treat related-entity key `0` as null (4D empty FK). */
+  treatZeroRelationKeyAsNull: boolean
 
   // Sidebar collapsed state
   sidebarCollapsed: boolean
@@ -815,6 +825,7 @@ export type SettingsState = {
   setReadonlyMode: (readonly: boolean) => void
   toggleReadonlyMode: () => void
   setConfirmDisconnect: (confirm: boolean) => void
+  setTreatZeroRelationKeyAsNull: (value: boolean) => void
   setSidebarCollapsed: (collapsed: boolean) => void
   toggleSidebarCollapsed: () => void
   setAssistantOpen: (open: boolean) => void
@@ -2258,6 +2269,7 @@ const DEFAULT_SETTINGS: ProfileSettings = {
   language: 'en',
   readonlyMode: false,
   confirmDisconnect: true,
+  treatZeroRelationKeyAsNull: true,
   sidebarCollapsed: false,
   assistantOpen: false,
   consoleOpen: false,
@@ -2322,6 +2334,8 @@ function normalizeImportedProfile(
       language,
       readonlyMode: (s.readonlyMode as boolean) ?? DEFAULT_SETTINGS.readonlyMode,
       confirmDisconnect: (s.confirmDisconnect as boolean) ?? DEFAULT_SETTINGS.confirmDisconnect,
+      treatZeroRelationKeyAsNull:
+        (s.treatZeroRelationKeyAsNull as boolean) ?? DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
       sidebarCollapsed: (s.sidebarCollapsed as boolean) ?? DEFAULT_SETTINGS.sidebarCollapsed,
       assistantOpen: (s.assistantOpen as boolean) ?? DEFAULT_SETTINGS.assistantOpen,
       consoleOpen: (s.consoleOpen as boolean) ?? DEFAULT_SETTINGS.consoleOpen,
@@ -2385,6 +2399,7 @@ export const useSettingsStore = create<SettingsState>()(
         setReadonlyMode: (readonly) => set({ readonlyMode: readonly }),
         toggleReadonlyMode: () => set({ readonlyMode: !get().readonlyMode }),
         setConfirmDisconnect: (confirm) => set({ confirmDisconnect: confirm }),
+        setTreatZeroRelationKeyAsNull: (value) => set({ treatZeroRelationKeyAsNull: value }),
         setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
         toggleSidebarCollapsed: () => set({ sidebarCollapsed: !get().sidebarCollapsed }),
         setAssistantOpen: (open) => set({ assistantOpen: open }),
@@ -2701,6 +2716,7 @@ export const useSettingsStore = create<SettingsState>()(
             language: state.language,
             readonlyMode: state.readonlyMode,
             confirmDisconnect: state.confirmDisconnect,
+            treatZeroRelationKeyAsNull: state.treatZeroRelationKeyAsNull,
             sidebarCollapsed: state.sidebarCollapsed,
             assistantOpen: state.assistantOpen,
             consoleOpen: state.consoleOpen,
@@ -2755,6 +2771,7 @@ export const useSettingsStore = create<SettingsState>()(
           const {
             readonlyMode,
             confirmDisconnect,
+            treatZeroRelationKeyAsNull,
             sidebarCollapsed,
             assistantOpen,
             consoleOpen,
@@ -2780,6 +2797,7 @@ export const useSettingsStore = create<SettingsState>()(
               settings: {
                 readonlyMode,
                 confirmDisconnect,
+                treatZeroRelationKeyAsNull,
                 sidebarCollapsed,
                 assistantOpen,
                 consoleOpen,
@@ -2811,6 +2829,8 @@ export const useSettingsStore = create<SettingsState>()(
             set({
               readonlyMode: settings.readonlyMode ?? DEFAULT_SETTINGS.readonlyMode,
               confirmDisconnect: settings.confirmDisconnect ?? DEFAULT_SETTINGS.confirmDisconnect,
+              treatZeroRelationKeyAsNull:
+                settings.treatZeroRelationKeyAsNull ?? DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
               sidebarCollapsed: settings.sidebarCollapsed ?? DEFAULT_SETTINGS.sidebarCollapsed,
               assistantOpen: settings.assistantOpen ?? DEFAULT_SETTINGS.assistantOpen,
               consoleOpen: settings.consoleOpen ?? DEFAULT_SETTINGS.consoleOpen,
@@ -3091,6 +3111,8 @@ export const useSettingsStore = create<SettingsState>()(
             dataclassCustomizations,
             disabledWidgetTypes:
               persisted.disabledWidgetTypes ?? DEFAULT_SETTINGS.disabledWidgetTypes,
+            treatZeroRelationKeyAsNull:
+              persisted.treatZeroRelationKeyAsNull ?? DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
             // Restore dock open state (console vs terminal) after reload.
             consoleOpen:
               typeof persisted.consoleOpen === 'boolean'
@@ -3118,6 +3140,8 @@ export const useSettingsStore = create<SettingsState>()(
 // Hook to check if readonly mode is enabled
 export const useReadonlyMode = () => useSettingsStore((state) => state.readonlyMode)
 export const useConfirmDisconnect = () => useSettingsStore((state) => state.confirmDisconnect)
+export const useTreatZeroRelationKeyAsNull = () =>
+  useSettingsStore((state) => state.treatZeroRelationKeyAsNull)
 
 // Hook for sidebar collapsed state
 export const useSidebarCollapsed = () => useSettingsStore((state) => state.sidebarCollapsed)
