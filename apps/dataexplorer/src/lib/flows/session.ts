@@ -1,0 +1,132 @@
+import { getActiveEnvMap } from '~/lib/env/runtime'
+import { countExecutableNodes } from './document'
+import { handleFlowIo } from './io-bridge'
+import { createRunnerControl, type RunnerHost, runFlowDocument } from './runner'
+import type { FlowDocument, FlowIoRequest, FlowRunLogEntry, FlowRunState } from './types'
+
+export type FlowSessionCallbacks = {
+  onState: (state: FlowRunState) => void
+  onLog: (entry: FlowRunLogEntry) => void
+}
+
+/**
+ * Host a flow run on the main thread (async + yield between nodes).
+ * Prefer this until Worker packaging is fully wired; same control API.
+ */
+export function startFlowSession(
+  doc: FlowDocument,
+  callbacks: FlowSessionCallbacks,
+  options?: { inputs?: Record<string, unknown> }
+): {
+  pause: () => void
+  resume: () => void
+  stop: () => void
+  step: () => void
+  runId: string
+  done: Promise<void>
+} {
+  const runId =
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : `run-${Date.now()}`
+
+  const control = createRunnerControl()
+  const startedAt = Date.now()
+
+  let state: FlowRunState = {
+    runId,
+    flowId: doc.id,
+    flowName: doc.name,
+    status: 'running',
+    currentNodeId: null,
+    currentNodeName: null,
+    completed: 0,
+    total: countExecutableNodes(doc),
+    nodeStatus: {},
+    startedAt,
+    log: [],
+    nodeOutputs: {},
+  }
+
+  const pushState = (partial: Partial<FlowRunState>) => {
+    state = { ...state, ...partial, nodeStatus: partial.nodeStatus ?? state.nodeStatus }
+    callbacks.onState(state)
+  }
+
+  const host: RunnerHost = {
+    invokeIo: async (request) => {
+      const id = request.id ?? `io-${Date.now()}`
+      return handleFlowIo({ ...(request as FlowIoRequest), id })
+    },
+    onProgress: (partial) => {
+      pushState({
+        ...partial,
+        log: state.log,
+      })
+    },
+    onLog: (entry) => {
+      const full: FlowRunLogEntry = {
+        id: entry.id ?? `log-${Date.now()}`,
+        at: entry.at ?? Date.now(),
+        nodeId: entry.nodeId,
+        level: entry.level,
+        message: entry.message,
+        data: entry.data,
+      }
+      state = { ...state, log: [...state.log, full] }
+      callbacks.onLog(full)
+      callbacks.onState(state)
+    },
+    control,
+    yieldTick: async () => {
+      await new Promise<void>((r) => {
+        if (typeof scheduler !== 'undefined' && 'yield' in scheduler) {
+          void (scheduler as { yield: () => Promise<void> }).yield().then(() => r())
+        } else {
+          setTimeout(r, 0)
+        }
+      })
+    },
+  }
+
+  const env = Object.fromEntries(getActiveEnvMap())
+
+  const done = runFlowDocument(doc, host, {
+    runId,
+    env,
+    inputs: options?.inputs,
+  }).then((result) => {
+    pushState({
+      status: result.status,
+      error: result.error,
+      currentNodeId: result.status === 'done' ? null : state.currentNodeId,
+    })
+  })
+
+  return {
+    runId,
+    pause: () => {
+      control.pause()
+      pushState({ status: 'pausing' })
+      // Cooperative pause completes after current node; runner sets paused.
+      queueMicrotask(() => {
+        if (state.status === 'pausing' || state.status === 'running') {
+          pushState({ status: 'paused' })
+        }
+      })
+    },
+    resume: () => {
+      control.resume()
+      pushState({ status: 'running' })
+    },
+    stop: () => {
+      control.stop()
+      pushState({ status: 'stopping' })
+    },
+    step: () => {
+      control.stepOnce()
+      pushState({ status: 'running' })
+    },
+    done,
+  }
+}

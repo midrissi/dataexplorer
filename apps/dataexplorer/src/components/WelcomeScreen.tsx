@@ -4,6 +4,7 @@ import {
   AlertCircle,
   Database,
   FileText,
+  GitBranch,
   HardDrive,
   Layers,
   Lightbulb,
@@ -27,6 +28,7 @@ import { eventBus } from '~/lib/eventBus'
 import { isMobileShell } from '~/lib/platform'
 import { formatBytes, formatCount } from '~/lib/utils'
 import { useDataExplorerStore } from '~/store'
+import { useFlowsStore } from '~/store/flows'
 import { formatShortcut, useDataclassCustomizations, useShortcuts } from '~/store/settings'
 import { useTabsStore } from '~/store/tabs'
 import { AppBrandIcon } from './AppBrandIcon'
@@ -301,6 +303,22 @@ export function WelcomeScreen() {
                 )}
               </Button>
             ) : null}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                void (async () => {
+                  const { addTemplate } = useFlowsStore.getState()
+                  await addTemplate('demo-data')
+                  useTabsStore.getState().openFlowsTab()
+                })()
+              }}
+              className="gap-2"
+            >
+              <GitBranch className="h-4 w-4" />
+              {t('flows.templateDemoData')}
+            </Button>
           </div>
         </div>
 

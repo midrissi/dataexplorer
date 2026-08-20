@@ -1,0 +1,219 @@
+import './blocks'
+import {
+  isClientOnlyFlowNodeType,
+  isExecutableFlowNodeType,
+  isValidFlowBlockTypeId,
+} from './blocks/registry'
+import { defaultPortsForType, ensureNodePorts, parsePorts } from './ports'
+import {
+  FLOW_SCHEMA_VERSION,
+  type FlowDocument,
+  type FlowEdge,
+  type FlowNode,
+  type FlowNodeType,
+  type FlowVariable,
+} from './types'
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function asString(value: unknown, fallback = ''): string {
+  return typeof value === 'string' ? value : fallback
+}
+
+function asNumber(value: unknown, fallback = 0): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback
+}
+
+function parseNodeType(value: unknown): FlowNodeType | null {
+  if (typeof value !== 'string' || !value) return null
+  // Accept registered blocks and any valid external/marketplace id pattern.
+  if (isValidFlowBlockTypeId(value)) return value
+  return null
+}
+
+function parseNode(raw: unknown, index: number): FlowNode | null {
+  if (!isRecord(raw)) return null
+  const type = parseNodeType(raw.type)
+  if (!type) return null
+  const id = asString(raw.id, `node-${index}`)
+  const position = isRecord(raw.position)
+    ? { x: asNumber(raw.position.x), y: asNumber(raw.position.y) }
+    : { x: 0, y: index * 80 }
+  const dataRaw = isRecord(raw.data) ? raw.data : {}
+  const config = isRecord(dataRaw.config) ? { ...dataRaw.config } : {}
+  if (type === 'log' && typeof config.message === 'string') {
+    // Prefer wire-relative templates so renamed block ids don't break log messages.
+    config.message = config.message.replace(
+      /\{\{\s*nodes\.http\.stdout\.status\s*\}\}/g,
+      '{{inputs.in.status}}'
+    )
+  }
+  const defaults = defaultPortsForType(type)
+  const inputs = parsePorts(dataRaw.inputs) ?? defaults.inputs
+  const outputs = parsePorts(dataRaw.outputs) ?? defaults.outputs
+  return {
+    id,
+    type,
+    position,
+    data: {
+      name: asString(dataRaw.name, type),
+      color: typeof dataRaw.color === 'string' ? dataRaw.color : undefined,
+      notes: typeof dataRaw.notes === 'string' ? dataRaw.notes : undefined,
+      disabled: Boolean(dataRaw.disabled),
+      breakpoint: Boolean(dataRaw.breakpoint),
+      inputs,
+      outputs,
+      config,
+    },
+  }
+}
+
+function parseEdge(raw: unknown, index: number): FlowEdge | null {
+  if (!isRecord(raw)) return null
+  const source = asString(raw.source)
+  const target = asString(raw.target)
+  if (!source || !target) return null
+  return {
+    id: asString(raw.id, `edge-${index}`),
+    source,
+    target,
+    sourceHandle: raw.sourceHandle == null ? null : asString(raw.sourceHandle, 'default') || null,
+    targetHandle: raw.targetHandle == null ? null : asString(raw.targetHandle) || null,
+  }
+}
+
+function parseVariables(raw: unknown): FlowVariable[] | undefined {
+  if (!Array.isArray(raw)) return undefined
+  const out: FlowVariable[] = []
+  for (const item of raw) {
+    if (!isRecord(item)) continue
+    const key = asString(item.key).trim()
+    if (!key) continue
+    out.push({
+      key,
+      value: asString(item.value),
+      secret: Boolean(item.secret),
+    })
+  }
+  return out
+}
+
+export type ParseFlowDocumentResult =
+  | { ok: true; document: FlowDocument }
+  | { ok: false; error: string }
+
+/** Accept schema v1 (migrate ports) and v2. */
+export function parseFlowDocument(input: unknown): ParseFlowDocumentResult {
+  if (!isRecord(input)) {
+    return { ok: false, error: 'Flow document must be an object' }
+  }
+  const schemaVersion = asNumber(input.schemaVersion, FLOW_SCHEMA_VERSION)
+  if (schemaVersion !== 1 && schemaVersion !== FLOW_SCHEMA_VERSION) {
+    return { ok: false, error: `Unsupported flow schema version: ${schemaVersion}` }
+  }
+  const id = asString(input.id).trim()
+  const name = asString(input.name).trim()
+  if (!id) return { ok: false, error: 'Flow document requires id' }
+  if (!name) return { ok: false, error: 'Flow document requires name' }
+
+  const nodesRaw = Array.isArray(input.nodes) ? input.nodes : []
+  const edgesRaw = Array.isArray(input.edges) ? input.edges : []
+  const nodes: FlowNode[] = []
+  for (let i = 0; i < nodesRaw.length; i++) {
+    const node = parseNode(nodesRaw[i], i)
+    if (node) nodes.push(ensureNodePorts(node))
+  }
+  const edges: FlowEdge[] = []
+  for (let i = 0; i < edgesRaw.length; i++) {
+    const edge = parseEdge(edgesRaw[i], i)
+    if (edge) edges.push(edge)
+  }
+
+  const viewport = isRecord(input.viewport)
+    ? {
+        x: asNumber(input.viewport.x),
+        y: asNumber(input.viewport.y),
+        zoom: asNumber(input.viewport.zoom, 1),
+      }
+    : undefined
+
+  return {
+    ok: true,
+    document: {
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id,
+      name,
+      description: typeof input.description === 'string' ? input.description : undefined,
+      tags: Array.isArray(input.tags)
+        ? input.tags.filter((t): t is string => typeof t === 'string')
+        : undefined,
+      nodes,
+      edges,
+      viewport,
+      variables: parseVariables(input.variables),
+      updatedAt: asString(input.updatedAt, new Date().toISOString()),
+    },
+  }
+}
+
+export function serializeFlowDocument(doc: FlowDocument): string {
+  return `${JSON.stringify(doc, null, 2)}\n`
+}
+
+export function createEmptyFlowDocument(partial?: { id?: string; name?: string }): FlowDocument {
+  const id =
+    partial?.id ??
+    (typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : `flow-${Date.now()}`)
+  const startPorts = defaultPortsForType('manual')
+  return {
+    schemaVersion: FLOW_SCHEMA_VERSION,
+    id,
+    name: partial?.name ?? 'Untitled flow',
+    nodes: [
+      {
+        id: 'start',
+        type: 'manual',
+        position: { x: 0, y: 0 },
+        data: {
+          name: 'Start',
+          inputs: startPorts.inputs,
+          outputs: startPorts.outputs,
+          config: { inputs: [] },
+        },
+      },
+    ],
+    edges: [],
+    variables: [],
+    updatedAt: new Date().toISOString(),
+  }
+}
+
+export function countExecutableNodes(doc: FlowDocument): number {
+  return doc.nodes.filter((n) => isExecutableFlowNodeType(n.type) && !n.data.disabled).length
+}
+
+export function flowRequiresClientRunner(doc: FlowDocument): boolean {
+  return doc.nodes.some(
+    (n) =>
+      isClientOnlyFlowNodeType(n.type) ||
+      (typeof n.data.config.template === 'string' && n.data.config.template.includes('$files'))
+  )
+}
+
+export function cloneFlowDocument(doc: FlowDocument, name?: string): FlowDocument {
+  const id =
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID()
+      : `flow-${Date.now()}`
+  return {
+    ...structuredClone(doc),
+    id,
+    name: name ?? `${doc.name} (copy)`,
+    schemaVersion: FLOW_SCHEMA_VERSION,
+    updatedAt: new Date().toISOString(),
+  }
+}

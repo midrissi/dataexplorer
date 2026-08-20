@@ -19,6 +19,7 @@ import {
   isMethodExecutorTab,
   useIsAssistantMetadataTabActive,
   useIsEnvironmentsTabActive,
+  useIsFlowsTabActive,
   useIsGraphTabActive,
   useIsHomeTabActive,
   useIsListsTabActive,
@@ -57,6 +58,9 @@ const MethodExecutorTabView = lazy(() =>
 )
 const HttpClientTabView = lazy(() =>
   import('./HttpClient/HttpClientTabView').then((m) => ({ default: m.HttpClientTabView }))
+)
+const FlowsTabView = lazy(() =>
+  import('./Flows/FlowsTabView').then((m) => ({ default: m.FlowsTabView }))
 )
 const RestExportBuilderTabView = lazy(() =>
   import('./RestExportBuilder/RestExportBuilderTabView').then((m) => ({
@@ -221,6 +225,7 @@ export function DataclassView() {
   const isEnvironmentsTabActive = useIsEnvironmentsTabActive()
   const isListsTabActive = useIsListsTabActive()
   const isTrustedFoldersTabActive = useIsTrustedFoldersTabActive()
+  const isFlowsTabActive = useIsFlowsTabActive()
 
   const activeDataclassTabId = useMemo(() => {
     const tab = tabs.find((t) => t.id === activeTabId)
@@ -414,6 +419,12 @@ export function DataclassView() {
     overlay = (
       <Suspense fallback={<OverlayFallback label={loadingLabel} />}>
         <TrustedFoldersTabView />
+      </Suspense>
+    )
+  } else if (isFlowsTabActive) {
+    overlay = (
+      <Suspense fallback={<OverlayFallback label={loadingLabel} />}>
+        <FlowsTabView />
       </Suspense>
     )
   } else if (!activeDataclassTabId && !activeMethodExecutorTabId && !activeHttpClientTabId) {

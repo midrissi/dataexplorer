@@ -1,0 +1,329 @@
+/** Flow document model (persisted) — independent of React Flow internals. */
+
+import type {
+  HttpBodyState,
+  HttpClientSettings,
+  HttpKeyValuePair,
+  HttpMethod,
+} from '~/store/http-client-types'
+import type { RuntimeArgument } from '~/store/method-executor-types'
+
+export const FLOW_SCHEMA_VERSION = 2 as const
+
+/** Built-in block type ids (registry may also hold external marketplace ids). */
+export type BuiltinFlowNodeType =
+  | 'manual'
+  | 'method'
+  | 'http'
+  | 'create'
+  | 'generate'
+  | 'update'
+  | 'query'
+  | 'purge'
+  | 'set'
+  | 'file'
+  | 'if'
+  | 'delay'
+  | 'for'
+  | 'evaluate'
+  | 'log'
+  | 'note'
+  | 'ai'
+
+/** Node type on documents — builtins plus registered external block ids. */
+export type FlowNodeType = BuiltinFlowNodeType | (string & {})
+
+export type FlowEdgeHandle =
+  | 'default'
+  | 'true'
+  | 'false'
+  | 'item'
+  | 'done'
+  | 'index'
+  | 'items'
+  | string
+
+export type FlowEdge = {
+  id: string
+  source: string
+  target: string
+  sourceHandle?: FlowEdgeHandle | null
+  targetHandle?: string | null
+}
+
+/** Named input/output port (handle id = name). */
+export type FlowPort = {
+  name: string
+  label?: string
+}
+
+export type FlowNodeData = {
+  name: string
+  color?: string
+  notes?: string
+  disabled?: boolean
+  breakpoint?: boolean
+  /** Target handles — each carries distinct inbound data at run time. */
+  inputs?: FlowPort[]
+  /** Source handles — indexed as output[n] and named as nodes.id.<name>. */
+  outputs?: FlowPort[]
+  config: Record<string, unknown>
+}
+
+/**
+ * Structured per-node run result for templates / evaluate.
+ * Named output ports are also mirrored as top-level keys (e.g. `stdout`).
+ */
+export type FlowNodeResult = {
+  output: unknown[]
+  input: unknown[]
+  inputs: Record<string, unknown>
+  error?: string
+  [portName: string]: unknown
+}
+
+export type FlowNode = {
+  id: string
+  type: FlowNodeType
+  position: { x: number; y: number }
+  data: FlowNodeData
+}
+
+export type FlowVariable = {
+  key: string
+  value: string
+  secret?: boolean
+}
+
+export type FlowDocument = {
+  schemaVersion: typeof FLOW_SCHEMA_VERSION
+  id: string
+  name: string
+  description?: string
+  tags?: string[]
+  nodes: FlowNode[]
+  edges: FlowEdge[]
+  viewport?: { x: number; y: number; zoom: number }
+  variables?: FlowVariable[]
+  updatedAt: string
+}
+
+export type FlowRunStatus =
+  | 'idle'
+  | 'running'
+  | 'pausing'
+  | 'paused'
+  | 'stopping'
+  | 'done'
+  | 'error'
+  | 'cancelled'
+
+export type FlowNodeRunStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped' | 'paused'
+
+export type FlowRunLogEntry = {
+  id: string
+  at: number
+  nodeId: string | null
+  level: 'info' | 'warn' | 'error' | 'debug'
+  message: string
+  data?: unknown
+}
+
+export type FlowRunState = {
+  runId: string
+  flowId: string
+  flowName: string
+  status: FlowRunStatus
+  currentNodeId: string | null
+  currentNodeName: string | null
+  completed: number
+  total: number
+  nodeStatus: Record<string, FlowNodeRunStatus>
+  startedAt: number
+  error?: string
+  log: FlowRunLogEntry[]
+  /** Last output per node id for inspector / evaluate context. */
+  nodeOutputs: Record<string, unknown>
+  /** Live flow variables (run console / evaluate bindings). */
+  vars?: Record<string, unknown>
+  /** Active env map at run start (and updates). */
+  env?: Record<string, string>
+  /** Current for-loop item when inside a loop body. */
+  item?: unknown
+  /** Current for-loop index when inside a loop body. */
+  index?: number
+}
+
+export type FlowIoKind =
+  | 'method'
+  | 'http'
+  | 'create'
+  | 'update'
+  | 'purge'
+  | 'query'
+  | 'file'
+  | 'awaitJob'
+  | 'filesRead'
+  | 'filesList'
+  | 'resolveTemplates'
+
+export type FlowIoRequest = {
+  id: string
+  kind: FlowIoKind
+  payload: Record<string, unknown>
+}
+
+export type FlowIoResponse = {
+  id: string
+  ok: boolean
+  result?: unknown
+  error?: string
+}
+
+export type ManualConfig = {
+  inputs?: { key: string; label?: string; defaultValue?: string }[]
+}
+
+export type MethodConfig = {
+  scope: 'catalog' | 'singleton' | 'dataclass' | 'entity' | 'entitySelection'
+  methodName: string
+  dataClass?: string
+  singletonName?: string
+  key?: string | number
+  entitySetId?: string
+  filter?: string
+  orderby?: string
+  /** Legacy positional args (templates / older flows). Prefer `arguments`. */
+  args?: unknown[]
+  /** Method Executor runtime arguments (typed params UI). */
+  arguments?: RuntimeArgument[]
+  allowedOnHTTPGET?: boolean
+  useGet?: boolean
+  wrapperEnabled?: boolean
+  wrapperText?: string
+  queryParams?: HttpKeyValuePair[]
+  headers?: HttpKeyValuePair[]
+  awaitJob?: {
+    singleton: string
+    statusFn: string
+    until?: 'idle' | 'done'
+    pollMs?: number
+  }
+}
+
+export type HttpConfig = {
+  method?: HttpMethod | string
+  customMethod?: string
+  path?: string
+  headers?: HttpKeyValuePair[] | { key: string; value: string; enabled?: boolean }[]
+  params?: HttpKeyValuePair[] | { key: string; value: string; enabled?: boolean }[]
+  /** Legacy raw string or full HTTP Client body state. */
+  body?: string | Partial<HttpBodyState>
+  targetMode?: 'current' | 'custom'
+  customOrigin?: string
+  settings?: Partial<HttpClientSettings>
+  disabledBuiltInHeaders?: string[]
+}
+
+export type CreateConfig = {
+  dataClass: string
+  fields?: Record<string, unknown>
+  count?: number | string
+}
+
+export type UpdateConfig = {
+  dataClass: string
+  key?: string | number
+  fields?: Record<string, unknown>
+}
+
+export type PurgeConfig = {
+  dataClass: string
+  filter?: string
+}
+
+export type QueryConfig = {
+  dataClass: string
+  filter?: string
+  top?: number | string
+}
+
+export type SetConfig = {
+  assignments?: { key: string; value: string }[]
+  value?: unknown
+}
+
+export type FileConfig = {
+  template: string
+  mode?: 'file' | 'text' | 'json' | 'bytes' | 'list'
+}
+
+export type IfConfig = {
+  expression: string
+}
+
+export type DelayConfig = {
+  ms: number | string
+}
+
+export type ForConfig = {
+  /** Expression or path resolving to a number (count) or array. */
+  source: string
+}
+
+export type EvaluateConfig = {
+  code: string
+}
+
+export type LogConfig = {
+  message: string
+  level?: 'info' | 'warn' | 'error' | 'debug'
+}
+
+export type NoteConfig = {
+  text?: string
+}
+
+export type AiConfig = {
+  systemPrompt?: string
+  prompt?: string
+  model?: string
+}
+
+/** Canonical builtin type list (registry is source of truth at runtime after bootstrap). */
+export const BUILTIN_FLOW_NODE_TYPES: BuiltinFlowNodeType[] = [
+  'manual',
+  'method',
+  'http',
+  'create',
+  'generate',
+  'update',
+  'query',
+  'purge',
+  'set',
+  'file',
+  'if',
+  'delay',
+  'for',
+  'evaluate',
+  'log',
+  'note',
+  'ai',
+]
+
+/** @deprecated Prefer getFlowNodeTypes() from the block registry after builtins load. */
+export const FLOW_NODE_TYPES: BuiltinFlowNodeType[] = BUILTIN_FLOW_NODE_TYPES
+
+/**
+ * Executable-node set — kept for sync consumers; prefer isExecutableFlowNodeType().
+ * Updated when builtins register (see blocks/index).
+ */
+export const EXECUTABLE_NODE_TYPES = new Set<string>(
+  BUILTIN_FLOW_NODE_TYPES.filter((t) => t !== 'note')
+)
+
+/**
+ * Client-only types — prefer isClientOnlyFlowNodeType().
+ * Seeded with known builtins; registry registration keeps this in sync.
+ */
+export const CLIENT_ONLY_NODE_TYPES = new Set<string>(['evaluate', 'http', 'file', 'ai'])

@@ -78,6 +78,7 @@ export function createCommandContext(overrides: CommandContextOverrides = {}): C
     openAssistantMetadataTab: tabsState.openAssistantMetadataTab,
     openMethodExecutorTab: () => tabsState.openMethodExecutorTab(),
     openHttpClientTab: () => tabsState.openHttpClientTab(),
+    openFlowsTab: () => tabsState.openFlowsTab(),
     openRestExportBuilderTab: () => tabsState.openRestExportBuilderTab(),
     openEnvironmentsTab: () => tabsState.openEnvironmentsTab(),
     openListsTab: () => tabsState.openListsTab(),

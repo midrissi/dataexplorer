@@ -1,0 +1,339 @@
+import type { Edge, Node } from '@xyflow/react'
+import { getElk } from '~/lib/dataclass-graph/elk'
+import { ensureNodePorts } from './ports'
+import type { FlowDocument, FlowNode, FlowPort } from './types'
+
+const NODE_MARGIN = 20
+const FALLBACK_WIDTH = 240
+const FALLBACK_HEIGHT = 96
+
+type LayoutNodeData = {
+  inputs?: FlowPort[]
+  outputs?: FlowPort[]
+}
+
+function estimateNodeSize(node: FlowNode): { width: number; height: number } {
+  const n = ensureNodePorts(node)
+  const inputs = n.data.inputs?.length ?? 0
+  const outputs = n.data.outputs?.length ?? 0
+  const rows = Math.max(inputs, outputs, node.type === 'manual' ? 1 : 0, 1)
+  const isCompact = node.type === 'note' || node.type === 'log'
+  const hasBody = inputs > 0 || outputs > 0 || node.type === 'manual' || node.type === 'note'
+  const header = isCompact ? 36 : 48
+  const body = hasBody ? 16 + rows * 28 : 0
+  return {
+    width: isCompact ? 180 : 220,
+    height: header + body,
+  }
+}
+
+function sourcePortIndex(node: Node | undefined, handle: string | null | undefined): number {
+  const outputs = ((node?.data ?? {}) as LayoutNodeData).outputs ?? []
+  if (!outputs.length) return 0
+  if (handle && handle !== 'default') {
+    const idx = outputs.findIndex((p) => p.name === handle)
+    return idx >= 0 ? idx : 0
+  }
+  return 0
+}
+
+/**
+ * After ELK, reorder fan-out targets so their Y order matches source port order
+ * (e.g. `item` above `done` → item's target above done's target). Prevents
+ * bezier crossings between parallel branches from the same node.
+ */
+function uncrossFanOutTargets(
+  nodes: Node[],
+  edges: Edge[],
+  positions: Map<string, { x: number; y: number }>
+): void {
+  for (const source of nodes) {
+    const fan = edges.filter((e) => e.source === source.id)
+    if (fan.length < 2) continue
+
+    const byTarget = new Map<string, number>()
+    for (const edge of fan) {
+      const idx = sourcePortIndex(source, edge.sourceHandle)
+      const prev = byTarget.get(edge.target)
+      if (prev === undefined || idx < prev) byTarget.set(edge.target, idx)
+    }
+    if (byTarget.size < 2) continue
+
+    const targets = [...byTarget.entries()].map(([id, idx]) => ({
+      id,
+      idx,
+      y: positions.get(id)?.y ?? 0,
+    }))
+    const sortedByPort = [...targets].sort((a, b) => a.idx - b.idx || a.id.localeCompare(b.id))
+    const ys = targets.map((t) => t.y).sort((a, b) => a - b)
+
+    sortedByPort.forEach((t, i) => {
+      const pos = positions.get(t.id)
+      const nextY = ys[i]
+      if (!pos || nextY === undefined || pos.y === nextY) return
+      positions.set(t.id, { x: pos.x, y: nextY })
+    })
+  }
+}
+
+/** Layered left→right layout for flow canvas nodes (bezier edges unchanged). */
+export async function layoutFlowElements(nodes: Node[], edges: Edge[]): Promise<Node[]> {
+  if (nodes.length === 0) return nodes
+
+  const elkNodes = nodes.map((node) => {
+    const data = (node.data ?? {}) as LayoutNodeData
+    const inputs = data.inputs ?? []
+    const outputs = data.outputs ?? []
+    const width =
+      Math.max(node.measured?.width ?? node.width ?? FALLBACK_WIDTH, 140) + NODE_MARGIN * 2
+    const height =
+      Math.max(node.measured?.height ?? node.height ?? FALLBACK_HEIGHT, 56) + NODE_MARGIN * 2
+
+    const ports: Array<{
+      id: string
+      width: number
+      height: number
+      layoutOptions: Record<string, string>
+    }> = []
+
+    inputs.forEach((port, i) => {
+      ports.push({
+        id: `${node.id}:in:${port.name}`,
+        width: 0,
+        height: 0,
+        layoutOptions: {
+          'elk.port.side': 'WEST',
+          'elk.port.index': String(i),
+        },
+      })
+    })
+    outputs.forEach((port, i) => {
+      ports.push({
+        id: `${node.id}:out:${port.name}`,
+        width: 0,
+        height: 0,
+        layoutOptions: {
+          'elk.port.side': 'EAST',
+          'elk.port.index': String(i),
+        },
+      })
+    })
+
+    return {
+      id: node.id,
+      width,
+      height,
+      ...(ports.length > 0
+        ? {
+            ports,
+            layoutOptions: {
+              // FIXED_ORDER keeps east/west sides and port index order for crossing min.
+              'elk.portConstraints': 'FIXED_ORDER',
+            },
+          }
+        : {}),
+    }
+  })
+
+  const nodeById = new Map(nodes.map((n) => [n.id, n]))
+
+  const elkEdges = edges.map((edge) => {
+    // When nodes declare FIXED_ORDER ports, ELK requires edges to attach to a
+    // port id — not the bare node id. Default to the first in/out port (same
+    // convention as the runner / React Flow).
+    const sourceData = (nodeById.get(edge.source)?.data ?? {}) as LayoutNodeData
+    const targetData = (nodeById.get(edge.target)?.data ?? {}) as LayoutNodeData
+    const sourceHandle =
+      edge.sourceHandle && edge.sourceHandle !== 'default'
+        ? edge.sourceHandle
+        : sourceData.outputs?.[0]?.name
+    const targetHandle =
+      edge.targetHandle && edge.targetHandle !== 'default'
+        ? edge.targetHandle
+        : targetData.inputs?.[0]?.name
+    const sourcePort = sourceHandle ? `${edge.source}:out:${sourceHandle}` : edge.source
+    const targetPort = targetHandle ? `${edge.target}:in:${targetHandle}` : edge.target
+    return {
+      id: edge.id,
+      sources: [sourcePort],
+      targets: [targetPort],
+    }
+  })
+
+  try {
+    const layoutedGraph = await getElk().layout({
+      id: 'flows-root',
+      layoutOptions: {
+        'elk.algorithm': 'layered',
+        'elk.direction': 'RIGHT',
+        'elk.edgeRouting': 'SPLINES',
+        'elk.separateConnectedComponents': 'true',
+        'elk.spacing.nodeNode': '48',
+        'elk.spacing.componentComponent': '64',
+        'elk.layered.spacing.nodeNodeBetweenLayers': '80',
+        'elk.layered.spacing.edgeNodeBetweenLayers': '40',
+        'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX',
+        'elk.layered.crossingMinimization.strategy': 'LAYER_SWEEP',
+        'elk.layered.thoroughness': '7',
+      },
+      children: elkNodes,
+      edges: elkEdges,
+    })
+
+    const byId = new Map((layoutedGraph.children ?? []).map((n) => [n.id, n]))
+    const positions = new Map<string, { x: number; y: number }>()
+    for (const node of nodes) {
+      const elkNode = byId.get(node.id)
+      positions.set(node.id, {
+        x: (elkNode?.x ?? node.position.x) + (elkNode ? NODE_MARGIN : 0),
+        y: (elkNode?.y ?? node.position.y) + (elkNode ? NODE_MARGIN : 0),
+      })
+    }
+    uncrossFanOutTargets(nodes, edges, positions)
+
+    return nodes.map((node) => {
+      const next = positions.get(node.id)
+      if (!next) return node
+      return {
+        ...node,
+        position: next,
+      }
+    })
+  } catch {
+    // Keep caller-provided positions when ELK is unavailable or rejects the graph.
+    return nodes
+  }
+}
+
+const HORIZONTAL_COL_GAP = 280
+const HORIZONTAL_ROW_GAP = 130
+
+/**
+ * Synchronous left→right layered layout (no ELK). Used for templates so create
+ * never waits on the worker and edges stay horizontal by default.
+ */
+export function layoutFlowDocumentHorizontal(doc: FlowDocument): FlowDocument {
+  if (doc.nodes.length === 0) return doc
+
+  const nodes = doc.nodes.map((n) => ensureNodePorts(n))
+  const outs = new Map<string, string[]>()
+  const indeg = new Map<string, number>()
+  for (const n of nodes) {
+    outs.set(n.id, [])
+    indeg.set(n.id, 0)
+  }
+  for (const e of doc.edges) {
+    if (!outs.has(e.source) || !indeg.has(e.target)) continue
+    outs.get(e.source)?.push(e.target)
+    indeg.set(e.target, (indeg.get(e.target) ?? 0) + 1)
+  }
+
+  const layer = new Map<string, number>()
+  const indegWork = new Map(indeg)
+  const queue = nodes.filter((n) => (indeg.get(n.id) ?? 0) === 0).map((n) => n.id)
+  for (const id of queue) layer.set(id, 0)
+
+  const order: string[] = []
+  const seen = new Set<string>()
+  while (queue.length > 0) {
+    const id = queue.shift()
+    if (!id || seen.has(id)) continue
+    seen.add(id)
+    order.push(id)
+    const L = layer.get(id) ?? 0
+    for (const target of outs.get(id) ?? []) {
+      layer.set(target, Math.max(layer.get(target) ?? 0, L + 1))
+      const next = (indegWork.get(target) ?? 1) - 1
+      indegWork.set(target, next)
+      if (next === 0) queue.push(target)
+    }
+  }
+  for (const n of nodes) {
+    if (!seen.has(n.id)) {
+      layer.set(n.id, 0)
+      order.push(n.id)
+    }
+  }
+
+  const byLayer = new Map<number, string[]>()
+  for (const id of order) {
+    const L = layer.get(id) ?? 0
+    const list = byLayer.get(L) ?? []
+    list.push(id)
+    byLayer.set(L, list)
+  }
+
+  const nodeById = new Map(nodes.map((n) => [n.id, n]))
+  const portRank = (targetId: string): number => {
+    let best = Number.POSITIVE_INFINITY
+    for (const e of doc.edges) {
+      if (e.target !== targetId) continue
+      const source = nodeById.get(e.source)
+      const outputs = source?.data.outputs ?? []
+      const handle =
+        e.sourceHandle && e.sourceHandle !== 'default' ? e.sourceHandle : outputs[0]?.name
+      const idx = handle ? outputs.findIndex((p) => p.name === handle) : 0
+      best = Math.min(best, idx >= 0 ? idx : 0)
+    }
+    return Number.isFinite(best) ? best : 0
+  }
+
+  const pos = new Map<string, { x: number; y: number }>()
+  for (const [L, ids] of byLayer) {
+    const sorted = [...ids].sort((a, b) => portRank(a) - portRank(b) || a.localeCompare(b))
+    sorted.forEach((id, row) => {
+      const y = (row - (sorted.length - 1) / 2) * HORIZONTAL_ROW_GAP
+      pos.set(id, { x: L * HORIZONTAL_COL_GAP, y })
+    })
+  }
+
+  return {
+    ...doc,
+    nodes: nodes.map((n) => ({
+      ...n,
+      position: pos.get(n.id) ?? n.position,
+    })),
+  }
+}
+
+/** Apply the canvas auto-organize layout to a flow document (e.g. templates). */
+export async function layoutFlowDocument(doc: FlowDocument): Promise<FlowDocument> {
+  if (doc.nodes.length === 0) return doc
+
+  const normalizedNodes = doc.nodes.map((raw) => ensureNodePorts(raw))
+
+  const rfNodes: Node[] = normalizedNodes.map((n) => {
+    const size = estimateNodeSize(n)
+    return {
+      id: n.id,
+      type: 'flowNode',
+      position: { ...n.position },
+      width: size.width,
+      height: size.height,
+      measured: { width: size.width, height: size.height },
+      data: {
+        inputs: n.data.inputs,
+        outputs: n.data.outputs,
+      },
+    }
+  })
+
+  const rfEdges: Edge[] = doc.edges.map((e) => ({
+    id: e.id,
+    source: e.source,
+    target: e.target,
+    sourceHandle: e.sourceHandle ?? undefined,
+    targetHandle: e.targetHandle ?? undefined,
+  }))
+
+  const layouted = await layoutFlowElements(rfNodes, rfEdges)
+  const posById = new Map(layouted.map((n) => [n.id, n.position]))
+
+  return {
+    ...doc,
+    nodes: normalizedNodes.map((n) => ({
+      ...n,
+      position: posById.get(n.id) ?? n.position,
+    })),
+  }
+}

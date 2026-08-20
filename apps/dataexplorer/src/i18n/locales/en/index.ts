@@ -10,6 +10,7 @@ import { entity } from './entity'
 import { entityIo } from './entityIo'
 import { environments } from './environments'
 import { files } from './files'
+import { flows } from './flows'
 import { httpClient } from './httpClient'
 import { methodExecutor } from './methodExecutor'
 import { navigation } from './navigation'
@@ -25,6 +26,7 @@ export const en = {
   ...navigation,
   ...httpClient,
   ...methodExecutor,
+  ...flows,
   ...environments,
   ...files,
   ...settings,
