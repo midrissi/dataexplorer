@@ -56,9 +56,34 @@ describe('lastLinkedNodeId', () => {
 })
 
 describe('applyFlowPatch', () => {
-  it('inserts before the last linked node with $last', () => {
+  it('appends after the last linked node with beforeNodeId $last', () => {
     const result = applyFlowPatch(sampleFlow(), {
-      insert: [{ type: 'timing', beforeNodeId: '$last', name: 'Timing' }],
+      insert: [{ type: 'log', beforeNodeId: '$last', name: 'Final log', id: 'log_end' }],
+    })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.document.edges.some((e) => e.source === 'log1' && e.target === 'log_end')).toBe(
+      true
+    )
+    expect(result.document.edges.some((e) => e.source === 'log_end' && e.target === 'log1')).toBe(
+      false
+    )
+  })
+
+  it('appends after the last linked node with afterNodeId $last', () => {
+    const result = applyFlowPatch(sampleFlow(), {
+      insert: [{ type: 'log', afterNodeId: '$last', name: 'Final log', id: 'log_end' }],
+    })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.document.edges.some((e) => e.source === 'log1' && e.target === 'log_end')).toBe(
+      true
+    )
+  })
+
+  it('inserts before the last linked node with $beforeLast', () => {
+    const result = applyFlowPatch(sampleFlow(), {
+      insert: [{ type: 'timing', beforeNodeId: '$beforeLast', name: 'Timing' }],
     })
     expect(result.ok).toBe(true)
     if (!result.ok) return

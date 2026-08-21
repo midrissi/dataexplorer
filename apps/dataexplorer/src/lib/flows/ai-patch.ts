@@ -53,7 +53,11 @@ export function lastLinkedNodeId(doc: FlowDocument): string | null {
 }
 
 function isLastSentinel(value: string | undefined): boolean {
-  return value === '$last' || value === 'last'
+  return value === '$last' || value === 'last' || value === '$end' || value === 'end'
+}
+
+function isBeforeLastSentinel(value: string | undefined): boolean {
+  return value === '$beforeLast' || value === 'beforeLast' || value === '$before_last'
 }
 
 function isMainSourceHandle(handle: string | null | undefined): boolean {
@@ -142,7 +146,10 @@ function resolveAnchor(
 }
 
 /** Prefer splice-before; fall back to after Start when the chain has no predecessor. */
-function resolveLastInsertMode(doc: FlowDocument): { beforeNodeId?: string; afterNodeId?: string } {
+function resolveBeforeLastInsertMode(doc: FlowDocument): {
+  beforeNodeId?: string
+  afterNodeId?: string
+} {
   const lastId = lastLinkedNodeId(doc)
   if (!lastId) return {}
   const last = doc.nodes.find((n) => n.id === lastId)
@@ -259,10 +266,15 @@ function insertNode(doc: FlowDocument, item: FlowPatchInsert): ApplyFlowPatchRes
 
   let beforeSpec = item.beforeNodeId
   let afterSpec = item.afterNodeId
-  if (isLastSentinel(beforeSpec) && !afterSpec) {
-    const mode = resolveLastInsertMode(doc)
+  if (isBeforeLastSentinel(beforeSpec) && !afterSpec) {
+    // Splice immediately before the final linked block (e.g. timing before log).
+    const mode = resolveBeforeLastInsertMode(doc)
     beforeSpec = mode.beforeNodeId
     afterSpec = mode.afterNodeId
+  } else if (isLastSentinel(beforeSpec) || isLastSentinel(afterSpec)) {
+    // "$last" / "$end" always append after the end of the run chain.
+    beforeSpec = undefined
+    afterSpec = resolveAppendToChain(doc).afterNodeId
   } else if (isExecutableFlowNodeType(item.type) && !beforeSpec && !afterSpec) {
     // Insert into the run chain (append), not as a floating orphan.
     afterSpec = resolveAppendToChain(doc).afterNodeId

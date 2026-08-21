@@ -112,8 +112,9 @@ export class DataClassResource<T extends Entity = Entity> {
 
   /**
    * Update or create multiple entities at once.
-   * When the server returns a paged `__ENTITIES` collection (with or without
-   * `$asArray`), expands via `__ENTITYSET` so callers get every created row.
+   * Uses `$asArray=true` for multi-entity posts so 4D returns every created row
+   * (without it the server returns a single entity object).
+   * When the response is a paged `__ENTITIES` collection, expands via `__ENTITYSET`.
    */
   async updateMany(
     entities: Array<Partial<T> & { __KEY?: string; __STAMP?: number }>
@@ -122,15 +123,17 @@ export class DataClassResource<T extends Entity = Entity> {
       EntityMutationResult<T>[] | EntityCollection<T> | EntityMutationResult<T>
     >(`/${this.name}`, entities, {
       $method: 'update',
+      // Required for multi-create: without $asArray, 4D returns only one entity.
       $asArray: entities.length > 1,
     })
     const normalized = normalizeEntityMutationResponse(response)
     const expected = entities.length
-    const incomplete =
-      (normalized.total != null && normalized.entities.length < normalized.total) ||
-      (normalized.entities.length < expected && Boolean(normalized.entitySetId))
+    const needsExpand =
+      Boolean(normalized.entitySetId) &&
+      (normalized.entities.length < expected ||
+        (normalized.total != null && normalized.entities.length < normalized.total))
 
-    if (incomplete && normalized.entitySetId) {
+    if (needsExpand && normalized.entitySetId) {
       return this.fetchAllFromEntitySet(normalized.entitySetId, normalized.total ?? expected)
     }
     return normalized.entities

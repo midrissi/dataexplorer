@@ -1,16 +1,36 @@
 import type { Pagination } from '~/store'
 import type { CreatedEntityRow, EntityQueryParams } from './constants'
 
-/** Extract numeric/string keys from created entity rows for `__KEY in :1`. */
-export function entityKeysFromCreatedRows(entities: CreatedEntityRow[]): Array<string | number> {
+/**
+ * Extract keys from created rows for `{primaryKey} in :1`.
+ * Prefer the catalog primary-key attribute — 4D REST cannot filter on `__KEY`.
+ */
+export function entityKeysFromCreatedRows(
+  entities: CreatedEntityRow[],
+  primaryKey?: string | null
+): Array<string | number> {
+  const pk = primaryKey?.trim() || ''
   return entities
     .map((row) => {
-      const raw = row.__KEY ?? row.id
+      const raw = (pk ? row[pk] : undefined) ?? row.__KEY ?? row.id
       if (raw == null || raw === '') return null
       const asString = String(raw)
       return /^-?\d+$/.test(asString) ? Number(asString) : asString
     })
     .filter((k): k is string | number => k != null)
+}
+
+/** Build `$filter` for an entity set of created keys (catalog PK, never `__KEY`). */
+export function createdKeysEntitySetFilter(
+  primaryKey: string | null | undefined,
+  keys: Array<string | number>
+): { filter: string; filterParams: Array<{ type: string; value: string }> } | null {
+  const pk = primaryKey?.trim()
+  if (!pk || keys.length === 0) return null
+  return {
+    filter: `${pk} in :1`,
+    filterParams: [{ type: 'json', value: JSON.stringify(keys) }],
+  }
 }
 
 export type CreatedEntitySelection = {
@@ -67,18 +87,26 @@ export async function attachCreatedEntitySelection(
   dataclassName: string,
   entities: CreatedEntityRow[],
   createEntitySet: CreateEntitySetFn,
-  onWarn?: (message: string) => void
+  options?: {
+    primaryKey?: string | null
+    onWarn?: (message: string) => void
+  }
 ): Promise<CreatedEntitySelection> {
-  const keys = entityKeysFromCreatedRows(entities)
-  if (keys.length === 0) {
+  const primaryKey = options?.primaryKey
+  const onWarn = options?.onWarn
+  const keys = entityKeysFromCreatedRows(entities, primaryKey)
+  const filterSpec = createdKeysEntitySetFilter(primaryKey, keys)
+  if (!filterSpec) {
+    if (entities.length > 0 && !primaryKey?.trim()) {
+      onWarn?.(
+        `Could not create entity set after creating ${dataclassName}: missing primary key attribute`
+      )
+    }
     return buildCreatedEntitySelectionPayload(dataclassName, entities)
   }
 
   try {
-    const set = await createEntitySet(dataclassName, {
-      filter: '__KEY in :1',
-      filterParams: [{ type: 'json', value: JSON.stringify(keys) }],
-    })
+    const set = await createEntitySet(dataclassName, filterSpec)
     return buildCreatedEntitySelectionPayload(dataclassName, entities, {
       id: set.id,
       uri: set.uri,

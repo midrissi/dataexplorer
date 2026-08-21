@@ -127,8 +127,12 @@ function createChainable(
   impl: () => Promise<unknown>,
   toEntitySetImpl: () => Promise<unknown> = mockToEntitySet
 ) {
+  let limit: number | undefined
   const chain = {
-    top: () => chain,
+    top: (n?: number) => {
+      limit = n
+      return chain
+    },
     skip: () => chain,
     filter: () => chain,
     orderBy: () => chain,
@@ -138,7 +142,22 @@ function createChainable(
     withQueryPlan: () => chain,
     withQueryPath: () => chain,
     all: () => chain,
-    fetch: impl,
+    fetch: async () => {
+      const result = await impl()
+      if (
+        limit != null &&
+        result &&
+        typeof result === 'object' &&
+        Array.isArray((result as { __ENTITIES?: unknown[] }).__ENTITIES)
+      ) {
+        const collection = result as { __ENTITIES: unknown[]; __COUNT?: number }
+        return {
+          ...collection,
+          __ENTITIES: collection.__ENTITIES.slice(0, limit),
+        }
+      }
+      return result
+    },
     delete: mockQueryDelete,
     toEntitySet: toEntitySetImpl,
   }
