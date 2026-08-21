@@ -3,7 +3,8 @@ import { Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from '~/i18n'
 import { FLOW_NODE_ACCENT, flowNodeTypeLabelKey, getFlowNodeIcon } from '~/lib/flows/node-meta'
-import type { FlowNode } from '~/lib/flows/types'
+import { sortFlowNodesByLinkOrder } from '~/lib/flows/outline-order'
+import type { FlowEdge, FlowNode } from '~/lib/flows/types'
 
 function nodeMatchesQuery(node: FlowNode, query: string, typeLabel: string): boolean {
   if (!query) return true
@@ -19,23 +20,19 @@ function nodeMatchesQuery(node: FlowNode, query: string, typeLabel: string): boo
 /** Searchable outline of blocks in the active flow. */
 export function FlowOutline({
   nodes,
+  edges = [],
   selectedNodeId,
   onSelect,
 }: {
   nodes: FlowNode[]
+  edges?: FlowEdge[]
   selectedNodeId: string | null
   onSelect: (nodeId: string) => void
 }) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
 
-  const ordered = useMemo(() => {
-    return [...nodes].sort((a, b) => {
-      const dy = a.position.y - b.position.y
-      if (Math.abs(dy) > 40) return dy
-      return a.position.x - b.position.x
-    })
-  }, [nodes])
+  const ordered = useMemo(() => sortFlowNodesByLinkOrder(nodes, edges), [nodes, edges])
 
   const filtered = useMemo(() => {
     const q = query.trim()

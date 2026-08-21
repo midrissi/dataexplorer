@@ -228,6 +228,7 @@ export function FlowCanvas(props: {
   onDocumentChange: (doc: FlowDocument) => void
   onAddNodeType?: (add: (type: FlowNodeType, position?: { x: number; y: number }) => void) => void
   onFocusNode?: (focus: (nodeId: string) => void) => void
+  showMinimap?: boolean
 }) {
   return (
     <ReactFlowProvider>
@@ -247,6 +248,7 @@ function FlowCanvasInner({
   onDocumentChange,
   onAddNodeType,
   onFocusNode,
+  showMinimap = true,
 }: {
   document: FlowDocument
   selectedNodeId: string | null
@@ -256,6 +258,7 @@ function FlowCanvasInner({
   onDocumentChange: (doc: FlowDocument) => void
   onAddNodeType?: (add: (type: FlowNodeType, position?: { x: number; y: number }) => void) => void
   onFocusNode?: (focus: (nodeId: string) => void) => void
+  showMinimap?: boolean
 }) {
   const { t } = useTranslation()
   const { confirm, ConfirmDialog } = useConfirm()
@@ -1138,7 +1141,7 @@ function FlowCanvasInner({
               size={1.25}
             />
             <FlowCanvasControls onOrganize={handleOrganize} />
-            {nodes.length <= MINIMAP_NODE_LIMIT ? (
+            {showMinimap && nodes.length <= MINIMAP_NODE_LIMIT ? (
               <MiniMap
                 pannable
                 zoomable

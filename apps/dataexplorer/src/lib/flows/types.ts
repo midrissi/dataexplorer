@@ -355,6 +355,8 @@ export type QueryConfig = {
 export type SetConfig = {
   assignments?: { key: string; value: string }[]
   value?: unknown
+  /** Editor JSON text. Preserves formatting; runtime still uses assignments/value. */
+  editorText?: string
 }
 
 export type FileConfig = {

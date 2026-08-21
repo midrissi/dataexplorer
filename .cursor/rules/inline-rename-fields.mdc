@@ -1,0 +1,37 @@
+---
+description: Inline rename fields must match the view-label box so rows do not jump
+globs: apps/**/*.{tsx,jsx},packages/ui/**/*.{tsx,jsx}
+alwaysApply: false
+---
+
+# Inline rename fields keep the view-box height
+
+When a list/tree/sidebar label switches to an input for rename, the control must occupy the **same box** as the view field. Height, padding, line-height, and font size stay identical so the row does not expand, collapse, or flicker.
+
+## Do
+
+- Reuse the view chrome (`SavedListRow` with `editing`, shared `className` on label + input).
+- Use `@4d/ui` `Input` `size="inline"` for compact list titles (`text-[11px] leading-4`, `h-4`).
+- Keep focus rings **inset** (`focus-visible:ring-inset` / `ring-1`) so focus does not add outer pixels.
+- Put confirm/cancel on the existing meta/actions slot; do not wrap the row in extra `py-*` or `h-7` inputs.
+
+## Don’t
+
+```tsx
+// ❌ BAD — taller input + extra padding replaces the view row
+<div className="flex items-center gap-1.5 px-2 py-1.5">
+  <Input className="h-7 text-xs" value={name} onChange={...} />
+</div>
+```
+
+```tsx
+// ✅ GOOD — same SavedListRow; inline input matches the title line
+<SavedListRow
+  editing
+  primary={<Input size="inline" value={name} onChange={...} />}
+  meta={<SaveCancel />}
+  onOpen={onOpen}
+/>
+```
+
+See `SavedListRow` `editing` and `EnvironmentsPage` (shared `nameFieldClassName` on button + input).

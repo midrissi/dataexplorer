@@ -8,7 +8,7 @@ import {
   EnvVariableChip,
   type EnvWriteTarget,
 } from './env-variable-chip'
-import { Input } from './input'
+import { Input, type InputProps } from './input'
 import { Textarea } from './textarea'
 
 export type TemplatedFieldSharedProps = {
@@ -172,7 +172,7 @@ export function TemplatedValueDisplay({
 }
 
 export type TemplatedTextInputProps = TemplatedFieldSharedProps &
-  Omit<React.ComponentProps<'input'>, 'value' | 'onChange' | 'type'>
+  Omit<InputProps, 'value' | 'onChange' | 'type'>
 
 export const TemplatedTextInput = React.forwardRef<HTMLInputElement, TemplatedTextInputProps>(
   (

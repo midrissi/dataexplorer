@@ -124,6 +124,7 @@ export type {
 export { FLOW_TIMING_KIND, isFlowTimingLogData } from './timing'
 export type { FlowsDockTab, FlowsUiState } from './ui-state'
 export {
+  asFlowsDockTab,
   clampFlowsDockHeight,
   clampFlowsLibraryWidth,
   clampFlowsPaletteWidth,

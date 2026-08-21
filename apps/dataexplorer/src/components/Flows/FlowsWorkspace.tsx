@@ -1,12 +1,8 @@
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@4d/ui'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ResizableHandle, ResizableVerticalHandle } from '~/components/ResizablePanel'
 import { useTranslation } from '~/i18n'
 import type { FlowNode, FlowNodeType } from '~/lib/flows/types'
 import {
   clampFlowsDockHeight,
-  clampFlowsLibraryWidth,
-  clampFlowsPaletteWidth,
   DEFAULT_FLOWS_UI,
   type FlowsDockTab,
   type FlowsUiState,
@@ -18,8 +14,9 @@ import { FlowInspector } from './FlowInspector'
 import { FlowLibrary } from './FlowLibrary'
 import { FlowPalette } from './FlowPalette'
 import { FlowRunLog } from './FlowRunLog'
-import { FlowRunToolbar } from './FlowRunToolbar'
+import { FlowsEditorDock } from './FlowsEditorDock'
 import { FlowsEmptyCanvas } from './FlowsEmptyCanvas'
+import { useImportFlowJson } from './use-import-flow-json'
 
 function loadUi(): FlowsUiState {
   try {
@@ -45,6 +42,7 @@ export function FlowsWorkspace() {
   const updateSelectedFlow = useFlowsStore((s) => s.updateSelectedFlow)
   const createFlow = useFlowsStore((s) => s.createFlow)
   const addTemplate = useFlowsStore((s) => s.addTemplate)
+  const importFlowJson = useImportFlowJson()
   const flows = useFlowsStore((s) => s.flows)
   const followCurrentStep = useFlowsStore((s) => s.followCurrentStep)
   const [ui, setUi] = useState(loadUi)
@@ -54,6 +52,7 @@ export function FlowsWorkspace() {
   const focusNodeRef = useRef<((nodeId: string) => void) | null>(null)
   const skipNodePersistRef = useRef(false)
   const suppressInspectorSwitchRef = useRef(false)
+  const skipInspectorFromOutlineRef = useRef(false)
   const selectedNodeIdRef = useRef(selectedNodeId)
   selectedNodeIdRef.current = selectedNodeId
 
@@ -91,7 +90,7 @@ export function FlowsWorkspace() {
     if (selectedNodeId && !doc.nodes.some((n) => n.id === selectedNodeId)) {
       setSelectedNodeId(null)
     }
-    if (selectedEdgeId && !doc.edges.some((e) => e.id === selectedEdgeId)) {
+    if (selectedEdgeId && !doc.edges.some((e) => e.id !== selectedEdgeId)) {
       setSelectedEdgeId(null)
     }
   }, [doc, selectedNodeId, selectedEdgeId])
@@ -119,10 +118,15 @@ export function FlowsWorkspace() {
         suppressInspectorSwitchRef.current = false
         return
       }
+      // Outline clicks stay on the Nodes tab so the list remains visible.
+      if (skipInspectorFromOutlineRef.current) {
+        skipInspectorFromOutlineRef.current = false
+        return
+      }
       setUi((prev) => {
-        if (prev.dockTab === 'inspector') return prev
-        const next = { ...prev, dockTab: 'inspector' as const }
-        saveFlowsUi({ dockTab: 'inspector' })
+        if (prev.dockTab === 'inspector' && !prev.dockCollapsed) return prev
+        const next = { ...prev, dockTab: 'inspector' as const, dockCollapsed: false }
+        saveFlowsUi({ dockTab: 'inspector', dockCollapsed: false })
         return next
       })
     }
@@ -136,9 +140,9 @@ export function FlowsWorkspace() {
       run?.status === 'error'
     ) {
       setUi((prev) => {
-        if (prev.dockTab === 'log') return prev
-        const next = { ...prev, dockTab: 'log' as const }
-        saveFlowsUi({ dockTab: 'log' })
+        if (prev.dockTab === 'log' && !prev.dockCollapsed) return prev
+        const next = { ...prev, dockTab: 'log' as const, dockCollapsed: false }
+        saveFlowsUi({ dockTab: 'log', dockCollapsed: false })
         return next
       })
     }
@@ -153,7 +157,8 @@ export function FlowsWorkspace() {
   }, [])
 
   const selectAndFocusNode = useCallback(
-    (id: string) => {
+    (id: string, fromOutline = false) => {
+      if (fromOutline) skipInspectorFromOutlineRef.current = true
       selectNodeId(id)
       focusNodeRef.current?.(id)
     },
@@ -209,22 +214,6 @@ export function FlowsWorkspace() {
     })
   }, [])
 
-  const onLibraryResize = useCallback((delta: number) => {
-    setUi((prev) => {
-      const libraryWidth = clampFlowsLibraryWidth(prev.libraryWidth + delta)
-      saveFlowsUi({ libraryWidth })
-      return { ...prev, libraryWidth }
-    })
-  }, [])
-
-  const onPaletteResize = useCallback((delta: number) => {
-    setUi((prev) => {
-      const paletteWidth = clampFlowsPaletteWidth(prev.paletteWidth + delta)
-      saveFlowsUi({ paletteWidth })
-      return { ...prev, paletteWidth }
-    })
-  }, [])
-
   const onDockResize = useCallback((delta: number) => {
     // Positive delta = pointer moved down → shrink the bottom dock (same as console).
     setUi((prev) => {
@@ -256,6 +245,7 @@ export function FlowsWorkspace() {
     return (
       <FlowsEmptyCanvas
         onNewFlow={() => createFlow()}
+        onImport={importFlowJson}
         onTemplate={(kind) => {
           void addTemplate(kind)
         }}
@@ -263,120 +253,87 @@ export function FlowsWorkspace() {
     )
   }
 
+  const inspector = doc ? (
+    <FlowInspector
+      node={selectedNode}
+      edge={selectedEdge}
+      document={doc}
+      layout="dock"
+      onChange={onNodeChange}
+      onDocumentChange={(next) => {
+        updateSelectedFlow(() => next)
+      }}
+      onDeleteNode={(nodeId) => {
+        setSelectedNodeId(null)
+        updateSelectedFlow((d) => ({
+          ...d,
+          nodes: d.nodes.filter((n) => n.id !== nodeId),
+          edges: d.edges.filter((e) => e.source !== nodeId && e.target !== nodeId),
+          updatedAt: new Date().toISOString(),
+        }))
+      }}
+      onDeleteEdge={(edgeId) => {
+        setSelectedEdgeId(null)
+        updateSelectedFlow((d) => ({
+          ...d,
+          edges: d.edges.filter((e) => e.id !== edgeId),
+          updatedAt: new Date().toISOString(),
+        }))
+      }}
+    />
+  ) : null
+
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex min-h-0 flex-1">
-        <FlowLibrary width={ui.libraryWidth} />
-        <ResizableHandle
-          onResize={onLibraryResize}
-          onDoubleClick={() => patchUi({ libraryWidth: DEFAULT_FLOWS_UI.libraryWidth })}
-        />
-        <FlowPalette
-          width={ui.paletteWidth}
-          nodes={doc?.nodes ?? []}
-          selectedNodeId={selectedNodeId}
-          onSelectNode={selectAndFocusNode}
-          onAdd={(type) => {
-            addNodeRef.current?.(type)
-          }}
-        />
-        <ResizableHandle
-          onResize={onPaletteResize}
-          onDoubleClick={() => patchUi({ paletteWidth: DEFAULT_FLOWS_UI.paletteWidth })}
-        />
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {doc ? (
-            <>
-              <FlowCanvas
-                document={doc}
+      {doc ? (
+        <>
+          <FlowCanvas
+            document={doc}
+            selectedNodeId={selectedNodeId}
+            selectedEdgeId={selectedEdgeId}
+            onSelectNodeId={selectNodeId}
+            onSelectEdgeId={selectEdgeId}
+            onDocumentChange={(next) => {
+              updateSelectedFlow(() => next)
+            }}
+            onAddNodeType={(add) => {
+              addNodeRef.current = add
+            }}
+            onFocusNode={(focus) => {
+              focusNodeRef.current = focus
+            }}
+          />
+          <FlowsEditorDock
+            collapsed={ui.dockCollapsed}
+            height={ui.dockHeight}
+            tab={ui.dockTab}
+            onTabChange={setDockTab}
+            onToggleCollapsed={() => patchUi({ dockCollapsed: !ui.dockCollapsed })}
+            onResize={onDockResize}
+            onResetHeight={() => patchUi({ dockHeight: DEFAULT_FLOWS_UI.dockHeight })}
+            library={<FlowLibrary />}
+            nodes={
+              <FlowPalette
+                nodes={doc.nodes}
+                edges={doc.edges}
                 selectedNodeId={selectedNodeId}
-                selectedEdgeId={selectedEdgeId}
-                onSelectNodeId={selectNodeId}
-                onSelectEdgeId={selectEdgeId}
-                onDocumentChange={(next) => {
-                  updateSelectedFlow(() => next)
-                }}
-                onAddNodeType={(add) => {
-                  addNodeRef.current = add
-                }}
-                onFocusNode={(focus) => {
-                  focusNodeRef.current = focus
+                onSelectNode={(id) => selectAndFocusNode(id, true)}
+                onAdd={(type) => {
+                  addNodeRef.current?.(type)
                 }}
               />
-              <ResizableVerticalHandle
-                onResize={onDockResize}
-                onDoubleClick={() => patchUi({ dockHeight: DEFAULT_FLOWS_UI.dockHeight })}
-              />
-              <div
-                className="flex min-h-0 shrink-0 flex-col border-t bg-muted/10"
-                style={{ height: ui.dockHeight }}
-              >
-                <Tabs
-                  value={ui.dockTab}
-                  onValueChange={(v) => setDockTab(v as FlowsDockTab)}
-                  className="flex min-h-0 flex-1 flex-col"
-                >
-                  <div className="flex items-center gap-2 border-b px-2">
-                    <TabsList className="h-8 bg-transparent p-0">
-                      <TabsTrigger value="inspector" className="h-8 px-3 text-xs">
-                        {t('flows.dockInspector')}
-                      </TabsTrigger>
-                      <TabsTrigger value="log" className="h-8 px-3 text-xs">
-                        {t('flows.dockLog')}
-                      </TabsTrigger>
-                    </TabsList>
-                    <FlowRunToolbar />
-                  </div>
-                  <TabsContent
-                    value="inspector"
-                    className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
-                  >
-                    <FlowInspector
-                      node={selectedNode}
-                      edge={selectedEdge}
-                      document={doc}
-                      layout="dock"
-                      onChange={onNodeChange}
-                      onDocumentChange={(next) => {
-                        updateSelectedFlow(() => next)
-                      }}
-                      onDeleteNode={(nodeId) => {
-                        setSelectedNodeId(null)
-                        updateSelectedFlow((d) => ({
-                          ...d,
-                          nodes: d.nodes.filter((n) => n.id !== nodeId),
-                          edges: d.edges.filter((e) => e.source !== nodeId && e.target !== nodeId),
-                          updatedAt: new Date().toISOString(),
-                        }))
-                      }}
-                      onDeleteEdge={(edgeId) => {
-                        setSelectedEdgeId(null)
-                        updateSelectedFlow((d) => ({
-                          ...d,
-                          edges: d.edges.filter((e) => e.id !== edgeId),
-                          updatedAt: new Date().toISOString(),
-                        }))
-                      }}
-                    />
-                  </TabsContent>
-                  <TabsContent
-                    value="log"
-                    className="mt-0 min-h-0 flex-1 overflow-hidden data-[state=inactive]:hidden"
-                  >
-                    <FlowRunLog embedded />
-                  </TabsContent>
-                </Tabs>
-              </div>
-            </>
-          ) : (
-            <div className="flex flex-1 items-center justify-center p-6">
-              <p className="max-w-xs text-center text-muted-foreground text-sm leading-relaxed">
-                {t('flows.noFlowSelected')}
-              </p>
-            </div>
-          )}
+            }
+            inspector={inspector}
+            log={<FlowRunLog embedded />}
+          />
+        </>
+      ) : (
+        <div className="flex flex-1 items-center justify-center p-6">
+          <p className="max-w-xs text-center text-muted-foreground text-sm leading-relaxed">
+            {t('flows.noFlowSelected')}
+          </p>
         </div>
-      </div>
+      )}
     </div>
   )
 }

@@ -1,12 +1,23 @@
 import { cn } from '@4d/ui'
 import type { LucideIcon } from 'lucide-react'
-import { Database, FolderOpen, GitBranch, Globe, Plus, Sparkles, Variable } from 'lucide-react'
+import {
+  Database,
+  FileInput,
+  FolderOpen,
+  GitBranch,
+  Globe,
+  Plus,
+  Sparkles,
+  Variable,
+} from 'lucide-react'
+import { useRef } from 'react'
 import { EmptyPanel, EmptyPanelAction } from '~/components/EmptyPanel'
 import { useTranslation } from '~/i18n'
 import type { FlowTemplateKind } from '~/lib/flows'
 
 type FlowsEmptyCanvasProps = {
   onNewFlow: () => void
+  onImport: (text: string) => void
   onTemplate: (kind: FlowTemplateKind) => void
   className?: string
 }
@@ -51,8 +62,14 @@ function TemplateStartCard({
 }
 
 /** Full-workspace empty state when the library has no flows. */
-export function FlowsEmptyCanvas({ onNewFlow, onTemplate, className }: FlowsEmptyCanvasProps) {
+export function FlowsEmptyCanvas({
+  onNewFlow,
+  onImport,
+  onTemplate,
+  className,
+}: FlowsEmptyCanvasProps) {
   const { t } = useTranslation()
+  const fileRef = useRef<HTMLInputElement>(null)
 
   const templates: Array<{
     kind: FlowTemplateKind
@@ -117,14 +134,35 @@ export function FlowsEmptyCanvas({ onNewFlow, onTemplate, className }: FlowsEmpt
         contentClassName="max-w-lg"
         action={
           <div className="flex w-full max-w-md flex-col gap-3">
-            <EmptyPanelAction
-              variant="default"
-              icon={Plus}
-              onClick={onNewFlow}
-              className="h-9 w-full gap-1.5 px-3 text-xs shadow-xs"
-            >
-              {t('flows.newFlow')}
-            </EmptyPanelAction>
+            <div className="flex w-full gap-2">
+              <EmptyPanelAction
+                variant="default"
+                icon={Plus}
+                onClick={onNewFlow}
+                className="h-9 min-w-0 flex-1 gap-1.5 px-3 text-xs shadow-xs"
+              >
+                {t('flows.newFlow')}
+              </EmptyPanelAction>
+              <EmptyPanelAction
+                variant="outline"
+                icon={FileInput}
+                onClick={() => fileRef.current?.click()}
+                className="h-9 min-w-0 flex-1 gap-1.5 px-3 text-xs"
+              >
+                {t('flows.import')}
+              </EmptyPanelAction>
+            </div>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (file) void file.text().then(onImport)
+                e.target.value = ''
+              }}
+            />
 
             <div className="flex items-center gap-2 px-0.5" role="presentation">
               <span className="h-px flex-1 bg-border/70" aria-hidden />
