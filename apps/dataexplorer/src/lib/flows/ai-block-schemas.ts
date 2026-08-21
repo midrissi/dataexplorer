@@ -46,10 +46,20 @@ export const FLOW_BLOCK_CONFIG_SCHEMAS: Record<string, FlowBlockConfigSchema> = 
     recipe: '{ dataClass, fields: { [attr]: template|value }, count? } or { dataClass, entities }',
     example: {
       dataClass: 'User',
-      fields: { ID_employee: '{{item.__KEY}}', mail: '{{item.mail}}' },
+      fields: {
+        ID_employee: '{{item.__KEY}}',
+        mail: '{{item.mail}}',
+        login: '{{$faker.internet.username}}',
+        password: '{{$faker.internet.password}}',
+      },
       count: 1,
     },
-    notes: ['Field keys = catalog attribute names only. Values may use {{$faker…}} / {{item…}}.'],
+    notes: [
+      'Field keys = catalog attribute names only.',
+      'Inside a for over Employee (or any parent): MUST set the FK from @flows/dataclasses relations[] (e.g. ID_employee → {{item.__KEY}}). Do not use email as the link.',
+      'Also fill every attribute with suggestedTemplate — not only mail.',
+      'Use {{item.mail}} / {{item.__KEY}} — never {{$item…}}.',
+    ],
   },
   generate: {
     recipe:

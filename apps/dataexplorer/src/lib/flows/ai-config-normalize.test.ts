@@ -182,6 +182,16 @@ describe('normalizeLoopFieldTemplates', () => {
       fields: { ID_employee: '{{item.__KEY}}', mail: '{{item.mail}}' },
     })
   })
+
+  it('rewrites $item. to item.', () => {
+    expect(
+      normalizeLoopFieldTemplates({
+        fields: { mail: '{{$item.mail}}', ID_employee: '{{$item.__KEY}}' },
+      })
+    ).toEqual({
+      fields: { mail: '{{item.mail}}', ID_employee: '{{item.__KEY}}' },
+    })
+  })
 })
 
 describe('normalizePurgeConfig', () => {

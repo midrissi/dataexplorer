@@ -123,6 +123,35 @@ function uniqueNodeId(prefix: string, existing: Set<string>): string {
   return id
 }
 
+/** Stable id-ish slug from a display name or free-form ref. */
+export function slugNodeRef(value: string): string {
+  const cleaned = value
+    .trim()
+    .replace(/[^A-Za-z0-9_]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+  const base = cleaned.replace(/[^A-Za-z0-9_]/g, '_') || 'node'
+  return /^[A-Za-z_]/.test(base) ? base : `n_${base}`
+}
+
+/**
+ * Resolve a connect/remove/setConfig ref to a node.
+ * Accepts node id, exact display name, or a slug of the display name
+ * (models often pass "For Each Employee" after inserting with that name).
+ */
+export function resolveNodeRef(nodes: FlowNode[], ref: string): FlowNode | undefined {
+  const raw = ref.trim()
+  if (!raw) return undefined
+  const byId = nodes.find((n) => n.id === raw)
+  if (byId) return byId
+  const byName = nodes.find((n) => n.data.name === raw)
+  if (byName) return byName
+  const lower = raw.toLowerCase()
+  const byNameCi = nodes.find((n) => n.data.name.toLowerCase() === lower)
+  if (byNameCi) return byNameCi
+  const slug = slugNodeRef(raw)
+  return nodes.find((n) => n.id === slug || slugNodeRef(n.data.name) === slug)
+}
+
 function nextEdgeId(existing: Set<string>): string {
   let i = existing.size + 1
   let id = `e${i}`
@@ -138,11 +167,19 @@ function resolveAnchor(
   raw: string | undefined
 ): { id: string; node: FlowNode } | { error: string } | null {
   if (!raw) return null
-  const id = isLastSentinel(raw) ? lastLinkedNodeId(doc) : raw
-  if (!id) return { error: 'No linked node to use as $last' }
-  const node = doc.nodes.find((n) => n.id === id)
-  if (!node) return { error: `Anchor node not found: ${id}` }
-  return { id, node }
+  if (isLastSentinel(raw)) {
+    const id = lastLinkedNodeId(doc)
+    if (!id) return { error: 'No linked node to use as $last' }
+    const node = doc.nodes.find((n) => n.id === id)
+    if (!node) return { error: `Anchor node not found: ${id}` }
+    return { id, node }
+  }
+  if (isBeforeLastSentinel(raw)) {
+    return { error: `Anchor node not found: ${raw}` }
+  }
+  const node = resolveNodeRef(doc.nodes, raw)
+  if (!node) return { error: `Anchor node not found: ${raw}` }
+  return { id: node.id, node }
 }
 
 /** Prefer splice-before; fall back to after Start when the chain has no predecessor. */
@@ -287,7 +324,8 @@ function insertNode(doc: FlowDocument, item: FlowPatchInsert): ApplyFlowPatchRes
 
   const ids = new Set(doc.nodes.map((n) => n.id))
   const requested = item.id?.trim()
-  const id = requested && !ids.has(requested) ? requested : uniqueNodeId(item.type, ids)
+  const idPrefix = requested || (item.name?.trim() ? slugNodeRef(item.name) : item.type)
+  const id = requested && !ids.has(requested) ? requested : uniqueNodeId(idPrefix, ids)
   const anchor = before?.node ?? after?.node
   const position = anchor
     ? {
@@ -392,11 +430,15 @@ export function applyFlowPatch(doc: FlowDocument, patch: FlowPatch): ApplyFlowPa
   }
 
   if (patch.remove && patch.remove.length > 0) {
-    const remove = new Set(patch.remove)
-    const missing = [...remove].filter((id) => !next.nodes.some((n) => n.id === id))
-    if (missing.length > 0) {
-      return { ok: false, error: `Cannot remove missing node(s): ${missing.join(', ')}` }
+    const removeIds: string[] = []
+    for (const ref of patch.remove) {
+      const node = resolveNodeRef(next.nodes, ref)
+      if (!node) {
+        return { ok: false, error: `Cannot remove missing node(s): ${ref}` }
+      }
+      removeIds.push(node.id)
     }
+    const remove = new Set(removeIds)
     next = {
       ...next,
       nodes: next.nodes.filter((n) => !remove.has(n.id)),
@@ -407,9 +449,18 @@ export function applyFlowPatch(doc: FlowDocument, patch: FlowPatch): ApplyFlowPa
 
   if (patch.disconnect && patch.disconnect.length > 0) {
     const before = next.edges.length
+    const resolvedSpecs = patch.disconnect.map((spec) => {
+      const source = resolveNodeRef(next.nodes, spec.source)
+      const target = resolveNodeRef(next.nodes, spec.target)
+      return {
+        ...spec,
+        source: source?.id ?? spec.source,
+        target: target?.id ?? spec.target,
+      }
+    })
     next = {
       ...next,
-      edges: next.edges.filter((e) => !patch.disconnect?.some((spec) => sameDisconnect(e, spec))),
+      edges: next.edges.filter((e) => !resolvedSpecs.some((spec) => sameDisconnect(e, spec))),
     }
     lines.push(`disconnected ${before - next.edges.length} edge(s)`)
   }
@@ -418,26 +469,33 @@ export function applyFlowPatch(doc: FlowDocument, patch: FlowPatch): ApplyFlowPa
     const edgeIds = new Set(next.edges.map((e) => e.id))
     const added: FlowEdge[] = []
     for (const spec of patch.connect) {
-      const sourceNode = next.nodes.find((n) => n.id === spec.source)
+      const sourceNode = resolveNodeRef(next.nodes, spec.source)
       if (!sourceNode) {
         return { ok: false, error: `Connect source not found: ${spec.source}` }
       }
-      if (!next.nodes.some((n) => n.id === spec.target)) {
+      const targetNode = resolveNodeRef(next.nodes, spec.target)
+      if (!targetNode) {
         return { ok: false, error: `Connect target not found: ${spec.target}` }
       }
       const sourceHandle = spec.sourceHandle ?? primarySourceHandle(ensureNodePorts(sourceNode))
       const targetHandle = spec.targetHandle ?? 'in'
       const exists = next.edges.some(
         (e) =>
-          e.source === spec.source &&
-          e.target === spec.target &&
+          e.source === sourceNode.id &&
+          e.target === targetNode.id &&
           (e.sourceHandle ?? 'stdout') === sourceHandle &&
           (e.targetHandle ?? 'in') === targetHandle
       )
       if (exists) continue
       const id = nextEdgeId(edgeIds)
       edgeIds.add(id)
-      added.push({ id, source: spec.source, target: spec.target, sourceHandle, targetHandle })
+      added.push({
+        id,
+        source: sourceNode.id,
+        target: targetNode.id,
+        sourceHandle,
+        targetHandle,
+      })
     }
     next = { ...next, edges: [...next.edges, ...added] }
     lines.push(`connected ${added.length} edge(s)`)
@@ -447,7 +505,8 @@ export function applyFlowPatch(doc: FlowDocument, patch: FlowPatch): ApplyFlowPa
     const nodes = [...next.nodes]
     let edges = [...next.edges]
     for (const item of patch.setConfig) {
-      const idx = nodes.findIndex((n) => n.id === item.nodeId)
+      const found = resolveNodeRef(nodes, item.nodeId)
+      const idx = found ? nodes.findIndex((n) => n.id === found.id) : -1
       if (idx < 0) return { ok: false, error: `Config target not found: ${item.nodeId}` }
       const node = nodes[idx]
       if (!node) return { ok: false, error: `Config target not found: ${item.nodeId}` }
