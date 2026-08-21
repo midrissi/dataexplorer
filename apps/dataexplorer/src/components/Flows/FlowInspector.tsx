@@ -1,4 +1,16 @@
-import { Button, cn, Input, ScrollArea, Switch, useConfirm } from '@4d/ui'
+import {
+  Button,
+  cn,
+  Input,
+  ScrollArea,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Switch,
+  useConfirm,
+} from '@4d/ui'
 import { CodeEditor } from '@4d/ui/code-editor'
 import { Box, Cable, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
@@ -13,7 +25,14 @@ import { EVALUATE_EXTRALIB } from '~/lib/flows'
 import { getFlowBlock } from '~/lib/flows/blocks'
 import { csvOutputPorts } from '~/lib/flows/csv-config'
 import { FLOW_NODE_ACCENT, FLOW_NODE_ICONS, flowNodeTypeLabelKey } from '~/lib/flows/node-meta'
-import { BLOCK_ID_RE, defaultPortsForType, renameNodeId, validateBlockId } from '~/lib/flows/ports'
+import {
+  BLOCK_ID_RE,
+  defaultPortsForType,
+  renameNodeId,
+  validateBlockId,
+  withErrorOutputPort,
+} from '~/lib/flows/ports'
+import { purgeOutputPorts } from '~/lib/flows/purge-config'
 import { queryOutputPorts } from '~/lib/flows/query-config'
 import type {
   CsvImportConfig,
@@ -21,6 +40,7 @@ import type {
   FlowEdge,
   FlowNode,
   FlowPort,
+  PurgeConfig,
   QueryConfig,
 } from '~/lib/flows/types'
 import { useFlowRun } from '~/store/flows'
@@ -184,7 +204,7 @@ export function FlowInspector({
     blockDef?.ConfigEditor ?? (node.type === 'note' ? NoteBlockEditor : undefined)
   const portsMode =
     blockDef?.portsMode ??
-    (node.type === 'note' ? 'none' : node.type === 'evaluate' ? 'inputs' : 'fixed')
+    (node.type === 'note' ? 'none' : node.type === 'evaluate' ? 'full' : 'fixed')
   const TypeIcon = FLOW_NODE_ICONS[node.type]
   const typeAccent = FLOW_NODE_ACCENT[node.type]
   const typeLabel = t(flowNodeTypeLabelKey(node.type))
@@ -343,7 +363,7 @@ export function FlowInspector({
   )
 
   const portsEditableInputs = portsMode === 'inputs' || portsMode === 'full'
-  const portsEditableOutputs = portsMode === 'full'
+  const portsEditableOutputs = portsMode === 'outputs' || portsMode === 'full'
 
   const ports =
     portsMode === 'none' ? null : (
@@ -356,6 +376,7 @@ export function FlowInspector({
       >
         <FlowInspectorPortList
           label={t('flows.inputs')}
+          kind="input"
           ports={inputs}
           editable={portsEditableInputs}
           onChange={(next) => patchData({ inputs: sanitizePorts(next) })}
@@ -363,6 +384,7 @@ export function FlowInspector({
         <div className="border-border/40 border-t" />
         <FlowInspectorPortList
           label={t('flows.outputs')}
+          kind="output"
           ports={outputs}
           editable={portsEditableOutputs}
           onChange={(next) => patchData({ outputs: sanitizePorts(next) })}
@@ -430,7 +452,7 @@ export function FlowInspector({
                   data: {
                     ...node.data,
                     config: next,
-                    outputs: csvOutputPorts(next as CsvImportConfig),
+                    outputs: withErrorOutputPort(csvOutputPorts(next as CsvImportConfig)),
                   },
                 })
                 return
@@ -441,7 +463,18 @@ export function FlowInspector({
                   data: {
                     ...node.data,
                     config: next,
-                    outputs: queryOutputPorts(next as QueryConfig),
+                    outputs: withErrorOutputPort(queryOutputPorts(next as QueryConfig)),
+                  },
+                })
+                return
+              }
+              if (node.type === 'purge') {
+                onChange({
+                  ...node,
+                  data: {
+                    ...node.data,
+                    config: next,
+                    outputs: withErrorOutputPort(purgeOutputPorts(next as PurgeConfig)),
                   },
                 })
                 return
@@ -527,14 +560,32 @@ export function FlowInspector({
         </FlowInspectorField>
       ) : null}
       {!ConfigEditor && node.type === 'log' ? (
-        <FlowInspectorField label={t('flows.logMessage')}>
-          <Input
-            className="h-7 text-[11px]"
-            value={String(node.data.config.message ?? '')}
-            onChange={(e) => patchConfig({ message: e.target.value })}
-            placeholder={t('flows.logMessage')}
-          />
-        </FlowInspectorField>
+        <div className="space-y-2">
+          <FlowInspectorField label={t('flows.logLevel')}>
+            <Select
+              value={String(node.data.config.level ?? 'info')}
+              onValueChange={(v) => patchConfig({ level: v })}
+            >
+              <SelectTrigger className="h-7 w-full text-[11px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="debug">{t('flows.logLevelDebug')}</SelectItem>
+                <SelectItem value="info">{t('flows.logLevelInfo')}</SelectItem>
+                <SelectItem value="warn">{t('flows.logLevelWarn')}</SelectItem>
+                <SelectItem value="error">{t('flows.logLevelError')}</SelectItem>
+              </SelectContent>
+            </Select>
+          </FlowInspectorField>
+          <FlowInspectorField label={t('flows.logMessage')}>
+            <Input
+              className="h-7 text-[11px]"
+              value={String(node.data.config.message ?? '')}
+              onChange={(e) => patchConfig({ message: e.target.value })}
+              placeholder={t('flows.logMessage')}
+            />
+          </FlowInspectorField>
+        </div>
       ) : null}
       {!ConfigEditor && node.type === 'file' ? (
         <div className="space-y-2">

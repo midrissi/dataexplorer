@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { resolvePurgeDataClasses, resolvePurgeMode } from './purge-config'
+import { purgeOutputPorts, resolvePurgeDataClasses, resolvePurgeMode } from './purge-config'
 
 describe('purge-config', () => {
   it('prefers dataClasses over legacy dataClass', () => {
@@ -21,5 +21,13 @@ describe('purge-config', () => {
   it('respects explicit mode', () => {
     expect(resolvePurgeMode({ mode: 'all', filter: 'x = 1' })).toBe('all')
     expect(resolvePurgeMode({ mode: 'query', entitySetId: 'abc' })).toBe('query')
+  })
+
+  it('builds one output port per dataclass', () => {
+    expect(purgeOutputPorts({ dataClasses: ['Customer', 'Employee'] })).toEqual([
+      { name: 'Customer', label: 'Customer' },
+      { name: 'Employee', label: 'Employee' },
+    ])
+    expect(purgeOutputPorts({})).toEqual([{ name: 'stdout' }])
   })
 })

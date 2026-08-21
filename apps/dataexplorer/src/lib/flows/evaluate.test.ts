@@ -4,8 +4,52 @@ import {
   buildRunEvaluateBindings,
   inferTsType,
   runEvaluateCode,
+  stripLightTypescript,
 } from './evaluate'
 import type { FlowRunState } from './types'
+
+describe('stripLightTypescript', () => {
+  test('does not mangle ternaries or object literal values', () => {
+    const src = `
+async function main() {
+  const tires = tireRoll < 97 ? 'Summer' : tireRoll === 99 ? 'Winter' : 'All-season'
+  return { inMaintenance: false, tires, label: true }
+}
+`
+    const out = stripLightTypescript(src)
+    expect(out).toContain(": tireRoll === 99 ? 'Winter'")
+    expect(out).toContain('inMaintenance: false')
+    expect(out).toContain('label: true')
+  })
+
+  test('does not turn object props after commas into shorthand', () => {
+    const src = `
+rows.push({
+  agency: { __KEY: keyOf(agency) },
+  buyingDate,
+  mileage: 31 * age,
+  inMaintenance: false,
+  tires,
+})
+`
+    const out = stripLightTypescript(src)
+    expect(out).toContain('inMaintenance: false')
+    expect(out).not.toMatch(/inMaintenance\s*,/)
+  })
+
+  test('still strips param and binding type annotations', () => {
+    expect(stripLightTypescript('const x: string = "a"')).toBe('const x = "a"')
+    expect(stripLightTypescript('function f(a: number, b: string) { return a }')).toBe(
+      'function f(a, b) { return a }'
+    )
+    expect(stripLightTypescript('async function main(): Promise<void> {\n  return\n}')).toMatch(
+      /async function main\(\)\s*\{/
+    )
+    expect(stripLightTypescript('function g(x: MyType) { return x }')).toBe(
+      'function g(x) { return x }'
+    )
+  })
+})
 
 describe('inferTsType', () => {
   test('infers nested object paths', () => {

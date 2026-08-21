@@ -234,6 +234,7 @@ export const queryBlock: FlowBlockDefinition = {
 export const purgeBlock: FlowBlockDefinition = {
   type: 'purge',
   category: 'data',
+  portsMode: 'fixed',
   defaultConfig: () => ({
     mode: 'query',
     dataClasses: [],
@@ -280,13 +281,41 @@ export const purgeBlock: FlowBlockDefinition = {
     const cfg = asConfig<PurgeConfig>(node)
     const mode = resolvePurgeMode(cfg)
     const dataClasses = resolvePurgeDataClasses(cfg)
+    if (dataClasses.length === 0) throw new Error('purge requires at least one dataclass')
     const filter = cfg.filter ? ctx.resolveStr(cfg.filter) : ''
     const entitySetId = cfg.entitySetId ? ctx.resolveStr(cfg.entitySetId) : ''
-    const res = await ctx.host.invokeIo({
-      kind: 'purge',
-      payload: { mode, dataClasses, filter, entitySetId },
-    })
-    if (!res.ok) throw new Error(res.error ?? 'Purge failed')
-    return { kind: 'output', result: wrapSingleOutput(node, res.result, ctx.ports) }
+
+    const results = await Promise.all(
+      dataClasses.map(async (dataClass) => {
+        const res = await ctx.host.invokeIo({
+          kind: 'purge',
+          payload: {
+            mode,
+            dataClasses: [dataClass],
+            dataClass,
+            filter,
+            entitySetId,
+          },
+        })
+        if (!res.ok) throw new Error(res.error ?? `Purge failed (${dataClass})`)
+        return { port: dataClass, result: res.result }
+      })
+    )
+
+    const valuesByPort: Record<string, unknown> = {}
+    for (const row of results) valuesByPort[row.port] = row.result
+
+    if (results.length === 1) {
+      const only = results[0]
+      return {
+        kind: 'output',
+        result: wrapSingleOutput(node, only?.result, ctx.ports, only?.port),
+      }
+    }
+
+    return {
+      kind: 'output',
+      result: wrapMultiOutput(node, valuesByPort, ctx.ports),
+    }
   },
 }

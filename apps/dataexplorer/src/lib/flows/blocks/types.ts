@@ -114,11 +114,12 @@ export type FlowBlockDefinition = {
    * How the inspector treats ports.
    * - `none` — hide ports (e.g. note)
    * - `fixed` — show defaults read-only (most blocks)
-   * - `inputs` — add/rename/remove inputs only (e.g. evaluate fan-in)
+   * - `inputs` — add/rename/remove inputs only (multi-in operators, evaluate fan-in)
+   * - `outputs` — add/rename/remove outputs only
    * - `full` — edit inputs and outputs
    * @default 'fixed'
    */
-  portsMode?: 'none' | 'fixed' | 'inputs' | 'full'
+  portsMode?: 'none' | 'fixed' | 'inputs' | 'outputs' | 'full'
   icon: LucideIcon
   accent: FlowBlockAccent
   labelKey: string

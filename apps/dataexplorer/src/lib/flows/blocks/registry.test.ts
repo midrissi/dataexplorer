@@ -22,12 +22,14 @@ describe('flow block registry', () => {
 
   test('builtins register ports and palette entries', () => {
     expect(getFlowBlock('http')?.clientOnly).toBe(true)
-    expect(defaultPortsForType('if').outputs.map((p) => p.name)).toEqual(['true', 'false'])
+    expect(defaultPortsForType('if').outputs.map((p) => p.name)).toEqual(['true', 'false', 'error'])
+    expect(defaultPortsForType('log').outputs.map((p) => p.name)).toEqual(['stdout', 'error'])
     expect(defaultPortsForType('for').outputs.map((p) => p.name)).toEqual([
       'item',
       'index',
       'items',
       'done',
+      'error',
     ])
     const paletteTypes = listPaletteBlocks().map((b) => b.type)
     expect(paletteTypes).toContain('ai')
@@ -43,8 +45,12 @@ describe('flow block registry', () => {
     expect(EXECUTABLE_NODE_TYPES.has('ai')).toBe(true)
   })
 
-  test('evaluate allows dynamic inputs; notes have no ports', () => {
-    expect(getFlowBlock('evaluate')?.portsMode).toBe('inputs')
+  test('evaluate and multi-input operators allow dynamic ports', () => {
+    expect(getFlowBlock('evaluate')?.portsMode).toBe('full')
+    expect(getFlowBlock('opForkJoin')?.portsMode).toBe('inputs')
+    expect(getFlowBlock('opMerge')?.portsMode).toBe('inputs')
+    expect(getFlowBlock('opCombineLatest')?.portsMode).toBe('inputs')
+    expect(getFlowBlock('opWithLatestFrom')?.portsMode).toBe('inputs')
     expect(getFlowBlock('note')?.portsMode).toBe('none')
     expect(getFlowBlock('http')?.portsMode ?? 'fixed').toBe('fixed')
   })

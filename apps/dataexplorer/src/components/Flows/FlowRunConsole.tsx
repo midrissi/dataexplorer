@@ -671,8 +671,8 @@ export function FlowRunConsole() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {debugging ? (
-          <div className="relative flex h-6 shrink-0 items-center border-b px-1.5">
-            <div className="min-w-0 flex-1 truncate">
+          <div className="relative flex min-h-8 shrink-0 items-center border-b px-1.5 py-1">
+            <div className="min-w-0 flex-1 pr-20">
               <FlowDebugStatus />
             </div>
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">

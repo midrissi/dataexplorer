@@ -20,12 +20,9 @@ import {
   stopServerFlow,
 } from '~/lib/flows/server-runner'
 import type { FlowDocument, FlowRunLogEntry, FlowRunState } from '~/lib/flows/types'
+import { clampLogRetentionLimit, DEFAULT_LOG_RETENTION_LIMIT } from '~/lib/log-retention'
 import { getFlowsUi, getSavedFlows, saveFlowsUi, saveSavedFlows } from '~/lib/storage'
-import {
-  clampLogRetentionLimit,
-  DEFAULT_LOG_RETENTION_LIMIT,
-  useSettingsStore,
-} from '~/store/settings'
+import { useSettingsStore } from '~/store/settings'
 
 type FlowSessionHandle = ReturnType<typeof startFlowSession>
 

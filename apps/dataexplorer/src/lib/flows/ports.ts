@@ -2,6 +2,7 @@
 
 import { defaultPortsForType as registryDefaultPorts } from './blocks/registry'
 import { csvOutputPorts } from './csv-config'
+import { purgeOutputPorts } from './purge-config'
 import { queryOutputPorts } from './query-config'
 import type {
   CsvImportConfig,
@@ -11,12 +12,40 @@ import type {
   FlowNodeResult,
   FlowNodeType,
   FlowPort,
+  PurgeConfig,
   QueryConfig,
 } from './types'
 
 export const RESERVED_BLOCK_ID_NAMES = new Set(['output', 'input', 'inputs', 'error', 'outputs'])
 
+/** Structural keys on {@link FlowNodeResult} that must not be overwritten by port names. */
+const STRUCTURAL_RESULT_KEYS = new Set(['output', 'input', 'inputs'])
+
+/** Standard failure output — wire to log / catch / recovery blocks. */
+export const FLOW_ERROR_PORT_NAME = 'error'
+
 export const BLOCK_ID_RE = /^[A-Za-z_][A-Za-z0-9_]*$/
+
+/** Append an `error` output when missing (most executable blocks). */
+export function withErrorOutputPort(outputs: FlowPort[]): FlowPort[] {
+  if (outputs.some((p) => p.name === FLOW_ERROR_PORT_NAME)) return outputs
+  return [...outputs, { name: FLOW_ERROR_PORT_NAME }]
+}
+
+export function hasErrorOutputPort(node: FlowNode): boolean {
+  const outs = node.data.outputs?.length
+    ? node.data.outputs
+    : defaultPortsForType(node.type).outputs
+  return outs.some((p) => p.name === FLOW_ERROR_PORT_NAME)
+}
+
+/** Payload emitted on the `error` port (and usable from templates). */
+export function flowErrorPayload(err: unknown): { message: string; name?: string } {
+  if (err instanceof Error) {
+    return { message: err.message, name: err.name }
+  }
+  return { message: String(err) }
+}
 
 export function defaultPortsForType(type: FlowNodeType): {
   inputs: FlowPort[]
@@ -55,6 +84,13 @@ export function ensureNodePorts(node: FlowNode): FlowNode {
   }
   if (node.type === 'query') {
     outputs = queryOutputPorts(node.data.config as QueryConfig)
+  }
+  if (node.type === 'purge') {
+    outputs = purgeOutputPorts(node.data.config as PurgeConfig)
+  }
+  // Migrate older docs / fixed blocks: ensure an error out when the type supports outputs.
+  if (node.type !== 'note' && outputs.length > 0) {
+    outputs = withErrorOutputPort(outputs)
   }
   let config = node.data.config
   let configChanged = false
@@ -232,8 +268,7 @@ export function portRuntimeValue(
     port.name in result &&
     port.name !== 'output' &&
     port.name !== 'input' &&
-    port.name !== 'inputs' &&
-    port.name !== 'error'
+    port.name !== 'inputs'
   ) {
     return result[port.name]
   }
@@ -301,7 +336,7 @@ export function buildNodeResult(args: {
   if (args.error) result.error = args.error
   for (let i = 0; i < outputs.length; i++) {
     const name = outputs[i]?.name
-    if (RESERVED_BLOCK_ID_NAMES.has(name)) continue
+    if (!name || STRUCTURAL_RESULT_KEYS.has(name)) continue
     result[name] = output[i]
   }
   return result

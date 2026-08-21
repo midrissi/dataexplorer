@@ -84,7 +84,7 @@ export function defaultPortsForType(type: string): {
   if (def) return def.defaultPorts()
   return {
     inputs: [{ name: 'in' }],
-    outputs: [{ name: 'stdout' }],
+    outputs: [{ name: 'stdout' }, { name: 'error' }],
   }
 }
 
@@ -94,11 +94,11 @@ export function defaultConfigForType(type: string): Record<string, unknown> {
   return {}
 }
 
-/** Standard single-input / single-output ports used by most blocks. */
+/** Standard single-input / stdout + error outputs used by most blocks. */
 export function standardInOutPorts(): { inputs: FlowPort[]; outputs: FlowPort[] } {
   return {
     inputs: [{ name: 'in' }],
-    outputs: [{ name: 'stdout' }],
+    outputs: [{ name: 'stdout' }, { name: 'error' }],
   }
 }
 

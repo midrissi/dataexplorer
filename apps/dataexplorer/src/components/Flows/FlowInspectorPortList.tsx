@@ -3,29 +3,64 @@ import { Plus, Trash2 } from 'lucide-react'
 import { useTranslation } from '~/i18n'
 import type { FlowPort } from '~/lib/flows/types'
 
+function nextPortName(ports: FlowPort[], kind: 'input' | 'output'): string {
+  const inStyle =
+    kind === 'input' &&
+    (ports.length === 0 || ports.every((p) => p.name === 'in' || /^in\d+$/.test(p.name)))
+  if (inStyle) {
+    let n = ports.length === 0 ? 1 : ports.length + 1
+    let name = n === 1 ? 'in' : `in${n}`
+    while (ports.some((p) => p.name === name)) {
+      n += 1
+      name = n === 1 ? 'in' : `in${n}`
+    }
+    return name
+  }
+
+  const outStyle =
+    kind === 'output' &&
+    (ports.length === 0 ||
+      ports.every((p) => p.name === 'stdout' || p.name === 'out' || /^out\d+$/.test(p.name)))
+  if (outStyle) {
+    if (ports.length === 0) return 'stdout'
+    let n = ports.length + 1
+    let name = `out${n}`
+    while (ports.some((p) => p.name === name)) {
+      n += 1
+      name = `out${n}`
+    }
+    return name
+  }
+
+  let n = ports.length
+  let name = `port${n}`
+  while (ports.some((p) => p.name === name)) {
+    n += 1
+    name = `port${n}`
+  }
+  return name
+}
+
 /** Compact port editor — no nested card chrome (lives inside a section). */
 export function FlowInspectorPortList({
   label,
   ports,
   onChange,
   editable = true,
+  kind = 'input',
 }: {
   label: string
   ports: FlowPort[]
   onChange: (ports: FlowPort[]) => void
   /** When false, ports are listed read-only (no add / rename / remove). */
   editable?: boolean
+  /** Naming convention for newly added ports. */
+  kind?: 'input' | 'output'
 }) {
   const { t } = useTranslation()
 
   const addPort = () => {
-    let n = ports.length
-    let name = `port${n}`
-    while (ports.some((p) => p.name === name)) {
-      n += 1
-      name = `port${n}`
-    }
-    onChange([...ports, { name }])
+    onChange([...ports, { name: nextPortName(ports, kind) }])
   }
 
   return (

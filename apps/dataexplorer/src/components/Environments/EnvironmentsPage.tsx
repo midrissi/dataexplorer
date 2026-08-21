@@ -36,6 +36,7 @@ import { type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import { EmptyPanel as AppEmptyPanel, EmptyPanelAction } from '~/components/EmptyPanel'
 import { SavedListBadge } from '~/components/SavedListPanel'
 import { useTranslation } from '~/i18n'
+import { downloadBytes } from '~/lib/download-bytes'
 import {
   cloneEnvironment,
   createEmptyEnvironment,
@@ -134,14 +135,12 @@ function focusAdjacentEnvVarRow(event: KeyboardEvent<HTMLInputElement>, field: E
   }
 }
 
-function downloadJson(filename: string, data: unknown) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.click()
-  URL.revokeObjectURL(url)
+async function downloadJson(filename: string, data: unknown) {
+  await downloadBytes({
+    filename,
+    bytes: new TextEncoder().encode(`${JSON.stringify(data, null, 2)}\n`),
+    mime: 'application/json',
+  })
 }
 
 function VariableRow({
@@ -813,7 +812,7 @@ export function EnvironmentsPage() {
         : t('environments.baseHint')
 
   const exportAll = () => {
-    downloadJson('dataexplorer-environments.json', {
+    void downloadJson('dataexplorer-environments.json', {
       version: 1,
       globals,
       profile: profileBlock,

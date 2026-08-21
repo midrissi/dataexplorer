@@ -16,6 +16,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { EmptyPanel, EmptyPanelAction } from '~/components/EmptyPanel'
 import { formatRelativeTime, SavedListBadge, SavedListRow } from '~/components/SavedListPanel'
 import { useTranslation } from '~/i18n'
+import { downloadBytes } from '~/lib/download-bytes'
 import type { FlowDocument } from '~/lib/flows/types'
 import { isMobileShell } from '~/lib/platform'
 import { useFlowsStore } from '~/store/flows'
@@ -165,13 +166,12 @@ export function FlowLibrary({ width }: { width: number }) {
     const flow = flows.find((f) => f.id === selectedFlowId)
     if (!flow) return
     const json = `${JSON.stringify(flow, null, 2)}\n`
-    const blob = new Blob([json], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `${flow.name || flow.id}.json`
-    a.click()
-    URL.revokeObjectURL(url)
+    const safeName = (flow.name || flow.id).replace(/[^\w.-]+/g, '_').replace(/^_+|_+$/g, '')
+    void downloadBytes({
+      filename: `${safeName || flow.id}.json`,
+      bytes: new TextEncoder().encode(json),
+      mime: 'application/json',
+    })
   }
 
   const onImportFile = async (file: File) => {

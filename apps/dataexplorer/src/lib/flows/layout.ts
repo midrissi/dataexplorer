@@ -76,7 +76,63 @@ function uncrossFanOutTargets(
   }
 }
 
-/** Layered left→right layout for flow canvas nodes (bezier edges unchanged). */
+/**
+ * After ELK, nudge 1-in targets so their input port Y matches the source
+ * output port. Maximizes straight edges on simple left→right chains.
+ */
+function alignPortsForStraightEdges(
+  nodes: Node[],
+  edges: Edge[],
+  positions: Map<string, { x: number; y: number }>
+): void {
+  const nodeById = new Map(nodes.map((n) => [n.id, n]))
+  const incoming = new Map<string, number>()
+  for (const e of edges) {
+    incoming.set(e.target, (incoming.get(e.target) ?? 0) + 1)
+  }
+
+  const ordered = [...edges].sort((a, b) => {
+    const ax = positions.get(a.source)?.x ?? 0
+    const bx = positions.get(b.source)?.x ?? 0
+    return ax - bx || a.id.localeCompare(b.id)
+  })
+
+  for (const edge of ordered) {
+    if ((incoming.get(edge.target) ?? 0) !== 1) continue
+    const source = nodeById.get(edge.source)
+    const target = nodeById.get(edge.target)
+    const sp = positions.get(edge.source)
+    const tp = positions.get(edge.target)
+    if (!source || !target || !sp || !tp) continue
+
+    const srcPortY = sp.y + estimateHandleOffsetY(source, 'out', edge.sourceHandle)
+    const tgtPortY = tp.y + estimateHandleOffsetY(target, 'in', edge.targetHandle)
+    const delta = srcPortY - tgtPortY
+    if (Math.abs(delta) < 0.5 || Math.abs(delta) > 96) continue
+    positions.set(edge.target, { x: tp.x, y: tp.y + delta })
+  }
+}
+
+/** Rough handle center Y relative to node top (matches FlowCanvasNode row layout). */
+function estimateHandleOffsetY(
+  node: Node,
+  side: 'in' | 'out',
+  handle: string | null | undefined
+): number {
+  const data = (node.data ?? {}) as LayoutNodeData
+  const ports = side === 'in' ? (data.inputs ?? []) : (data.outputs ?? [])
+  let idx = 0
+  if (handle && handle !== 'default') {
+    const found = ports.findIndex((p) => p.name === handle)
+    if (found >= 0) idx = found
+  }
+  const header = 44
+  const bodyPad = 6
+  const rowH = 20
+  return header + bodyPad + idx * rowH + rowH / 2
+}
+
+/** Layered left→right layout for flow canvas nodes (edges prefer straight when aligned). */
 export async function layoutFlowElements(nodes: Node[], edges: Edge[]): Promise<Node[]> {
   if (nodes.length === 0) return nodes
 
@@ -166,7 +222,8 @@ export async function layoutFlowElements(nodes: Node[], edges: Edge[]): Promise<
       layoutOptions: {
         'elk.algorithm': 'layered',
         'elk.direction': 'RIGHT',
-        'elk.edgeRouting': 'SPLINES',
+        // Orthogonal routing encourages port-aligned layers for straight edges.
+        'elk.edgeRouting': 'ORTHOGONAL',
         'elk.separateConnectedComponents': 'true',
         'elk.spacing.nodeNode': '48',
         'elk.spacing.componentComponent': '64',
@@ -190,6 +247,7 @@ export async function layoutFlowElements(nodes: Node[], edges: Edge[]): Promise<
       })
     }
     uncrossFanOutTargets(nodes, edges, positions)
+    alignPortsForStraightEdges(nodes, edges, positions)
 
     return nodes.map((node) => {
       const next = positions.get(node.id)

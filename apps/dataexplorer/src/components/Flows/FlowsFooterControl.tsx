@@ -14,6 +14,7 @@ import { useTranslation } from '~/i18n'
 import { isMobileShell } from '~/lib/platform'
 import { useFlowRun, useFlowsStore } from '~/store/flows'
 import { useIsFlowsTabActive, useTabsStore } from '~/store/tabs'
+import { FlowRunProgress } from './FlowRunProgress'
 
 /** Status-bar control to open Flows; expands with run controls while a run is active. */
 export function FlowsFooterControl() {
@@ -107,11 +108,10 @@ export function FlowsFooterControl() {
           <TooltipContent side="top">{label}</TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <PopoverContent side="top" className="w-64 space-y-2 p-3">
-        <div className="font-medium text-xs">{run.flowName}</div>
-        <div className="text-[11px] text-muted-foreground">
-          {run.currentNodeName ?? '—'} ·{' '}
-          {t('flows.stepProgress', { completed: run.completed, total: run.total })}
+      <PopoverContent side="top" className="w-72 space-y-3 p-3">
+        <div className="space-y-2">
+          <div className="font-medium text-xs leading-none">{run.flowName}</div>
+          <FlowRunProgress run={run} className="w-full [&_.job-progress__content]:max-w-none" />
         </div>
         <div className="flex gap-1">
           {run.status === 'paused' ? (

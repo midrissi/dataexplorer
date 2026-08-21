@@ -5,6 +5,7 @@ import {
   asEntitySelection,
   type EntitySelectionRef,
   entitySelectionNeedsFetch,
+  stampEntitiesWithDataclass,
 } from '../entity-selection'
 import { buildForLoopResult, isNodeResult } from '../ports'
 import { getPath } from '../templates'
@@ -63,8 +64,11 @@ async function fetchAllFromSelection(
     },
   })
   if (!res.ok) throw new Error(res.error ?? 'Failed to fetch all entity pages')
-  const body = res.result as { entities?: unknown[] } | null
-  return Array.isArray(body?.entities) ? body.entities : ref.entities
+  const body = res.result as { entities?: unknown[]; dataclass?: string } | null
+  const entities = Array.isArray(body?.entities) ? body.entities : ref.entities
+  const dataclass =
+    (typeof body?.dataclass === 'string' && body.dataclass.trim()) || ref.dataclass || ''
+  return stampEntitiesWithDataclass(entities, dataclass)
 }
 
 /**
@@ -92,7 +96,13 @@ export const forBlock: FlowBlockDefinition = {
   defaultConfig: () => ({ source: '' }),
   defaultPorts: () => ({
     inputs: [{ name: 'in' }],
-    outputs: [{ name: 'item' }, { name: 'index' }, { name: 'items' }, { name: 'done' }],
+    outputs: [
+      { name: 'item' },
+      { name: 'index' },
+      { name: 'items' },
+      { name: 'done' },
+      { name: 'error' },
+    ],
   }),
   icon: Repeat,
   accent: {
@@ -166,7 +176,12 @@ export const forBlock: FlowBlockDefinition = {
       )
       .subscribe({
         error: (err) => {
-          ctx.log('error', err instanceof Error ? err.message : String(err), node.id)
+          const message = err instanceof Error ? err.message : String(err)
+          ctx.log('error', message, node.id)
+          ctx.emit('error', {
+            message,
+            name: err instanceof Error ? err.name : undefined,
+          })
           ctx.complete()
         },
       })

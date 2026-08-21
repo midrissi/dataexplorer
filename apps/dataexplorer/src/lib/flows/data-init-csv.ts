@@ -22,6 +22,20 @@ export function parseDataInitRelHeader(header: string): DataInitRelHeader | null
   return { dataClass, attribute, relation }
 }
 
+/**
+ * ORDA/REST filter for a `$rel_*` parent lookup — same shape as
+ * `dataInitSingleton.genericCSVImport` (`attr = 'value'`).
+ *
+ * Prefer literals over `:1` / `$params`: alphanumeric codes that start with a
+ * digit (e.g. department `2A`) make 4D's `$params` JSON parser fail with
+ * "JSON malformed. Found '2A'…" / "placeholder :1 is missing".
+ */
+export function buildDataInitRelFilter(attribute: string, value: string): string {
+  const attr = attribute.trim()
+  const escaped = value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")
+  return `${attr} = '${escaped}'`
+}
+
 export function coerceDataInitCell(value: string): string | boolean | number {
   if (value === 'True') return true
   if (value === 'False') return false

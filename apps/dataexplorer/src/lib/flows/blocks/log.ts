@@ -16,7 +16,7 @@ function shortLogLabel(data: unknown): string {
   if (Array.isArray(data)) return `Array(${data.length})`
   const o = data as Record<string, unknown>
   const key = o.__KEY ?? o.id
-  const dc = o.__DATACLASS ?? o.dataclass
+  const dc = o.__DATACLASS ?? o.__entityModel ?? o.dataclass
   if (key != null && typeof dc === 'string' && dc) return `${dc}(${key})`
   if (key != null) return `entity(${key})`
   return 'Object'
@@ -25,7 +25,7 @@ function shortLogLabel(data: unknown): string {
 export const logBlock: FlowBlockDefinition = {
   type: 'log',
   category: 'misc',
-  defaultConfig: () => ({ message: 'log' }),
+  defaultConfig: () => ({ message: 'log', level: 'info' }),
   defaultPorts: standardInOutPorts,
   icon: MessageSquare,
   accent: {
@@ -35,10 +35,18 @@ export const logBlock: FlowBlockDefinition = {
   labelKey: 'flows.nodes.log.label',
   useCaseKey: 'flows.nodes.log.useCase',
   docKey: 'flows.nodes.log.doc',
-  summary: (config) => truncateSummary(asString(config.message)),
+  summary: (config) => {
+    const level = asString(config.level).trim() || 'info'
+    const message = asString(config.message)
+    return truncateSummary(message ? `${level}: ${message}` : level)
+  },
   configEntries: (config) => {
+    const entries: Array<{ key: string; value: string }> = []
+    const level = asString(config.level).trim()
+    if (level) entries.push({ key: 'level', value: level })
     const message = asString(config.message).trim()
-    return message ? [{ key: 'message', value: message }] : []
+    if (message) entries.push({ key: 'message', value: message })
+    return entries
   },
   execute: async (node, ctx) => {
     const cfg = asConfig<LogConfig>(node)
@@ -77,7 +85,9 @@ export const logBlock: FlowBlockDefinition = {
       data = objects
     }
 
-    ctx.log(cfg.level ?? 'info', message || 'log', node.id, data)
+    const level =
+      cfg.level === 'warn' || cfg.level === 'error' || cfg.level === 'debug' ? cfg.level : 'info'
+    ctx.log(level, message || 'log', node.id, data)
     return { kind: 'output', result: wrapSingleOutput(node, message || 'log', ctx.ports) }
   },
 }

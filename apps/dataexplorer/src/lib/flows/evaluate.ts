@@ -147,6 +147,9 @@ export function hasEvaluateMain(code: string): boolean {
   )
 }
 
+/** Type token for light stripping — primitives / common utilities / PascalCase only. */
+const TS_TYPE_ATOM = String.raw`(?:(?:string|number|boolean|bigint|symbol|object|any|unknown|void|never|Promise|Array|Record|Partial|Required|Readonly|ReadonlyArray|Map|Set|Date|Error|Uint8Array|RegExp|NonNullable|ReturnType|Parameters|InstanceType)\b|[A-Z][\w$]*)(?:<[^>;\n]+>)?`
+
 /** Very light TS strip for evaluate snippets (types / as / interfaces). Not a full compiler. */
 export function stripLightTypescript(code: string): string {
   return (
@@ -156,12 +159,28 @@ export function stripLightTypescript(code: string): string {
         /^\s*(export\s+)?(interface|type)\s+\w+[\s\S]*?(?=^[\s]*(?:export\s+)?(?:const|let|var|function|async|class|return|$))/gm,
         ''
       )
-      // remove `: Type` after identifiers in params / vars (heuristic)
-      .replace(/:\s*[A-Za-z_][\w.<>,\s|&{}[\]'"]*(?=\s*[=,);])/g, '')
-      // remove `as Type`
+      // remove `as Type` (not `as const` used as assertion on values — still strip `as const`)
       .replace(/\s+as\s+[A-Za-z_][\w.<>,\s|&{}[\]'"]*/g, '')
       // remove import type lines
       .replace(/^\s*import\s+type\s+.*$/gm, '')
+      // Param annotations: (x: string, y: number) — never object props like `inMaintenance: false`
+      .replace(
+        new RegExp(
+          String.raw`(\(|,\s*)([A-Za-z_$][\w$]*)(\??)\s*:\s*${TS_TYPE_ATOM}(?=\s*[,)=])`,
+          'g'
+        ),
+        '$1$2$3'
+      )
+      // Binding annotations: const x: string = …
+      .replace(
+        new RegExp(
+          String.raw`\b((?:const|let|var)\s+[A-Za-z_$][\w$]*(?:\s*,\s*[A-Za-z_$][\w$]*)*)\s*:\s*${TS_TYPE_ATOM}(?=\s*=)`,
+          'g'
+        ),
+        '$1'
+      )
+      // Return types: ): Promise<void> {  / ): string =>
+      .replace(new RegExp(String.raw`\)\s*:\s*${TS_TYPE_ATOM}(?=\s*[{=>])`, 'g'), ')')
   )
 }
 

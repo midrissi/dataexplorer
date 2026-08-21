@@ -129,6 +129,11 @@ export const flows = {
     forSourceHint:
       'Laissez vide pour boucler sur In (tableaux ou query .entities). Ou indiquez un compte / JSON / modèle.',
     logMessage: 'Message',
+    logLevel: 'Niveau',
+    logLevelDebug: 'Debug',
+    logLevelInfo: 'Info',
+    logLevelWarn: 'Avertissement',
+    logLevelError: 'Erreur',
     methodName: 'Méthode',
     singletonName: 'Singleton',
     dataClass: 'Dataclass',
@@ -170,7 +175,7 @@ export const flows = {
     portAccessHint:
       'Accès : {{nodes.id.output[0]}} ou {{nodes.id.stdout}}. Entrées : {{nodes.id.input[0]}} / nodes.id.inputs.in',
     portsFixedHint:
-      'Les ports de ce bloc sont fixes. Seul Évaluer permet d’ajouter des entrées nommées.',
+      'Les ports de ce bloc sont fixes. Évaluer et les opérateurs multi-entrées (forkJoin, merge, …) permettent d’en ajouter.',
     lastResult: 'Dernier résultat',
     deleteNode: 'Supprimer le bloc',
     deleteNodeHint: 'Sélectionnez un bloc ou une arête, puis appuyez sur Suppr ou Retour arrière',
@@ -213,6 +218,7 @@ export const flows = {
     ports: {
       in: 'Entrée',
       stdout: 'Sortie',
+      error: 'Erreur',
       true: 'Vrai',
       false: 'Faux',
       item: 'Élément',
@@ -230,6 +236,7 @@ export const flows = {
     portDocs: {
       in: 'Reçoit les données de la sortie connectée du bloc précédent.',
       stdout: 'Résultat principal transmis au bloc suivant.',
+      error: 'Émis en cas d’échec — branchez vers log ou récupération.',
       true: 'Emprunté lorsque la condition est vraie.',
       false: 'Emprunté lorsque la condition est fausse.',
       item: 'Élément courant à chaque itération (item de Array.map).',

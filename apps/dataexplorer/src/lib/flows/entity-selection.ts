@@ -34,14 +34,29 @@ function readEntities(obj: Record<string, unknown>): unknown[] | null {
 }
 
 function readDataclass(obj: Record<string, unknown>): string {
-  const direct = obj.dataclass ?? obj.__DATACLASS ?? obj.dataClass
+  const direct = obj.dataclass ?? obj.__DATACLASS ?? obj.dataClass ?? obj.__entityModel
   if (typeof direct === 'string' && direct.trim()) return direct.trim()
   const first = readEntities(obj)?.[0]
   const row = asRecord(first)
-  if (row && typeof row.__DATACLASS === 'string' && row.__DATACLASS.trim()) {
-    return row.__DATACLASS.trim()
+  if (row) {
+    for (const key of ['__DATACLASS', '__entityModel', 'dataclass'] as const) {
+      const v = row[key]
+      if (typeof v === 'string' && v.trim()) return v.trim()
+    }
   }
   return ''
+}
+
+/** Ensure each entity row carries `__DATACLASS` for console / ORDA labels. */
+export function stampEntitiesWithDataclass(entities: unknown[], dataclass: string): unknown[] {
+  const dc = dataclass.trim()
+  if (!dc || entities.length === 0) return entities
+  return entities.map((row) => {
+    const rec = asRecord(row)
+    if (!rec) return row
+    if (typeof rec.__DATACLASS === 'string' && rec.__DATACLASS.trim()) return row
+    return { ...rec, __DATACLASS: dc }
+  })
 }
 
 function readTotal(obj: Record<string, unknown>, entityCount: number): number | undefined {
@@ -100,7 +115,7 @@ export function asEntitySelection(value: unknown): EntitySelectionRef | null {
 
   return {
     dataclass: dataclass || '',
-    entities,
+    entities: stampEntitiesWithDataclass(entities, dataclass),
     entitySetId: entitySetId || undefined,
     filter,
     pageSize: readPageSize(obj, entities.length),

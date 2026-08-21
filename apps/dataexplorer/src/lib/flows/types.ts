@@ -324,7 +324,7 @@ export type PurgeConfig = {
   mode?: PurgeMode
   /** @deprecated Prefer `dataClasses` — still read for older flows. */
   dataClass?: string
-  /** One or more dataclasses to purge (sequential REST deletes). */
+  /** One or more dataclasses to purge (parallel REST deletes; one out port each). */
   dataClasses?: string[]
   filter?: string
   entitySetId?: string

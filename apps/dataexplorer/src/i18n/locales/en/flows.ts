@@ -127,6 +127,11 @@ export const flows = {
     forSourceHint:
       'Leave empty to loop over In (arrays or query .entities). Or set a count / JSON array / template.',
     logMessage: 'Message',
+    logLevel: 'Level',
+    logLevelDebug: 'Debug',
+    logLevelInfo: 'Info',
+    logLevelWarn: 'Warning',
+    logLevelError: 'Error',
     methodName: 'Method',
     singletonName: 'Singleton',
     dataClass: 'Dataclass',
@@ -167,7 +172,8 @@ export const flows = {
     noPorts: 'No ports',
     portAccessHint:
       'Access: {{nodes.id.output[0]}} or {{nodes.id.stdout}} (named). Inputs: {{nodes.id.input[0]}} / nodes.id.inputs.in',
-    portsFixedHint: 'Ports for this block are fixed. Only Evaluate lets you add named inputs.',
+    portsFixedHint:
+      'Ports for this block are fixed. Evaluate and multi-input operators (forkJoin, merge, …) let you add ports.',
     lastResult: 'Last run result',
     deleteNode: 'Delete block',
     deleteNodeHint: 'Select a block or edge, then press Delete or Backspace',
@@ -210,6 +216,7 @@ export const flows = {
     ports: {
       in: 'In',
       stdout: 'Out',
+      error: 'Error',
       true: 'True',
       false: 'False',
       item: 'Item',
@@ -227,6 +234,7 @@ export const flows = {
     portDocs: {
       in: 'Receives data from the previous block’s connected output.',
       stdout: 'Primary result passed to the next block.',
+      error: 'Emits when this block fails — wire to log or recovery.',
       true: 'Taken when the condition evaluates to true.',
       false: 'Taken when the condition evaluates to false.',
       item: 'Current element each iteration (Array.map item).',

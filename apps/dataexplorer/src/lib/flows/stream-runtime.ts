@@ -4,7 +4,16 @@ import { finalize, merge, type Observable, of, Subject, Subscription } from 'rxj
 import { concatMap, shareReplay } from 'rxjs/operators'
 import { getFlowBlock, isExecutableFlowNodeType } from './blocks/registry'
 import type { FlowBlockDefinition, FlowBlockExecCtx, FlowBlockStreamCtx } from './blocks/types'
-import { buildForLoopResult, buildNodeResult, defaultPortsForType, primaryNodeValue } from './ports'
+import {
+  buildForLoopResult,
+  buildNodeResult,
+  defaultPortsForType,
+  FLOW_ERROR_PORT_NAME,
+  flowErrorPayload,
+  hasErrorOutputPort,
+  primaryNodeValue,
+  wrapSingleOutput,
+} from './ports'
 import type { FlowDocument, FlowNode, FlowNodeResult, FlowPort } from './types'
 
 export type PortSubjects = Map<string, Map<string, Subject<unknown>>>
@@ -167,6 +176,8 @@ export function adaptExecuteToStream(
     onBeforeExecute: () => Promise<'continue' | 'stop'>
     onResult: (result: FlowNodeResult) => void
     onError: (err: unknown) => void
+    /** Node failed but emitted on `error` — do not abort the whole run. */
+    onSoftError?: (err: unknown) => void
     /** Source nodes (no inputs) wait for this kick after the graph is wired. */
     start$?: Observable<unknown>
   }
@@ -205,58 +216,78 @@ export function adaptExecuteToStream(
           log: ctx.log,
         }
 
-        const result = await execute(node, execCtx)
+        try {
+          const result = await execute(node, execCtx)
 
-        if (result.kind === 'for') {
-          const items = result.items
-          ctx.emit('items', items)
-          for (let i = 0; i < items.length; i++) {
-            ctx.setItem(items[i])
-            ctx.setIndex(i)
-            ctx.emit('item', items[i])
-            ctx.emit('index', i)
+          if (result.kind === 'for') {
+            const items = result.items
+            ctx.emit('items', items)
+            for (let i = 0; i < items.length; i++) {
+              ctx.setItem(items[i])
+              ctx.setIndex(i)
+              ctx.emit('item', items[i])
+              ctx.emit('index', i)
+            }
+            ctx.setItem(undefined)
+            ctx.setIndex(0)
+            ctx.emit('items', items)
+            ctx.emit('done', items)
+            options.onResult(
+              buildForLoopResult(node, portState, {
+                index: items.length,
+                items,
+                done: items,
+              })
+            )
+            return
           }
-          ctx.setItem(undefined)
-          ctx.setIndex(0)
-          ctx.emit('items', items)
-          ctx.emit('done', items)
-          options.onResult(
-            buildForLoopResult(node, portState, {
-              index: items.length,
-              items,
-              done: items,
-            })
-          )
-          return
-        }
 
-        if (result.kind === 'branch') {
-          const v =
-            result.result[result.handle] !== undefined
-              ? result.result[result.handle]
-              : primaryNodeValue(result.result)
-          ctx.emit(result.handle, v)
+          if (result.kind === 'branch') {
+            const v =
+              result.result[result.handle] !== undefined
+                ? result.result[result.handle]
+                : primaryNodeValue(result.result)
+            ctx.emit(result.handle, v)
+            options.onResult(result.result)
+            return
+          }
+
+          for (const p of outputPorts(node)) {
+            if (p.name === 'error') continue
+            if (p.name in result.result && result.result[p.name] !== undefined) {
+              ctx.emit(p.name, result.result[p.name])
+            }
+          }
+          const primary = primaryOutputName(node)
+          if (
+            primary !== 'error' &&
+            result.result.output[0] !== undefined &&
+            !(primary in result.result)
+          ) {
+            ctx.emit(primary, result.result.output[0])
+          }
+          if (result.handle && result.handle !== 'default' && result.handle !== 'error') {
+            const v =
+              result.result[result.handle] !== undefined
+                ? result.result[result.handle]
+                : primaryNodeValue(result.result)
+            ctx.emit(result.handle, v)
+          }
           options.onResult(result.result)
-          return
-        }
-
-        for (const p of outputPorts(node)) {
-          if (p.name in result.result && result.result[p.name] !== undefined) {
-            ctx.emit(p.name, result.result[p.name])
+        } catch (err) {
+          const message = err instanceof Error ? err.message : String(err)
+          if (message === '__FLOW_STOPPED__') throw err
+          if (hasErrorOutputPort(node)) {
+            const payload = flowErrorPayload(err)
+            const result = wrapSingleOutput(node, payload, portState, FLOW_ERROR_PORT_NAME)
+            result.error = payload.message
+            ctx.emit(FLOW_ERROR_PORT_NAME, payload)
+            options.onResult(result)
+            options.onSoftError?.(err)
+            return
           }
+          throw err
         }
-        const primary = primaryOutputName(node)
-        if (result.result.output[0] !== undefined && !(primary in result.result)) {
-          ctx.emit(primary, result.result.output[0])
-        }
-        if (result.handle && result.handle !== 'default') {
-          const v =
-            result.result[result.handle] !== undefined
-              ? result.result[result.handle]
-              : primaryNodeValue(result.result)
-          ctx.emit(result.handle, v)
-        }
-        options.onResult(result.result)
       }),
       finalize(() => ctx.complete())
     )

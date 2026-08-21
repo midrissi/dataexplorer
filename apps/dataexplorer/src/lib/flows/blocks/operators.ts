@@ -98,11 +98,11 @@ const MULTI_IN: FlowPort[] = [{ name: 'in' }, { name: 'in2' }, { name: 'in3' }]
 const PAIR_IN: FlowPort[] = [{ name: 'in' }, { name: 'in2' }]
 
 function multiInPorts(): { inputs: FlowPort[]; outputs: FlowPort[] } {
-  return { inputs: MULTI_IN, outputs: [{ name: 'stdout' }] }
+  return { inputs: MULTI_IN, outputs: [{ name: 'stdout' }, { name: 'error' }] }
 }
 
 function pairInPorts(): { inputs: FlowPort[]; outputs: FlowPort[] } {
-  return { inputs: PAIR_IN, outputs: [{ name: 'stdout' }] }
+  return { inputs: PAIR_IN, outputs: [{ name: 'stdout' }, { name: 'error' }] }
 }
 
 async function evalWithValue(
@@ -132,13 +132,30 @@ function pipeInOut(
     .subscribe({
       next: (v) => ctx.emit('stdout', v),
       error: (err) => {
-        ctx.log('error', err instanceof Error ? err.message : String(err), null)
+        const message = err instanceof Error ? err.message : String(err)
+        ctx.log('error', message, null)
+        ctx.emit('error', {
+          message,
+          name: err instanceof Error ? err.name : undefined,
+        })
         ctx.complete()
       },
     })
 }
 
-function inputSources(ctx: FlowBlockStreamCtx): Observable<unknown>[] {
+function inputSources(
+  ctx: FlowBlockStreamCtx,
+  node?: { data: { inputs?: FlowPort[] } }
+): Observable<unknown>[] {
+  const declared = node?.data.inputs
+  if (declared?.length) {
+    const ordered: Observable<unknown>[] = []
+    for (const p of declared) {
+      const src = ctx.inputs[p.name]
+      if (src) ordered.push(src)
+    }
+    return ordered
+  }
   return Object.values(ctx.inputs).filter(Boolean) as Observable<unknown>[]
 }
 
@@ -174,6 +191,22 @@ function opBlock(
     accent: OP_ACCENT,
     ...partial,
   }
+}
+
+/** Combination operators: inspector can add/remove named inputs (`in`, `in2`, …). */
+function multiInOpBlock(
+  partial: Omit<
+    FlowBlockDefinition,
+    'category' | 'clientOnly' | 'accent' | 'portsMode' | 'defaultPorts'
+  > & {
+    defaultPorts?: FlowBlockDefinition['defaultPorts']
+  }
+): FlowBlockDefinition {
+  return opBlock({
+    portsMode: 'inputs',
+    defaultPorts: multiInPorts,
+    ...partial,
+  })
 }
 
 // —— Transformation ——
@@ -737,17 +770,16 @@ export const opIgnoreElementsBlock = opBlock({
 
 // —— Combination ——
 
-export const opMergeBlock = opBlock({
+export const opMergeBlock = multiInOpBlock({
   type: 'opMerge',
   defaultConfig: () => ({}),
-  defaultPorts: multiInPorts,
   icon: GitMerge,
   labelKey: 'flows.nodes.opMerge.label',
   useCaseKey: 'flows.nodes.opMerge.useCase',
   docKey: 'flows.nodes.opMerge.doc',
   summary: () => 'merge',
-  run: (_node, ctx) => {
-    const src$ = mergeSources(inputSources(ctx))
+  run: (node, ctx) => {
+    const src$ = mergeSources(inputSources(ctx, node))
     return src$.pipe(finalize(() => ctx.complete())).subscribe({
       next: (v) => ctx.emit('stdout', v),
       error: () => ctx.complete(),
@@ -755,17 +787,16 @@ export const opMergeBlock = opBlock({
   },
 })
 
-export const opCombineLatestBlock = opBlock({
+export const opCombineLatestBlock = multiInOpBlock({
   type: 'opCombineLatest',
   defaultConfig: () => ({}),
-  defaultPorts: multiInPorts,
   icon: Combine,
   labelKey: 'flows.nodes.opCombineLatest.label',
   useCaseKey: 'flows.nodes.opCombineLatest.useCase',
   docKey: 'flows.nodes.opCombineLatest.doc',
   summary: () => 'combineLatest',
-  run: (_node, ctx) => {
-    const sources = inputSources(ctx)
+  run: (node, ctx) => {
+    const sources = inputSources(ctx, node)
     const only = sources[0]
     const src$ =
       sources.length === 0
@@ -780,17 +811,16 @@ export const opCombineLatestBlock = opBlock({
   },
 })
 
-export const opConcatBlock = opBlock({
+export const opConcatBlock = multiInOpBlock({
   type: 'opConcat',
   defaultConfig: () => ({}),
-  defaultPorts: multiInPorts,
   icon: Split,
   labelKey: 'flows.nodes.opConcat.label',
   useCaseKey: 'flows.nodes.opConcat.useCase',
   docKey: 'flows.nodes.opConcat.doc',
   summary: () => 'concat',
-  run: (_node, ctx) => {
-    const sources = inputSources(ctx)
+  run: (node, ctx) => {
+    const sources = inputSources(ctx, node)
     const src$ = sources.length === 0 ? of() : concat(...sources)
     return src$.pipe(finalize(() => ctx.complete())).subscribe({
       next: (v) => ctx.emit('stdout', v),
@@ -799,17 +829,16 @@ export const opConcatBlock = opBlock({
   },
 })
 
-export const opZipBlock = opBlock({
+export const opZipBlock = multiInOpBlock({
   type: 'opZip',
   defaultConfig: () => ({}),
-  defaultPorts: multiInPorts,
   icon: Waypoints,
   labelKey: 'flows.nodes.opZip.label',
   useCaseKey: 'flows.nodes.opZip.useCase',
   docKey: 'flows.nodes.opZip.doc',
   summary: () => 'zip',
-  run: (_node, ctx) => {
-    const sources = inputSources(ctx)
+  run: (node, ctx) => {
+    const sources = inputSources(ctx, node)
     const only = sources[0]
     const src$ =
       sources.length === 0
@@ -824,7 +853,7 @@ export const opZipBlock = opBlock({
   },
 })
 
-export const opWithLatestFromBlock = opBlock({
+export const opWithLatestFromBlock = multiInOpBlock({
   type: 'opWithLatestFrom',
   defaultConfig: () => ({}),
   defaultPorts: pairInPorts,
@@ -836,8 +865,9 @@ export const opWithLatestFromBlock = opBlock({
   run: (_node, ctx) => {
     const primary = ctx.inputs.in ?? of()
     const others = Object.entries(ctx.inputs)
-      .filter(([name, obs]) => name !== 'in' && obs)
-      .map(([, obs]) => obs as Observable<unknown>)
+      .filter(([name]) => name !== 'in')
+      .map(([, obs]) => obs)
+      .filter(Boolean) as Observable<unknown>[]
     const src$ =
       others.length === 0 ? primary.pipe(map((v) => [v])) : primary.pipe(withLatestFrom(...others))
     return src$.pipe(finalize(() => ctx.complete())).subscribe({
@@ -867,17 +897,16 @@ export const opStartWithBlock = opBlock({
   },
 })
 
-export const opRaceBlock = opBlock({
+export const opRaceBlock = multiInOpBlock({
   type: 'opRace',
   defaultConfig: () => ({}),
-  defaultPorts: multiInPorts,
   icon: Gauge,
   labelKey: 'flows.nodes.opRace.label',
   useCaseKey: 'flows.nodes.opRace.useCase',
   docKey: 'flows.nodes.opRace.doc',
   summary: () => 'race',
-  run: (_node, ctx) => {
-    const sources = inputSources(ctx)
+  run: (node, ctx) => {
+    const sources = inputSources(ctx, node)
     const src$ = sources.length === 0 ? of() : race(...sources)
     return src$.pipe(finalize(() => ctx.complete())).subscribe({
       next: (v) => ctx.emit('stdout', v),
@@ -886,17 +915,16 @@ export const opRaceBlock = opBlock({
   },
 })
 
-export const opForkJoinBlock = opBlock({
+export const opForkJoinBlock = multiInOpBlock({
   type: 'opForkJoin',
   defaultConfig: () => ({}),
-  defaultPorts: multiInPorts,
   icon: Combine,
   labelKey: 'flows.nodes.opForkJoin.label',
   useCaseKey: 'flows.nodes.opForkJoin.useCase',
   docKey: 'flows.nodes.opForkJoin.doc',
   summary: () => 'forkJoin',
-  run: (_node, ctx) => {
-    const sources = inputSources(ctx)
+  run: (node, ctx) => {
+    const sources = inputSources(ctx, node)
     const only = sources[0]
     const src$ =
       sources.length === 0

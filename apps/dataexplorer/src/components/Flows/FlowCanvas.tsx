@@ -1063,7 +1063,7 @@ function FlowCanvasInner({
             nodeTypes={nodeTypes}
             edgeTypes={edgeTypes}
             defaultEdgeOptions={DEFAULT_EDGE_OPTIONS}
-            connectionLineType={ConnectionLineType.Bezier}
+            connectionLineType={ConnectionLineType.Straight}
             connectionLineStyle={{ stroke: 'var(--muted-foreground)', strokeWidth: 1.5 }}
             nodesDraggable
             nodesConnectable

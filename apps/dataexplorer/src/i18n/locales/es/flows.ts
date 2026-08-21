@@ -128,6 +128,11 @@ export const flows = {
     forSourceHint:
       'Déjalo vacío para iterar In (arrays o query .entities). O indica un conteo / JSON / plantilla.',
     logMessage: 'Mensaje',
+    logLevel: 'Nivel',
+    logLevelDebug: 'Depuración',
+    logLevelInfo: 'Info',
+    logLevelWarn: 'Advertencia',
+    logLevelError: 'Error',
     methodName: 'Método',
     singletonName: 'Singleton',
     dataClass: 'Dataclass',
@@ -169,7 +174,7 @@ export const flows = {
     portAccessHint:
       'Acceso: {{nodes.id.output[0]}} o {{nodes.id.stdout}}. Entradas: {{nodes.id.input[0]}} / nodes.id.inputs.in',
     portsFixedHint:
-      'Los puertos de este bloque son fijos. Solo Evaluar permite añadir entradas con nombre.',
+      'Los puertos de este bloque son fijos. Evaluar y los operadores multi-entrada (forkJoin, merge, …) permiten añadir puertos.',
     lastResult: 'Último resultado',
     deleteNode: 'Eliminar bloque',
     deleteNodeHint: 'Selecciona un bloque o arista y pulsa Supr o Retroceso',
@@ -212,6 +217,7 @@ export const flows = {
     ports: {
       in: 'Entrada',
       stdout: 'Salida',
+      error: 'Error',
       true: 'Verdadero',
       false: 'Falso',
       item: 'Elemento',
@@ -229,6 +235,7 @@ export const flows = {
     portDocs: {
       in: 'Recibe datos de la salida conectada del bloque anterior.',
       stdout: 'Resultado principal pasado al siguiente bloque.',
+      error: 'Se emite si el bloque falla — conecte a log o recuperación.',
       true: 'Se toma cuando la condición es verdadera.',
       false: 'Se toma cuando la condición es falsa.',
       item: 'Elemento actual en cada iteración (item de Array.map).',

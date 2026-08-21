@@ -1,10 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import {
-  clampLogRetentionLimit,
-  DEFAULT_LOG_RETENTION_LIMIT,
-  useSettingsStore,
-} from '~/store/settings'
+import { clampLogRetentionLimit, getActiveConsoleLimit } from '~/lib/log-retention'
 
 export type ConsoleLogLevel = 'log' | 'info' | 'warn' | 'error' | 'network'
 export type ConsoleFilter = 'all' | ConsoleLogLevel
@@ -53,7 +49,7 @@ type ConsoleState = {
 }
 
 /** @deprecated Prefer settings `consoleLimit` (default 50). Kept for tests/importers. */
-export const MAX_CONSOLE_ENTRIES = DEFAULT_LOG_RETENTION_LIMIT
+export const MAX_CONSOLE_ENTRIES = 50
 
 function createEntryId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -63,17 +59,6 @@ function createEntryId(): string {
 }
 
 export { createEntryId }
-
-function currentConsoleLimit(): number {
-  try {
-    return clampLogRetentionLimit(
-      useSettingsStore.getState().consoleLimit,
-      DEFAULT_LOG_RETENTION_LIMIT
-    )
-  } catch {
-    return DEFAULT_LOG_RETENTION_LIMIT
-  }
-}
 
 /** Trim in-memory console entries after the retention setting changes. */
 export function trimConsoleEntries(limit: number): void {
@@ -98,7 +83,7 @@ export const useConsoleStore = create<ConsoleState>()(
               id: entry.id ?? createEntryId(),
               timestamp: entry.timestamp ?? Date.now(),
             },
-          ].slice(-currentConsoleLimit()),
+          ].slice(-getActiveConsoleLimit()),
         })),
       updateNetwork: (id, patch) =>
         set((state) => ({

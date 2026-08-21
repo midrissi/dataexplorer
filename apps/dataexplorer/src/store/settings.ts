@@ -9,6 +9,11 @@ import {
   applyToolPattern,
   parseToolPattern,
 } from '~/assistant/tool-catalog'
+import {
+  clampLogRetentionLimit,
+  DEFAULT_LOG_RETENTION_LIMIT,
+  setActiveConsoleLimit,
+} from '~/lib/log-retention'
 import { prepareMobileOverlay } from '~/lib/mobile-overlays'
 import type { ProfileEntry, ProfilePrefs } from '~/lib/storage'
 import {
@@ -23,6 +28,13 @@ import {
   setTheme as saveThemeToStorage,
 } from '~/lib/storage'
 import { useTabsStore } from './tabs'
+
+export {
+  clampLogRetentionLimit,
+  DEFAULT_LOG_RETENTION_LIMIT,
+  MAX_LOG_RETENTION_LIMIT,
+  MIN_LOG_RETENTION_LIMIT,
+} from '~/lib/log-retention'
 
 // =============================================================================
 // Platform Detection
@@ -2279,20 +2291,6 @@ export function getShortcutById(
   return shortcuts.find((s) => s.id === id)
 }
 
-/** Default retention for flow logs and the console panel. */
-export const DEFAULT_LOG_RETENTION_LIMIT = 50
-export const MIN_LOG_RETENTION_LIMIT = 10
-export const MAX_LOG_RETENTION_LIMIT = 2000
-
-export function clampLogRetentionLimit(
-  value: unknown,
-  fallback: number = DEFAULT_LOG_RETENTION_LIMIT
-): number {
-  const n = typeof value === 'number' ? value : Number(value)
-  if (!Number.isFinite(n)) return fallback
-  return Math.max(MIN_LOG_RETENTION_LIMIT, Math.min(MAX_LOG_RETENTION_LIMIT, Math.round(n)))
-}
-
 const DEFAULT_SETTINGS: ProfileSettings = {
   version: DEFAULT_PROFILE_PREFS.version,
   theme: DEFAULT_PROFILE_PREFS.theme,
@@ -2450,7 +2448,7 @@ export const useSettingsStore = create<SettingsState>()(
           })
         },
         setConsoleLimit: (value) => {
-          const consoleLimit = clampLogRetentionLimit(value)
+          const consoleLimit = setActiveConsoleLimit(value)
           set({ consoleLimit })
           void import('~/store/console').then((m) => m.trimConsoleEntries(consoleLimit))
         },
@@ -3208,6 +3206,16 @@ export const useSettingsStore = create<SettingsState>()(
     }
   )
 )
+
+// Keep console retention helper in sync without importing the console store here.
+queueMicrotask(() => {
+  useSettingsStore.subscribe((state, prev) => {
+    if (state.consoleLimit !== prev.consoleLimit) {
+      setActiveConsoleLimit(state.consoleLimit)
+    }
+  })
+  setActiveConsoleLimit(useSettingsStore.getState().consoleLimit)
+})
 
 // =============================================================================
 // Hooks

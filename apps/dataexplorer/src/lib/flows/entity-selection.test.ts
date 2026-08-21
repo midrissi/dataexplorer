@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test'
-import { asEntitySelection, entitySelectionNeedsFetch, parseEntitySetId } from './entity-selection'
+import {
+  asEntitySelection,
+  entitySelectionNeedsFetch,
+  parseEntitySetId,
+  stampEntitiesWithDataclass,
+} from './entity-selection'
 
 describe('entity-selection', () => {
   test('parseEntitySetId from URI and bare id', () => {
@@ -35,6 +40,25 @@ describe('entity-selection', () => {
     expect(ref?.entitySetId).toBe('XYZ')
     expect(ref?.total).toBe(3)
     expect(ref?.hasMore).toBe(true)
+  })
+
+  test('asEntitySelection reads ORDA __entityModel and stamps rows', () => {
+    const ref = asEntitySelection({
+      __entityModel: 'Agency',
+      __ENTITIES: [{ __KEY: '1943' }, { __KEY: '1944' }],
+      __COUNT: 2,
+    })
+    expect(ref?.dataclass).toBe('Agency')
+    expect(ref?.entities).toEqual([
+      { __KEY: '1943', __DATACLASS: 'Agency' },
+      { __KEY: '1944', __DATACLASS: 'Agency' },
+    ])
+  })
+
+  test('stampEntitiesWithDataclass preserves existing __DATACLASS', () => {
+    expect(stampEntitiesWithDataclass([{ __KEY: '1', __DATACLASS: 'Car' }], 'Agency')).toEqual([
+      { __KEY: '1', __DATACLASS: 'Car' },
+    ])
   })
 
   test('plain arrays are not entity selections', () => {

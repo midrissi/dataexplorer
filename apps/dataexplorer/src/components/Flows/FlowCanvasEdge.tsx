@@ -1,15 +1,10 @@
 import { cn } from '@4d/ui'
-import {
-  BaseEdge,
-  EdgeLabelRenderer,
-  type EdgeProps,
-  getBezierPath,
-  useReactFlow,
-} from '@xyflow/react'
+import { BaseEdge, EdgeLabelRenderer, type EdgeProps, useReactFlow } from '@xyflow/react'
 import { X } from 'lucide-react'
 import { memo } from 'react'
 import { useTranslation } from '~/i18n'
 import { useFlowCanvasEdgeHover, useIsFlowCanvasEdgeHovered } from './FlowCanvasEdgeHover'
+import { getFlowEdgePath } from './flow-edge-path'
 
 function FlowCanvasEdgeComponent({
   id,
@@ -28,7 +23,7 @@ function FlowCanvasEdgeComponent({
   const { setHoveredEdgeId, cancelClearHoveredEdgeId, clearHoveredEdgeIdSoon } =
     useFlowCanvasEdgeHover()
   const hovered = useIsFlowCanvasEdgeHovered(id)
-  const [edgePath, labelX, labelY] = getBezierPath({
+  const [edgePath, labelX, labelY] = getFlowEdgePath({
     sourceX,
     sourceY,
     targetX,

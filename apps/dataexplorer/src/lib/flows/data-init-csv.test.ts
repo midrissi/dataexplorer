@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'bun:test'
 import {
   applyDataInitRelations,
+  buildDataInitRelFilter,
   coerceDataInitCell,
   parseDataInitCsvRows,
   parseDataInitRelHeader,
 } from './data-init-csv'
+
+describe('buildDataInitRelFilter', () => {
+  it('quotes values like dataInitSingleton (incl. alphanumeric codes)', () => {
+    expect(buildDataInitRelFilter('code', '2A')).toBe("code = '2A'")
+    expect(buildDataInitRelFilter('label', 'Airport')).toBe("label = 'Airport'")
+    expect(buildDataInitRelFilter('code', "O'Brien")).toBe("code = 'O\\'Brien'")
+  })
+})
 
 describe('parseDataInitRelHeader', () => {
   it('parses $rel_DataClass_attr_relation', () => {
@@ -45,6 +54,11 @@ describe('parseDataInitCsvRows', () => {
         GPS: true,
       },
     ])
+  })
+
+  it('keeps Corsican department codes as strings on $rel columns', () => {
+    const rows = parseDataInitCsvRows('name;$rel_Department_code_department\nAjaccio;2A\n')
+    expect(rows).toEqual([{ name: 'Ajaccio', $rel_Department_code_department: '2A' }])
   })
 
   it('parses a simple header + data row', () => {

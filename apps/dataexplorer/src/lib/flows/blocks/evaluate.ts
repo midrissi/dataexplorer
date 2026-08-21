@@ -10,8 +10,8 @@ export const evaluateBlock: FlowBlockDefinition = {
   type: 'evaluate',
   category: 'code',
   clientOnly: true,
-  /** Named inputs are exposed as `inputs.<name>` in the script. */
-  portsMode: 'inputs',
+  /** Named inputs are exposed as `inputs.<name>` in the script; outputs can be renamed for wiring. */
+  portsMode: 'full',
   defaultConfig: () => ({
     code: `async function main() {
   return vars
@@ -33,7 +33,16 @@ export const evaluateBlock: FlowBlockDefinition = {
   },
   execute: async (node, ctx) => {
     const cfg = asConfig<EvaluateConfig>(node)
-    const evalResult = await runEvaluateCode(cfg.code ?? '', ctx.evaluateBindings() as never)
+    const base = ctx.evaluateBindings() as {
+      item?: unknown
+      input?: unknown[]
+      inputs?: Record<string, unknown>
+      [key: string]: unknown
+    }
+    // Outside for-loops, `item` is unset — use the primary inbound value (e.g. forkJoin array).
+    const inbound = base.inputs?.in ?? base.input?.[0]
+    const item = base.item !== undefined ? base.item : inbound
+    const evalResult = await runEvaluateCode(cfg.code ?? '', { ...base, item } as never)
     if (!evalResult.ok) throw new Error(evalResult.error)
     for (const entry of evalResult.logs) {
       ctx.log(

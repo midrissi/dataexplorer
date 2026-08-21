@@ -67,6 +67,7 @@ const CONFIG_FIELD_I18N: Record<string, string> = {
   source: 'flows.forSource',
   code: 'flows.evaluateCode',
   message: 'flows.logMessage',
+  level: 'flows.logLevel',
   template: 'flows.fileTemplate',
   assignments: 'flows.setAssignments',
   value: 'flows.setAssignments',
@@ -105,6 +106,7 @@ function portAccessPath(nodeId: string, port: FlowPort, direction: 'input' | 'ou
 }
 
 function outputHandleClass(nodeType: FlowNodeType, portName: string): string {
+  if (portName === 'error') return '!bg-destructive'
   if (nodeType === 'if' && portName === 'true') return '!bg-emerald-500'
   if (nodeType === 'if' && portName === 'false') return '!bg-destructive'
   if (nodeType === 'for' && portName === 'item') return '!bg-cyan-500'
@@ -405,9 +407,15 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
     run === 'paused' ||
     (flowRun?.status === 'paused' && flowRun.currentNodeId === id)
 
+  const inputPortNames = inputs.map((p) => p.name).join(',')
+  const outputPortNames = outputs.map((p) => p.name).join(',')
+
   useEffect(() => {
+    // Referenced so Biome keeps these deps (handles must refresh when ports change).
+    void inputPortNames
+    void outputPortNames
     updateNodeInternals(id)
-  }, [id, updateNodeInternals])
+  }, [id, updateNodeInternals, inputPortNames, outputPortNames])
 
   return (
     <div

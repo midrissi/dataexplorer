@@ -1,5 +1,6 @@
 import { csvOutputPorts } from '../csv-config'
-import { defaultPortsForType } from '../ports'
+import { defaultPortsForType, withErrorOutputPort } from '../ports'
+import { purgeOutputPorts } from '../purge-config'
 import { queryOutputPorts } from '../query-config'
 import {
   type CsvImportConfig,
@@ -7,6 +8,7 @@ import {
   type FlowDocument,
   type FlowNode,
   type FlowPort,
+  type PurgeConfig,
   type QueryConfig,
 } from '../types'
 
@@ -21,6 +23,8 @@ function node(
   let outputs = data.outputs ?? ports.outputs
   if (type === 'csv') outputs = csvOutputPorts(data.config as CsvImportConfig)
   if (type === 'query') outputs = queryOutputPorts(data.config as QueryConfig)
+  if (type === 'purge') outputs = purgeOutputPorts(data.config as PurgeConfig)
+  if (type !== 'note') outputs = withErrorOutputPort(outputs)
   return {
     id,
     type,
@@ -98,7 +102,7 @@ const SETUP_NOTE = `REST seed mirroring \`dataInitSingleton.generateData\` **wit
 2. Relation columns: \`$rel_DataClass_attr_relation\`. \`CategoryOption.csv\` → **OptionCategory**; \`Colors.csv\` → **Color**.
 
 ### Graph
-Purge → CSV catalog → \`forkJoin\` all CSV ports → generate people (parallel) → \`forkJoin\` car deps → build/create cars → \`forkJoin\` booking deps → bookings → \`withLatestFrom\` link options/inventories/defects.
+Purge (parallel, one out per dataclass) → CSV catalog → \`forkJoin\` all CSV ports → generate people (parallel) → \`forkJoin\` car deps → build/create cars → \`forkJoin\` booking deps → bookings → \`withLatestFrom\` link options/inventories/defects.
 
 Sized by **\`datasetSize\`** (\`Tiny\`…\`VeryBig\`). Desktop/mobile (trusted folders).`
 
@@ -134,7 +138,8 @@ function main(body: string): string {
 const ENT = `const ent = (p) => p?.entities ?? []
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]
 const keyOf = (row) => String(row?.__KEY ?? row?.id ?? '')
-const asPages = (v) => (Array.isArray(v) ? v : [v])`
+const asPages = (v) => (Array.isArray(v) ? v : [v])
+const fromWire = () => inputs?.in ?? item`
 
 const RESOLVE_SIZE = main(`const raw = env.datasetSize ?? env.size ?? vars.datasetSize ?? 'Tiny'
 const size = String(raw).trim() || 'Tiny'
@@ -149,7 +154,7 @@ const picked = presets[size] ?? presets.Tiny
 return { datasetSize: presets[size] ? size : 'Tiny', ...picked }`)
 
 const BUILD_CARS = main(`${ENT}
-const [modelsPage, colorsPage, agenciesPage] = asPages(item)
+const [modelsPage, colorsPage, agenciesPage] = asPages(fromWire())
 const models = ent(modelsPage)
 const colors = ent(colorsPage)
 const agencies = ent(agenciesPage)
@@ -195,7 +200,7 @@ for (let i = 0; i < nbCars; i++) {
 return rows`)
 
 const BUILD_BOOKINGS = main(`${ENT}
-const [carsPage, customersPage, agenciesPage, statusesPage, optionsPage, elementsPage] = asPages(item)
+const [carsPage, customersPage, agenciesPage, statusesPage, optionsPage, elementsPage] = asPages(fromWire())
 const cars = ent(carsPage)
 const customers = ent(customersPage)
 const agencies = ent(agenciesPage)
@@ -298,7 +303,7 @@ return { reservations, chosenOptions, pendingInventories, defectsMeta: { element
 
 const LINK_OPTIONS = main(`${ENT}
 // withLatestFrom: [createdReservationsPage, bookingPlan]
-const [createdPage, plan] = asPages(item)
+const [createdPage, plan] = asPages(fromWire())
 const created = ent(createdPage)
 const chosen = plan?.chosenOptions ?? []
 const pending = plan?.pendingInventories ?? []
@@ -323,7 +328,7 @@ return { chosenRows, inventoryRows, defectPlan, defectSeed: { elements, remarks 
 
 const BUILD_DEFECTS = main(`${ENT}
 // withLatestFrom: [forkJoin(chosen, inventories), linkPlan]
-const [creates, link] = asPages(item)
+const [creates, link] = asPages(fromWire())
 const createdInv = ent(creates?.[1] ?? creates)
 const defectPlan = link?.defectPlan ?? []
 const elements = link?.defectSeed?.elements ?? []
@@ -348,9 +353,16 @@ const SUMMARY = main(`const countOf = (id) => {
   const r = nodes[id]?.stdout ?? nodes[id]?.output?.[0]
   return r?.count ?? r?.entities?.length ?? 0
 }
+const purgeNode = nodes.purgeAll
+const purgedCount = (() => {
+  if (!purgeNode) return 0
+  if (typeof purgeNode.stdout?.count === 'number') return purgeNode.stdout.count
+  const outs = Array.isArray(purgeNode.output) ? purgeNode.output : []
+  return outs.reduce((sum, row) => sum + (Number(row?.count) || 0), 0)
+})()
 return {
   datasetSize: vars.datasetSize,
-  purgedCount: nodes.purgeAll?.stdout?.count ?? nodes.purgeAll?.output?.[0]?.count ?? 0,
+  purgedCount,
   customers: countOf('genCustomers'),
   employees: countOf('genEmployees'),
   cars: countOf('createCars'),
@@ -431,7 +443,7 @@ export function createDemoDataFlow(): FlowDocument {
       { x: col(3), y: 0 },
       {
         name: 'Purge all',
-        notes: 'Drop tables like dataInitSingleton.tablesToDrop.',
+        notes: 'One out port per dataclass; deletes run in parallel.',
         config: {
           mode: 'all',
           dataClasses: [...TABLES_TO_DROP],
@@ -535,7 +547,7 @@ export function createDemoDataFlow(): FlowDocument {
       { x: col(10), y: 0 },
       {
         name: 'Build cars',
-        notes: 'Reads forkJoin pages from item (no nodes.* digging).',
+        notes: 'Reads forkJoin pages from item (inbound / inputs.in).',
         config: { code: BUILD_CARS },
       }
     ),
@@ -731,7 +743,8 @@ export function createDemoDataFlow(): FlowDocument {
     edge('e0', 'start', 'resolveSize'),
     edge('e1', 'resolveSize', 'params'),
     edge('e2', 'params', 'purgeAll'),
-    edge('e3', 'purgeAll', 'csvCatalog'),
+    // All purge ports emit together after Promise.all; any class gates CSV.
+    edge('e3', 'purgeAll', 'csvCatalog', TABLES_TO_DROP[0]),
     ...catalogEdges,
     edge('e4j', 'joinCatalog', 'genCustomers'),
     edge('e4k', 'joinCatalog', 'genEmployees'),

@@ -431,6 +431,19 @@ export async function runFlowDocument(
         onResult: (result) => {
           nodeOutputs[node.id] = result
         },
+        onSoftError: (err) => {
+          const message = err instanceof Error ? err.message : String(err)
+          nodeErrors[node.id] = message
+          nodeStatus[node.id] = 'error'
+          log('error', message, node.id)
+          // Skip nodes that never started (success path). Error-port targets are
+          // already `running` (onBeforeExecute ran sync before this callback).
+          for (const n of prepared.nodes) {
+            if (nodeStatus[n.id] !== 'pending') continue
+            nodeStatus[n.id] = 'skipped'
+            completeNodeOutputs(n, outputSubjects)
+          }
+        },
         onError: (err) => fail(node, err),
         start$: inPorts.length === 0 ? startKick : undefined,
       })
@@ -491,6 +504,21 @@ export async function runFlowDocument(
       true
     )
     return { status: 'error', error: failed.message }
+  }
+
+  const softErrorId = Object.keys(nodeErrors)[0]
+  if (softErrorId) {
+    const softMessage = nodeErrors[softErrorId] ?? 'Flow node failed'
+    emitProgress(
+      {
+        status: 'error',
+        currentNodeId: softErrorId,
+        currentNodeName: nodeById(prepared, softErrorId)?.data.name ?? null,
+        error: softMessage,
+      },
+      true
+    )
+    return { status: 'error', error: softMessage }
   }
 
   emitProgress(

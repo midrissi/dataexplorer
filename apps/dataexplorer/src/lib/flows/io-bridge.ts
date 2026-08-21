@@ -11,6 +11,7 @@ import {
   resolveTrustedFile,
 } from '~/lib/trusted-folders'
 import { useTrustedFoldersStore } from '~/store/trusted-folders'
+import { stampEntitiesWithDataclass } from './entity-selection'
 import { httpConfigToDraft } from './http-config'
 import { methodConfigToSeed } from './method-config'
 import type { FlowIoKind, FlowIoRequest, FlowIoResponse, MethodConfig } from './types'
@@ -229,7 +230,12 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
         // Prefer an entity set so `for` can page the same selection.
         createEntitySet: entitySetId ? undefined : true,
       })
-      return { ...result, filter }
+      return {
+        ...result,
+        filter,
+        entities: stampEntitiesWithDataclass(result.entities, dataClass),
+        __entityModel: dataClass,
+      }
     }
     case 'fetchAllEntities': {
       const dataClass = String(payload.dataClass ?? payload.dataclass ?? '').trim()
@@ -240,13 +246,17 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
       const entitySetId = String(payload.entitySetId ?? '').trim() || undefined
       const pageSize = Number(payload.pageSize) || 200
       const limit = Number(payload.limit)
-      return api.fetchAllEntities({
+      const result = await api.fetchAllEntities({
         dataclass: dataClass || 'Unknown',
         filter: filter || undefined,
         entitySetId,
         pageSize,
         limit: Number.isFinite(limit) && limit > 0 ? limit : undefined,
       })
+      return {
+        ...result,
+        entities: stampEntitiesWithDataclass(result.entities, result.dataclass || dataClass),
+      }
     }
     case 'file': {
       if (!hasTrustedFolderFs()) {
@@ -293,11 +303,11 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
 
       const file = await resolveTrustedFile(template, folders())
       const text = await file.text()
-      const { buildCsvImportEntities } = await import('./data-init-csv')
+      const { buildCsvImportEntities, buildDataInitRelFilter } = await import('./data-init-csv')
       const entities = await buildCsvImportEntities(text, async (parentClass, attribute, value) => {
+        // Quoted literal (not :1/$params) — required for codes like Department `2A`.
         const page = await api.getEntities(parentClass, {
-          filter: `${attribute} = :1`,
-          filterParams: [{ type: 'string', value }],
+          filter: buildDataInitRelFilter(attribute, value),
           top: 1,
           createEntitySet: false,
         })

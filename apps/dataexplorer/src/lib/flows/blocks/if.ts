@@ -13,7 +13,7 @@ export const ifBlock: FlowBlockDefinition = {
   defaultConfig: () => ({ expression: 'true' }),
   defaultPorts: () => ({
     inputs: [{ name: 'in' }],
-    outputs: [{ name: 'true' }, { name: 'false' }],
+    outputs: [{ name: 'true' }, { name: 'false' }, { name: 'error' }],
   }),
   icon: GitBranch,
   accent: {
@@ -52,7 +52,12 @@ export const ifBlock: FlowBlockDefinition = {
       )
       .subscribe({
         error: (err) => {
-          ctx.log('error', err instanceof Error ? err.message : String(err), node.id)
+          const message = err instanceof Error ? err.message : String(err)
+          ctx.log('error', message, node.id)
+          ctx.emit('error', {
+            message,
+            name: err instanceof Error ? err.name : undefined,
+          })
           ctx.complete()
         },
       })

@@ -2,6 +2,7 @@ import { Button, cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } 
 import { Pause, Play, SkipForward, Square } from 'lucide-react'
 import { useTranslation } from '~/i18n'
 import { useFlowIsRunning, useFlowRun, useFlowsStore } from '~/store/flows'
+import { FlowRunProgress } from './FlowRunProgress'
 
 const ICON_BTN =
   'h-5 w-5 shrink-0 p-0 text-muted-foreground hover:text-foreground [&_svg]:h-3 [&_svg]:w-3'
@@ -97,31 +98,11 @@ export function FlowDebugToolbar() {
 
 /** Compact status line for the console header while a run is active. */
 export function FlowDebugStatus() {
-  const { t } = useTranslation()
   const run = useFlowRun()
   const running = useFlowIsRunning()
   const status = run?.status
 
   if (!running || !run || !status) return null
 
-  return (
-    <span
-      className="min-w-0 truncate text-[11px] text-muted-foreground leading-none"
-      aria-live="polite"
-    >
-      {status === 'running' || status === 'pausing'
-        ? t('flows.statusRunning')
-        : status === 'paused'
-          ? t('flows.statusPaused')
-          : status === 'stopping'
-            ? t('flows.statusCancelled')
-            : status}
-      {' · '}
-      {t('flows.stepProgress', {
-        completed: run.completed,
-        total: run.total,
-      })}
-      {run.currentNodeName ? ` · ${run.currentNodeName}` : ''}
-    </span>
-  )
+  return <FlowRunProgress run={run} className="min-w-0 max-w-xs flex-1" />
 }
