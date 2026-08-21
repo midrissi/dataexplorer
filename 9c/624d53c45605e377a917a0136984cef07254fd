@@ -1,0 +1,54 @@
+apps/dataexplorer/src/lib/api/created-selection.test.ts
+  s_4dd6d8e38d265b::t_f61e8a5c7bf45e 5,11-23,30-43,65,69,78-79,85,97,101-104
+apps/dataexplorer/src/assistant/flow-tools/registry.ts
+  s_4dd6d8e38d265b::t_016107acb39db1 386
+apps/dataexplorer/src/lib/flows/ai-patch.test.ts
+  s_4dd6d8e38d265b::t_f708bd8f7421f1 59,61-86
+apps/dataexplorer/src/test-rest-mock.ts
+  s_4dd6d8e38d265b::t_c65894815c5c57 130,132-135,145-160
+apps/dataexplorer/src/lib/api.test.ts
+  s_4dd6d8e38d265b::t_af13e46cf7f294 414
+apps/dataexplorer/src/lib/api/mutations.ts
+  s_4dd6d8e38d265b::t_a3e7e72dffa34a 40,42-43,74,80
+  s_4dd6d8e38d265b::t_b6ef60e2e4e1ed 24-29,37,41,45-48,51,54-55,65-66,68-70,72-73,75-79,81-128
+  s_4dd6d8e38d265b::t_e7958c4346ac93 319-323,325-361,364,366-368,370-390,392-404
+  s_4dd6d8e38d265b::t_c5a8888e88ce15 228
+  s_4dd6d8e38d265b::t_741f7b89d669b4 391
+  s_4dd6d8e38d265b::t_f5952960625bb4 369
+  s_4dd6d8e38d265b::t_80b22e222b71d1 318
+  s_4dd6d8e38d265b::t_a2f43d4c15d6b1 249-254,256
+  s_4dd6d8e38d265b::t_5a47d7868a3d92 38-39,44,49-50,52-53,56-64,67,71,129-130
+apps/dataexplorer/src/lib/flows/ai-patch.ts
+  s_4dd6d8e38d265b::t_5ee64f45f90eec 56-60
+  s_4dd6d8e38d265b::t_e222651a1805f4 269-271,276-277
+  s_4dd6d8e38d265b::t_6a6afa1db91c77 149-152
+  s_4dd6d8e38d265b::t_60637fd7cb433e 274-275
+packages/rest/src/resources/dataclass.resource.ts
+  s_4dd6d8e38d265b::t_8576381ab8528c 131-134,136
+  s_4dd6d8e38d265b::t_beafd9e03fb879 115-117,126
+apps/dataexplorer/src/assistant/flow-tools/system-prompt.md
+  s_4dd6d8e38d265b::t_1abe07201b0e75 20-21
+apps/dataexplorer/src/lib/api/created-selection.ts
+  s_4dd6d8e38d265b::t_bad5b55b38772c 4-12,15,23-35,90-93,95-104,109
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "9c624d53c45605e377a917a0136984cef07254fd",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_4dd6d8e38d265b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ea36ed5d-eb0d-461f-b312-6c2094a961a3",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
