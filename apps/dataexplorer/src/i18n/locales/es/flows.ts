@@ -13,6 +13,7 @@ export const flows = {
     delete: 'Eliminar',
     import: 'Importar',
     export: 'Exportar',
+    copyJson: 'Copiar JSON',
     templates: 'Plantillas',
     templateOperators: 'Tour de operadores',
     templateOperatorsHint: 'Map, filter, take — pipeline con notas',
@@ -38,8 +39,31 @@ export const flows = {
     runLog: 'Registro de ejecución',
     dockInspector: 'Inspector',
     dockLog: 'Registro',
+    dockAi: 'IA',
     collapseDock: 'Contraer panel',
     expandDock: 'Mostrar panel',
+    aiTitle: 'IA de Flows',
+    aiSubtitle: 'Crear y editar flows con lenguaje natural',
+    aiWelcomeConnected:
+      'Puedo ayudar a crear y editar flows con **{model}**. Pide añadir bloques, importar CSV o refactorizar el grafo — uso herramientas en lugar de pegar JSON.',
+    aiWelcomeDisconnected:
+      'La IA de Flows necesita un LLM. Abre **Ajustes LLM** para conectar un proveedor en la nube o un servidor local como Ollama o LM Studio.',
+    aiEmptyTitle: 'IA de Flows',
+    aiEmptyDescription: 'Describe el flow que quieres, o elige una sugerencia abajo.',
+    aiOffline:
+      'Conéctate a Internet para usar la IA en la nube, o cambia a un LLM local en Ajustes.',
+    aiPromptTimingLabel: 'Añadir timing',
+    aiPromptTimingHint: 'Insertar un bloque timing antes del último nodo',
+    aiPromptTimingPrompt:
+      'Inserta un bloque timing antes del último nodo enlazado del flow actual, y conéctalo en el camino principal.',
+    aiPromptCsvLabel: 'CSV + fotos',
+    aiPromptCsvHint: 'Rellenar una dataclass desde un CSV de carpeta de confianza',
+    aiPromptCsvPrompt:
+      'Crea un flow que importe entidades desde un CSV en una carpeta de confianza, y luego rellene campos de foto con imágenes aleatorias de otro alias. Pregúntame los alias y la dataclass si hace falta.',
+    aiPromptRefactorLabel: 'Simplificar flow',
+    aiPromptRefactorHint: 'Refactorizar porque el grafo es demasiado complicado',
+    aiPromptRefactorPrompt:
+      'Refactoriza el flow actual — es demasiado complicado. Mantén el mismo comportamiento con menos bloques y un cableado más claro.',
     run: 'Ejecutar',
     pause: 'Pausa',
     resume: 'Reanudar',

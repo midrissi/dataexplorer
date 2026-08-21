@@ -3,6 +3,7 @@ import { Check, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { formatRelativeTime, SavedListBadge, SavedListRow } from '~/components/SavedListPanel'
 import { useTranslation } from '~/i18n'
+import { serializeFlowDocument } from '~/lib/flows'
 import type { FlowDocument } from '~/lib/flows/types'
 import { isMobileShell } from '~/lib/platform'
 
@@ -115,6 +116,9 @@ export function FlowLibraryRow({
         editLabel={t('flows.rename')}
         onDuplicate={onDuplicate}
         duplicateLabel={t('flows.duplicate')}
+        copyJsonValue={serializeFlowDocument(flow)}
+        copyJsonLabel={t('flows.copyJson')}
+        copyJsonCopiedLabel={t('common.copied')}
         onExport={onExport}
         exportLabel={t('flows.export')}
         onRemove={onRemove}

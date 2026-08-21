@@ -36,7 +36,8 @@ export function resolveQueryItems(cfg: QueryConfig): QueryItem[] {
         top: item?.top ?? cfg.top ?? 100,
       })
     }
-    return out
+    if (out.length > 0) return out
+    // Fall through when every queries[] row lacked dataClass (common AI mistake).
   }
 
   const dataClass = String(cfg.dataClass ?? '').trim()
@@ -45,7 +46,7 @@ export function resolveQueryItems(cfg: QueryConfig): QueryItem[] {
     {
       port: sanitizePortName(dataClass, 'stdout'),
       dataClass,
-      filter: cfg.filter,
+      filter: typeof cfg.filter === 'string' ? cfg.filter : undefined,
       top: cfg.top ?? 100,
     },
   ]

@@ -1,5 +1,5 @@
-import { Button, cn } from '@4d/ui'
-import { Copy, Download, Pencil, Star, Trash2 } from 'lucide-react'
+import { Button, ClickToCopy, cn } from '@4d/ui'
+import { ClipboardCopy, Copy, Download, Pencil, Star, Trash2 } from 'lucide-react'
 import type { MouseEvent, ReactNode } from 'react'
 import { isMobileShell } from '~/lib/platform'
 
@@ -20,6 +20,9 @@ export function SavedListRow({
   editLabel,
   onDuplicate,
   duplicateLabel,
+  copyJsonValue,
+  copyJsonLabel,
+  copyJsonCopiedLabel,
   onExport,
   exportLabel,
   onRemove,
@@ -46,6 +49,10 @@ export function SavedListRow({
   editLabel?: string
   onDuplicate?: () => void
   duplicateLabel?: string
+  /** When set, shows a ClickToCopy control for this clipboard payload. */
+  copyJsonValue?: string
+  copyJsonLabel?: string
+  copyJsonCopiedLabel?: string
   onExport?: () => void
   exportLabel?: string
   onRemove?: () => void
@@ -57,7 +64,9 @@ export function SavedListRow({
   onOpen: (event: MouseEvent<HTMLButtonElement>) => void
 }) {
   const mobile = isMobileShell()
-  const hasActions = !editing && Boolean(onEdit || onDuplicate || onExport || favourite || onRemove)
+  const hasActions =
+    !editing &&
+    Boolean(onEdit || onDuplicate || copyJsonValue != null || onExport || favourite || onRemove)
 
   const actionBtn = mobile ? 'h-9 w-9' : 'h-5 w-5'
   const actionIcon = mobile ? 'h-3.5 w-3.5' : 'h-3 w-3'
@@ -94,6 +103,21 @@ export function SavedListRow({
         >
           <Copy className={actionIcon} />
         </Button>
+      ) : null}
+
+      {copyJsonValue != null ? (
+        <ClickToCopy
+          value={copyJsonValue}
+          tooltipLabel={copyJsonLabel}
+          tooltipCopiedLabel={copyJsonCopiedLabel}
+          aria-label={copyJsonLabel}
+          className={cn(
+            'inline-flex items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground',
+            actionBtn
+          )}
+        >
+          <ClipboardCopy className={actionIcon} />
+        </ClickToCopy>
       ) : null}
 
       {onExport ? (

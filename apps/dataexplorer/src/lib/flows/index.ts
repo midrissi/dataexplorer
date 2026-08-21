@@ -46,6 +46,21 @@ import {
 import './blocks'
 
 export type {
+  ApplyFlowPatchResult,
+  FlowOutline,
+  FlowPatch,
+  FlowPatchConnect,
+  FlowPatchDisconnect,
+  FlowPatchInsert,
+} from './ai-patch'
+export {
+  applyFlowPatch,
+  lastLinkedNodeId,
+  parseReplaceDocument,
+  summarizeFlowDocument,
+} from './ai-patch'
+export { CSV_PEEK_MAX_BYTES, CSV_PEEK_MAX_ROWS, decodeCsvBytes, peekCsvText } from './ai-peek'
+export type {
   FlowBlockAccent,
   FlowBlockCategory,
   FlowBlockDefinition,
@@ -68,7 +83,6 @@ export {
   registerFlowBlock,
   unregisterFlowBlock,
 } from './blocks'
-
 export {
   beginFlowNodeDrag,
   createFlowNode,

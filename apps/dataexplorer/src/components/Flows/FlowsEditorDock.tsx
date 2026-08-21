@@ -9,7 +9,15 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@4d/ui'
-import { ChevronsDown, ChevronsUp } from 'lucide-react'
+import {
+  Boxes,
+  ChevronsDown,
+  ChevronsUp,
+  GitBranch,
+  ScrollText,
+  SlidersHorizontal,
+  Sparkles,
+} from 'lucide-react'
 import type { ReactNode } from 'react'
 import { ResizableVerticalHandle } from '~/components/ResizablePanel'
 import { useTranslation } from '~/i18n'
@@ -18,6 +26,8 @@ import { FLOWS_DOCK_HEADER_HEIGHT } from '~/lib/flows/ui-state'
 import { FlowRunToolbar } from './FlowRunToolbar'
 
 const TAB_CONTENT = 'mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden'
+const TAB_TRIGGER = 'h-8 gap-1.5 px-2.5 text-xs'
+const TAB_ICON = 'h-3.5 w-3.5 shrink-0'
 
 export function FlowsEditorDock({
   collapsed,
@@ -31,6 +41,8 @@ export function FlowsEditorDock({
   nodes,
   inspector,
   log,
+  ai,
+  showAiTab = false,
 }: {
   collapsed: boolean
   height: number
@@ -43,6 +55,8 @@ export function FlowsEditorDock({
   nodes: ReactNode
   inspector: ReactNode
   log: ReactNode
+  ai?: ReactNode
+  showAiTab?: boolean
 }) {
   const { t } = useTranslation()
   const bodyHeight = collapsed ? FLOWS_DOCK_HEADER_HEIGHT : height
@@ -65,18 +79,28 @@ export function FlowsEditorDock({
       >
         <div className="flex h-9 shrink-0 items-center gap-2 border-b px-2">
           <TabsList className="h-8 bg-transparent p-0">
-            <TabsTrigger value="library" className="h-8 px-3 text-xs">
+            <TabsTrigger value="library" className={TAB_TRIGGER}>
+              <GitBranch className={TAB_ICON} aria-hidden />
               {t('flows.library')}
             </TabsTrigger>
-            <TabsTrigger value="nodes" className="h-8 px-3 text-xs">
+            <TabsTrigger value="nodes" className={TAB_TRIGGER}>
+              <Boxes className={TAB_ICON} aria-hidden />
               {t('flows.palette')}
             </TabsTrigger>
-            <TabsTrigger value="inspector" className="h-8 px-3 text-xs">
+            <TabsTrigger value="inspector" className={TAB_TRIGGER}>
+              <SlidersHorizontal className={TAB_ICON} aria-hidden />
               {t('flows.dockInspector')}
             </TabsTrigger>
-            <TabsTrigger value="log" className="h-8 px-3 text-xs">
+            <TabsTrigger value="log" className={TAB_TRIGGER}>
+              <ScrollText className={TAB_ICON} aria-hidden />
               {t('flows.dockLog')}
             </TabsTrigger>
+            {showAiTab ? (
+              <TabsTrigger value="ai" className={TAB_TRIGGER}>
+                <Sparkles className={TAB_ICON} aria-hidden />
+                {t('flows.dockAi')}
+              </TabsTrigger>
+            ) : null}
           </TabsList>
           <FlowRunToolbar />
           <TooltipProvider delayDuration={250}>
@@ -118,6 +142,11 @@ export function FlowsEditorDock({
             <TabsContent value="log" className={TAB_CONTENT}>
               {log}
             </TabsContent>
+            {showAiTab ? (
+              <TabsContent value="ai" className={TAB_CONTENT}>
+                {ai}
+              </TabsContent>
+            ) : null}
           </>
         )}
       </Tabs>
