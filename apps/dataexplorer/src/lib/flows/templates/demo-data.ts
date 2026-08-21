@@ -365,8 +365,12 @@ const [employeesPage, agenciesPage] = asPages(fromWire())
 const employees = ent(employeesPage)
 const agencies = ent(agenciesPage)
 if (!employees.length || !agencies.length) return []
-const femaleFiles = (await files.list('{{$files.dataInit/femalefaces}}')).filter((f) => f.kind === 'file')
-const maleFiles = (await files.list('{{$files.dataInit/malefaces}}')).filter((f) => f.kind === 'file')
+const [femaleEntries, maleEntries] = await Promise.all([
+  files.list('{{$files.dataInit/femalefaces}}'),
+  files.list('{{$files.dataInit/malefaces}}'),
+])
+const femaleFiles = femaleEntries.filter((f) => f.kind === 'file')
+const maleFiles = maleEntries.filter((f) => f.kind === 'file')
 const rows = []
 for (const emp of employees) {
   const patch = { __KEY: keyOf(emp) }
@@ -772,6 +776,7 @@ export function createDemoDataFlow(): FlowDocument {
       { x: col(19), y: 0 },
       {
         name: 'Build employee infos',
+        notes: 'updateEmployeesInfos: photos + agencies (face dirs listed in parallel).',
         config: { code: BUILD_EMPLOYEE_INFOS },
       }
     ),
@@ -999,9 +1004,23 @@ export function createDemoDataFlow(): FlowDocument {
       { name: 'Summary', config: { code: SUMMARY } }
     ),
     node(
+      'timing',
+      'timing',
+      { x: col(37), y: 0 },
+      {
+        name: 'Timeline',
+        config: {
+          title: 'Demo seed timeline',
+          level: 'info',
+          sort: 'duration',
+          includePending: false,
+        },
+      }
+    ),
+    node(
       'done',
       'log',
-      { x: col(37), y: 0 },
+      { x: col(38), y: 0 },
       {
         name: 'Done',
         config: {
@@ -1072,7 +1091,8 @@ export function createDemoDataFlow(): FlowDocument {
     edge('e20', 'pairDefects', 'buildDefects'),
     edge('e21', 'buildDefects', 'createDefects'),
     edge('e22', 'createDefects', 'summary'),
-    edge('e23', 'summary', 'done'),
+    edge('e23', 'summary', 'timing'),
+    edge('e24', 'timing', 'done'),
   ]
 
   return {

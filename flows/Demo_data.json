@@ -1,0 +1,2177 @@
+{
+  "schemaVersion": 2,
+  "id": "dd558c1a-1e84-4998-b02e-9180bfeef69b",
+  "name": "Demo data",
+  "description": "Purge, import catalog CSVs from trusted folder dataInit, then mirror dataInitSingleton.generate (people, photos, agencies, cars, bookings) via REST.",
+  "tags": [
+    "template",
+    "seed",
+    "demo",
+    "rest",
+    "csv",
+    "trusted-folders",
+    "operators"
+  ],
+  "updatedAt": "2026-08-21T06:50:43.011Z",
+  "variables": [
+    {
+      "key": "datasetSize",
+      "value": "Tiny"
+    },
+    {
+      "key": "seedFolder",
+      "value": "dataInit"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "type": "manual",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "name": "Start",
+        "config": {},
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hint",
+      "type": "note",
+      "position": {
+        "x": 0,
+        "y": 195
+      },
+      "data": {
+        "name": "Setup",
+        "notes": "REST seed mirroring `dataInitSingleton.generate` / `generateData` **without** the singleton.\n\n### Trusted folder\n1. Alias **`dataInit`** (var `seedFolder`) → CSVs from `apps/base/Resources/dataInit`.\n2. Relation columns: `$rel_DataClass_attr_relation`. `CategoryOption.csv` → **OptionCategory**; `Colors.csv` → **Color**.\n\n### Graph (same steps as singleton)\nPurge → CSV catalog → people → option/color photos → agency managers → employee photos/agencies → cars → bookings (all cars) → options / inventories / defects.\n\nSized by **`datasetSize`** with the **exact** `generate` presets (`Tiny`…`VeryBig`). Desktop/mobile (trusted folders).",
+        "config": {
+          "text": "REST seed mirroring `dataInitSingleton.generate` / `generateData` **without** the singleton.\n\n### Trusted folder\n1. Alias **`dataInit`** (var `seedFolder`) → CSVs from `apps/base/Resources/dataInit`.\n2. Relation columns: `$rel_DataClass_attr_relation`. `CategoryOption.csv` → **OptionCategory**; `Colors.csv` → **Color**.\n\n### Graph (same steps as singleton)\nPurge → CSV catalog → people → option/color photos → agency managers → employee photos/agencies → cars → bookings (all cars) → options / inventories / defects.\n\nSized by **`datasetSize`** with the **exact** `generate` presets (`Tiny`…`VeryBig`). Desktop/mobile (trusted folders)."
+        },
+        "inputs": [],
+        "outputs": []
+      }
+    },
+    {
+      "id": "resolveSize",
+      "type": "evaluate",
+      "position": {
+        "x": 280,
+        "y": 0
+      },
+      "data": {
+        "name": "Resolve size",
+        "notes": "Same presets as dataInitSingleton.generate.",
+        "config": {
+          "code": "async function main() {\n  const raw = env.datasetSize ?? env.size ?? vars.datasetSize ?? 'Tiny'\n  const size = String(raw).trim() || 'Tiny'\n  // Same presets as dataInitSingleton.generate (nbCars / nbPastDays / nbDaysFuture / customers / employees).\n  const presets = {\n    VeryBig: { customers: 100000, employees: 10000, cars: 30000, pastDays: 365, futureDays: 365 },\n    Big: { customers: 50000, employees: 5000, cars: 25000, pastDays: 180, futureDays: 180 },\n    Medium: { customers: 20000, employees: 2000, cars: 10000, pastDays: 90, futureDays: 90 },\n    Small: { customers: 20000, employees: 2000, cars: 1000, pastDays: 45, futureDays: 45 },\n    Tiny: { customers: 10000, employees: 1000, cars: 200, pastDays: 30, futureDays: 30 },\n  }\n  const picked = presets[size] ?? presets.Tiny\n  return { datasetSize: presets[size] ? size : 'Tiny', ...picked }\n}"
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "params",
+      "type": "set",
+      "position": {
+        "x": 560,
+        "y": 0
+      },
+      "data": {
+        "name": "Counts",
+        "config": {
+          "assignments": [
+            {
+              "key": "datasetSize",
+              "value": "{{inputs.in.datasetSize}}"
+            },
+            {
+              "key": "customers",
+              "value": "{{inputs.in.customers}}"
+            },
+            {
+              "key": "employees",
+              "value": "{{inputs.in.employees}}"
+            },
+            {
+              "key": "cars",
+              "value": "{{inputs.in.cars}}"
+            },
+            {
+              "key": "pastDays",
+              "value": "{{inputs.in.pastDays}}"
+            },
+            {
+              "key": "futureDays",
+              "value": "{{inputs.in.futureDays}}"
+            },
+            {
+              "key": "seedFolder",
+              "value": "{{vars.seedFolder}}"
+            }
+          ]
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "purgeAll",
+      "type": "purge",
+      "position": {
+        "x": 840,
+        "y": 0
+      },
+      "data": {
+        "name": "Purge all",
+        "notes": "One out port per dataclass; deletes run in parallel.",
+        "config": {
+          "mode": "all",
+          "dataClasses": [
+            "CategoryAgency",
+            "CategoryCar",
+            "DefectCategory",
+            "DefectiveElement",
+            "Department",
+            "OptionCategory",
+            "Region",
+            "Status",
+            "OptionAvailable",
+            "Color",
+            "CarModel",
+            "Agency",
+            "Employee",
+            "Customer",
+            "Car",
+            "Reservation",
+            "Inventory",
+            "Defect",
+            "ChosenOptions"
+          ],
+          "dataClass": "CategoryAgency",
+          "filter": "",
+          "entitySetId": ""
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "CategoryAgency",
+            "label": "CategoryAgency"
+          },
+          {
+            "name": "CategoryCar",
+            "label": "CategoryCar"
+          },
+          {
+            "name": "DefectCategory",
+            "label": "DefectCategory"
+          },
+          {
+            "name": "DefectiveElement",
+            "label": "DefectiveElement"
+          },
+          {
+            "name": "Department",
+            "label": "Department"
+          },
+          {
+            "name": "OptionCategory",
+            "label": "OptionCategory"
+          },
+          {
+            "name": "Region",
+            "label": "Region"
+          },
+          {
+            "name": "Status",
+            "label": "Status"
+          },
+          {
+            "name": "OptionAvailable",
+            "label": "OptionAvailable"
+          },
+          {
+            "name": "Color",
+            "label": "Color"
+          },
+          {
+            "name": "CarModel",
+            "label": "CarModel"
+          },
+          {
+            "name": "Agency",
+            "label": "Agency"
+          },
+          {
+            "name": "Employee",
+            "label": "Employee"
+          },
+          {
+            "name": "Customer",
+            "label": "Customer"
+          },
+          {
+            "name": "Car",
+            "label": "Car"
+          },
+          {
+            "name": "Reservation",
+            "label": "Reservation"
+          },
+          {
+            "name": "Inventory",
+            "label": "Inventory"
+          },
+          {
+            "name": "Defect",
+            "label": "Defect"
+          },
+          {
+            "name": "ChosenOptions",
+            "label": "ChosenOptions"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "csvCatalog",
+      "type": "csv",
+      "position": {
+        "x": 1120,
+        "y": 0
+      },
+      "data": {
+        "name": "Import catalog CSVs",
+        "notes": "Parallel waves by $rel_ deps; parent indexes prefetched; CSV photos skipped (loaded next).",
+        "config": {
+          "imports": [
+            {
+              "port": "CategoryAgency",
+              "dataClass": "CategoryAgency",
+              "template": "{{$files.dataInit/CategoryAgency.csv}}",
+              "skipIfNotEmpty": false
+            },
+            {
+              "port": "Region",
+              "dataClass": "Region",
+              "template": "{{$files.dataInit/Region.csv}}",
+              "skipIfNotEmpty": false
+            },
+            {
+              "port": "Department",
+              "dataClass": "Department",
+              "template": "{{$files.dataInit/Department.csv}}",
+              "skipIfNotEmpty": false
+            },
+            {
+              "port": "Agency",
+              "dataClass": "Agency",
+              "template": "{{$files.dataInit/Agency.csv}}",
+              "skipIfNotEmpty": false
+            },
+            {
+              "port": "CategoryCar",
+              "dataClass": "CategoryCar",
+              "template": "{{$files.dataInit/CategoryCar.csv}}",
+              "skipIfNotEmpty": false
+            },
+            {
+              "port": "DefectCategory",
+              "dataClass": "DefectCategory",
+              "template": "{{$files.dataInit/DefectCategory.csv}}",
+              "skipIfNotEmpty": false
+            },
+            {
+              "port": "DefectiveElement",
+              "dataClass": "DefectiveElement",
+              "template": "{{$files.dataInit/DefectiveElement.csv}}",
+              "skipIfNotEmpty": false
+            },
+            {
+              "port": "OptionCategory",
+              "dataClass": "OptionCategory",
+              "template": "{{$files.dataInit/CategoryOption.csv}}",
+              "skipIfNotEmpty": false
+            },
+            {
+              "port": "Status",
+              "dataClass": "Status",
+              "template": "{{$files.dataInit/Status.csv}}",
+              "skipIfNotEmpty": false
+            },
+            {
+              "port": "OptionAvailable",
+              "dataClass": "OptionAvailable",
+              "template": "{{$files.dataInit/OptionAvailable.csv}}",
+              "skipIfNotEmpty": false
+            },
+            {
+              "port": "Color",
+              "dataClass": "Color",
+              "template": "{{$files.dataInit/Colors.csv}}",
+              "skipIfNotEmpty": false
+            },
+            {
+              "port": "CarModel",
+              "dataClass": "CarModel",
+              "template": "{{$files.dataInit/CarModel.csv}}",
+              "skipIfNotEmpty": false
+            }
+          ]
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "CategoryAgency",
+            "label": "CategoryAgency"
+          },
+          {
+            "name": "Region",
+            "label": "Region"
+          },
+          {
+            "name": "Department",
+            "label": "Department"
+          },
+          {
+            "name": "Agency",
+            "label": "Agency"
+          },
+          {
+            "name": "CategoryCar",
+            "label": "CategoryCar"
+          },
+          {
+            "name": "DefectCategory",
+            "label": "DefectCategory"
+          },
+          {
+            "name": "DefectiveElement",
+            "label": "DefectiveElement"
+          },
+          {
+            "name": "OptionCategory",
+            "label": "OptionCategory"
+          },
+          {
+            "name": "Status",
+            "label": "Status"
+          },
+          {
+            "name": "OptionAvailable",
+            "label": "OptionAvailable"
+          },
+          {
+            "name": "Color",
+            "label": "Color"
+          },
+          {
+            "name": "CarModel",
+            "label": "CarModel"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "joinCatalog",
+      "type": "opForkJoin",
+      "position": {
+        "x": 1400,
+        "y": 0
+      },
+      "data": {
+        "name": "Join catalog imports",
+        "notes": "forkJoin every CSV port before generating people.",
+        "inputs": [
+          {
+            "name": "in"
+          },
+          {
+            "name": "in2"
+          },
+          {
+            "name": "in3"
+          },
+          {
+            "name": "in4"
+          },
+          {
+            "name": "in5"
+          },
+          {
+            "name": "in6"
+          },
+          {
+            "name": "in7"
+          },
+          {
+            "name": "in8"
+          },
+          {
+            "name": "in9"
+          },
+          {
+            "name": "in10"
+          },
+          {
+            "name": "in11"
+          },
+          {
+            "name": "in12"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {}
+      }
+    },
+    {
+      "id": "genCustomers",
+      "type": "generate",
+      "position": {
+        "x": 1680,
+        "y": -65
+      },
+      "data": {
+        "name": "Generate customers",
+        "config": {
+          "dataClass": "Customer",
+          "count": "{{vars.customers}}",
+          "fields": {
+            "firstname": "{{$faker.person.firstName}}",
+            "lastname": "{{$faker.person.lastName}}",
+            "phone": "0{{$faker.number.int | between:1000,9999}}{{$faker.number.int | between:1000,9999}}{{$faker.number.int | between:1,9}}",
+            "mail": "{{$this.firstname|lower}}.{{$this.lastname|lower}}@acme.qodlyrent.com",
+            "birthdate": "{{$faker.date.between | after:1940-01-01 | before:2004-12-31}}",
+            "address": "{{$faker.location.streetAddress}}"
+          }
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "genEmployees",
+      "type": "generate",
+      "position": {
+        "x": 1680,
+        "y": 65
+      },
+      "data": {
+        "name": "Generate employees",
+        "notes": "Parallel with customers after all CSVs; $pick Agency IDs.",
+        "config": {
+          "dataClass": "Employee",
+          "count": "{{vars.employees}}",
+          "fields": {
+            "firstname": "{{$faker.person.firstName}}",
+            "lastname": "{{$faker.person.lastName}}",
+            "phone": "0{{$faker.number.int | between:1000,9999}}{{$faker.number.int | between:1000,9999}}{{$faker.number.int | between:1,9}}",
+            "mail": "{{$this.firstname|lower}}.{{$this.lastname|lower}}@acme.qodlyrent.com",
+            "birthdate": "{{$faker.date.between | after:1940-01-01 | before:2004-12-31}}",
+            "ID_agency": "{{$pick|from:ds.Agency.ID}}"
+          }
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "joinPeople",
+      "type": "opForkJoin",
+      "position": {
+        "x": 1960,
+        "y": 0
+      },
+      "data": {
+        "name": "Join people",
+        "notes": "Wait for customer + employee generates.",
+        "inputs": [
+          {
+            "name": "in"
+          },
+          {
+            "name": "in2"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {}
+      }
+    },
+    {
+      "id": "listPhotoDeps",
+      "type": "query",
+      "position": {
+        "x": 2240,
+        "y": 0
+      },
+      "data": {
+        "name": "List photo targets",
+        "notes": "Color + OptionAvailable for loadColorPhotos / loadOptionPhotos.",
+        "config": {
+          "queries": [
+            {
+              "port": "Color",
+              "dataClass": "Color",
+              "filter": "",
+              "top": 200
+            },
+            {
+              "port": "OptionAvailable",
+              "dataClass": "OptionAvailable",
+              "filter": "",
+              "top": 200
+            }
+          ]
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "Color",
+            "label": "Color"
+          },
+          {
+            "name": "OptionAvailable",
+            "label": "OptionAvailable"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "joinPhotoDeps",
+      "type": "opForkJoin",
+      "position": {
+        "x": 2520,
+        "y": 0
+      },
+      "data": {
+        "name": "Join photo targets",
+        "inputs": [
+          {
+            "name": "in"
+          },
+          {
+            "name": "in2"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {}
+      }
+    },
+    {
+      "id": "buildCatalogPhotos",
+      "type": "evaluate",
+      "position": {
+        "x": 2800,
+        "y": 0
+      },
+      "data": {
+        "name": "Build catalog photos",
+        "notes": "Same paths as loadColorPhotos / loadOptionPhotos.",
+        "config": {
+          "code": "async function main() {\n  const ent = (p) => p?.entities ?? []\n  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]\n  const keyOf = (row) => String(row?.__KEY ?? row?.id ?? '')\n  const asPages = (v) => (Array.isArray(v) ? v : [v])\n  const fromWire = () => inputs?.in ?? item\n  const [colorsPage, optionsPage] = asPages(fromWire())\n  const colors = ent(colorsPage)\n  const options = ent(optionsPage)\n  const colorRows = colors.map((c, i) => ({\n    __KEY: keyOf(c),\n    photo: '/RESOURCES/dataInit/Colors/' + (i + 1) + '.jpg',\n  }))\n  const optionRows = options\n    .filter((o) => o.label)\n    .map((o) => ({\n      __KEY: keyOf(o),\n      photo: '/RESOURCES/dataInit/OptionImage/' + String(o.label) + '.jpg',\n    }))\n  return { colorRows, optionRows }\n}"
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "applyColorPhotos",
+      "type": "create",
+      "position": {
+        "x": 3080,
+        "y": -65
+      },
+      "data": {
+        "name": "Load color photos",
+        "config": {
+          "dataClass": "Color",
+          "entities": "{{inputs.in.colorRows}}",
+          "fields": {},
+          "count": 1
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "applyOptionPhotos",
+      "type": "create",
+      "position": {
+        "x": 3080,
+        "y": 65
+      },
+      "data": {
+        "name": "Load option photos",
+        "config": {
+          "dataClass": "OptionAvailable",
+          "entities": "{{inputs.in.optionRows}}",
+          "fields": {},
+          "count": 1
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "joinPhotos",
+      "type": "opForkJoin",
+      "position": {
+        "x": 3360,
+        "y": 0
+      },
+      "data": {
+        "name": "Join photo loads",
+        "inputs": [
+          {
+            "name": "in"
+          },
+          {
+            "name": "in2"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {}
+      }
+    },
+    {
+      "id": "listAgencyDeps",
+      "type": "query",
+      "position": {
+        "x": 3640,
+        "y": 0
+      },
+      "data": {
+        "name": "List agencies + employees",
+        "notes": "updateAgencies: assign managers.",
+        "config": {
+          "queries": [
+            {
+              "port": "Agency",
+              "dataClass": "Agency",
+              "filter": "",
+              "top": 500
+            },
+            {
+              "port": "Employee",
+              "dataClass": "Employee",
+              "filter": "",
+              "top": "{{vars.employees}}"
+            }
+          ]
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "Agency",
+            "label": "Agency"
+          },
+          {
+            "name": "Employee",
+            "label": "Employee"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "joinAgencyDeps",
+      "type": "opForkJoin",
+      "position": {
+        "x": 3920,
+        "y": 0
+      },
+      "data": {
+        "name": "Join agency deps",
+        "inputs": [
+          {
+            "name": "in"
+          },
+          {
+            "name": "in2"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {}
+      }
+    },
+    {
+      "id": "buildAgencyManagers",
+      "type": "evaluate",
+      "position": {
+        "x": 4200,
+        "y": 0
+      },
+      "data": {
+        "name": "Build agency managers",
+        "config": {
+          "code": "async function main() {\n  const ent = (p) => p?.entities ?? []\n  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]\n  const keyOf = (row) => String(row?.__KEY ?? row?.id ?? '')\n  const asPages = (v) => (Array.isArray(v) ? v : [v])\n  const fromWire = () => inputs?.in ?? item\n  const [agenciesPage, employeesPage] = asPages(fromWire())\n  const agencies = ent(agenciesPage)\n  const employees = ent(employeesPage)\n  if (!employees.length) return []\n  let pool = [...employees]\n  const rows = []\n  for (const agency of agencies) {\n    if (agency.ID_manager || agency.manager?.__KEY) continue\n    if (!pool.length) pool = [...employees]\n    const idx = Math.floor(Math.random() * pool.length)\n    const manager = pool.splice(idx, 1)[0]\n    rows.push({ __KEY: keyOf(agency), manager: { __KEY: keyOf(manager) } })\n  }\n  return rows\n}"
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "updateAgencies",
+      "type": "create",
+      "position": {
+        "x": 4480,
+        "y": 0
+      },
+      "data": {
+        "name": "Update agencies",
+        "config": {
+          "dataClass": "Agency",
+          "entities": "{{inputs.in}}",
+          "fields": {},
+          "count": 1
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "listEmpInfoDeps",
+      "type": "query",
+      "position": {
+        "x": 4760,
+        "y": 0
+      },
+      "data": {
+        "name": "List emp info deps",
+        "notes": "updateEmployeesInfos: photos + agencies.",
+        "config": {
+          "queries": [
+            {
+              "port": "Employee",
+              "dataClass": "Employee",
+              "filter": "",
+              "top": "{{vars.employees}}"
+            },
+            {
+              "port": "Agency",
+              "dataClass": "Agency",
+              "filter": "",
+              "top": 500
+            }
+          ]
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "Employee",
+            "label": "Employee"
+          },
+          {
+            "name": "Agency",
+            "label": "Agency"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "joinEmpInfoDeps",
+      "type": "opForkJoin",
+      "position": {
+        "x": 5040,
+        "y": 0
+      },
+      "data": {
+        "name": "Join emp info deps",
+        "inputs": [
+          {
+            "name": "in"
+          },
+          {
+            "name": "in2"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {}
+      }
+    },
+    {
+      "id": "buildEmployeeInfos",
+      "type": "evaluate",
+      "position": {
+        "x": 5320,
+        "y": 0
+      },
+      "data": {
+        "name": "Build employee infos",
+        "notes": "updateEmployeesInfos: photos + agencies (face dirs listed in parallel).",
+        "config": {
+          "code": "async function main() {\n  const ent = (p) => p?.entities ?? []\n  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]\n  const keyOf = (row) => String(row?.__KEY ?? row?.id ?? '')\n  const asPages = (v) => (Array.isArray(v) ? v : [v])\n  const fromWire = () => inputs?.in ?? item\n  const [employeesPage, agenciesPage] = asPages(fromWire())\n  const employees = ent(employeesPage)\n  const agencies = ent(agenciesPage)\n  if (!employees.length || !agencies.length) return []\n  const [femaleEntries, maleEntries] = await Promise.all([\n    files.list('{{$files.dataInit/femalefaces}}'),\n    files.list('{{$files.dataInit/malefaces}}'),\n  ])\n  const femaleFiles = femaleEntries.filter((f) => f.kind === 'file')\n  const maleFiles = maleEntries.filter((f) => f.kind === 'file')\n  const rows = []\n  for (const emp of employees) {\n    const patch = { __KEY: keyOf(emp) }\n    let dirty = false\n    if (!emp.photo && (femaleFiles.length || maleFiles.length)) {\n      const useFemale = Math.random() < 0.5 && femaleFiles.length\n      const file = useFemale\n        ? femaleFiles[Math.floor(Math.random() * femaleFiles.length)]\n        : maleFiles[Math.floor(Math.random() * maleFiles.length)]\n      if (file?.name) {\n        patch.photo = '/RESOURCES/dataInit/' + (useFemale ? 'femalefaces/' : 'malefaces/') + file.name\n        dirty = true\n      }\n    }\n    if (!(emp.ID_agency || emp.employeeAgency?.__KEY)) {\n      patch.employeeAgency = { __KEY: keyOf(pick(agencies)) }\n      dirty = true\n    }\n    if (dirty) rows.push(patch)\n  }\n  return rows\n}"
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "updateEmployees",
+      "type": "create",
+      "position": {
+        "x": 5600,
+        "y": 0
+      },
+      "data": {
+        "name": "Update employees",
+        "config": {
+          "dataClass": "Employee",
+          "entities": "{{inputs.in}}",
+          "fields": {},
+          "count": 1
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "listCarDeps",
+      "type": "query",
+      "position": {
+        "x": 5880,
+        "y": 0
+      },
+      "data": {
+        "name": "List car deps",
+        "config": {
+          "queries": [
+            {
+              "port": "CarModel",
+              "dataClass": "CarModel",
+              "filter": "",
+              "top": 500
+            },
+            {
+              "port": "Color",
+              "dataClass": "Color",
+              "filter": "",
+              "top": 100
+            },
+            {
+              "port": "Agency",
+              "dataClass": "Agency",
+              "filter": "",
+              "top": 500
+            }
+          ]
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "CarModel",
+            "label": "CarModel"
+          },
+          {
+            "name": "Color",
+            "label": "Color"
+          },
+          {
+            "name": "Agency",
+            "label": "Agency"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "joinCarDeps",
+      "type": "opForkJoin",
+      "position": {
+        "x": 6160,
+        "y": 0
+      },
+      "data": {
+        "name": "Join car deps",
+        "notes": "forkJoin CarModel + Color + Agency pages.",
+        "inputs": [
+          {
+            "name": "in"
+          },
+          {
+            "name": "in2"
+          },
+          {
+            "name": "in3"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {}
+      }
+    },
+    {
+      "id": "buildCars",
+      "type": "evaluate",
+      "position": {
+        "x": 6440,
+        "y": 0
+      },
+      "data": {
+        "name": "Build cars",
+        "notes": "Reads forkJoin pages from item (inbound / inputs.in).",
+        "config": {
+          "code": "async function main() {\n  const ent = (p) => p?.entities ?? []\n  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]\n  const keyOf = (row) => String(row?.__KEY ?? row?.id ?? '')\n  const asPages = (v) => (Array.isArray(v) ? v : [v])\n  const fromWire = () => inputs?.in ?? item\n  const [modelsPage, colorsPage, agenciesPage] = asPages(fromWire())\n  const models = ent(modelsPage)\n  const colors = ent(colorsPage)\n  const agencies = ent(agenciesPage)\n  if (!models.length || !colors.length || !agencies.length) {\n    throw new Error('Need CarModel, Color, and Agency before generating cars')\n  }\n  const nbCars = Math.max(0, Number(vars.cars) || 0)\n  const pastDays = Math.max(1, Number(vars.pastDays) || 30)\n  const today = new Date()\n  const rows = []\n  for (let i = 0; i < nbCars; i++) {\n    const age = 1 + Math.floor(Math.random() * pastDays)\n    const buying = new Date(today)\n    buying.setUTCDate(buying.getUTCDate() - age)\n    const buyingDate = buying.toISOString().slice(0, 10)\n    const tech = new Date(buying)\n    tech.setUTCDate(tech.getUTCDate() + 1277)\n    const insurance = new Date(buying)\n    insurance.setUTCFullYear(insurance.getUTCFullYear() + 1)\n    const oil = new Date(buying)\n    if (age > 322) oil.setUTCDate(oil.getUTCDate() + 322)\n    const tireRoll = Math.floor(Math.random() * 100)\n    const tires = tireRoll < 97 ? 'Summer' : tireRoll === 99 ? 'Winter' : 'All-season'\n    const plate = () => String.fromCharCode(65 + Math.floor(Math.random() * 26))\n    const mid = String(1 + Math.floor(Math.random() * 999)).padStart(3, '0')\n    const model = pick(models)\n    const color = pick(colors)\n    const agency = pick(agencies)\n    rows.push({\n      model: { __KEY: keyOf(model) },\n      color: { __KEY: keyOf(color) },\n      agency: { __KEY: keyOf(agency) },\n      buyingDate,\n      mileage: 31 * age,\n      inMaintenance: false,\n      tires,\n      nextTechnicalVisit: tech.toISOString().slice(0, 10),\n      endOfInsuranceValidity: insurance.toISOString().slice(0, 10),\n      lastOilChange: oil.toISOString().slice(0, 10),\n      registration: plate() + plate() + '-' + mid + '-' + plate() + plate(),\n    })\n  }\n  return rows\n}"
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "createCars",
+      "type": "create",
+      "position": {
+        "x": 6720,
+        "y": 0
+      },
+      "data": {
+        "name": "Create cars",
+        "config": {
+          "dataClass": "Car",
+          "entities": "{{inputs.in}}",
+          "fields": {},
+          "count": 1
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "listBookingDeps",
+      "type": "query",
+      "position": {
+        "x": 7000,
+        "y": 0
+      },
+      "data": {
+        "name": "List booking deps",
+        "notes": "All cars (same as createBookings); tops match size vars.",
+        "config": {
+          "queries": [
+            {
+              "port": "Car",
+              "dataClass": "Car",
+              "filter": "",
+              "top": "{{vars.cars}}"
+            },
+            {
+              "port": "Customer",
+              "dataClass": "Customer",
+              "filter": "",
+              "top": "{{vars.customers}}"
+            },
+            {
+              "port": "Agency",
+              "dataClass": "Agency",
+              "filter": "",
+              "top": 500
+            },
+            {
+              "port": "Status",
+              "dataClass": "Status",
+              "filter": "",
+              "top": 20
+            },
+            {
+              "port": "OptionAvailable",
+              "dataClass": "OptionAvailable",
+              "filter": "",
+              "top": 100
+            },
+            {
+              "port": "DefectiveElement",
+              "dataClass": "DefectiveElement",
+              "filter": "",
+              "top": 100
+            },
+            {
+              "port": "Employee",
+              "dataClass": "Employee",
+              "filter": "",
+              "top": "{{vars.employees}}"
+            }
+          ]
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "Car",
+            "label": "Car"
+          },
+          {
+            "name": "Customer",
+            "label": "Customer"
+          },
+          {
+            "name": "Agency",
+            "label": "Agency"
+          },
+          {
+            "name": "Status",
+            "label": "Status"
+          },
+          {
+            "name": "OptionAvailable",
+            "label": "OptionAvailable"
+          },
+          {
+            "name": "DefectiveElement",
+            "label": "DefectiveElement"
+          },
+          {
+            "name": "Employee",
+            "label": "Employee"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "joinBookingDeps",
+      "type": "opForkJoin",
+      "position": {
+        "x": 7280,
+        "y": 0
+      },
+      "data": {
+        "name": "Join booking deps",
+        "notes": "forkJoin all booking query ports.",
+        "inputs": [
+          {
+            "name": "in"
+          },
+          {
+            "name": "in2"
+          },
+          {
+            "name": "in3"
+          },
+          {
+            "name": "in4"
+          },
+          {
+            "name": "in5"
+          },
+          {
+            "name": "in6"
+          },
+          {
+            "name": "in7"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {}
+      }
+    },
+    {
+      "id": "buildBookings",
+      "type": "evaluate",
+      "position": {
+        "x": 7560,
+        "y": 0
+      },
+      "data": {
+        "name": "Build bookings",
+        "notes": "item = [cars, customers, agencies, statuses, options, elements, employees].",
+        "config": {
+          "code": "async function main() {\n  const ent = (p) => p?.entities ?? []\n  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]\n  const keyOf = (row) => String(row?.__KEY ?? row?.id ?? '')\n  const asPages = (v) => (Array.isArray(v) ? v : [v])\n  const fromWire = () => inputs?.in ?? item\n  const [carsPage, customersPage, agenciesPage, statusesPage, optionsPage, elementsPage, employeesPage] = asPages(fromWire())\n  // Prefer create/generate outputs so we book every car (query $top may truncate Large+).\n  const fromCreateCars = ent(nodes.createCars?.stdout ?? nodes.createCars?.output?.[0])\n  const fromGenCustomers = ent(nodes.genCustomers?.stdout ?? nodes.genCustomers?.output?.[0])\n  const fromGenEmployees = ent(nodes.genEmployees?.stdout ?? nodes.genEmployees?.output?.[0])\n  const cars = fromCreateCars.length ? fromCreateCars : ent(carsPage)\n  const customers = fromGenCustomers.length ? fromGenCustomers : ent(customersPage)\n  const employees = fromGenEmployees.length ? fromGenEmployees : ent(employeesPage)\n  const agencies = ent(agenciesPage)\n  const statuses = ent(statusesPage)\n  const options = ent(optionsPage)\n  const elements = ent(elementsPage)\n  const validated = statuses.find((s) => s.label === 'Validated') ?? statuses[0]\n  const abandon = options.find((o) => o.label === 'Car abandonment') ?? null\n  if (!cars.length || !customers.length || !validated) {\n    throw new Error('Need cars, customers, and Status before bookings')\n  }\n  if (!employees.length) throw new Error('Need employees before bookings (reservation.employee)')\n  const futureDays = Math.max(1, Number(vars.futureDays) || 30)\n  const hours = [\n    '10:00:00','10:30:00','11:00:00','11:30:00','12:00:00',\n    '14:00:00','14:30:00','15:00:00','15:30:00','16:00:00','16:30:00',\n    '17:00:00','17:30:00','18:00:00','18:30:00','19:00:00',\n  ]\n  const remarks = [\n    'The defect is very slight. There’s not a lot of damage to the part, but it has to be reported.',\n    'The defect is light, but there is a small difference compared to the original condition of the part.',\n    'The defect is fairly visible in relation to the normal condition of the vehicle. It should be notified and repaired.',\n    'The defect is rather annoying, one notices it visually and can cause discomfort.',\n    'An average defect. It is not essential to have it repaired, but it is starting to be desirable.',\n    'This is a defect that is quite visible, we can call it slightly above average, but it is quite repairable.',\n    'A defect that begins to be disabling, the defective element should be repaired or replaced as soon as possible.',\n    'The defect is of an advanced gravity level. The part must be repaired or replaced as soon as possible.',\n    'The defect is at the level of almost maximum severity, the repairers must act on the vehicle as soon as possible before its next booking.',\n    'The defect is at the maximum severity level, you must make an appointment with a mechanic to repair it as soon as possible.',\n  ]\n  const today = new Date()\n  today.setUTCHours(0, 0, 0, 0)\n  const end = new Date(today)\n  end.setUTCDate(end.getUTCDate() + futureDays)\n  const reservations = []\n  const chosenOptions = []\n  const pendingInventories = []\n\n  for (const car of cars) {\n    const agencyKey = String(car.ID_agency ?? car.agency?.__KEY ?? keyOf(pick(agencies)))\n    const categoryKey = car.model?.ID_category_car ?? car.model?.category?.__KEY ?? null\n    let bookingDate = new Date(String(car.buyingDate ?? today.toISOString().slice(0, 10)))\n    bookingDate.setUTCDate(bookingDate.getUTCDate() + 1)\n    while (bookingDate < end) {\n      const days = 2 + Math.floor(Math.random() * 9)\n      const departure = new Date(bookingDate)\n      const arrival = new Date(bookingDate)\n      arrival.setUTCDate(arrival.getUTCDate() + days)\n      const customer = pick(customers)\n      const employee = pick(employees)\n      const depAgency = { __KEY: agencyKey }\n      let arrAgency = depAgency\n      let forceAbandon = false\n      if (Math.random() * 100 > 98 && agencies.length) {\n        arrAgency = { __KEY: keyOf(pick(agencies)) }\n        forceAbandon = Boolean(abandon)\n      }\n      const isPast = arrival < today\n      const isOngoing = departure <= today && arrival >= today\n      const reservationIndex = reservations.length\n      const row = {\n        car: { __KEY: keyOf(car) },\n        customer: { __KEY: keyOf(customer) },\n        employee: { __KEY: keyOf(employee) },\n        departureAgency: depAgency,\n        arrivalAgency: arrAgency,\n        status: { __KEY: keyOf(validated) },\n        departureDate: departure.toISOString().slice(0, 10),\n        arrivalDate: arrival.toISOString().slice(0, 10),\n        departureTime: pick(hours),\n        arrivalTime: pick(hours),\n        price: Number(car.model?.dailyRentalPrice ?? 50) * days,\n        kilometersConsumed: isPast ? days * 31 : 0,\n      }\n      if (categoryKey) row.categoryCar = { __KEY: String(categoryKey) }\n      reservations.push(row)\n      if (forceAbandon && abandon) {\n        chosenOptions.push({\n          reservationIndex,\n          optionChosen: { __KEY: keyOf(abandon) },\n        })\n      } else if (options.length && Math.random() * 10 < 8) {\n        const nOpt = 1 + Math.floor(Math.random() * 3)\n        for (let o = 0; o < nOpt; o++) {\n          chosenOptions.push({\n            reservationIndex,\n            optionChosen: { __KEY: keyOf(pick(options)) },\n          })\n        }\n      }\n      if (isPast || isOngoing) {\n        pendingInventories.push({\n          reservationIndex,\n          date: departure.toISOString().slice(0, 10),\n          time: pick(hours),\n          carKey: keyOf(car),\n          employeeKey: keyOf(employee),\n          kind: 'departure',\n        })\n      }\n      if (isPast) {\n        pendingInventories.push({\n          reservationIndex,\n          date: arrival.toISOString().slice(0, 10),\n          time: pick(hours),\n          carKey: keyOf(car),\n          employeeKey: keyOf(employee),\n          kind: 'arrival',\n        })\n      }\n      const gap =\n        departure >= new Date(today.getTime() + 15 * 86400000)\n          ? 5 + Math.floor(Math.random() * 11)\n          : 1 + Math.floor(Math.random() * 7)\n      bookingDate = new Date(arrival)\n      bookingDate.setUTCDate(bookingDate.getUTCDate() + gap)\n    }\n  }\n\n  return { reservations, chosenOptions, pendingInventories, defectsMeta: { elements, remarks } }\n}"
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "createReservations",
+      "type": "create",
+      "position": {
+        "x": 7840,
+        "y": 0
+      },
+      "data": {
+        "name": "Create reservations",
+        "config": {
+          "dataClass": "Reservation",
+          "entities": "{{inputs.in.reservations}}",
+          "fields": {},
+          "count": 1
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "linkCreated",
+      "type": "opWithLatestFrom",
+      "position": {
+        "x": 8120,
+        "y": 0
+      },
+      "data": {
+        "name": "Pair plan + created",
+        "notes": "withLatestFrom: created reservations + booking plan.",
+        "inputs": [
+          {
+            "name": "in"
+          },
+          {
+            "name": "in2"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {}
+      }
+    },
+    {
+      "id": "linkOptions",
+      "type": "evaluate",
+      "position": {
+        "x": 8400,
+        "y": 0
+      },
+      "data": {
+        "name": "Link options + inventories",
+        "config": {
+          "code": "async function main() {\n  const ent = (p) => p?.entities ?? []\n  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]\n  const keyOf = (row) => String(row?.__KEY ?? row?.id ?? '')\n  const asPages = (v) => (Array.isArray(v) ? v : [v])\n  const fromWire = () => inputs?.in ?? item\n  // withLatestFrom: [createdReservationsPage, bookingPlan]\n  const [createdPage, plan] = asPages(fromWire())\n  const created = ent(createdPage)\n  const chosen = plan?.chosenOptions ?? []\n  const pending = plan?.pendingInventories ?? []\n  const elements = plan?.defectsMeta?.elements ?? []\n  const remarks = plan?.defectsMeta?.remarks ?? ['Reported defect']\n  const chosenRows = []\n  for (const row of chosen) {\n    const entRow = created[row.reservationIndex]\n    if (!entRow || !row.optionChosen) continue\n    chosenRows.push({\n      reservation: { __KEY: keyOf(entRow) },\n      optionChosen: row.optionChosen,\n    })\n  }\n  const inventoryRows = []\n  const defectPlan = []\n  for (const inv of pending) {\n    const res = created[inv.reservationIndex]\n    if (!res) continue\n    const base = {\n      date: inv.date,\n      time: inv.time,\n      employee: { __KEY: String(inv.employeeKey) },\n    }\n    if (inv.kind === 'departure') {\n      inventoryRows.push({ ...base, reservationDeparture: { __KEY: keyOf(res) } })\n    } else {\n      inventoryRows.push({ ...base, reservationArrival: { __KEY: keyOf(res) } })\n    }\n    defectPlan.push({ carKey: inv.carKey, index: inventoryRows.length - 1 })\n  }\n  return { chosenRows, inventoryRows, defectPlan, defectSeed: { elements, remarks } }\n}"
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "createChosenOptions",
+      "type": "create",
+      "position": {
+        "x": 8680,
+        "y": -65
+      },
+      "data": {
+        "name": "Create chosen options",
+        "config": {
+          "dataClass": "ChosenOptions",
+          "entities": "{{inputs.in.chosenRows}}",
+          "fields": {},
+          "count": 1
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "createInventories",
+      "type": "create",
+      "position": {
+        "x": 8680,
+        "y": 65
+      },
+      "data": {
+        "name": "Create inventories",
+        "config": {
+          "dataClass": "Inventory",
+          "entities": "{{inputs.in.inventoryRows}}",
+          "fields": {},
+          "count": 1
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "joinCreates",
+      "type": "opForkJoin",
+      "position": {
+        "x": 8960,
+        "y": 0
+      },
+      "data": {
+        "name": "Join option/inventory creates",
+        "inputs": [
+          {
+            "name": "in"
+          },
+          {
+            "name": "in2"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {}
+      }
+    },
+    {
+      "id": "pairDefects",
+      "type": "opWithLatestFrom",
+      "position": {
+        "x": 9240,
+        "y": 0
+      },
+      "data": {
+        "name": "Pair creates + plan",
+        "notes": "withLatestFrom: create results + linkOptions plan.",
+        "inputs": [
+          {
+            "name": "in"
+          },
+          {
+            "name": "in2"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {}
+      }
+    },
+    {
+      "id": "buildDefects",
+      "type": "evaluate",
+      "position": {
+        "x": 9520,
+        "y": 0
+      },
+      "data": {
+        "name": "Build defects",
+        "notes": "item = [createForkJoin, linkPlan].",
+        "config": {
+          "code": "async function main() {\n  const ent = (p) => p?.entities ?? []\n  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]\n  const keyOf = (row) => String(row?.__KEY ?? row?.id ?? '')\n  const asPages = (v) => (Array.isArray(v) ? v : [v])\n  const fromWire = () => inputs?.in ?? item\n  // withLatestFrom: [forkJoin(chosen, inventories), linkPlan]\n  const [creates, link] = asPages(fromWire())\n  const createdInv = ent(creates?.[1] ?? creates)\n  const defectPlan = link?.defectPlan ?? []\n  const elements = link?.defectSeed?.elements ?? []\n  const remarks = link?.defectSeed?.remarks ?? ['Reported defect']\n  const defects = []\n  for (const row of defectPlan) {\n    if (Math.random() * 10 <= 8) continue\n    const inv = createdInv[row.index]\n    if (!inv || !elements.length) continue\n    const severity = 1 + Math.floor(Math.random() * Math.min(10, remarks.length))\n    defects.push({\n      inventory: { __KEY: keyOf(inv) },\n      element: { __KEY: keyOf(pick(elements)) },\n      severity,\n      remark: remarks[severity - 1] ?? remarks[0],\n      car: { __KEY: String(row.carKey) },\n    })\n  }\n  return defects\n}"
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "createDefects",
+      "type": "create",
+      "position": {
+        "x": 9800,
+        "y": 0
+      },
+      "data": {
+        "name": "Create defects",
+        "config": {
+          "dataClass": "Defect",
+          "entities": "{{inputs.in}}",
+          "fields": {},
+          "count": 1
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "summary",
+      "type": "evaluate",
+      "position": {
+        "x": 10080,
+        "y": 0
+      },
+      "data": {
+        "name": "Summary",
+        "config": {
+          "code": "async function main() {\n  const countOf = (id) => {\n    const r = nodes[id]?.stdout ?? nodes[id]?.output?.[0]\n    return r?.count ?? r?.entities?.length ?? 0\n  }\n  const purgeNode = nodes.purgeAll\n  const purgedCount = (() => {\n    if (!purgeNode) return 0\n    if (typeof purgeNode.stdout?.count === 'number') return purgeNode.stdout.count\n    const outs = Array.isArray(purgeNode.output) ? purgeNode.output : []\n    return outs.reduce((sum, row) => sum + (Number(row?.count) || 0), 0)\n  })()\n  return {\n    datasetSize: vars.datasetSize,\n    purgedCount,\n    customers: countOf('genCustomers'),\n    employees: countOf('genEmployees'),\n    cars: countOf('createCars'),\n    reservations: countOf('createReservations'),\n    chosenOptions: countOf('createChosenOptions'),\n    inventories: countOf('createInventories'),\n    defects: countOf('createDefects'),\n  }\n}"
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "timing",
+      "type": "timing",
+      "position": {
+        "x": 10360,
+        "y": 0
+      },
+      "data": {
+        "name": "Timeline",
+        "config": {
+          "title": "Demo seed timeline",
+          "level": "info",
+          "sort": "duration",
+          "includePending": false
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    },
+    {
+      "id": "done",
+      "type": "log",
+      "position": {
+        "x": 10640,
+        "y": 0
+      },
+      "data": {
+        "name": "Done",
+        "config": {
+          "message": "REST demo seed finished ({{vars.datasetSize}}): {{inputs.in}}",
+          "level": "info"
+        },
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "source": "start",
+      "target": "resolveSize",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e1",
+      "source": "resolveSize",
+      "target": "params",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e2",
+      "source": "params",
+      "target": "purgeAll",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e3",
+      "source": "purgeAll",
+      "target": "csvCatalog",
+      "sourceHandle": "CategoryAgency",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e4c0",
+      "source": "csvCatalog",
+      "target": "joinCatalog",
+      "sourceHandle": "CategoryAgency",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e4c1",
+      "source": "csvCatalog",
+      "target": "joinCatalog",
+      "sourceHandle": "Region",
+      "targetHandle": "in2"
+    },
+    {
+      "id": "e4c2",
+      "source": "csvCatalog",
+      "target": "joinCatalog",
+      "sourceHandle": "Department",
+      "targetHandle": "in3"
+    },
+    {
+      "id": "e4c3",
+      "source": "csvCatalog",
+      "target": "joinCatalog",
+      "sourceHandle": "Agency",
+      "targetHandle": "in4"
+    },
+    {
+      "id": "e4c4",
+      "source": "csvCatalog",
+      "target": "joinCatalog",
+      "sourceHandle": "CategoryCar",
+      "targetHandle": "in5"
+    },
+    {
+      "id": "e4c5",
+      "source": "csvCatalog",
+      "target": "joinCatalog",
+      "sourceHandle": "DefectCategory",
+      "targetHandle": "in6"
+    },
+    {
+      "id": "e4c6",
+      "source": "csvCatalog",
+      "target": "joinCatalog",
+      "sourceHandle": "DefectiveElement",
+      "targetHandle": "in7"
+    },
+    {
+      "id": "e4c7",
+      "source": "csvCatalog",
+      "target": "joinCatalog",
+      "sourceHandle": "OptionCategory",
+      "targetHandle": "in8"
+    },
+    {
+      "id": "e4c8",
+      "source": "csvCatalog",
+      "target": "joinCatalog",
+      "sourceHandle": "Status",
+      "targetHandle": "in9"
+    },
+    {
+      "id": "e4c9",
+      "source": "csvCatalog",
+      "target": "joinCatalog",
+      "sourceHandle": "OptionAvailable",
+      "targetHandle": "in10"
+    },
+    {
+      "id": "e4c10",
+      "source": "csvCatalog",
+      "target": "joinCatalog",
+      "sourceHandle": "Color",
+      "targetHandle": "in11"
+    },
+    {
+      "id": "e4c11",
+      "source": "csvCatalog",
+      "target": "joinCatalog",
+      "sourceHandle": "CarModel",
+      "targetHandle": "in12"
+    },
+    {
+      "id": "e4j",
+      "source": "joinCatalog",
+      "target": "genCustomers",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e4k",
+      "source": "joinCatalog",
+      "target": "genEmployees",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e5a",
+      "source": "genCustomers",
+      "target": "joinPeople",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e5b",
+      "source": "genEmployees",
+      "target": "joinPeople",
+      "sourceHandle": "stdout",
+      "targetHandle": "in2"
+    },
+    {
+      "id": "e6",
+      "source": "joinPeople",
+      "target": "listPhotoDeps",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e6a",
+      "source": "listPhotoDeps",
+      "target": "joinPhotoDeps",
+      "sourceHandle": "Color",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e6b",
+      "source": "listPhotoDeps",
+      "target": "joinPhotoDeps",
+      "sourceHandle": "OptionAvailable",
+      "targetHandle": "in2"
+    },
+    {
+      "id": "e6c",
+      "source": "joinPhotoDeps",
+      "target": "buildCatalogPhotos",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e6d",
+      "source": "buildCatalogPhotos",
+      "target": "applyColorPhotos",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e6e",
+      "source": "buildCatalogPhotos",
+      "target": "applyOptionPhotos",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e6f",
+      "source": "applyColorPhotos",
+      "target": "joinPhotos",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e6g",
+      "source": "applyOptionPhotos",
+      "target": "joinPhotos",
+      "sourceHandle": "stdout",
+      "targetHandle": "in2"
+    },
+    {
+      "id": "e7",
+      "source": "joinPhotos",
+      "target": "listAgencyDeps",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e7a",
+      "source": "listAgencyDeps",
+      "target": "joinAgencyDeps",
+      "sourceHandle": "Agency",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e7b",
+      "source": "listAgencyDeps",
+      "target": "joinAgencyDeps",
+      "sourceHandle": "Employee",
+      "targetHandle": "in2"
+    },
+    {
+      "id": "e7c",
+      "source": "joinAgencyDeps",
+      "target": "buildAgencyManagers",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e7d",
+      "source": "buildAgencyManagers",
+      "target": "updateAgencies",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e8",
+      "source": "updateAgencies",
+      "target": "listEmpInfoDeps",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e8a",
+      "source": "listEmpInfoDeps",
+      "target": "joinEmpInfoDeps",
+      "sourceHandle": "Employee",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e8b",
+      "source": "listEmpInfoDeps",
+      "target": "joinEmpInfoDeps",
+      "sourceHandle": "Agency",
+      "targetHandle": "in2"
+    },
+    {
+      "id": "e8c",
+      "source": "joinEmpInfoDeps",
+      "target": "buildEmployeeInfos",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e8d",
+      "source": "buildEmployeeInfos",
+      "target": "updateEmployees",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e9",
+      "source": "updateEmployees",
+      "target": "listCarDeps",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e9a",
+      "source": "listCarDeps",
+      "target": "joinCarDeps",
+      "sourceHandle": "CarModel",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e9b",
+      "source": "listCarDeps",
+      "target": "joinCarDeps",
+      "sourceHandle": "Color",
+      "targetHandle": "in2"
+    },
+    {
+      "id": "e9c",
+      "source": "listCarDeps",
+      "target": "joinCarDeps",
+      "sourceHandle": "Agency",
+      "targetHandle": "in3"
+    },
+    {
+      "id": "e10",
+      "source": "joinCarDeps",
+      "target": "buildCars",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e11",
+      "source": "buildCars",
+      "target": "createCars",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e12",
+      "source": "createCars",
+      "target": "listBookingDeps",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e12a",
+      "source": "listBookingDeps",
+      "target": "joinBookingDeps",
+      "sourceHandle": "Car",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e12b",
+      "source": "listBookingDeps",
+      "target": "joinBookingDeps",
+      "sourceHandle": "Customer",
+      "targetHandle": "in2"
+    },
+    {
+      "id": "e12c",
+      "source": "listBookingDeps",
+      "target": "joinBookingDeps",
+      "sourceHandle": "Agency",
+      "targetHandle": "in3"
+    },
+    {
+      "id": "e12d",
+      "source": "listBookingDeps",
+      "target": "joinBookingDeps",
+      "sourceHandle": "Status",
+      "targetHandle": "in4"
+    },
+    {
+      "id": "e12e",
+      "source": "listBookingDeps",
+      "target": "joinBookingDeps",
+      "sourceHandle": "OptionAvailable",
+      "targetHandle": "in5"
+    },
+    {
+      "id": "e12f",
+      "source": "listBookingDeps",
+      "target": "joinBookingDeps",
+      "sourceHandle": "DefectiveElement",
+      "targetHandle": "in6"
+    },
+    {
+      "id": "e12g",
+      "source": "listBookingDeps",
+      "target": "joinBookingDeps",
+      "sourceHandle": "Employee",
+      "targetHandle": "in7"
+    },
+    {
+      "id": "e13",
+      "source": "joinBookingDeps",
+      "target": "buildBookings",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e14",
+      "source": "buildBookings",
+      "target": "createReservations",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e15a",
+      "source": "createReservations",
+      "target": "linkCreated",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e15b",
+      "source": "buildBookings",
+      "target": "linkCreated",
+      "sourceHandle": "stdout",
+      "targetHandle": "in2"
+    },
+    {
+      "id": "e16",
+      "source": "linkCreated",
+      "target": "linkOptions",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e17a",
+      "source": "linkOptions",
+      "target": "createChosenOptions",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e17b",
+      "source": "linkOptions",
+      "target": "createInventories",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e18a",
+      "source": "createChosenOptions",
+      "target": "joinCreates",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e18b",
+      "source": "createInventories",
+      "target": "joinCreates",
+      "sourceHandle": "stdout",
+      "targetHandle": "in2"
+    },
+    {
+      "id": "e19a",
+      "source": "joinCreates",
+      "target": "pairDefects",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e19b",
+      "source": "linkOptions",
+      "target": "pairDefects",
+      "sourceHandle": "stdout",
+      "targetHandle": "in2"
+    },
+    {
+      "id": "e20",
+      "source": "pairDefects",
+      "target": "buildDefects",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e21",
+      "source": "buildDefects",
+      "target": "createDefects",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e22",
+      "source": "createDefects",
+      "target": "summary",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e23",
+      "source": "summary",
+      "target": "timing",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e24",
+      "source": "timing",
+      "target": "done",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    }
+  ],
+  "viewport": {
+    "x": -11182.999999999998,
+    "y": 163.9,
+    "zoom": 1.15
+  }
+}

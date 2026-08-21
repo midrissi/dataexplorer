@@ -49,6 +49,13 @@ rows.push({
       'function g(x) { return x }'
     )
   })
+
+  test('strips as-assertions without eating English "as soon" in strings', () => {
+    expect(stripLightTypescript('const n = value as number')).toBe('const n = value')
+    expect(stripLightTypescript('const c = x as const')).toBe('const c = x')
+    const prose = `const remarks = ['repaired as soon as possible.']`
+    expect(stripLightTypescript(prose)).toBe(prose)
+  })
 })
 
 describe('inferTsType', () => {

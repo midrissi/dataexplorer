@@ -152,6 +152,8 @@ const TS_TYPE_ATOM = String.raw`(?:(?:string|number|boolean|bigint|symbol|object
 
 /** Very light TS strip for evaluate snippets (types / as / interfaces). Not a full compiler. */
 export function stripLightTypescript(code: string): string {
+  // Assertion targets only — never lowercase English like `as soon` inside strings.
+  const asTarget = String.raw`(?:const\b|typeof\b|${TS_TYPE_ATOM})`
   return (
     code
       // remove interface / type blocks
@@ -159,8 +161,8 @@ export function stripLightTypescript(code: string): string {
         /^\s*(export\s+)?(interface|type)\s+\w+[\s\S]*?(?=^[\s]*(?:export\s+)?(?:const|let|var|function|async|class|return|$))/gm,
         ''
       )
-      // remove `as Type` (not `as const` used as assertion on values — still strip `as const`)
-      .replace(/\s+as\s+[A-Za-z_][\w.<>,\s|&{}[\]'"]*/g, '')
+      // remove `as Type` / `as const` / `as typeof x` (not `as soon` in prose)
+      .replace(new RegExp(String.raw`\s+as\s+${asTarget}`, 'g'), '')
       // remove import type lines
       .replace(/^\s*import\s+type\s+.*$/gm, '')
       // Param annotations: (x: string, y: number) — never object props like `inMaintenance: false`

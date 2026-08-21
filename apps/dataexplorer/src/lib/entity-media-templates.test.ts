@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test'
 import {
   isEntityMediaAttrType,
   isLikelyMediaFilePath,
+  materializeEntitiesMediaFields,
   materializeEntityMediaFields,
   rewriteResourcePathToFilesTemplate,
   shouldMaterializeMediaValue,
@@ -59,11 +60,12 @@ describe('entity media templates', () => {
       }
     )
 
-    expect(result.photo).toEqual({ ID: 'id-1' })
-    expect(result.docs).toEqual({ ID: 'id-2' })
     expect(result.skip).toEqual({ ID: 'keep' })
     expect(result.name).toBe('Ada')
-    expect(uploaded).toEqual(['p.jpg:true', 'cat.jpg:false'])
+    expect([...uploaded].sort()).toEqual(['cat.jpg:false', 'p.jpg:true'])
+    expect(result.photo).toEqual({ ID: expect.stringMatching(/^id-[12]$/) })
+    expect(result.docs).toEqual({ ID: expect.stringMatching(/^id-[12]$/) })
+    expect(result.photo).not.toEqual(result.docs)
   })
 
   it('uploads /RESOURCES paths via $files rewrite, omits missing files', async () => {
@@ -109,5 +111,55 @@ describe('entity media templates', () => {
       }
     )
     expect('photo' in result).toBe(false)
+  })
+
+  it('uploads once per entity even when sources match (4D refs are single-use)', async () => {
+    let uploads = 0
+    let resolves = 0
+    const rows = await materializeEntitiesMediaFields(
+      [
+        { photo: '/RESOURCES/dataInit/Colors/1.jpg', n: 1 },
+        { photo: '/RESOURCES/dataInit/Colors/1.jpg', n: 2 },
+        { photo: '/RESOURCES/dataInit/Colors/2.jpg', n: 3 },
+      ],
+      [{ name: 'photo', type: 'image' }],
+      {
+        concurrency: 2,
+        resolveFile: async (template) => {
+          resolves += 1
+          return new File(['x'], template, { type: 'image/jpeg' })
+        },
+        uploadFile: async () => {
+          uploads += 1
+          return { ID: `up-${uploads}` }
+        },
+      }
+    )
+    expect(uploads).toBe(3)
+    expect(resolves).toBe(2)
+    const ids = rows.map((r) => (r.photo as { ID: string }).ID)
+    expect(new Set(ids).size).toBe(3)
+    expect(ids.every((id) => /^up-\d+$/.test(id))).toBe(true)
+  })
+
+  it('uploads distinct sources with bounded concurrency', async () => {
+    let maxInFlight = 0
+    let inFlight = 0
+    const entities = Array.from({ length: 6 }, (_, i) => ({
+      photo: `/RESOURCES/dataInit/Colors/${i + 1}.jpg`,
+    }))
+    await materializeEntitiesMediaFields(entities, [{ name: 'photo', type: 'image' }], {
+      concurrency: 3,
+      resolveFile: async (template) => new File(['x'], template, { type: 'image/jpeg' }),
+      uploadFile: async () => {
+        inFlight += 1
+        maxInFlight = Math.max(maxInFlight, inFlight)
+        await new Promise((r) => setTimeout(r, 30))
+        inFlight -= 1
+        return { ID: 'ok' }
+      },
+    })
+    expect(maxInFlight).toBeGreaterThan(1)
+    expect(maxInFlight).toBeLessThanOrEqual(3)
   })
 })
