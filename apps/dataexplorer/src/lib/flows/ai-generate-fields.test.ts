@@ -62,10 +62,7 @@ describe('fillCreateForeignKeysFromItem', () => {
   })
 
   it('does not invent FKs when fields do not reference item', () => {
-    const result = fillCreateForeignKeysFromItem(
-      { mail: '{{$faker.internet.email}}' },
-      userAttrs
-    )
+    const result = fillCreateForeignKeysFromItem({ mail: '{{$faker.internet.email}}' }, userAttrs)
     expect(result.fields.ID_employee).toBeUndefined()
     expect(result.filled).toEqual([])
   })
