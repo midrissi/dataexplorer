@@ -4,7 +4,8 @@
  *   <out-dir>/releases/download-stats.json  — aggregate summary
  *   <out-dir>/releases/<tag>.json           — per-release asset details
  *
- * Used by `.github/workflows/download-stats.yml`.
+ * Local helper (`bun run stats:download`). CI lives in
+ * midrissi/4d-dataexplorer `.github/workflows/download-stats.yml`.
  *
  * Usage:
  *   bun scripts/update-download-stats.ts [--out-dir path]

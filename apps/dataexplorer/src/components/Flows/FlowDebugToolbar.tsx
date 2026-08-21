@@ -7,7 +7,7 @@ import { FlowRunProgress } from './FlowRunProgress'
 const ICON_BTN =
   'h-5 w-5 shrink-0 p-0 text-muted-foreground hover:text-foreground [&_svg]:h-3 [&_svg]:w-3'
 
-/** Icon-only resume / step / stop — console header (breakpoints toggle lives in dock header). */
+/** Icon-only pause / resume / step / stop — log header while a run is active. */
 export function FlowDebugToolbar() {
   const { t } = useTranslation()
   const run = useFlowRun()
@@ -25,7 +25,7 @@ export function FlowDebugToolbar() {
       <div
         className="flex shrink-0 items-center gap-0.5"
         role="toolbar"
-        aria-label={t('flows.title')}
+        aria-label={t('flows.runControls')}
       >
         {status === 'running' || status === 'pausing' ? (
           <Tooltip>

@@ -1,5 +1,5 @@
 import { Button, cn } from '@4d/ui'
-import { Panel, useReactFlow, useUpdateNodeInternals } from '@xyflow/react'
+import { Panel, useReactFlow, useStore, useUpdateNodeInternals } from '@xyflow/react'
 import { LayoutGrid, Loader2, Maximize2, ZoomIn, ZoomOut } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from '~/i18n'
@@ -16,12 +16,13 @@ export function FlowCanvasControls({
   onOrganize?: () => Promise<void> | void
 }) {
   const { t } = useTranslation()
-  const { zoomIn, zoomOut, fitView, getNodes } = useReactFlow()
+  const { zoomIn, zoomOut, fitView } = useReactFlow()
   const updateNodeInternals = useUpdateNodeInternals()
+  const nodeCount = useStore((s) => s.nodes.length)
   const [organizing, setOrganizing] = useState(false)
 
   const handleFitView = useCallback(() => {
-    const ids = getNodes().map((n) => n.id)
+    const ids = useStore.getState().nodes.map((n) => n.id)
     if (ids.length === 0) return
     updateNodeInternals(ids)
     requestAnimationFrame(() => {
@@ -31,7 +32,7 @@ export function FlowCanvasControls({
         maxZoom: FIT_MAX_ZOOM,
       })
     })
-  }, [fitView, getNodes, updateNodeInternals])
+  }, [fitView, updateNodeInternals])
 
   const handleOrganize = useCallback(async () => {
     if (!onOrganize || organizing) return
@@ -91,7 +92,7 @@ export function FlowCanvasControls({
         className="h-7 w-7 text-foreground"
         aria-label={t('flows.autoOrganize')}
         title={t('flows.autoOrganize')}
-        disabled={!onOrganize || organizing || getNodes().length === 0}
+        disabled={!onOrganize || organizing || nodeCount === 0}
         onClick={() => void handleOrganize()}
       >
         {organizing ? (

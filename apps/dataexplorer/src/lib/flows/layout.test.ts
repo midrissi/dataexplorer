@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test'
-import { layoutFlowDocumentHorizontal } from './layout'
+import type { Edge, Node } from '@xyflow/react'
+import { layoutFlowDocumentHorizontal, layoutFlowElements } from './layout'
 import { FLOW_SCHEMA_VERSION, type FlowDocument } from './types'
 
 function doc(partial: Pick<FlowDocument, 'nodes' | 'edges'>): FlowDocument {
@@ -69,5 +70,50 @@ describe('layoutFlowDocumentHorizontal', () => {
     expect(next.position.x).toBeGreaterThan(start.position.x)
     expect(hint.position.x).toBe(start.position.x)
     expect(hint.position.y - start.position.y).toBe(196)
+  })
+})
+
+describe('layoutFlowElements', () => {
+  it('layers a source left of its target when ELK is unavailable', async () => {
+    const nodes: Node[] = [
+      {
+        id: 'start',
+        type: 'flowNode',
+        position: { x: 400, y: 200 },
+        data: {
+          nodeType: 'manual',
+          name: 'Start',
+          inputs: [],
+          outputs: [{ name: 'stdout' }],
+        },
+      },
+      {
+        id: 'log',
+        type: 'flowNode',
+        position: { x: 10, y: 10 },
+        data: {
+          nodeType: 'log',
+          name: 'Log',
+          inputs: [{ name: 'in' }],
+          outputs: [{ name: 'stdout' }, { name: 'error' }],
+        },
+      },
+    ]
+    const edges: Edge[] = [
+      {
+        id: 'e0',
+        source: 'start',
+        target: 'log',
+        sourceHandle: 'stdout',
+        targetHandle: 'in',
+      },
+    ]
+    const laid = await layoutFlowElements(nodes, edges)
+    const start = laid.find((n) => n.id === 'start')
+    const log = laid.find((n) => n.id === 'log')
+    expect(start).toBeDefined()
+    expect(log).toBeDefined()
+    if (!start || !log) return
+    expect(log.position.x).toBeGreaterThan(start.position.x)
   })
 })

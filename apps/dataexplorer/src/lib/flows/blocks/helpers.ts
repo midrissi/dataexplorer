@@ -46,6 +46,13 @@ export function asString(value: unknown): string {
   return typeof value === 'string' ? value : value == null ? '' : String(value)
 }
 
+/** Coerce config numbers (string templates already resolved by the caller). */
+export function parseNumber(value: unknown, fallback: number): number {
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  const n = Number(value)
+  return Number.isFinite(n) ? n : fallback
+}
+
 /**
  * Turn a wire value into a list to iterate (arrays, or REST query `{ entities }`).
  * Returns null when the value is not a collection (caller should fall back to config).

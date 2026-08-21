@@ -2,6 +2,79 @@
 
 ---
 
+## 1.5.x
+
+### Overview
+
+Version `1.5.x` adds **Flows** (visual canvas for data/request pipelines with run/debug, templates, library, import/export, and Flows AI); adds **AI actions & tasks** (dataclass Generate data / Ask dataclass with footer history); adds **query plan & path**, **Copy as**, desktop **Copy session**, **image zoom**, **Docker** hosting, environment **template playground**, and entity-form upgrades (boolean fields, upload field, empty-before-insert); and polishes anonymize limits/preview, catalog counts/reload, online status, relation-key handling, and mobile keyboard.
+
+### Features
+
+#### Flows
+
+- **Flows workspace** — Open from the footer **Flows** control, the command palette (**Flows**), or the welcome screen. Build pipelines on a canvas with Start/End anchors, a block palette, outline, and inspector.
+- **Library** — Save flows per database; search, duplicate, delete, clear all; import / export / copy JSON.
+- **Templates** — Start from Operators tour, Evaluate & logic, Query data, HTTP · Ping `$info`, or Trusted files.
+- **Data & network blocks** — List (multi-dataclass), Create, Generate, Update, Purge (query / entity set / full dataclass), CSV import, HTTP, and Method (catalog / singleton / dataclass / entity).
+- **Input blocks** — Inject a payload (including `$faker` numbers), Interval ticks (`{ counter, timestamp }`), and Timestamp sources that fire when the run starts (no inbound wire).
+- **Code & logic** — Set variables, Evaluate (sandboxed TypeScript `main()`), If / For / Delay, Log, Timing timeline, Note (Markdown, skipped at run), and AI prompt blocks.
+- **Stream operators** — RxJS-style Map, Filter, Take, Merge, ForkJoin, Buffer, Debounce, and related operators for pipeline composition.
+- **Run & debug** — Run, pause/resume, stop, step over; per-block breakpoints with global enable/disable; follow the current step on the canvas; run log, watches, and evaluate-at-breakpoint console.
+- **Run on server** — When the base exposes `FlowRunner` and the flow has no client-only nodes; trusted-folder flows still require desktop or mobile.
+- **Flows AI** — Dock chat to create and edit flows with tools (add blocks, wire CSV imports, refactor). Configure an LLM in Settings.
+- **CSV & relations** — dataInit-style CSV imports with `$rel_*` relation columns, dependency-ordered waves, and optional skip-when-not-empty.
+- **Catalog-aware AI fields** — Remap AI field keys onto real catalog attributes; fill related-entity foreign keys from `{{item.__KEY}}` when generating linked rows.
+
+#### AI actions & tasks
+
+- **AI actions menu** — On dataclass lists, sidebar rows, and the structure graph: **Generate data**, **Ask dataclass**, and generate filter/params (requires LLM).
+- **AI tasks** — Footer history for background runs; cancel one or all; confirmation dialogs for destructive steps; activity/trace inspection.
+
+#### Query & requests
+
+- **Query plan & path** — Toggle `$queryplan` / `$querypath` in the Query Builder, HTTP Client, and Method Executor; inspect index vs sequential access, joins, timings, and JSON.
+- **Copy as** — Copy the current or console network request as runnable code (4D `HTTPRequest`, cURL, JavaScript, Python, and other targets).
+
+#### Desktop & hosting
+
+- **Copy session** — Sign in via browser on the connection screen; confirm to send session cookies into the desktop app (install the downloadable `CopySession` class).
+- **Docker** — Run the published image or build from `DataExplorer.zip` with `BACKEND_URL` (see Getting started).
+- **Desktop zoom** — View menu Zoom In / Out / Reset.
+
+#### Environments & templates
+
+- **Template playground** — Environment switcher → **Test…** to evaluate templates, `$faker`, filters, and `$this` with examples.
+- **Pipe filters** — Additional transforms including `capitalize`, `title`, trim variants, `take_before` / `take_after`, `remove` / `replace`, padding, and `default`.
+
+#### Entity forms & media
+
+- **Boolean fields** — Checkbox and bool-or-template editing for boolean attributes.
+- **Upload field** — Image/blob fields with file pick, drag/drop, trusted-folder templates, and clear upload state.
+- **Empty before insert** — Optionally delete all entities in the dataclass before batch create (confirmed).
+- **Media upload concurrency** — Parallel, cached media materialization for multi-entity create, anonymize, and flows.
+- **Treat relation key 0 as empty** — Settings option so deferred relations with key `0` show as empty instead of loading.
+
+#### Selection tools & media UX
+
+- **Anonymize limit & preview** — Cap how many entities to anonymize; see limit vs entity-set vs dataclass totals; richer preview before run.
+- **Image zoom** — Open pictures in a zoomable, pannable preview (+ / − / 0, wheel, drag).
+
+#### Catalog & connectivity
+
+- **Dataclass counts** — Load entity counts on demand (auto when the catalog is small) for Home totals and charts.
+- **Reload catalog** — Clear cache and reload from empty / error states.
+- **Online status** — Footer offline indicator; cloud AI and updates pause while LAN REST and local LLMs stay available.
+- **Console remove entry** — Delete individual console or network log lines.
+- **Reset selection** — Running a new query clears the previous multi-selection so results stay in sync.
+
+### Docs
+
+- Guide pages for [Flows](https://midrissi.github.io/4d-dataexplorer/guide/flows.html), [AI actions & tasks](https://midrissi.github.io/4d-dataexplorer/guide/ai-actions.html), [Docker](https://midrissi.github.io/4d-dataexplorer/guide/getting-started.html#run-with-docker), query plan (Query builder / HTTP Client / Method Executor), Copy as, and Copy session (macOS desktop).
+
+### Fixes
+
+- **Mobile soft keyboard** — Editors stay above the on-screen keyboard so inputs remain visible while typing.
+
 ## 1.4.x
 
 ### Overview

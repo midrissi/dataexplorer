@@ -24,54 +24,60 @@ const capabilities = [
   },
   {
     num: '04',
+    title: 'Flows',
+    desc: 'Visual pipelines for REST, data, and logic — run, debug, and edit with Flows AI.',
+    link: '/guide/flows',
+  },
+  {
+    num: '05',
     title: 'Keyboard workflow',
     desc: 'Command palette, chord shortcuts, and VS Code-like presets.',
     link: '/guide/keyboard-shortcuts',
   },
   {
-    num: '05',
+    num: '06',
     title: 'Themes & profiles',
     desc: 'Color themes, light/dark mode, icons, and per-profile settings.',
     link: '/guide/settings',
   },
   {
-    num: '06',
+    num: '07',
     title: 'Schema tools',
     desc: 'JSON Schema Builder and Assistant Metadata Editor.',
     link: '/guide/schema-builder',
   },
   {
-    num: '07',
+    num: '08',
     title: 'Method Executor',
     desc: 'Run exposed ORDA methods with typed arguments and specialized result views.',
     link: '/guide/method-executor',
   },
   {
-    num: '08',
+    num: '09',
     title: 'HTTP Client',
     desc: 'Compose REST requests, inspect responses, and replay console network entries.',
     link: '/guide/http-client',
   },
   {
-    num: '09',
+    num: '10',
     title: 'Console panel',
     desc: 'Inspect app logs and every HTTP request in a docked bottom panel.',
     link: '/guide/console',
   },
   {
-    num: '10',
+    num: '11',
     title: 'ORDA Terminal',
     desc: 'Run ds.* expressions and snippet files with actionable result cells.',
     link: '/guide/terminal',
   },
   {
-    num: '11',
+    num: '12',
     title: 'REST Export',
     desc: 'Build a collection or OpenAPI spec from the catalog, HTTP Client, or Method Executor.',
     link: '/guide/rest-export',
   },
   {
-    num: '12',
+    num: '13',
     title: 'Environment variables',
     desc: 'Globals and named environments with {{templates}}, pipe filters, and $dynamic variables.',
     link: '/guide/environments',
@@ -85,8 +91,6 @@ type GalleryItem = {
   link: string
   src?: string
   alt?: string
-  /** Full-width row on large screens (Structure graph). */
-  wide?: boolean
 }
 
 const gallery: GalleryItem[] = [
@@ -97,18 +101,9 @@ const gallery: GalleryItem[] = [
     link: '/guide/structure-graph',
     src: '/screenshots/08-structure-graph.png',
     alt: 'Structure graph showing dataclass relationships',
-    wide: true,
   },
   {
     num: '02',
-    title: 'AI assistant',
-    desc: 'Ask questions in plain language, follow tool traces, and keep the panel docked or fullscreen while you work.',
-    link: '/guide/assistant',
-    src: '/screenshots/16-assistant-panel.png',
-    alt: 'AI assistant panel with quick actions and chat',
-  },
-  {
-    num: '03',
     title: 'Query builder',
     desc: 'Build queries visually, choose fields, and sort results. Run against entity sets, paginate results, and open any row in the entity viewer.',
     link: '/guide/query-builder',
@@ -116,7 +111,23 @@ const gallery: GalleryItem[] = [
     alt: 'Query builder with filter fields and JSON results',
   },
   {
+    num: '03',
+    title: 'AI assistant',
+    desc: 'Ask questions in plain language, follow tool traces, and keep the panel docked or fullscreen while you work.',
+    link: '/guide/assistant',
+    src: '/screenshots/16-assistant-panel.png',
+    alt: 'AI assistant panel with quick actions and chat',
+  },
+  {
     num: '04',
+    title: 'Flows',
+    desc: 'Build request and data pipelines on a canvas — templates, breakpoints, run on server, and Flows AI to edit the graph.',
+    link: '/guide/flows',
+    src: '/screenshots/43-flows.png',
+    alt: 'Flows canvas with connected blocks, palette, and inspector',
+  },
+  {
+    num: '05',
     title: 'Method Executor',
     desc: 'Select exposed methods, configure arguments, and inspect results as an entity, entity selection, or JSON.',
     link: '/guide/method-executor',
@@ -124,7 +135,7 @@ const gallery: GalleryItem[] = [
     alt: 'Method Executor with an entity result in the viewer',
   },
   {
-    num: '05',
+    num: '06',
     title: 'HTTP Client',
     desc: 'Build and send HTTP requests, tune params and headers, and open captured console traffic for replay.',
     link: '/guide/http-client',
@@ -132,7 +143,7 @@ const gallery: GalleryItem[] = [
     alt: 'HTTP Client with a REST request and response panel',
   },
   {
-    num: '06',
+    num: '07',
     title: 'Console panel',
     desc: 'Watch application logs and every REST call in the bottom dock — expand rows for headers and bodies, or open a request in the HTTP Client.',
     link: '/guide/console',
@@ -140,7 +151,7 @@ const gallery: GalleryItem[] = [
     alt: 'Console panel with network log and expanded request details',
   },
   {
-    num: '07',
+    num: '08',
     title: 'ORDA Terminal',
     desc: 'Run ds.* expressions in a REPL or edit named .js snippets — open entities and selections from result cells, with traffic in Console → Network.',
     link: '/guide/terminal',
@@ -148,7 +159,7 @@ const gallery: GalleryItem[] = [
     alt: 'ORDA Terminal with a ds.Car.all() result',
   },
   {
-    num: '08',
+    num: '09',
     title: 'REST Export',
     desc: 'Pick dataclasses, categories, and variables, then export a Collection v2.1 or OpenAPI 3.1 toolkit — with optional emojis and official 4D REST docs.',
     link: '/guide/rest-export',
@@ -156,7 +167,7 @@ const gallery: GalleryItem[] = [
     alt: 'REST Export preview with Collection/OpenAPI toolkit folders',
   },
   {
-    num: '09',
+    num: '10',
     title: 'Environment editor',
     desc: 'Manage globals and named environments, insert {{variables}} and $faker paths with filters, and switch active profile or database scopes from the footer.',
     link: '/guide/environments',
@@ -218,13 +229,13 @@ const gallery: GalleryItem[] = [
       <div class="home-landing__gallery-header">
         <h2 id="home-gallery" class="home-landing__section-label">In the interface</h2>
         <p class="home-landing__gallery-intro">
-          Start with the structure graph, lean on the AI assistant when you need guidance, drill into
-          precise queries when you know what to fetch, run exposed methods in the Method Executor
-          when you need to call ORDA functions, use the HTTP Client to compose or replay REST
-          requests, export a Collection or OpenAPI toolkit from REST Export, manage environment
-          variables for reusable <code v-pre>{{…}}</code> templates, and keep the Console and
-          ORDA Terminal docked for logs and live
-          <code>ds.*</code> exploration.
+          Start with the structure graph, lean on the AI assistant when you need guidance, build
+          request and data pipelines in Flows, drill into precise queries when you know what to
+          fetch, run exposed methods in the Method Executor when you need to call ORDA functions,
+          use the HTTP Client to compose or replay REST requests, export a Collection or OpenAPI
+          toolkit from REST Export, manage environment variables for reusable
+          <code v-pre>{{…}}</code> templates, and keep the Console and ORDA Terminal docked for
+          logs and live <code>ds.*</code> exploration.
         </p>
       </div>
 
@@ -233,7 +244,6 @@ const gallery: GalleryItem[] = [
           v-for="item in gallery"
           :key="item.num"
           class="home-landing__figure"
-          :class="{ 'home-landing__figure--wide': item.wide }"
         >
           <header class="home-landing__figure-header">
             <div class="home-landing__figure-meta">

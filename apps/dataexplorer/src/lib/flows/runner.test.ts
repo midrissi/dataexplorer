@@ -41,6 +41,34 @@ describe('flow document', () => {
     }
   })
 
+  test('migrates random nodes to inject with faker number payload', () => {
+    const parsed = parseFlowDocument({
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id: 'x',
+      name: 'y',
+      nodes: [
+        {
+          id: 'r',
+          type: 'random',
+          position: { x: 0, y: 0 },
+          data: { name: 'Roll', config: { min: 1, max: 6, integer: true } },
+        },
+      ],
+      edges: [],
+    })
+    expect(parsed.ok).toBe(true)
+    if (parsed.ok) {
+      const node = parsed.document.nodes.find((n) => n.id === 'r')
+      expect(node?.type).toBe('inject')
+      expect(node?.data.name).toBe('Roll')
+      expect(node?.data.config).toEqual({
+        payloadType: 'number',
+        payload: '{{$faker.number.int | between:1,6}}',
+        delayMs: 0,
+      })
+    }
+  })
+
   test('rejects bad schema', () => {
     const parsed = parseFlowDocument({
       schemaVersion: 99,
@@ -1088,5 +1116,107 @@ describe('runFlowDocument', () => {
     expect(result.status).toBe('done')
     expect(progress.some((p) => p.status === 'paused' && p.currentNodeId === 'b')).toBe(true)
     expect(progress.some((p) => p.status === 'paused' && p.currentNodeId === 'c')).toBe(true)
+  })
+
+  test('inject source emits payload without wiring from start', async () => {
+    const doc: FlowDocument = {
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id: 't-inject',
+      name: 'inject',
+      updatedAt: new Date().toISOString(),
+      nodes: [
+        {
+          id: 's',
+          type: 'manual',
+          position: { x: 0, y: 0 },
+          data: { name: 'Start', config: {} },
+        },
+        {
+          id: 'inj',
+          type: 'inject',
+          position: { x: 0, y: 40 },
+          data: {
+            name: 'Inject',
+            inputs: [],
+            outputs: [{ name: 'stdout' }, { name: 'error' }],
+            config: { payloadType: 'string', payload: 'ping' },
+          },
+        },
+        {
+          id: 'log',
+          type: 'log',
+          position: { x: 0, y: 80 },
+          data: { name: 'Log', config: { message: '{{inputs.in}}' } },
+        },
+      ],
+      edges: [{ id: 'e1', source: 'inj', target: 'log' }],
+    }
+    const logs: string[] = []
+    const result = await runFlowDocument(
+      doc,
+      {
+        invokeIo: async (req) => ({ id: req.id ?? '1', ok: true }),
+        onProgress: () => {},
+        onLog: (e) => logs.push(e.message),
+        control: createRunnerControl(),
+      },
+      { runId: 'run-inject' }
+    )
+    expect(result.status).toBe('done')
+    expect(logs).toContain('ping')
+  })
+
+  test('interval emits a bounded series of ticks', async () => {
+    const doc: FlowDocument = {
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id: 't-interval',
+      name: 'interval',
+      updatedAt: new Date().toISOString(),
+      nodes: [
+        {
+          id: 's',
+          type: 'manual',
+          position: { x: 0, y: 0 },
+          data: { name: 'Start', config: {} },
+        },
+        {
+          id: 'iv',
+          type: 'interval',
+          position: { x: 0, y: 40 },
+          data: {
+            name: 'Interval',
+            inputs: [],
+            outputs: [{ name: 'stdout' }, { name: 'error' }],
+            config: { ms: 8, count: 3, immediate: true },
+          },
+        },
+        {
+          id: 'log',
+          type: 'log',
+          position: { x: 0, y: 80 },
+          data: { name: 'Log', config: { message: '{{inputs.in}}' } },
+        },
+      ],
+      edges: [{ id: 'e1', source: 'iv', target: 'log' }],
+    }
+    const logs: { message: string; data?: unknown }[] = []
+    const result = await runFlowDocument(
+      doc,
+      {
+        invokeIo: async (req) => ({ id: req.id ?? '1', ok: true }),
+        onProgress: () => {},
+        onLog: (e) => {
+          if (e.nodeId === 'log') logs.push({ message: e.message, data: e.data })
+        },
+        control: createRunnerControl(),
+      },
+      { runId: 'run-interval' }
+    )
+    expect(result.status).toBe('done')
+    expect(logs).toHaveLength(3)
+    for (const [i, entry] of logs.entries()) {
+      expect(entry.data).toMatchObject({ counter: i })
+      expect(typeof (entry.data as { timestamp: number }).timestamp).toBe('number')
+    }
   })
 })

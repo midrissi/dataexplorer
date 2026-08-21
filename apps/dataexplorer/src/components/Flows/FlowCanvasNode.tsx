@@ -645,6 +645,10 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
                   <div className="flex h-5 items-center text-[10px] text-muted-foreground">
                     {t('flows.startHint')}
                   </div>
+                ) : inputs.length === 0 && data.nodeType !== 'note' ? (
+                  <div className="flex h-5 items-center text-[10px] text-muted-foreground">
+                    {t('flows.inputSourceHint')}
+                  </div>
                 ) : null}
               </div>
 

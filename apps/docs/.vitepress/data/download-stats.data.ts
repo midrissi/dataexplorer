@@ -37,8 +37,8 @@ function formatLoadIssue(error: unknown): string {
 
 /**
  * Build-time snapshot from the `data/download-stats` branch (written by
- * `.github/workflows/download-stats.yml`). Falls back to a local
- * `releases/download-stats.json`, then mocked placeholder data.
+ * midrissi/4d-dataexplorer `.github/workflows/download-stats.yml`). Falls back
+ * to a local `releases/download-stats.json`, then mocked placeholder data.
  */
 export default defineLoader({
   async load(): Promise<DownloadStatsData> {

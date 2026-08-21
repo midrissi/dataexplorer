@@ -3,7 +3,7 @@ import { CircleDot, GitBranch, Loader2, Pause } from 'lucide-react'
 import { useTranslation } from '~/i18n'
 import type { FlowRunState } from '~/lib/flows'
 
-function statusLabelKey(run: FlowRunState): string {
+export function flowRunStatusLabelKey(run: FlowRunState): string {
   switch (run.status) {
     case 'running':
     case 'pausing':
@@ -39,7 +39,7 @@ export function FlowRunProgress({
   const { status, completed, total, currentNodeName, flowName, pauseReason } = run
   const inFlight = status === 'running' || status === 'pausing'
   const atBreakpoint = status === 'paused' && pauseReason === 'breakpoint'
-  const statusText = t(statusLabelKey(run))
+  const statusText = t(flowRunStatusLabelKey(run))
   const nodeText = currentNodeName?.trim() || null
   const fillCurrent = Math.min(completed + (inFlight && total > 0 ? 1 : 0), total)
   const countLabel = t('flows.stepProgress', { completed, total })

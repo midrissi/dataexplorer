@@ -8,6 +8,7 @@ export {
 } from './command-palette.page'
 export { ConsolePage } from './console.page'
 export { DataclassViewPage } from './dataclass-view.page'
+export { FlowsPage } from './flows.page'
 export { HeaderFooterPage } from './header-footer.page'
 export { HomePage } from './home.page'
 export { HttpClientPage } from './http-client.page'

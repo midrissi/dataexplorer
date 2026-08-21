@@ -67,3 +67,5 @@ Saved requests keep the template text so each send can pick a new random file.
 While editing an image or blob attribute, **From trusted folder** opens the explorer (specific file or random from the folder) and uploads via `$upload`.
 
 In Anonymize, set an image field’s template to <code v-pre>{{$files.photos}}</code> (or a specific path / glob). The run loads the local file and uploads it instead of fetching a remote Faker image URL.
+
+[Flows](/guide/flows) **File** and **CSV import** blocks also read trusted-folder aliases (desktop / mobile).

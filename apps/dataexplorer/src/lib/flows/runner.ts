@@ -341,6 +341,7 @@ export async function runFlowDocument(
 
   const makeEmit = (node: FlowNode) => (port: string, value: unknown) => {
     markTimingStart(node.id)
+    if (nodeStatus[node.id] === 'pending') nodeStatus[node.id] = 'running'
     let outMap = latestOutputs.get(node.id)
     if (!outMap) {
       outMap = new Map()
@@ -479,10 +480,8 @@ export async function runFlowDocument(
     const def = getBlockOrThrow(node.type)
 
     if (def.run) {
-      // Source nodes with run() and no inputs still need a kick — wrap via startKick on empty in.
-      if ((node.data.inputs?.length ?? def.defaultPorts().inputs.length) === 0) {
-        // no-op: run handlers without inputs must self-start; none today
-      }
+      // Source `run()` handlers (interval, …) self-start after yielding so other
+      // subscribers can attach before the first emission.
       const sub = def.run(node, streamCtx)
       if (sub) rootSub.add(sub)
       continue

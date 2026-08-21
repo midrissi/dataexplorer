@@ -4,6 +4,7 @@ import { FlowHttpNodeEditor } from '../FlowHttpNodeEditor'
 import { FlowMethodNodeEditor } from '../FlowMethodNodeEditor'
 import { AiBlockEditor } from './AiBlockEditor'
 import { CsvBlockEditor } from './CsvBlockEditor'
+import { InjectBlockEditor, IntervalBlockEditor, TimestampBlockEditor } from './InputsBlockEditors'
 import { NoteBlockEditor } from './NoteBlockEditor'
 import { OperatorBlockEditor } from './OperatorBlockEditor'
 import { PurgeBlockEditor } from './PurgeBlockEditor'
@@ -62,6 +63,15 @@ export function attachFlowBlockEditors(): void {
 
   const timing = getFlowBlock('timing')
   if (timing) timing.ConfigEditor = TimingBlockEditor
+
+  const inject = getFlowBlock('inject')
+  if (inject) inject.ConfigEditor = InjectBlockEditor
+
+  const interval = getFlowBlock('interval')
+  if (interval) interval.ConfigEditor = IntervalBlockEditor
+
+  const timestamp = getFlowBlock('timestamp')
+  if (timestamp) timestamp.ConfigEditor = TimestampBlockEditor
 
   for (const block of listFlowBlocks().filter((b) => b.type.startsWith('op'))) {
     const cfg = block.defaultConfig()

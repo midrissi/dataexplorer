@@ -210,6 +210,6 @@ app.environment.base.set("baseUrl", "https://…")
 
 Dot commands: `.env` (show / switch active), `.envs` (list profile and database environments).
 
-See also [ORDA Terminal](/guide/terminal).
+See also [ORDA Terminal](/guide/terminal) and [Flows](/guide/flows) (templated block fields).
 
 ---

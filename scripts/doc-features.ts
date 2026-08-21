@@ -398,6 +398,12 @@ export const DOC_FEATURES: DocFeature[] = [
     patterns: ['## JSON Schema Builder', 'schema-builder'],
   },
   {
+    id: 'flows',
+    label: 'Flows',
+    category: 'Tools',
+    patterns: ['## Flows', 'Flows AI', '43-flows'],
+  },
+  {
     id: 'schema-copy-test',
     label: 'Schema copy & test plugins',
     category: 'Tools',

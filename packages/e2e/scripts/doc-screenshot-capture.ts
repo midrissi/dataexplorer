@@ -74,12 +74,14 @@ export const DOC_SCREENSHOT_PAGE_NAMES = [
   '40-environments-editor',
   '41-environments-profile',
   '42-environments-switcher',
+  '43-flows',
 ] as const
 
 export type DocScreenshotPageName = (typeof DOC_SCREENSHOT_PAGE_NAMES)[number]
 
 export const CONSOLE_SCREENSHOT_PAGE_NAMES = ['22-console-panel'] as const
 export const TERMINAL_SCREENSHOT_PAGE_NAMES = ['37-terminal-panel', '38-terminal-code'] as const
+export const FLOWS_SCREENSHOT_PAGE_NAMES = ['43-flows'] as const
 export const ENVIRONMENTS_SCREENSHOT_PAGE_NAMES = [
   '40-environments-editor',
   '41-environments-profile',

@@ -1,20 +1,62 @@
-import {
-  Button,
-  cn,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@4d/ui'
-import { GitBranch, Loader2, Pause, Play, Square } from 'lucide-react'
+import { Button, cn, JobProgress, Popover, PopoverContent, PopoverTrigger } from '@4d/ui'
+import { ArrowRight, CircleDot, GitBranch, Loader2, Pause, Play, Square } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from '~/i18n'
+import type { FlowRunState } from '~/lib/flows'
 import { isMobileShell } from '~/lib/platform'
 import { useFlowRun, useFlowsStore } from '~/store/flows'
 import { useIsFlowsTabActive, useTabsStore } from '~/store/tabs'
-import { FlowRunProgress } from './FlowRunProgress'
+import { flowRunStatusLabelKey } from './FlowRunProgress'
+
+function runChrome(run: FlowRunState): {
+  trigger: string
+  icon: string
+  dot: string
+  border: string
+} {
+  const atBreakpoint = run.status === 'paused' && run.pauseReason === 'breakpoint'
+  if (atBreakpoint) {
+    return {
+      trigger: 'border-red-500/30 bg-red-500/10 text-red-800 hover:bg-red-500/15 dark:text-red-200',
+      icon: 'border-red-500/35 bg-red-500/10 text-red-600 dark:text-red-300',
+      dot: 'bg-red-500',
+      border: 'border-red-500/25',
+    }
+  }
+  if (run.status === 'paused') {
+    return {
+      trigger:
+        'border-amber-500/25 bg-amber-500/10 text-amber-900 hover:bg-amber-500/15 dark:text-amber-200',
+      icon: 'border-amber-500/35 bg-amber-500/10 text-amber-600 dark:text-amber-300',
+      dot: 'bg-amber-500',
+      border: 'border-amber-500/25',
+    }
+  }
+  if (run.status === 'stopping') {
+    return {
+      trigger: 'border-destructive/25 bg-destructive/10 text-destructive hover:bg-destructive/15',
+      icon: 'border-destructive/35 bg-destructive/10 text-destructive',
+      dot: 'bg-destructive',
+      border: 'border-destructive/25',
+    }
+  }
+  return {
+    trigger: 'border-primary/25 bg-primary/10 text-foreground hover:bg-primary/15',
+    icon: 'border-primary/35 bg-primary/10 text-primary',
+    dot: 'animate-pulse bg-primary',
+    border: 'border-primary/25',
+  }
+}
+
+function runStatusIcon(run: FlowRunState, className: string) {
+  const atBreakpoint = run.status === 'paused' && run.pauseReason === 'breakpoint'
+  const inFlight = run.status === 'running' || run.status === 'pausing'
+  if (atBreakpoint) return <CircleDot className={cn(className, 'fill-current')} aria-hidden />
+  if (run.status === 'paused') return <Pause className={className} aria-hidden />
+  if (run.status === 'stopping') return <Square className={className} aria-hidden />
+  if (inFlight) return <Loader2 className={cn(className, 'animate-spin')} aria-hidden />
+  return <GitBranch className={className} aria-hidden />
+}
 
 /** Status-bar control to open Flows; expands with run controls while a run is active. */
 export function FlowsFooterControl() {
@@ -28,9 +70,11 @@ export function FlowsFooterControl() {
   const selectFlow = useFlowsStore((s) => s.selectFlow)
   const openFlowsTab = useTabsStore((s) => s.openFlowsTab)
   const flowsTabActive = useIsFlowsTabActive()
+  const [open, setOpen] = useState(false)
 
   const openFlow = () => {
     if (run?.flowId) selectFlow(run.flowId)
+    setOpen(false)
     openFlowsTab()
   }
 
@@ -42,83 +86,147 @@ export function FlowsFooterControl() {
       run.status === 'paused' ||
       run.status === 'stopping')
 
-  // Idle: always-visible entry to the Flows editor
   if (!active || !run) {
     return (
-      <TooltipProvider delayDuration={250}>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant={flowsTabActive ? 'secondary' : 'ghost'}
-              size={mobile ? 'icon' : 'sm'}
-              className={cn('relative', mobile ? 'h-11 w-11' : 'h-6 gap-1.5 px-2 text-[11px]')}
-              onClick={() => openFlowsTab()}
-              aria-label={t('flows.openFlows')}
-              aria-pressed={flowsTabActive}
-            >
-              <GitBranch className="h-3 w-3" />
-              {!mobile ? <span>{t('tabs.flows')}</span> : null}
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="top">{t('flows.openFlows')}</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      <Button
+        variant={flowsTabActive ? 'secondary' : 'ghost'}
+        size={mobile ? 'icon' : 'sm'}
+        className={cn('relative', mobile ? 'h-11 w-11' : 'h-6 gap-1.5 px-2 text-[11px]')}
+        onClick={() => openFlowsTab()}
+        aria-label={t('flows.openFlows')}
+        aria-pressed={flowsTabActive}
+        title={t('flows.openFlows')}
+      >
+        <GitBranch className="h-3 w-3" />
+        {!mobile ? <span>{t('tabs.flows')}</span> : null}
+      </Button>
     )
   }
 
+  const chrome = runChrome(run)
+  const nodeText = run.currentNodeName?.trim() || '—'
+  const statusText = t(flowRunStatusLabelKey(run))
+  const inFlight = run.status === 'running' || run.status === 'pausing'
+  const paused = run.status === 'paused'
+  const stopping = run.status === 'stopping'
+  const fillCurrent = Math.min(run.completed + (inFlight && run.total > 0 ? 1 : 0), run.total)
+  const percent = run.total > 0 ? Math.min((fillCurrent / run.total) * 100, 100) : 0
   const label = t('flows.footerTooltip', {
     name: run.flowName,
-    node: run.currentNodeName ?? '—',
+    node: nodeText,
     completed: run.completed,
     total: run.total,
   })
 
   return (
-    <Popover>
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <PopoverTrigger asChild>
-              <Button
-                variant="ghost"
-                size={mobile ? 'icon' : 'sm'}
-                className={cn('relative', mobile ? 'h-11 w-11' : 'h-6 gap-1.5 px-2 text-[11px]')}
-                onClick={openFlow}
-                aria-label={label}
-              >
-                {run.status === 'running' || run.status === 'pausing' ? (
-                  <Loader2 className="h-3 w-3 animate-spin" />
-                ) : run.status === 'paused' ? (
-                  <Pause className="h-3 w-3" />
-                ) : (
-                  <GitBranch className="h-3 w-3" />
-                )}
-                {!mobile ? (
-                  <span className="max-w-35 truncate" aria-live="polite">
-                    {t('flows.footerLabel')}: {run.flowName}{' '}
-                    {t('flows.stepProgress', {
-                      completed: run.completed,
-                      total: run.total,
-                    })}
-                  </span>
-                ) : null}
-              </Button>
-            </PopoverTrigger>
-          </TooltipTrigger>
-          <TooltipContent side="top">{label}</TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
-      <PopoverContent side="top" className="w-72 space-y-3 p-3">
-        <div className="space-y-2">
-          <div className="font-medium text-xs leading-none">{run.flowName}</div>
-          <FlowRunProgress run={run} className="w-full [&_.job-progress__content]:max-w-none" />
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant="secondary"
+          size={mobile ? 'icon' : 'sm'}
+          className={cn(
+            'relative',
+            mobile ? 'h-11 w-11' : 'h-6 gap-1.5 px-2 pr-3 text-[11px]',
+            chrome.trigger
+          )}
+          aria-label={label}
+          aria-expanded={open}
+          title={label}
+        >
+          {runStatusIcon(run, 'h-3 w-3')}
+          {!mobile ? (
+            <span className="max-w-40 truncate" aria-live="polite">
+              {t('flows.footerLabel')}: {run.flowName}
+            </span>
+          ) : null}
+          {!mobile ? (
+            <span className="font-medium tabular-nums">
+              {t('flows.stepProgress', {
+                completed: run.completed,
+                total: run.total,
+              })}
+            </span>
+          ) : null}
+          <span
+            className={cn(
+              'absolute rounded-full',
+              mobile ? 'top-1.5 right-1.5 h-2 w-2' : 'top-1 right-1 h-1.5 w-1.5',
+              chrome.dot
+            )}
+            aria-hidden
+          />
+          {run.total > 0 ? (
+            <span
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-current/15"
+              aria-hidden
+            >
+              <span
+                className="block h-full bg-current/70 transition-[width] duration-300 ease-out"
+                style={{ width: `${percent}%` }}
+              />
+            </span>
+          ) : null}
+        </Button>
+      </PopoverTrigger>
+
+      <PopoverContent
+        side="top"
+        align="start"
+        sideOffset={6}
+        className={cn('w-64 p-0', chrome.border)}
+      >
+        <div className="flex items-center gap-2 px-2.5 pt-2">
+          <div
+            className={cn(
+              'flex size-6 shrink-0 items-center justify-center rounded-md border',
+              chrome.icon
+            )}
+          >
+            {runStatusIcon(run, 'h-3.5 w-3.5')}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="truncate font-medium text-xs leading-none">{run.flowName}</p>
+              <span className="shrink-0 text-[10px] text-muted-foreground tabular-nums">
+                {t('flows.stepProgress', {
+                  completed: run.completed,
+                  total: run.total,
+                })}
+              </span>
+            </div>
+            <p className="mt-0.5 truncate text-[11px] text-muted-foreground leading-none">
+              {statusText}
+              {run.currentNodeName?.trim() ? (
+                <>
+                  <span className="text-muted-foreground/50"> · </span>
+                  <span className="text-foreground">{run.currentNodeName}</span>
+                </>
+              ) : null}
+            </p>
+          </div>
         </div>
-        <div className="flex gap-1">
-          {run.status === 'paused' ? (
+
+        <div className="px-2.5 pt-2">
+          <JobProgress
+            className="w-full [&_.job-progress__content]:max-w-none [&_.job-progress__content]:gap-0 [&_.job-progress__label]:sr-only"
+            label={t('flows.footerStepOf', {
+              completed: run.completed,
+              total: run.total,
+            })}
+            labelKey={`${run.status}-${run.completed}-${run.total}`}
+            ariaLabel={label}
+            current={fillCurrent}
+            total={run.total}
+            indeterminate={run.total <= 0}
+          />
+        </div>
+
+        <div className="flex gap-1.5 px-2.5 py-2">
+          {paused ? (
             <Button
               type="button"
               size="sm"
-              className="h-7 flex-1 gap-1 text-xs"
+              className="h-7 flex-1 gap-1 text-[11px] shadow-none"
               onClick={resumeRun}
             >
               <Play className="h-3 w-3" />
@@ -129,10 +237,15 @@ export function FlowsFooterControl() {
               type="button"
               size="sm"
               variant="secondary"
-              className="h-7 flex-1 gap-1 text-xs"
+              className="h-7 flex-1 gap-1 text-[11px] shadow-none"
               onClick={pauseRun}
+              disabled={stopping || run.status === 'pausing'}
             >
-              <Pause className="h-3 w-3" />
+              {run.status === 'pausing' ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : (
+                <Pause className="h-3 w-3" />
+              )}
               {t('flows.pause')}
             </Button>
           )}
@@ -140,22 +253,31 @@ export function FlowsFooterControl() {
             type="button"
             size="sm"
             variant="destructive"
-            className="h-7 flex-1 gap-1 text-xs"
+            className="h-7 gap-1 px-2.5 text-[11px] shadow-none"
             onClick={stopRun}
+            disabled={stopping}
           >
-            <Square className="h-3 w-3" />
+            {stopping ? (
+              <Loader2 className="h-3 w-3 animate-spin" />
+            ) : (
+              <Square className="h-3 w-3" />
+            )}
             {t('flows.stop')}
           </Button>
         </div>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className="h-7 w-full text-xs"
-          onClick={openFlow}
-        >
-          {t('flows.openFlows')}
-        </Button>
+
+        <div className="border-border/60 border-t">
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="h-7 w-full justify-between rounded-none px-2.5 text-[11px] text-muted-foreground shadow-none hover:text-foreground"
+            onClick={openFlow}
+          >
+            {t('flows.openFlows')}
+            <ArrowRight className="h-3 w-3" />
+          </Button>
+        </div>
       </PopoverContent>
     </Popover>
   )

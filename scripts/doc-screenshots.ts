@@ -62,6 +62,7 @@ export const CAPTURED_SCREENSHOTS = [
   '40-environments-editor',
   '41-environments-profile',
   '42-environments-switcher',
+  '43-flows',
 ] as const
 
 /** Manually added assets (same image in dark/ and light/). */
