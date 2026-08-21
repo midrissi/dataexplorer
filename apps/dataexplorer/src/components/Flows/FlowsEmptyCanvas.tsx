@@ -1,14 +1,13 @@
 import { cn } from '@4d/ui'
 import type { LucideIcon } from 'lucide-react'
-import { Database, GitBranch, Globe, Plus, Sparkles } from 'lucide-react'
+import { Database, FolderOpen, GitBranch, Globe, Plus, Sparkles, Variable } from 'lucide-react'
 import { EmptyPanel, EmptyPanelAction } from '~/components/EmptyPanel'
 import { useTranslation } from '~/i18n'
-
-type TemplateKind = 'demo-data' | 'ping-info'
+import type { FlowTemplateKind } from '~/lib/flows'
 
 type FlowsEmptyCanvasProps = {
   onNewFlow: () => void
-  onTemplate: (kind: TemplateKind) => void
+  onTemplate: (kind: FlowTemplateKind) => void
   className?: string
 }
 
@@ -55,6 +54,44 @@ function TemplateStartCard({
 export function FlowsEmptyCanvas({ onNewFlow, onTemplate, className }: FlowsEmptyCanvasProps) {
   const { t } = useTranslation()
 
+  const templates: Array<{
+    kind: FlowTemplateKind
+    icon: LucideIcon
+    title: string
+    hint: string
+  }> = [
+    {
+      kind: 'operators',
+      icon: Sparkles,
+      title: t('flows.templateOperators'),
+      hint: t('flows.templateOperatorsHint'),
+    },
+    {
+      kind: 'evaluate-logic',
+      icon: Variable,
+      title: t('flows.templateEvaluateLogic'),
+      hint: t('flows.templateEvaluateLogicHint'),
+    },
+    {
+      kind: 'query-data',
+      icon: Database,
+      title: t('flows.templateQueryData'),
+      hint: t('flows.templateQueryDataHint'),
+    },
+    {
+      kind: 'http-info',
+      icon: Globe,
+      title: t('flows.templateHttpInfo'),
+      hint: t('flows.templateHttpInfoHint'),
+    },
+    {
+      kind: 'files',
+      icon: FolderOpen,
+      title: t('flows.templateFiles'),
+      hint: t('flows.templateFilesHint'),
+    },
+  ]
+
   return (
     <div
       className={cn(
@@ -77,9 +114,9 @@ export function FlowsEmptyCanvas({ onNewFlow, onTemplate, className }: FlowsEmpt
         size="lg"
         align="center"
         className="relative z-1 h-full min-h-0 w-full flex-1 justify-center"
-        contentClassName="max-w-md"
+        contentClassName="max-w-lg"
         action={
-          <div className="flex w-full max-w-sm flex-col gap-3">
+          <div className="flex w-full max-w-md flex-col gap-3">
             <EmptyPanelAction
               variant="default"
               icon={Plus}
@@ -98,18 +135,15 @@ export function FlowsEmptyCanvas({ onNewFlow, onTemplate, className }: FlowsEmpt
             </div>
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <TemplateStartCard
-                icon={Database}
-                title={t('flows.templateDemoData')}
-                hint={t('flows.templateDemoDataHint')}
-                onClick={() => onTemplate('demo-data')}
-              />
-              <TemplateStartCard
-                icon={Globe}
-                title={t('flows.templatePingInfo')}
-                hint={t('flows.templatePingInfoHint')}
-                onClick={() => onTemplate('ping-info')}
-              />
+              {templates.map((item) => (
+                <TemplateStartCard
+                  key={item.kind}
+                  icon={item.icon}
+                  title={item.title}
+                  hint={item.hint}
+                  onClick={() => onTemplate(item.kind)}
+                />
+              ))}
             </div>
           </div>
         }

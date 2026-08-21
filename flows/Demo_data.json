@@ -3,15 +3,7 @@
   "id": "dd558c1a-1e84-4998-b02e-9180bfeef69b",
   "name": "Demo data",
   "description": "Purge, import catalog CSVs from trusted folder dataInit, then mirror dataInitSingleton.generate (people, photos, agencies, cars, bookings) via REST.",
-  "tags": [
-    "template",
-    "seed",
-    "demo",
-    "rest",
-    "csv",
-    "trusted-folders",
-    "operators"
-  ],
+  "tags": ["template", "seed", "demo", "rest", "csv", "trusted-folders", "operators"],
   "updatedAt": "2026-08-21T06:50:43.011Z",
   "variables": [
     {

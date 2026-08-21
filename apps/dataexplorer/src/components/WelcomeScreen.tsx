@@ -310,14 +310,14 @@ export function WelcomeScreen() {
               onClick={() => {
                 void (async () => {
                   const { addTemplate } = useFlowsStore.getState()
-                  await addTemplate('demo-data')
+                  await addTemplate('operators')
                   useTabsStore.getState().openFlowsTab()
                 })()
               }}
               className="gap-2"
             >
               <GitBranch className="h-4 w-4" />
-              {t('flows.templateDemoData')}
+              {t('flows.templateOperators')}
             </Button>
           </div>
         </div>
