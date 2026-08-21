@@ -383,7 +383,7 @@ function buildFlowTools(): AssistantToolHandler[] {
       definition: {
         name: '@flows/apply',
         description:
-          'Patch the SELECTED flow (preferred): insert, remove, connect, disconnect, setConfig. Use this for building or changing the current flow. insert.beforeNodeId may be "$last".',
+          'Patch the SELECTED flow (preferred): insert, remove, connect, disconnect, setConfig. Use this for building or changing the current flow. To append at the end, omit insert anchors or use afterNodeId/beforeNodeId "$last". To splice before the final block, use beforeNodeId "$beforeLast".',
         inputSchema: {
           type: 'object',
           properties: {

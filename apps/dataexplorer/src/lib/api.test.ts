@@ -411,7 +411,7 @@ describe('lib/api', () => {
       })
     })
 
-    it('deletes by keys via __KEY in :1 and returns count', async () => {
+    it('deletes by keys via primary key in :1 and returns count', async () => {
       const result = await api.deleteManyEntities('Employee', { keys: ['1', '2', 3] })
       expect(mockQueryDelete).toHaveBeenCalledTimes(1)
       expect(result).toEqual({

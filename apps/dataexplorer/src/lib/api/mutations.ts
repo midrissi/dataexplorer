@@ -21,13 +21,111 @@ import {
   type CreateManyEntitiesOptions,
   type EntityQueryParams,
 } from './constants'
-import { attachCreatedEntitySelection, emptyCreatedEntitySelection } from './created-selection'
-import { createEntitySet } from './entity-sets'
+import {
+  attachCreatedEntitySelection,
+  buildCreatedEntitySelectionPayload,
+  emptyCreatedEntitySelection,
+} from './created-selection'
+import { combineEntitySets, createEntitySet, releaseEntitySet } from './entity-sets'
 import { uploadFile } from './methods'
 import { buildDataclassQuery } from './query'
 
 function throwIfAborted(signal?: AbortSignal) {
   if (signal?.aborted) throw new DOMException('Request cancelled', 'AbortError')
+}
+
+function toCreatedRows(
+  dataclassName: string,
+  primaryKey: string,
+  entities: ReadonlyArray<object>
+): CreatedEntityRow[] {
+  return entities.map((raw) => {
+    const entity = raw as Record<string, unknown>
+    const key =
+      entity.__KEY != null && String(entity.__KEY) !== ''
+        ? String(entity.__KEY)
+        : primaryKey && entity[primaryKey] != null
+          ? String(entity[primaryKey])
+          : ''
+    const row: CreatedEntityRow = {
+      ...entity,
+      id: key,
+      __DATACLASS:
+        typeof entity.__DATACLASS === 'string' && String(entity.__DATACLASS).trim()
+          ? String(entity.__DATACLASS)
+          : dataclassName,
+    }
+    if (primaryKey && key && row[primaryKey] == null) {
+      row[primaryKey] = /^-?\d+$/.test(key) ? Number(key) : key
+    }
+    return row
+  })
+}
+
+/** Page through a cached entity set until all rows are loaded. */
+async function fetchAllFromEntitySet(
+  dataclassName: string,
+  entitySetId: string,
+  expectedTotal: number,
+  primaryKey: string
+): Promise<CreatedEntityRow[]> {
+  const set = client.dataclass(dataclassName).entitySet(entitySetId)
+  const pageSize = Math.max(expectedTotal, 200)
+  const all: object[] = []
+  let skip = 0
+  let total = expectedTotal
+
+  while (skip < total) {
+    const page = await set.fetchPage(skip, pageSize)
+    const rows = page.__ENTITIES ?? []
+    if (typeof page.__COUNT === 'number' && Number.isFinite(page.__COUNT)) {
+      total = page.__COUNT
+    }
+    all.push(...rows)
+    if (rows.length === 0) break
+    skip += rows.length
+    if (all.length >= total) break
+  }
+  return toCreatedRows(dataclassName, primaryKey, all)
+}
+
+/**
+ * When bulk create responses omit rows (common with pictures), recover created
+ * entities via after∖before entity-set EXCEPT — works for any primary key type
+ * (longint, UUID, string), unlike ordering by ID.
+ */
+async function recoverCreatedViaEntitySetDiff(
+  dataclassName: string,
+  beforeSetId: string,
+  expectedCount: number,
+  primaryKey: string
+): Promise<{ rows: CreatedEntityRow[]; entitySet: { id: string; uri: string } | null }> {
+  const afterSet = await createEntitySet(dataclassName)
+  try {
+    const created = await combineEntitySets(dataclassName, {
+      entitySetId: afterSet.id,
+      otherEntitySetId: beforeSetId,
+      operator: 'EXCEPT',
+    })
+    if (created.operator === 'INTERSECT') {
+      return { rows: [], entitySet: null }
+    }
+    const rows = await fetchAllFromEntitySet(
+      dataclassName,
+      created.entitySetId,
+      created.count || expectedCount,
+      primaryKey
+    )
+    return {
+      rows,
+      entitySet: { id: created.entitySetId, uri: created.uri },
+    }
+  } finally {
+    await Promise.allSettled([
+      releaseEntitySet(dataclassName, afterSet.id),
+      releaseEntitySet(dataclassName, beforeSetId),
+    ])
+  }
 }
 
 function resolveEntityEnvTemplates<T>(
@@ -127,7 +225,7 @@ export async function deleteManyEntities(
   dataclassName: string,
   params?: EntityQueryParams & {
     entitySetId?: string
-    /** Delete these entity keys via `__KEY in :1` (one REST request). */
+    /** Delete these entity keys via `{primaryKey} in :1` (one REST request). */
     keys?: Array<string | number>
   }
 ) {
@@ -148,8 +246,14 @@ export async function deleteManyEntities(
       const raw = String(key)
       return /^-?\d+$/.test(raw) ? Number(raw) : raw
     })
+    // 4D REST cannot filter on __KEY — use the catalog primary-key attribute.
+    const schema = await getDataclassSchema(dataclassName)
+    const primaryKey = schema.key?.trim()
+    if (!primaryKey) {
+      throw new Error(`Cannot delete by keys: ${dataclassName} has no primary key in catalog`)
+    }
     const keyParams: EntityQueryParams = {
-      filter: '__KEY in :1',
+      filter: `${primaryKey} in :1`,
       filterParams: [{ type: 'json', value: JSON.stringify(keys) }],
     }
     const preview = await buildDataclassQuery(dataclassName, keyParams).top(0).fetch()
@@ -211,60 +315,93 @@ export async function createManyEntities(
   const needsMedia =
     !options?.skipMedia && schema.attributes.some((attr) => isEntityMediaAttrType(attr.type))
 
-  const allResults = []
+  const primaryKey = schema.key?.trim() || ''
+  // Snapshot before creates so we can recover via EXCEPT when the mutation
+  // response is truncated (PK-type agnostic: longint, UUID, string, …).
+  const beforeSet = await createEntitySet(dataclassName)
+  const mutationRows: CreatedEntityRow[] = []
+  let createdCount = 0
 
-  if (!needsMedia) {
-    const prepared = options?.skipMedia
-      ? coerced.map((row) => omitUnresolvedMediaFields(row, schema.attributes))
-      : coerced
-    options?.onProgress?.(total, total, 'preparing')
-    options?.onProgress?.(0, prepared.length, 'creating')
-    for (let offset = 0; offset < prepared.length; offset += CREATE_ENTITIES_BATCH_SIZE) {
-      throwIfAborted(options?.signal)
-      const chunk = prepared.slice(offset, offset + CREATE_ENTITIES_BATCH_SIZE)
-      const results = await client.dataclass(dataclassName).updateMany(chunk)
-      allResults.push(...results)
-      options?.onProgress?.(allResults.length, prepared.length, 'creating')
+  try {
+    if (!needsMedia) {
+      const prepared = options?.skipMedia
+        ? coerced.map((row) => omitUnresolvedMediaFields(row, schema.attributes))
+        : coerced
+      options?.onProgress?.(total, total, 'preparing')
+      options?.onProgress?.(0, prepared.length, 'creating')
+      for (let offset = 0; offset < prepared.length; offset += CREATE_ENTITIES_BATCH_SIZE) {
+        throwIfAborted(options?.signal)
+        const chunk = prepared.slice(offset, offset + CREATE_ENTITIES_BATCH_SIZE)
+        const results = await client.dataclass(dataclassName).updateMany(chunk)
+        mutationRows.push(...toCreatedRows(dataclassName, primaryKey, results))
+        createdCount += chunk.length
+        options?.onProgress?.(createdCount, prepared.length, 'creating')
+      }
+    } else {
+      // Upload then assign in a tight window so picture refs stay valid.
+      for (let offset = 0; offset < coerced.length; offset += CREATE_ENTITIES_MEDIA_CHUNK) {
+        throwIfAborted(options?.signal)
+        const slice = coerced.slice(offset, offset + CREATE_ENTITIES_MEDIA_CHUNK)
+        const prepared = await materializeEntitiesMediaFields(slice, schema.attributes, {
+          uploadFile: (file, isImage) => uploadFile(file, isImage, options?.signal),
+          concurrency: MEDIA_UPLOAD_CONCURRENCY,
+          onPrepared: (done) => {
+            throwIfAborted(options?.signal)
+            const overall = offset + done
+            if (overall === total || overall % CREATE_ENTITIES_PREPARE_YIELD === 0) {
+              options?.onProgress?.(overall, total, 'preparing')
+            }
+          },
+        })
+        options?.onProgress?.(Math.min(offset + slice.length, total), total, 'creating')
+        const results = await client.dataclass(dataclassName).updateMany(prepared)
+        mutationRows.push(...toCreatedRows(dataclassName, primaryKey, results))
+        createdCount += prepared.length
+        options?.onProgress?.(createdCount, total, 'creating')
+      }
     }
-  } else {
-    // Upload then assign in a tight window so picture refs stay valid.
-    for (let offset = 0; offset < coerced.length; offset += CREATE_ENTITIES_MEDIA_CHUNK) {
-      throwIfAborted(options?.signal)
-      const slice = coerced.slice(offset, offset + CREATE_ENTITIES_MEDIA_CHUNK)
-      const prepared = await materializeEntitiesMediaFields(slice, schema.attributes, {
-        uploadFile: (file, isImage) => uploadFile(file, isImage, options?.signal),
-        concurrency: MEDIA_UPLOAD_CONCURRENCY,
-        onPrepared: (done) => {
-          throwIfAborted(options?.signal)
-          const overall = offset + done
-          if (overall === total || overall % CREATE_ENTITIES_PREPARE_YIELD === 0) {
-            options?.onProgress?.(overall, total, 'preparing')
-          }
-        },
-      })
-      options?.onProgress?.(Math.min(offset + slice.length, total), total, 'creating')
-      const results = await client.dataclass(dataclassName).updateMany(prepared)
-      allResults.push(...results)
-      options?.onProgress?.(allResults.length, total, 'creating')
+
+    const mutationComplete = mutationRows.length >= total
+
+    if (mutationComplete) {
+      await releaseEntitySet(dataclassName, beforeSet.id).catch(() => {})
+      return attachCreatedEntitySelection(
+        dataclassName,
+        mutationRows,
+        (dc, params) => createEntitySet(dc, params),
+        {
+          primaryKey,
+          onWarn: (message) => consoleService.warn(message),
+        }
+      )
     }
+
+    const recovered = await recoverCreatedViaEntitySetDiff(
+      dataclassName,
+      beforeSet.id,
+      total,
+      primaryKey
+    )
+    if (recovered.entitySet) {
+      return buildCreatedEntitySelectionPayload(
+        dataclassName,
+        recovered.rows.length > 0 ? recovered.rows : mutationRows,
+        recovered.entitySet
+      )
+    }
+    return attachCreatedEntitySelection(
+      dataclassName,
+      recovered.rows.length > 0 ? recovered.rows : mutationRows,
+      (dc, params) => createEntitySet(dc, params),
+      {
+        primaryKey,
+        onWarn: (message) => consoleService.warn(message),
+      }
+    )
+  } catch (err) {
+    await releaseEntitySet(dataclassName, beforeSet.id).catch(() => {})
+    throw err
   }
-
-  const createdRows: CreatedEntityRow[] = allResults.map((entity) => ({
-    ...entity,
-    id: entity.__KEY,
-    __DATACLASS:
-      typeof (entity as { __DATACLASS?: string }).__DATACLASS === 'string' &&
-      (entity as { __DATACLASS?: string }).__DATACLASS?.trim()
-        ? (entity as { __DATACLASS: string }).__DATACLASS
-        : dataclassName,
-  }))
-
-  return attachCreatedEntitySelection(
-    dataclassName,
-    createdRows,
-    (dc, params) => createEntitySet(dc, params),
-    (message) => consoleService.warn(message)
-  )
 }
 
 /**
