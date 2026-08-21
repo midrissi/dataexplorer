@@ -355,7 +355,10 @@ export function normalizeLoopFieldTemplates(
       continue
     }
     // Prefer __KEY for entity identity — AI often writes item.ID / item.Id.
-    const rewritten = raw.replace(/\{\{\s*item\.(ID|Id)\s*\}\}/g, '{{item.__KEY}}')
+    // Also rewrite mistaken {{$item.x}} (env-style) to {{item.x}}.
+    const rewritten = raw
+      .replace(/\{\{\s*\$item\./g, '{{item.')
+      .replace(/\{\{\s*item\.(ID|Id)\s*\}\}/g, '{{item.__KEY}}')
     const normalized = normalizeAiTemplateValue(rewritten)
     if (rewritten !== raw || normalized !== raw) changed = true
     fields[key] = normalized

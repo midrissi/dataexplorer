@@ -114,6 +114,77 @@ describe('applyFlowPatch', () => {
     ).toBe(true)
   })
 
+  it('resolves connect source/target by display name after insert', () => {
+    const withGenerate = {
+      ...createEmptyFlowDocument({ id: 'f-gen', name: 'Gen' }),
+      nodes: [
+        node('start', 'manual', { x: 0, y: 0 }, { name: 'Start' }),
+        node(
+          'generate_employees',
+          'generate',
+          { x: 200, y: 0 },
+          {
+            name: 'Generate Employees',
+            config: { dataClass: 'Employee', count: 10, fields: {} },
+          }
+        ),
+      ],
+      edges: [edge('e1', 'start', 'generate_employees')],
+    }
+    const result = applyFlowPatch(withGenerate, {
+      insert: [
+        {
+          type: 'for',
+          name: 'For Each Employee',
+          config: { source: '', item: 'employee' },
+        },
+        {
+          type: 'create',
+          name: 'Create User',
+          config: { dataClass: 'User', fields: { mail: '{{employee.mail}}' } },
+        },
+      ],
+      connect: [
+        {
+          source: 'generate_employees',
+          target: 'For Each Employee',
+          sourceHandle: 'stdout',
+          targetHandle: 'in',
+        },
+        {
+          source: 'For Each Employee',
+          target: 'Create User',
+          sourceHandle: 'item',
+          targetHandle: 'in',
+        },
+      ],
+    })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    const forNode = result.document.nodes.find((n) => n.data.name === 'For Each Employee')
+    const createNode = result.document.nodes.find((n) => n.data.name === 'Create User')
+    expect(forNode?.id).toBe('For_Each_Employee')
+    expect(createNode).toBeTruthy()
+    expect(
+      result.document.edges.some(
+        (e) =>
+          e.source === 'generate_employees' &&
+          e.target === forNode?.id &&
+          e.sourceHandle === 'stdout' &&
+          e.targetHandle === 'in'
+      )
+    ).toBe(true)
+    expect(
+      result.document.edges.some(
+        (e) =>
+          e.source === forNode?.id &&
+          e.target === createNode?.id &&
+          e.sourceHandle === 'item' &&
+          e.targetHandle === 'in'
+      )
+    ).toBe(true)
+  })
+
   it('appends an unanchored executable insert after Start on a blank flow', () => {
     const blank = createEmptyFlowDocument({ id: 'f3', name: 'Blank' })
     const result = applyFlowPatch(blank, {

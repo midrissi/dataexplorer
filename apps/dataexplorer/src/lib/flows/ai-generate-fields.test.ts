@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'bun:test'
 import type { EntityIoAttribute } from '~/lib/entity-io'
-import { fillGenerateFieldsFromCatalog, isLikelyForeignKeyAttr } from './ai-generate-fields'
+import {
+  fillCreateForeignKeysFromItem,
+  fillGenerateFieldsFromCatalog,
+  isLikelyForeignKeyAttr,
+} from './ai-generate-fields'
 
 const employeeAttrs: EntityIoAttribute[] = [
   { name: 'ID', type: 'long', kind: 'storage', autosequence: true },
@@ -11,6 +15,19 @@ const employeeAttrs: EntityIoAttribute[] = [
   { name: 'ID_agency', type: 'long', kind: 'storage' },
   { name: 'photo', type: 'image', kind: 'storage' },
   { name: 'birthdate', type: 'date', kind: 'storage' },
+]
+
+const userAttrs = [
+  { name: 'ID', type: 'long', kind: 'storage', autosequence: true },
+  { name: 'ID_employee', type: 'long', kind: 'storage' },
+  { name: 'mail', type: 'string', kind: 'storage' },
+  { name: 'login', type: 'string', kind: 'storage' },
+  {
+    name: 'employee',
+    type: 'Employee',
+    kind: 'relatedEntity',
+    foreignKey: 'ID_employee',
+  },
 ]
 
 describe('fillGenerateFieldsFromCatalog', () => {
@@ -33,6 +50,33 @@ describe('fillGenerateFieldsFromCatalog', () => {
     expect(result.fields.ID).toBeUndefined()
     expect(result.filled).toContain('photo')
     expect(result.filled).toContain('birthdate')
+  })
+})
+
+describe('fillCreateForeignKeysFromItem', () => {
+  it('sets ID_employee from relatedEntity when fields already use item', () => {
+    const result = fillCreateForeignKeysFromItem({ mail: '{{item.mail}}' }, userAttrs)
+    expect(result.fields.ID_employee).toBe('{{item.__KEY}}')
+    expect(result.fields.mail).toBe('{{item.mail}}')
+    expect(result.filled).toEqual(['ID_employee'])
+  })
+
+  it('does not invent FKs when fields do not reference item', () => {
+    const result = fillCreateForeignKeysFromItem(
+      { mail: '{{$faker.internet.email}}' },
+      userAttrs
+    )
+    expect(result.fields.ID_employee).toBeUndefined()
+    expect(result.filled).toEqual([])
+  })
+
+  it('does not overwrite an existing FK template', () => {
+    const result = fillCreateForeignKeysFromItem(
+      { mail: '{{item.mail}}', ID_employee: '{{item.ID}}' },
+      userAttrs
+    )
+    expect(result.fields.ID_employee).toBe('{{item.ID}}')
+    expect(result.filled).toEqual([])
   })
 })
 

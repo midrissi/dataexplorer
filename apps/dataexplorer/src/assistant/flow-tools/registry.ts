@@ -77,7 +77,9 @@ async function remapDocumentFieldsToCatalog(doc: FlowDocument): Promise<{
   }
 
   const dcByName = new Map((catalog.dataClasses ?? []).map((dc) => [dc.name, dc]))
-  const { fillGenerateFieldsFromCatalog } = await import('~/lib/flows/ai-generate-fields')
+  const { fillCreateForeignKeysFromItem, fillGenerateFieldsFromCatalog } = await import(
+    '~/lib/flows/ai-generate-fields'
+  )
   const notes: CatalogFieldNote[] = []
 
   const nodes = doc.nodes.map((node) => {
@@ -95,6 +97,7 @@ async function remapDocumentFieldsToCatalog(doc: FlowDocument): Promise<{
       readOnly: a.readOnly,
       autosequence: (a as { autosequence?: boolean }).autosequence,
       unique: a.unique,
+      foreignKey: a.foreignKey,
     }))
     const attrNames = attrs.map((a) => a.name)
     const primaryKey = dc.key?.[0]?.name
@@ -108,12 +111,18 @@ async function remapDocumentFieldsToCatalog(doc: FlowDocument): Promise<{
     nextConfig = remappedConfig
 
     let filled: string[] = []
-    if (node.type === 'generate') {
-      const fieldsRaw = asRecord(nextConfig.fields)
-      const result = fillGenerateFieldsFromCatalog(fieldsRaw, attrs, primaryKey)
-      if (result.filled.length > 0) {
-        nextConfig = { ...nextConfig, fields: result.fields }
-        filled = result.filled
+    if (node.type === 'generate' || node.type === 'create') {
+      let fieldsNext: Record<string, unknown> = asRecord(nextConfig.fields) ?? {}
+      if (node.type === 'create') {
+        const fkResult = fillCreateForeignKeysFromItem(fieldsNext, attrs)
+        fieldsNext = fkResult.fields
+        filled = [...fkResult.filled]
+      }
+      const result = fillGenerateFieldsFromCatalog(fieldsNext, attrs, primaryKey)
+      fieldsNext = result.fields
+      filled = [...filled, ...result.filled]
+      if (filled.length > 0) {
+        nextConfig = { ...nextConfig, fields: fieldsNext }
       }
     }
 
@@ -136,7 +145,7 @@ function formatCatalogNotes(notes: CatalogFieldNote[]): string[] {
     }
     if (note.filled && note.filled.length > 0) {
       lines.push(
-        `${note.nodeId} (${note.dataClass}): filled generate fields from catalog: ${note.filled.join(', ')}`
+        `${note.nodeId} (${note.dataClass}): filled fields from catalog: ${note.filled.join(', ')}`
       )
     }
     if (note.unknown.length > 0) {
@@ -271,21 +280,38 @@ function buildFlowTools(): AssistantToolHandler[] {
         const dataclasses = (catalog.dataClasses ?? [])
           .filter((dc) => !filter || dc.name.toLowerCase().includes(filter))
           .map((dc) => {
-            const attrs = (dc.attributes ?? []).map((attr) => ({
+            const rawAttrs = dc.attributes ?? []
+            const attrs = rawAttrs.map((attr) => ({
               name: attr.name,
               type: String(attr.type ?? 'string'),
               kind: attr.kind,
               readOnly: attr.readOnly ?? false,
               autosequence: (attr as { autosequence?: boolean }).autosequence ?? false,
               unique: attr.unique ?? false,
+              foreignKey: attr.foreignKey,
             }))
             const primaryKey = dc.key?.[0]?.name
             const suggestedFields = fillGenerateFieldsFromCatalog({}, attrs, primaryKey).fields
+            const relations = attrs
+              .filter((a) => a.kind === 'relatedEntity' || a.kind === 'relatedEntities')
+              .map((a) => ({
+                name: a.name,
+                kind: a.kind,
+                relatedDataClass: a.type,
+                foreignKey: a.foreignKey ?? null,
+              }))
             return {
               name: dc.name,
               primaryKey: primaryKey ?? null,
+              relations,
               attributes: attrs.map((attr) => ({
-                ...attr,
+                name: attr.name,
+                type: attr.type,
+                kind: attr.kind,
+                readOnly: attr.readOnly,
+                autosequence: attr.autosequence,
+                unique: attr.unique,
+                foreignKey: attr.foreignKey,
                 suggestedTemplate:
                   typeof suggestedFields[attr.name] === 'string'
                     ? suggestedFields[attr.name]
@@ -295,7 +321,7 @@ function buildFlowTools(): AssistantToolHandler[] {
           })
         return toolResultOk({
           dataclasses,
-          hint: 'For generate: include a field for every attribute that has suggestedTemplate (skip ID / FKs). Use attribute.name as field keys.',
+          hint: 'For generate: every attribute with suggestedTemplate. For create inside a for over Parent: set relations[].foreignKey (e.g. ID_employee) to {{item.__KEY}}, copy {{item.<attr>}} when useful, and fill remaining suggestedTemplate fields with {{$faker…}}.',
         })
       },
     },
@@ -383,7 +409,7 @@ function buildFlowTools(): AssistantToolHandler[] {
       definition: {
         name: '@flows/apply',
         description:
-          'Patch the SELECTED flow (preferred): insert, remove, connect, disconnect, setConfig. Use this for building or changing the current flow. To append at the end, omit insert anchors or use afterNodeId/beforeNodeId "$last". To splice before the final block, use beforeNodeId "$beforeLast".',
+          'Patch the SELECTED flow (preferred): insert, remove, connect, disconnect, setConfig. connect/remove/setConfig accept node id or display name. To append at the end, omit insert anchors or use afterNodeId/beforeNodeId "$last". To splice before the final block, use beforeNodeId "$beforeLast".',
         inputSchema: {
           type: 'object',
           properties: {
