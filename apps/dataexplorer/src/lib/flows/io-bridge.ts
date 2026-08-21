@@ -219,7 +219,34 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
       const dataClass = String(payload.dataClass ?? '')
       const filter = String(payload.filter ?? '')
       const top = Number(payload.top) || 100
-      return api.getEntities(dataClass, { filter, top, createEntitySet: false })
+      const page = Number(payload.page) || 1
+      const entitySetId = String(payload.entitySetId ?? '').trim() || undefined
+      const result = await api.getEntities(dataClass, {
+        filter: filter || undefined,
+        top,
+        page,
+        entitySetId,
+        // Prefer an entity set so `for` can page the same selection.
+        createEntitySet: entitySetId ? undefined : true,
+      })
+      return { ...result, filter }
+    }
+    case 'fetchAllEntities': {
+      const dataClass = String(payload.dataClass ?? payload.dataclass ?? '').trim()
+      if (!dataClass && !String(payload.entitySetId ?? '').trim()) {
+        throw new Error('fetchAllEntities requires dataClass or entitySetId')
+      }
+      const filter = String(payload.filter ?? '').trim()
+      const entitySetId = String(payload.entitySetId ?? '').trim() || undefined
+      const pageSize = Number(payload.pageSize) || 200
+      const limit = Number(payload.limit)
+      return api.fetchAllEntities({
+        dataclass: dataClass || 'Unknown',
+        filter: filter || undefined,
+        entitySetId,
+        pageSize,
+        limit: Number.isFinite(limit) && limit > 0 ? limit : undefined,
+      })
     }
     case 'file': {
       if (!hasTrustedFolderFs()) {

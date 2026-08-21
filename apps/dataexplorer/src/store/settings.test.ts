@@ -189,6 +189,15 @@ describe('store/settings', () => {
       expect(useSettingsStore.getState().treatZeroRelationKeyAsNull).toBe(false)
     })
 
+    it('setFlowLogsLimit and setConsoleLimit clamp retention', () => {
+      useSettingsStore.getState().setFlowLogsLimit(5)
+      expect(useSettingsStore.getState().flowLogsLimit).toBe(10)
+      useSettingsStore.getState().setConsoleLimit(5000)
+      expect(useSettingsStore.getState().consoleLimit).toBe(2000)
+      useSettingsStore.getState().setFlowLogsLimit(75)
+      expect(useSettingsStore.getState().flowLogsLimit).toBe(75)
+    })
+
     it('setSidebarCollapsed updates state', () => {
       useSettingsStore.getState().setSidebarCollapsed(true)
       expect(useSettingsStore.getState().sidebarCollapsed).toBe(true)

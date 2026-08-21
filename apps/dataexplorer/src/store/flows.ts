@@ -21,6 +21,11 @@ import {
 } from '~/lib/flows/server-runner'
 import type { FlowDocument, FlowRunLogEntry, FlowRunState } from '~/lib/flows/types'
 import { getFlowsUi, getSavedFlows, saveFlowsUi, saveSavedFlows } from '~/lib/storage'
+import {
+  clampLogRetentionLimit,
+  DEFAULT_LOG_RETENTION_LIMIT,
+  useSettingsStore,
+} from '~/store/settings'
 
 type FlowSessionHandle = ReturnType<typeof startFlowSession>
 
@@ -231,6 +236,11 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
     if (!doc) return
     if (getFlowLocalRunBlockReason(doc)) return
     get()._session?.stop()
+    const logLimit = clampLogRetentionLimit(
+      useSettingsStore.getState().flowLogsLimit,
+      DEFAULT_LOG_RETENTION_LIMIT
+    )
+    const seedLog = (get().run?.log ?? []).slice(-logLimit)
     const session = startFlowSession(
       doc,
       {
@@ -239,7 +249,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
           /* log is already in run.log via session */
         },
       },
-      { inputs, breakpointsActive: get().breakpointsActive }
+      { inputs, breakpointsActive: get().breakpointsActive, seedLog, logLimit }
     )
     set({ _session: session, hasRunSession: true })
     void session.done.then(() => {
@@ -255,6 +265,11 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
     if (flowRequiresClientRunner(doc)) return
     get()._session?.stop()
     set({ _session: null })
+    const logLimit = clampLogRetentionLimit(
+      useSettingsStore.getState().flowLogsLimit,
+      DEFAULT_LOG_RETENTION_LIMIT
+    )
+    const seedLog = (get().run?.log ?? []).slice(-logLimit)
     const started = await startServerFlowRun(doc)
     if (!started.ok) {
       set({
@@ -271,7 +286,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
           nodeStatus: {},
           startedAt: Date.now(),
           error: started.error,
-          log: [],
+          log: seedLog,
           nodeOutputs: {},
         },
       })
@@ -291,7 +306,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
         total: doc.nodes.length,
         nodeStatus: {},
         startedAt: Date.now(),
-        log: [],
+        log: seedLog,
         nodeOutputs: {},
       },
     })

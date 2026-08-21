@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ComponentType } from 'react'
+import type { Observable, Subscription } from 'rxjs'
 import type {
   FlowIoRequest,
   FlowIoResponse,
@@ -16,6 +17,7 @@ export type FlowBlockCategory =
   | 'network'
   | 'code'
   | 'logic'
+  | 'operators'
   | 'files'
   | 'ai'
   | 'misc'
@@ -61,6 +63,35 @@ export type FlowBlockExecResult =
   | { kind: 'branch'; result: FlowNodeResult; handle: string }
   | { kind: 'for'; result: FlowNodeResult; items: unknown[] }
 
+/** Stream-oriented context: subscribe to inputs, emit on output ports. */
+export type FlowBlockStreamCtx = {
+  inputs: Record<string, Observable<unknown>>
+  emit: (port: string, value: unknown) => void
+  complete: (port?: string) => void
+  resolveStr: (s: string) => string
+  evaluateBindings: () => Record<string, unknown>
+  host: FlowBlockHost
+  vars: Record<string, unknown>
+  nodeOutputs: Record<string, unknown>
+  getItem: () => unknown
+  getIndex: () => number
+  setItem: (v: unknown) => void
+  setIndex: (v: number) => void
+  ports: { input: unknown[]; inputs: Record<string, unknown> }
+  refreshPorts: () => { input: unknown[]; inputs: Record<string, unknown> }
+  log: (
+    level: FlowRunLogEntry['level'],
+    message: string,
+    nodeId: string | null,
+    data?: unknown
+  ) => void
+  /**
+   * For-loop helper: subscribe to body targets' next primary emissions.
+   * Returns null when there are no body edges. Call before emitting `item` / `index`.
+   */
+  waitNextBodyResults?: () => Promise<unknown[]> | null
+}
+
 export type FlowBlockEditorProps = {
   nodeId: string
   config: Record<string, unknown>
@@ -95,6 +126,12 @@ export type FlowBlockDefinition = {
   docKey: string
   summary?: (config: Record<string, unknown>) => string
   configEntries?: (config: Record<string, unknown>) => Array<{ key: string; value: string }>
+  /**
+   * Preferred stream handler. When set, the runner wires Observables and ignores `execute`
+   * special-casing (except as a fallback inside adapters).
+   */
+  run?: (node: FlowNode, ctx: FlowBlockStreamCtx) => undefined | Subscription
+  /** Legacy one-shot handler — adapted to streams when `run` is absent. */
   execute?: (node: FlowNode, ctx: FlowBlockExecCtx) => Promise<FlowBlockExecResult>
   ConfigEditor?: ComponentType<FlowBlockEditorProps>
 }

@@ -24,8 +24,8 @@ export const FLOWS_LIBRARY_MAX = 420
 export const FLOWS_LIBRARY_DEFAULT = 240
 
 export const FLOWS_PALETTE_MIN = 140
-export const FLOWS_PALETTE_MAX = 320
-export const FLOWS_PALETTE_DEFAULT = 176
+export const FLOWS_PALETTE_MAX = 360
+export const FLOWS_PALETTE_DEFAULT = 200
 
 export const FLOWS_DOCK_MIN = 140
 export const FLOWS_DOCK_MAX = 480

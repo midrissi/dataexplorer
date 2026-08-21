@@ -490,6 +490,157 @@ describe('runFlowDocument', () => {
     expect(logs).toEqual(['0:10:[10,20]', '1:20:[10,20]'])
   })
 
+  test('for loop iterates query entities from In port', async () => {
+    const doc: FlowDocument = {
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id: 't-for-entities',
+      name: 'for-entities',
+      updatedAt: new Date().toISOString(),
+      nodes: [
+        {
+          id: 's',
+          type: 'manual',
+          position: { x: 0, y: 0 },
+          data: { name: 'Start', config: {} },
+        },
+        {
+          id: 'set',
+          type: 'set',
+          position: { x: 0, y: 40 },
+          data: {
+            name: 'query-like',
+            config: {
+              path: 'vars.page',
+              value: JSON.stringify({
+                entities: [
+                  { ID: 1, Name: 'A' },
+                  { ID: 2, Name: 'B' },
+                ],
+                __COUNT: 2,
+              }),
+            },
+          },
+        },
+        {
+          id: 'loop',
+          type: 'for',
+          position: { x: 200, y: 40 },
+          // leftover count source must not win over wired entities
+          data: { name: 'for', config: { source: '99' } },
+        },
+        {
+          id: 'log',
+          type: 'log',
+          position: { x: 400, y: 40 },
+          data: { name: 'log', config: { message: '{{item.Name}}' } },
+        },
+      ],
+      edges: [
+        { id: 'e1', source: 's', target: 'set' },
+        { id: 'e2', source: 'set', target: 'loop', sourceHandle: 'stdout', targetHandle: 'in' },
+        { id: 'e3', source: 'loop', target: 'log', sourceHandle: 'item', targetHandle: 'in' },
+      ],
+    }
+    const logs: string[] = []
+    const control = createRunnerControl()
+    const result = await runFlowDocument(
+      doc,
+      {
+        invokeIo: async (req) => ({ id: req.id ?? '1', ok: true }),
+        onProgress: () => {},
+        onLog: (e) => logs.push(e.message),
+        control,
+      },
+      { runId: 'run-for-entities' }
+    )
+    expect(result.status).toBe('done')
+    expect(logs).toEqual(['A', 'B'])
+  })
+
+  test('for expands entity selection across pages via fetchAllEntities', async () => {
+    const doc: FlowDocument = {
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id: 't-for-pages',
+      name: 'for-pages',
+      updatedAt: new Date().toISOString(),
+      nodes: [
+        {
+          id: 's',
+          type: 'manual',
+          position: { x: 0, y: 0 },
+          data: { name: 'Start', config: {} },
+        },
+        {
+          id: 'set',
+          type: 'set',
+          position: { x: 0, y: 40 },
+          data: {
+            name: 'page1',
+            config: {
+              path: 'vars.page',
+              value: JSON.stringify({
+                dataclass: 'CategoryCar',
+                entities: [{ Name: 'OnlyFirstPage' }],
+                pagination: { page: 1, limit: 1, total: 3, hasNext: true },
+                entitySetId: 'ES1',
+                filter: '',
+              }),
+            },
+          },
+        },
+        {
+          id: 'loop',
+          type: 'for',
+          position: { x: 200, y: 40 },
+          data: { name: 'for', config: { source: '' } },
+        },
+        {
+          id: 'log',
+          type: 'log',
+          position: { x: 400, y: 40 },
+          data: { name: 'log', config: { message: '{{item.Name}}' } },
+        },
+      ],
+      edges: [
+        { id: 'e1', source: 's', target: 'set' },
+        { id: 'e2', source: 'set', target: 'loop', sourceHandle: 'stdout', targetHandle: 'in' },
+        { id: 'e3', source: 'loop', target: 'log', sourceHandle: 'item', targetHandle: 'in' },
+      ],
+    }
+    const logs: string[] = []
+    const fetchCalls: Record<string, unknown>[] = []
+    const control = createRunnerControl()
+    const result = await runFlowDocument(
+      doc,
+      {
+        invokeIo: async (req) => {
+          if (req.kind === 'fetchAllEntities') {
+            fetchCalls.push(req.payload)
+            return {
+              id: req.id ?? '1',
+              ok: true,
+              result: {
+                dataclass: 'CategoryCar',
+                entities: [{ Name: 'A' }, { Name: 'B' }, { Name: 'C' }],
+                count: 3,
+              },
+            }
+          }
+          return { id: req.id ?? '1', ok: true }
+        },
+        onProgress: () => {},
+        onLog: (e) => logs.push(e.message),
+        control,
+      },
+      { runId: 'run-for-pages' }
+    )
+    expect(result.status).toBe('done')
+    expect(fetchCalls).toHaveLength(1)
+    expect(fetchCalls[0]?.entitySetId).toBe('ES1')
+    expect(fetchCalls[0]?.dataClass).toBe('CategoryCar')
+    expect(logs).toEqual(['A', 'B', 'C'])
+  })
+
   test('wrapSingleOutput mirrors stdout', () => {
     const node: FlowNode = {
       id: 'n',
@@ -506,5 +657,256 @@ describe('runFlowDocument', () => {
     expect(result.output[0]).toEqual({ status: 201 })
     expect(result.stdout).toEqual({ status: 201 })
     expect(result.input[0]).toBe(1)
+  })
+
+  test('opMap + opTake transform multi-value for emissions', async () => {
+    const doc: FlowDocument = {
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id: 't-ops',
+      name: 'ops',
+      updatedAt: new Date().toISOString(),
+      nodes: [
+        {
+          id: 's',
+          type: 'manual',
+          position: { x: 0, y: 0 },
+          data: { name: 'Start', config: {} },
+        },
+        {
+          id: 'loop',
+          type: 'for',
+          position: { x: 0, y: 40 },
+          data: { name: 'for', config: { source: '5' } },
+        },
+        {
+          id: 'map',
+          type: 'opMap',
+          position: { x: 200, y: 40 },
+          data: { name: 'map', config: { expression: 'Number(item) * 10' } },
+        },
+        {
+          id: 'take',
+          type: 'opTake',
+          position: { x: 400, y: 40 },
+          data: { name: 'take', config: { count: 2 } },
+        },
+        {
+          id: 'log',
+          type: 'log',
+          position: { x: 600, y: 40 },
+          data: { name: 'log', config: { message: '' } },
+        },
+      ],
+      edges: [
+        { id: 'e1', source: 's', target: 'loop' },
+        { id: 'e2', source: 'loop', target: 'map', sourceHandle: 'item', targetHandle: 'in' },
+        { id: 'e3', source: 'map', target: 'take', sourceHandle: 'stdout', targetHandle: 'in' },
+        { id: 'e4', source: 'take', target: 'log', sourceHandle: 'stdout', targetHandle: 'in' },
+      ],
+    }
+    const logs: string[] = []
+    const control = createRunnerControl()
+    const result = await runFlowDocument(
+      doc,
+      {
+        invokeIo: async (req) => ({ id: req.id ?? '1', ok: true }),
+        onProgress: () => {},
+        onLog: (e) => logs.push(e.message),
+        control,
+      },
+      { runId: 'run-ops' }
+    )
+    expect(result.status).toBe('done')
+    expect(logs).toEqual(['0', '10'])
+  })
+
+  test('opFilter drops values', async () => {
+    const doc: FlowDocument = {
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id: 't-filter',
+      name: 'filter',
+      updatedAt: new Date().toISOString(),
+      nodes: [
+        {
+          id: 's',
+          type: 'manual',
+          position: { x: 0, y: 0 },
+          data: { name: 'Start', config: {} },
+        },
+        {
+          id: 'loop',
+          type: 'for',
+          position: { x: 0, y: 40 },
+          data: { name: 'for', config: { source: '4' } },
+        },
+        {
+          id: 'map',
+          type: 'opMap',
+          position: { x: 160, y: 40 },
+          data: { name: 'map', config: { expression: 'Number(item)' } },
+        },
+        {
+          id: 'filt',
+          type: 'opFilter',
+          position: { x: 320, y: 40 },
+          data: { name: 'filter', config: { expression: 'Number(item) % 2 === 0' } },
+        },
+        {
+          id: 'log',
+          type: 'log',
+          position: { x: 480, y: 40 },
+          data: { name: 'log', config: { message: '' } },
+        },
+      ],
+      edges: [
+        { id: 'e1', source: 's', target: 'loop' },
+        // for waits on map (always emits); filter sits downstream and may drop.
+        { id: 'e2', source: 'loop', target: 'map', sourceHandle: 'item', targetHandle: 'in' },
+        { id: 'e3', source: 'map', target: 'filt', sourceHandle: 'stdout', targetHandle: 'in' },
+        { id: 'e4', source: 'filt', target: 'log', sourceHandle: 'stdout', targetHandle: 'in' },
+      ],
+    }
+    const logs: string[] = []
+    const control = createRunnerControl()
+    const result = await runFlowDocument(
+      doc,
+      {
+        invokeIo: async (req) => ({ id: req.id ?? '1', ok: true }),
+        onProgress: () => {},
+        onLog: (e) => logs.push(e.message),
+        control,
+      },
+      { runId: 'run-filter' }
+    )
+    expect(result.status).toBe('done')
+    expect(logs).toEqual(['0', '2'])
+  })
+
+  test('opCombineLatest emits arrays from multiple inputs', async () => {
+    const doc: FlowDocument = {
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id: 't-cl',
+      name: 'cl',
+      updatedAt: new Date().toISOString(),
+      nodes: [
+        {
+          id: 's',
+          type: 'manual',
+          position: { x: 0, y: 0 },
+          data: { name: 'Start', config: {} },
+        },
+        {
+          id: 'a',
+          type: 'set',
+          position: { x: 0, y: 40 },
+          data: { name: 'a', config: { path: 'vars.a', value: '"x"' } },
+        },
+        {
+          id: 'b',
+          type: 'set',
+          position: { x: 0, y: 80 },
+          data: { name: 'b', config: { path: 'vars.b', value: '1' } },
+        },
+        {
+          id: 'cl',
+          type: 'opCombineLatest',
+          position: { x: 200, y: 60 },
+          data: { name: 'cl', config: {} },
+        },
+        {
+          id: 'log',
+          type: 'log',
+          position: { x: 400, y: 60 },
+          data: { name: 'log', config: { message: '' } },
+        },
+      ],
+      edges: [
+        { id: 'e1', source: 's', target: 'a' },
+        { id: 'e2', source: 's', target: 'b' },
+        { id: 'e3', source: 'a', target: 'cl', sourceHandle: 'stdout', targetHandle: 'in' },
+        { id: 'e4', source: 'b', target: 'cl', sourceHandle: 'stdout', targetHandle: 'in2' },
+        { id: 'e5', source: 'cl', target: 'log', sourceHandle: 'stdout', targetHandle: 'in' },
+      ],
+    }
+    const logs: string[] = []
+    const control = createRunnerControl()
+    const result = await runFlowDocument(
+      doc,
+      {
+        invokeIo: async (req) => ({ id: req.id ?? '1', ok: true }),
+        onProgress: () => {},
+        onLog: (e) => logs.push(e.message),
+        control,
+      },
+      { runId: 'run-cl' }
+    )
+    expect(result.status).toBe('done')
+    expect(logs.length).toBeGreaterThanOrEqual(1)
+    // Log short-labels arrays; structured payload is on the last log's data via host — here we only get messages.
+    expect(logs.some((m) => m.startsWith('Array(') || m.startsWith('['))).toBe(true)
+  })
+
+  test('opCount counts flattened emissions', async () => {
+    const doc: FlowDocument = {
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id: 't-count',
+      name: 'count',
+      updatedAt: new Date().toISOString(),
+      nodes: [
+        {
+          id: 's',
+          type: 'manual',
+          position: { x: 0, y: 0 },
+          data: { name: 'Start', config: {} },
+        },
+        {
+          id: 'set',
+          type: 'set',
+          position: { x: 0, y: 40 },
+          data: { name: 'set', config: { path: 'vars.arr', value: '[1,2,3]' } },
+        },
+        {
+          id: 'flat',
+          type: 'opConcatMap',
+          position: { x: 200, y: 40 },
+          data: {
+            name: 'flat',
+            config: { expression: 'Array.isArray(item) ? item : [item]' },
+          },
+        },
+        {
+          id: 'cnt',
+          type: 'opCount',
+          position: { x: 400, y: 40 },
+          data: { name: 'count', config: {} },
+        },
+        {
+          id: 'log',
+          type: 'log',
+          position: { x: 600, y: 40 },
+          data: { name: 'log', config: { message: '' } },
+        },
+      ],
+      edges: [
+        { id: 'e1', source: 's', target: 'set' },
+        { id: 'e2', source: 'set', target: 'flat', sourceHandle: 'stdout', targetHandle: 'in' },
+        { id: 'e3', source: 'flat', target: 'cnt', sourceHandle: 'stdout', targetHandle: 'in' },
+        { id: 'e4', source: 'cnt', target: 'log', sourceHandle: 'stdout', targetHandle: 'in' },
+      ],
+    }
+    const logs: string[] = []
+    const control = createRunnerControl()
+    const result = await runFlowDocument(
+      doc,
+      {
+        invokeIo: async (req) => ({ id: req.id ?? '1', ok: true }),
+        onProgress: () => {},
+        onLog: (e) => logs.push(e.message),
+        control,
+      },
+      { runId: 'run-count' }
+    )
+    expect(result.status).toBe('done')
+    expect(logs).toEqual(['3'])
   })
 })

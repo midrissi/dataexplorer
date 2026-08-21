@@ -16,7 +16,14 @@ export type FlowSessionCallbacks = {
 export function startFlowSession(
   doc: FlowDocument,
   callbacks: FlowSessionCallbacks,
-  options?: { inputs?: Record<string, unknown>; breakpointsActive?: boolean }
+  options?: {
+    inputs?: Record<string, unknown>
+    breakpointsActive?: boolean
+    /** Prior run logs to keep (already truncated to `logLimit`). */
+    seedLog?: FlowRunLogEntry[]
+    /** Max log entries retained (seed + this run). */
+    logLimit?: number
+  }
 ): {
   pause: () => void
   resume: () => void
@@ -35,6 +42,12 @@ export function startFlowSession(
   const control = createRunnerControl({ breakpointsActive: options?.breakpointsActive })
   const startedAt = Date.now()
 
+  const logLimit =
+    typeof options?.logLimit === 'number' && Number.isFinite(options.logLimit)
+      ? Math.max(1, Math.round(options.logLimit))
+      : Number.POSITIVE_INFINITY
+  const seedLog = options?.seedLog ?? []
+
   let state: FlowRunState = {
     runId,
     flowId: doc.id,
@@ -46,12 +59,28 @@ export function startFlowSession(
     total: countExecutableNodes(doc),
     nodeStatus: {},
     startedAt,
-    log: [],
+    log: seedLog.slice(-logLimit),
     nodeOutputs: {},
   }
 
+  let logBuffer: FlowRunLogEntry[] = []
+  let logFlushTimer: ReturnType<typeof setTimeout> | null = null
+
   const pushState = (partial: Partial<FlowRunState>) => {
     state = { ...state, ...partial, nodeStatus: partial.nodeStatus ?? state.nodeStatus }
+    callbacks.onState(state)
+  }
+
+  const flushLogs = () => {
+    if (logFlushTimer != null) {
+      clearTimeout(logFlushTimer)
+      logFlushTimer = null
+    }
+    if (logBuffer.length === 0) return
+    const batch = logBuffer
+    logBuffer = []
+    state = { ...state, log: state.log.concat(batch).slice(-logLimit) }
+    for (const entry of batch) callbacks.onLog(entry)
     callbacks.onState(state)
   }
 
@@ -67,17 +96,21 @@ export function startFlowSession(
       })
     },
     onLog: (entry) => {
-      const full: FlowRunLogEntry = {
-        id: entry.id ?? `log-${Date.now()}`,
+      logBuffer.push({
+        id: entry.id ?? `log-${Date.now()}-${state.log.length + logBuffer.length}`,
         at: entry.at ?? Date.now(),
         nodeId: entry.nodeId,
         level: entry.level,
         message: entry.message,
         data: entry.data,
+      })
+      // Batch UI updates — 1k for→log iterations otherwise freeze the dock.
+      if (logFlushTimer == null) {
+        logFlushTimer = setTimeout(() => {
+          logFlushTimer = null
+          flushLogs()
+        }, 32)
       }
-      state = { ...state, log: [...state.log, full] }
-      callbacks.onLog(full)
-      callbacks.onState(state)
     },
     control,
     yieldTick: async () => {
@@ -98,10 +131,12 @@ export function startFlowSession(
     env,
     inputs: options?.inputs,
   }).then((result) => {
+    flushLogs()
     pushState({
       status: result.status,
       error: result.error,
       currentNodeId: result.status === 'done' ? null : state.currentNodeId,
+      log: state.log,
     })
   })
 
@@ -110,7 +145,6 @@ export function startFlowSession(
     pause: () => {
       control.pause()
       pushState({ status: 'pausing' })
-      // Cooperative pause completes after current node; runner sets paused.
       queueMicrotask(() => {
         if (state.status === 'pausing' || state.status === 'running') {
           pushState({ status: 'paused' })
@@ -123,13 +157,14 @@ export function startFlowSession(
     },
     stop: () => {
       control.stop()
+      flushLogs()
       pushState({ status: 'stopping' })
     },
     step: () => {
       control.stepOnce()
       pushState({ status: 'running' })
     },
-    setBreakpointsActive: (active: boolean) => {
+    setBreakpointsActive: (active) => {
       control.setBreakpointsActive(active)
     },
     areBreakpointsActive: () => control.areBreakpointsActive(),

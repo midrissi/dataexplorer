@@ -45,3 +45,30 @@ export function truncateSummary(text: string, max = 72): string {
 export function asString(value: unknown): string {
   return typeof value === 'string' ? value : value == null ? '' : String(value)
 }
+
+/**
+ * Turn a wire value into a list to iterate (arrays, or REST query `{ entities }`).
+ * Returns null when the value is not a collection (caller should fall back to config).
+ */
+export function coerceToIterable(value: unknown): unknown[] | null {
+  if (value == null) return null
+  if (Array.isArray(value)) return value
+  if (typeof value === 'object') {
+    const obj = value as Record<string, unknown>
+    if (Array.isArray(obj.entities)) return obj.entities
+    const stdout = obj.stdout
+    if (stdout && typeof stdout === 'object' && !Array.isArray(stdout)) {
+      const nested = (stdout as Record<string, unknown>).entities
+      if (Array.isArray(nested)) return nested
+    }
+    if (Array.isArray(obj.output)) {
+      const first = obj.output[0]
+      if (Array.isArray(first)) return first
+      if (first && typeof first === 'object') {
+        const ents = (first as Record<string, unknown>).entities
+        if (Array.isArray(ents)) return ents
+      }
+    }
+  }
+  return null
+}

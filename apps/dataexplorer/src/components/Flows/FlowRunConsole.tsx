@@ -2,7 +2,7 @@ import { Button, cn, ScrollArea } from '@4d/ui'
 import { CodeEditor, type CodeEditorInstance } from '@4d/ui/code-editor'
 import { CornerDownLeft, Eye, Loader2, Pencil, Play, Plus, Trash2 } from 'lucide-react'
 import type * as MonacoEditor from 'monaco-editor'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ObjectTree } from '~/components/Console/ObjectTree'
 import { TerminalOutputRow } from '~/components/Terminal/TerminalOutputRow'
 import { TerminalResultCell } from '~/components/Terminal/TerminalResultCell'
@@ -20,7 +20,7 @@ import { getFlowsUi, saveFlowsUi } from '~/lib/storage'
 import { formatTerminalResult } from '~/lib/terminal'
 import type { TerminalLogLevel } from '~/lib/terminal/execute-snippet'
 import { useActiveFlow, useFlowIsRunning, useFlowRun } from '~/store/flows'
-import { useCodeEditorPrefs, useUpdateCodeEditorPrefs } from '~/store/settings'
+import { useCodeEditorPrefs, useFlowLogsLimit, useUpdateCodeEditorPrefs } from '~/store/settings'
 import type { TerminalOutputCell } from '~/store/terminal'
 import { FlowDebugStatus, FlowDebugToolbar } from './FlowDebugToolbar'
 
@@ -295,6 +295,7 @@ export function FlowRunConsole() {
   const flowId = flow?.id
   const prefs = useCodeEditorPrefs()
   const updatePrefs = useUpdateCodeEditorPrefs()
+  const flowLogsLimit = useFlowLogsLimit()
 
   const editorRef = useRef<CodeEditorInstance | null>(null)
   const extraLibRef = useRef<{ dispose: () => void } | null>(null)
@@ -303,6 +304,8 @@ export function FlowRunConsole() {
   const historyCursorRef = useRef(-1)
   const runningRef = useRef(false)
   const outputEndRef = useRef<HTMLDivElement>(null)
+  const feedScrollRef = useRef<HTMLDivElement>(null)
+  const stickToBottomRef = useRef(true)
   const runRef = useRef(run)
   const evaluateRef = useRef<(source: string) => Promise<void>>(async () => {})
 
@@ -312,6 +315,11 @@ export function FlowRunConsole() {
   const [evaluating, setEvaluating] = useState(false)
   const [evalOutput, setEvalOutput] = useState<FeedCell[]>([])
   const [extraHeight, setExtraHeight] = useState(0)
+
+  const pushEvalCells = (cells: FeedCell | FeedCell[]) => {
+    const batch = Array.isArray(cells) ? cells : [cells]
+    setEvalOutput((prev) => [...prev, ...batch].slice(-flowLogsLimit))
+  }
 
   runRef.current = run
 
@@ -328,8 +336,12 @@ export function FlowRunConsole() {
       if (a.timestamp !== b.timestamp) return a.timestamp - b.timestamp
       return a.id.localeCompare(b.id)
     })
-    return merged
-  }, [run?.log, evalOutput])
+    return merged.slice(-flowLogsLimit)
+  }, [run?.log, evalOutput, flowLogsLimit])
+
+  useEffect(() => {
+    setEvalOutput((prev) => (prev.length > flowLogsLimit ? prev.slice(-flowLogsLimit) : prev))
+  }, [flowLogsLimit])
 
   useEffect(() => {
     if (!flowId) {
@@ -346,8 +358,31 @@ export function FlowRunConsole() {
     setDraft('')
   }, [])
 
+  const lastFeedId = feed[feed.length - 1]?.id
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-run when a new feed cell appears
+  useLayoutEffect(() => {
+    if (!stickToBottomRef.current) return
+    const viewport = feedScrollRef.current?.querySelector(
+      '[data-radix-scroll-area-viewport]'
+    ) as HTMLElement | null
+    if (viewport) {
+      viewport.scrollTop = viewport.scrollHeight
+      return
+    }
+    outputEndRef.current?.scrollIntoView({ block: 'end' })
+  }, [lastFeedId])
+
   useEffect(() => {
-    outputEndRef.current?.scrollIntoView({ block: 'nearest' })
+    const viewport = feedScrollRef.current?.querySelector(
+      '[data-radix-scroll-area-viewport]'
+    ) as HTMLElement | null
+    if (!viewport) return
+    const onScroll = () => {
+      stickToBottomRef.current =
+        viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 48
+    }
+    viewport.addEventListener('scroll', onScroll, { passive: true })
+    return () => viewport.removeEventListener('scroll', onScroll)
   }, [])
 
   useEffect(() => {
@@ -412,10 +447,7 @@ export function FlowRunConsole() {
     runningRef.current = true
     setEvaluating(true)
     const now = Date.now()
-    setEvalOutput((prev) => [
-      ...prev,
-      { id: makeId(), timestamp: now, kind: 'input', source: trimmed },
-    ])
+    pushEvalCells({ id: makeId(), timestamp: now, kind: 'input', source: trimmed })
     pushHistory(trimmed)
     historyCursorRef.current = -1
     setDraft('')
@@ -424,50 +456,41 @@ export function FlowRunConsole() {
       const bindings = buildRunEvaluateBindings(currentRun)
       const result = await runEvaluateCode(trimmed, bindings)
       for (const entry of result.logs) {
-        setEvalOutput((prev) => [
-          ...prev,
-          {
-            id: makeId(),
-            timestamp: Date.now(),
-            kind: 'log',
-            logLevel:
-              entry.level === 'error'
-                ? 'error'
-                : entry.level === 'warn'
-                  ? 'warn'
-                  : entry.level === 'info'
-                    ? 'info'
-                    : 'log',
-            formatted: formatTerminalResult(entry.args.length === 1 ? entry.args[0] : entry.args),
-          },
-        ])
+        pushEvalCells({
+          id: makeId(),
+          timestamp: Date.now(),
+          kind: 'log',
+          logLevel:
+            entry.level === 'error'
+              ? 'error'
+              : entry.level === 'warn'
+                ? 'warn'
+                : entry.level === 'info'
+                  ? 'info'
+                  : 'log',
+          formatted: formatTerminalResult(entry.args.length === 1 ? entry.args[0] : entry.args),
+        })
       }
       if (result.ok) {
-        setEvalOutput((prev) => [
-          ...prev,
-          {
-            id: makeId(),
-            timestamp: Date.now(),
-            kind: 'result',
-            formatted: formatTerminalResult(result.value),
-          },
-        ])
+        pushEvalCells({
+          id: makeId(),
+          timestamp: Date.now(),
+          kind: 'result',
+          formatted: formatTerminalResult(result.value),
+        })
       } else {
-        setEvalOutput((prev) => [
-          ...prev,
-          {
-            id: makeId(),
-            timestamp: Date.now(),
+        pushEvalCells({
+          id: makeId(),
+          timestamp: Date.now(),
+          kind: 'error',
+          errorMessage: result.error,
+          formatted: {
             kind: 'error',
-            errorMessage: result.error,
-            formatted: {
-              kind: 'error',
-              label: 'Error',
-              message: result.error,
-              value: result.error,
-            },
+            label: 'Error',
+            message: result.error,
+            value: result.error,
           },
-        ])
+        })
       }
     } finally {
       runningRef.current = false
@@ -677,7 +700,7 @@ export function FlowRunConsole() {
           </div>
         ) : null}
 
-        <ScrollArea className="min-h-0 flex-1">
+        <ScrollArea ref={feedScrollRef} className="min-h-0 flex-1">
           {feed.length === 0 ? (
             <p className="px-1.5 py-1 text-[11px] text-muted-foreground leading-snug">
               {debugging ? t('flows.runConsoleIdle') : t('flows.noLogYet')}
@@ -691,7 +714,7 @@ export function FlowRunConsole() {
                   isFirstOfRun={cell.kind === 'input' && index > 0}
                 />
               ))}
-              <div ref={outputEndRef} />
+              <div ref={outputEndRef} aria-hidden />
             </ul>
           )}
         </ScrollArea>

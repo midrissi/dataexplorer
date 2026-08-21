@@ -12,6 +12,7 @@ import { logBlock } from './log'
 import { manualBlock } from './manual'
 import { methodBlock } from './method'
 import { noteBlock } from './note'
+import { OPERATOR_BLOCKS } from './operators'
 import { __resetFlowBlockRegistryForTests, registerFlowBlock } from './registry'
 import { setBlock } from './set'
 import type { FlowBlockDefinition } from './types'
@@ -35,6 +36,7 @@ const BUILTIN_BLOCKS: FlowBlockDefinition[] = [
   purgeBlock,
   csvBlock,
   aiBlock,
+  ...OPERATOR_BLOCKS,
 ]
 
 let builtinsRegistered = false
@@ -91,6 +93,7 @@ export type {
   FlowBlockExecCtx,
   FlowBlockExecResult,
   FlowBlockHost,
+  FlowBlockStreamCtx,
   RegisterFlowBlockOptions,
 } from './types'
 

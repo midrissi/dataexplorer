@@ -8,6 +8,20 @@ import type { FlowBlockDefinition } from './types'
 
 const TEMPLATE_RE = /\{\{\s*([^}]+?)\s*\}\}/g
 
+/** Short label for console message — avoid JSON.stringify of large entities. */
+function shortLogLabel(data: unknown): string {
+  if (data == null) return ''
+  if (typeof data === 'string') return data
+  if (typeof data !== 'object') return String(data)
+  if (Array.isArray(data)) return `Array(${data.length})`
+  const o = data as Record<string, unknown>
+  const key = o.__KEY ?? o.id
+  const dc = o.__DATACLASS ?? o.dataclass
+  if (key != null && typeof dc === 'string' && dc) return `${dc}(${key})`
+  if (key != null) return `entity(${key})`
+  return 'Object'
+}
+
 export const logBlock: FlowBlockDefinition = {
   type: 'log',
   category: 'misc',
@@ -56,12 +70,7 @@ export const logBlock: FlowBlockDefinition = {
     let data: unknown
     if (!message.trim() && ctx.ports.inputs.in !== undefined) {
       data = ctx.ports.inputs.in
-      message =
-        typeof data === 'string'
-          ? data
-          : data !== null && typeof data === 'object'
-            ? JSON.stringify(data)
-            : String(data)
+      message = shortLogLabel(data)
     } else if (objects.length === 1) {
       data = objects[0]
     } else if (objects.length > 1) {

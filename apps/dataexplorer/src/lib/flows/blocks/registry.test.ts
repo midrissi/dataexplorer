@@ -52,6 +52,8 @@ describe('flow block registry', () => {
   test('csv block is client-only and in the palette', () => {
     expect(getFlowBlock('csv')?.clientOnly).toBe(true)
     expect(CLIENT_ONLY_NODE_TYPES.has('csv')).toBe(true)
+    expect(CLIENT_ONLY_NODE_TYPES.has('opCombineLatest')).toBe(true)
+    expect(getFlowBlock('opZip')?.clientOnly).toBe(true)
     expect(listPaletteBlocks().map((b) => b.type)).toContain('csv')
     const cfg = defaultConfigForType('csv')
     expect(cfg.imports).toBeDefined()

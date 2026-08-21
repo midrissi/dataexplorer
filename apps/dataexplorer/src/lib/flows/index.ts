@@ -51,6 +51,7 @@ export type {
   FlowBlockEditorProps,
   FlowBlockExecCtx,
   FlowBlockExecResult,
+  FlowBlockStreamCtx,
 } from './blocks'
 export {
   defaultConfigForType,

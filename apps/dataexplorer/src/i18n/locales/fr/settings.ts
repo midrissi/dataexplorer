@@ -165,6 +165,13 @@ export const settings = {
     treatZeroRelationKeyAsNull: 'Traiter la clé de relation 0 comme vide',
     treatZeroRelationKeyAsNullHelp:
       '4D stocke souvent un enregistrement lié vide avec la clé 0. Afficher ces relations comme nulles au lieu de les charger.',
+    misc: 'Divers',
+    flowLogsLimit: 'Limite des logs de flux',
+    flowLogsLimitHelp:
+      'Conserver les N dernières entrées de l’onglet Log des flux entre les exécutions. Les plus anciennes sont abandonnées.',
+    consoleLimit: 'Limite de la console',
+    consoleLimitHelp:
+      'Conserver les N dernières entrées du panneau Console. Les plus anciennes sont abandonnées.',
     save: 'Enregistrer',
     aiSetup: 'Configuration IA',
     aiSetupDescription:

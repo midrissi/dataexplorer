@@ -1,10 +1,11 @@
-import { getFlowBlock } from '~/lib/flows/blocks'
+import { getFlowBlock, listFlowBlocks } from '~/lib/flows/blocks'
 import type { FlowBlockEditorProps } from '~/lib/flows/blocks/types'
 import { FlowHttpNodeEditor } from '../FlowHttpNodeEditor'
 import { FlowMethodNodeEditor } from '../FlowMethodNodeEditor'
 import { AiBlockEditor } from './AiBlockEditor'
 import { CsvBlockEditor } from './CsvBlockEditor'
 import { NoteBlockEditor } from './NoteBlockEditor'
+import { OperatorBlockEditor } from './OperatorBlockEditor'
 import { PurgeBlockEditor } from './PurgeBlockEditor'
 import { QueryBlockEditor } from './QueryBlockEditor'
 
@@ -53,6 +54,18 @@ export function attachFlowBlockEditors(): void {
 
   const query = getFlowBlock('query')
   if (query) query.ConfigEditor = QueryBlockEditor
+
+  for (const block of listFlowBlocks().filter((b) => b.type.startsWith('op'))) {
+    const cfg = block.defaultConfig()
+    const needsEditor =
+      'expression' in cfg ||
+      'count' in cfg ||
+      'ms' in cfg ||
+      'message' in cfg ||
+      'seed' in cfg ||
+      'startEvery' in cfg
+    if (needsEditor) block.ConfigEditor = OperatorBlockEditor
+  }
 
   attached = true
 }

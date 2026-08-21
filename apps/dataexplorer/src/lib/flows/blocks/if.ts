@@ -1,4 +1,6 @@
 import { GitBranch } from 'lucide-react'
+import { finalize, of } from 'rxjs'
+import { concatMap } from 'rxjs/operators'
 import { runEvaluateCode } from '../evaluate'
 import { wrapSingleOutput } from '../ports'
 import type { IfConfig } from '../types'
@@ -25,6 +27,35 @@ export const ifBlock: FlowBlockDefinition = {
   configEntries: (config) => {
     const expression = asString(config.expression).trim()
     return expression ? [{ key: 'expression', value: expression }] : []
+  },
+  run: (node, ctx) => {
+    const in$ = ctx.inputs.in ?? of(undefined)
+    return in$
+      .pipe(
+        concatMap(async (value) => {
+          if (ctx.host.control.isStopRequested()) throw new Error('__FLOW_STOPPED__')
+          const gate = await ctx.host.control.waitIfPaused()
+          if (gate === 'stop') throw new Error('__FLOW_STOPPED__')
+
+          const ports = ctx.refreshPorts()
+          const cfg = asConfig<IfConfig>(node)
+          const expr = cfg.expression ?? 'false'
+          const evalResult = await runEvaluateCode(expr, ctx.evaluateBindings() as never)
+          if (!evalResult.ok) throw new Error(evalResult.error)
+          const truthy = Boolean(evalResult.value)
+          const handle = truthy ? 'true' : 'false'
+          // Preserve snapshot shape for tooling; emit the inbound value on the branch port.
+          wrapSingleOutput(node, truthy, ports, handle)
+          ctx.emit(handle, value !== undefined ? value : truthy)
+        }),
+        finalize(() => ctx.complete())
+      )
+      .subscribe({
+        error: (err) => {
+          ctx.log('error', err instanceof Error ? err.message : String(err), node.id)
+          ctx.complete()
+        },
+      })
   },
   execute: async (node, ctx) => {
     const cfg = asConfig<IfConfig>(node)

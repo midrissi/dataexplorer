@@ -30,6 +30,50 @@ export type BuiltinFlowNodeType =
   | 'log'
   | 'note'
   | 'ai'
+  | 'opMap'
+  | 'opScan'
+  | 'opReduce'
+  | 'opConcatMap'
+  | 'opMergeMap'
+  | 'opSwitchMap'
+  | 'opExhaustMap'
+  | 'opBufferCount'
+  | 'opBufferTime'
+  | 'opPairwise'
+  | 'opToArray'
+  | 'opFilter'
+  | 'opTake'
+  | 'opTakeLast'
+  | 'opTakeWhile'
+  | 'opSkip'
+  | 'opSkipWhile'
+  | 'opDistinct'
+  | 'opDebounce'
+  | 'opThrottle'
+  | 'opSample'
+  | 'opAudit'
+  | 'opFirst'
+  | 'opLast'
+  | 'opElementAt'
+  | 'opIgnoreElements'
+  | 'opMerge'
+  | 'opCombineLatest'
+  | 'opConcat'
+  | 'opZip'
+  | 'opWithLatestFrom'
+  | 'opStartWith'
+  | 'opRace'
+  | 'opForkJoin'
+  | 'opTap'
+  | 'opDelay'
+  | 'opTimeout'
+  | 'opDefaultIfEmpty'
+  | 'opCount'
+  | 'opMax'
+  | 'opMin'
+  | 'opEvery'
+  | 'opCatchError'
+  | 'opRetry'
 
 /** Node type on documents — builtins plus registered external block ids. */
 export type FlowNodeType = BuiltinFlowNodeType | (string & {})
@@ -162,6 +206,7 @@ export type FlowIoKind =
   | 'update'
   | 'purge'
   | 'query'
+  | 'fetchAllEntities'
   | 'file'
   | 'csvImport'
   | 'awaitJob'
@@ -366,6 +411,50 @@ export const BUILTIN_FLOW_NODE_TYPES: BuiltinFlowNodeType[] = [
   'log',
   'note',
   'ai',
+  'opMap',
+  'opScan',
+  'opReduce',
+  'opConcatMap',
+  'opMergeMap',
+  'opSwitchMap',
+  'opExhaustMap',
+  'opBufferCount',
+  'opBufferTime',
+  'opPairwise',
+  'opToArray',
+  'opFilter',
+  'opTake',
+  'opTakeLast',
+  'opTakeWhile',
+  'opSkip',
+  'opSkipWhile',
+  'opDistinct',
+  'opDebounce',
+  'opThrottle',
+  'opSample',
+  'opAudit',
+  'opFirst',
+  'opLast',
+  'opElementAt',
+  'opIgnoreElements',
+  'opMerge',
+  'opCombineLatest',
+  'opConcat',
+  'opZip',
+  'opWithLatestFrom',
+  'opStartWith',
+  'opRace',
+  'opForkJoin',
+  'opTap',
+  'opDelay',
+  'opTimeout',
+  'opDefaultIfEmpty',
+  'opCount',
+  'opMax',
+  'opMin',
+  'opEvery',
+  'opCatchError',
+  'opRetry',
 ]
 
 /** @deprecated Prefer getFlowNodeTypes() from the block registry after builtins load. */
@@ -383,4 +472,54 @@ export const EXECUTABLE_NODE_TYPES = new Set<string>(
  * Client-only types — prefer isClientOnlyFlowNodeType().
  * Seeded with known builtins; registry registration keeps this in sync.
  */
-export const CLIENT_ONLY_NODE_TYPES = new Set<string>(['evaluate', 'http', 'file', 'csv', 'ai'])
+export const CLIENT_ONLY_NODE_TYPES = new Set<string>([
+  'evaluate',
+  'http',
+  'file',
+  'csv',
+  'ai',
+  'opMap',
+  'opScan',
+  'opReduce',
+  'opConcatMap',
+  'opMergeMap',
+  'opSwitchMap',
+  'opExhaustMap',
+  'opBufferCount',
+  'opBufferTime',
+  'opPairwise',
+  'opToArray',
+  'opFilter',
+  'opTake',
+  'opTakeLast',
+  'opTakeWhile',
+  'opSkip',
+  'opSkipWhile',
+  'opDistinct',
+  'opDebounce',
+  'opThrottle',
+  'opSample',
+  'opAudit',
+  'opFirst',
+  'opLast',
+  'opElementAt',
+  'opIgnoreElements',
+  'opMerge',
+  'opCombineLatest',
+  'opConcat',
+  'opZip',
+  'opWithLatestFrom',
+  'opStartWith',
+  'opRace',
+  'opForkJoin',
+  'opTap',
+  'opDelay',
+  'opTimeout',
+  'opDefaultIfEmpty',
+  'opCount',
+  'opMax',
+  'opMin',
+  'opEvery',
+  'opCatchError',
+  'opRetry',
+])

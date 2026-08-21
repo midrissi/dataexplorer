@@ -517,12 +517,12 @@ export function FlowInspector({
         </FlowInspectorField>
       ) : null}
       {!ConfigEditor && node.type === 'for' ? (
-        <FlowInspectorField label={t('flows.forSource')}>
+        <FlowInspectorField label={t('flows.forSource')} hint={t('flows.forSourceHint')}>
           <Input
             className="h-7 font-mono text-[11px]"
             value={String(node.data.config.source ?? '')}
             onChange={(e) => patchConfig({ source: e.target.value })}
-            placeholder={t('flows.forSource')}
+            placeholder="3 | [1,2] | {{…}}"
           />
         </FlowInspectorField>
       ) : null}
