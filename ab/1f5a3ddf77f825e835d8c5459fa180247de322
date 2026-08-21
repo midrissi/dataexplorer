@@ -1,0 +1,126 @@
+apps/dataexplorer/src/i18n/locales/en/flows.ts
+  s_4dd6d8e38d265b::t_d7148f007f971e 42,45-65
+  s_4dd6d8e38d265b::t_4ee3c73ebf4fa0 16
+apps/dataexplorer/src/lib/flows/ai-config-normalize.ts
+  s_4dd6d8e38d265b::t_e22da6af9ad436 126,129,132
+  s_4dd6d8e38d265b::t_1544d5187f8fa7 1-32,34-77,87-125,139-144,146-147
+  s_4dd6d8e38d265b::t_7a9616ea2f02e8 127-128,130-131,133-138,145
+  s_4dd6d8e38d265b::t_fa5325db8ec2fc 33
+  s_4dd6d8e38d265b::t_559dcaea7674e1 78
+  s_4dd6d8e38d265b::t_7d5698c77c3007 79-86
+apps/dataexplorer/src/components/MethodExecutor/detect-method-result.ts
+  s_4dd6d8e38d265b::t_21f2c85e2f2dcb 102-137
+apps/dataexplorer/src/lib/flows/ai-peek.ts
+  s_4dd6d8e38d265b::t_6a5241ad2fac6d 1-36
+  s_4dd6d8e38d265b::t_b748ba97af5819 37-39
+apps/dataexplorer/src/components/Flows/FlowLibrary.tsx
+  s_4dd6d8e38d265b::t_6034c736c22651 7,15
+apps/dataexplorer/src/assistant/flow-tools/system-prompt.md
+  s_4dd6d8e38d265b::t_93d0bbf8ae7fe3 1-5,7,10-12,16,18,35-36,38-40
+  s_4dd6d8e38d265b::t_c40f5002c73383 6,8-9,24-27,29,31-34,37
+  s_4dd6d8e38d265b::t_dc77a503efc0ae 13-15,17,19-23,28,30
+apps/dataexplorer/src/lib/flows/query-config.ts
+  s_4dd6d8e38d265b::t_c8fbed58d72b31 39-40,49
+apps/dataexplorer/src/lib/flows/ui-state.test.ts
+  s_4dd6d8e38d265b::t_b58026406defda 27-28
+  s_4dd6d8e38d265b::t_083bf5ea96cb9b 10
+apps/dataexplorer/src/components/Flows/FlowsEditorDock.tsx
+  s_4dd6d8e38d265b::t_8d5eb98e1fbb58 44-45,58-59
+  s_4dd6d8e38d265b::t_844f18b9e30aee 12-20,29-30
+  s_4dd6d8e38d265b::t_dcebc869edb35b 98,101-103
+  s_4dd6d8e38d265b::t_e0247709ef7251 145-149
+  s_4dd6d8e38d265b::t_93f5063b8cf2d2 82-83,86-87,90-91,94-95,99-100
+apps/dataexplorer/src/components/SavedListPanel/SavedListRow.tsx
+  s_4dd6d8e38d265b::t_4a66c89ddd77a3 2,24,54,67-68,113,118-119
+  s_4dd6d8e38d265b::t_fc272de8147746 1,23,25,52-53,55,69,108-112,114-117,120
+  s_4dd6d8e38d265b::t_604b2fbbe832fd 121-122
+apps/dataexplorer/src/assistant/flow-tools/config.ts
+  s_4dd6d8e38d265b::t_ceee55a2c96d6c 1-91
+apps/dataexplorer/src/components/MethodExecutor/detect-method-result.test.ts
+  s_4dd6d8e38d265b::t_cf23ca905c94d7 68-84
+apps/dataexplorer/src/components/Flows/FlowsAiChat.tsx
+  s_4dd6d8e38d265b::t_22adf78e5bb7f1 24
+  s_4dd6d8e38d265b::t_44e0351e2deb10 1-8,10-12,15-19,21-23,25-29
+  s_4dd6d8e38d265b::t_c54806addedcb8 9,13-14
+  s_4dd6d8e38d265b::t_26dc46ec917cc2 20
+apps/dataexplorer/src/i18n/locales/es/flows.ts
+  s_4dd6d8e38d265b::t_30d6d07228f1a6 16
+  s_4dd6d8e38d265b::t_3190f36063a0b3 42,45-66
+apps/dataexplorer/src/lib/flows/ui-state.ts
+  s_4dd6d8e38d265b::t_af6f92d0b47e23 3
+  s_4dd6d8e38d265b::t_625afe42633de7 38
+apps/dataexplorer/src/assistant/flow-tools/trusted.ts
+  s_4dd6d8e38d265b::t_9836c83ee74363 1-75
+  s_4dd6d8e38d265b::t_90e2a8abfccefb 76-78
+apps/dataexplorer/src/lib/flows/ai-patch.ts
+  s_4dd6d8e38d265b::t_fede26a72ce0ea 157
+  s_4dd6d8e38d265b::t_705dd74c4201f9 343-348
+  s_4dd6d8e38d265b::t_805fccca6a8dd3 186-188,195
+  s_4dd6d8e38d265b::t_f71d0a5a2ff66a 341,349-353
+  s_4dd6d8e38d265b::t_c74edcd0732cc8 189,197,212,216-217,219-221,223-229,236,242-247
+  s_4dd6d8e38d265b::t_0c714d4fef23d9 63-73
+  s_4dd6d8e38d265b::t_38e92609a0f7e0 3-5,9-62,74-156,158-185,190-194,196,198-211,213-215,218,222,230-235,237-241,248-297,299-306,309-313,316-334,336-340,342,359-360,362-374
+  s_4dd6d8e38d265b::t_1393476b88b720 307-308,314-315
+  s_4dd6d8e38d265b::t_3421ac1743ff05 335,354-358,361
+  s_4dd6d8e38d265b::t_8a0f4642b3b35c 6-8
+  s_4dd6d8e38d265b::t_8c4a24cc4ba1bc 375-385
+  s_4dd6d8e38d265b::t_16dd36fa3ede56 2
+  s_4dd6d8e38d265b::t_eb2c5d505cdae2 1
+  s_4dd6d8e38d265b::t_10b862f276389f 298
+apps/dataexplorer/src/components/Flows/FlowLibraryRow.tsx
+  s_4dd6d8e38d265b::t_dc2b575b5dd9e0 6
+  s_4dd6d8e38d265b::t_6902857843b960 120
+  s_4dd6d8e38d265b::t_90bf4153e82e09 119,121
+apps/dataexplorer/src/assistant/flow-tools/index.ts
+  s_4dd6d8e38d265b::t_681bcf01997843 1-2
+apps/dataexplorer/src/lib/flows/ai-patch.test.ts
+  s_4dd6d8e38d265b::t_ae85b882b9d2f7 1-111
+  s_4dd6d8e38d265b::t_fbb2878dd43140 112-113
+apps/dataexplorer/src/assistant/flow-tools/registry.ts
+  s_4dd6d8e38d265b::t_d3eaf36ac325a4 110,112-115,118-120
+  s_4dd6d8e38d265b::t_e5892fbd19896f 193,196
+  s_4dd6d8e38d265b::t_a15d2646705f07 1,3-6,8-10,12-18,21-109,111,121-192,194-195,197-341,343-376
+  s_4dd6d8e38d265b::t_b8d141d704bfe6 11
+  s_4dd6d8e38d265b::t_960c5f151a23c0 116-117
+  s_4dd6d8e38d265b::t_82cc1add950e46 377-380
+  s_4dd6d8e38d265b::t_0a6abd1fb0ff96 19-20
+  s_4dd6d8e38d265b::t_decfae6bc746fa 2
+  s_4dd6d8e38d265b::t_1d9e167d94bf14 7
+  s_4dd6d8e38d265b::t_9a06a557b5d665 342
+apps/dataexplorer/src/lib/flows/ai-config-normalize.test.ts
+  s_4dd6d8e38d265b::t_803f18dcfdb5e6 66-78
+  s_4dd6d8e38d265b::t_2a9b9111fbd797 1,3-64,79-96
+  s_4dd6d8e38d265b::t_ffa92def31e89d 2
+  s_4dd6d8e38d265b::t_3adb609b627b84 65
+apps/dataexplorer/src/lib/flows/ai-peek.test.ts
+  s_4dd6d8e38d265b::t_be3badc61a43b7 1-27
+apps/dataexplorer/src/components/Flows/FlowsWorkspace.tsx
+  s_4dd6d8e38d265b::t_892b073efde295 338-339
+  s_4dd6d8e38d265b::t_7a3c05f832b77a 236-242
+  s_4dd6d8e38d265b::t_23ffc6cf4006d0 50
+  s_4dd6d8e38d265b::t_bfe67ba2f4060a 2,18
+apps/dataexplorer/src/i18n/locales/fr/flows.ts
+  s_4dd6d8e38d265b::t_16a1dee15214b9 42,45-65
+  s_4dd6d8e38d265b::t_869754ed7c725b 16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "ab1f5a3ddf77f825e835d8c5459fa180247de322",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_4dd6d8e38d265b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ea36ed5d-eb0d-461f-b312-6c2094a961a3",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
