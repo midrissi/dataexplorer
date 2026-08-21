@@ -26,6 +26,11 @@ export const flows = {
     resume: 'Reprendre',
     stop: 'Arrêter',
     step: 'Pas à pas',
+    deactivateBreakpoints: 'Désactiver les points d’arrêt',
+    activateBreakpoints: 'Activer les points d’arrêt',
+    deactivateBreakpointsHint:
+      'Ignorer les points d’arrêt jusqu’à réactivation (le pas à pas s’arrête toujours).',
+    activateBreakpointsHint: 'S’arrêter à nouveau aux points d’arrêt.',
     runOnServer: 'Exécuter sur le serveur',
     runOnServerUnavailable:
       'Cette base n’expose pas FlowRunner, ou le flux nécessite des nœuds client.',
@@ -112,8 +117,7 @@ export const flows = {
     watchRemove: 'Supprimer la surveillance',
     watchPlaceholder: 'inputs.in',
     watchEmpty: '—',
-    watchEmptyList:
-      'Aucune surveillance. Ajoutez une expression à suivre pendant le débogage.',
+    watchEmptyList: 'Aucune surveillance. Ajoutez une expression à suivre pendant le débogage.',
     openFlows: 'Ouvrir les flux',
     blockId: 'Id du bloc',
     blockIdHint: 'Utilisé dans les modèles : nodes.<id>…',

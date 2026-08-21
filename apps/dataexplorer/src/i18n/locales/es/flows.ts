@@ -25,7 +25,12 @@ export const flows = {
     pause: 'Pausa',
     resume: 'Reanudar',
     stop: 'Detener',
-    step: 'Paso',
+    step: 'Paso a paso',
+    deactivateBreakpoints: 'Desactivar puntos de interrupción',
+    activateBreakpoints: 'Activar puntos de interrupción',
+    deactivateBreakpointsHint:
+      'Omitir puntos de interrupción hasta reactivarlos (paso a paso sigue pausando).',
+    activateBreakpointsHint: 'Detenerse de nuevo en los puntos de interrupción.',
     runOnServer: 'Ejecutar en el servidor',
     runOnServerUnavailable:
       'Esta base no expone FlowRunner, o el flujo necesita nodos solo cliente.',
@@ -112,8 +117,7 @@ export const flows = {
     watchRemove: 'Eliminar observación',
     watchPlaceholder: 'inputs.in',
     watchEmpty: '—',
-    watchEmptyList:
-      'Sin observaciones. Añade una expresión para seguirla mientras depuras.',
+    watchEmptyList: 'Sin observaciones. Añade una expresión para seguirla mientras depuras.',
     openFlows: 'Abrir flujos',
     blockId: 'Id del bloque',
     blockIdHint: 'Usado en plantillas como nodes.<id>…',

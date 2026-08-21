@@ -16,12 +16,14 @@ export type FlowSessionCallbacks = {
 export function startFlowSession(
   doc: FlowDocument,
   callbacks: FlowSessionCallbacks,
-  options?: { inputs?: Record<string, unknown> }
+  options?: { inputs?: Record<string, unknown>; breakpointsActive?: boolean }
 ): {
   pause: () => void
   resume: () => void
   stop: () => void
   step: () => void
+  setBreakpointsActive: (active: boolean) => void
+  areBreakpointsActive: () => boolean
   runId: string
   done: Promise<void>
 } {
@@ -30,7 +32,7 @@ export function startFlowSession(
       ? crypto.randomUUID()
       : `run-${Date.now()}`
 
-  const control = createRunnerControl()
+  const control = createRunnerControl({ breakpointsActive: options?.breakpointsActive })
   const startedAt = Date.now()
 
   let state: FlowRunState = {
@@ -127,6 +129,10 @@ export function startFlowSession(
       control.stepOnce()
       pushState({ status: 'running' })
     },
+    setBreakpointsActive: (active: boolean) => {
+      control.setBreakpointsActive(active)
+    },
+    areBreakpointsActive: () => control.areBreakpointsActive(),
     done,
   }
 }

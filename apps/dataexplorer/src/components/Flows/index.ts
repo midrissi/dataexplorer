@@ -1,4 +1,5 @@
 export { FlowCanvas } from './FlowCanvas'
+export { FlowDebugToolbar } from './FlowDebugToolbar'
 export { FlowHttpNodeEditor } from './FlowHttpNodeEditor'
 export { FlowInspector } from './FlowInspector'
 export { FlowLibrary } from './FlowLibrary'

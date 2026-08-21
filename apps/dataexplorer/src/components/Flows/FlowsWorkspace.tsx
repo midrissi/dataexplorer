@@ -109,7 +109,12 @@ export function FlowsWorkspace() {
   }, [selectedNodeId, selectedEdgeId])
 
   useEffect(() => {
-    if (run?.status === 'running' || run?.status === 'error') {
+    if (
+      run?.status === 'running' ||
+      run?.status === 'paused' ||
+      run?.status === 'pausing' ||
+      run?.status === 'error'
+    ) {
       setUi((prev) => {
         if (prev.dockTab === 'log') return prev
         const next = { ...prev, dockTab: 'log' as const }
@@ -192,7 +197,6 @@ export function FlowsWorkspace() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <FlowRunToolbar />
       <div className="flex min-h-0 flex-1">
         <FlowLibrary width={ui.libraryWidth} />
         <ResizableHandle
@@ -238,7 +242,7 @@ export function FlowsWorkspace() {
                   onValueChange={(v) => setDockTab(v as FlowsDockTab)}
                   className="flex min-h-0 flex-1 flex-col"
                 >
-                  <div className="flex items-center border-b px-2">
+                  <div className="flex items-center gap-2 border-b px-2">
                     <TabsList className="h-8 bg-transparent p-0">
                       <TabsTrigger value="inspector" className="h-8 px-3 text-xs">
                         {t('flows.dockInspector')}
@@ -247,6 +251,7 @@ export function FlowsWorkspace() {
                         {t('flows.dockLog')}
                       </TabsTrigger>
                     </TabsList>
+                    <FlowRunToolbar />
                   </div>
                   <TabsContent
                     value="inspector"

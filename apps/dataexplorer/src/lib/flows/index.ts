@@ -7,9 +7,9 @@ import {
   serializeFlowDocument,
 } from './document'
 import {
-  EVALUATE_EXTRALIB,
   buildEvaluateExtraLib,
   buildRunEvaluateBindings,
+  EVALUATE_EXTRALIB,
   runEvaluateCode,
   stripLightTypescript,
 } from './evaluate'

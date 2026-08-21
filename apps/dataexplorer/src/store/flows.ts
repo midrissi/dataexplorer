@@ -30,6 +30,8 @@ type FlowsState = {
   run: FlowRunState | null
   /** True after user started a run this session (footer visibility). */
   hasRunSession: boolean
+  /** When false, node breakpoints are skipped (step-over still pauses). */
+  breakpointsActive: boolean
   _session: FlowSessionHandle | null
 
   hydrate: () => void
@@ -52,6 +54,7 @@ type FlowsState = {
   resumeRun: () => void
   stopRun: () => void
   stepRun: () => void
+  setBreakpointsActive: (active: boolean) => void
   clearRun: () => void
   appendLog: (entry: FlowRunLogEntry) => void
   serverRunnerAvailable: boolean | null
@@ -77,6 +80,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
   dirty: false,
   run: null,
   hasRunSession: false,
+  breakpointsActive: true,
   _session: null,
   serverRunnerAvailable: null,
 
@@ -233,7 +237,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
           /* log is already in run.log via session */
         },
       },
-      { inputs }
+      { inputs, breakpointsActive: get().breakpointsActive }
     )
     set({ _session: session, hasRunSession: true })
     void session.done.then(() => {
@@ -330,6 +334,10 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
     else void stopServerFlow()
   },
   stepRun: () => get()._session?.step(),
+  setBreakpointsActive: (active) => {
+    get()._session?.setBreakpointsActive(active)
+    set({ breakpointsActive: active })
+  },
   clearRun: () => set({ run: null, hasRunSession: false }),
   appendLog: () => {},
 }))

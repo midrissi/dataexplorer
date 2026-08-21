@@ -32,7 +32,8 @@ export type FlowBlockHost = {
   control: {
     waitIfPaused: () => Promise<'continue' | 'stop'>
     isStopRequested: () => boolean
-    shouldPauseAtBreakpoint: (nodeId: string) => boolean
+    shouldPauseAtBreakpoint: (nodeId: string, nodeHasBreakpoint: boolean) => boolean
+    areBreakpointsActive: () => boolean
     requestPause: () => void
   }
 }

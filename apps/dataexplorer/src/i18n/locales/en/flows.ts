@@ -25,7 +25,11 @@ export const flows = {
     pause: 'Pause',
     resume: 'Resume',
     stop: 'Stop',
-    step: 'Step',
+    step: 'Step over',
+    deactivateBreakpoints: 'Disable breakpoints',
+    activateBreakpoints: 'Enable breakpoints',
+    deactivateBreakpointsHint: 'Skip breakpoints until re-enabled (step over still pauses).',
+    activateBreakpointsHint: 'Stop at breakpoints again.',
     runOnServer: 'Run on server',
     runOnServerUnavailable:
       'This base does not expose FlowRunner, or the flow needs client-only nodes.',

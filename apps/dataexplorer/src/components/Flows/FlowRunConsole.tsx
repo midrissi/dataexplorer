@@ -2,9 +2,10 @@ import { Button, cn, ScrollArea } from '@4d/ui'
 import { CodeEditor, type CodeEditorInstance } from '@4d/ui/code-editor'
 import { CornerDownLeft, Eye, Loader2, Pencil, Play, Plus, Trash2 } from 'lucide-react'
 import type * as MonacoEditor from 'monaco-editor'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ObjectTree } from '~/components/Console/ObjectTree'
 import { TerminalOutputRow } from '~/components/Terminal/TerminalOutputRow'
+import { TerminalResultCell } from '~/components/Terminal/TerminalResultCell'
 import { useTranslation } from '~/i18n'
 import {
   buildEvaluateExtraLib,
@@ -12,18 +13,21 @@ import {
   EVALUATE_EXTRALIB,
   runEvaluateCode,
 } from '~/lib/flows'
-import type { FlowRunState } from '~/lib/flows/types'
+import { resolveFlowLogDisplay } from '~/lib/flows/log-display'
+import type { FlowRunLogEntry, FlowRunState } from '~/lib/flows/types'
 import type { FlowWatchExpression } from '~/lib/flows/ui-state'
 import { getFlowsUi, saveFlowsUi } from '~/lib/storage'
 import { formatTerminalResult } from '~/lib/terminal'
+import type { TerminalLogLevel } from '~/lib/terminal/execute-snippet'
 import { useActiveFlow, useFlowIsRunning, useFlowRun } from '~/store/flows'
 import { useCodeEditorPrefs, useUpdateCodeEditorPrefs } from '~/store/settings'
 import type { TerminalOutputCell } from '~/store/terminal'
+import { FlowDebugStatus, FlowDebugToolbar } from './FlowDebugToolbar'
 
-const LINE_PX = 16
-const PAD_Y = 2
+const LINE_PX = 18
+const PAD_Y = 4
 const MAX_LINES = 6
-/** Shared mono size for watches + REPL chrome (between dense UI and ObjectTree defaults). */
+/** Shared mono size for watches + console feed. */
 const CONSOLE_TEXT = 'font-mono text-[11px] leading-tight'
 /** Fixed height for watch expression label ↔ input swap (avoids layout flicker). */
 const WATCH_EXPR_H = 'h-5'
@@ -42,6 +46,97 @@ function lineCountOf(draft: string): number {
 function heightForLines(lines: number): number {
   const visible = Math.min(MAX_LINES, Math.max(1, lines))
   return visible * LINE_PX + PAD_Y * 2
+}
+
+function toTerminalLogLevel(level: FlowRunLogEntry['level']): TerminalLogLevel {
+  if (level === 'error') return 'error'
+  if (level === 'warn') return 'warn'
+  if (level === 'info') return 'info'
+  return 'log'
+}
+
+type FeedCell = TerminalOutputCell & {
+  /** Optional label shown before a JSON tree (e.g. "Info status:"). */
+  labelPrefix?: string
+}
+
+function flowLogToCell(entry: FlowRunLogEntry): FeedCell {
+  const logLevel = toTerminalLogLevel(entry.level)
+  const display = resolveFlowLogDisplay(entry)
+  const labelPrefix = [entry.nodeId ? `[${entry.nodeId}]` : null, display.prefix || null]
+    .filter(Boolean)
+    .join(' ')
+
+  if (display.value !== undefined && typeof display.value === 'object' && display.value !== null) {
+    return {
+      id: entry.id,
+      timestamp: entry.at,
+      kind: 'log',
+      logLevel,
+      labelPrefix: labelPrefix || undefined,
+      formatted: formatTerminalResult(display.value),
+    }
+  }
+
+  const text =
+    display.prefix ||
+    (display.value !== undefined ? String(display.value) : entry.message) ||
+    entry.message
+  return {
+    id: entry.id,
+    timestamp: entry.at,
+    kind: 'log',
+    logLevel,
+    formatted: formatTerminalResult(entry.nodeId ? `[${entry.nodeId}] ${text}` : text),
+  }
+}
+
+function formatFeedTimestamp(timestamp: number): string {
+  return new Date(timestamp).toISOString().slice(11, 23)
+}
+
+function FeedRow({ cell, isFirstOfRun }: { cell: FeedCell; isFirstOfRun?: boolean }) {
+  if (cell.labelPrefix && cell.formatted) {
+    return (
+      <li
+        className={cn(
+          'group flex min-h-6 items-start gap-1.5 px-1.5 py-0.5',
+          isFirstOfRun &&
+            'mt-1.5 border-border/40 border-t border-dashed first:mt-0 first:border-t-0',
+          cell.logLevel === 'error' && 'bg-destructive/5'
+        )}
+      >
+        <time
+          dateTime={new Date(cell.timestamp).toISOString()}
+          className="shrink-0 pt-0.5 font-mono text-[10px] text-muted-foreground/55 tabular-nums leading-4"
+        >
+          {formatFeedTimestamp(cell.timestamp)}
+        </time>
+        <span
+          className={cn(
+            'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-sm font-semibold text-[10px] leading-none',
+            cell.logLevel === 'error'
+              ? 'bg-destructive/15 text-destructive'
+              : cell.logLevel === 'warn'
+                ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+                : 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
+          )}
+          aria-hidden
+        >
+          ◦
+        </span>
+        <div className="flex min-w-0 flex-1 items-start gap-1.5">
+          <span className="shrink-0 pt-0.5 font-mono text-[11px] text-foreground/85 leading-4">
+            {cell.labelPrefix}
+          </span>
+          <div className="min-w-0 flex-1 overflow-x-auto">
+            <TerminalResultCell formatted={cell.formatted} />
+          </div>
+        </div>
+      </li>
+    )
+  }
+  return <TerminalOutputRow cell={cell} isFirstOfRun={isFirstOfRun} />
 }
 
 type WatchValue =
@@ -190,8 +285,8 @@ function WatchRow({
 }
 
 /**
- * Terminal-style debug console: watch expressions + expression REPL side by side.
- * Shown only while a flow run is actively debugging (running / paused).
+ * Debug dock body: full-height watches column + merged chronological console
+ * (flow logs and REPL evaluations) with a terminal-style input while debugging.
  */
 export function FlowRunConsole() {
   const { t } = useTranslation()
@@ -209,7 +304,6 @@ export function FlowRunConsole() {
   const historyCursorRef = useRef(-1)
   const runningRef = useRef(false)
   const outputEndRef = useRef<HTMLDivElement>(null)
-  /** Monaco onMount closes over evaluate once — always read the latest run/evaluator. */
   const runRef = useRef(run)
   const evaluateRef = useRef<(source: string) => Promise<void>>(async () => {})
 
@@ -217,7 +311,7 @@ export function FlowRunConsole() {
   const [watchValues, setWatchValues] = useState<Record<string, WatchValue>>({})
   const [draft, setDraft] = useState('')
   const [evaluating, setEvaluating] = useState(false)
-  const [output, setOutput] = useState<TerminalOutputCell[]>([])
+  const [evalOutput, setEvalOutput] = useState<FeedCell[]>([])
   const [extraHeight, setExtraHeight] = useState(0)
 
   runRef.current = run
@@ -228,6 +322,16 @@ export function FlowRunConsole() {
   const inputHeight = Math.min(heightForLines(MAX_LINES), contentHeight + extraHeight)
   const canRun = debugging && Boolean(run) && !evaluating && draft.trim().length > 0
 
+  const feed = useMemo((): FeedCell[] => {
+    const fromLogs = (run?.log ?? []).map(flowLogToCell)
+    const merged = [...fromLogs, ...evalOutput]
+    merged.sort((a, b) => {
+      if (a.timestamp !== b.timestamp) return a.timestamp - b.timestamp
+      return a.id.localeCompare(b.id)
+    })
+    return merged
+  }, [run?.log, evalOutput])
+
   useEffect(() => {
     if (!flowId) {
       setWatches([])
@@ -237,7 +341,7 @@ export function FlowRunConsole() {
   }, [flowId])
 
   useEffect(() => {
-    setOutput([])
+    setEvalOutput([])
     historyRef.current = []
     historyCursorRef.current = -1
     setDraft('')
@@ -245,7 +349,7 @@ export function FlowRunConsole() {
 
   useEffect(() => {
     outputEndRef.current?.scrollIntoView({ block: 'nearest' })
-  }, [output.length])
+  }, [feed.length])
 
   useEffect(() => {
     if (!debugging || !run) return
@@ -309,7 +413,7 @@ export function FlowRunConsole() {
     runningRef.current = true
     setEvaluating(true)
     const now = Date.now()
-    setOutput((prev) => [
+    setEvalOutput((prev) => [
       ...prev,
       { id: makeId(), timestamp: now, kind: 'input', source: trimmed },
     ])
@@ -321,7 +425,7 @@ export function FlowRunConsole() {
       const bindings = buildRunEvaluateBindings(currentRun)
       const result = await runEvaluateCode(trimmed, bindings)
       for (const entry of result.logs) {
-        setOutput((prev) => [
+        setEvalOutput((prev) => [
           ...prev,
           {
             id: makeId(),
@@ -340,7 +444,7 @@ export function FlowRunConsole() {
         ])
       }
       if (result.ok) {
-        setOutput((prev) => [
+        setEvalOutput((prev) => [
           ...prev,
           {
             id: makeId(),
@@ -350,7 +454,7 @@ export function FlowRunConsole() {
           },
         ])
       } else {
-        setOutput((prev) => [
+        setEvalOutput((prev) => [
           ...prev,
           {
             id: makeId(),
@@ -375,9 +479,8 @@ export function FlowRunConsole() {
 
   evaluateRef.current = evaluate
 
-  if (!debugging || !run || !flowId) return null
-
   const updateWatches = (next: FlowWatchExpression[]) => {
+    if (!flowId) return
     setWatches(next)
     persistWatches(flowId, next)
   }
@@ -497,83 +600,94 @@ export function FlowRunConsole() {
     )
   }
 
+  const showWatches = debugging && Boolean(flowId)
+
   return (
-    <div className="flex min-h-[148px] shrink-0 border-t bg-linear-to-b from-muted/30 to-background">
-      {/* Watches — left */}
-      <div className="flex w-[min(40%,260px)] min-w-[160px] shrink-0 flex-col border-border/60 border-r">
-        <div className="flex h-6 items-center gap-1 border-b px-1.5">
-          <Eye className="h-3 w-3 text-muted-foreground" aria-hidden />
-          <span className="text-[11px] font-medium leading-none">{t('flows.watches')}</span>
-          <Button
-            type="button"
-            size="xs"
-            variant="ghost"
-            className="ml-auto h-5 gap-0.5 px-1 text-[11px]"
-            onClick={() => addWatch('')}
-          >
-            <Plus className="h-2.5 w-2.5" />
-            {t('flows.watchAdd')}
-          </Button>
-        </div>
-        <ScrollArea className="min-h-0 flex-1">
-          {watches.length === 0 ? (
-            <p className="px-1.5 py-1 text-[11px] text-muted-foreground leading-snug">
-              {t('flows.watchEmptyList')}
-            </p>
-          ) : (
-            <ul>
-              {watches.map((watch) => (
-                <WatchRow
-                  key={watch.id}
-                  watch={watch}
-                  value={watchValues[watch.id] ?? { status: 'idle' }}
-                  onChange={(expression) =>
-                    updateWatches(
-                      watches.map((w) => (w.id === watch.id ? { ...w, expression } : w))
-                    )
-                  }
-                  onRemove={() => updateWatches(watches.filter((w) => w.id !== watch.id))}
-                />
-              ))}
-            </ul>
-          )}
-        </ScrollArea>
-      </div>
-
-      {/* REPL — right */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex h-6 items-center gap-1 border-b px-1.5">
-          <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground leading-none">
-            {t('flows.runConsoleHint')}
-          </span>
-          <div className="flex shrink-0 gap-0.5">
-            {['inputs.in', 'vars', 'nodes'].map((chip) => (
-              <Button
-                key={chip}
-                type="button"
-                size="xs"
-                variant="outline"
-                className="h-5 px-1 font-mono text-[10px]"
-                onClick={() => {
-                  setDraft(chip)
-                  queueMicrotask(() => editorRef.current?.focus())
-                }}
-              >
-                {chip}
-              </Button>
-            ))}
+    <div className="flex h-full min-h-0 flex-1 bg-linear-to-b from-muted/20 to-background">
+      {showWatches ? (
+        <div className="flex w-[min(36%,280px)] min-w-40 shrink-0 flex-col border-border/60 border-r">
+          <div className="flex h-6 shrink-0 items-center gap-1 border-b px-1.5">
+            <Eye className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
+            <span className="min-w-0 truncate font-medium text-[11px] leading-none">
+              {t('flows.watches')}
+            </span>
+            <Button
+              type="button"
+              size="xs"
+              variant="ghost"
+              className="ml-auto h-5 gap-0.5 px-1 text-[11px]"
+              onClick={() => addWatch('')}
+            >
+              <Plus className="h-2.5 w-2.5" />
+              {t('flows.watchAdd')}
+            </Button>
           </div>
+          <ScrollArea className="min-h-0 flex-1">
+            {watches.length === 0 ? (
+              <p className="px-1.5 py-1 text-[11px] text-muted-foreground leading-snug">
+                {t('flows.watchEmptyList')}
+              </p>
+            ) : (
+              <ul>
+                {watches.map((watch) => (
+                  <WatchRow
+                    key={watch.id}
+                    watch={watch}
+                    value={watchValues[watch.id] ?? { status: 'idle' }}
+                    onChange={(expression) =>
+                      updateWatches(
+                        watches.map((w) => (w.id === watch.id ? { ...w, expression } : w))
+                      )
+                    }
+                    onRemove={() => updateWatches(watches.filter((w) => w.id !== watch.id))}
+                  />
+                ))}
+              </ul>
+            )}
+          </ScrollArea>
         </div>
+      ) : null}
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {debugging ? (
+          <div className="relative flex h-6 shrink-0 items-center border-b px-1.5">
+            <div className="min-w-0 flex-1 truncate">
+              <FlowDebugStatus />
+            </div>
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div className="pointer-events-auto">
+                <FlowDebugToolbar />
+              </div>
+            </div>
+            <div className="flex shrink-0 gap-0.5">
+              {['inputs.in', 'vars', 'nodes'].map((chip) => (
+                <Button
+                  key={chip}
+                  type="button"
+                  size="xs"
+                  variant="outline"
+                  className="h-5 px-1 font-mono text-[10px]"
+                  onClick={() => {
+                    setDraft(chip)
+                    queueMicrotask(() => editorRef.current?.focus())
+                  }}
+                >
+                  {chip}
+                </Button>
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         <ScrollArea className="min-h-0 flex-1">
-          {output.length === 0 ? (
+          {feed.length === 0 ? (
             <p className="px-1.5 py-1 text-[11px] text-muted-foreground leading-snug">
-              {t('flows.runConsoleIdle')}
+              {debugging ? t('flows.runConsoleIdle') : t('flows.noLogYet')}
             </p>
           ) : (
             <ul className={cn('flex flex-col px-0.5 py-0.5', CONSOLE_TEXT)}>
-              {output.map((cell, index) => (
-                <TerminalOutputRow
+              {feed.map((cell, index) => (
+                <FeedRow
                   key={cell.id}
                   cell={cell}
                   isFirstOfRun={cell.kind === 'input' && index > 0}
@@ -584,111 +698,113 @@ export function FlowRunConsole() {
           )}
         </ScrollArea>
 
-        <div className="shrink-0 overflow-visible border-t">
-          <button
-            type="button"
-            className="group flex h-1.5 w-full cursor-ns-resize items-center justify-center hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
-            aria-label={t('terminal.resizeInput')}
-            onMouseDown={(event) => {
-              event.preventDefault()
-              beginResize(event.clientY)
-            }}
-          >
-            <span
-              className="h-0.5 w-6 rounded-full bg-border transition-colors group-hover:bg-primary/50"
-              aria-hidden
-            />
-          </button>
-
-          <div className="flex h-6 items-center gap-1 px-1.5">
-            <span
-              className="hidden shrink-0 rounded border border-primary/20 bg-primary/5 px-1 py-px font-mono text-[10px] text-primary leading-none sm:inline"
-              aria-hidden
-            >
-              js
-            </span>
-            <div className="min-w-0 flex-1" />
-            <Button
+        {debugging ? (
+          <div className="shrink-0 overflow-visible border-t">
+            <button
               type="button"
-              size="xs"
-              variant="secondary"
-              className="h-5 gap-0.5 px-1.5 text-[11px]"
-              disabled={!draft.trim()}
-              onClick={watchDraft}
+              className="group flex h-1.5 w-full cursor-ns-resize items-center justify-center hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+              aria-label={t('terminal.resizeInput')}
+              onMouseDown={(event) => {
+                event.preventDefault()
+                beginResize(event.clientY)
+              }}
             >
-              <Eye className="h-2.5 w-2.5" />
-              {t('flows.watch')}
-            </Button>
-            <Button
-              type="button"
-              size="xs"
-              variant="default"
-              className="h-5 gap-1 px-2 text-[11px]"
-              disabled={!canRun}
-              onClick={() => void evaluate(draft)}
-            >
-              {evaluating ? (
-                <Loader2 className="h-2.5 w-2.5 animate-spin" aria-hidden />
-              ) : (
-                <Play className="h-2.5 w-2.5" aria-hidden />
-              )}
-              {t('flows.run')}
-              <kbd className="ml-0.5 hidden rounded bg-primary-foreground/15 px-0.5 font-mono text-[9px] opacity-80 sm:inline">
-                ↵
-              </kbd>
-            </Button>
-          </div>
-
-          <div
-            style={{ height: inputHeight }}
-            className={cn(
-              'relative flex overflow-hidden border-border/50 border-t bg-background/40',
-              evaluating && 'opacity-80'
-            )}
-          >
-            <div
-              className={cn(
-                'flex shrink-0 select-none items-center font-mono text-[11px]',
-                multiLine
-                  ? 'items-start py-0.5 pr-0.5 pl-1 text-emerald-600 leading-4 dark:text-emerald-400'
-                  : 'pr-0.5 pl-1 text-emerald-600 dark:text-emerald-400'
-              )}
-              aria-hidden
-            >
-              {'>'}
-            </div>
-            <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-              <CodeEditor
-                value={draft}
-                onChange={(value) => setDraft(value ?? '')}
-                language="typescript"
-                height={inputHeight}
-                fontSize={11}
-                lineHeight={LINE_PX}
-                padding={{ top: PAD_Y, bottom: PAD_Y }}
-                showLineNumbers={multiLine}
-                wordBasedSuggestions="off"
-                toolbar={false}
-                path="inmemory://flow-run-console/repl.ts"
-                editorPrefs={prefs}
-                onEditorPrefsChange={updatePrefs}
-                onMount={onMount}
-                className={cn(
-                  'min-h-0 flex-1 rounded-none border-0 [&_.monaco-editor]:outline-none',
-                  '[&_.monaco-editor_.overflow-guard]:pl-0!',
-                  !multiLine &&
-                    '[&_.monaco-editor_.margin-view-overlays]:w-0! [&_.monaco-editor_.margin]:w-0!'
-                )}
+              <span
+                className="h-0.5 w-6 rounded-full bg-border transition-colors group-hover:bg-primary/50"
+                aria-hidden
               />
+            </button>
+
+            <div className="flex h-6 items-center gap-1 px-1.5">
+              <span
+                className="hidden shrink-0 rounded border border-primary/20 bg-primary/5 px-1 py-px font-mono text-[10px] text-primary leading-none sm:inline"
+                aria-hidden
+              >
+                js
+              </span>
+              <div className="min-w-0 flex-1" />
+              <Button
+                type="button"
+                size="xs"
+                variant="secondary"
+                className="h-5 gap-0.5 px-1.5 text-[11px]"
+                disabled={!draft.trim()}
+                onClick={watchDraft}
+              >
+                <Eye className="h-2.5 w-2.5" />
+                {t('flows.watch')}
+              </Button>
+              <Button
+                type="button"
+                size="xs"
+                variant="default"
+                className="h-5 gap-1 px-2 text-[11px]"
+                disabled={!canRun}
+                onClick={() => void evaluate(draft)}
+              >
+                {evaluating ? (
+                  <Loader2 className="h-2.5 w-2.5 animate-spin" aria-hidden />
+                ) : (
+                  <Play className="h-2.5 w-2.5" aria-hidden />
+                )}
+                {t('flows.run')}
+                <kbd className="ml-0.5 hidden rounded bg-primary-foreground/15 px-0.5 font-mono text-[9px] opacity-80 sm:inline">
+                  ↵
+                </kbd>
+              </Button>
             </div>
-            {!multiLine ? (
-              <div className="pointer-events-none absolute right-1.5 bottom-0.5 flex items-center gap-0.5 rounded bg-background/70 px-1 py-px text-[9px] text-muted-foreground/80 backdrop-blur-sm">
-                <CornerDownLeft className="h-2 w-2" aria-hidden />
-                {t('terminal.runHint')}
+
+            <div
+              style={{ height: inputHeight }}
+              className={cn(
+                'relative flex overflow-hidden border-border/50 border-t bg-background/40',
+                evaluating && 'opacity-80'
+              )}
+            >
+              <div
+                className={cn(
+                  'flex shrink-0 select-none items-center font-mono text-[12px]',
+                  multiLine
+                    ? 'items-start py-1 pr-0.5 pl-1.5 text-emerald-600 leading-4.5 dark:text-emerald-400'
+                    : 'pr-0.5 pl-1.5 text-emerald-600 dark:text-emerald-400'
+                )}
+                aria-hidden
+              >
+                {'>'}
               </div>
-            ) : null}
+              <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+                <CodeEditor
+                  value={draft}
+                  onChange={(value) => setDraft(value ?? '')}
+                  language="typescript"
+                  height={inputHeight}
+                  fontSize={14}
+                  lineHeight={LINE_PX}
+                  padding={{ top: PAD_Y, bottom: PAD_Y }}
+                  showLineNumbers={multiLine}
+                  wordBasedSuggestions="off"
+                  toolbar={false}
+                  path="inmemory://flow-run-console/repl.ts"
+                  editorPrefs={prefs}
+                  onEditorPrefsChange={updatePrefs}
+                  onMount={onMount}
+                  className={cn(
+                    'min-h-0 flex-1 rounded-none border-0 [&_.monaco-editor]:outline-none',
+                    '[&_.monaco-editor_.overflow-guard]:pl-0!',
+                    !multiLine &&
+                      '[&_.monaco-editor_.margin-view-overlays]:w-0! [&_.monaco-editor_.margin]:w-0!'
+                  )}
+                />
+              </div>
+              {!multiLine ? (
+                <div className="pointer-events-none absolute right-1.5 bottom-0.5 flex items-center gap-0.5 rounded bg-background/70 px-1 py-px text-[9px] text-muted-foreground/80 backdrop-blur-sm">
+                  <CornerDownLeft className="h-2 w-2" aria-hidden />
+                  {t('terminal.runHint')}
+                </div>
+              ) : null}
+            </div>
           </div>
-        </div>
+        ) : null}
       </div>
     </div>
   )

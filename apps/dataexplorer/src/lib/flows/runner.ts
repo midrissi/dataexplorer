@@ -26,7 +26,12 @@ export type RunnerControl = {
   /** Resolves when pause is released (or stop). */
   waitIfPaused: () => Promise<'continue' | 'stop'>
   isStopRequested: () => boolean
-  shouldPauseAtBreakpoint: (nodeId: string) => boolean
+  /**
+   * Whether to pause before executing this node.
+   * `nodeHasBreakpoint` is the node's persisted breakpoint flag; ignored when breakpoints are deactivated.
+   */
+  shouldPauseAtBreakpoint: (nodeId: string, nodeHasBreakpoint: boolean) => boolean
+  areBreakpointsActive: () => boolean
   requestPause: () => void
 }
 
@@ -283,7 +288,7 @@ export async function runFlowDocument(
 
     const ports = gatherNodeInputs(prepared, node, nodeOutputs)
 
-    if (host.control.shouldPauseAtBreakpoint(node.id) || node.data.breakpoint) {
+    if (host.control.shouldPauseAtBreakpoint(node.id, Boolean(node.data.breakpoint))) {
       // Publish inputs before pausing so port tooltips can show runtime values.
       nodeOutputs[node.id] = buildNodeResult({
         node,
@@ -526,7 +531,7 @@ async function runBranch(
 
     const ports = gatherNodeInputs(doc, node, ctx.nodeOutputs)
 
-    if (ctx.host.control.shouldPauseAtBreakpoint(node.id) || node.data.breakpoint) {
+    if (ctx.host.control.shouldPauseAtBreakpoint(node.id, Boolean(node.data.breakpoint))) {
       ctx.nodeOutputs[node.id] = buildNodeResult({
         node,
         input: ports.input,
@@ -670,15 +675,17 @@ function detectIllegalCycle(doc: FlowDocument): string | null {
   return null
 }
 
-export function createRunnerControl(): RunnerControl & {
+export function createRunnerControl(options?: { breakpointsActive?: boolean }): RunnerControl & {
   pause: () => void
   resume: () => void
   stop: () => void
   stepOnce: () => void
+  setBreakpointsActive: (active: boolean) => void
 } {
   let paused = false
   let stopRequested = false
   let stepMode = false
+  let breakpointsActive = options?.breakpointsActive !== false
   let waitResolve: ((v: 'continue' | 'stop') => void) | null = null
 
   const release = (v: 'continue' | 'stop') => {
@@ -707,11 +714,16 @@ export function createRunnerControl(): RunnerControl & {
       paused = false
       release('continue')
     },
+    setBreakpointsActive: (active: boolean) => {
+      breakpointsActive = active
+    },
     requestPause: () => {
       paused = true
     },
     isStopRequested: () => stopRequested,
-    shouldPauseAtBreakpoint: () => stepMode,
+    areBreakpointsActive: () => breakpointsActive,
+    shouldPauseAtBreakpoint: (_nodeId, nodeHasBreakpoint) =>
+      stepMode || (breakpointsActive && nodeHasBreakpoint),
     waitIfPaused: () => {
       if (stopRequested) return Promise.resolve('stop' as const)
       if (!paused) {

@@ -11,7 +11,7 @@ import {
   TooltipTrigger,
 } from '@4d/ui'
 import { Handle, type NodeProps, Position, useUpdateNodeInternals } from '@xyflow/react'
-import { Ban, Circle, CircleDot, Info, MoreHorizontal, Power, Trash2 } from 'lucide-react'
+import { Ban, Circle, CircleDot, Info, Loader2, MoreHorizontal, Pause, Power, Trash2 } from 'lucide-react'
 import { memo, type ReactNode, useEffect, useState } from 'react'
 import { ObjectTree } from '~/components/Console/ObjectTree'
 import { useTranslation } from '~/i18n'
@@ -388,7 +388,7 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
         isCompact ? 'min-w-[140px] max-w-[220px]' : 'min-w-[180px] max-w-[260px]',
         selected && 'border-primary ring-2 ring-primary/35',
         data.disabled && 'opacity-50',
-        run === 'running' && 'animate-pulse ring-2 ring-primary/50',
+        run === 'running' && 'border-primary/60',
         run === 'done' && 'border-emerald-500/50',
         run === 'error' && 'border-destructive',
         run === 'paused' && 'ring-2 ring-amber-500/70',
@@ -411,16 +411,40 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
         )}
       >
         <div className="flex items-center gap-2">
-          <NodeTypeIcon
-            t={t}
-            nodeId={id}
-            typeLabel={typeLabel}
-            nodeType={data.nodeType}
-            config={data.config}
-            notes={data.notes}
-            Icon={Icon}
-            chipClassName={accent.chip}
-          />
+          {run === 'running' ? (
+            <div
+              className={cn(
+                'nodrag nopan flex h-6 w-6 shrink-0 items-center justify-center rounded-md border',
+                accent.chip
+              )}
+              aria-label={t('flows.run')}
+              title={t('flows.run')}
+            >
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden />
+            </div>
+          ) : run === 'paused' ? (
+            <div
+              className={cn(
+                'nodrag nopan flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-amber-500/40 bg-amber-500/10',
+                accent.chip
+              )}
+              aria-label={t('flows.pause')}
+              title={t('flows.pause')}
+            >
+              <Pause className="h-3.5 w-3.5 fill-amber-600 text-amber-600 dark:fill-amber-400 dark:text-amber-400" aria-hidden />
+            </div>
+          ) : (
+            <NodeTypeIcon
+              t={t}
+              nodeId={id}
+              typeLabel={typeLabel}
+              nodeType={data.nodeType}
+              config={data.config}
+              notes={data.notes}
+              Icon={Icon}
+              chipClassName={accent.chip}
+            />
+          )}
           <div className="min-w-0 flex-1">
             <div className="truncate font-medium text-[12px] text-foreground leading-tight">
               {title}
@@ -438,11 +462,7 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
             />
           ) : null}
         </div>
-        <NodeHoverActions
-          nodeId={id}
-          disabled={data.disabled}
-          breakpoint={data.breakpoint}
-        />
+        <NodeHoverActions nodeId={id} disabled={data.disabled} breakpoint={data.breakpoint} />
       </div>
 
       {showBody ? (

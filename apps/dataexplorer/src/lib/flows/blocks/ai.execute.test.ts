@@ -47,6 +47,7 @@ describe('ai block execute', () => {
             waitIfPaused: async () => 'continue' as const,
             isStopRequested: () => false,
             shouldPauseAtBreakpoint: () => false,
+            areBreakpointsActive: () => true,
             requestPause: () => {},
           },
         },

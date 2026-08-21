@@ -1,10 +1,12 @@
 import { MessageSquare } from 'lucide-react'
 import { wrapSingleOutput } from '../ports'
-import { resolveFlowTemplates } from '../templates'
+import { getPath, resolveFlowTemplates } from '../templates'
 import type { LogConfig } from '../types'
 import { asConfig, asString, truncateSummary } from './helpers'
 import { standardInOutPorts } from './registry'
 import type { FlowBlockDefinition } from './types'
+
+const TEMPLATE_RE = /\{\{\s*([^}]+?)\s*\}\}/g
 
 export const logBlock: FlowBlockDefinition = {
   type: 'log',
@@ -27,25 +29,46 @@ export const logBlock: FlowBlockDefinition = {
   execute: async (node, ctx) => {
     const cfg = asConfig<LogConfig>(node)
     const rawMessage = cfg.message ?? ''
-    const resolved = resolveFlowTemplates(rawMessage, {
+    const pathRoot = {
       vars: ctx.vars,
       nodes: ctx.nodeOutputs,
       input: ctx.ports.input,
       inputs: ctx.ports.inputs,
       item: ctx.currentItem,
       index: ctx.currentIndex,
-    })
+    }
+    const resolved = resolveFlowTemplates(rawMessage, pathRoot)
     let message = resolved.text
     if (resolved.unresolved.length > 0) {
       ctx.log('warn', `Unresolved template(s): ${resolved.unresolved.join(', ')}`, node.id)
     }
-    if (!message.trim() && ctx.ports.inputs.in !== undefined) {
-      message =
-        typeof ctx.ports.inputs.in === 'string'
-          ? ctx.ports.inputs.in
-          : JSON.stringify(ctx.ports.inputs.in)
+
+    // Keep structured values for the console tree (not only the stringified message).
+    const objects: unknown[] = []
+    TEMPLATE_RE.lastIndex = 0
+    let match: RegExpExecArray | null = TEMPLATE_RE.exec(rawMessage)
+    while (match) {
+      const value = getPath(pathRoot, match[1]?.trim() ?? '')
+      if (value !== null && typeof value === 'object') objects.push(value)
+      match = TEMPLATE_RE.exec(rawMessage)
     }
-    ctx.log(cfg.level ?? 'info', message, node.id)
-    return { kind: 'output', result: wrapSingleOutput(node, message, ctx.ports) }
+
+    let data: unknown
+    if (!message.trim() && ctx.ports.inputs.in !== undefined) {
+      data = ctx.ports.inputs.in
+      message =
+        typeof data === 'string'
+          ? data
+          : data !== null && typeof data === 'object'
+            ? JSON.stringify(data)
+            : String(data)
+    } else if (objects.length === 1) {
+      data = objects[0]
+    } else if (objects.length > 1) {
+      data = objects
+    }
+
+    ctx.log(cfg.level ?? 'info', message || 'log', node.id, data)
+    return { kind: 'output', result: wrapSingleOutput(node, message || 'log', ctx.ports) }
   },
 }
