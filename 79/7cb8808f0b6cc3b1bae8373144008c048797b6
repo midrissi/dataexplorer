@@ -1,0 +1,51 @@
+apps/dataexplorer/src/lib/flows/ai-block-schemas.ts
+  s_4dd6d8e38d265b::t_8926b0f72b3c15 49-54,57-62
+apps/dataexplorer/src/lib/flows/ai-config-normalize.test.ts
+  s_4dd6d8e38d265b::t_b6fbd388555490 185-194
+apps/dataexplorer/src/lib/flows/ai-patch.ts
+  s_4dd6d8e38d265b::t_99625123df0767 126-154,170-182
+  s_4dd6d8e38d265b::t_a0238cb93da211 433-439,441,452-460,463,472,476-477,484-485,492-498,508-509
+  s_4dd6d8e38d265b::t_1661c69cb53191 327-328
+apps/dataexplorer/src/lib/flows/ai-generate-fields.ts
+  s_4dd6d8e38d265b::t_90e87d949d3628 19-53
+apps/dataexplorer/src/assistant/flow-tools/system-prompt.md
+  s_4dd6d8e38d265b::t_4623cbf85d1edc 15-16
+  s_4dd6d8e38d265b::t_f43f4c123e40a6 68
+  s_4dd6d8e38d265b::t_94e09d902eaff7 50,52-56
+apps/dataexplorer/src/lib/flows/ai-config-normalize.ts
+  s_4dd6d8e38d265b::t_fa67f470ce4c26 358-361
+apps/dataexplorer/src/lib/flows/ai-generate-fields.test.ts
+  s_4dd6d8e38d265b::t_24945e2f474888 3-7,20-32,56-80
+  s_4dd6d8e38d265b::t_8fca3164c2a2ed 81-82
+apps/dataexplorer/src/assistant/flow-tools/registry.ts
+  s_4dd6d8e38d265b::t_a10ba05e9ce537 122-125
+  s_4dd6d8e38d265b::t_d5693929a34c59 283-284,291,295-302,306,308-314,324
+  s_4dd6d8e38d265b::t_65ba0640acd41d 148
+  s_4dd6d8e38d265b::t_4c7e1be69e9710 412
+  s_4dd6d8e38d265b::t_3ddf909de80a0a 100,114,116-121
+  s_4dd6d8e38d265b::t_8d78c9a11bd9d6 80-82,115
+apps/dataexplorer/src/lib/flows/ai-patch.test.ts
+  s_4dd6d8e38d265b::t_5d3d3a6c0eac68 117-185
+  s_4dd6d8e38d265b::t_0a3ac8bd8aa20e 115-116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "797cb8808f0b6cc3b1bae8373144008c048797b6",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_4dd6d8e38d265b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ea36ed5d-eb0d-461f-b312-6c2094a961a3",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
