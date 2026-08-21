@@ -11,11 +11,11 @@ import {
 import { X } from 'lucide-react'
 import { SearchableDataclassSelect } from '~/components/MethodExecutor/SearchableDataclassSelect'
 import { useMethodCatalog } from '~/components/MethodExecutor/useMethodCatalog'
-import { FlowInspectorField } from '../FlowInspectorSection'
 import { useTranslation } from '~/i18n'
 import type { FlowBlockEditorProps } from '~/lib/flows/blocks/types'
 import { resolvePurgeDataClasses, resolvePurgeMode } from '~/lib/flows/purge-config'
 import type { PurgeConfig, PurgeMode } from '~/lib/flows/types'
+import { FlowInspectorField } from '../FlowInspectorSection'
 
 function patchPurge(
   config: Record<string, unknown>,
@@ -117,9 +117,7 @@ export function PurgeBlockEditor({ config, onChange }: FlowBlockEditorProps) {
               ? catalog.dataClasses
               : catalog.dataClasses.filter((n) => !selected.includes(n))
           }
-          argumentName={
-            entitySetMode ? t('flows.dataClass') : t('flows.purgeAddDataClass')
-          }
+          argumentName={entitySetMode ? t('flows.dataClass') : t('flows.purgeAddDataClass')}
           onChange={addDataclass}
         />
       </FlowInspectorField>
@@ -147,9 +145,7 @@ export function PurgeBlockEditor({ config, onChange }: FlowBlockEditorProps) {
       ) : null}
 
       {mode === 'all' ? (
-        <p className="text-[10px] text-muted-foreground leading-snug">
-          {t('flows.purgeAllHint')}
-        </p>
+        <p className="text-[10px] text-muted-foreground leading-snug">{t('flows.purgeAllHint')}</p>
       ) : null}
     </div>
   )

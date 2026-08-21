@@ -1,6 +1,6 @@
 import { Eraser, List, type LucideIcon, Pencil, PlusCircle, Sparkles } from 'lucide-react'
-import { resolvePurgeDataClasses, resolvePurgeMode } from '../purge-config'
 import { wrapSingleOutput } from '../ports'
+import { resolvePurgeDataClasses, resolvePurgeMode } from '../purge-config'
 import type { CreateConfig, PurgeConfig, QueryConfig, UpdateConfig } from '../types'
 import { asConfig, asString, truncateSummary, tryParseJson } from './helpers'
 import { standardInOutPorts } from './registry'
@@ -156,7 +156,12 @@ export const purgeBlock: FlowBlockDefinition = {
     const cfg = config as PurgeConfig
     const classes = resolvePurgeDataClasses(cfg)
     const mode = resolvePurgeMode(cfg)
-    const label = classes.length === 0 ? '' : classes.length === 1 ? classes[0]! : `${classes.length} dataclasses`
+    const label =
+      classes.length === 0
+        ? ''
+        : classes.length === 1
+          ? classes[0]!
+          : `${classes.length} dataclasses`
     return truncateSummary(label ? `${mode}: ${label}` : mode)
   },
   configEntries: (config) => {

@@ -153,7 +153,8 @@ export const flows = {
     applyFields: 'Apply fields to node',
     openInMethodExecutor: 'Open in Method Executor',
     openInHttpClient: 'Open in HTTP Client',
-    purgeWarning: 'Deletes entities via REST. Choose query, entity set, or entire dataclass — and one or more dataclasses.',
+    purgeWarning:
+      'Deletes entities via REST. Choose query, entity set, or entire dataclass — and one or more dataclasses.',
     purgeMode: 'Purge mode',
     purgeModeQuery: 'From query (filter)',
     purgeModeEntitySet: 'From entity set key',

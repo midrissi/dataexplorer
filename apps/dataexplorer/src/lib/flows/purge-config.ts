@@ -3,9 +3,7 @@
 import type { PurgeConfig, PurgeMode } from '../types'
 
 export function resolvePurgeDataClasses(cfg: PurgeConfig): string[] {
-  const fromList = (cfg.dataClasses ?? [])
-    .map((name) => String(name ?? '').trim())
-    .filter(Boolean)
+  const fromList = (cfg.dataClasses ?? []).map((name) => String(name ?? '').trim()).filter(Boolean)
   if (fromList.length > 0) return [...new Set(fromList)]
   const single = String(cfg.dataClass ?? '').trim()
   return single ? [single] : []
