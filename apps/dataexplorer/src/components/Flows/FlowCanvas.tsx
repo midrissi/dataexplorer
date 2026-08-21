@@ -1038,8 +1038,7 @@ function FlowCanvasInner({
       event.stopPropagation()
       markFlowNodeDragDropped()
       const under = globalThis.document.elementFromPoint(event.clientX, event.clientY)
-      const insertHost =
-        under instanceof Element ? under.closest('[data-flow-edge-insert]') : null
+      const insertHost = under instanceof Element ? under.closest('[data-flow-edge-insert]') : null
       const edgeId = insertHost?.getAttribute('data-flow-edge-insert')?.trim() || undefined
       const position = screenToFlowPosition({
         x: event.clientX,
@@ -1058,11 +1057,7 @@ function FlowCanvasInner({
       const { type, clientX, clientY, edgeId } = (event as CustomEvent<FlowPaletteDropDetail>)
         .detail
       if (!(FLOW_NODE_TYPES as string[]).includes(type)) return
-      addNode(
-        type as FlowNodeType,
-        screenToFlowPosition({ x: clientX, y: clientY }),
-        edgeId
-      )
+      addNode(type as FlowNodeType, screenToFlowPosition({ x: clientX, y: clientY }), edgeId)
     }
     root.addEventListener(FLOW_PALETTE_DROP_EVENT, onPaletteDrop)
     return () => root.removeEventListener(FLOW_PALETTE_DROP_EVENT, onPaletteDrop)

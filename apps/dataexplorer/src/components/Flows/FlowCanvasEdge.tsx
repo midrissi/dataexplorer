@@ -1,16 +1,16 @@
 import { cn } from '@4d/ui'
 import { BaseEdge, EdgeLabelRenderer, type EdgeProps } from '@xyflow/react'
 import { Plus } from 'lucide-react'
-import { memo, useCallback, useState, useSyncExternalStore, type DragEvent } from 'react'
+import { type DragEvent, memo, useCallback, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from '~/i18n'
 import {
   decodeFlowNodeDragType,
   FLOW_NODE_DND_MIME,
   FLOW_PALETTE_DROP_EVENT,
+  type FlowPaletteDropDetail,
   markFlowNodeDragDropped,
   peekFlowNodeDragType,
   subscribeFlowNodeDrag,
-  type FlowPaletteDropDetail,
 } from '~/lib/flows/create-node'
 import { useFlowCanvasEdgeHover, useIsFlowCanvasEdgeHovered } from './FlowCanvasEdgeHover'
 import { getFlowEdgePath } from './flow-edge-path'
