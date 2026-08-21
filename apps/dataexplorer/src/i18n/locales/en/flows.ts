@@ -132,6 +132,15 @@ export const flows = {
     logLevelInfo: 'Info',
     logLevelWarn: 'Warning',
     logLevelError: 'Error',
+    timingTitle: 'Title',
+    timingTitleHint: 'Heading for the timeline log line (templates allowed).',
+    timingTitlePlaceholder: 'Timeline',
+    timingSort: 'Sort',
+    timingSortOrder: 'Flow order',
+    timingSortDuration: 'Slowest first',
+    timingSortName: 'Name A–Z',
+    timingIncludePending: 'Include pending',
+    timingIncludePendingHint: 'Also list blocks that have not finished yet.',
     methodName: 'Method',
     singletonName: 'Singleton',
     dataClass: 'Dataclass',
@@ -211,6 +220,9 @@ export const flows = {
     configFields: {
       scope: 'Scope',
       mode: 'Mode',
+      title: 'Title',
+      sort: 'Sort',
+      includePending: 'Include pending',
     },
     startHint: 'Trigger',
     ports: {
@@ -332,6 +344,11 @@ export const flows = {
         label: 'Log',
         useCase: 'Write a run log line',
         doc: 'Appends a message to the flow run log (supports templates).',
+      },
+      timing: {
+        label: 'Timing',
+        useCase: 'Log a per-block timeline',
+        doc: 'Writes a timeline of each block’s wall time so far, plus total elapsed. Place mid-flow or at the end; pass-through keeps the chain intact.',
       },
       note: {
         label: 'Note',

@@ -401,9 +401,9 @@ export function FlowInspector({
       </FlowInspectorSection>
     )
 
-  // Evaluate fills the dock pane with an internal editor scroll; form-style ConfigEditors
-  // (csv, query, purge, …) must scroll on the section body or long lists clip.
-  const configFillsEditor = isDock && node.type === 'evaluate'
+  // Evaluate / note fill the dock pane with an internal editor scroll; form-style
+  // ConfigEditors (csv, query, purge, …) must scroll on the section body or long lists clip.
+  const configFillsEditor = isDock && (node.type === 'evaluate' || node.type === 'note')
   const config = (
     <FlowInspectorSection
       icon={SlidersHorizontal}

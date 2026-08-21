@@ -8,6 +8,7 @@ import { NoteBlockEditor } from './NoteBlockEditor'
 import { OperatorBlockEditor } from './OperatorBlockEditor'
 import { PurgeBlockEditor } from './PurgeBlockEditor'
 import { QueryBlockEditor } from './QueryBlockEditor'
+import { TimingBlockEditor } from './TimingBlockEditor'
 
 function MethodConfigEditor({ nodeId, config, onChange }: FlowBlockEditorProps) {
   return (
@@ -54,6 +55,9 @@ export function attachFlowBlockEditors(): void {
 
   const query = getFlowBlock('query')
   if (query) query.ConfigEditor = QueryBlockEditor
+
+  const timing = getFlowBlock('timing')
+  if (timing) timing.ConfigEditor = TimingBlockEditor
 
   for (const block of listFlowBlocks().filter((b) => b.type.startsWith('op'))) {
     const cfg = block.defaultConfig()

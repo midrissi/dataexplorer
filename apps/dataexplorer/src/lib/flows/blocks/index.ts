@@ -15,12 +15,14 @@ import { noteBlock } from './note'
 import { OPERATOR_BLOCKS } from './operators'
 import { __resetFlowBlockRegistryForTests, registerFlowBlock } from './registry'
 import { setBlock } from './set'
+import { timingBlock } from './timing'
 import type { FlowBlockDefinition } from './types'
 
 const BUILTIN_BLOCKS: FlowBlockDefinition[] = [
   manualBlock,
   noteBlock,
   logBlock,
+  timingBlock,
   delayBlock,
   setBlock,
   ifBlock,

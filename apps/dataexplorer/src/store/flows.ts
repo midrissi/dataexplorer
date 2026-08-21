@@ -30,6 +30,8 @@ type FlowsState = {
   flows: FlowDocument[]
   selectedFlowId: string | null
   dirty: boolean
+  /** False until the first `hydrate()` from storage (avoids empty-state flash). */
+  hydrated: boolean
   run: FlowRunState | null
   /** True after user started a run this session (footer visibility). */
   hasRunSession: boolean
@@ -81,6 +83,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
   flows: [],
   selectedFlowId: null,
   dirty: false,
+  hydrated: false,
   run: null,
   hasRunSession: false,
   breakpointsActive: true,
@@ -101,6 +104,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
       flows,
       selectedFlowId,
       dirty: false,
+      hydrated: true,
     })
   },
 

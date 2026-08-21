@@ -196,16 +196,19 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
         throw new Error('purge query mode requires a filter')
       }
 
-      const results: unknown[] = []
+      const results = await Promise.all(
+        dataClasses.map(async (dataClass) => {
+          const result =
+            mode === 'entitySet'
+              ? await api.deleteManyEntities(dataClass, { entitySetId })
+              : mode === 'query'
+                ? await api.deleteManyEntities(dataClass, { filter })
+                : await api.deleteManyEntities(dataClass)
+          return result
+        })
+      )
       let total = 0
-      for (const dataClass of dataClasses) {
-        const result =
-          mode === 'entitySet'
-            ? await api.deleteManyEntities(dataClass, { entitySetId })
-            : mode === 'query'
-              ? await api.deleteManyEntities(dataClass, { filter })
-              : await api.deleteManyEntities(dataClass)
-        results.push(result)
+      for (const result of results) {
         total += Number((result as { count?: number })?.count) || 0
       }
       return {
@@ -280,53 +283,166 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
       if (!hasTrustedFolderFs()) {
         throw new Error('Trusted folders require the desktop app')
       }
-      const template = String(payload.template ?? '')
-      const dataClass = String(payload.dataClass ?? '').trim()
-      if (!dataClass) throw new Error('csvImport requires dataClass')
-      const skipIfNotEmpty = Boolean(payload.skipIfNotEmpty)
 
-      if (skipIfNotEmpty) {
-        const existing = await api.getEntities(dataClass, {
-          top: 1,
-          createEntitySet: false,
-        })
-        if (existing.pagination.total > 0) {
+      type CsvImportSpec = {
+        port: string
+        dataClass: string
+        template: string
+        skipIfNotEmpty: boolean
+      }
+
+      const skipMedia = payload.skipMedia !== false
+      const fromList = Array.isArray(payload.imports) ? payload.imports : null
+      const specs: CsvImportSpec[] = fromList
+        ? fromList.map((raw, index) => {
+            const item = (raw ?? {}) as Record<string, unknown>
+            const dataClass = String(item.dataClass ?? '').trim()
+            const template = String(item.template ?? '')
+            const port = String(item.port ?? '').trim() || dataClass || `import_${index + 1}`
+            return {
+              port,
+              dataClass,
+              template,
+              skipIfNotEmpty: Boolean(item.skipIfNotEmpty ?? payload.skipIfNotEmpty),
+            }
+          })
+        : [
+            {
+              port: String(payload.port ?? payload.dataClass ?? 'stdout').trim(),
+              dataClass: String(payload.dataClass ?? '').trim(),
+              template: String(payload.template ?? ''),
+              skipIfNotEmpty: Boolean(payload.skipIfNotEmpty),
+            },
+          ]
+
+      for (const spec of specs) {
+        if (!spec.dataClass) throw new Error('csvImport requires dataClass')
+        if (!spec.template.trim()) {
+          throw new Error(`csv import for ${spec.dataClass} requires a {{$files…}} template`)
+        }
+      }
+
+      const {
+        applyDataInitRelationsFromIndexes,
+        collectDataInitRelParents,
+        parseDataInitCsvRows,
+        planCsvImportWaves,
+        relParentIndexKey,
+      } = await import('./data-init-csv')
+      type DataInitRelIndex = Map<string, string>
+
+      // Read + parse every file up front (parallel) so we can plan dependency waves.
+      const prepared = await Promise.all(
+        specs.map(async (spec, index) => {
+          const key = `${spec.port}::${index}`
+          const file = await resolveTrustedFile(spec.template, folders())
+          const text = await file.text()
+          const rows = parseDataInitCsvRows(text)
+          const parents = collectDataInitRelParents(rows)
           return {
-            dataclass: dataClass,
-            skipped: true,
-            reason: 'notEmpty',
-            count: 0,
-            existingCount: existing.pagination.total,
+            key,
+            spec,
+            fileName: file.name,
+            rows,
+            dependsOn: parents.map((p) => p.dataClass),
+            parents,
+          }
+        })
+      )
+
+      const waves = planCsvImportWaves(
+        prepared.map((p) => ({
+          key: p.key,
+          dataClass: p.spec.dataClass,
+          dependsOn: p.dependsOn,
+        }))
+      )
+
+      const parentIndexCache = new Map<string, DataInitRelIndex>()
+      const valuesByPort: Record<string, unknown> = {}
+
+      const loadParentIndex = async (
+        dataClass: string,
+        attribute: string
+      ): Promise<DataInitRelIndex> => {
+        const cacheKey = relParentIndexKey(dataClass, attribute)
+        const hit = parentIndexCache.get(cacheKey)
+        if (hit) return hit
+        const page = await api.fetchAllEntities({
+          dataclass: dataClass,
+          pageSize: 500,
+          attributes: [attribute],
+        })
+        const index: DataInitRelIndex = new Map()
+        for (const entity of page.entities) {
+          const raw = entity[attribute]
+          if (raw == null) continue
+          const entityKey = String(entity.__KEY ?? entity.id ?? '')
+          if (!entityKey) continue
+          index.set(String(raw), entityKey)
+        }
+        parentIndexCache.set(cacheKey, index)
+        return index
+      }
+
+      const importOne = async (entry: (typeof prepared)[number]) => {
+        const { spec, rows, fileName, parents } = entry
+        if (spec.skipIfNotEmpty) {
+          const existing = await api.getEntities(spec.dataClass, {
+            top: 1,
+            createEntitySet: false,
+          })
+          if (existing.pagination.total > 0) {
+            return {
+              dataclass: spec.dataClass,
+              skipped: true,
+              reason: 'notEmpty',
+              count: 0,
+              existingCount: existing.pagination.total,
+              file: fileName,
+            }
           }
         }
+
+        const indexes = new Map<string, DataInitRelIndex>()
+        await Promise.all(
+          parents.map(async (parent) => {
+            const index = await loadParentIndex(parent.dataClass, parent.attribute)
+            indexes.set(relParentIndexKey(parent.dataClass, parent.attribute), index)
+          })
+        )
+
+        const entities = applyDataInitRelationsFromIndexes(rows, indexes)
+        if (entities.length === 0) {
+          return {
+            dataclass: spec.dataClass,
+            created: true,
+            count: 0,
+            entities: [],
+            file: fileName,
+          }
+        }
+        const created = await api.createManyEntities(spec.dataClass, entities, { skipMedia })
+        return { ...created, file: fileName }
       }
 
-      const file = await resolveTrustedFile(template, folders())
-      const text = await file.text()
-      const { buildCsvImportEntities, buildDataInitRelFilter } = await import('./data-init-csv')
-      const entities = await buildCsvImportEntities(text, async (parentClass, attribute, value) => {
-        // Quoted literal (not :1/$params) — required for codes like Department `2A`.
-        const page = await api.getEntities(parentClass, {
-          filter: buildDataInitRelFilter(attribute, value),
-          top: 1,
-          createEntitySet: false,
-        })
-        const entity = page.entities[0]
-        if (!entity) return null
-        const key = String(entity.__KEY ?? entity.id ?? '')
-        return key ? { __KEY: key } : null
-      })
-      if (entities.length === 0) {
-        return {
-          dataclass: dataClass,
-          created: true,
-          count: 0,
-          entities: [],
-          file: file.name,
-        }
+      for (const wave of waves) {
+        const waveEntries = wave.map((key) => prepared.find((p) => p.key === key) ?? null)
+        const results = await Promise.all(
+          waveEntries.map(async (entry) => {
+            if (!entry) throw new Error('csvImport wave entry missing')
+            const result = await importOne(entry)
+            return { port: entry.spec.port, result }
+          })
+        )
+        for (const row of results) valuesByPort[row.port] = row.result
       }
-      const created = await api.createManyEntities(dataClass, entities)
-      return { ...created, file: file.name }
+
+      if (specs.length === 1) {
+        const only = specs[0]
+        return valuesByPort[only?.port ?? ''] ?? Object.values(valuesByPort)[0]
+      }
+      return { imports: valuesByPort, ports: Object.keys(valuesByPort) }
     }
     case 'filesRead': {
       if (!hasTrustedFolderFs()) {

@@ -107,6 +107,8 @@ type TextPreviewPanelProps = {
   initialMode?: TextPreviewMode
   /** Monaco language for Code mode (e.g. yaml, xml, sql). */
   language?: string
+  /** Monaco model path — stabilizes remounts in dock / tab UIs. */
+  path?: string
   /**
    * When set, Code mode is editable and `text` is controlled by the parent.
    * Mode sniffing only runs when `text` is replaced from outside (new payload),
@@ -123,6 +125,7 @@ export function TextPreviewPanel({
   className,
   initialMode,
   language: preferredLanguage,
+  path,
   onChange,
   modes = TEXT_PREVIEW_MODES,
 }: TextPreviewPanelProps) {
@@ -239,10 +242,12 @@ export function TextPreviewPanel({
             readOnly={!editable}
             onChange={editable ? onChange : undefined}
             height="100%"
+            path={path}
             showLineNumbers
             toolbar
             editorPrefs={editorPrefs}
             onEditorPrefsChange={updateEditorPrefs}
+            padding={{ top: 8, bottom: 24 }}
           />
         ) : null}
 

@@ -5,6 +5,7 @@ import {
   extractEntitySetId,
 } from '~/components/MethodExecutor/detect-method-result'
 import { getImageUri } from '~/lib/fieldPaths'
+import { isFlowTimingLogData } from '~/lib/flows/timing'
 import { getOrdaDataClass, getOrdaKind } from './symbols'
 
 export type FormattedTerminalResult =
@@ -34,6 +35,23 @@ export type FormattedTerminalResult =
   | {
       kind: 'image'
       label: string
+      value: unknown
+    }
+  | {
+      kind: 'timing'
+      label: string
+      title: string
+      totalMs: number
+      totalLabel: string
+      rows: Array<{
+        nodeId: string
+        name: string
+        status: string
+        durationMs: number | null
+        percent: number | null
+        durationLabel: string
+      }>
+      text: string
       value: unknown
     }
   | {
@@ -161,6 +179,19 @@ export function formatTerminalResult(value: unknown): FormattedTerminalResult {
       kind: 'error',
       label: 'Error',
       message: value.message || String(value),
+      value,
+    }
+  }
+
+  if (isFlowTimingLogData(value)) {
+    return {
+      kind: 'timing',
+      label: `${value.title} · ${value.totalLabel}`,
+      title: value.title,
+      totalMs: value.totalMs,
+      totalLabel: value.totalLabel,
+      rows: value.rows,
+      text: value.text,
       value,
     }
   }

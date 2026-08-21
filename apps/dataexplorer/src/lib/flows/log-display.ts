@@ -49,6 +49,13 @@ export type FlowLogDisplay = {
 /** Prefer structured `data`, otherwise recover JSON from the message string. */
 export function resolveFlowLogDisplay(entry: { message: string; data?: unknown }): FlowLogDisplay {
   if (entry.data !== undefined && entry.data !== null && typeof entry.data === 'object') {
+    // Timing payloads render their own table — keep only a short prefix.
+    if (
+      !Array.isArray(entry.data) &&
+      (entry.data as { __kind?: unknown }).__kind === 'flowTiming'
+    ) {
+      return { prefix: '', value: entry.data }
+    }
     const embedded = extractEmbeddedJson(entry.message)
     const prefix =
       embedded?.prefix ?? (tryParseJson(entry.message) !== undefined ? '' : entry.message.trim())

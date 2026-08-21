@@ -81,16 +81,40 @@ export type ResolveRelatedEntity = (
   value: string
 ) => Promise<{ __KEY: string } | null>
 
-/**
- * Replace `$rel_*` headers with `{ [relation]: { __KEY } }` using parent lookups.
- * Unresolved relations are omitted (row still created without that link).
- */
-export async function applyDataInitRelations(
-  rows: Record<string, unknown>[],
-  resolve: ResolveRelatedEntity
-): Promise<Record<string, unknown>[]> {
-  const cache = new Map<string, { __KEY: string } | null>()
+/** Unique parent `(dataClass, attribute)` pairs referenced by `$rel_*` columns. */
+export function collectDataInitRelParents(
+  rows: Record<string, unknown>[]
+): Array<{ dataClass: string; attribute: string }> {
+  const seen = new Set<string>()
+  const out: Array<{ dataClass: string; attribute: string }> = []
+  for (const row of rows) {
+    for (const key of Object.keys(row)) {
+      const rel = parseDataInitRelHeader(key)
+      if (!rel) continue
+      const id = `${rel.dataClass}\0${rel.attribute}`
+      if (seen.has(id)) continue
+      seen.add(id)
+      out.push({ dataClass: rel.dataClass, attribute: rel.attribute })
+    }
+  }
+  return out
+}
 
+/** Map of attribute value → entity `__KEY` for one parent dataclass/attribute. */
+export type DataInitRelIndex = Map<string, string>
+
+export function relParentIndexKey(dataClass: string, attribute: string): string {
+  return `${dataClass}\0${attribute}`
+}
+
+/**
+ * Replace `$rel_*` headers using prefetched parent indexes (no per-cell REST).
+ * Unresolved relations are omitted.
+ */
+export function applyDataInitRelationsFromIndexes(
+  rows: Record<string, unknown>[],
+  indexes: ReadonlyMap<string, DataInitRelIndex>
+): Record<string, unknown>[] {
   const out: Record<string, unknown>[] = []
   for (const row of rows) {
     const next: Record<string, unknown> = {}
@@ -102,17 +126,109 @@ export async function applyDataInitRelations(
       }
       const lookup = String(value ?? '').trim()
       if (!lookup) continue
-      const cacheKey = `${rel.dataClass}\0${rel.attribute}\0${lookup}`
-      let hit = cache.get(cacheKey)
-      if (hit === undefined) {
-        hit = await resolve(rel.dataClass, rel.attribute, lookup)
-        cache.set(cacheKey, hit)
-      }
-      if (hit) next[rel.relation] = hit
+      const index = indexes.get(relParentIndexKey(rel.dataClass, rel.attribute))
+      const keyHit = index?.get(lookup)
+      if (keyHit) next[rel.relation] = { __KEY: keyHit }
     }
     out.push(next)
   }
   return out
+}
+
+/**
+ * Replace `$rel_*` headers with `{ [relation]: { __KEY } }` using parent lookups.
+ * Unresolved relations are omitted (row still created without that link).
+ * Prefer {@link applyDataInitRelationsFromIndexes} when importing many rows.
+ */
+export async function applyDataInitRelations(
+  rows: Record<string, unknown>[],
+  resolve: ResolveRelatedEntity
+): Promise<Record<string, unknown>[]> {
+  const parents = collectDataInitRelParents(rows)
+  if (parents.length === 0) {
+    return rows.map((row) => ({ ...row }))
+  }
+
+  const cache = new Map<string, { __KEY: string } | null>()
+  // Prefetch unique values in parallel (one REST call per unique key).
+  const uniqueKeys: string[] = []
+  for (const row of rows) {
+    for (const [key, value] of Object.entries(row)) {
+      const rel = parseDataInitRelHeader(key)
+      if (!rel) continue
+      const lookup = String(value ?? '').trim()
+      if (!lookup) continue
+      const cacheKey = `${rel.dataClass}\0${rel.attribute}\0${lookup}`
+      if (cache.has(cacheKey)) continue
+      cache.set(cacheKey, null) // placeholder so we only schedule once
+      uniqueKeys.push(cacheKey)
+    }
+  }
+
+  await Promise.all(
+    uniqueKeys.map(async (cacheKey) => {
+      const [dataClass, attribute, lookup] = cacheKey.split('\0') as [string, string, string]
+      cache.set(cacheKey, await resolve(dataClass, attribute, lookup))
+    })
+  )
+
+  const indexes = new Map<string, DataInitRelIndex>()
+  for (const [cacheKey, hit] of cache) {
+    const [dataClass, attribute, lookup] = cacheKey.split('\0') as [string, string, string]
+    if (!hit) continue
+    const ik = relParentIndexKey(dataClass, attribute)
+    let index = indexes.get(ik)
+    if (!index) {
+      index = new Map()
+      indexes.set(ik, index)
+    }
+    index.set(lookup, hit.__KEY)
+  }
+  return applyDataInitRelationsFromIndexes(rows, indexes)
+}
+
+/**
+ * Plan parallel import waves: an import depends on another when its `$rel_*`
+ * parents include that import's dataclass.
+ */
+export function planCsvImportWaves(
+  items: Array<{ key: string; dataClass: string; dependsOn: string[] }>
+): string[][] {
+  const classToKey = new Map<string, string>()
+  for (const item of items) {
+    if (!classToKey.has(item.dataClass)) classToKey.set(item.dataClass, item.key)
+  }
+
+  const deps = new Map<string, Set<string>>()
+  for (const item of items) {
+    const need = new Set<string>()
+    for (const parent of item.dependsOn) {
+      const parentKey = classToKey.get(parent)
+      if (parentKey && parentKey !== item.key) need.add(parentKey)
+    }
+    deps.set(item.key, need)
+  }
+
+  const remaining = new Set(items.map((i) => i.key))
+  const waves: string[][] = []
+  while (remaining.size > 0) {
+    const wave = [...remaining].filter((key) =>
+      [...(deps.get(key) ?? [])].every((d) => !remaining.has(d))
+    )
+    if (wave.length === 0) {
+      // Cycle / unknown — drain one in declared order.
+      const fallback = items.find((i) => remaining.has(i.key))?.key
+      if (!fallback) break
+      waves.push([fallback])
+      remaining.delete(fallback)
+      continue
+    }
+    // Stable order within a wave (original list order).
+    wave.sort((a, b) => items.findIndex((i) => i.key === a) - items.findIndex((i) => i.key === b))
+    waves.push(wave)
+    for (const key of wave) remaining.delete(key)
+  }
+  return waves
 }
 
 /**
@@ -124,4 +240,12 @@ export async function buildCsvImportEntities(
 ): Promise<Record<string, unknown>[]> {
   const rows = parseDataInitCsvRows(text)
   return applyDataInitRelations(rows, resolve)
+}
+
+/** Parse CSV and resolve `$rel_*` via prefetched parent indexes. */
+export function buildCsvImportEntitiesFromIndexes(
+  text: string,
+  indexes: ReadonlyMap<string, DataInitRelIndex>
+): Record<string, unknown>[] {
+  return applyDataInitRelationsFromIndexes(parseDataInitCsvRows(text), indexes)
 }

@@ -2,6 +2,7 @@ import { Eraser, List, type LucideIcon, Pencil, PlusCircle, Sparkles } from 'luc
 import { wrapMultiOutput, wrapSingleOutput } from '../ports'
 import { resolvePurgeDataClasses, resolvePurgeMode } from '../purge-config'
 import { resolveQueryItems } from '../query-config'
+import { getPath } from '../templates'
 import type { CreateConfig, PurgeConfig, QueryConfig, UpdateConfig } from '../types'
 import { asConfig, asString, truncateSummary, tryParseJson } from './helpers'
 import { standardInOutPorts } from './registry'
@@ -46,7 +47,11 @@ function makeDataBlock(args: {
 
 function resolveCreateEntities(
   cfg: CreateConfig,
-  resolveStr: (s: string) => string
+  ctx: {
+    resolveStr: (s: string) => string
+    evaluateBindings: () => Record<string, unknown>
+    ports: { input: unknown[]; inputs: Record<string, unknown> }
+  }
 ): Record<string, unknown>[] | null {
   const raw = cfg.entities
   if (raw == null) return null
@@ -57,7 +62,25 @@ function resolveCreateEntities(
     )
   }
   if (typeof raw === 'string') {
-    const parsed = tryParseJson(resolveStr(raw))
+    const trimmed = raw.trim()
+    // Prefer path resolution so large arrays are not lost via JSON stringify.
+    const pathOnly = /^\{\{\s*([\w.[\]]+)\s*\}\}$/.exec(trimmed)
+    if (pathOnly?.[1]) {
+      const bindings = ctx.evaluateBindings()
+      const root = {
+        ...bindings,
+        input: ctx.ports.input,
+        inputs: ctx.ports.inputs,
+      }
+      const fromPath = getPath(root, pathOnly[1])
+      if (Array.isArray(fromPath)) {
+        return fromPath.filter(
+          (row): row is Record<string, unknown> =>
+            row != null && typeof row === 'object' && !Array.isArray(row)
+        )
+      }
+    }
+    const parsed = tryParseJson(ctx.resolveStr(raw))
     if (Array.isArray(parsed)) {
       return parsed.filter(
         (row): row is Record<string, unknown> =>
@@ -74,7 +97,7 @@ export const createBlock = makeDataBlock({
   defaultConfig: () => ({ dataClass: '', fields: {}, count: 1 }),
   execute: async (node, ctx) => {
     const cfg = asConfig<CreateConfig>(node)
-    const entities = resolveCreateEntities(cfg, ctx.resolveStr)
+    const entities = resolveCreateEntities(cfg, ctx)
     if (entities) {
       const res = await ctx.host.invokeIo({
         kind: 'create',
@@ -104,7 +127,7 @@ export const generateBlock = makeDataBlock({
   defaultConfig: () => ({ dataClass: '', fields: {}, count: 10 }),
   execute: async (node, ctx) => {
     const cfg = asConfig<CreateConfig>(node)
-    const entities = resolveCreateEntities(cfg, ctx.resolveStr)
+    const entities = resolveCreateEntities(cfg, ctx)
     if (entities) {
       const res = await ctx.host.invokeIo({
         kind: 'create',

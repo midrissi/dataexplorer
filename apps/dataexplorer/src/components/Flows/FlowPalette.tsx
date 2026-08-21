@@ -20,10 +20,13 @@ import {
   type FlowBlockDefinition,
   listPaletteBlocks,
 } from '~/lib/flows/blocks'
-import { FLOW_NODE_DND_MIME } from '~/lib/flows/create-node'
+import { encodeFlowNodeDragType, FLOW_NODE_DND_MIME } from '~/lib/flows/create-node'
 import { getFlowNodeIcon } from '~/lib/flows/node-meta'
 import type { FlowNode, FlowNodeType } from '~/lib/flows/types'
 import { FlowOutline } from './FlowOutline'
+
+/** Prefer 2 columns only when each cell can hold ~12ch labels at text-xs. */
+const FLOWS_PALETTE_TWO_COL_MIN = 280
 
 const CATEGORY_ORDER: FlowBlockCategory[] = [
   'data',
@@ -78,12 +81,10 @@ function blockMatchesQuery(
 function PaletteBlockButton({
   block,
   disabled,
-  dense,
   onAdd,
 }: {
   block: FlowBlockDefinition
   disabled: boolean
-  dense: boolean
   onAdd: (type: FlowNodeType) => void
 }) {
   const { t } = useTranslation()
@@ -102,16 +103,16 @@ function PaletteBlockButton({
             draggable={!disabled}
             disabled={disabled}
             className={cn(
-              'group flex w-full min-w-0 items-center text-left transition-colors',
+              'group flex w-full min-w-0 items-center gap-1.5 rounded-sm px-1.5 py-1 text-left transition-colors',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              dense ? 'gap-1 rounded-sm px-1 py-0.5' : 'gap-1.5 rounded-sm px-1.5 py-1',
               disabled
                 ? 'cursor-not-allowed opacity-50'
                 : 'cursor-grab hover:bg-muted/55 active:cursor-grabbing'
             )}
             aria-label={disabled ? t('flows.aiRequiresLlm') : t('flows.addNode', { type: label })}
-            onClick={() => {
+            onClick={(e) => {
               if (disabled) return
+              if (e.currentTarget.dataset.dragged === '1') return
               onAdd(type)
             }}
             onDragStart={(e) => {
@@ -119,26 +120,31 @@ function PaletteBlockButton({
                 e.preventDefault()
                 return
               }
+              // text/plain survives Electron / desktop webviews; custom MIME often does not.
+              e.dataTransfer.setData('text/plain', encodeFlowNodeDragType(type))
               e.dataTransfer.setData(FLOW_NODE_DND_MIME, type)
-              e.dataTransfer.effectAllowed = 'move'
+              e.dataTransfer.effectAllowed = 'copyMove'
+            }}
+            onDragEnd={(e) => {
+              // Suppress the click that browsers fire after a successful drag.
+              if (e.dataTransfer.dropEffect !== 'none') {
+                e.currentTarget.dataset.dragged = '1'
+                window.setTimeout(() => {
+                  delete e.currentTarget.dataset.dragged
+                }, 0)
+              }
             }}
           >
             <span
               className={cn(
-                'flex shrink-0 items-center justify-center rounded border border-border/60 bg-muted/30 text-muted-foreground transition-colors',
-                dense ? 'h-5 w-5' : 'h-6 w-6',
+                'flex h-6 w-6 shrink-0 items-center justify-center rounded border border-border/60 bg-muted/30 text-muted-foreground transition-colors',
                 !disabled &&
                   'group-hover:border-border group-hover:bg-background group-hover:text-foreground'
               )}
             >
-              <Icon className={dense ? 'h-3 w-3' : 'h-3.5 w-3.5'} aria-hidden />
+              <Icon className="h-3.5 w-3.5" aria-hidden />
             </span>
-            <span
-              className={cn(
-                'min-w-0 flex-1 truncate font-medium text-foreground/90',
-                dense ? 'text-[10px] leading-tight' : 'text-[11px]'
-              )}
-            >
+            <span className="min-w-0 flex-1 truncate font-medium text-foreground/90 text-xs leading-4">
               {label}
             </span>
           </button>
@@ -147,11 +153,11 @@ function PaletteBlockButton({
       <TooltipContent side="right" className="max-w-55 space-y-1 p-2">
         <div className="font-medium text-xs">{label}</div>
         {disabled ? (
-          <div className="text-[11px] text-muted-foreground">{t('flows.aiRequiresLlm')}</div>
+          <div className="text-muted-foreground text-xs">{t('flows.aiRequiresLlm')}</div>
         ) : (
           <>
-            <div className="text-[11px]">{useCase}</div>
-            <div className="text-[10px] text-muted-foreground">{doc}</div>
+            <div className="text-xs">{useCase}</div>
+            <div className="text-[11px] text-muted-foreground">{doc}</div>
           </>
         )}
       </TooltipContent>
@@ -177,7 +183,7 @@ export function FlowPalette({
   const [tab, setTab] = useState<PaletteTab>(readStoredPaletteTab)
   const [query, setQuery] = useState('')
 
-  const columns = width >= 168 ? 2 : 1
+  const columns = width >= FLOWS_PALETTE_TWO_COL_MIN ? 2 : 1
 
   const categories = useMemo(() => {
     const blocks = listPaletteBlocks()
@@ -224,11 +230,11 @@ export function FlowPalette({
           className="flex min-h-0 flex-1 flex-col"
         >
           <TabsList className="h-8 w-full shrink-0 justify-start rounded-none border-border/50 border-b bg-transparent px-1.5">
-            <TabsTrigger value="outline" className="h-7 gap-1 px-2 text-[11px]">
-              <ListTree className="h-3 w-3" aria-hidden />
+            <TabsTrigger value="outline" className="h-7 gap-1 px-2 text-xs">
+              <ListTree className="h-3.5 w-3.5" aria-hidden />
               {t('flows.outline')}
             </TabsTrigger>
-            <TabsTrigger value="add" className="h-7 px-2 text-[11px]">
+            <TabsTrigger value="add" className="h-7 px-2 text-xs">
               {t('flows.paletteAdd')}
             </TabsTrigger>
           </TabsList>
@@ -259,32 +265,32 @@ export function FlowPalette({
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t('flows.paletteSearch')}
                   aria-label={t('flows.paletteSearch')}
-                  className="h-7 pl-7 text-[11px]"
+                  className="h-8 pl-7 text-xs"
                 />
               </div>
             </div>
 
             <ScrollArea className="min-h-0 flex-1 bg-background/40">
               {matchCount === 0 ? (
-                <p className="px-2.5 py-3 text-[11px] text-muted-foreground leading-snug">
+                <p className="px-2.5 py-3 text-muted-foreground text-xs leading-snug">
                   {t('flows.paletteNoMatch')}
                 </p>
               ) : (
-                <div className="space-y-1.5 p-1">
+                <div className="space-y-2 p-1.5">
                   {categories.map((cat) => (
                     <section key={cat.id} aria-labelledby={`flow-palette-${cat.id}`}>
                       <h3
                         id={`flow-palette-${cat.id}`}
-                        className="sticky top-0 z-10 mb-0.5 bg-background/90 px-1 py-0.5 font-medium text-[9px] text-muted-foreground uppercase tracking-wide backdrop-blur-sm"
+                        className="sticky top-0 z-10 mb-1 bg-background/90 px-1.5 py-1 font-medium text-[11px] text-muted-foreground uppercase tracking-wide backdrop-blur-sm"
                       >
                         {t(`flows.categories.${cat.id}`)}
-                        <span className="ml-1 font-mono text-muted-foreground/70 tabular-nums">
+                        <span className="ml-1.5 font-mono text-muted-foreground/70 tabular-nums">
                           {cat.blocks.length}
                         </span>
                       </h3>
                       <ul
                         className={cn(
-                          'gap-px',
+                          'gap-0.5',
                           columns === 2 ? 'grid grid-cols-2' : 'flex flex-col'
                         )}
                       >
@@ -293,12 +299,7 @@ export function FlowPalette({
                           const disabled = type === 'ai' && !llmConfigured
                           return (
                             <li key={block.type} className="min-w-0">
-                              <PaletteBlockButton
-                                block={block}
-                                disabled={disabled}
-                                dense={columns === 2}
-                                onAdd={onAdd}
-                              />
+                              <PaletteBlockButton block={block} disabled={disabled} onAdd={onAdd} />
                             </li>
                           )
                         })}

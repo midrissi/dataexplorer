@@ -27,6 +27,7 @@ import {
 import { createRunnerControl, runFlowDocument } from './runner'
 import { startFlowSession } from './session'
 import { buildFlowTemplateMap, getPath, resolveFlowTemplates } from './templates'
+import { buildTimingReport, buildTimingSnapshot, formatDurationMs } from './timing'
 import type {
   FlowDocument,
   FlowNode,
@@ -68,7 +69,13 @@ export {
   unregisterFlowBlock,
 } from './blocks'
 
-export { createFlowNode, FLOW_NODE_DND_MIME } from './create-node'
+export {
+  createFlowNode,
+  decodeFlowNodeDragType,
+  encodeFlowNodeDragType,
+  FLOW_NODE_DND_MIME,
+  FLOW_NODE_DND_TEXT_PREFIX,
+} from './create-node'
 export { draftToHttpConfig, httpConfigToDraft, resolveHttpDraftTemplates } from './http-config'
 export { layoutFlowDocument, layoutFlowDocumentHorizontal, layoutFlowElements } from './layout'
 export {
@@ -89,6 +96,15 @@ export {
 } from './server-runner'
 export { createDemoDataFlow } from './templates/demo-data'
 export { createPingInfoFlow } from './templates/ping-info'
+export type {
+  FlowNodeTiming,
+  FlowTimingLogData,
+  FlowTimingLogRow,
+  FlowTimingSnapshot,
+  TimingReport,
+  TimingReportOptions,
+} from './timing'
+export { FLOW_TIMING_KIND, isFlowTimingLogData } from './timing'
 export type { FlowsDockTab, FlowsUiState } from './ui-state'
 export {
   clampFlowsDockHeight,
@@ -103,6 +119,8 @@ export {
   buildEvaluateExtraLib,
   buildFlowTemplateMap,
   buildRunEvaluateBindings,
+  buildTimingReport,
+  buildTimingSnapshot,
   CLIENT_ONLY_NODE_TYPES,
   cloneFlowDocument,
   countExecutableNodes,
@@ -116,6 +134,7 @@ export {
   FLOW_SCHEMA_VERSION,
   flowRequiresClientRunner,
   flowRequiresTrustedFolders,
+  formatDurationMs,
   getFlowLocalRunBlockReason,
   getPath,
   handleFlowIo,

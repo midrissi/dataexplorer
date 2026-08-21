@@ -134,6 +134,15 @@ export const flows = {
     logLevelInfo: 'Info',
     logLevelWarn: 'Avertissement',
     logLevelError: 'Erreur',
+    timingTitle: 'Titre',
+    timingTitleHint: 'En-tête de la ligne de chronologie (modèles autorisés).',
+    timingTitlePlaceholder: 'Chronologie',
+    timingSort: 'Tri',
+    timingSortOrder: 'Ordre du flux',
+    timingSortDuration: 'Plus lents d’abord',
+    timingSortName: 'Nom A–Z',
+    timingIncludePending: 'Inclure en attente',
+    timingIncludePendingHint: 'Lister aussi les blocs non terminés.',
     methodName: 'Méthode',
     singletonName: 'Singleton',
     dataClass: 'Dataclass',
@@ -213,6 +222,9 @@ export const flows = {
     configFields: {
       scope: 'Portée',
       mode: 'Mode',
+      title: 'Titre',
+      sort: 'Tri',
+      includePending: 'Inclure en attente',
     },
     startHint: 'Déclencheur',
     ports: {
@@ -335,6 +347,11 @@ export const flows = {
         label: 'Journal',
         useCase: 'Écrire une ligne de journal',
         doc: 'Ajoute un message au journal d’exécution (modèles supportés).',
+      },
+      timing: {
+        label: 'Chronologie',
+        useCase: 'Journaliser le temps par bloc',
+        doc: 'Écrit une chronologie du temps écoulé par bloc jusqu’ici, plus le total. Placez-le au milieu ou à la fin ; le passage transparent conserve la chaîne.',
       },
       note: {
         label: 'Note',

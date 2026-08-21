@@ -28,6 +28,7 @@ export type BuiltinFlowNodeType =
   | 'for'
   | 'evaluate'
   | 'log'
+  | 'timing'
   | 'note'
   | 'ai'
   | 'opMap'
@@ -184,6 +185,8 @@ export type FlowRunState = {
   completed: number
   total: number
   nodeStatus: Record<string, FlowNodeRunStatus>
+  /** Per-node wall timing (populated during / after the run). */
+  nodeTimings?: Record<string, { startedAt: number; endedAt?: number; durationMs?: number }>
   startedAt: number
   error?: string
   log: FlowRunLogEntry[]
@@ -381,6 +384,16 @@ export type LogConfig = {
   level?: 'info' | 'warn' | 'error' | 'debug'
 }
 
+export type TimingConfig = {
+  /** Log heading (templates allowed). */
+  title?: string
+  level?: 'info' | 'warn' | 'error' | 'debug'
+  /** order = canvas/document order; duration = slowest first; name = A→Z. */
+  sort?: 'order' | 'duration' | 'name'
+  /** When true, also list pending/skipped blocks. */
+  includePending?: boolean
+}
+
 export type NoteConfig = {
   text?: string
 }
@@ -409,6 +422,7 @@ export const BUILTIN_FLOW_NODE_TYPES: BuiltinFlowNodeType[] = [
   'for',
   'evaluate',
   'log',
+  'timing',
   'note',
   'ai',
   'opMap',

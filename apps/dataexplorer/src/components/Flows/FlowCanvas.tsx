@@ -26,7 +26,7 @@ import { TooltipProvider, useConfirm } from '@4d/ui'
 import { type DragEvent, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from '~/i18n'
 import { isAssistantLlmConfigured } from '~/lib/assistant-llm-configured'
-import { createFlowNode, FLOW_NODE_DND_MIME } from '~/lib/flows/create-node'
+import { createFlowNode, decodeFlowNodeDragType } from '~/lib/flows/create-node'
 import { layoutFlowElements } from '~/lib/flows/layout'
 import { flowNodeTypeLabelKey } from '~/lib/flows/node-meta'
 import { ensureNodePorts } from '~/lib/flows/ports'
@@ -921,10 +921,20 @@ function FlowCanvasInner({
   const addNode = useCallback(
     (type: FlowNodeType, position?: { x: number; y: number }) => {
       if (type === 'ai' && !isAssistantLlmConfigured()) return
-      const flowNode = createFlowNode(
-        type,
-        position ?? { x: 80 + Math.random() * 120, y: 80 + Math.random() * 120 }
-      )
+      const dropAt =
+        position ??
+        (() => {
+          const pane = globalThis.document.querySelector('.react-flow') as HTMLElement | null
+          const rect = pane?.getBoundingClientRect()
+          if (rect && rect.width > 0 && rect.height > 0) {
+            return screenToFlowPosition({
+              x: rect.left + rect.width / 2,
+              y: rect.top + rect.height / 2,
+            })
+          }
+          return { x: 80 + Math.random() * 120, y: 80 + Math.random() * 120 }
+        })()
+      const flowNode = createFlowNode(type, dropAt)
       const prev = documentRef.current
       onDocumentChange({
         ...prev,
@@ -935,7 +945,7 @@ function FlowCanvasInner({
       onSelectEdgeId(null)
       onSelectNodeId(flowNode.id)
     },
-    [onDocumentChange, onSelectEdgeId, onSelectNodeId]
+    [onDocumentChange, onSelectEdgeId, onSelectNodeId, screenToFlowPosition]
   )
 
   useEffect(() => {
@@ -975,7 +985,7 @@ function FlowCanvasInner({
   const onDrop = useCallback(
     (event: DragEvent) => {
       event.preventDefault()
-      const raw = event.dataTransfer.getData(FLOW_NODE_DND_MIME)
+      const raw = decodeFlowNodeDragType(event.dataTransfer)
       if (!raw || !(FLOW_NODE_TYPES as string[]).includes(raw)) return
       const position = screenToFlowPosition({
         x: event.clientX,

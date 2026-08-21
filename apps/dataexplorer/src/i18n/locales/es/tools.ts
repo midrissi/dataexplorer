@@ -69,6 +69,7 @@ export const tools = {
     hintObjects: 'Objetos expandibles',
     emptyObject: 'vacío',
     copyValue: 'Copiar valor',
+    copyLine: 'Copiar línea',
     copied: 'Copiado',
     requestHeaders: 'Cabeceras de solicitud',
     queryParams: 'Parámetros de consulta',

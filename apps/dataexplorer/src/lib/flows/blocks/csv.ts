@@ -55,34 +55,45 @@ export const csvBlock: FlowBlockDefinition = {
     const imports = resolveCsvImports(cfg)
     if (imports.length === 0) throw new Error('csv requires at least one import')
 
-    const valuesByPort: Record<string, unknown> = {}
-    for (const item of imports) {
+    const resolvedImports = imports.map((item) => {
       const dataClass = ctx.resolveStr(item.dataClass).trim()
       const template = ctx.resolveStr(item.template)
       if (!dataClass) throw new Error('csv import requires dataClass')
-      if (!template.trim())
+      if (!template.trim()) {
         throw new Error(`csv import for ${dataClass} requires a {{$files…}} template`)
-      const port = item.port || dataClass
-      const res = await ctx.host.invokeIo({
-        kind: 'csvImport',
-        payload: {
-          template,
-          dataClass,
-          skipIfNotEmpty: Boolean(item.skipIfNotEmpty),
-        },
-      })
-      if (!res.ok) throw new Error(res.error ?? `CSV import failed (${dataClass})`)
-      valuesByPort[port] = res.result
-    }
+      }
+      return {
+        port: item.port || dataClass,
+        dataClass,
+        template,
+        skipIfNotEmpty: Boolean(item.skipIfNotEmpty),
+      }
+    })
 
-    if (imports.length === 1) {
-      const only = imports[0]
+    // One IO call: parallel file reads, dependency waves, prefetched $rel_ indexes, skip media.
+    const res = await ctx.host.invokeIo({
+      kind: 'csvImport',
+      payload: {
+        imports: resolvedImports,
+        skipMedia: true,
+      },
+    })
+    if (!res.ok) throw new Error(res.error ?? 'CSV import failed')
+
+    if (resolvedImports.length === 1) {
+      const only = resolvedImports[0]
       const port = only?.port || only?.dataClass || 'stdout'
       return {
         kind: 'output',
-        result: wrapSingleOutput(node, valuesByPort[port], ctx.ports, port),
+        result: wrapSingleOutput(node, res.result, ctx.ports, port),
       }
     }
+
+    const batch = res.result as { imports?: Record<string, unknown> } | null
+    const valuesByPort =
+      batch && typeof batch === 'object' && batch.imports && typeof batch.imports === 'object'
+        ? batch.imports
+        : (res.result as Record<string, unknown>)
 
     return {
       kind: 'output',

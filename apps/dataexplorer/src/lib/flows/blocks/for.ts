@@ -144,6 +144,7 @@ export const forBlock: FlowBlockDefinition = {
             currentIndex: ctx.getIndex(),
             ports,
             log: ctx.log,
+            getTimingSnapshot: ctx.getTimingSnapshot,
           }
           const sourceItems = await resolveForItems(node, execCtx, inbound)
           const mapped: unknown[] = []

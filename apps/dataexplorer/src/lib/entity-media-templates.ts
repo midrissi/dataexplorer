@@ -66,6 +66,25 @@ export type MaterializeEntityMediaOptions = {
   fetchUrl?: (url: string) => Promise<Response>
 }
 
+/** Drop image/blob path strings that would need upload (used when skipMedia). */
+export function omitUnresolvedMediaFields(
+  data: Record<string, unknown>,
+  attributes: ReadonlyArray<{ name: string; type: string }>
+): Record<string, unknown> {
+  const mediaAttrs = attributes.filter((attr) => isEntityMediaAttrType(attr.type))
+  if (mediaAttrs.length === 0) return data
+  const out: Record<string, unknown> = { ...data }
+  for (const attr of mediaAttrs) {
+    const raw = out[attr.name]
+    if (raw == null) continue
+    if (typeof raw === 'object' && !Array.isArray(raw) && 'ID' in (raw as object)) continue
+    if (typeof raw === 'string' && shouldMaterializeMediaValue(raw)) {
+      delete out[attr.name]
+    }
+  }
+  return out
+}
+
 /**
  * Turn image/blob template results (`{{$files…}}`, `/RESOURCES/…`, or faker URLs)
  * into `{ ID }` upload refs. Plain path strings that cannot be uploaded are

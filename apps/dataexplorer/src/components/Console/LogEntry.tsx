@@ -2,9 +2,11 @@ import { cn } from '@4d/ui'
 import { type MouseEvent as ReactMouseEvent, useState } from 'react'
 import { failedNetworkBackground, formatConsoleTimestamp } from '~/lib/console-format'
 import { isMobileShell } from '~/lib/platform'
+import { clipboardTextForConsoleEntry } from '~/lib/terminal'
 import type { ConsoleEntry } from '~/store/console'
 import { ArgumentValues } from './ArgumentValues'
 import { ConsoleEntryRemoveButton } from './ConsoleEntryRemoveButton'
+import { CopyLineButton } from './CopyLineButton'
 import { InlineValue } from './InlineValue'
 import { LevelIcon } from './LevelIcon'
 import { NetworkEntry } from './NetworkEntry'
@@ -26,6 +28,7 @@ export function LogEntry({
     if (target.closest('[data-network-cancel]')) return
     if (target.closest('[data-console-remove]')) return
     if (target.closest('[data-network-copy-as]')) return
+    if (target.closest('[data-copy-line]')) return
     setNetworkOpen((current) => !current)
   }
 
@@ -51,6 +54,9 @@ export function LogEntry({
             return
           }
           if (event.target instanceof Element && event.target.closest('[data-network-copy-as]')) {
+            return
+          }
+          if (event.target instanceof Element && event.target.closest('[data-copy-line]')) {
             return
           }
           if (event.key === 'Enter' || event.key === ' ') {
@@ -94,7 +100,7 @@ export function LogEntry({
         <span className="mt-0.5 shrink-0" aria-hidden="true">
           <LevelIcon entry={entry} />
         </span>
-        <div className="wrap-break-word min-w-0 flex-1 space-x-2">
+        <div className="wrap-break-word min-w-0 flex-1 select-text space-x-2">
           <InlineValue value={entry.message} />
           {entry.args ? <ArgumentValues values={entry.args} /> : null}
         </div>
@@ -106,6 +112,7 @@ export function LogEntry({
             {formatConsoleTimestamp(entry.timestamp)}
           </time>
         ) : null}
+        <CopyLineButton text={clipboardTextForConsoleEntry(entry)} revealGroup="entry" />
         <ConsoleEntryRemoveButton entryId={entry.id} />
       </div>
       {mobile ? (

@@ -133,6 +133,15 @@ export const flows = {
     logLevelInfo: 'Info',
     logLevelWarn: 'Advertencia',
     logLevelError: 'Error',
+    timingTitle: 'Título',
+    timingTitleHint: 'Encabezado de la línea de cronología (se admiten plantillas).',
+    timingTitlePlaceholder: 'Cronología',
+    timingSort: 'Orden',
+    timingSortOrder: 'Orden del flujo',
+    timingSortDuration: 'Más lentos primero',
+    timingSortName: 'Nombre A–Z',
+    timingIncludePending: 'Incluir pendientes',
+    timingIncludePendingHint: 'También listar bloques que aún no terminaron.',
     methodName: 'Método',
     singletonName: 'Singleton',
     dataClass: 'Dataclass',
@@ -212,6 +221,9 @@ export const flows = {
     configFields: {
       scope: 'Ámbito',
       mode: 'Modo',
+      title: 'Título',
+      sort: 'Orden',
+      includePending: 'Incluir pendientes',
     },
     startHint: 'Disparador',
     ports: {
@@ -333,6 +345,11 @@ export const flows = {
         label: 'Registro',
         useCase: 'Escribir una línea de registro',
         doc: 'Añade un mensaje al registro de ejecución (admite plantillas).',
+      },
+      timing: {
+        label: 'Cronología',
+        useCase: 'Registrar tiempos por bloque',
+        doc: 'Escribe una cronología del tiempo de cada bloque hasta ahora, más el total. Colócalo a mitad o al final; el paso transparente mantiene la cadena.',
       },
       note: {
         label: 'Nota',

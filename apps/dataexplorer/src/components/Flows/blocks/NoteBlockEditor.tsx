@@ -5,7 +5,7 @@ import type { FlowBlockEditorProps } from '~/lib/flows/blocks/types'
 const NOTE_PREVIEW_MODES = ['code', 'markdown'] as const
 
 /** Markdown note body — Monaco source + Markdown preview (shared TextPreviewPanel). */
-export function NoteBlockEditor({ config, onChange }: FlowBlockEditorProps) {
+export function NoteBlockEditor({ nodeId, config, onChange }: FlowBlockEditorProps) {
   const { t } = useTranslation()
   const text = typeof config.text === 'string' ? config.text : ''
 
@@ -19,6 +19,7 @@ export function NoteBlockEditor({ config, onChange }: FlowBlockEditorProps) {
         initialMode="code"
         language="markdown"
         modes={NOTE_PREVIEW_MODES}
+        path={`inmemory://flow-note/${nodeId}.md`}
         onChange={(next) => onChange({ ...config, text: next })}
         className="min-h-48 flex-1 rounded-md"
       />

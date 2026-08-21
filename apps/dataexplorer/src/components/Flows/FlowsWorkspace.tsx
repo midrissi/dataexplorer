@@ -1,5 +1,5 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@4d/ui'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ResizableHandle, ResizableVerticalHandle } from '~/components/ResizablePanel'
 import { useTranslation } from '~/i18n'
 import type { FlowNode, FlowNodeType } from '~/lib/flows/types'
@@ -31,7 +31,15 @@ function loadUi(): FlowsUiState {
 
 export function FlowsWorkspace() {
   const { t } = useTranslation()
+
+  // Hydrate before reading the store so the first paint never shows the empty canvas.
+  useState(() => {
+    useFlowsStore.getState().hydrate()
+    return true
+  })
+
   const hydrate = useFlowsStore((s) => s.hydrate)
+  const hydrated = useFlowsStore((s) => s.hydrated)
   const doc = useActiveFlow()
   const run = useFlowRun()
   const updateSelectedFlow = useFlowsStore((s) => s.updateSelectedFlow)
@@ -45,7 +53,8 @@ export function FlowsWorkspace() {
   const focusNodeRef = useRef<((nodeId: string) => void) | null>(null)
   const skipNodePersistRef = useRef(false)
 
-  useEffect(() => {
+  // Re-sync UI prefs after mount / remount; hydrate is idempotent.
+  useLayoutEffect(() => {
     hydrate()
     setUi(getFlowsUi())
   }, [hydrate])
@@ -204,6 +213,17 @@ export function FlowsWorkspace() {
     },
     [patchUi]
   )
+
+  if (!hydrated) {
+    return (
+      <div
+        role="status"
+        className="h-full min-h-0 w-full bg-muted/15"
+        aria-busy="true"
+        aria-label={t('flows.library')}
+      />
+    )
+  }
 
   if (flows.length === 0) {
     return (

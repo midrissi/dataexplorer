@@ -55,6 +55,11 @@ describe('flow block registry', () => {
     expect(getFlowBlock('http')?.portsMode ?? 'fixed').toBe('fixed')
   })
 
+  test('timing block is in the palette', () => {
+    expect(getFlowBlock('timing')?.palette).not.toBe(false)
+    expect(listPaletteBlocks().map((b) => b.type)).toContain('timing')
+  })
+
   test('csv block is client-only and in the palette', () => {
     expect(getFlowBlock('csv')?.clientOnly).toBe(true)
     expect(CLIENT_ONLY_NODE_TYPES.has('csv')).toBe(true)

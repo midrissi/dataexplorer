@@ -19,17 +19,18 @@ export type FlowsUiState = {
   paletteWidth: number
 }
 
-export const FLOWS_LIBRARY_MIN = 180
+export const FLOWS_LIBRARY_MIN = 200
 export const FLOWS_LIBRARY_MAX = 420
-export const FLOWS_LIBRARY_DEFAULT = 240
+export const FLOWS_LIBRARY_DEFAULT = 260
 
-export const FLOWS_PALETTE_MIN = 140
-export const FLOWS_PALETTE_MAX = 360
-export const FLOWS_PALETTE_DEFAULT = 200
+/** Wide enough for 2-col block labels (e.g. DefaultIfEmpty) without 10px dense type. */
+export const FLOWS_PALETTE_MIN = 260
+export const FLOWS_PALETTE_MAX = 420
+export const FLOWS_PALETTE_DEFAULT = 300
 
-export const FLOWS_DOCK_MIN = 140
-export const FLOWS_DOCK_MAX = 480
-export const FLOWS_DOCK_DEFAULT = 240
+export const FLOWS_DOCK_MIN = 160
+export const FLOWS_DOCK_MAX = 520
+export const FLOWS_DOCK_DEFAULT = 280
 
 export const DEFAULT_FLOWS_UI: FlowsUiState = {
   selectedFlowId: null,

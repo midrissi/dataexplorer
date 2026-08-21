@@ -432,8 +432,8 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
         run === 'done' && 'border-emerald-500/50',
         run === 'error' && 'border-destructive',
         run === 'paused' && 'ring-2 ring-amber-500/70',
-        run === 'skipped' && 'opacity-40',
-        data.nodeType === 'note' && 'border-amber-500/35 bg-card'
+        run === 'skipped' && data.nodeType !== 'note' && 'opacity-40',
+        data.nodeType === 'note' && 'border-amber-500/35 bg-background'
       )}
       style={data.color && !selected ? { borderColor: data.color } : undefined}
       aria-current={run === 'running' ? 'step' : undefined}

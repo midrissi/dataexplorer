@@ -19,6 +19,7 @@ import {
   waitForBodyEmissions,
 } from './stream-runtime'
 import { resolveFlowTemplates } from './templates'
+import { buildTimingSnapshot } from './timing'
 import type {
   FlowDocument,
   FlowIoRequest,
@@ -128,6 +129,47 @@ export async function runFlowDocument(
     nodeStatus[n.id] = n.data.disabled || n.type === 'note' ? 'skipped' : 'pending'
   }
 
+  const runStartedAt = Date.now()
+  const timingStarts = new Map<string, number>()
+  const timingEnds = new Map<string, number>()
+
+  const markTimingStart = (nodeId: string) => {
+    if (!timingStarts.has(nodeId)) timingStarts.set(nodeId, Date.now())
+  }
+
+  const markTimingEnd = (nodeId: string) => {
+    if (!timingStarts.has(nodeId)) markTimingStart(nodeId)
+    if (!timingEnds.has(nodeId)) timingEnds.set(nodeId, Date.now())
+  }
+
+  const buildNodeTimings = (): NonNullable<FlowRunState['nodeTimings']> => {
+    const out: NonNullable<FlowRunState['nodeTimings']> = {}
+    for (const n of prepared.nodes) {
+      const startedAt = timingStarts.get(n.id)
+      if (startedAt == null) continue
+      const endedAt = timingEnds.get(n.id)
+      out[n.id] = {
+        startedAt,
+        endedAt,
+        durationMs: Math.max(0, (endedAt ?? Date.now()) - startedAt),
+      }
+    }
+    return out
+  }
+
+  const getTimingSnapshot = () =>
+    buildTimingSnapshot({
+      runStartedAt,
+      nodes: prepared.nodes.map((n) => ({
+        id: n.id,
+        name: n.data.name || n.id,
+        type: n.type,
+        status: nodeStatus[n.id] ?? 'pending',
+        startedAt: timingStarts.get(n.id),
+        endedAt: timingEnds.get(n.id),
+      })),
+    })
+
   let completed = 0
   const total = countExecutableNodes(prepared)
   let currentItem: unknown
@@ -153,12 +195,13 @@ export async function runFlowDocument(
       completed,
       total,
       nodeStatus: { ...nodeStatus },
+      nodeTimings: buildNodeTimings(),
       nodeOutputs: { ...nodeOutputs },
       vars: { ...vars },
       env: { ...env },
       item: currentItem,
       index: currentIndex,
-      startedAt: partial.startedAt ?? Date.now(),
+      startedAt: partial.startedAt ?? runStartedAt,
       ...partial,
     })
   }
@@ -279,6 +322,7 @@ export async function runFlowDocument(
   const markDone = (node: FlowNode) => {
     if (completedNodes.has(node.id)) return
     completedNodes.add(node.id)
+    markTimingEnd(node.id)
     if (isNodeExecutable(node) && nodeStatus[node.id] !== 'error') {
       nodeStatus[node.id] = 'done'
       completed += 1
@@ -291,6 +335,7 @@ export async function runFlowDocument(
   }
 
   const makeEmit = (node: FlowNode) => (port: string, value: unknown) => {
+    markTimingStart(node.id)
     let outMap = latestOutputs.get(node.id)
     if (!outMap) {
       outMap = new Map()
@@ -347,6 +392,7 @@ export async function runFlowDocument(
       input: ports.input,
       inputs: ports.inputs,
     }
+    markTimingStart(node.id)
     nodeStatus[node.id] = 'running'
     emitProgress({
       status: 'running',
@@ -365,6 +411,7 @@ export async function runFlowDocument(
       return
     }
     nodeErrors[node.id] = message
+    markTimingEnd(node.id)
     nodeStatus[node.id] = 'error'
     log('error', message, node.id)
     failure.current = { message, nodeId: node.id }
@@ -400,6 +447,7 @@ export async function runFlowDocument(
         return p
       },
       log,
+      getTimingSnapshot,
       waitNextBodyResults: () => {
         const targets = forBodyTargets(prepared, node.id)
         if (targets.length === 0) return null
@@ -434,6 +482,7 @@ export async function runFlowDocument(
         onSoftError: (err) => {
           const message = err instanceof Error ? err.message : String(err)
           nodeErrors[node.id] = message
+          markTimingEnd(node.id)
           nodeStatus[node.id] = 'error'
           log('error', message, node.id)
           // Skip nodes that never started (success path). Error-port targets are
@@ -454,7 +503,7 @@ export async function runFlowDocument(
     status: 'running',
     currentNodeId: start.id,
     currentNodeName: start.data.name,
-    startedAt: Date.now(),
+    startedAt: runStartedAt,
   })
 
   // Kick source nodes only after every subscriber is wired.

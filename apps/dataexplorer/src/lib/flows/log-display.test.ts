@@ -36,6 +36,22 @@ describe('resolveFlowLogDisplay', () => {
     expect(display.value).toEqual({ status: 200, body: { x: 1 } })
   })
 
+  test('keeps timing payloads without dumping the text table into the prefix', () => {
+    const display = resolveFlowLogDisplay({
+      message: 'Timeline · 1.50s\n  Start  5ms',
+      data: {
+        __kind: 'flowTiming',
+        title: 'Timeline',
+        totalMs: 1500,
+        totalLabel: '1.50s',
+        rows: [],
+        text: 'Timeline · 1.50s',
+      },
+    })
+    expect(display.prefix).toBe('')
+    expect(display.value).toMatchObject({ __kind: 'flowTiming', title: 'Timeline' })
+  })
+
   test('recovers json from message alone', () => {
     const display = resolveFlowLogDisplay({
       message: 'Info status: {"status":204}',

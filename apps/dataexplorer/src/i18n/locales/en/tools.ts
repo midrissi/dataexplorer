@@ -69,6 +69,7 @@ export const tools = {
     hintObjects: 'Objects expand',
     emptyObject: 'empty',
     copyValue: 'Copy value',
+    copyLine: 'Copy line',
     copied: 'Copied',
     requestHeaders: 'Request Headers',
     queryParams: 'Query Params',

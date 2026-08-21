@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ComponentType } from 'react'
 import type { Observable, Subscription } from 'rxjs'
+import type { FlowTimingSnapshot } from '../timing'
 import type {
   FlowIoRequest,
   FlowIoResponse,
@@ -56,6 +57,8 @@ export type FlowBlockExecCtx = {
     nodeId: string | null,
     data?: unknown
   ) => void
+  /** Snapshot of per-block wall timings for the current run (timing block). */
+  getTimingSnapshot?: () => FlowTimingSnapshot
 }
 
 export type FlowBlockExecResult =
@@ -85,6 +88,8 @@ export type FlowBlockStreamCtx = {
     nodeId: string | null,
     data?: unknown
   ) => void
+  /** Snapshot of per-block wall timings for the current run (timing block). */
+  getTimingSnapshot?: () => FlowTimingSnapshot
   /**
    * For-loop helper: subscribe to body targets' next primary emissions.
    * Returns null when there are no body edges. Call before emitting `item` / `index`.

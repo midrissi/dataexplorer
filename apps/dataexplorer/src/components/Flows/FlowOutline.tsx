@@ -58,14 +58,14 @@ export function FlowOutline({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('flows.outlineSearch')}
             aria-label={t('flows.outlineSearch')}
-            className="h-7 pl-7 text-[11px]"
+            className="h-8 pl-7 text-xs"
           />
         </div>
       </div>
 
       <ScrollArea className="min-h-0 flex-1 bg-background/40">
         {filtered.length === 0 ? (
-          <p className="px-2.5 py-3 text-[11px] text-muted-foreground leading-snug">
+          <p className="px-2.5 py-3 text-muted-foreground text-xs leading-snug">
             {nodes.length === 0 ? t('flows.outlineEmpty') : t('flows.outlineNoMatch')}
           </p>
         ) : (
@@ -82,7 +82,7 @@ export function FlowOutline({
                     type="button"
                     aria-current={selected ? 'true' : undefined}
                     className={cn(
-                      'group flex w-full items-center gap-2 rounded-sm px-1.5 py-1 text-left transition-colors',
+                      'group flex w-full items-center gap-2 rounded-sm px-1.5 py-1.5 text-left transition-colors',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       selected
                         ? 'bg-primary/12 text-foreground'
@@ -99,8 +99,8 @@ export function FlowOutline({
                       <Icon className="h-3.5 w-3.5" aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium text-[11px]">{title}</span>
-                      <span className="block truncate font-mono text-[9px] text-muted-foreground">
+                      <span className="block truncate font-medium text-xs leading-4">{title}</span>
+                      <span className="block truncate font-mono text-[11px] text-muted-foreground leading-4">
                         {node.id}
                         <span className="text-muted-foreground/70"> · {typeLabel}</span>
                       </span>

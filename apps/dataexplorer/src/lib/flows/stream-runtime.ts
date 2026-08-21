@@ -214,6 +214,7 @@ export function adaptExecuteToStream(
           currentIndex: ctx.getIndex(),
           ports: portState,
           log: ctx.log,
+          getTimingSnapshot: ctx.getTimingSnapshot,
         }
 
         try {

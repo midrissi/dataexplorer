@@ -3,6 +3,7 @@ import { CodeEditor, type CodeEditorInstance } from '@4d/ui/code-editor'
 import { CornerDownLeft, Eye, Loader2, Pencil, Play, Plus, Trash2 } from 'lucide-react'
 import type * as MonacoEditor from 'monaco-editor'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { CopyLineButton } from '~/components/Console/CopyLineButton'
 import { ObjectTree } from '~/components/Console/ObjectTree'
 import { TerminalOutputRow } from '~/components/Terminal/TerminalOutputRow'
 import { TerminalResultCell } from '~/components/Terminal/TerminalResultCell'
@@ -17,7 +18,7 @@ import { resolveFlowLogDisplay } from '~/lib/flows/log-display'
 import type { FlowRunLogEntry, FlowRunState } from '~/lib/flows/types'
 import type { FlowWatchExpression } from '~/lib/flows/ui-state'
 import { getFlowsUi, saveFlowsUi } from '~/lib/storage'
-import { formatTerminalResult } from '~/lib/terminal'
+import { clipboardTextForOutputCell, formatTerminalResult } from '~/lib/terminal'
 import type { TerminalLogLevel } from '~/lib/terminal/execute-snippet'
 import { useActiveFlow, useFlowIsRunning, useFlowRun } from '~/store/flows'
 import { useCodeEditorPrefs, useFlowLogsLimit, useUpdateCodeEditorPrefs } from '~/store/settings'
@@ -125,7 +126,7 @@ function FeedRow({ cell, isFirstOfRun }: { cell: FeedCell; isFirstOfRun?: boolea
         >
           ◦
         </span>
-        <div className="flex min-w-0 flex-1 items-start gap-1.5">
+        <div className="flex min-w-0 flex-1 select-text items-start gap-1.5">
           <span className="shrink-0 pt-0.5 font-mono text-[11px] text-foreground/85 leading-4">
             {cell.labelPrefix}
           </span>
@@ -133,6 +134,7 @@ function FeedRow({ cell, isFirstOfRun }: { cell: FeedCell; isFirstOfRun?: boolea
             <TerminalResultCell formatted={cell.formatted} />
           </div>
         </div>
+        <CopyLineButton text={clipboardTextForOutputCell(cell)} />
       </li>
     )
   }
