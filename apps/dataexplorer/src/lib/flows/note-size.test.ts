@@ -1,9 +1,10 @@
 import { describe, expect, test } from 'bun:test'
 import {
   estimateNoteNodeSize,
+  NOTE_GUIDE_MAX_HEIGHT,
+  NOTE_GUIDE_WIDTH,
   NOTE_NODE_DEFAULT_HEIGHT,
   NOTE_NODE_DEFAULT_WIDTH,
-  NOTE_NODE_MAX_AUTO_HEIGHT,
 } from './note-size'
 
 describe('estimateNoteNodeSize', () => {
@@ -21,9 +22,27 @@ describe('estimateNoteNodeSize', () => {
     })
   })
 
-  test('grows with long markdown but stays capped', () => {
-    const size = estimateNoteNodeSize('x'.repeat(4000))
+  test('short notes stay on the compact card', () => {
+    const size = estimateNoteNodeSize('A short sticky.')
     expect(size.width).toBe(NOTE_NODE_DEFAULT_WIDTH)
-    expect(size.height).toBe(NOTE_NODE_MAX_AUTO_HEIGHT)
+    expect(size.height).toBe(NOTE_NODE_DEFAULT_HEIGHT)
+  })
+
+  test('grows a wide tall card for long markdown and mermaid', () => {
+    const size = estimateNoteNodeSize(
+      `# Guide\n\n${'x'.repeat(4000)}\n\n\`\`\`mermaid\nflowchart LR\n  A --> B\n\`\`\``
+    )
+    expect(size.width).toBe(NOTE_GUIDE_WIDTH)
+    expect(size.height).toBe(NOTE_GUIDE_MAX_HEIGHT)
+  })
+
+  test('adds extra height when mermaid is present', () => {
+    const body = 'paragraph '.repeat(80)
+    const plain = estimateNoteNodeSize(body)
+    const withChart = estimateNoteNodeSize(
+      `${body}\n\`\`\`mermaid\nflowchart LR\n  A --> B\n\`\`\``
+    )
+    expect(withChart.width).toBe(NOTE_GUIDE_WIDTH)
+    expect(withChart.height).toBeGreaterThan(plain.height)
   })
 })

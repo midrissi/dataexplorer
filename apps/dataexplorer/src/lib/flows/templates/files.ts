@@ -1,4 +1,4 @@
-import { col, edge, flowDocument, node, note, row } from './helpers'
+import { col, edge, flowDocument, guideNote, node } from './helpers'
 
 const GUIDE = `# Trusted files
 
@@ -18,7 +18,7 @@ Desktop / mobile only. Lists entries from a **trusted folder** alias via \`{{$fi
 
 \`\`\`mermaid
 flowchart LR
-  Start --> File["File · list\\n{{$files.alias}}"]
+  Start --> File[File list]
   File --> Eval[Evaluate counts]
   Eval --> Log
 \`\`\`
@@ -56,7 +56,7 @@ export function createFilesFlow() {
       'List a trusted-folder alias with the File block, summarize in Evaluate, log the counts (desktop/mobile).',
     tags: ['files', 'trusted-folders', 'evaluate'],
     nodes: [
-      note('guide', { x: col(0), y: row(-1.8) }, GUIDE),
+      guideNote(GUIDE),
       node('start', 'manual', { x: col(0), y: 0 }, { name: 'Start' }),
       node(
         'list',

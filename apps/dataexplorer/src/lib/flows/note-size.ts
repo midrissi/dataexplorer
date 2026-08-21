@@ -5,6 +5,10 @@ export const NOTE_NODE_MIN_HEIGHT = 88
 export const NOTE_NODE_DEFAULT_WIDTH = 280
 export const NOTE_NODE_DEFAULT_HEIGHT = 200
 export const NOTE_NODE_MAX_AUTO_HEIGHT = 480
+/** Wider / taller card for template setup notes so markdown + mermaid fit. */
+export const NOTE_GUIDE_WIDTH = 420
+export const NOTE_GUIDE_GAP = 48
+export const NOTE_GUIDE_MAX_HEIGHT = 900
 
 function positive(value: number | undefined): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined
@@ -31,14 +35,20 @@ export function estimateNoteNodeSize(
       height: Math.max(NOTE_NODE_MIN_HEIGHT, savedH),
     }
   }
-  const chars = text.trim().length
-  if (chars === 0) {
+  const trimmed = text.trim()
+  if (trimmed.length === 0) {
     return { width: NOTE_NODE_DEFAULT_WIDTH, height: NOTE_NODE_DEFAULT_HEIGHT }
   }
-  const lines = Math.max(8, Math.ceil(chars / 48))
+  const hasMermaid = /```mermaid/.test(trimmed)
+  const isGuide = hasMermaid || trimmed.length > 600
+  const width = savedW ?? (isGuide ? NOTE_GUIDE_WIDTH : NOTE_NODE_DEFAULT_WIDTH)
+  const charsPerLine = Math.max(28, Math.floor(width / 6.2))
+  const paraLines = Math.ceil(trimmed.length / charsPerLine)
+  const mermaidExtra = hasMermaid ? 160 : 0
+  const maxHeight = isGuide ? NOTE_GUIDE_MAX_HEIGHT : NOTE_NODE_MAX_AUTO_HEIGHT
   const height = Math.min(
-    NOTE_NODE_MAX_AUTO_HEIGHT,
-    Math.max(NOTE_NODE_DEFAULT_HEIGHT, 44 + lines * 13)
+    maxHeight,
+    Math.max(NOTE_NODE_DEFAULT_HEIGHT, 56 + paraLines * 14 + mermaidExtra)
   )
-  return { width: NOTE_NODE_DEFAULT_WIDTH, height }
+  return { width, height }
 }

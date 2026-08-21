@@ -1,4 +1,4 @@
-import { estimateNoteNodeSize } from '../note-size'
+import { estimateNoteNodeSize, NOTE_GUIDE_GAP } from '../note-size'
 import { defaultPortsForType } from '../ports'
 import {
   FLOW_SCHEMA_VERSION,
@@ -68,6 +68,15 @@ export function note(
       config: { text },
     },
   }
+}
+
+/**
+ * Template setup note: sit to the left of Start (x=0) with a gap so a tall
+ * card never covers the pipeline, sized for the full markdown body.
+ */
+export function guideNote(text: string, name = 'How this flow works'): FlowNode {
+  const size = estimateNoteNodeSize(text)
+  return note('guide', { x: -(size.width + NOTE_GUIDE_GAP), y: 0 }, text, name)
 }
 
 export function edge(

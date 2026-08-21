@@ -1,4 +1,4 @@
-import { col, edge, flowDocument, node, note, row } from './helpers'
+import { col, edge, flowDocument, guideNote, node, row } from './helpers'
 
 const GUIDE = `# Evaluate & logic
 
@@ -51,7 +51,7 @@ export function createEvaluateLogicFlow() {
     tags: ['evaluate', 'logic', 'set', 'if'],
     variables: [{ key: 'demoScore', value: '75' }],
     nodes: [
-      note('guide', { x: col(0), y: row(-1.7) }, GUIDE),
+      guideNote(GUIDE),
       node('start', 'manual', { x: col(0), y: 0 }, { name: 'Start' }),
       node(
         'set',

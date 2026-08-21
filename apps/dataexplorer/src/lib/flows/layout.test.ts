@@ -71,6 +71,63 @@ describe('layoutFlowDocumentHorizontal', () => {
     expect(hint.position.x).toBe(start.position.x)
     expect(hint.position.y - start.position.y).toBe(196)
   })
+
+  it('keeps disconnected notes offset to the left of Start', () => {
+    const laid = layoutFlowDocumentHorizontal(
+      doc({
+        nodes: [
+          {
+            id: 'start',
+            type: 'manual',
+            position: { x: 0, y: 0 },
+            data: {
+              name: 'Start',
+              inputs: [],
+              outputs: [{ name: 'stdout' }],
+              config: {},
+            },
+          },
+          {
+            id: 'guide',
+            type: 'note',
+            position: { x: -468, y: 0 },
+            width: 420,
+            height: 600,
+            data: { name: 'Setup', inputs: [], outputs: [], config: { text: 'hi' } },
+          },
+          {
+            id: 'next',
+            type: 'log',
+            position: { x: 280, y: 0 },
+            data: {
+              name: 'Log',
+              inputs: [{ name: 'in' }],
+              outputs: [{ name: 'stdout' }],
+              config: {},
+            },
+          },
+        ],
+        edges: [
+          {
+            id: 'e0',
+            source: 'start',
+            target: 'next',
+            sourceHandle: 'stdout',
+            targetHandle: 'in',
+          },
+        ],
+      })
+    )
+
+    const start = laid.nodes.find((n) => n.id === 'start')
+    const guide = laid.nodes.find((n) => n.id === 'guide')
+    expect(start).toBeDefined()
+    expect(guide).toBeDefined()
+    if (!start || !guide) return
+
+    expect(guide.position.x - start.position.x).toBe(-468)
+    expect(guide.position.y).toBe(start.position.y)
+  })
 })
 
 describe('layoutFlowElements', () => {

@@ -1,4 +1,4 @@
-import { col, edge, flowDocument, node, note, row } from './helpers'
+import { col, edge, flowDocument, guideNote, node } from './helpers'
 
 const GUIDE = `# Query data (REST)
 
@@ -12,7 +12,7 @@ Minimal **read** path against the connected 4D Server.
 
 \`\`\`mermaid
 flowchart LR
-  Start --> Query["Query Employee\\n$top=5"]
+  Start --> Query[Query Employee]
   Query --> Eval[Evaluate summary]
   Eval --> Log
 \`\`\`
@@ -58,7 +58,7 @@ export function createQueryDataFlow() {
       { key: 'top', value: '5' },
     ],
     nodes: [
-      note('guide', { x: col(0), y: row(-1.7) }, GUIDE),
+      guideNote(GUIDE),
       node('start', 'manual', { x: col(0), y: 0 }, { name: 'Start' }),
       node(
         'query',
