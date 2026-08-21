@@ -20,6 +20,9 @@ import type { MethodToolInvokeInput } from '@4djs/assistant/tools'
 import { consoleService } from '~/lib/console'
 import { COUNT_FETCH_CONCURRENCY, mapWithConcurrency } from '~/lib/dataclass-counts'
 import {
+  isEntityMediaAttrType,
+  MEDIA_UPLOAD_CONCURRENCY,
+  materializeEntitiesMediaFields,
   materializeEntityMediaFields,
   omitUnresolvedMediaFields,
 } from '~/lib/entity-media-templates'
@@ -37,6 +40,14 @@ import { useTabsStore } from '~/store/tabs'
 
 /** Max entities per `$method=update` array body when bulk-creating. */
 export const CREATE_ENTITIES_BATCH_SIZE = 100
+
+/**
+ * When entities need `$upload`, prepare+assign this many at a time so picture
+ * refs are used before the server timeout (default ~120s). Uploads inside the
+ * chunk run with {@link MEDIA_UPLOAD_CONCURRENCY}; each entity still gets its
+ * own upload ID (refs are single-use).
+ */
+export const CREATE_ENTITIES_MEDIA_CHUNK = 24
 
 /** Yield to the UI this often while resolving create templates. */
 export const CREATE_ENTITIES_PREPARE_YIELD = 25
@@ -1068,53 +1079,62 @@ export const api = {
       api.getDataclassSchema(dataclassName),
       loadListsForValues(entities),
     ])
-    const prepared: Record<string, unknown>[] = []
     const unresolved: string[] = []
     const total = entities.length
     options?.onProgress?.(0, total, 'preparing')
-    for (let index = 0; index < entities.length; index++) {
+
+    const coerced = entities.map((entity) => {
       throwIfAborted(options?.signal)
-      const entity = entities[index]
       const resolved = resolveEntityEnvTemplates(entity, lists)
       for (const key of resolved.unresolved) {
         if (!unresolved.includes(key)) unresolved.push(key)
       }
-      prepared.push(
-        options?.skipMedia
-          ? omitUnresolvedMediaFields(
-              coerceEntityDataBySchema(
-                resolved.value as Record<string, unknown>,
-                schema.attributes
-              ),
-              schema.attributes
-            )
-          : await materializeEntityMediaFields(
-              coerceEntityDataBySchema(
-                resolved.value as Record<string, unknown>,
-                schema.attributes
-              ),
-              schema.attributes,
-              { uploadFile: (file, isImage) => api.uploadFile(file, isImage) }
-            )
-      )
-      const done = index + 1
-      if (done === total || done % CREATE_ENTITIES_PREPARE_YIELD === 0) {
-        options?.onProgress?.(done, total, 'preparing')
-        if (done < total) await new Promise<void>((resolve) => setTimeout(resolve, 0))
-      }
-    }
+      return coerceEntityDataBySchema(resolved.value as Record<string, unknown>, schema.attributes)
+    })
+
     if (unresolved.length > 0) {
       consoleService.warn(`Unresolved environment variables: ${unresolved.join(', ')}`)
     }
 
+    const needsMedia =
+      !options?.skipMedia && schema.attributes.some((attr) => isEntityMediaAttrType(attr.type))
+
     const allResults = []
-    options?.onProgress?.(0, prepared.length, 'creating')
-    for (let offset = 0; offset < prepared.length; offset += CREATE_ENTITIES_BATCH_SIZE) {
-      throwIfAborted(options?.signal)
-      const chunk = prepared.slice(offset, offset + CREATE_ENTITIES_BATCH_SIZE)
-      const results = await client.dataclass(dataclassName).updateMany(chunk)
-      allResults.push(...results)
-      options?.onProgress?.(allResults.length, prepared.length, 'creating')
+
+    if (!needsMedia) {
+      const prepared = options?.skipMedia
+        ? coerced.map((row) => omitUnresolvedMediaFields(row, schema.attributes))
+        : coerced
+      options?.onProgress?.(total, total, 'preparing')
+      options?.onProgress?.(0, prepared.length, 'creating')
+      for (let offset = 0; offset < prepared.length; offset += CREATE_ENTITIES_BATCH_SIZE) {
+        throwIfAborted(options?.signal)
+        const chunk = prepared.slice(offset, offset + CREATE_ENTITIES_BATCH_SIZE)
+        const results = await client.dataclass(dataclassName).updateMany(chunk)
+        allResults.push(...results)
+        options?.onProgress?.(allResults.length, prepared.length, 'creating')
+      }
+    } else {
+      // Upload then assign in a tight window so picture refs stay valid.
+      for (let offset = 0; offset < coerced.length; offset += CREATE_ENTITIES_MEDIA_CHUNK) {
+        throwIfAborted(options?.signal)
+        const slice = coerced.slice(offset, offset + CREATE_ENTITIES_MEDIA_CHUNK)
+        const prepared = await materializeEntitiesMediaFields(slice, schema.attributes, {
+          uploadFile: (file, isImage) => api.uploadFile(file, isImage, options?.signal),
+          concurrency: MEDIA_UPLOAD_CONCURRENCY,
+          onPrepared: (done) => {
+            throwIfAborted(options?.signal)
+            const overall = offset + done
+            if (overall === total || overall % CREATE_ENTITIES_PREPARE_YIELD === 0) {
+              options?.onProgress?.(overall, total, 'preparing')
+            }
+          },
+        })
+        options?.onProgress?.(Math.min(offset + slice.length, total), total, 'creating')
+        const results = await client.dataclass(dataclassName).updateMany(prepared)
+        allResults.push(...results)
+        options?.onProgress?.(allResults.length, total, 'creating')
+      }
     }
 
     return {
@@ -1395,8 +1415,8 @@ export const api = {
   },
 
   /**
-   * Upload a file (image or binary) to the server
-   * Returns the upload ID that can be used to update entity attributes
+   * Upload a file (image or binary) to the server.
+   * Returns the upload ID for a single entity attribute assign (refs are single-use).
    */
   uploadFile: async (
     file: File,
@@ -1405,9 +1425,9 @@ export const api = {
   ): Promise<{ ID: string }> => {
     const httpClient = client.getHttpClient()
     const baseUrl = httpClient.getBaseUrl()
-    const url = `${baseUrl}/rest/$upload?${isImage ? '$rawPict=true' : '$binary=true'}`
+    // Keep refs alive through chunked upload→assign windows.
+    const url = `${baseUrl}/rest/$upload?${isImage ? '$rawPict=true' : '$binary=true'}&$timeout=300`
 
-    // Create form data or use blob directly
     const platformFetch = getLoggingFetch()
     const response = await platformFetch(url, {
       method: 'POST',

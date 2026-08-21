@@ -521,9 +521,19 @@ describe('lib/api', () => {
     it('sends POST and returns ID on success', async () => {
       const originalFetch = globalThis.fetch
       const mockFetch = mock((input: RequestInfo | URL, init?: RequestInit) => {
-        const request = input instanceof Request ? input : new Request(input, init)
-        expect(request.url).toContain('$upload')
-        expect(request.method).toBe('POST')
+        const asRequest = input instanceof Request ? input : null
+        const url =
+          typeof input === 'string'
+            ? input
+            : input instanceof URL
+              ? input.href
+              : asRequest
+                ? asRequest.url
+                : String(input)
+        expect(url).toContain('$upload')
+        expect(url).toContain('$timeout=300')
+        const method = (asRequest?.method ?? init?.method ?? 'GET').toUpperCase()
+        expect(method).toBe('POST')
         return Promise.resolve(new Response(JSON.stringify({ ID: 'upload-123' }), { status: 200 }))
       })
       ;(globalThis as { fetch: typeof fetch }).fetch = mockFetch as unknown as typeof fetch
@@ -532,11 +542,15 @@ describe('lib/api', () => {
       const result = await api.uploadFile(file, true)
       expect(result).toEqual({ ID: 'upload-123' })
       expect(mockFetch).toHaveBeenCalledTimes(1)
-      const uploadRequest = mockFetch.mock.calls[0]?.[0]
-      const uploadInit = mockFetch.mock.calls[0]?.[1]
-      const request =
-        uploadRequest instanceof Request ? uploadRequest : new Request(uploadRequest, uploadInit)
-      expect(request.headers.get('content-type')).toBe('image/jpeg')
+      const [uploadInput, uploadInit] = mockFetch.mock.calls[0] as [
+        RequestInfo | URL,
+        RequestInit | undefined,
+      ]
+      const contentType =
+        uploadInput instanceof Request
+          ? uploadInput.headers.get('content-type')
+          : new Headers(uploadInit?.headers).get('content-type')
+      expect(contentType).toBe('image/jpeg')
 
       ;(globalThis as { fetch: typeof fetch }).fetch = originalFetch
     })

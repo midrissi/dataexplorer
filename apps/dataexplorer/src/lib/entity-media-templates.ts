@@ -1,5 +1,9 @@
+import { mapWithConcurrency } from '~/lib/dataclass-counts'
 import { getTrustedFolders } from '~/lib/storage'
 import { parseStandaloneFilesTemplate, resolveTrustedFile } from '~/lib/trusted-folders'
+
+/** Bounded in-flight `$upload` / trusted-file reads (I/O bound — not worker-CPU). */
+export const MEDIA_UPLOAD_CONCURRENCY = 12
 
 function isHttpUrl(value: string): boolean {
   return /^https?:\/\//i.test(value.trim())
@@ -60,10 +64,18 @@ export function shouldMaterializeMediaValue(value: unknown): boolean {
   return rewriteResourcePathToFilesTemplate(trimmed) != null
 }
 
+/**
+ * Shared file/URL resolve cache for a batch. Do **not** cache `$upload` IDs —
+ * 4D picture refs are single-use per entity assignment.
+ */
+export type MediaFileCache = Map<string, Promise<File | null>>
+
 export type MaterializeEntityMediaOptions = {
   uploadFile: (file: File, isImage: boolean) => Promise<{ ID: string }>
   resolveFile?: (template: string) => Promise<File>
   fetchUrl?: (url: string) => Promise<Response>
+  /** Deduplicate disk/URL reads by source path (uploads stay per-entity). */
+  fileCache?: MediaFileCache
 }
 
 /** Drop image/blob path strings that would need upload (used when skipMedia). */
@@ -85,10 +97,82 @@ export function omitUnresolvedMediaFields(
   return out
 }
 
+async function fileFromUrl(
+  url: string,
+  fetchUrl: (url: string) => Promise<Response>
+): Promise<File> {
+  const response = await fetchUrl(url)
+  if (!response.ok) throw new Error(`Could not fetch generated file: ${response.status}`)
+  const blob = await response.blob()
+  const contentType =
+    blob.type || response.headers.get('content-type') || 'application/octet-stream'
+  return new File([blob], mediaFilename(url, contentType), { type: contentType })
+}
+
+/** Clone so each `$upload` body is independent if the runtime consumes the blob. */
+function cloneFile(file: File): File {
+  return new File([file], file.name, { type: file.type, lastModified: file.lastModified })
+}
+
+async function resolveMediaFile(
+  text: string,
+  options: {
+    resolveFile: (template: string) => Promise<File>
+    fetchUrl: (url: string) => Promise<Response>
+    fileCache?: MediaFileCache
+  }
+): Promise<File | null> {
+  const filesTemplate = rewriteResourcePathToFilesTemplate(text)
+  const canUpload = isHttpUrl(text) || isFilesTemplateString(text) || filesTemplate != null
+  if (!canUpload) return null
+
+  const cacheKey = filesTemplate ?? text
+  const cache = options.fileCache
+  const existing = cache?.get(cacheKey)
+  if (existing) return existing
+
+  const pending = (async (): Promise<File | null> => {
+    try {
+      return isHttpUrl(text)
+        ? await fileFromUrl(text, options.fetchUrl)
+        : await options.resolveFile(filesTemplate ?? text)
+    } catch {
+      return null
+    }
+  })()
+  cache?.set(cacheKey, pending)
+  return pending
+}
+
+async function materializeOneMediaValue(
+  text: string,
+  isImage: boolean,
+  options: {
+    uploadFile: (file: File, isImage: boolean) => Promise<{ ID: string }>
+    resolveFile: (template: string) => Promise<File>
+    fetchUrl: (url: string) => Promise<Response>
+    fileCache?: MediaFileCache
+  }
+): Promise<{ ID: string } | null> {
+  try {
+    const file = await resolveMediaFile(text, options)
+    if (!file) return null
+    // Fresh `$upload` every time — 4D consumes the picture ref on assign.
+    const result = await options.uploadFile(cloneFile(file), isImage)
+    return { ID: result.ID }
+  } catch {
+    // Missing trusted-folder file (cars-transparent often not shipped) — skip photo.
+    return null
+  }
+}
+
 /**
  * Turn image/blob template results (`{{$files…}}`, `/RESOURCES/…`, or faker URLs)
  * into `{ ID }` upload refs. Plain path strings that cannot be uploaded are
  * omitted — REST rejects assigning a path to picture/blob attributes.
+ *
+ * Media attributes on one entity are resolved in parallel; pass `fileCache` to
+ * dedupe disk/URL reads across a batch (never reuse `$upload` IDs).
  */
 export async function materializeEntityMediaFields(
   data: Record<string, unknown>,
@@ -103,50 +187,61 @@ export async function materializeEntityMediaFields(
   const fetchUrl = options.fetchUrl ?? ((url: string) => fetch(url))
   const out: Record<string, unknown> = { ...data }
 
-  for (const attr of mediaAttrs) {
+  const jobs = mediaAttrs.flatMap((attr) => {
     const raw = out[attr.name]
-    if (raw == null) continue
-    if (typeof raw === 'object' && !Array.isArray(raw) && 'ID' in (raw as object)) continue
-    if (typeof raw !== 'string') continue
-
+    if (raw == null) return []
+    if (typeof raw === 'object' && !Array.isArray(raw) && 'ID' in (raw as object)) return []
+    if (typeof raw !== 'string') return []
     const text = raw.trim()
     if (!text) {
       delete out[attr.name]
-      continue
+      return []
     }
+    return [{ attr, text }]
+  })
 
-    const filesTemplate = rewriteResourcePathToFilesTemplate(text)
-    const canUpload = isHttpUrl(text) || isFilesTemplateString(text) || filesTemplate != null
-
-    if (!canUpload) {
-      // e.g. relative path left in CSV — REST cannot assign paths to picture/blob.
-      delete out[attr.name]
-      continue
-    }
-
-    try {
-      const file = isHttpUrl(text)
-        ? await fileFromUrl(text, fetchUrl)
-        : await resolveFile(filesTemplate ?? text)
-      const result = await options.uploadFile(file, attr.type === 'image')
-      out[attr.name] = { ID: result.ID }
-    } catch {
-      // Missing trusted-folder file (cars-transparent often not shipped) — skip photo.
-      delete out[attr.name]
-    }
-  }
+  await Promise.all(
+    jobs.map(async ({ attr, text }) => {
+      const id = await materializeOneMediaValue(text, attr.type === 'image', {
+        uploadFile: options.uploadFile,
+        resolveFile,
+        fetchUrl,
+        fileCache: options.fileCache,
+      })
+      if (id) out[attr.name] = id
+      else delete out[attr.name]
+    })
+  )
 
   return out
 }
 
-async function fileFromUrl(
-  url: string,
-  fetchUrl: (url: string) => Promise<Response>
-): Promise<File> {
-  const response = await fetchUrl(url)
-  if (!response.ok) throw new Error(`Could not fetch generated file: ${response.status}`)
-  const blob = await response.blob()
-  const contentType =
-    blob.type || response.headers.get('content-type') || 'application/octet-stream'
-  return new File([blob], mediaFilename(url, contentType), { type: contentType })
+/**
+ * Materialize media for many entities with bounded concurrency.
+ * Shared `fileCache` avoids re-reading the same path; each entity still gets
+ * its own `$upload` ID (4D picture refs are single-use). Prefer chunked
+ * upload→assign (`CREATE_ENTITIES_MEDIA_CHUNK`) so refs stay within timeout.
+ */
+export async function materializeEntitiesMediaFields(
+  entities: Record<string, unknown>[],
+  attributes: ReadonlyArray<{ name: string; type: string }>,
+  options: MaterializeEntityMediaOptions & {
+    concurrency?: number
+    onPrepared?: (done: number, total: number) => void
+  }
+): Promise<Record<string, unknown>[]> {
+  if (entities.length === 0) return []
+  const fileCache = options.fileCache ?? new Map()
+  const concurrency = options.concurrency ?? MEDIA_UPLOAD_CONCURRENCY
+  const total = entities.length
+  let done = 0
+  return mapWithConcurrency(entities, concurrency, async (entity) => {
+    const prepared = await materializeEntityMediaFields(entity, attributes, {
+      ...options,
+      fileCache,
+    })
+    done += 1
+    options.onPrepared?.(done, total)
+    return prepared
+  })
 }
