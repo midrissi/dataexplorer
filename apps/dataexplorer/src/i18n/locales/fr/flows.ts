@@ -194,6 +194,7 @@ export const flows = {
     setAssignments: 'Affectations',
     noLogYet: 'Exécutez le flux pour voir les journaux.',
     clearLogs: 'Effacer les journaux',
+    clearAiChat: 'Effacer le chat',
     runConsoleHint: 'Évaluez et surveillez des expressions sur l’exécution en cours.',
     runConsoleIdle: 'Saisissez une expression et appuyez sur Entrée.',
     watches: 'Surveillances',

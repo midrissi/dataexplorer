@@ -36,9 +36,16 @@ const FIELD_SYNONYMS: readonly SynonymRule[] = [
   { test: /^uuid$|^guid$/, keys: ['$faker.string.uuid'] },
   { test: /^color$|^colour$/, keys: ['$faker.color.human', '$faker.color.rgb'] },
   { test: /^ip$|^ipaddress$/, keys: ['$faker.internet.ip'] },
-  { test: /^avatar$|^photo$/, keys: ['$faker.image.avatar'] },
+  {
+    test: /^avatar$|^photo$|^portrait$|^picture$|^image$/,
+    keys: ['$faker.image.personPortrait', '$faker.image.avatar'],
+  },
   { test: /^bio$|^about$|^description$|^summary$/, keys: ['$faker.lorem.sentence'] },
   { test: /^sex$|^gender$/, keys: ['$faker.person.sex'] },
+  {
+    test: /^birthdate$|^birthday$|^dob$|^dateofbirth$/,
+    keys: ['$faker.date.birthdate', '$faker.date.past'],
+  },
 ]
 
 const TYPE_DEFAULTS: Record<string, readonly string[]> = {
@@ -201,7 +208,8 @@ export function proposeFieldTemplateKeys(hint: FieldTemplateHint): string[] {
     for (const alias of hint.fileAliases) {
       const trimmed = alias.trim()
       if (!trimmed) continue
-      bump(`$files.${trimmed}`, 180)
+      // Prefer trusted-folder picks over faker when aliases are available.
+      bump(`$files.${trimmed}`, 220)
     }
   }
 

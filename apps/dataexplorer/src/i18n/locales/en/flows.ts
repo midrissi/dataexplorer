@@ -193,6 +193,7 @@ export const flows = {
     setAssignments: 'Assignments',
     noLogYet: 'Run the flow to see logs.',
     clearLogs: 'Clear logs',
+    clearAiChat: 'Clear chat',
     runConsoleHint: 'Evaluate and watch expressions against the live run.',
     runConsoleIdle: 'Type an expression and press Enter.',
     watches: 'Watches',

@@ -55,6 +55,7 @@ export type {
 } from './ai-patch'
 export {
   applyFlowPatch,
+  ensureFlowTriggerConnectivity,
   lastLinkedNodeId,
   parseReplaceDocument,
   summarizeFlowDocument,

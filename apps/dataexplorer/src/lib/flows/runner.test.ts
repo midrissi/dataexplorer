@@ -557,6 +557,95 @@ describe('runFlowDocument', () => {
     expect(logs).toEqual(['A', 'B'])
   })
 
+  test('for expands incomplete bulk-create selection via fetchAllEntities', async () => {
+    const doc: FlowDocument = {
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id: 't-for-created-pages',
+      name: 'for-created-pages',
+      updatedAt: new Date().toISOString(),
+      nodes: [
+        {
+          id: 's',
+          type: 'manual',
+          position: { x: 0, y: 0 },
+          data: { name: 'Start', config: {} },
+        },
+        {
+          id: 'set',
+          type: 'set',
+          position: { x: 0, y: 40 },
+          data: {
+            name: 'created',
+            config: {
+              path: 'vars.created',
+              value: JSON.stringify({
+                dataclass: 'Employee',
+                created: true,
+                count: 3,
+                entities: [{ firstname: 'OnlyFirstPage', __KEY: '1' }],
+                pagination: { page: 1, limit: 1, total: 3, hasNext: true },
+                entitySetId: 'CREATED-ES',
+                __entityModel: 'Employee',
+              }),
+            },
+          },
+        },
+        {
+          id: 'loop',
+          type: 'for',
+          position: { x: 200, y: 40 },
+          data: { name: 'for', config: { source: '' } },
+        },
+        {
+          id: 'log',
+          type: 'log',
+          position: { x: 400, y: 40 },
+          data: { name: 'log', config: { message: '{{item.firstname}}' } },
+        },
+      ],
+      edges: [
+        { id: 'e1', source: 's', target: 'set' },
+        { id: 'e2', source: 'set', target: 'loop', sourceHandle: 'stdout', targetHandle: 'in' },
+        { id: 'e3', source: 'loop', target: 'log', sourceHandle: 'item', targetHandle: 'in' },
+      ],
+    }
+    const logs: string[] = []
+    const fetchCalls: Record<string, unknown>[] = []
+    const control = createRunnerControl()
+    const result = await runFlowDocument(
+      doc,
+      {
+        invokeIo: async (req) => {
+          if (req.kind === 'fetchAllEntities') {
+            fetchCalls.push(req.payload)
+            return {
+              id: req.id ?? '1',
+              ok: true,
+              result: {
+                dataclass: 'Employee',
+                entities: [
+                  { firstname: 'A', __KEY: '1' },
+                  { firstname: 'B', __KEY: '2' },
+                  { firstname: 'C', __KEY: '3' },
+                ],
+                count: 3,
+              },
+            }
+          }
+          return { id: req.id ?? '1', ok: true }
+        },
+        onProgress: () => {},
+        onLog: (e) => logs.push(e.message),
+        control,
+      },
+      { runId: 'run-for-created-pages' }
+    )
+    expect(result.status).toBe('done')
+    expect(fetchCalls).toHaveLength(1)
+    expect(fetchCalls[0]?.entitySetId).toBe('CREATED-ES')
+    expect(logs).toEqual(['A', 'B', 'C'])
+  })
+
   test('for expands entity selection across pages via fetchAllEntities', async () => {
     const doc: FlowDocument = {
       schemaVersion: FLOW_SCHEMA_VERSION,

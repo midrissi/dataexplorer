@@ -9,7 +9,7 @@ import type {
   EntityMutationResult,
   SimpleComputeResult,
 } from '../types'
-import { normalizeEntityMutationResults } from '../utils/entity-mutation'
+import { normalizeEntityMutationResponse } from '../utils/entity-mutation'
 import { EntityResource } from './entity.resource'
 import { EntitySetResource } from './entityset.resource'
 import { QueryBuilder } from './query-builder'
@@ -111,7 +111,9 @@ export class DataClassResource<T extends Entity = Entity> {
   }
 
   /**
-   * Update or create multiple entities at once
+   * Update or create multiple entities at once.
+   * When the server returns a paged `__ENTITIES` collection (with or without
+   * `$asArray`), expands via `__ENTITYSET` so callers get every created row.
    */
   async updateMany(
     entities: Array<Partial<T> & { __KEY?: string; __STAMP?: number }>
@@ -122,7 +124,41 @@ export class DataClassResource<T extends Entity = Entity> {
       $method: 'update',
       $asArray: entities.length > 1,
     })
-    return normalizeEntityMutationResults(response)
+    const normalized = normalizeEntityMutationResponse(response)
+    const expected = entities.length
+    const incomplete =
+      (normalized.total != null && normalized.entities.length < normalized.total) ||
+      (normalized.entities.length < expected && Boolean(normalized.entitySetId))
+
+    if (incomplete && normalized.entitySetId) {
+      return this.fetchAllFromEntitySet(normalized.entitySetId, normalized.total ?? expected)
+    }
+    return normalized.entities
+  }
+
+  /** Page through a server entity set until all rows (or `expectedTotal`) are loaded. */
+  private async fetchAllFromEntitySet(
+    entitySetId: string,
+    expectedTotal: number
+  ): Promise<EntityMutationResult<T>[]> {
+    const pageSize = Math.max(expectedTotal, 200)
+    const set = this.entitySet(entitySetId)
+    const all: EntityMutationResult<T>[] = []
+    let skip = 0
+    let total = expectedTotal
+
+    while (skip < total) {
+      const page = await set.fetchPage(skip, pageSize)
+      const rows = (page.__ENTITIES ?? []) as unknown as EntityMutationResult<T>[]
+      if (typeof page.__COUNT === 'number' && Number.isFinite(page.__COUNT)) {
+        total = page.__COUNT
+      }
+      all.push(...rows)
+      if (rows.length === 0) break
+      skip += rows.length
+      if (all.length >= total) break
+    }
+    return all
   }
 
   /**

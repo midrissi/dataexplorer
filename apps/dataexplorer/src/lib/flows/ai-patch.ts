@@ -146,11 +146,110 @@ function resolveLastInsertMode(doc: FlowDocument): { beforeNodeId?: string; afte
   const lastId = lastLinkedNodeId(doc)
   if (!lastId) return {}
   const last = doc.nodes.find((n) => n.id === lastId)
-  const hasIncoming = doc.edges.some(
-    (e) => e.target === lastId && isMainSourceHandle(e.sourceHandle)
-  )
+  const hasIncoming = doc.edges.some((e) => e.target === lastId)
   if (!hasIncoming || last?.type === 'manual') return { afterNodeId: lastId }
   return { beforeNodeId: lastId }
+}
+
+/** Append after the wired chain end (or Start when the canvas is still empty). */
+function resolveAppendToChain(doc: FlowDocument): { afterNodeId?: string } {
+  const lastId = lastLinkedNodeId(doc)
+  if (lastId) return { afterNodeId: lastId }
+  const start =
+    doc.nodes.find((n) => n.id === 'start') ?? doc.nodes.find((n) => n.type === 'manual')
+  return start ? { afterNodeId: start.id } : {}
+}
+
+function primaryTargetHandle(node: FlowNode): string {
+  const inputs = node.data.inputs ?? []
+  const first = inputs.find((p) => p.name !== 'error')
+  return first?.name || 'in'
+}
+
+function hasInputPort(node: FlowNode): boolean {
+  return (node.data.inputs?.length ?? 0) > 0
+}
+
+/**
+ * Ensure every input-bearing executable node is reachable from a Start (manual) node.
+ * Links each unreachable component root to the preferred Start's primary out.
+ */
+export function ensureFlowTriggerConnectivity(doc: FlowDocument): FlowDocument {
+  const nodes = doc.nodes.map((n) => ensureNodePorts(n))
+  const byId = new Map(nodes.map((n) => [n.id, n]))
+  const edges = [...doc.edges]
+
+  const starts = nodes.filter((n) => n.type === 'manual')
+  if (starts.length === 0) return { ...doc, nodes, edges }
+
+  const startNode = byId.get('start') ?? starts[0]
+  if (!startNode) return { ...doc, nodes, edges }
+
+  const outgoing = new Map<string, string[]>()
+  const incoming = new Map<string, string[]>()
+  for (const n of nodes) {
+    outgoing.set(n.id, [])
+    incoming.set(n.id, [])
+  }
+  for (const e of edges) {
+    if (!byId.has(e.source) || !byId.has(e.target) || e.source === e.target) continue
+    outgoing.get(e.source)?.push(e.target)
+    incoming.get(e.target)?.push(e.source)
+  }
+
+  const reachable = new Set<string>()
+  const queue = starts.map((s) => s.id)
+  for (const id of queue) reachable.add(id)
+  while (queue.length > 0) {
+    const id = queue.shift()
+    if (!id) continue
+    for (const target of outgoing.get(id) ?? []) {
+      if (reachable.has(target)) continue
+      reachable.add(target)
+      queue.push(target)
+    }
+  }
+
+  const unreachableExecutable = nodes.filter(
+    (n) =>
+      n.type !== 'manual' &&
+      isExecutableFlowNodeType(n.type) &&
+      hasInputPort(n) &&
+      !reachable.has(n.id)
+  )
+  if (unreachableExecutable.length === 0) return { ...doc, nodes, edges }
+
+  const unreachableIds = new Set(unreachableExecutable.map((n) => n.id))
+  const roots = unreachableExecutable.filter((n) => {
+    const preds = incoming.get(n.id) ?? []
+    return !preds.some((src) => unreachableIds.has(src))
+  })
+
+  const edgeIds = new Set(edges.map((e) => e.id))
+  const sourceHandle = primarySourceHandle(startNode)
+  for (const root of roots) {
+    if (!hasInputPort(root)) continue
+    const targetHandle = primaryTargetHandle(root)
+    const exists = edges.some(
+      (e) =>
+        e.source === startNode.id &&
+        e.target === root.id &&
+        (e.sourceHandle ?? 'stdout') === sourceHandle &&
+        (e.targetHandle ?? 'in') === targetHandle
+    )
+    if (exists) continue
+    const id = nextEdgeId(edgeIds)
+    edgeIds.add(id)
+    edges.push({
+      id,
+      source: startNode.id,
+      target: root.id,
+      sourceHandle,
+      targetHandle,
+    })
+  }
+
+  return { ...doc, nodes, edges }
 }
 
 function insertNode(doc: FlowDocument, item: FlowPatchInsert): ApplyFlowPatchResult {
@@ -164,6 +263,9 @@ function insertNode(doc: FlowDocument, item: FlowPatchInsert): ApplyFlowPatchRes
     const mode = resolveLastInsertMode(doc)
     beforeSpec = mode.beforeNodeId
     afterSpec = mode.afterNodeId
+  } else if (isExecutableFlowNodeType(item.type) && !beforeSpec && !afterSpec) {
+    // Insert into the run chain (append), not as a floating orphan.
+    afterSpec = resolveAppendToChain(doc).afterNodeId
   }
 
   const before = resolveAnchor(doc, beforeSpec)
@@ -365,7 +467,11 @@ export function applyFlowPatch(doc: FlowDocument, patch: FlowPatch): ApplyFlowPa
     return { ok: false, error: 'Patch is empty' }
   }
 
-  return { ok: true, document: next, summary: lines.join('; ') }
+  return {
+    ok: true,
+    document: ensureFlowTriggerConnectivity(next),
+    summary: lines.join('; '),
+  }
 }
 
 export function parseReplaceDocument(input: unknown): ApplyFlowPatchResult {
@@ -381,5 +487,9 @@ export function parseReplaceDocument(input: unknown): ApplyFlowPatchResult {
       },
     })),
   }
-  return { ok: true, document, summary: `replace ${document.id}` }
+  return {
+    ok: true,
+    document: ensureFlowTriggerConnectivity(document),
+    summary: `replace ${document.id}`,
+  }
 }

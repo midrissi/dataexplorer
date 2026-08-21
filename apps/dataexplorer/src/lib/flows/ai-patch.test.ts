@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import {
   applyFlowPatch,
+  ensureFlowTriggerConnectivity,
   lastLinkedNodeId,
   parseReplaceDocument,
   summarizeFlowDocument,
@@ -88,6 +89,66 @@ describe('applyFlowPatch', () => {
     ).toBe(true)
   })
 
+  it('appends an unanchored executable insert after Start on a blank flow', () => {
+    const blank = createEmptyFlowDocument({ id: 'f3', name: 'Blank' })
+    const result = applyFlowPatch(blank, {
+      insert: [
+        {
+          type: 'query',
+          id: 'fetch_employees',
+          config: { queries: [{ dataClass: 'Employee', filter: 'firstname begin "M"', top: 5 }] },
+        },
+      ],
+    })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(
+      result.document.edges.some(
+        (e) => e.source === 'start' && e.target === 'fetch_employees' && e.targetHandle === 'in'
+      )
+    ).toBe(true)
+  })
+
+  it('chains a second unanchored insert after the previous block', () => {
+    const blank = createEmptyFlowDocument({ id: 'f4', name: 'Blank' })
+    const first = applyFlowPatch(blank, {
+      insert: [
+        {
+          type: 'query',
+          id: 'fetch_employees',
+          config: { queries: [{ dataClass: 'Employee', top: 5 }] },
+        },
+      ],
+    })
+    expect(first.ok).toBe(true)
+    if (!first.ok) return
+    const second = applyFlowPatch(first.document, {
+      insert: [{ type: 'log', id: 'log_employees', config: { message: '{{inputs.in}}' } }],
+    })
+    expect(second.ok).toBe(true)
+    if (!second.ok) return
+    expect(
+      second.document.edges.some(
+        (e) => e.source === 'fetch_employees' && e.target === 'log_employees'
+      )
+    ).toBe(true)
+    expect(
+      second.document.edges.some((e) => e.source === 'start' && e.target === 'fetch_employees')
+    ).toBe(true)
+  })
+
+  it('does not wire note inserts into the run graph', () => {
+    const blank = createEmptyFlowDocument({ id: 'f5', name: 'Blank' })
+    const result = applyFlowPatch(blank, {
+      insert: [{ type: 'note', id: 'guide', config: { text: 'hello' } }],
+    })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.document.edges.some((e) => e.source === 'start' || e.target === 'guide')).toBe(
+      false
+    )
+  })
+
   it('rejects unknown block types', () => {
     const result = applyFlowPatch(sampleFlow(), {
       insert: [{ type: 'notARealBlock' }],
@@ -95,6 +156,64 @@ describe('applyFlowPatch', () => {
     expect(result.ok).toBe(false)
     if (result.ok) return
     expect(result.error).toContain('Unknown block type')
+  })
+})
+
+describe('ensureFlowTriggerConnectivity', () => {
+  it('links Start to the root of a disconnected executable chain', () => {
+    const disconnected = {
+      ...createEmptyFlowDocument({ id: 'f6', name: 'Disconnected' }),
+      nodes: [
+        node('start', 'manual', { x: -80, y: -80 }, { name: 'Start' }),
+        node(
+          'fetch_employees',
+          'query',
+          { x: 0, y: 0 },
+          {
+            name: 'Fetch Employees',
+            config: {
+              queries: [
+                {
+                  port: 'Employee',
+                  dataClass: 'Employee',
+                  filter: 'firstname begin "M"',
+                  top: 5,
+                },
+              ],
+            },
+          }
+        ),
+        node(
+          'log_employees',
+          'log',
+          { x: 280, y: 0 },
+          { name: 'Log Employees', config: { message: '{{inputs.in}}' } }
+        ),
+      ],
+      edges: [
+        {
+          id: 'e1',
+          source: 'fetch_employees',
+          target: 'log_employees',
+          sourceHandle: 'Employee',
+          targetHandle: 'in',
+        },
+      ],
+    }
+    const fixed = ensureFlowTriggerConnectivity(disconnected)
+    expect(
+      fixed.edges.some(
+        (e) => e.source === 'start' && e.target === 'fetch_employees' && e.targetHandle === 'in'
+      )
+    ).toBe(true)
+    expect(
+      fixed.edges.some(
+        (e) =>
+          e.source === 'fetch_employees' &&
+          e.target === 'log_employees' &&
+          e.sourceHandle === 'Employee'
+      )
+    ).toBe(true)
   })
 })
 
@@ -109,5 +228,74 @@ describe('parseReplaceDocument', () => {
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(result.document.id).toBe('f1')
+  })
+
+  it('repairs a replace payload missing the Start edge', () => {
+    const result = parseReplaceDocument({
+      schemaVersion: 2,
+      id: 'dac19842-78f9-427e-93a2-845be99af2ee',
+      name: 'Fetch and Log Employees',
+      nodes: [
+        {
+          id: 'start',
+          type: 'manual',
+          position: { x: -80, y: -80 },
+          data: {
+            name: 'Start',
+            inputs: [],
+            outputs: [{ name: 'stdout' }, { name: 'error' }],
+            config: { inputs: [] },
+          },
+        },
+        {
+          id: 'fetch_employees',
+          type: 'query',
+          position: { x: 0, y: 0 },
+          data: {
+            name: 'Fetch Employees',
+            inputs: [{ name: 'in' }],
+            outputs: [{ name: 'Employee', label: 'Employee' }, { name: 'error' }],
+            config: {
+              queries: [
+                {
+                  port: 'Employee',
+                  dataClass: 'Employee',
+                  filter: 'firstname begin "M"',
+                  top: 5,
+                },
+              ],
+            },
+          },
+        },
+        {
+          id: 'log_employees',
+          type: 'log',
+          position: { x: 280, y: 0 },
+          data: {
+            name: 'Log Employees',
+            inputs: [{ name: 'in' }],
+            outputs: [{ name: 'stdout' }, { name: 'error' }],
+            config: { message: '{{inputs.in}}', level: 'info' },
+          },
+        },
+      ],
+      edges: [
+        {
+          id: 'e1',
+          source: 'fetch_employees',
+          target: 'log_employees',
+          sourceHandle: 'Employee',
+          targetHandle: 'in',
+        },
+      ],
+      variables: [],
+    })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(
+      result.document.edges.some(
+        (e) => e.source === 'start' && e.target === 'fetch_employees' && e.targetHandle === 'in'
+      )
+    ).toBe(true)
   })
 })

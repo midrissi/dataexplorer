@@ -13,6 +13,42 @@ import type { FlowNode, FlowNodeResult, ForConfig } from '../types'
 import { asConfig, asString, coerceToIterable, truncateSummary } from './helpers'
 import type { FlowBlockDefinition, FlowBlockExecCtx } from './types'
 
+/** Bulk create/generate payloads are complete — do not page-fetch the whole dataclass. */
+function isBulkCreateResult(value: unknown): boolean {
+  if (value == null || typeof value !== 'object' || Array.isArray(value)) return false
+  const obj = value as Record<string, unknown>
+  return obj.created === true && Array.isArray(obj.entities)
+}
+
+/**
+ * Prefer wired `in` (arrays / query entity selections). Entity selections with more
+ * pages than the first fetch are expanded via `fetchAllEntities`.
+ * Create/generate results (`created: true`) iterate their entities when complete;
+ * when they carry an entity set with more pages, expand that set (not the whole dataclass).
+ */
+export async function resolveForItems(
+  node: FlowNode,
+  ctx: FlowBlockExecCtx,
+  inbound?: unknown
+): Promise<unknown[]> {
+  const candidates = [inbound, ctx.ports?.inputs?.in, ctx.ports?.input?.[0]]
+  for (const candidate of candidates) {
+    if (isBulkCreateResult(candidate)) {
+      const selection = asEntitySelection(candidate)
+      if (selection && entitySelectionNeedsFetch(selection)) {
+        return fetchAllFromSelection(ctx, selection)
+      }
+      const list = coerceToIterable(candidate)
+      if (list) return list
+    }
+    const selection = asEntitySelection(candidate)
+    if (selection) return fetchAllFromSelection(ctx, selection)
+    const list = coerceToIterable(candidate)
+    if (list) return list
+  }
+  return resolveForItemsFromConfig(node, ctx)
+}
+
 function resolveForItemsFromConfig(node: FlowNode, ctx: FlowBlockExecCtx): unknown[] {
   const cfg = asConfig<ForConfig>(node)
   const source = cfg.source ?? ''
@@ -69,25 +105,6 @@ async function fetchAllFromSelection(
   const dataclass =
     (typeof body?.dataclass === 'string' && body.dataclass.trim()) || ref.dataclass || ''
   return stampEntitiesWithDataclass(entities, dataclass)
-}
-
-/**
- * Prefer wired `in` (arrays / query entity selections). Entity selections with more
- * pages than the first fetch are expanded via `fetchAllEntities`.
- */
-export async function resolveForItems(
-  node: FlowNode,
-  ctx: FlowBlockExecCtx,
-  inbound?: unknown
-): Promise<unknown[]> {
-  const candidates = [inbound, ctx.ports?.inputs?.in, ctx.ports?.input?.[0]]
-  for (const candidate of candidates) {
-    const selection = asEntitySelection(candidate)
-    if (selection) return fetchAllFromSelection(ctx, selection)
-    const list = coerceToIterable(candidate)
-    if (list) return list
-  }
-  return resolveForItemsFromConfig(node, ctx)
 }
 
 export const forBlock: FlowBlockDefinition = {

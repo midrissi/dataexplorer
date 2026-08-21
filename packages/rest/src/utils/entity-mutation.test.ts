@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { normalizeEntityMutationResults } from './entity-mutation'
+import { normalizeEntityMutationResponse, normalizeEntityMutationResults } from './entity-mutation'
 
 describe('normalizeEntityMutationResults', () => {
   it('returns arrays unchanged', () => {
@@ -20,6 +20,21 @@ describe('normalizeEntityMutationResults', () => {
       __ENTITIES: entities,
     })
     expect(result).toEqual(entities)
+  })
+
+  it('preserves entity set metadata from paged collections', () => {
+    const entities = [{ __entityModel: 'User', __KEY: '1', __STAMP: 1 }]
+    const result = normalizeEntityMutationResponse({
+      __entityModel: 'User',
+      __COUNT: 100,
+      __SENT: 1,
+      __FIRST: 0,
+      __ENTITYSET: '/rest/User/$entityset/ABC-123',
+      __ENTITIES: entities,
+    })
+    expect(result.entities).toEqual(entities)
+    expect(result.entitySetId).toBe('ABC-123')
+    expect(result.total).toBe(100)
   })
 
   it('wraps a single entity object', () => {
