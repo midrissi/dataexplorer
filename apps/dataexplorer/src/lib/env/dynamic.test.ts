@@ -156,6 +156,19 @@ describe('dynamic env vars', () => {
     expect(result.text).toBe('5')
   })
 
+  it('honors length on faker.string.alpha', () => {
+    const result = resolveEnvTemplates('{{$faker.string.alpha | length:2}}', {})
+    expect(result.unresolved).toEqual([])
+    expect(result.text).toHaveLength(2)
+    expect(result.text).toMatch(/^[a-zA-Z]{2}$/)
+  })
+
+  it('still supports bare length as a transform', () => {
+    const result = resolveEnvTemplates('{{$faker.string.alpha | length:3 | length}}', {})
+    expect(result.unresolved).toEqual([])
+    expect(result.text).toBe('3')
+  })
+
   it('hashes faker output', () => {
     const result = resolveEnvTemplates('{{$faker.string.alpha | hash:md5}}', {})
     expect(result.unresolved).toEqual([])

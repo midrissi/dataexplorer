@@ -3,8 +3,10 @@ import type { FlowBlockEditorProps } from '~/lib/flows/blocks/types'
 import { FlowHttpNodeEditor } from '../FlowHttpNodeEditor'
 import { FlowMethodNodeEditor } from '../FlowMethodNodeEditor'
 import { AiBlockEditor } from './AiBlockEditor'
+import { CsvBlockEditor } from './CsvBlockEditor'
 import { NoteBlockEditor } from './NoteBlockEditor'
 import { PurgeBlockEditor } from './PurgeBlockEditor'
+import { QueryBlockEditor } from './QueryBlockEditor'
 
 function MethodConfigEditor({ nodeId, config, onChange }: FlowBlockEditorProps) {
   return (
@@ -45,6 +47,12 @@ export function attachFlowBlockEditors(): void {
 
   const purge = getFlowBlock('purge')
   if (purge) purge.ConfigEditor = PurgeBlockEditor
+
+  const csv = getFlowBlock('csv')
+  if (csv) csv.ConfigEditor = CsvBlockEditor
+
+  const query = getFlowBlock('query')
+  if (query) query.ConfigEditor = QueryBlockEditor
 
   attached = true
 }

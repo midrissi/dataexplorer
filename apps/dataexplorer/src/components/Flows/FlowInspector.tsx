@@ -11,9 +11,18 @@ import { TrustedFileTemplateField } from '~/components/TrustedFolders/TrustedFil
 import { useTranslation } from '~/i18n'
 import { EVALUATE_EXTRALIB } from '~/lib/flows'
 import { getFlowBlock } from '~/lib/flows/blocks'
+import { csvOutputPorts } from '~/lib/flows/csv-config'
 import { FLOW_NODE_ACCENT, FLOW_NODE_ICONS, flowNodeTypeLabelKey } from '~/lib/flows/node-meta'
 import { BLOCK_ID_RE, defaultPortsForType, renameNodeId, validateBlockId } from '~/lib/flows/ports'
-import type { FlowDocument, FlowEdge, FlowNode, FlowPort } from '~/lib/flows/types'
+import { queryOutputPorts } from '~/lib/flows/query-config'
+import type {
+  CsvImportConfig,
+  FlowDocument,
+  FlowEdge,
+  FlowNode,
+  FlowPort,
+  QueryConfig,
+} from '~/lib/flows/types'
 import { useFlowRun } from '~/store/flows'
 import { useCodeEditorPrefs, useUpdateCodeEditorPrefs } from '~/store/settings'
 import { attachFlowBlockEditors } from './blocks/attach-editors'
@@ -370,7 +379,9 @@ export function FlowInspector({
       </FlowInspectorSection>
     )
 
-  const configFillsEditor = isDock && (node.type === 'evaluate' || Boolean(ConfigEditor))
+  // Evaluate fills the dock pane with an internal editor scroll; form-style ConfigEditors
+  // (csv, query, purge, …) must scroll on the section body or long lists clip.
+  const configFillsEditor = isDock && node.type === 'evaluate'
   const config = (
     <FlowInspectorSection
       icon={SlidersHorizontal}
@@ -384,17 +395,17 @@ export function FlowInspector({
       }
       bodyClassName={cn(
         'space-y-2',
-        isDock && (configFillsEditor ? 'min-h-0 gap-2 overflow-hidden' : 'gap-2 overflow-y-auto')
+        isDock &&
+          (configFillsEditor ? 'min-h-0 gap-2 overflow-hidden' : 'min-h-0 gap-2 overflow-y-auto')
       )}
     >
       {ConfigEditor ? (
         <div
           className={cn(
-            isDock && 'flex min-h-0 flex-1 flex-col overflow-hidden',
-            !isDock && 'min-w-0'
+            isDock && configFillsEditor && 'flex min-h-0 flex-1 flex-col overflow-hidden',
+            'min-w-0'
           )}
         >
-          {' '}
           <ConfigEditor
             nodeId={node.id}
             config={
@@ -410,6 +421,28 @@ export function FlowInspector({
                 onChange({
                   ...node,
                   data: { ...node.data, config: next, notes: text },
+                })
+                return
+              }
+              if (node.type === 'csv') {
+                onChange({
+                  ...node,
+                  data: {
+                    ...node.data,
+                    config: next,
+                    outputs: csvOutputPorts(next as CsvImportConfig),
+                  },
+                })
+                return
+              }
+              if (node.type === 'query') {
+                onChange({
+                  ...node,
+                  data: {
+                    ...node.data,
+                    config: next,
+                    outputs: queryOutputPorts(next as QueryConfig),
+                  },
                 })
                 return
               }
@@ -512,7 +545,7 @@ export function FlowInspector({
           <FlowInspectorField label={t('flows.fileTemplate')}>
             <Input
               className="h-7 text-[11px]"
-              placeholder="mode: text | json | list | bytes"
+              placeholder="mode: text | json | csv | list | bytes"
               value={String(node.data.config.mode ?? 'text')}
               onChange={(e) => patchConfig({ mode: e.target.value })}
             />
@@ -538,30 +571,6 @@ export function FlowInspector({
       ) : null}
       {!ConfigEditor && node.type === 'update' ? (
         <EntityFieldsConfig node={node} mode="edit" patchConfig={patchConfig} />
-      ) : null}
-      {!ConfigEditor && node.type === 'query' ? (
-        <div className="space-y-2">
-          <DataclassField
-            value={String(node.data.config.dataClass ?? '')}
-            onChange={(v) => patchConfig({ dataClass: v })}
-          />
-          <FlowInspectorField label={t('flows.queryFilter')}>
-            <Input
-              className="h-7 font-mono text-[11px]"
-              placeholder={t('flows.queryFilter')}
-              value={String(node.data.config.filter ?? '')}
-              onChange={(e) => patchConfig({ filter: e.target.value })}
-            />
-          </FlowInspectorField>
-          <FlowInspectorField label={t('flows.queryTop')}>
-            <Input
-              className="h-7 text-[11px]"
-              placeholder={t('flows.queryTop')}
-              value={String(node.data.config.top ?? 100)}
-              onChange={(e) => patchConfig({ top: e.target.value })}
-            />
-          </FlowInspectorField>
-        </div>
       ) : null}
       {!ConfigEditor && node.type === 'set' ? (
         <FlowInspectorField label={t('flows.setAssignments')}>
@@ -608,6 +617,7 @@ export function FlowInspector({
         'update',
         'query',
         'purge',
+        'csv',
         'set',
         'manual',
         'note',

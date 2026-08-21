@@ -1,5 +1,6 @@
 import { CLIENT_ONLY_NODE_TYPES, EXECUTABLE_NODE_TYPES } from '../types'
 import { aiBlock } from './ai'
+import { csvBlock } from './csv'
 import { createBlock, generateBlock, purgeBlock, queryBlock, updateBlock } from './data'
 import { delayBlock } from './delay'
 import { evaluateBlock } from './evaluate'
@@ -32,6 +33,7 @@ const BUILTIN_BLOCKS: FlowBlockDefinition[] = [
   updateBlock,
   queryBlock,
   purgeBlock,
+  csvBlock,
   aiBlock,
 ]
 

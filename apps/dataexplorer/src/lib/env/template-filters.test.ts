@@ -24,6 +24,20 @@ describe('extractGeneratorOptions', () => {
     })
   })
 
+  it('parses length as a generator option when args are present', () => {
+    expect(extractGeneratorOptions([{ name: 'length', args: ['2'] }])).toEqual({
+      options: { length: 2 },
+      transforms: [],
+    })
+  })
+
+  it('keeps bare length as a transform', () => {
+    expect(extractGeneratorOptions([{ name: 'length', args: [] }])).toEqual({
+      options: {},
+      transforms: [{ name: 'length', args: [] }],
+    })
+  })
+
   it('parses date between', () => {
     expect(
       extractGeneratorOptions([{ name: 'between', args: ['2025-01-01', '2020-01-01'] }])

@@ -12,7 +12,11 @@ export const evaluateBlock: FlowBlockDefinition = {
   clientOnly: true,
   /** Named inputs are exposed as `inputs.<name>` in the script. */
   portsMode: 'inputs',
-  defaultConfig: () => ({ code: 'return vars' }),
+  defaultConfig: () => ({
+    code: `async function main() {
+  return vars
+}`,
+  }),
   defaultPorts: standardInOutPorts,
   icon: Code2,
   accent: {

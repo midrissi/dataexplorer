@@ -1,13 +1,17 @@
 /** Default ports, result shaping, and block-id helpers for flow nodes. */
 
 import { defaultPortsForType as registryDefaultPorts } from './blocks/registry'
+import { csvOutputPorts } from './csv-config'
+import { queryOutputPorts } from './query-config'
 import type {
+  CsvImportConfig,
   FlowDocument,
   FlowEdge,
   FlowNode,
   FlowNodeResult,
   FlowNodeType,
   FlowPort,
+  QueryConfig,
 } from './types'
 
 export const RESERVED_BLOCK_ID_NAMES = new Set(['output', 'input', 'inputs', 'error', 'outputs'])
@@ -45,6 +49,12 @@ export function ensureNodePorts(node: FlowNode): FlowNode {
   let outputs = node.data.outputs?.length ? node.data.outputs : defaults.outputs
   if (node.type === 'for') {
     outputs = mergeForOutputPorts(outputs)
+  }
+  if (node.type === 'csv') {
+    outputs = csvOutputPorts(node.data.config as CsvImportConfig)
+  }
+  if (node.type === 'query') {
+    outputs = queryOutputPorts(node.data.config as QueryConfig)
   }
   let config = node.data.config
   let configChanged = false
@@ -328,6 +338,24 @@ export function wrapSingleOutput(
       })
     }
   }
+  return buildNodeResult({
+    node,
+    input: ports.input,
+    inputs: ports.inputs,
+    outputValues,
+  })
+}
+
+/** Wrap multiple named port values into a structured result. */
+export function wrapMultiOutput(
+  node: FlowNode,
+  valuesByPort: Record<string, unknown>,
+  ports: { input: unknown[]; inputs: Record<string, unknown> }
+): FlowNodeResult {
+  const outputs = node.data.outputs?.length
+    ? node.data.outputs
+    : defaultPortsForType(node.type).outputs
+  const outputValues = outputs.map((p) => valuesByPort[p.name])
   return buildNodeResult({
     node,
     input: ports.input,

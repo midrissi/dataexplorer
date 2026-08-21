@@ -219,6 +219,7 @@ export function FlowCanvas(props: {
   onSelectEdgeId: (id: string | null) => void
   onDocumentChange: (doc: FlowDocument) => void
   onAddNodeType?: (add: (type: FlowNodeType, position?: { x: number; y: number }) => void) => void
+  onFocusNode?: (focus: (nodeId: string) => void) => void
 }) {
   return (
     <ReactFlowProvider>
@@ -237,6 +238,7 @@ function FlowCanvasInner({
   onSelectEdgeId,
   onDocumentChange,
   onAddNodeType,
+  onFocusNode,
 }: {
   document: FlowDocument
   selectedNodeId: string | null
@@ -245,6 +247,7 @@ function FlowCanvasInner({
   onSelectEdgeId: (id: string | null) => void
   onDocumentChange: (doc: FlowDocument) => void
   onAddNodeType?: (add: (type: FlowNodeType, position?: { x: number; y: number }) => void) => void
+  onFocusNode?: (focus: (nodeId: string) => void) => void
 }) {
   const { t } = useTranslation()
   const { confirm, ConfirmDialog } = useConfirm()
@@ -938,6 +941,31 @@ function FlowCanvasInner({
   useEffect(() => {
     onAddNodeType?.(addNode)
   }, [addNode, onAddNodeType])
+
+  const focusNode = useCallback(
+    (nodeId: string) => {
+      const target = getNodes().find((n) => n.id === nodeId)
+      if (!target) return
+      programmaticViewportRef.current = true
+      void fitView({
+        nodes: [{ id: nodeId }],
+        padding: 0.45,
+        duration: 280,
+        maxZoom: 1.15,
+        minZoom: 0.35,
+      }).then(() => {
+        persistViewport(getViewport())
+        window.setTimeout(() => {
+          programmaticViewportRef.current = false
+        }, 50)
+      })
+    },
+    [fitView, getNodes, getViewport, persistViewport]
+  )
+
+  useEffect(() => {
+    onFocusNode?.(focusNode)
+  }, [focusNode, onFocusNode])
 
   const onDragOver = useCallback((event: DragEvent) => {
     event.preventDefault()

@@ -486,9 +486,12 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
             <div className="truncate font-medium text-[12px] text-foreground leading-tight">
               {title}
             </div>
-            {!isCompact && title !== typeLabel ? (
-              <div className="truncate text-[10px] text-muted-foreground">{typeLabel}</div>
-            ) : null}
+            <div className="truncate font-mono text-[10px] text-muted-foreground leading-tight">
+              {id}
+              {!isCompact && title !== typeLabel ? (
+                <span className="font-sans text-muted-foreground/70"> · {typeLabel}</span>
+              ) : null}
+            </div>
           </div>
           {data.breakpoint ? (
             <span

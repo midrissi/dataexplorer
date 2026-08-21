@@ -139,6 +139,17 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
     }
     case 'create': {
       const dataClass = String(payload.dataClass ?? '')
+      const entitiesRaw = payload.entities
+      if (Array.isArray(entitiesRaw)) {
+        const rows = entitiesRaw.filter(
+          (row): row is Record<string, unknown> =>
+            row != null && typeof row === 'object' && !Array.isArray(row)
+        )
+        if (rows.length === 0) {
+          return { dataclass: dataClass, created: true, count: 0, entities: [] }
+        }
+        return api.createManyEntities(dataClass, rows)
+      }
       const fields = (payload.fields as Record<string, unknown>) ?? {}
       const count = Math.max(1, Number(payload.count) || 1)
       if (count === 1) {
@@ -215,9 +226,70 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
         throw new Error('Trusted folders require the desktop app')
       }
       const template = String(payload.template ?? '')
-      const mode = (payload.mode as 'file' | 'text' | 'json' | 'bytes') ?? 'text'
+      const mode = (payload.mode as 'file' | 'text' | 'json' | 'bytes' | 'csv') ?? 'text'
       const file = await resolveTrustedFile(template, folders())
+      if (mode === 'csv') {
+        const text = await file.text()
+        const { parseDataInitCsvRows } = await import('./data-init-csv')
+        return {
+          name: file.name,
+          type: file.type,
+          rows: parseDataInitCsvRows(text),
+        }
+      }
       return fileToPayload(file, mode)
+    }
+    case 'csvImport': {
+      if (!hasTrustedFolderFs()) {
+        throw new Error('Trusted folders require the desktop app')
+      }
+      const template = String(payload.template ?? '')
+      const dataClass = String(payload.dataClass ?? '').trim()
+      if (!dataClass) throw new Error('csvImport requires dataClass')
+      const skipIfNotEmpty = Boolean(payload.skipIfNotEmpty)
+
+      if (skipIfNotEmpty) {
+        const existing = await api.getEntities(dataClass, {
+          top: 1,
+          createEntitySet: false,
+        })
+        if (existing.pagination.total > 0) {
+          return {
+            dataclass: dataClass,
+            skipped: true,
+            reason: 'notEmpty',
+            count: 0,
+            existingCount: existing.pagination.total,
+          }
+        }
+      }
+
+      const file = await resolveTrustedFile(template, folders())
+      const text = await file.text()
+      const { buildCsvImportEntities } = await import('./data-init-csv')
+      const entities = await buildCsvImportEntities(text, async (parentClass, attribute, value) => {
+        const page = await api.getEntities(parentClass, {
+          filter: `${attribute} = :1`,
+          filterParams: [{ type: 'string', value }],
+          top: 1,
+          createEntitySet: false,
+        })
+        const entity = page.entities[0]
+        if (!entity) return null
+        const key = String(entity.__KEY ?? entity.id ?? '')
+        return key ? { __KEY: key } : null
+      })
+      if (entities.length === 0) {
+        return {
+          dataclass: dataClass,
+          created: true,
+          count: 0,
+          entities: [],
+          file: file.name,
+        }
+      }
+      const created = await api.createManyEntities(dataClass, entities)
+      return { ...created, file: file.name }
     }
     case 'filesRead': {
       if (!hasTrustedFolderFs()) {

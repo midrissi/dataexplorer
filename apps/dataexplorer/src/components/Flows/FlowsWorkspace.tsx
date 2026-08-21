@@ -42,6 +42,7 @@ export function FlowsWorkspace() {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null)
   const addNodeRef = useRef<((type: FlowNodeType) => void) | null>(null)
+  const focusNodeRef = useRef<((nodeId: string) => void) | null>(null)
   const skipNodePersistRef = useRef(false)
 
   useEffect(() => {
@@ -133,6 +134,14 @@ export function FlowsWorkspace() {
     if (id) setSelectedEdgeId(null)
   }, [])
 
+  const selectAndFocusNode = useCallback(
+    (id: string) => {
+      selectNodeId(id)
+      focusNodeRef.current?.(id)
+    },
+    [selectNodeId]
+  )
+
   const selectEdgeId = useCallback((id: string | null) => {
     setSelectedEdgeId(id)
     if (id) setSelectedNodeId(null)
@@ -217,6 +226,9 @@ export function FlowsWorkspace() {
         />
         <FlowPalette
           width={ui.paletteWidth}
+          nodes={doc?.nodes ?? []}
+          selectedNodeId={selectedNodeId}
+          onSelectNode={selectAndFocusNode}
           onAdd={(type) => {
             addNodeRef.current?.(type)
           }}
@@ -239,6 +251,9 @@ export function FlowsWorkspace() {
                 }}
                 onAddNodeType={(add) => {
                   addNodeRef.current = add
+                }}
+                onFocusNode={(focus) => {
+                  focusNodeRef.current = focus
                 }}
               />
               <ResizableVerticalHandle

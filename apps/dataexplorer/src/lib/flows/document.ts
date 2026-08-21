@@ -210,7 +210,7 @@ export function flowRequiresClientRunner(doc: FlowDocument): boolean {
 export function flowRequiresTrustedFolders(doc: FlowDocument): boolean {
   return doc.nodes.some((n) => {
     if (n.data.disabled) return false
-    if (n.type === 'file') return true
+    if (n.type === 'file' || n.type === 'csv') return true
     return configReferencesTrustedFiles(n.data.config)
   })
 }

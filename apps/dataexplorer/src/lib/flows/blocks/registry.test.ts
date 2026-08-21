@@ -49,6 +49,20 @@ describe('flow block registry', () => {
     expect(getFlowBlock('http')?.portsMode ?? 'fixed').toBe('fixed')
   })
 
+  test('csv block is client-only and in the palette', () => {
+    expect(getFlowBlock('csv')?.clientOnly).toBe(true)
+    expect(CLIENT_ONLY_NODE_TYPES.has('csv')).toBe(true)
+    expect(listPaletteBlocks().map((b) => b.type)).toContain('csv')
+    const cfg = defaultConfigForType('csv')
+    expect(cfg.imports).toBeDefined()
+    expect(Array.isArray(cfg.imports)).toBe(true)
+  })
+
+  test('query block defaults to a queries list', () => {
+    const cfg = defaultConfigForType('query')
+    expect(Array.isArray(cfg.queries)).toBe(true)
+  })
+
   test('registerFlowBlock allows external types', () => {
     const custom: FlowBlockDefinition = {
       type: 'vendor.custom',

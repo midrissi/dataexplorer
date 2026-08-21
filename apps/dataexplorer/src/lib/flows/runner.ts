@@ -632,8 +632,20 @@ async function runBranch(
         ctx.nodeStatus[node.id] = 'done'
         if (isExecutableFlowNodeType(node.type)) ctx.bumpCompleted()
         lastValue = primaryNodeValue(result.result)
-        for (const e of outgoing(doc, node.id, result.handle ?? 'default')) {
-          queue.push(e.target)
+        const handle = result.handle ?? null
+        if (handle && handle !== 'default') {
+          for (const e of outgoing(doc, node.id, handle)) {
+            queue.push(e.target)
+          }
+        } else {
+          // Fan-out: schedule every unique successor (multi-port csv/query, etc.).
+          const seen = new Set<string>()
+          for (const e of doc.edges) {
+            if (e.source !== node.id) continue
+            if (seen.has(e.target)) continue
+            seen.add(e.target)
+            queue.push(e.target)
+          }
         }
       }
     } catch (err) {

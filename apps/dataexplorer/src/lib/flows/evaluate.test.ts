@@ -16,6 +16,14 @@ describe('inferTsType', () => {
   })
 })
 
+describe('EVALUATE_EXTRALIB', () => {
+  test('types named node ports as any so .entities is valid', async () => {
+    const { EVALUATE_EXTRALIB } = await import('./evaluate')
+    expect(EVALUATE_EXTRALIB).toContain('[portName: string]: any')
+    expect(EVALUATE_EXTRALIB).toContain('stdout?: any')
+  })
+})
+
 describe('buildRunEvaluateBindings', () => {
   test('exposes inputs.in from the focused node', async () => {
     const run: FlowRunState = {
@@ -49,6 +57,15 @@ describe('buildRunEvaluateBindings', () => {
     const result = await runEvaluateCode('inputs.in.status', bindings)
     expect(result.ok).toBe(true)
     if (result.ok) expect(result.value).toBe(204)
+
+    const withMain = await runEvaluateCode(
+      `async function main() {
+  return inputs.in.status
+}`,
+      bindings
+    )
+    expect(withMain.ok).toBe(true)
+    if (withMain.ok) expect(withMain.value).toBe(204)
 
     const lib = buildEvaluateExtraLib(bindings)
     expect(lib).toContain('declare const inputs:')

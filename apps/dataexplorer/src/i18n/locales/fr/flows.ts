@@ -14,9 +14,15 @@ export const flows = {
     templates: 'Modèles',
     templateDemoData: 'Données de démo',
     templatePingInfo: 'Ping $info',
-    templateDemoDataHint: 'dataInit.generate (voitures, réservations…)',
+    templateDemoDataHint:
+      'CSV catalogue (dossier de confiance) + REST personnes/voitures/réservations',
     templatePingInfoHint: 'HTTP GET /rest/$info',
     palette: 'Nœuds',
+    outline: 'Plan',
+    paletteAdd: 'Ajouter',
+    outlineSearch: 'Rechercher des blocs…',
+    outlineEmpty: 'Aucun bloc dans ce flux pour l’instant.',
+    outlineNoMatch: 'Aucun bloc ne correspond à votre recherche.',
     inspector: 'Inspecteur',
     block: 'Bloc',
     portsSection: 'Ports',
@@ -91,7 +97,7 @@ export const flows = {
     exportSuccess: 'Flux exporté',
     evaluateCode: 'TypeScript',
     evaluateHint:
-      'Retournez une valeur. Liaisons : env, vars, nodes, input, inputs, item, index, files, console.',
+      'Définissez async function main() et retournez une valeur. Liaisons : env, vars, nodes, input, inputs, item, index, files, console.',
     aiSystemPrompt: 'Invite système',
     aiSystemPromptPlaceholder: 'Instructions système optionnelles…',
     aiPrompt: 'Invite utilisateur',
@@ -101,6 +107,20 @@ export const flows = {
     aiHint: 'Utilise le LLM configuré dans Réglages. Les modèles sont résolus avant l’appel.',
     aiRequiresLlm: 'Configurez un LLM dans Réglages pour utiliser les blocs IA.',
     fileTemplate: 'Modèle de fichier',
+    csvHint:
+      'Importez un ou plusieurs CSV depuis des dossiers de confiance. Chaque fichier émet sur un port nommé (par défaut : nom de la dataclass). Colonnes $rel_* prises en charge.',
+    csvImportItem: 'Import {{n}}',
+    csvAddImport: 'Ajouter un CSV',
+    csvRemoveImport: 'Supprimer l’import CSV',
+    csvPort: 'Port de sortie',
+    csvSkipIfNotEmpty: 'Ignorer si non vide',
+    csvSkipIfNotEmptyHint:
+      'Ne rien faire si la dataclass contient déjà des enregistrements (comme l’import CSV dataInit).',
+    queryMultiHint:
+      'Listez une ou plusieurs dataclasses. Chaque requête émet sur un port nommé (par défaut : nom de la dataclass).',
+    queryItem: 'Liste {{n}}',
+    queryAddItem: 'Ajouter une liste',
+    queryRemoveItem: 'Supprimer la liste',
     expression: 'Expression',
     delayMs: 'Délai (ms)',
     forSource: 'Collection / compte',
@@ -257,12 +277,17 @@ export const flows = {
       query: {
         label: 'Lister',
         useCase: 'Interroger / lister des entités',
-        doc: 'Récupère des entités avec filtre et limite optionnels.',
+        doc: 'Récupère des entités pour une ou plusieurs dataclasses (filtre et limite optionnels). Chaque liste utilise un port de sortie nommé.',
       },
       purge: {
         label: 'Purger',
         useCase: 'Supprimer des entités',
         doc: 'Supprime des entités par filtre, clé de jeu d’entités, ou dataclass entière — éventuellement sur plusieurs dataclasses.',
+      },
+      csv: {
+        label: 'Import CSV',
+        useCase: 'Importer un ou des CSV depuis un dossier de confiance',
+        doc: 'Analyse un ou plusieurs CSV style dataInit (colonnes $rel_* incluses) et crée les entités. Chaque import utilise un port de sortie nommé.',
       },
       set: {
         label: 'Affecter',
@@ -292,7 +317,7 @@ export const flows = {
       evaluate: {
         label: 'Évaluer',
         useCase: 'Exécuter du TypeScript',
-        doc: 'Exécute du TS/JS avec env, vars, nodes, item et files.',
+        doc: 'Exécute du TS/JS via async function main(), avec env, vars, nodes, item et files.',
       },
       log: {
         label: 'Journal',

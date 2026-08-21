@@ -53,7 +53,14 @@ export function resolveFlowTemplates(
   const unresolved: string[] = []
   const text = input.replace(TEMPLATE_RE, (_full, rawKey: string) => {
     const key = String(rawKey).trim()
-    if (key.startsWith('$files.') || key.startsWith('$lists.') || key.startsWith('$faker.')) {
+    if (
+      key.startsWith('$files.') ||
+      key.startsWith('$lists.') ||
+      key.startsWith('$faker.') ||
+      key === '$this' ||
+      key.startsWith('$this.') ||
+      key.startsWith('$this ')
+    ) {
       return `{{${key}}}`
     }
 

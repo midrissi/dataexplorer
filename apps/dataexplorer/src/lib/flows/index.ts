@@ -12,6 +12,7 @@ import {
   buildEvaluateExtraLib,
   buildRunEvaluateBindings,
   EVALUATE_EXTRALIB,
+  hasEvaluateMain,
   runEvaluateCode,
   stripLightTypescript,
 } from './evaluate'
@@ -117,6 +118,7 @@ export {
   getFlowLocalRunBlockReason,
   getPath,
   handleFlowIo,
+  hasEvaluateMain,
   parseFlowDocument,
   renameNodeId,
   resolveFlowTemplates,

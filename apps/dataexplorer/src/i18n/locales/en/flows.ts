@@ -14,9 +14,14 @@ export const flows = {
     templates: 'Templates',
     templateDemoData: 'Demo data',
     templatePingInfo: 'Ping $info',
-    templateDemoDataHint: 'dataInit.generate (cars, reservations, …)',
+    templateDemoDataHint: 'Trusted CSV catalog + REST people/cars/bookings',
     templatePingInfoHint: 'HTTP GET /rest/$info',
     palette: 'Nodes',
+    outline: 'Outline',
+    paletteAdd: 'Add',
+    outlineSearch: 'Search blocks…',
+    outlineEmpty: 'No blocks in this flow yet.',
+    outlineNoMatch: 'No blocks match your search.',
     inspector: 'Inspector',
     block: 'Block',
     portsSection: 'Ports',
@@ -90,7 +95,7 @@ export const flows = {
     exportSuccess: 'Flow exported',
     evaluateCode: 'TypeScript',
     evaluateHint:
-      'Return a value. Bindings: env, vars, nodes, input, inputs, item, index, files, console.',
+      'Define async function main() and return a value. Bindings: env, vars, nodes, input, inputs, item, index, files, console.',
     aiSystemPrompt: 'System prompt',
     aiSystemPromptPlaceholder: 'Optional system instructions…',
     aiPrompt: 'User prompt',
@@ -100,6 +105,20 @@ export const flows = {
     aiHint: 'Uses the LLM configured in Settings. Templates resolve before the call.',
     aiRequiresLlm: 'Configure an LLM in Settings to use AI blocks.',
     fileTemplate: 'File template',
+    csvHint:
+      'Import one or more CSVs from trusted folders. Each file emits on its own named output port (default: dataclass name). Supports $rel_* relation columns.',
+    csvImportItem: 'Import {{n}}',
+    csvAddImport: 'Add CSV',
+    csvRemoveImport: 'Remove CSV import',
+    csvPort: 'Output port',
+    csvSkipIfNotEmpty: 'Skip if not empty',
+    csvSkipIfNotEmptyHint:
+      'Do nothing when the dataclass already has rows (like dataInit CSV import).',
+    queryMultiHint:
+      'List one or more dataclasses. Each query emits on its own named output port (default: dataclass name).',
+    queryItem: 'List {{n}}',
+    queryAddItem: 'Add list',
+    queryRemoveItem: 'Remove list',
     expression: 'Expression',
     delayMs: 'Delay (ms)',
     forSource: 'Collection / count',
@@ -254,12 +273,17 @@ export const flows = {
       query: {
         label: 'List',
         useCase: 'Query / list entities',
-        doc: 'Fetches entities with an optional filter and top limit.',
+        doc: 'Fetches entities for one or more dataclasses (optional filter and top). Each list uses a named output port.',
       },
       purge: {
         label: 'Purge',
         useCase: 'Delete entities',
         doc: 'Deletes entities by filter, entity set key, or entire dataclass — optionally across multiple dataclasses.',
+      },
+      csv: {
+        label: 'CSV import',
+        useCase: 'Import CSV(s) from a trusted folder',
+        doc: 'Parses one or more dataInit-style CSVs (including $rel_* columns) and creates entities. Each import uses a named output port.',
       },
       set: {
         label: 'Set',
@@ -289,7 +313,7 @@ export const flows = {
       evaluate: {
         label: 'Evaluate',
         useCase: 'Run TypeScript',
-        doc: 'Executes sandboxed TS/JS with env, vars, nodes, item, and files bindings.',
+        doc: 'Runs sandboxed TS/JS via async function main(), with env, vars, nodes, item, and files bindings.',
       },
       log: {
         label: 'Log',

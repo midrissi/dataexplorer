@@ -58,9 +58,13 @@ describe('layoutFlowDocumentHorizontal', () => {
       })
     )
 
-    const start = laid.nodes.find((n) => n.id === 'start')!
-    const hint = laid.nodes.find((n) => n.id === 'hint')!
-    const next = laid.nodes.find((n) => n.id === 'next')!
+    const start = laid.nodes.find((n) => n.id === 'start')
+    const hint = laid.nodes.find((n) => n.id === 'hint')
+    const next = laid.nodes.find((n) => n.id === 'next')
+    expect(start).toBeDefined()
+    expect(hint).toBeDefined()
+    expect(next).toBeDefined()
+    if (!start || !hint || !next) return
 
     expect(next.position.x).toBeGreaterThan(start.position.x)
     expect(hint.position.x).toBe(start.position.x)

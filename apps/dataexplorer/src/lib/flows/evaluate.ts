@@ -12,6 +12,8 @@ export type EvaluateBindings = {
       input: unknown[]
       inputs: Record<string, unknown>
       error?: string
+      stdout?: unknown
+      // Named ports (multi-output list/csv) — loose so evaluate snippets can dig into payloads.
       [portName: string]: unknown
     }
   >
@@ -86,11 +88,16 @@ export async function runEvaluateCode(
   }
 
   const trimmed = source.trim()
-  const body = trimmed
-    ? isExpressionCode(trimmed)
-      ? `return (${trimmed})`
-      : trimmed
-    : 'return undefined'
+  let body: string
+  if (!trimmed) {
+    body = 'return undefined'
+  } else if (hasEvaluateMain(trimmed)) {
+    body = `${trimmed}\n;return await main();`
+  } else if (isExpressionCode(trimmed)) {
+    body = `return (${trimmed})`
+  } else {
+    body = trimmed
+  }
 
   try {
     const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor as new (
@@ -131,6 +138,15 @@ export async function runEvaluateCode(
   }
 }
 
+/** True when the snippet defines an entry `main` (function or async arrow). */
+export function hasEvaluateMain(code: string): boolean {
+  return (
+    /\b(?:async\s+)?function\s+main\s*\(/.test(code) ||
+    /\b(?:const|let|var)\s+main\s*=\s*async\s*(?:function\b|\()/.test(code) ||
+    /\b(?:const|let|var)\s+main\s*=\s*function\b/.test(code)
+  )
+}
+
 /** Very light TS strip for evaluate snippets (types / as / interfaces). Not a full compiler. */
 export function stripLightTypescript(code: string): string {
   return (
@@ -150,12 +166,13 @@ export function stripLightTypescript(code: string): string {
 }
 
 const NODE_RESULT_SHAPE = `{
-  output: unknown[]
-  input: unknown[]
-  inputs: Record<string, unknown>
+  output: any[]
+  input: any[]
+  inputs: Record<string, any>
   error?: string
-  stdout?: unknown
-  [portName: string]: unknown
+  stdout?: any
+  /** Named output ports (e.g. nodes.list.CarModel.entities). */
+  [portName: string]: any
 }`
 
 /** Static ambient types for the evaluate / run-console editors. */

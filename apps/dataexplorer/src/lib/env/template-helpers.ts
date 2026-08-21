@@ -51,6 +51,7 @@ const GENERATOR_OPTION_NAMES = new Set([
   'between',
   'after',
   'before',
+  'length',
 ])
 
 /** Soft cap so a typo like `dims:1000000` cannot freeze the UI. */
@@ -300,6 +301,13 @@ function extractGeneratorOptionsFromFilters(
       const d = filter.args[0] ?? ''
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return null
       options.before = d
+      continue
+    }
+    if (name === 'length') {
+      if (filter.args.length !== 1) return null
+      const n = isFiniteNumber(filter.args[0] ?? '')
+      if (n === null || n < 0 || !Number.isInteger(n)) return null
+      options.length = n
     }
   }
   return options

@@ -1,6 +1,7 @@
 import { Eraser, List, type LucideIcon, Pencil, PlusCircle, Sparkles } from 'lucide-react'
-import { wrapSingleOutput } from '../ports'
+import { wrapMultiOutput, wrapSingleOutput } from '../ports'
 import { resolvePurgeDataClasses, resolvePurgeMode } from '../purge-config'
+import { resolveQueryItems } from '../query-config'
 import type { CreateConfig, PurgeConfig, QueryConfig, UpdateConfig } from '../types'
 import { asConfig, asString, truncateSummary, tryParseJson } from './helpers'
 import { standardInOutPorts } from './registry'
@@ -43,12 +44,45 @@ function makeDataBlock(args: {
   }
 }
 
+function resolveCreateEntities(
+  cfg: CreateConfig,
+  resolveStr: (s: string) => string
+): Record<string, unknown>[] | null {
+  const raw = cfg.entities
+  if (raw == null) return null
+  if (Array.isArray(raw)) {
+    return raw.filter(
+      (row): row is Record<string, unknown> =>
+        row != null && typeof row === 'object' && !Array.isArray(row)
+    )
+  }
+  if (typeof raw === 'string') {
+    const parsed = tryParseJson(resolveStr(raw))
+    if (Array.isArray(parsed)) {
+      return parsed.filter(
+        (row): row is Record<string, unknown> =>
+          row != null && typeof row === 'object' && !Array.isArray(row)
+      )
+    }
+  }
+  return null
+}
+
 export const createBlock = makeDataBlock({
   type: 'create',
   icon: PlusCircle,
   defaultConfig: () => ({ dataClass: '', fields: {}, count: 1 }),
   execute: async (node, ctx) => {
     const cfg = asConfig<CreateConfig>(node)
+    const entities = resolveCreateEntities(cfg, ctx.resolveStr)
+    if (entities) {
+      const res = await ctx.host.invokeIo({
+        kind: 'create',
+        payload: { dataClass: cfg.dataClass, entities },
+      })
+      if (!res.ok) throw new Error(res.error ?? 'Create failed')
+      return { kind: 'output', result: wrapSingleOutput(node, res.result, ctx.ports) }
+    }
     const fields: Record<string, unknown> = {}
     for (const [k, v] of Object.entries(cfg.fields ?? {})) {
       fields[k] = typeof v === 'string' ? tryParseJson(ctx.resolveStr(v)) : v
@@ -70,6 +104,15 @@ export const generateBlock = makeDataBlock({
   defaultConfig: () => ({ dataClass: '', fields: {}, count: 10 }),
   execute: async (node, ctx) => {
     const cfg = asConfig<CreateConfig>(node)
+    const entities = resolveCreateEntities(cfg, ctx.resolveStr)
+    if (entities) {
+      const res = await ctx.host.invokeIo({
+        kind: 'create',
+        payload: { dataClass: cfg.dataClass, entities },
+      })
+      if (!res.ok) throw new Error(res.error ?? 'Create failed')
+      return { kind: 'output', result: wrapSingleOutput(node, res.result, ctx.ports) }
+    }
     const fields: Record<string, unknown> = {}
     for (const [k, v] of Object.entries(cfg.fields ?? {})) {
       fields[k] = typeof v === 'string' ? tryParseJson(ctx.resolveStr(v)) : v
@@ -109,29 +152,84 @@ export const updateBlock = makeDataBlock({
   },
 })
 
-export const queryBlock = makeDataBlock({
+export const queryBlock: FlowBlockDefinition = {
   type: 'query',
+  category: 'data',
+  portsMode: 'fixed',
+  defaultConfig: () => ({
+    queries: [{ port: '', dataClass: '', filter: '', top: 100 }],
+    filter: '',
+    top: 100,
+  }),
+  defaultPorts: standardInOutPorts,
   icon: List,
   accent: {
     bar: 'bg-teal-500',
     chip: 'border-teal-500/40 bg-teal-500/15 text-teal-700 dark:text-teal-400',
   },
-  defaultConfig: () => ({ dataClass: '', filter: '', top: 100 }),
+  labelKey: 'flows.nodes.query.label',
+  useCaseKey: 'flows.nodes.query.useCase',
+  docKey: 'flows.nodes.query.doc',
+  summary: (config) => {
+    const queries = resolveQueryItems(config as QueryConfig)
+    if (queries.length > 1) return truncateSummary(`${queries.length} lists`)
+    return truncateSummary(queries[0]?.dataClass ?? asString(config.dataClass))
+  },
+  configEntries: (config) => {
+    const queries = resolveQueryItems(config as QueryConfig)
+    if (queries.length === 0) return []
+    if (queries.length === 1) {
+      const q = queries[0]
+      return q?.dataClass ? [{ key: 'dataClass', value: q.dataClass }] : []
+    }
+    return [
+      {
+        key: 'dataClass',
+        value: queries.map((q) => q.port || q.dataClass).join(', '),
+      },
+    ]
+  },
   execute: async (node, ctx) => {
     const cfg = asConfig<QueryConfig>(node)
-    const res = await ctx.host.invokeIo({
-      kind: 'query',
-      payload: {
-        dataClass: cfg.dataClass,
-        filter: cfg.filter ? ctx.resolveStr(cfg.filter) : '',
-        top:
-          typeof cfg.top === 'string' ? Number(ctx.resolveStr(cfg.top)) || 100 : (cfg.top ?? 100),
-      },
-    })
-    if (!res.ok) throw new Error(res.error ?? 'Query failed')
-    return { kind: 'output', result: wrapSingleOutput(node, res.result, ctx.ports) }
+    const queries = resolveQueryItems(cfg)
+    if (queries.length === 0) throw new Error('query requires at least one dataclass')
+
+    const results = await Promise.all(
+      queries.map(async (item) => {
+        const dataClass = ctx.resolveStr(item.dataClass).trim()
+        if (!dataClass) throw new Error('query item requires dataClass')
+        const top =
+          typeof item.top === 'string' ? Number(ctx.resolveStr(item.top)) || 100 : (item.top ?? 100)
+        const res = await ctx.host.invokeIo({
+          kind: 'query',
+          payload: {
+            dataClass,
+            filter: item.filter ? ctx.resolveStr(item.filter) : '',
+            top,
+          },
+        })
+        if (!res.ok) throw new Error(res.error ?? `Query failed (${dataClass})`)
+        return { port: item.port || dataClass, result: res.result }
+      })
+    )
+
+    const valuesByPort: Record<string, unknown> = {}
+    for (const row of results) valuesByPort[row.port] = row.result
+
+    if (results.length === 1) {
+      const only = results[0]
+      return {
+        kind: 'output',
+        result: wrapSingleOutput(node, only?.result, ctx.ports, only?.port),
+      }
+    }
+
+    return {
+      kind: 'output',
+      result: wrapMultiOutput(node, valuesByPort, ctx.ports),
+    }
   },
-})
+}
 
 export const purgeBlock: FlowBlockDefinition = {
   type: 'purge',
@@ -160,7 +258,7 @@ export const purgeBlock: FlowBlockDefinition = {
       classes.length === 0
         ? ''
         : classes.length === 1
-          ? classes[0]!
+          ? (classes[0] ?? '')
           : `${classes.length} dataclasses`
     return truncateSummary(label ? `${mode}: ${label}` : mode)
   },

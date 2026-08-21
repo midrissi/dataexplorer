@@ -42,7 +42,7 @@ export const fileBlock: FlowBlockDefinition = {
     }
     const res = await ctx.host.invokeIo({
       kind: 'file',
-      payload: { template, mode },
+      payload: { template, mode: mode === 'csv' ? 'csv' : mode },
     })
     if (!res.ok) throw new Error(res.error ?? 'file load failed')
     return { kind: 'output', result: wrapSingleOutput(node, res.result, ctx.ports) }

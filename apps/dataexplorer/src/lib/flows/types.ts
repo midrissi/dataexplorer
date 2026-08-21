@@ -20,6 +20,7 @@ export type BuiltinFlowNodeType =
   | 'update'
   | 'query'
   | 'purge'
+  | 'csv'
   | 'set'
   | 'file'
   | 'if'
@@ -162,6 +163,7 @@ export type FlowIoKind =
   | 'purge'
   | 'query'
   | 'file'
+  | 'csvImport'
   | 'awaitJob'
   | 'filesRead'
   | 'filesList'
@@ -229,6 +231,33 @@ export type CreateConfig = {
   dataClass: string
   fields?: Record<string, unknown>
   count?: number | string
+  /**
+   * Distinct rows for bulk create (array, or a template that resolves to JSON array,
+   * e.g. `{{inputs.in}}`). When set, takes precedence over repeating `fields` × `count`.
+   */
+  entities?: Record<string, unknown>[] | string
+}
+
+/** Import a trusted-folder CSV into a dataclass (dataInit `$rel_*` headers). */
+export type CsvImportItem = {
+  /** Stable editor row id (optional; ignored at runtime). */
+  id?: string
+  /** Output port name (defaults to `dataClass`). */
+  port?: string
+  dataClass: string
+  template: string
+  skipIfNotEmpty?: boolean
+}
+
+export type CsvImportConfig = {
+  /** @deprecated Prefer `imports` — still read for older single-file flows. */
+  template?: string
+  /** @deprecated Prefer `imports`. */
+  dataClass?: string
+  /** When true on a single-file config, skip import if the dataclass already has rows. */
+  skipIfNotEmpty?: boolean
+  /** One or more CSV → dataclass imports; each emits on its port. */
+  imports?: CsvImportItem[]
 }
 
 export type UpdateConfig = {
@@ -256,10 +285,23 @@ export type PurgeConfig = {
   entitySetId?: string
 }
 
-export type QueryConfig = {
+export type QueryItem = {
+  /** Stable editor row id (optional; ignored at runtime). */
+  id?: string
+  /** Output port name (defaults to `dataClass`). */
+  port?: string
   dataClass: string
   filter?: string
   top?: number | string
+}
+
+export type QueryConfig = {
+  /** @deprecated Prefer `queries` — still read for older single-list flows. */
+  dataClass?: string
+  filter?: string
+  top?: number | string
+  /** One or more list queries; each emits on its port. */
+  queries?: QueryItem[]
 }
 
 export type SetConfig = {
@@ -269,7 +311,7 @@ export type SetConfig = {
 
 export type FileConfig = {
   template: string
-  mode?: 'file' | 'text' | 'json' | 'bytes' | 'list'
+  mode?: 'file' | 'text' | 'json' | 'bytes' | 'list' | 'csv'
 }
 
 export type IfConfig = {
@@ -314,6 +356,7 @@ export const BUILTIN_FLOW_NODE_TYPES: BuiltinFlowNodeType[] = [
   'update',
   'query',
   'purge',
+  'csv',
   'set',
   'file',
   'if',
@@ -340,4 +383,4 @@ export const EXECUTABLE_NODE_TYPES = new Set<string>(
  * Client-only types — prefer isClientOnlyFlowNodeType().
  * Seeded with known builtins; registry registration keeps this in sync.
  */
-export const CLIENT_ONLY_NODE_TYPES = new Set<string>(['evaluate', 'http', 'file', 'ai'])
+export const CLIENT_ONLY_NODE_TYPES = new Set<string>(['evaluate', 'http', 'file', 'csv', 'ai'])
