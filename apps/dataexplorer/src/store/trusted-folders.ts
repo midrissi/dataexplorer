@@ -7,6 +7,7 @@ import {
 } from '~/lib/storage'
 import {
   createTrustedFolder,
+  isValidTrustedFolderAlias,
   nextUniqueAlias,
   normalizeTrustedFolders,
   type TrustedFolder,
@@ -29,7 +30,10 @@ type TrustedFoldersState = {
   getAliases: () => string[]
   setFolders: (folders: readonly TrustedFolder[]) => void
   addFolder: (input: { path: string; alias?: string; recursive?: boolean }) => TrustedFolder
-  updateFolder: (id: string, patch: Partial<Pick<TrustedFolder, 'alias' | 'recursive'>>) => void
+  updateFolder: (
+    id: string,
+    patch: Partial<Pick<TrustedFolder, 'alias' | 'recursive'>>
+  ) => { ok: true } | { ok: false; reason: 'missing' | 'invalid' | 'duplicate' }
   removeFolder: (id: string) => void
   getUi: () => ReturnType<typeof getTrustedFoldersUi>
   setSelectedFolderId: (id: string | null) => void
@@ -73,11 +77,32 @@ export const useTrustedFoldersStore = create<TrustedFoldersState>()((set, get) =
   },
 
   updateFolder: (id, patch) => {
-    const next = getTrustedFolders().map((folder) =>
-      folder.id === id ? { ...folder, ...patch } : folder
+    const existing = getTrustedFolders()
+    const current = existing.find((folder) => folder.id === id)
+    if (!current) return { ok: false, reason: 'missing' }
+
+    let nextAlias = current.alias
+    if (patch.alias !== undefined) {
+      const trimmed = patch.alias.trim()
+      if (!isValidTrustedFolderAlias(trimmed)) return { ok: false, reason: 'invalid' }
+      if (existing.some((folder) => folder.id !== id && folder.alias.trim() === trimmed)) {
+        return { ok: false, reason: 'duplicate' }
+      }
+      nextAlias = trimmed
+    }
+
+    const next = existing.map((folder) =>
+      folder.id === id
+        ? {
+            ...folder,
+            alias: nextAlias,
+            recursive: patch.recursive !== undefined ? patch.recursive : folder.recursive,
+          }
+        : folder
     )
     saveTrustedFolders(next)
     get().touch()
+    return { ok: true }
   },
 
   removeFolder: (id) => {

@@ -45,6 +45,7 @@ import {
   Pencil,
   Plus,
   RefreshCw,
+  Settings2,
   Sun,
   Table2,
   Trash2,
@@ -126,6 +127,10 @@ export function SettingsPage() {
     setConfirmDisconnect,
     treatZeroRelationKeyAsNull,
     setTreatZeroRelationKeyAsNull,
+    flowLogsLimit,
+    setFlowLogsLimit,
+    consoleLimit,
+    setConsoleLimit,
     defaultViewMode,
     setDefaultViewMode,
     defaultEntityViewMode,
@@ -1744,40 +1749,74 @@ export function SettingsPage() {
         <div className={cn('space-y-3', mobile && 'order-4')}>
           <DatabaseIdentityPanel className="rounded-md" />
           <ServerConnectionSettings />
-          <div className="rounded-md border border-border bg-card p-3">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0 space-y-0.5">
-                <p className="font-medium text-sm">{t('settings.treatZeroRelationKeyAsNull')}</p>
-                <p className="text-muted-foreground text-xs leading-relaxed">
-                  {t('settings.treatZeroRelationKeyAsNullHelp')}
-                </p>
-              </div>
-              <Switch
-                checked={treatZeroRelationKeyAsNull}
-                onCheckedChange={setTreatZeroRelationKeyAsNull}
-                className="shrink-0"
-                aria-label={t('settings.treatZeroRelationKeyAsNull')}
-              />
-            </div>
-          </div>
-          {isDesktop() ? (
-            <div className="rounded-md border border-border bg-card p-3">
+          <SettingsCard>
+            <SettingsCardHeader
+              icon={<Settings2 className="h-4 w-4" />}
+              title={t('settings.misc')}
+            />
+            <div className={cn('space-y-3', mobile && 'mt-3 space-y-4')}>
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0 space-y-0.5">
-                  <p className="font-medium text-sm">{t('settings.confirmDisconnect')}</p>
+                  <p className="font-medium text-sm">{t('settings.treatZeroRelationKeyAsNull')}</p>
                   <p className="text-muted-foreground text-xs leading-relaxed">
-                    {t('settings.confirmDisconnectHelp')}
+                    {t('settings.treatZeroRelationKeyAsNullHelp')}
                   </p>
                 </div>
                 <Switch
-                  checked={confirmDisconnect}
-                  onCheckedChange={setConfirmDisconnect}
+                  checked={treatZeroRelationKeyAsNull}
+                  onCheckedChange={setTreatZeroRelationKeyAsNull}
                   className="shrink-0"
-                  aria-label={t('settings.confirmDisconnect')}
+                  aria-label={t('settings.treatZeroRelationKeyAsNull')}
                 />
               </div>
+              {isDesktop() ? (
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="font-medium text-sm">{t('settings.confirmDisconnect')}</p>
+                    <p className="text-muted-foreground text-xs leading-relaxed">
+                      {t('settings.confirmDisconnectHelp')}
+                    </p>
+                  </div>
+                  <Switch
+                    checked={confirmDisconnect}
+                    onCheckedChange={setConfirmDisconnect}
+                    className="shrink-0"
+                    aria-label={t('settings.confirmDisconnect')}
+                  />
+                </div>
+              ) : null}
+              <SettingsField
+                label={t('settings.flowLogsLimit')}
+                description={t('settings.flowLogsLimitHelp')}
+              >
+                <Input
+                  type="number"
+                  min={10}
+                  max={2000}
+                  step={1}
+                  value={flowLogsLimit}
+                  onChange={(e) => setFlowLogsLimit(Number(e.target.value))}
+                  className={cn(mobile ? 'h-11' : 'h-6')}
+                  aria-label={t('settings.flowLogsLimit')}
+                />
+              </SettingsField>
+              <SettingsField
+                label={t('settings.consoleLimit')}
+                description={t('settings.consoleLimitHelp')}
+              >
+                <Input
+                  type="number"
+                  min={10}
+                  max={2000}
+                  step={1}
+                  value={consoleLimit}
+                  onChange={(e) => setConsoleLimit(Number(e.target.value))}
+                  className={cn(mobile ? 'h-11' : 'h-6')}
+                  aria-label={t('settings.consoleLimit')}
+                />
+              </SettingsField>
             </div>
-          ) : null}
+          </SettingsCard>
         </div>
       </div>
       {customizeDataclass && (

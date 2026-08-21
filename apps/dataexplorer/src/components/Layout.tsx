@@ -91,6 +91,7 @@ import { DesktopSslWarningFooterControl } from './DesktopSslWarningFooterControl
 import { DesktopUpdateFooterControl } from './DesktopUpdateFooterControl'
 import { EntityIoHost } from './EntityIo'
 import { EnvSwitcher } from './Environments/EnvSwitcher'
+import { FlowsFooterControl } from './Flows/FlowsFooterControl'
 import { KeyboardShortcutsModal } from './KeyboardShortcutsModal'
 import { ListsSwitcher } from './Lists/ListsSwitcher'
 import { MobileAppFooter } from './MobileAppFooter'
@@ -731,6 +732,7 @@ export function Layout({
               </Tooltip>
             </TooltipProvider>
 
+            <FlowsFooterControl />
             <AiTasksFooterControl />
             <OnlineStatusFooterControl />
             <ViewportWarningFooterControl />

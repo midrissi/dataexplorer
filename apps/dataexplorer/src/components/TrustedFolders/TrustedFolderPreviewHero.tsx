@@ -2,10 +2,12 @@ import { cn } from '@4d/ui'
 import { File, Folder } from 'lucide-react'
 import { memo } from 'react'
 import { TrustedFolderImagePreview } from '~/components/TrustedFolders/TrustedFolderImagePreview'
+import { TrustedFolderTextPreview } from '~/components/TrustedFolders/TrustedFolderTextPreview'
 import {
   extensionLabel,
   fileExtensionTone,
   isImageFileName,
+  isTextPreviewableFileName,
   type TrustedFolderDirEntry,
 } from '~/lib/trusted-folders'
 
@@ -22,6 +24,10 @@ function TrustedFolderPreviewHeroComponent({
 
   if (!isDir && isImageFileName(entry.name)) {
     return <TrustedFolderImagePreview path={entry.path} alt={alt} onDimensions={onDimensions} />
+  }
+
+  if (!isDir && isTextPreviewableFileName(entry.name)) {
+    return <TrustedFolderTextPreview path={entry.path} fileName={entry.name} />
   }
 
   return (

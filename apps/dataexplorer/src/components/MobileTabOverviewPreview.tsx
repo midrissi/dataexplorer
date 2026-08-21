@@ -6,6 +6,7 @@ import {
   isAssistantMetadataTab,
   isDataclassTab,
   isEnvironmentsTab,
+  isFlowsTab,
   isGraphTab,
   isHomeTab,
   isHttpClientTab,
@@ -330,7 +331,8 @@ export function MobileTabOverviewPreview({
     isRestExportBuilderTab(tab) ||
     isEnvironmentsTab(tab) ||
     isListsTab(tab) ||
-    isTrustedFoldersTab(tab)
+    isTrustedFoldersTab(tab) ||
+    isFlowsTab(tab)
   ) {
     body = <ListPreview isActive={isActive} icon={icon} rows={isHomeTab(tab) ? 4 : 5} />
   } else {

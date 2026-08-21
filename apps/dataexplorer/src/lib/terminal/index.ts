@@ -1,3 +1,9 @@
+export type { ClipboardOutputCell } from './clipboard-text'
+export {
+  clipboardTextForConsoleEntry,
+  clipboardTextForFormatted,
+  clipboardTextForOutputCell,
+} from './clipboard-text'
 export { type AppApi, createAppApi } from './create-app'
 export type {
   CreateDatastoreOptions,

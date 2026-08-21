@@ -68,6 +68,8 @@ export const files = {
       'Se usa como {{$files.alias}}, {{$files.alias/archivo.jpg}} o {{$files.alias/**/*.png}}',
     aliasInvalid: 'Use un nombre con letra/guion bajo (A–Z, 0–9, _)',
     aliasDuplicate: 'Este alias ya está en uso',
+    renameAlias: 'Renombrar alias',
+    selectFolder: 'Seleccionar {alias}',
     remove: 'Quitar carpeta',
     removeConfirmTitle: '¿Quitar la carpeta de confianza?',
     removeConfirmDescription:
@@ -114,6 +116,9 @@ export const files = {
     type: 'Tipo',
     kindFolder: 'Carpeta',
     kindFile: 'Archivo',
+    textPreviewLabel: 'Vista previa del archivo',
+    textPreviewTruncated: 'Mostrando las primeras {count} líneas',
+    textPreviewError: 'No se pudo previsualizar este archivo',
     templates: 'Plantillas',
     folderCount: '{count} carpetas',
     folderCountOne: '1 carpeta',

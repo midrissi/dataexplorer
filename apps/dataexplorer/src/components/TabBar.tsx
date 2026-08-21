@@ -22,6 +22,7 @@ import {
   FileDown,
   FileText,
   FolderTree,
+  GitBranch,
   Home,
   List,
   Network,
@@ -56,6 +57,7 @@ import {
   isAssistantMetadataTab,
   isDataclassTab,
   isEnvironmentsTab,
+  isFlowsTab,
   isGraphTab,
   isHomeTab,
   isHttpClientTab,
@@ -138,6 +140,9 @@ export function TabBar() {
           return `${method} ${tab.seed.path?.split('?')[0] || '/'}`
         }
         return mobile ? t('tabs.httpClientShort') : t('tabs.httpClient')
+      }
+      if (isFlowsTab(tab)) {
+        return mobile ? t('tabs.flowsShort') : t('tabs.flows')
       }
       if (isRestExportBuilderTab(tab)) {
         return mobile ? t('tabs.restExportShort') : t('tabs.restExport')
@@ -405,6 +410,7 @@ export function TabBar() {
         isAssistantMetadataTab(tab) ||
         isMethodExecutorTab(tab) ||
         isHttpClientTab(tab) ||
+        isFlowsTab(tab) ||
         isRestExportBuilderTab(tab) ||
         isEnvironmentsTab(tab) ||
         isListsTab(tab) ||
@@ -489,6 +495,7 @@ export function TabBar() {
       if (isAssistantMetadataTab(tab)) return <BookText className={className} />
       if (isMethodExecutorTab(tab)) return <Play className={className} />
       if (isHttpClientTab(tab)) return <Send className={className} />
+      if (isFlowsTab(tab)) return <GitBranch className={className} />
       if (isRestExportBuilderTab(tab)) return <FileDown className={className} />
       if (isEnvironmentsTab(tab)) return <Variable className={className} />
       if (isListsTab(tab)) return <List className={className} />
@@ -551,6 +558,7 @@ export function TabBar() {
               const isAssistantMetadata = isAssistantMetadataTab(tab)
               const isMethodExecutor = isMethodExecutorTab(tab)
               const isHttpClient = isHttpClientTab(tab)
+              const isFlows = isFlowsTab(tab)
               const isRestExport = isRestExportBuilderTab(tab)
               const isEnvironments = isEnvironmentsTab(tab)
               const isLists = isListsTab(tab)
@@ -565,6 +573,7 @@ export function TabBar() {
                 !isAssistantMetadata &&
                 !isMethodExecutor &&
                 !isHttpClient &&
+                !isFlows &&
                 !isRestExport &&
                 !isEnvironments &&
                 !isLists &&

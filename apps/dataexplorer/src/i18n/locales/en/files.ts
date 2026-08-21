@@ -68,6 +68,8 @@ export const files = {
     aliasHint: 'Used as {{$files.alias}}, {{$files.alias/file.jpg}}, or {{$files.alias/**/*.png}}',
     aliasInvalid: 'Use a letter/underscore name (A–Z, 0–9, _)',
     aliasDuplicate: 'This alias is already used',
+    renameAlias: 'Rename alias',
+    selectFolder: 'Select {alias}',
     remove: 'Remove folder',
     removeConfirmTitle: 'Remove trusted folder?',
     removeConfirmDescription:
@@ -114,6 +116,9 @@ export const files = {
     type: 'Type',
     kindFolder: 'Folder',
     kindFile: 'File',
+    textPreviewLabel: 'File preview',
+    textPreviewTruncated: 'Showing first {count} lines',
+    textPreviewError: 'Could not preview this file',
     templates: 'Templates',
     folderCount: '{count} folders',
     folderCountOne: '1 folder',

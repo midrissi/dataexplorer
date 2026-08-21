@@ -18,6 +18,7 @@ import { isMobileShell } from '~/lib/platform'
 import type { FormattedTerminalResult } from '~/lib/terminal'
 import { useSettingsStore } from '~/store/settings'
 import { isDataclassTab, useTabsStore } from '~/store/tabs'
+import { TimingResultCell } from './TimingResultCell'
 
 function revealTargetOnMobile() {
   if (isMobileShell()) {
@@ -261,6 +262,13 @@ export function TerminalResultCell({
     return (
       <div className={cn('min-w-0', className)}>
         <ImageCell value={formatted.value} />
+      </div>
+    )
+  }
+  if (formatted.kind === 'timing') {
+    return (
+      <div className={cn('min-w-0', className)}>
+        <TimingResultCell result={formatted} />
       </div>
     )
   }

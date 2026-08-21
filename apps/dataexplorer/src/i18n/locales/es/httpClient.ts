@@ -175,6 +175,7 @@ export const httpClient = {
     textPreviewCode: 'Código',
     textPreviewHtml: 'HTML',
     textPreviewMarkdown: 'Markdown',
+    textPreviewMarkdownEmpty: 'Nada que previsualizar aún.',
     textPreviewJson: 'JSON',
     textPreviewCsv: 'CSV',
     textPreviewSuggested: 'auto',

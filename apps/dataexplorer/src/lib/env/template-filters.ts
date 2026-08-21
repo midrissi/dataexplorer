@@ -92,6 +92,7 @@ const GENERATOR_OPTION_NAMES = new Set([
   'between',
   'after',
   'before',
+  'length',
 ])
 
 const MAX_PAD_OR_REPEAT = 10_000
@@ -371,6 +372,13 @@ export function extractGeneratorOptions(filters: readonly EnvTemplateFilter[]): 
 
   for (const filter of filters) {
     const name = filter.name.toLowerCase()
+    // `| length:n` is a generator option for `$faker.string.*`; bare `| length` stays a transform.
+    if (name === 'length' && filter.args.length === 1) {
+      const n = isFiniteNumber(filter.args[0] ?? '')
+      if (n === null || n < 0 || !Number.isInteger(n)) return null
+      options.length = n
+      continue
+    }
     if (TRANSFORM_NAMES.has(name) || TRANSFORM_ALIASES[name]) {
       const normalized = normalizeTransformFilter(name, filter.args)
       if (!normalized) return null

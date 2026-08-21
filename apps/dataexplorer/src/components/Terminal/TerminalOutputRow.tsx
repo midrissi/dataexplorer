@@ -1,4 +1,6 @@
 import { cn } from '@4d/ui'
+import { CopyLineButton } from '~/components/Console/CopyLineButton'
+import { clipboardTextForOutputCell } from '~/lib/terminal'
 import type { TerminalOutputCell } from '~/store/terminal'
 import { TerminalMarkdownCell } from './TerminalMarkdownCell'
 import { TerminalResultCell } from './TerminalResultCell'
@@ -109,10 +111,11 @@ export function TerminalOutputRow({ cell, isFirstOfRun = false }: TerminalOutput
           {cell.systemMessage}
         </pre>
       ) : cell.formatted ? (
-        <div className="flex min-h-4 min-w-0 flex-1 items-start">
+        <div className="flex min-h-4 min-w-0 flex-1 select-text items-start">
           <TerminalResultCell formatted={cell.formatted} />
         </div>
       ) : null}
+      <CopyLineButton text={clipboardTextForOutputCell(cell)} />
     </li>
   )
 }

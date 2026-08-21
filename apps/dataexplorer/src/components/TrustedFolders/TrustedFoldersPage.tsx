@@ -98,7 +98,10 @@ export function TrustedFoldersPage() {
                 selectedId={selected?.id ?? null}
                 onSelect={setSelectedFolderId}
                 onRemove={(id) => void handleRemove(id)}
-                onToggleRecursive={(id, recursive) => updateFolder(id, { recursive })}
+                onToggleRecursive={(id, recursive) => {
+                  updateFolder(id, { recursive })
+                }}
+                onRename={(id, alias) => updateFolder(id, { alias }).ok}
               />
             </div>
             <ResizableHandle

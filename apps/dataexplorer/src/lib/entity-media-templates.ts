@@ -14,6 +14,26 @@ function isFilesTemplateString(value: string): boolean {
   }
 }
 
+/**
+ * Map 4D resource paths from dataInit CSVs (`/RESOURCES/dataInit/…`) to a
+ * trusted-folder template when the alias matches a configured folder.
+ */
+export function rewriteResourcePathToFilesTemplate(path: string): string | null {
+  const trimmed = path.trim()
+  const match = /^\/RESOURCES\/([A-Za-z_][A-Za-z0-9_]*)\/(.+)$/i.exec(trimmed)
+  if (!match?.[1] || !match[2]) return null
+  return `{{$files.${match[1]}/${match[2]}}}`
+}
+
+/** Paths / filenames that look like media on disk (not upload IDs or URLs). */
+export function isLikelyMediaFilePath(value: string): boolean {
+  const trimmed = value.trim()
+  if (!trimmed) return false
+  if (isHttpUrl(trimmed) || isFilesTemplateString(trimmed)) return false
+  if (/^\/RESOURCES\//i.test(trimmed)) return true
+  return /\.(png|jpe?g|gif|webp|bmp|svg|pdf|tiff?)$/i.test(trimmed)
+}
+
 function mediaFilename(url: string, contentType: string): string {
   try {
     const path = new URL(url).pathname
@@ -35,7 +55,9 @@ export function shouldMaterializeMediaValue(value: unknown): boolean {
   if (typeof value !== 'string') return false
   const trimmed = value.trim()
   if (!trimmed) return false
-  return isHttpUrl(trimmed) || isFilesTemplateString(trimmed)
+  if (isHttpUrl(trimmed) || isFilesTemplateString(trimmed)) return true
+  // dataInit CSV picture columns use `/RESOURCES/…` paths — rewrite + upload.
+  return rewriteResourcePathToFilesTemplate(trimmed) != null
 }
 
 export type MaterializeEntityMediaOptions = {
@@ -44,8 +66,29 @@ export type MaterializeEntityMediaOptions = {
   fetchUrl?: (url: string) => Promise<Response>
 }
 
+/** Drop image/blob path strings that would need upload (used when skipMedia). */
+export function omitUnresolvedMediaFields(
+  data: Record<string, unknown>,
+  attributes: ReadonlyArray<{ name: string; type: string }>
+): Record<string, unknown> {
+  const mediaAttrs = attributes.filter((attr) => isEntityMediaAttrType(attr.type))
+  if (mediaAttrs.length === 0) return data
+  const out: Record<string, unknown> = { ...data }
+  for (const attr of mediaAttrs) {
+    const raw = out[attr.name]
+    if (raw == null) continue
+    if (typeof raw === 'object' && !Array.isArray(raw) && 'ID' in (raw as object)) continue
+    if (typeof raw === 'string' && shouldMaterializeMediaValue(raw)) {
+      delete out[attr.name]
+    }
+  }
+  return out
+}
+
 /**
- * Turn image/blob template results (`{{$files…}}` or faker URLs) into `{ ID }` upload refs.
+ * Turn image/blob template results (`{{$files…}}`, `/RESOURCES/…`, or faker URLs)
+ * into `{ ID }` upload refs. Plain path strings that cannot be uploaded are
+ * omitted — REST rejects assigning a path to picture/blob attributes.
  */
 export async function materializeEntityMediaFields(
   data: Record<string, unknown>,
@@ -62,13 +105,35 @@ export async function materializeEntityMediaFields(
 
   for (const attr of mediaAttrs) {
     const raw = out[attr.name]
-    if (!shouldMaterializeMediaValue(raw)) continue
-    const text = (raw as string).trim()
-    const file = isFilesTemplateString(text)
-      ? await resolveFile(text)
-      : await fileFromUrl(text, fetchUrl)
-    const result = await options.uploadFile(file, attr.type === 'image')
-    out[attr.name] = { ID: result.ID }
+    if (raw == null) continue
+    if (typeof raw === 'object' && !Array.isArray(raw) && 'ID' in (raw as object)) continue
+    if (typeof raw !== 'string') continue
+
+    const text = raw.trim()
+    if (!text) {
+      delete out[attr.name]
+      continue
+    }
+
+    const filesTemplate = rewriteResourcePathToFilesTemplate(text)
+    const canUpload = isHttpUrl(text) || isFilesTemplateString(text) || filesTemplate != null
+
+    if (!canUpload) {
+      // e.g. relative path left in CSV — REST cannot assign paths to picture/blob.
+      delete out[attr.name]
+      continue
+    }
+
+    try {
+      const file = isHttpUrl(text)
+        ? await fileFromUrl(text, fetchUrl)
+        : await resolveFile(filesTemplate ?? text)
+      const result = await options.uploadFile(file, attr.type === 'image')
+      out[attr.name] = { ID: result.ID }
+    } catch {
+      // Missing trusted-folder file (cars-transparent often not shipped) — skip photo.
+      delete out[attr.name]
+    }
   }
 
   return out

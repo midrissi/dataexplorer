@@ -16,6 +16,8 @@ export type DynamicGenerateOptions = {
   after?: string
   /** Inclusive upper calendar bound `YYYY-MM-DD`. */
   before?: string
+  /** Character length for `$faker.string.*` generators (`| length:n`). */
+  length?: number
 }
 
 export type DynamicEnvVarDef = {
@@ -217,6 +219,11 @@ function buildFakerCallArgs(
     ) {
       return [{ min, max }]
     }
+  }
+
+  if (options.length != null && moduleName === 'string') {
+    const length = Math.max(0, Math.floor(options.length))
+    return [{ length }]
   }
 
   if (options.after != null || options.before != null) {
