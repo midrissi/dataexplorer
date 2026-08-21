@@ -1,0 +1,16 @@
+apps/dataexplorer/src/components/Flows/FlowCanvas.tsx
+  h_90186079e5a8a0 1041,1060
+apps/dataexplorer/src/components/Flows/FlowCanvasEdge.tsx
+  h_90186079e5a8a0 4,10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "106fdfe4e67cfde9f302a6da107e117209abbd5c",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
