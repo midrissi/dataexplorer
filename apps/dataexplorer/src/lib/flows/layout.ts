@@ -1,7 +1,7 @@
 import type { Edge, Node } from '@xyflow/react'
-import { getElk } from '~/lib/dataclass-graph/elk'
+import { getElk, terminateElkWorker } from '~/lib/dataclass-graph/elk'
 import { ensureNodePorts } from './ports'
-import type { FlowDocument, FlowNode, FlowPort } from './types'
+import { FLOW_SCHEMA_VERSION, type FlowDocument, type FlowNode, type FlowPort } from './types'
 
 const NODE_MARGIN = 20
 const FALLBACK_WIDTH = 240
@@ -221,28 +221,52 @@ export async function layoutFlowElements(nodes: Node[], edges: Edge[]): Promise<
     }
   })
 
+  const elkPositions = await layoutWithElk(nodes, elkNodes, elkEdges)
+  if (!elkPositions) {
+    return layoutRfNodesHorizontal(nodes, edges)
+  }
+
+  uncrossFanOutTargets(nodes, edges, elkPositions)
+  alignPortsForStraightEdges(nodes, edges, elkPositions)
+  return applyPositions(nodes, elkPositions)
+}
+
+const ELK_LAYOUT_TIMEOUT_MS = 4000
+
+async function layoutWithElk(
+  nodes: Node[],
+  elkNodes: unknown[],
+  elkEdges: Array<{ id: string; sources: string[]; targets: string[] }>
+): Promise<Map<string, { x: number; y: number }> | null> {
   try {
-    const layoutedGraph = await getElk().layout({
-      id: 'flows-root',
-      layoutOptions: {
-        'elk.algorithm': 'layered',
-        'elk.direction': 'RIGHT',
-        // Orthogonal routing encourages port-aligned layers for straight edges.
-        'elk.edgeRouting': 'ORTHOGONAL',
-        'elk.separateConnectedComponents': 'true',
-        'elk.spacing.nodeNode': '48',
-        'elk.spacing.componentComponent': '64',
-        'elk.layered.spacing.nodeNodeBetweenLayers': '80',
-        'elk.layered.spacing.edgeNodeBetweenLayers': '40',
-        'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX',
-        'elk.layered.crossingMinimization.strategy': 'LAYER_SWEEP',
-        'elk.layered.thoroughness': '7',
-      },
-      children: elkNodes,
-      edges: elkEdges,
-    })
+    const layoutedGraph = await Promise.race([
+      getElk().layout({
+        id: 'flows-root',
+        layoutOptions: {
+          'elk.algorithm': 'layered',
+          'elk.direction': 'RIGHT',
+          'elk.edgeRouting': 'ORTHOGONAL',
+          'elk.separateConnectedComponents': 'true',
+          'elk.spacing.nodeNode': '48',
+          'elk.spacing.componentComponent': '64',
+          'elk.layered.spacing.nodeNodeBetweenLayers': '80',
+          'elk.layered.spacing.edgeNodeBetweenLayers': '40',
+          'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX',
+          'elk.layered.crossingMinimization.strategy': 'LAYER_SWEEP',
+          'elk.layered.thoroughness': '7',
+        },
+        children: elkNodes as never,
+        edges: elkEdges,
+      }),
+      new Promise<never>((_, reject) => {
+        setTimeout(() => reject(new Error('elk-timeout')), ELK_LAYOUT_TIMEOUT_MS)
+      }),
+    ])
 
     const byId = new Map((layoutedGraph.children ?? []).map((n) => [n.id, n]))
+    const placed = nodes.filter((n) => byId.get(n.id)?.x != null)
+    if (placed.length === 0) return null
+
     const positions = new Map<string, { x: number; y: number }>()
     for (const node of nodes) {
       const elkNode = byId.get(node.id)
@@ -251,21 +275,19 @@ export async function layoutFlowElements(nodes: Node[], edges: Edge[]): Promise<
         y: (elkNode?.y ?? node.position.y) + (elkNode ? NODE_MARGIN : 0),
       })
     }
-    uncrossFanOutTargets(nodes, edges, positions)
-    alignPortsForStraightEdges(nodes, edges, positions)
-
-    return nodes.map((node) => {
-      const next = positions.get(node.id)
-      if (!next) return node
-      return {
-        ...node,
-        position: next,
-      }
-    })
+    return positions
   } catch {
-    // Keep caller-provided positions when ELK is unavailable or rejects the graph.
-    return nodes
+    terminateElkWorker()
+    return null
   }
+}
+
+function applyPositions(nodes: Node[], positions: Map<string, { x: number; y: number }>): Node[] {
+  return nodes.map((node) => {
+    const next = positions.get(node.id)
+    if (!next) return node
+    return { ...node, position: next }
+  })
 }
 
 const HORIZONTAL_COL_GAP = 280
@@ -392,6 +414,42 @@ export function layoutFlowDocumentHorizontal(doc: FlowDocument): FlowDocument {
   }
 }
 
+/** Layer RF canvas nodes with the same left→right layout used for templates. */
+export function layoutRfNodesHorizontal(nodes: Node[], edges: Edge[]): Node[] {
+  if (nodes.length === 0) return nodes
+  const doc: FlowDocument = {
+    schemaVersion: FLOW_SCHEMA_VERSION,
+    id: 'layout',
+    name: 'layout',
+    updatedAt: '',
+    nodes: nodes.map((n) => {
+      const data = (n.data ?? {}) as LayoutNodeData & { nodeType?: string; name?: string }
+      const type = (data.nodeType ?? 'log') as FlowNode['type']
+      return {
+        id: n.id,
+        type,
+        position: { ...n.position },
+        data: {
+          name: data.name ?? n.id,
+          inputs: data.inputs,
+          outputs: data.outputs,
+          config: {},
+        },
+      }
+    }),
+    edges: edges.map((e) => ({
+      id: e.id,
+      source: e.source,
+      target: e.target,
+      sourceHandle: e.sourceHandle ?? null,
+      targetHandle: e.targetHandle ?? null,
+    })),
+  }
+  const laid = layoutFlowDocumentHorizontal(doc)
+  const pos = new Map(laid.nodes.map((n) => [n.id, n.position]))
+  return applyPositions(nodes, pos)
+}
+
 /** Apply the canvas auto-organize layout to a flow document (e.g. templates). */
 export async function layoutFlowDocument(doc: FlowDocument): Promise<FlowDocument> {
   if (doc.nodes.length === 0) return doc
@@ -408,6 +466,7 @@ export async function layoutFlowDocument(doc: FlowDocument): Promise<FlowDocumen
       height: size.height,
       measured: { width: size.width, height: size.height },
       data: {
+        nodeType: n.type,
         inputs: n.data.inputs,
         outputs: n.data.outputs,
       },

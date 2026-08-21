@@ -275,6 +275,22 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
     })
   }
 
+  if (selection.isSelected('43-flows')) {
+    jobs.push({
+      id: '43-flows',
+      label: 'Flows',
+      async capture(ctx) {
+        const { app } = ctx
+        await bootstrapAuthenticatedJob(ctx, { openFirstDataclass: false })
+        logDocScreenshotStep('🔀', 'Flows canvas')
+        await app.flows.openFromFooter()
+        await app.flows.ensureOperatorsTour()
+        await app.prepareForScreenshot()
+        await app.screenshot('43-flows')
+      },
+    })
+  }
+
   const envPages = [
     '40-environments-editor',
     '41-environments-profile',

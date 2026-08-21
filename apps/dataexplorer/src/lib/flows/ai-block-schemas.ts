@@ -144,6 +144,30 @@ export const FLOW_BLOCK_CONFIG_SCHEMAS: Record<string, FlowBlockConfigSchema> = 
     example: { ms: 500 },
     keyAliases: { delay: 'ms', seconds: 'ms', timeout: 'ms' },
   },
+  inject: {
+    recipe:
+      '{ payloadType: "string"|"number"|"boolean"|"date"|"json"|"timestamp", payload?, delayMs? }. Source — no input port; fires when the run starts.',
+    example: { payloadType: 'string', payload: 'hello', delayMs: 0 },
+    ports: 'stdout only (no in). Wire stdout → next.in.',
+    notes: [
+      'payloadType timestamp ignores payload and emits Date.now() (ms).',
+      'JSON payload is parsed; templates in payload resolve first.',
+      'date payload is YYYY-MM-DD (same picker as Method Executor).',
+      'For a random number use payloadType number with {{$faker.number.int | between:min,max}} — there is no random block.',
+    ],
+  },
+  interval: {
+    recipe:
+      '{ ms, count?, immediate? }. Source — emits { counter, timestamp } every ms (timestamp = Date.now()). count 0 = until Stop.',
+    example: { ms: 1000, count: 5, immediate: false },
+    ports: 'stdout only (no in). Wire stdout → next.in (e.g. take / log).',
+    notes: ['Always set count in generated flows so the run can complete.'],
+  },
+  timestamp: {
+    recipe: '{ format: "epoch"|"unix"|"iso" }. Source — current time once at start.',
+    example: { format: 'epoch' },
+    ports: 'stdout only (no in).',
+  },
   opTake: {
     recipe: '{ count } — complete after N items (e.g. log first 5 created).',
     example: { count: 5 },

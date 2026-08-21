@@ -31,6 +31,8 @@ Both the **sidebar** and the **entity list / viewer** split are resizable:
 
 Panel widths are saved per profile and per database.
 
+The footer **Flows** control opens the [Flows](/guide/flows) canvas (a full tab, not the bottom dock).
+
 ### Footer bar
 
 The footer is a compact status bar with quick actions (left to right on the right side):

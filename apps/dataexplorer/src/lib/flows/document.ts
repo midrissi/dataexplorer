@@ -1,5 +1,6 @@
 import './blocks'
 import { hasTrustedFolderFs } from '~/lib/trusted-folders'
+import { migrateRandomConfigToInject } from './blocks/inject-argument'
 import {
   isClientOnlyFlowNodeType,
   isExecutableFlowNodeType,
@@ -37,14 +38,19 @@ function parseNodeType(value: unknown): FlowNodeType | null {
 
 function parseNode(raw: unknown, index: number): FlowNode | null {
   if (!isRecord(raw)) return null
-  const type = parseNodeType(raw.type)
+  const dataRaw = isRecord(raw.data) ? raw.data : {}
+  let config = isRecord(dataRaw.config) ? { ...dataRaw.config } : {}
+  let typeValue: unknown = raw.type
+  if (typeValue === 'random') {
+    typeValue = 'inject'
+    config = migrateRandomConfigToInject(config)
+  }
+  const type = parseNodeType(typeValue)
   if (!type) return null
   const id = asString(raw.id, `node-${index}`)
   const position = isRecord(raw.position)
     ? { x: asNumber(raw.position.x), y: asNumber(raw.position.y) }
     : { x: 0, y: index * 80 }
-  const dataRaw = isRecord(raw.data) ? raw.data : {}
-  const config = isRecord(dataRaw.config) ? { ...dataRaw.config } : {}
   if (type === 'log' && typeof config.message === 'string') {
     // Prefer wire-relative templates so renamed block ids don't break log messages.
     config.message = config.message.replace(

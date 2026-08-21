@@ -103,6 +103,7 @@ In the [Console panel](/guide/console) network log, use **Open in HTTP Client** 
 
 - Prefer the **desktop** app for requests that need unrestricted cookies, redirects, or TLS options — browser builds are limited by CORS and cookie rules.
 - On desktop/mobile, binary and form-data file values accept [trusted folder](/guide/trusted-folders) templates such as <code v-pre>{{$files.photos}}</code> so each send can pick a live file from disk.
+- From a [Flows](/guide/flows) HTTP block, **Open in HTTP Client** loads the same request in this tab.
 - Clear the **Server** field to leave a blank custom origin; it does not snap back until you choose a matching origin again.
 - Connection cookies apply only when targeting the **current** server (see **Settings → Session**).
 - For 4D REST `$filter` / `$orderby`, the client matches Query Builder encoding: the expression is wrapped in quotes, spaces stay spaces (not `+`), and only `&` / `=` are percent-encoded. You can paste the Query Builder expression with or without surrounding quotes.

@@ -36,6 +36,13 @@ describe('flow block registry', () => {
     expect(paletteTypes).toContain('http')
     expect(paletteTypes).not.toContain('manual')
     expect(paletteTypes).not.toContain('end')
+    expect(paletteTypes).toContain('inject')
+    expect(paletteTypes).toContain('interval')
+    expect(paletteTypes).toContain('timestamp')
+    expect(paletteTypes).not.toContain('random')
+    expect(getFlowBlock('inject')?.category).toBe('inputs')
+    expect(defaultPortsForType('inject').inputs).toEqual([])
+    expect(defaultPortsForType('interval').outputs.map((p) => p.name)).toEqual(['stdout', 'error'])
   })
 
   test('ai defaults and client-only flags', () => {

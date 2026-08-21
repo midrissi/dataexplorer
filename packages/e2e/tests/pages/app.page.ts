@@ -7,6 +7,7 @@ import { BasePage } from './base.page'
 import { CommandPalettePage } from './command-palette.page'
 import { ConsolePage } from './console.page'
 import { DataclassViewPage } from './dataclass-view.page'
+import { FlowsPage } from './flows.page'
 import { HeaderFooterPage } from './header-footer.page'
 import { HomePage } from './home.page'
 import { HttpClientPage } from './http-client.page'
@@ -44,6 +45,7 @@ export class AppPage extends BasePage {
   readonly structureGraph: StructureGraphPage
   readonly methodExecutor: MethodExecutorPage
   readonly restExport: RestExportPage
+  readonly flows: FlowsPage
   readonly httpClient: HttpClientPage
   readonly theme: ThemePage
 
@@ -65,6 +67,7 @@ export class AppPage extends BasePage {
     this.structureGraph = new StructureGraphPage(page)
     this.methodExecutor = new MethodExecutorPage(page)
     this.restExport = new RestExportPage(page)
+    this.flows = new FlowsPage(page)
     this.httpClient = new HttpClientPage(page)
     this.theme = new ThemePage(page, options.screenshotTheme)
   }

@@ -49,3 +49,4 @@ Use **Export** to download the current method call (or favourites) as a **Collec
 - Clear the current method with the **×** control to return to the catalog picker.
 - Incomplete entity / selection arguments block execution.
 - Entity-selection targets use the selection key (entity set ID); query filter / order-by from a data tab are not carried into the executor when an entity set is already bound.
+- From a [Flows](/guide/flows) Method block, **Open in Method Executor** loads the same call in this tab.

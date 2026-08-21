@@ -68,6 +68,7 @@ function groupIcon(title: string): LucideIcon {
   if (t.includes('assistant') || t.includes('metadata') || t.includes('métadonnées')) {
     return Bot
   }
+  if (t.includes('flow') || t.includes('flux') || t.includes('flujo')) return Layers
   if (t.includes('graph') || t.includes('structure') || t.includes('graphe')) return Network
   if (t.includes('schema') || t.includes('schéma') || t.includes('json')) return Code2
   if (t.includes('profile') || t.includes('profil') || t.includes('setting')) return Settings

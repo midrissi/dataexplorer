@@ -317,29 +317,8 @@ export function FlowRunConsole() {
   const clearLogs = useFlowsStore((s) => s.clearLogs)
   const atBreakpoint = run?.status === 'paused' && run.pauseReason === 'breakpoint'
   const showDebugger = atBreakpoint
-  const [showProgress, setShowProgress] = useState(false)
-  const runStartedAt = run?.startedAt
   const [logMenu, setLogMenu] = useState<{ x: number; y: number } | null>(null)
 
-  // Reveal run progress after 2s so short runs do not flash the bar; breakpoints always show it.
-  useEffect(() => {
-    if (atBreakpoint) {
-      setShowProgress(true)
-      return
-    }
-    if (!debugging || runStartedAt == null) {
-      setShowProgress(false)
-      return
-    }
-    const elapsed = Date.now() - runStartedAt
-    if (elapsed >= 2000) {
-      setShowProgress(true)
-      return
-    }
-    setShowProgress(false)
-    const timer = window.setTimeout(() => setShowProgress(true), 2000 - elapsed)
-    return () => window.clearTimeout(timer)
-  }, [atBreakpoint, debugging, runStartedAt])
   const flow = useActiveFlow()
   const flowId = flow?.id
   const prefs = useCodeEditorPrefs()
@@ -759,41 +738,30 @@ export function FlowRunConsole() {
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {showProgress ? (
-          <div
-            className={cn(
-              'relative flex min-h-8 shrink-0 items-center border-b px-1.5 py-1',
-              showDebugger && 'pr-1.5'
-            )}
-          >
-            <div className={cn('min-w-0 flex-1', showDebugger && 'pr-20')}>
+        {debugging ? (
+          <div className="flex min-h-8 shrink-0 items-center gap-1 border-b px-1.5 py-1">
+            <div className="min-w-0 flex-1">
               <FlowDebugStatus />
             </div>
+            <FlowDebugToolbar />
             {showDebugger ? (
-              <>
-                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                  <div className="pointer-events-auto">
-                    <FlowDebugToolbar />
-                  </div>
-                </div>
-                <div className="flex shrink-0 gap-0.5">
-                  {['inputs.in', 'vars', 'nodes'].map((chip) => (
-                    <Button
-                      key={chip}
-                      type="button"
-                      size="xs"
-                      variant="outline"
-                      className="h-5 px-1 font-mono text-[10px]"
-                      onClick={() => {
-                        setDraft(chip)
-                        queueMicrotask(() => editorRef.current?.focus())
-                      }}
-                    >
-                      {chip}
-                    </Button>
-                  ))}
-                </div>
-              </>
+              <div className="flex shrink-0 gap-0.5">
+                {['inputs.in', 'vars', 'nodes'].map((chip) => (
+                  <Button
+                    key={chip}
+                    type="button"
+                    size="xs"
+                    variant="outline"
+                    className="h-5 px-1 font-mono text-[10px]"
+                    onClick={() => {
+                      setDraft(chip)
+                      queueMicrotask(() => editorRef.current?.focus())
+                    }}
+                  >
+                    {chip}
+                  </Button>
+                ))}
+              </div>
             ) : null}
           </div>
         ) : null}

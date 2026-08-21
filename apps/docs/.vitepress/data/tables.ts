@@ -21,7 +21,7 @@ export const areaRows: DocTableRow[] = [
   {
     area: '**Footer**',
     purpose:
-      'Quick access to console, terminal, assistant, shortcuts, structure, tools, profiles, theme',
+      'Quick access to console, terminal, Flows, assistant, shortcuts, structure, tools, profiles, theme',
   },
 ]
 
@@ -39,6 +39,10 @@ export const footerRows: DocTableRow[] = [
   {
     control: 'Terminal',
     action: 'Toggle the [ORDA terminal](/guide/terminal) (`ds.*` expressions)',
+  },
+  {
+    control: 'Flows',
+    action: 'Open the [Flows](/guide/flows) canvas (request and data pipelines)',
   },
   {
     control: 'Chord buffer',
@@ -133,7 +137,7 @@ export const metaColumns: DocTableColumn[] = [
 ]
 
 export const introMetaRows: DocTableRow[] = [
-  { label: '**Version**', value: '1.4.0' },
+  { label: '**Version**', value: '1.5.0' },
   {
     label: '**URL**',
     value: '`http://localhost:7080/dataexplorer/` (or your 4D server path)',

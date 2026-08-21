@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { changeRuntimeArgumentKind } from './runtime-argument-kind'
+import { areRuntimeArgumentsReady, changeRuntimeArgumentKind } from './runtime-argument-kind'
 
 describe('changeRuntimeArgumentKind', () => {
   it('converts number to string keeping the digits', () => {
@@ -58,5 +58,16 @@ describe('changeRuntimeArgumentKind', () => {
     expect(
       changeRuntimeArgumentKind({ id: '1', kind: 'number', name: ':1', value: '99' }, 'entity')
     ).toMatchObject({ kind: 'entity', key: '99', dataClass: '' })
+  })
+})
+
+describe('areRuntimeArgumentsReady', () => {
+  it('treats number templates as ready', () => {
+    expect(
+      areRuntimeArgumentsReady([{ id: '1', kind: 'number', name: ':1', value: '{{vars.n}}' }])
+    ).toBe(true)
+    expect(areRuntimeArgumentsReady([{ id: '1', kind: 'number', name: ':1', value: 'x' }])).toBe(
+      false
+    )
   })
 })

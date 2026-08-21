@@ -14,6 +14,7 @@
     "capture:screenshots": "bun ./scripts/capture-docs-screenshots.ts",
     "capture:screenshots:console": "bun ./scripts/capture-console-screenshot.ts",
     "capture:screenshots:terminal": "bun ./scripts/capture-terminal-screenshot.ts",
+    "capture:screenshots:flows": "bun ./scripts/capture-flows-screenshot.ts",
     "capture:screenshots:http-client": "bun ./scripts/capture-http-client-screenshot.ts",
     "capture:screenshots:ai-actions": "bun ./scripts/capture-ai-actions-screenshot.ts",
     "capture:screenshots:environments": "bun ./scripts/capture-environments-screenshot.ts"

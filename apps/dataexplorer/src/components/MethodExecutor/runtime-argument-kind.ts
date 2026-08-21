@@ -32,7 +32,9 @@ export function areRuntimeArgumentsReady(argumentsList: RuntimeArgument[]): bool
     }
     if (argument.kind === 'number') {
       const trimmed = argument.value.trim()
-      return trimmed !== '' && Number.isFinite(Number(trimmed))
+      if (!trimmed) return false
+      if (trimmed.includes('{{') && trimmed.includes('}}')) return true
+      return Number.isFinite(Number(trimmed))
     }
     if (argument.kind === 'date') {
       return /^\d{4}-\d{2}-\d{2}$/.test(argument.value.trim())

@@ -40,7 +40,7 @@
 
       <div class="app-layout__region app-layout__footer">
         <span class="app-layout__label">Footer</span>
-        <span class="app-layout__hint">Version · assistant · palette · tools · theme</span>
+        <span class="app-layout__hint">Version · Flows · assistant · palette · tools · theme</span>
         <div class="app-layout__mock-footer" aria-hidden="true">
           <span v-for="i in 8" :key="i" class="app-layout__mock-dot" />
         </div>

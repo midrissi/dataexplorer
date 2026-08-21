@@ -2,6 +2,79 @@
 
 ---
 
+## 1.5.x
+
+### Resumen
+
+La versión `1.5.x` añade **Flujos** (lienzo visual para pipelines de datos/peticiones con ejecución/depuración, plantillas, biblioteca, importación/exportación e IA de Flows); añade **acciones y tareas de IA** (Generar datos / Consultar dataclass con historial en el pie); añade **plan y ruta de consulta**, **Copiar como**, **Copiar sesión** en escritorio, **zoom de imagen**, alojamiento **Docker**, el **playground de plantillas** de entorno y mejoras de formularios de entidad (campos booleanos, campo de carga, vaciar antes de insertar); y pule los límites/vista previa de anonimización, los recuentos/recarga del catálogo, el estado en línea, el manejo de claves de relación y el teclado móvil.
+
+### Funciones
+
+#### Flujos
+
+- **Espacio de trabajo de flujos** — Ábralo desde el control **Flujos** del pie, la paleta de comandos (**Flujos**) o la pantalla de bienvenida. Construya pipelines en un lienzo con anclas Inicio/Fin, una paleta de bloques, un esquema y un inspector.
+- **Biblioteca** — Guarde flujos por base; busque, duplique, elimine, borrar todo; importar / exportar / copiar JSON.
+- **Plantillas** — Parta del Tour de operadores, Evaluate y lógica, Consultar datos, HTTP · Ping `$info`, o Archivos de confianza.
+- **Bloques de datos y red** — Listar (multi-dataclass), Crear, Generar, Actualizar, Purgar (consulta / conjunto de entidades / dataclass completa), Importar CSV, HTTP y Método (catálogo / singleton / dataclass / entidad).
+- **Bloques de entrada** — Inyectar una carga (incluidos números `$faker`), ticks de Intervalo (`{ counter, timestamp }`) y Marca de tiempo — fuentes que disparan al iniciar (sin cable de entrada).
+- **Código y lógica** — Asignar variables, Evaluar (TypeScript aislado `main()`), Si / Para / Retraso, Registro, Cronología, Nota (Markdown, omitida en ejecución) y bloques de instrucción IA.
+- **Operadores de flujo** — Map, Filter, Take, Merge, ForkJoin, Buffer, Debounce y operadores relacionados al estilo RxJS para componer pipelines.
+- **Ejecución y depuración** — Ejecutar, pausa/reanudar, detener, paso a paso; puntos de interrupción por bloque con activación/desactivación global; seguir el paso actual en el lienzo; registro de ejecución, watches y consola de evaluación en el punto de interrupción.
+- **Ejecutar en el servidor** — Cuando la base expone `FlowRunner` y el flujo no tiene nodos solo de cliente; los flujos con carpetas de confianza siguen exigiendo escritorio o móvil.
+- **IA de Flows** — Chat acoplado para crear y editar flujos con herramientas (añadir bloques, cablear importaciones CSV, refactorizar). Configure un LLM en Ajustes.
+- **CSV y relaciones** — Importaciones CSV al estilo dataInit con columnas de relación `$rel_*`, oleadas ordenadas por dependencias y opción omitir-si-no-vacío.
+- **Campos de IA alineados con el catálogo** — Reasigne claves de campos de IA a atributos reales del catálogo; rellene claves foráneas de entidades relacionadas desde `{{item.__KEY}}` al generar filas vinculadas.
+
+#### Acciones y tareas de IA
+
+- **Menú de acciones de IA** — En listas de dataclass, filas de la barra lateral y el grafo de estructura: **Generar datos**, **Consultar dataclass** y generar filtro/params (requiere LLM).
+- **Tareas de IA** — Historial en el pie para ejecuciones en segundo plano; cancelar una o todas; diálogos de confirmación para pasos destructivos; inspección de actividad/traza.
+
+#### Consultas y peticiones
+
+- **Plan y ruta de consulta** — Active `$queryplan` / `$querypath` en el Query Builder, el Cliente HTTP y el Ejecutor de métodos; inspeccione acceso por índice vs secuencial, uniones, tiempos y JSON.
+- **Copiar como** — Copie la petición actual o una entrada de red de la consola como código ejecutable (`HTTPRequest` 4D, cURL, JavaScript, Python y otros destinos).
+
+#### Escritorio y alojamiento
+
+- **Copiar sesión** — Inicie sesión en el navegador desde la pantalla de conexión; confirme para enviar las cookies de sesión a la app de escritorio (instale la clase descargable `CopySession`).
+- **Docker** — Ejecute la imagen publicada o construya desde `DataExplorer.zip` con `BACKEND_URL` (véase Getting started).
+- **Zoom de escritorio** — Menú Vista Acercar / Alejar / Tamaño real.
+
+#### Entornos y plantillas
+
+- **Playground de plantillas** — Conmutador de entorno → **Probar…** para evaluar plantillas, `$faker`, filtros y `$this` con ejemplos.
+- **Filtros pipe** — Transformaciones adicionales, incluidas `capitalize`, `title`, variantes trim, `take_before` / `take_after`, `remove` / `replace`, padding y `default`.
+
+#### Formularios de entidad y medios
+
+- **Campos booleanos** — Casilla y edición bool-o-plantilla para atributos booleanos.
+- **Campo de carga** — Campos imagen/blob con selección de archivo, arrastrar y soltar, plantillas de carpetas de confianza y limpieza del estado de carga.
+- **Vaciar antes de insertar** — Opcionalmente elimine todas las entidades de la dataclass antes de crear por lotes (con confirmación).
+- **Concurrencia de carga de medios** — Materialización de medios en paralelo y con caché para creación multi-entidad, anonimización y flujos.
+- **Tratar la clave de relación 0 como vacía** — Opción de Ajustes para que las relaciones diferidas con clave `0` se muestren vacías en lugar de cargarse.
+
+#### Herramientas de selección y UX de medios
+
+- **Límite y vista previa de anonimización** — Limite cuántas entidades anonimizar; vea límite vs conjunto de entidades vs totales de dataclass; vista previa más rica antes de ejecutar.
+- **Zoom de imagen** — Abra las imágenes en una vista previa con zoom y desplazamiento (+ / − / 0, rueda, arrastrar).
+
+#### Catálogo y conectividad
+
+- **Recuentos de dataclass** — Cargue recuentos de entidades bajo demanda (automático si el catálogo es pequeño) para totales y gráficos de Inicio.
+- **Recargar catálogo** — Vacíe la caché y recargue desde estados vacíos / de error.
+- **Estado en línea** — Indicador sin conexión en el pie; la IA en la nube y las actualizaciones se pausan, mientras que REST en LAN y los LLM locales siguen disponibles.
+- **Quitar entrada de consola** — Elimine líneas individuales del registro de consola o de red.
+- **Restablecer selección** — Ejecutar una nueva consulta borra la selección múltiple anterior para que los resultados sigan sincronizados.
+
+### Documentación
+
+- Páginas de la guía [Flujos](https://midrissi.github.io/4d-dataexplorer/guide/flows.html), [Acciones y tareas de IA](https://midrissi.github.io/4d-dataexplorer/guide/ai-actions.html), [Docker](https://midrissi.github.io/4d-dataexplorer/guide/getting-started.html#run-with-docker), plan de consulta (Query Builder / Cliente HTTP / Ejecutor de métodos), Copiar como, y Copiar sesión (escritorio macOS).
+
+### Correcciones
+
+- **Teclado virtual móvil** — Los editores permanecen por encima del teclado en pantalla para que los campos sigan visibles al escribir.
+
 ## 1.4.x
 
 ### Resumen

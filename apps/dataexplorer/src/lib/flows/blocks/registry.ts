@@ -102,6 +102,14 @@ export function standardInOutPorts(): { inputs: FlowPort[]; outputs: FlowPort[] 
   }
 }
 
+/** Source blocks (inject, interval, …) — no inbound handle; fire when the run starts. */
+export function sourceOutPorts(): { inputs: FlowPort[]; outputs: FlowPort[] } {
+  return {
+    inputs: [],
+    outputs: [{ name: 'stdout' }, { name: 'error' }],
+  }
+}
+
 /** Clear registry (tests only). */
 export function __resetFlowBlockRegistryForTests(): void {
   blocks.clear()

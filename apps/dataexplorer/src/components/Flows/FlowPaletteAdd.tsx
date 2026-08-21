@@ -12,6 +12,7 @@ import type { FlowNodeType } from '~/lib/flows/types'
 import { PaletteBlockButton } from './PaletteBlockButton'
 
 const CATEGORY_ORDER: FlowBlockCategory[] = [
+  'inputs',
   'data',
   'network',
   'code',

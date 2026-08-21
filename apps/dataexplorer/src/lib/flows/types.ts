@@ -14,6 +14,9 @@ export const FLOW_SCHEMA_VERSION = 2 as const
 export type BuiltinFlowNodeType =
   | 'manual'
   | 'end'
+  | 'inject'
+  | 'interval'
+  | 'timestamp'
   | 'method'
   | 'http'
   | 'create'
@@ -377,6 +380,30 @@ export type DelayConfig = {
   ms: number | string
 }
 
+export type InjectPayloadType = 'string' | 'number' | 'boolean' | 'date' | 'json' | 'timestamp'
+
+export type InjectConfig = {
+  payloadType?: InjectPayloadType
+  payload?: string
+  /** Wait before emitting (templates allowed). */
+  delayMs?: number | string
+}
+
+export type IntervalConfig = {
+  /** Period between ticks. */
+  ms?: number | string
+  /** Max emissions; 0 = until the run is stopped. */
+  count?: number | string
+  /** Emit the first tick without waiting for `ms`. */
+  immediate?: boolean
+}
+
+export type TimestampFormat = 'epoch' | 'unix' | 'iso'
+
+export type TimestampConfig = {
+  format?: TimestampFormat
+}
+
 export type ForConfig = {
   /** Expression or path resolving to a number (count) or array. */
   source: string
@@ -415,6 +442,9 @@ export type AiConfig = {
 export const BUILTIN_FLOW_NODE_TYPES: BuiltinFlowNodeType[] = [
   'manual',
   'end',
+  'inject',
+  'interval',
+  'timestamp',
   'method',
   'http',
   'create',

@@ -25,7 +25,7 @@ function shortLogLabel(data: unknown): string {
 export const logBlock: FlowBlockDefinition = {
   type: 'log',
   category: 'misc',
-  defaultConfig: () => ({ message: 'log', level: 'info' }),
+  defaultConfig: () => ({ message: '{{inputs.in}}', level: 'info' }),
   defaultPorts: standardInOutPorts,
   icon: MessageSquare,
   accent: {

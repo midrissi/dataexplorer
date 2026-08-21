@@ -9,6 +9,7 @@ import { fileBlock } from './file'
 import { forBlock } from './for'
 import { httpBlock } from './http'
 import { ifBlock } from './if'
+import { INPUT_BLOCKS } from './inputs'
 import { logBlock } from './log'
 import { manualBlock } from './manual'
 import { methodBlock } from './method'
@@ -22,6 +23,7 @@ import type { FlowBlockDefinition } from './types'
 const BUILTIN_BLOCKS: FlowBlockDefinition[] = [
   manualBlock,
   endBlock,
+  ...INPUT_BLOCKS,
   noteBlock,
   logBlock,
   timingBlock,
