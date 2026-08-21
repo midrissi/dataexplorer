@@ -29,6 +29,10 @@ function asNumber(value: unknown, fallback = 0): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : fallback
 }
 
+function asPositiveNumber(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined
+}
+
 function parseNodeType(value: unknown): FlowNodeType | null {
   if (typeof value !== 'string' || !value) return null
   // Accept registered blocks and any valid external/marketplace id pattern.
@@ -61,10 +65,14 @@ function parseNode(raw: unknown, index: number): FlowNode | null {
   const defaults = defaultPortsForType(type)
   const inputs = parsePorts(dataRaw.inputs) ?? defaults.inputs
   const outputs = parsePorts(dataRaw.outputs) ?? defaults.outputs
+  const width = asPositiveNumber(raw.width)
+  const height = asPositiveNumber(raw.height)
   return {
     id,
     type,
     position,
+    ...(width ? { width } : {}),
+    ...(height ? { height } : {}),
     data: {
       name: asString(dataRaw.name, type),
       color: typeof dataRaw.color === 'string' ? dataRaw.color : undefined,

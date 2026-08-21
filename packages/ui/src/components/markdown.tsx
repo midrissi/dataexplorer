@@ -209,8 +209,9 @@ export type MarkdownProps = {
   /**
    * `default` — docs-style preview.
    * `compact` — dense UI (terminal, side panels); 11px body, smaller headings.
+   * `dense` — canvas notes; 10px body so more content fits.
    */
-  density?: 'default' | 'compact'
+  density?: 'default' | 'compact' | 'dense'
 }
 
 /**
@@ -237,7 +238,12 @@ export function Markdown({ children, className, density = 'default' }: MarkdownP
   return (
     <div
       ref={rootRef}
-      className={cn('md-preview', density === 'compact' && 'md-preview-compact', className)}
+      className={cn(
+        'md-preview',
+        density === 'compact' && 'md-preview-compact',
+        density === 'dense' && 'md-preview-compact md-preview-dense',
+        className
+      )}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML is produced by markdown-it and sanitized with DOMPurify
       dangerouslySetInnerHTML={{ __html: html }}
     />

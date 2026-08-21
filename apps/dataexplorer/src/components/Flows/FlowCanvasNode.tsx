@@ -11,7 +11,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@4d/ui'
-import { Handle, type NodeProps, Position, useUpdateNodeInternals } from '@xyflow/react'
+import {
+  Handle,
+  type NodeProps,
+  NodeResizer,
+  Position,
+  useUpdateNodeInternals,
+} from '@xyflow/react'
 import {
   Ban,
   Circle,
@@ -28,6 +34,7 @@ import { ObjectTree } from '~/components/Console/ObjectTree'
 import { useTranslation } from '~/i18n'
 import { FLOW_NODE_ACCENT, FLOW_NODE_ICONS, flowNodeTypeLabelKey } from '~/lib/flows/node-meta'
 import { flowNodeMainConfig } from '~/lib/flows/node-summary'
+import { NOTE_NODE_MIN_HEIGHT, NOTE_NODE_MIN_WIDTH } from '~/lib/flows/note-size'
 import { defaultPortsForType, portRuntimeValue } from '~/lib/flows/ports'
 import type { FlowNodeRunStatus, FlowNodeType, FlowPort } from '~/lib/flows/types'
 import { useFlowRun, useFlowsStore } from '~/store/flows'
@@ -401,7 +408,8 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
   const accent = FLOW_NODE_ACCENT[data.nodeType]
   const typeLabel = t(flowNodeTypeLabelKey(data.nodeType))
   const title = data.name?.trim() || typeLabel
-  const isCompact = data.nodeType === 'note' || data.nodeType === 'log'
+  const isNote = data.nodeType === 'note'
+  const isCompact = isNote || data.nodeType === 'log'
   const isStart = data.nodeType === 'manual'
   const isEnd = data.nodeType === 'end'
   const hasPorts = inputs.length > 0 || outputs.length > 0
@@ -441,12 +449,12 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
   return (
     <div
       className={cn(
-        'group relative rounded-lg border bg-card shadow-sm',
-        isCompact
-          ? data.nodeType === 'note'
-            ? 'min-w-[160px] max-w-[280px]'
-            : 'min-w-[140px] max-w-[220px]'
-          : 'min-w-[180px] max-w-[260px]',
+        'group relative overflow-hidden rounded-lg border bg-card shadow-sm',
+        isNote
+          ? 'flex h-full min-h-0 w-full min-w-0 flex-col'
+          : isCompact
+            ? 'min-w-[140px] max-w-[220px]'
+            : 'min-w-[180px] max-w-[260px]',
         selected && 'border-primary ring-2 ring-primary/35',
         data.disabled && 'opacity-50',
         run === 'running' && 'border-primary/60',
@@ -455,8 +463,8 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
         run === 'paused' && !atBreakpointPause && 'ring-2 ring-amber-500/70',
         atBreakpointPause &&
           'z-10 border-red-500/70 ring-2 ring-red-500/60 ring-offset-1 ring-offset-background',
-        run === 'skipped' && data.nodeType !== 'note' && 'opacity-40',
-        data.nodeType === 'note' && 'border-amber-500/35 bg-background',
+        run === 'skipped' && !isNote && 'opacity-40',
+        isNote && 'border-amber-500/35 bg-background',
         isCurrentStep &&
           !atBreakpointPause &&
           'z-10 border-primary shadow-md ring-2 ring-primary/55 ring-offset-1 ring-offset-background'
@@ -468,6 +476,16 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
       }
       aria-current={isCurrentStep || run === 'running' || atBreakpointPause ? 'step' : undefined}
     >
+      {isNote ? (
+        <NodeResizer
+          isVisible={selected}
+          minWidth={NOTE_NODE_MIN_WIDTH}
+          minHeight={NOTE_NODE_MIN_HEIGHT}
+          color="var(--primary)"
+          handleClassName="!h-2.5 !w-2.5 !rounded-sm !border-primary !bg-background"
+          lineClassName="!border-primary/35"
+        />
+      ) : null}
       <div
         className={cn('pointer-events-none absolute inset-y-0 left-0 w-1 rounded-l-lg', accent.bar)}
         aria-hidden
@@ -475,9 +493,9 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
 
       <div
         className={cn(
-          'relative border-border/50 pl-3',
+          'relative shrink-0 border-border/50 pl-3',
           showBody ? 'border-b' : '',
-          isCompact ? 'py-1.5 pr-2' : 'py-2 pr-2'
+          isCompact ? 'py-1 pr-2' : 'py-2 pr-2'
         )}
       >
         <div className="flex items-center gap-2">
@@ -586,17 +604,13 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
           className={cn(
             'pr-2.5 pl-3',
             noteMarkdown && !hasPorts
-              ? isCompact
-                ? 'py-1.5'
-                : 'py-2'
+              ? cn('nowheel min-h-0 flex-1 overflow-y-auto', isCompact ? 'py-1' : 'py-2')
               : cn('flex items-start justify-between gap-2', isCompact ? 'py-1' : 'py-1.5')
           )}
         >
           {noteMarkdown && !hasPorts ? (
-            <div className="max-h-36 overflow-hidden text-left">
-              <Markdown density="compact" className="text-[11px] leading-snug">
-                {noteMarkdown}
-              </Markdown>
+            <div className="text-left">
+              <Markdown density="dense">{noteMarkdown}</Markdown>
             </div>
           ) : (
             <>
