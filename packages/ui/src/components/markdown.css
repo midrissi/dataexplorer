@@ -586,3 +586,61 @@
   margin: 0.4em 0;
   padding-left: 0.65em;
 }
+
+/* Mermaid diagrams (fenced ```mermaid) */
+.md-preview .md-mermaid {
+  margin: 0.85em 0;
+  overflow-x: auto;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--muted);
+  padding: 0.65em 0.75em;
+}
+
+.md-preview .md-mermaid-source {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  white-space: pre-wrap;
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+}
+
+.md-preview .md-mermaid-ready {
+  background: transparent;
+  border-color: var(--border);
+  display: flex;
+  justify-content: center;
+}
+
+.md-preview .md-mermaid-ready svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.md-preview .md-mermaid-loading .md-mermaid-source {
+  opacity: 0.55;
+}
+
+.md-preview .md-mermaid-error {
+  border-color: color-mix(in oklab, var(--destructive) 45%, var(--border));
+}
+
+.md-preview .md-mermaid-error-msg {
+  margin: 0 0 0.5em;
+  color: var(--destructive);
+  font-size: 0.75rem;
+}
+
+.md-preview .md-mermaid-fallback {
+  margin: 0;
+  font-size: 0.7rem;
+  white-space: pre-wrap;
+}
+
+.md-preview.md-preview-compact .md-mermaid {
+  margin: 0.5em 0;
+  padding: 0.4em 0.5em;
+}

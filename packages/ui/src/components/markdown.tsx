@@ -17,6 +17,8 @@ import './markdown.css'
 
 const CONTAINER_NAMES = ['warning', 'info', 'tip', 'note', 'danger'] as const
 
+let mermaidId = 0
+
 function createMarkdownIt(): MarkdownIt {
   const md = new MarkdownIt({
     html: false,
@@ -76,6 +78,7 @@ function createMarkdownIt(): MarkdownIt {
   }
 
   // Wrap fenced code blocks with a language toolbar (copy added in React).
+  // Mermaid fences become diagram hosts (source kept for lazy render).
   const defaultFence =
     md.renderer.rules.fence ??
     ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
@@ -84,6 +87,14 @@ function createMarkdownIt(): MarkdownIt {
     const token = tokens[idx]
     const info = token.info ? md.utils.unescapeAll(token.info).trim() : ''
     const lang = info ? info.split(/\s+/g)[0] : ''
+    if (lang.toLowerCase() === 'mermaid') {
+      const source = token.content.replace(/\n$/, '')
+      return (
+        `<div class="md-mermaid" data-md-type="mermaid">` +
+        `<pre class="md-mermaid-source">${md.utils.escapeHtml(source)}</pre>` +
+        `</div>\n`
+      )
+    }
     const highlighted = defaultFence(tokens, idx, options, env, self)
     const langLabel = lang || 'text'
     return `<div class="md-code-block" data-lang="${md.utils.escapeHtml(langLabel)}">${highlighted}</div>`
@@ -133,6 +144,64 @@ function enhanceCodeBlocks(root: HTMLElement) {
   }
 }
 
+function prefersDarkTheme(): boolean {
+  if (typeof document === 'undefined') return false
+  const root = document.documentElement
+  if (root.classList.contains('dark')) return true
+  if (root.classList.contains('light')) return false
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
+}
+
+async function renderMermaidBlocks(root: HTMLElement, signal: { cancelled: boolean }) {
+  const hosts = [...root.querySelectorAll<HTMLElement>('.md-mermaid')]
+  if (hosts.length === 0) return
+
+  const pending = hosts.filter((host) => host.dataset.rendered !== '1')
+  if (pending.length === 0) return
+
+  const mermaid = (await import('mermaid')).default
+  if (signal.cancelled) return
+
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'strict',
+    theme: prefersDarkTheme() ? 'dark' : 'neutral',
+    fontFamily: 'inherit',
+  })
+
+  for (const host of pending) {
+    if (signal.cancelled) return
+    const sourceEl = host.querySelector('.md-mermaid-source')
+    const source = sourceEl?.textContent?.trim() ?? ''
+    if (!source) continue
+
+    host.dataset.rendered = '1'
+    host.classList.add('md-mermaid-loading')
+    try {
+      mermaidId += 1
+      const id = `md-mermaid-${mermaidId}`
+      const { svg } = await mermaid.render(id, source)
+      if (signal.cancelled) return
+      host.classList.remove('md-mermaid-loading')
+      host.classList.add('md-mermaid-ready')
+      // Mermaid returns SVG markup; trust library output under securityLevel: strict.
+      host.innerHTML = svg
+    } catch (err) {
+      host.classList.remove('md-mermaid-loading')
+      host.classList.add('md-mermaid-error')
+      const message = err instanceof Error ? err.message : String(err)
+      host.replaceChildren()
+      const pre = document.createElement('pre')
+      pre.className = 'md-mermaid-fallback'
+      pre.textContent = source
+      const hint = document.createElement('p')
+      hint.className = 'md-mermaid-error-msg'
+      hint.textContent = `Mermaid: ${message}`
+      host.append(hint, pre)
+    }
+  }
+}
+
 export type MarkdownProps = {
   /** Markdown source string */
   children: string
@@ -147,8 +216,8 @@ export type MarkdownProps = {
 /**
  * Renders markdown with markdown-it feature parity for the common demo set:
  * GFM-like tables/autolink, typographer, emoji, sub/sup, insert, mark,
- * footnotes, definition lists, abbreviations, custom containers, and
- * syntax-highlighted fenced code.
+ * footnotes, definition lists, abbreviations, custom containers,
+ * syntax-highlighted fenced code, and Mermaid diagrams.
  */
 export function Markdown({ children, className, density = 'default' }: MarkdownProps) {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -158,6 +227,11 @@ export function Markdown({ children, className, density = 'default' }: MarkdownP
     const root = rootRef.current
     if (!root || !html) return
     enhanceCodeBlocks(root)
+    const signal = { cancelled: false }
+    void renderMermaidBlocks(root, signal)
+    return () => {
+      signal.cancelled = true
+    }
   }, [html])
 
   return (

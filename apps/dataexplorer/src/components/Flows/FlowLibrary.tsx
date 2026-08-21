@@ -3,12 +3,14 @@ import {
   Check,
   Database,
   FileInput,
+  FolderOpen,
   GitBranch,
   Globe,
   LayoutTemplate,
   Plus,
   Search,
   Sparkles,
+  Variable,
   X,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -340,16 +342,34 @@ export function FlowLibrary({ width }: { width: number }) {
           {(
             [
               {
-                kind: 'demo-data' as const,
-                label: t('flows.templateDemoData'),
-                hint: t('flows.templateDemoDataHint'),
+                kind: 'operators' as const,
+                label: t('flows.templateOperators'),
+                hint: t('flows.templateOperatorsHint'),
+                icon: Sparkles,
+              },
+              {
+                kind: 'evaluate-logic' as const,
+                label: t('flows.templateEvaluateLogic'),
+                hint: t('flows.templateEvaluateLogicHint'),
+                icon: Variable,
+              },
+              {
+                kind: 'query-data' as const,
+                label: t('flows.templateQueryData'),
+                hint: t('flows.templateQueryDataHint'),
                 icon: Database,
               },
               {
-                kind: 'ping-info' as const,
-                label: t('flows.templatePingInfo'),
-                hint: t('flows.templatePingInfoHint'),
+                kind: 'http-info' as const,
+                label: t('flows.templateHttpInfo'),
+                hint: t('flows.templateHttpInfoHint'),
                 icon: Globe,
+              },
+              {
+                kind: 'files' as const,
+                label: t('flows.templateFiles'),
+                hint: t('flows.templateFilesHint'),
+                icon: FolderOpen,
               },
             ] as const
           ).map((item) => {

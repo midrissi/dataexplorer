@@ -1,9 +1,9 @@
 import { create } from 'zustand'
 import {
   cloneFlowDocument,
-  createDemoDataFlow,
   createEmptyFlowDocument,
-  createPingInfoFlow,
+  createFlowTemplate,
+  type FlowTemplateKind,
   flowRequiresClientRunner,
   getFlowLocalRunBlockReason,
   layoutFlowDocumentHorizontal,
@@ -53,7 +53,7 @@ type FlowsState = {
   updateFlowMeta: (id: string, meta: { name?: string; tags?: string[] }) => void
   importFlowJson: (text: string) => { ok: true; id: string } | { ok: false; error: string }
   exportSelectedFlowJson: () => string | null
-  addTemplate: (kind: 'demo-data' | 'ping-info') => Promise<string>
+  addTemplate: (kind: FlowTemplateKind) => Promise<string>
 
   runSelected: (inputs?: Record<string, unknown>) => void
   runSelectedOnServer: () => Promise<void>
@@ -227,7 +227,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
   },
 
   addTemplate: async (kind) => {
-    const base = kind === 'demo-data' ? createDemoDataFlow() : createPingInfoFlow()
+    const base = createFlowTemplate(kind)
     const layouted = layoutFlowDocumentHorizontal(base)
     const withId = {
       ...layouted,

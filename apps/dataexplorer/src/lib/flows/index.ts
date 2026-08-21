@@ -101,8 +101,18 @@ export {
   startServerFlowRun,
   stopServerFlow,
 } from './server-runner'
-export { createDemoDataFlow } from './templates/demo-data'
-export { createPingInfoFlow } from './templates/ping-info'
+export {
+  createEvaluateLogicFlow,
+  createFilesFlow,
+  createFlowTemplate,
+  createHttpInfoFlow,
+  createOperatorsFlow,
+  createPingInfoFlow,
+  createQueryDataFlow,
+  FLOW_TEMPLATE_KINDS,
+  type FlowTemplateKind,
+  isFlowTemplateKind,
+} from './templates/catalog'
 export type {
   FlowNodeTiming,
   FlowTimingLogData,
