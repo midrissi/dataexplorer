@@ -67,7 +67,6 @@ export function FlowsWorkspace() {
     const saved = getFlowsUi().selectedNodeByFlowId[activeFlowId]
     setSelectedNodeId(saved && active.nodes.some((n) => n.id === saved) ? saved : null)
     setSelectedEdgeId(null)
-    // biome-ignore lint/correctness/useExhaustiveDependencies: only re-hydrate selection when switching flows
   }, [activeFlowId])
 
   // Keep selection valid if the selected node/edge is removed from the active flow.

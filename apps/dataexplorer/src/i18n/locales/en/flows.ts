@@ -33,6 +33,8 @@ export const flows = {
     runOnServer: 'Run on server',
     runOnServerUnavailable:
       'This base does not expose FlowRunner, or the flow needs client-only nodes.',
+    runRequiresDesktopTrustedFolders:
+      'This flow uses trusted folders, which require the desktop or mobile app.',
     noFlowSelected: 'Select or create a flow',
     emptyLibrary: 'No saved flows for this database yet.',
     emptyLibraryTitle: 'No flows yet',

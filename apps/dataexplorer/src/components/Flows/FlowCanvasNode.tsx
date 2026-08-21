@@ -11,7 +11,17 @@ import {
   TooltipTrigger,
 } from '@4d/ui'
 import { Handle, type NodeProps, Position, useUpdateNodeInternals } from '@xyflow/react'
-import { Ban, Circle, CircleDot, Info, Loader2, MoreHorizontal, Pause, Power, Trash2 } from 'lucide-react'
+import {
+  Ban,
+  Circle,
+  CircleDot,
+  Info,
+  Loader2,
+  MoreHorizontal,
+  Pause,
+  Power,
+  Trash2,
+} from 'lucide-react'
 import { memo, type ReactNode, useEffect, useState } from 'react'
 import { ObjectTree } from '~/components/Console/ObjectTree'
 import { useTranslation } from '~/i18n'
@@ -413,6 +423,7 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
         <div className="flex items-center gap-2">
           {run === 'running' ? (
             <div
+              role="img"
               className={cn(
                 'nodrag nopan flex h-6 w-6 shrink-0 items-center justify-center rounded-md border',
                 accent.chip
@@ -424,6 +435,7 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
             </div>
           ) : run === 'paused' ? (
             <div
+              role="img"
               className={cn(
                 'nodrag nopan flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-amber-500/40 bg-amber-500/10',
                 accent.chip
@@ -431,7 +443,10 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
               aria-label={t('flows.pause')}
               title={t('flows.pause')}
             >
-              <Pause className="h-3.5 w-3.5 fill-amber-600 text-amber-600 dark:fill-amber-400 dark:text-amber-400" aria-hidden />
+              <Pause
+                className="h-3.5 w-3.5 fill-amber-600 text-amber-600 dark:fill-amber-400 dark:text-amber-400"
+                aria-hidden
+              />
             </div>
           ) : (
             <NodeTypeIcon

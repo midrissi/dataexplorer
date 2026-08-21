@@ -34,6 +34,8 @@ export const flows = {
     runOnServer: 'Ejecutar en el servidor',
     runOnServerUnavailable:
       'Esta base no expone FlowRunner, o el flujo necesita nodos solo cliente.',
+    runRequiresDesktopTrustedFolders:
+      'Este flujo usa carpetas de confianza, disponibles solo en la app de escritorio o móvil.',
     noFlowSelected: 'Selecciona o crea un flujo',
     emptyLibrary: 'Aún no hay flujos guardados para esta base.',
     emptyLibraryTitle: 'Aún no hay flujos',

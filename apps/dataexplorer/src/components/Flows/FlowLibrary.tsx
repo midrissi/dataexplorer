@@ -95,11 +95,11 @@ function FlowLibraryRow({
           </SavedListBadge>
         }
         primary={
-          <span className="block truncate font-medium font-sans text-[11px] text-foreground">
+          <span className="truncate font-medium font-sans text-[11px] text-foreground leading-4">
             {flow.name}
           </span>
         }
-        primaryClassName="overflow-hidden"
+        primaryClassName="min-w-0"
         primaryTitle={flow.name}
         meta={
           !mobile ? (

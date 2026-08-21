@@ -170,17 +170,21 @@ export function SavedListRow({
       <button
         type="button"
         className={cn(
-          'flex min-w-0 flex-1 items-center gap-2 py-0.5 text-left',
-          accentClassName ? 'pl-1.5' : 'pl-0.5',
+          // Same inset for every row so badge/title columns stay aligned; accent is absolute.
+          'flex min-w-0 flex-1 items-center gap-2 py-0.5 pl-1.5 text-left',
           mobile && 'min-h-11'
         )}
         onClick={(event) => onOpen(event)}
         title={primaryTitle}
       >
-        {badge}
+        {badge ? (
+          <span className="inline-flex h-4 min-w-8 shrink-0 items-center justify-center">
+            {badge}
+          </span>
+        ) : null}
         <span
           className={cn(
-            'min-w-0 flex-1 overflow-x-auto font-mono text-[11px] text-foreground/90',
+            'flex min-h-4 min-w-0 flex-1 items-center overflow-hidden font-mono text-[11px] text-foreground/90 leading-4',
             mobile && 'text-xs',
             primaryClassName
           )}
@@ -217,7 +221,7 @@ export function SavedListBadge({
   return (
     <span
       className={cn(
-        'inline-flex h-4 min-w-8 shrink-0 items-center justify-center rounded border px-1 font-semibold text-[9px] uppercase tracking-wide',
+        'inline-flex h-4 min-w-8 shrink-0 items-center justify-center rounded border px-1 font-semibold text-[9px] uppercase leading-none tracking-wide',
         className
       )}
     >

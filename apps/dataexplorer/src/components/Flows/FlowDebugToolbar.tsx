@@ -21,7 +21,11 @@ export function FlowDebugToolbar() {
 
   return (
     <TooltipProvider delayDuration={300}>
-      <div className="flex shrink-0 items-center gap-0.5" role="toolbar" aria-label={t('flows.title')}>
+      <div
+        className="flex shrink-0 items-center gap-0.5"
+        role="toolbar"
+        aria-label={t('flows.title')}
+      >
         {status === 'running' || status === 'pausing' ? (
           <Tooltip>
             <TooltipTrigger asChild>

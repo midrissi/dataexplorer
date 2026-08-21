@@ -213,7 +213,6 @@ function WatchRow({
                 'box-border w-full rounded-sm border border-border/70 bg-background px-1 leading-none outline-none focus-visible:ring-1 focus-visible:ring-ring'
               )}
               value={draft}
-              autoFocus
               placeholder={t('flows.watchPlaceholder')}
               onChange={(e) => setDraft(e.target.value)}
               onBlur={commit}
@@ -345,11 +344,11 @@ export function FlowRunConsole() {
     historyRef.current = []
     historyCursorRef.current = -1
     setDraft('')
-  }, [run?.runId])
+  }, [])
 
   useEffect(() => {
     outputEndRef.current?.scrollIntoView({ block: 'nearest' })
-  }, [feed.length])
+  }, [])
 
   useEffect(() => {
     if (!debugging || !run) return
@@ -535,8 +534,7 @@ export function FlowRunConsole() {
         : EVALUATE_EXTRALIB
       extraLibRef.current?.dispose()
       extraLibRef.current =
-        ts?.typescriptDefaults.addExtraLib(seed, 'inmemory://flow-run-console/globals.d.ts') ??
-        null
+        ts?.typescriptDefaults.addExtraLib(seed, 'inmemory://flow-run-console/globals.d.ts') ?? null
     } catch {
       /* ignore */
     }

@@ -1,4 +1,5 @@
 import './blocks'
+import { hasTrustedFolderFs } from '~/lib/trusted-folders'
 import {
   isClientOnlyFlowNodeType,
   isExecutableFlowNodeType,
@@ -199,9 +200,39 @@ export function countExecutableNodes(doc: FlowDocument): number {
 export function flowRequiresClientRunner(doc: FlowDocument): boolean {
   return doc.nodes.some(
     (n) =>
-      isClientOnlyFlowNodeType(n.type) ||
-      (typeof n.data.config.template === 'string' && n.data.config.template.includes('$files'))
+      !n.data.disabled &&
+      (isClientOnlyFlowNodeType(n.type) ||
+        (typeof n.data.config.template === 'string' && n.data.config.template.includes('$files')))
   )
+}
+
+/** True when the flow reads trusted folders (`file` nodes or `$files` templates). */
+export function flowRequiresTrustedFolders(doc: FlowDocument): boolean {
+  return doc.nodes.some((n) => {
+    if (n.data.disabled) return false
+    if (n.type === 'file') return true
+    return configReferencesTrustedFiles(n.data.config)
+  })
+}
+
+function configReferencesTrustedFiles(config: Record<string, unknown>): boolean {
+  try {
+    return JSON.stringify(config).includes('$files')
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Why local Run is unavailable in this environment, or `null` when Run is allowed.
+ * i18n key under `flows.*` (e.g. `flows.runRequiresDesktopTrustedFolders`).
+ */
+export function getFlowLocalRunBlockReason(doc: FlowDocument | null): string | null {
+  if (!doc) return 'flows.noFlowSelected'
+  if (flowRequiresTrustedFolders(doc) && !hasTrustedFolderFs()) {
+    return 'flows.runRequiresDesktopTrustedFolders'
+  }
+  return null
 }
 
 export function cloneFlowDocument(doc: FlowDocument, name?: string): FlowDocument {

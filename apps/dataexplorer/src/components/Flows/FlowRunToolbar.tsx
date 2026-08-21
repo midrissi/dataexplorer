@@ -2,7 +2,7 @@ import { Button, cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } 
 import { Ban, Play, Server } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from '~/i18n'
-import { flowRequiresClientRunner } from '~/lib/flows'
+import { flowRequiresClientRunner, getFlowLocalRunBlockReason } from '~/lib/flows'
 import { useActiveFlow, useFlowIsRunning, useFlowRun, useFlowsStore } from '~/store/flows'
 
 const ICON_BTN = 'h-6 w-6 shrink-0 p-0 [&_svg]:h-3.5 [&_svg]:w-3.5'
@@ -22,6 +22,8 @@ export function FlowRunToolbar() {
   const status = run?.status
   const needsClient = doc ? flowRequiresClientRunner(doc) : true
   const canServer = serverRunnerAvailable === true && !needsClient
+  const localRunBlockReason = getFlowLocalRunBlockReason(doc)
+  const canRunLocal = localRunBlockReason == null
   const canStart =
     !running || status === 'done' || status === 'error' || status === 'cancelled' || !status
 
@@ -36,32 +38,39 @@ export function FlowRunToolbar() {
           <>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="default"
-                  className={ICON_BTN}
-                  aria-label={t('flows.run')}
-                  onClick={() => runSelected()}
-                >
-                  <Play />
-                </Button>
+                <span className="inline-flex">
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="default"
+                    className={ICON_BTN}
+                    disabled={!canRunLocal}
+                    aria-label={t('flows.run')}
+                    onClick={() => runSelected()}
+                  >
+                    <Play />
+                  </Button>
+                </span>
               </TooltipTrigger>
-              <TooltipContent side="bottom">{t('flows.run')}</TooltipContent>
+              <TooltipContent side="bottom">
+                {canRunLocal ? t('flows.run') : t(localRunBlockReason)}
+              </TooltipContent>
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="outline"
-                  className={ICON_BTN}
-                  disabled={!canServer}
-                  aria-label={t('flows.runOnServer')}
-                  onClick={() => void runSelectedOnServer()}
-                >
-                  <Server />
-                </Button>
+                <span className="inline-flex">
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="outline"
+                    className={ICON_BTN}
+                    disabled={!canServer}
+                    aria-label={t('flows.runOnServer')}
+                    onClick={() => void runSelectedOnServer()}
+                  >
+                    <Server />
+                  </Button>
+                </span>
               </TooltipTrigger>
               <TooltipContent side="bottom">
                 {canServer ? t('flows.runOnServer') : t('flows.runOnServerUnavailable')}

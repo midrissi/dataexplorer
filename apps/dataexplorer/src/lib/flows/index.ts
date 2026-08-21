@@ -3,6 +3,8 @@ import {
   countExecutableNodes,
   createEmptyFlowDocument,
   flowRequiresClientRunner,
+  flowRequiresTrustedFolders,
+  getFlowLocalRunBlockReason,
   parseFlowDocument,
   serializeFlowDocument,
 } from './document'
@@ -111,6 +113,8 @@ export {
   FLOW_NODE_TYPES,
   FLOW_SCHEMA_VERSION,
   flowRequiresClientRunner,
+  flowRequiresTrustedFolders,
+  getFlowLocalRunBlockReason,
   getPath,
   handleFlowIo,
   parseFlowDocument,

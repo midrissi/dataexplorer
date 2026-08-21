@@ -47,22 +47,21 @@ export type FlowLogDisplay = {
 }
 
 /** Prefer structured `data`, otherwise recover JSON from the message string. */
-export function resolveFlowLogDisplay(entry: {
-  message: string
-  data?: unknown
-}): FlowLogDisplay {
+export function resolveFlowLogDisplay(entry: { message: string; data?: unknown }): FlowLogDisplay {
   if (entry.data !== undefined && entry.data !== null && typeof entry.data === 'object') {
     const embedded = extractEmbeddedJson(entry.message)
     const prefix =
-      embedded?.prefix ??
-      (tryParseJson(entry.message) !== undefined ? '' : entry.message.trim())
+      embedded?.prefix ?? (tryParseJson(entry.message) !== undefined ? '' : entry.message.trim())
     return { prefix, value: entry.data }
   }
 
   if (typeof entry.data === 'string') {
     const parsed = tryParseJson(entry.data)
     if (parsed !== undefined && typeof parsed === 'object' && parsed !== null) {
-      return { prefix: entry.message.trim() === entry.data.trim() ? '' : entry.message.trim(), value: parsed }
+      return {
+        prefix: entry.message.trim() === entry.data.trim() ? '' : entry.message.trim(),
+        value: parsed,
+      }
     }
   }
 

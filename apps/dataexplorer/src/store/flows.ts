@@ -5,6 +5,7 @@ import {
   createEmptyFlowDocument,
   createPingInfoFlow,
   flowRequiresClientRunner,
+  getFlowLocalRunBlockReason,
   layoutFlowDocumentHorizontal,
   parseFlowDocument,
   serializeFlowDocument,
@@ -228,6 +229,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
   runSelected: (inputs) => {
     const doc = get().flows.find((f) => f.id === get().selectedFlowId)
     if (!doc) return
+    if (getFlowLocalRunBlockReason(doc)) return
     get()._session?.stop()
     const session = startFlowSession(
       doc,
