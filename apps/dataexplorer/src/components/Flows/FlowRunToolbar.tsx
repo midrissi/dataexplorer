@@ -3,12 +3,13 @@ import { Ban, Eraser, LocateFixed, Play, Server } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from '~/i18n'
 import { flowRequiresClientRunner, getFlowLocalRunBlockReason } from '~/lib/flows'
+import type { FlowsDockTab } from '~/lib/flows/ui-state'
 import { useActiveFlow, useFlowIsRunning, useFlowRun, useFlowsStore } from '~/store/flows'
 
 const ICON_BTN = 'h-6 w-6 shrink-0 p-0 [&_svg]:h-3.5 [&_svg]:w-3.5'
 
-/** Run / Run on server / clear logs / follow step / deactivate breakpoints — dock tab header. */
-export function FlowRunToolbar() {
+/** Run / Run on server / clear (tab-aware) / follow step / deactivate breakpoints — dock tab header. */
+export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
   const { t } = useTranslation()
   const run = useFlowRun()
   const doc = useActiveFlow()
@@ -22,6 +23,12 @@ export function FlowRunToolbar() {
   const followCurrentStep = useFlowsStore((s) => s.followCurrentStep)
   const setFollowCurrentStep = useFlowsStore((s) => s.setFollowCurrentStep)
   const clearLogs = useFlowsStore((s) => s.clearLogs)
+  const clearAiChat = useFlowsStore((s) => s.clearAiChat)
+  const clearLabel = tab === 'ai' ? t('flows.clearAiChat') : t('flows.clearLogs')
+  const onClear = () => {
+    if (tab === 'ai') clearAiChat()
+    else clearLogs()
+  }
   const status = run?.status
   const needsClient = doc ? flowRequiresClientRunner(doc) : true
   const canServer = serverRunnerAvailable === true && !needsClient
@@ -88,13 +95,13 @@ export function FlowRunToolbar() {
               size="xs"
               variant="ghost"
               className={cn(ICON_BTN, 'text-muted-foreground hover:text-foreground')}
-              aria-label={t('flows.clearLogs')}
-              onClick={() => clearLogs()}
+              aria-label={clearLabel}
+              onClick={onClear}
             >
               <Eraser />
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="bottom">{t('flows.clearLogs')}</TooltipContent>
+          <TooltipContent side="bottom">{clearLabel}</TooltipContent>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>

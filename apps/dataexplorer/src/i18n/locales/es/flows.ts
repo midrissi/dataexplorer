@@ -195,6 +195,7 @@ export const flows = {
     setAssignments: 'Asignaciones',
     noLogYet: 'Ejecuta el flujo para ver los registros.',
     clearLogs: 'Borrar registros',
+    clearAiChat: 'Borrar el chat',
     runConsoleHint: 'Evalúa y observa expresiones sobre la ejecución en vivo.',
     runConsoleIdle: 'Escribe una expresión y pulsa Intro.',
     watches: 'Observaciones',

@@ -428,10 +428,14 @@ describe('lib/api', () => {
       const payload = [{ name: 'A' }, { name: 'B' }]
       const result = await api.createManyEntities('Employee', payload)
       expect(mockDataclassUpdateMany).toHaveBeenCalledWith(payload)
+      expect(mockToEntitySet).toHaveBeenCalled()
       expect(result.dataclass).toBe('Employee')
       expect(result.created).toBe(true)
       expect(result.count).toBe(2)
       expect(result.entities).toHaveLength(2)
+      expect(result.entitySetId).toBe('mock-entity-set-id')
+      expect(result.pagination.total).toBe(2)
+      expect(result.__entityModel).toBe('Employee')
     })
 
     it('batches payloads larger than CREATE_ENTITIES_BATCH_SIZE', async () => {

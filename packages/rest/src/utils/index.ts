@@ -1,5 +1,9 @@
 export { parseDistinctResponse } from './distinct'
-export { normalizeEntityMutationResults } from './entity-mutation'
+export {
+  normalizeEntityMutationResponse,
+  normalizeEntityMutationResults,
+  parseEntitySetIdFromUri,
+} from './entity-mutation'
 export {
   dateValueToInputValue,
   EMPTY_VALUE,

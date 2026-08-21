@@ -1,9 +1,25 @@
-import { AssistantRoot } from '@4djs/assistant'
-import { useMemo } from 'react'
+import { Assistant, AssistantBootstrap, AssistantProvider, useAssistant } from '@4djs/assistant'
+import { useEffect, useMemo, useRef } from 'react'
 import { createFlowsAssistantConfig } from '~/assistant/flow-tools'
 import { useCloudLlmOffline } from '~/hooks/useCloudLlmOffline'
 import { useTranslation } from '~/i18n'
 import { getCurrentBaseId } from '~/lib/storage'
+import { useFlowsStore } from '~/store/flows'
+
+/** Clears chat when the dock toolbar bumps `aiChatClearSeq`. */
+function FlowsAiChatClearBridge() {
+  const clearSeq = useFlowsStore((s) => s.aiChatClearSeq)
+  const clearChatHistory = useAssistant((s) => s.clearChatHistory)
+  const seenSeqRef = useRef(clearSeq)
+
+  useEffect(() => {
+    if (clearSeq === seenSeqRef.current) return
+    seenSeqRef.current = clearSeq
+    if (clearSeq > 0) clearChatHistory()
+  }, [clearSeq, clearChatHistory])
+
+  return null
+}
 
 export function FlowsAiChat() {
   const { t, language } = useTranslation()
@@ -22,7 +38,12 @@ export function FlowsAiChat() {
         </p>
       ) : null}
       <div className="min-h-0 flex-1 overflow-hidden [&_.dataexplorer-assistant]:h-full">
-        <AssistantRoot key={baseId} config={config} />
+        <AssistantProvider key={baseId} config={config}>
+          <AssistantBootstrap>
+            <FlowsAiChatClearBridge />
+            <Assistant />
+          </AssistantBootstrap>
+        </AssistantProvider>
       </div>
     </div>
   )

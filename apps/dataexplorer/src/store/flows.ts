@@ -64,12 +64,16 @@ type FlowsState = {
   setBreakpointsActive: (active: boolean) => void
   setFollowCurrentStep: (active: boolean) => void
   clearLogs: () => void
+  /** Bump seq so Flows AI chat clears its conversation. */
+  clearAiChat: () => void
   clearRun: () => void
   appendLog: (entry: FlowRunLogEntry) => void
   serverRunnerAvailable: boolean | null
   refreshServerRunner: () => Promise<void>
   /** Bumped when logs are cleared so the console can drop REPL output too. */
   logsClearSeq: number
+  /** Bumped when the AI dock tab should clear chat history. */
+  aiChatClearSeq: number
 }
 
 function loadFlows(): FlowDocument[] {
@@ -95,6 +99,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
   breakpointsActive: true,
   followCurrentStep: true,
   logsClearSeq: 0,
+  aiChatClearSeq: 0,
   _session: null,
   serverRunnerAvailable: null,
 
@@ -375,6 +380,9 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
       logsClearSeq: get().logsClearSeq + 1,
       run: run ? { ...run, log: [] } : run,
     })
+  },
+  clearAiChat: () => {
+    set({ aiChatClearSeq: get().aiChatClearSeq + 1 })
   },
   clearRun: () => set({ run: null, hasRunSession: false }),
   appendLog: () => {},

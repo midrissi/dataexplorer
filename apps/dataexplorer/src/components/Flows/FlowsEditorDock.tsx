@@ -102,7 +102,7 @@ export function FlowsEditorDock({
               </TabsTrigger>
             ) : null}
           </TabsList>
-          <FlowRunToolbar />
+          <FlowRunToolbar tab={tab} />
           <TooltipProvider delayDuration={250}>
             <Tooltip>
               <TooltipTrigger asChild>

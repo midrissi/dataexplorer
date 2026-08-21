@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'bun:test'
-import { coerceQueryFilter, normalizeLogConfig, normalizeQueryConfig } from './ai-config-normalize'
+import {
+  coerceQueryFilter,
+  normalizeAiTemplateValue,
+  normalizeCreateGenerateConfig,
+  normalizeForConfig,
+  normalizeLogConfig,
+  normalizeLoopFieldTemplates,
+  normalizePurgeConfig,
+  normalizeQueryConfig,
+  remapFieldsToCatalogAttributes,
+} from './ai-config-normalize'
 import { resolveQueryItems } from './query-config'
 
 describe('coerceQueryFilter', () => {
@@ -10,7 +20,7 @@ describe('coerceQueryFilter', () => {
   it('converts object startsWith filters', () => {
     expect(
       coerceQueryFilter({
-        firstname: { ' startsWith': 'M' },
+        firstname: { startsWith: 'M' },
       })
     ).toBe('firstname begin "M"')
   })
@@ -72,6 +82,142 @@ describe('normalizeLogConfig', () => {
     ).toEqual({
       message: '{{inputs.in}}',
       level: 'info',
+    })
+  })
+})
+
+describe('normalizeAiTemplateValue', () => {
+  it('rewrites random.*() helpers to $faker templates', () => {
+    expect(normalizeAiTemplateValue('random.firstName()')).toBe('{{$faker.person.firstName}}')
+    expect(normalizeAiTemplateValue('random.email()')).toBe('{{$faker.internet.email}}')
+    expect(normalizeAiTemplateValue('random.string()')).toBe('{{$faker.string.alphanumeric}}')
+  })
+
+  it('wraps bare $faker paths', () => {
+    expect(normalizeAiTemplateValue('$faker.person.lastName')).toBe('{{$faker.person.lastName}}')
+  })
+})
+
+describe('normalizeCreateGenerateConfig', () => {
+  it('rewrites field values to $faker templates', () => {
+    expect(
+      normalizeCreateGenerateConfig({
+        dataClass: 'Employee',
+        count: 100,
+        fields: {
+          firstname: 'random.firstName()',
+          mail: 'random.email()',
+          role: 'user',
+        },
+      })
+    ).toEqual({
+      dataClass: 'Employee',
+      count: 100,
+      fields: {
+        firstname: '{{$faker.person.firstName}}',
+        mail: '{{$faker.internet.email}}',
+        role: 'user',
+      },
+    })
+  })
+})
+
+describe('normalizeForConfig', () => {
+  it('clears mistaken {{nodes.<id>.in}} sources', () => {
+    expect(normalizeForConfig({ source: '{{nodes.generate_employees.in}}' })).toEqual({
+      source: '',
+    })
+  })
+
+  it('rewrites {{inputs.<other>}} to {{inputs.in}}', () => {
+    expect(normalizeForConfig({ source: '{{inputs.generate_employees}}' })).toEqual({
+      source: '{{inputs.in}}',
+    })
+  })
+
+  it('strips invalid nested body', () => {
+    expect(
+      normalizeForConfig({
+        source: '',
+        body: [{ type: 'create', config: { dataClass: 'User' } }],
+      })
+    ).toEqual({ source: '' })
+  })
+})
+
+describe('remapFieldsToCatalogAttributes', () => {
+  it('maps email to mail when catalog has mail', () => {
+    const result = remapFieldsToCatalogAttributes(
+      {
+        firstname: '{{$faker.person.firstName}}',
+        email: '{{$faker.internet.email}}',
+        phone: '{{$faker.phone.number}}',
+      },
+      ['ID', 'firstname', 'lastname', 'mail', 'phone', 'ID_agency', 'photo', 'birthdate']
+    )
+    expect(result.fields).toEqual({
+      firstname: '{{$faker.person.firstName}}',
+      mail: '{{$faker.internet.email}}',
+      phone: '{{$faker.phone.number}}',
+    })
+    expect(result.remapped).toEqual([{ from: 'email', to: 'mail' }])
+    expect(result.unknown).toEqual([])
+  })
+
+  it('reports unknown keys that are not in the catalog', () => {
+    const result = remapFieldsToCatalogAttributes({ email: 'x', notAField: 'y' }, ['mail'])
+    expect(result.fields.mail).toBe('x')
+    expect(result.fields.notAField).toBe('y')
+    expect(result.unknown).toEqual(['notAField'])
+  })
+})
+
+describe('normalizeLoopFieldTemplates', () => {
+  it('rewrites item.ID to item.__KEY', () => {
+    expect(
+      normalizeLoopFieldTemplates({
+        fields: { ID_employee: '{{item.ID}}', mail: '{{item.mail}}' },
+      })
+    ).toEqual({
+      fields: { ID_employee: '{{item.__KEY}}', mail: '{{item.mail}}' },
+    })
+  })
+})
+
+describe('normalizePurgeConfig', () => {
+  it('promotes empty-filter query mode to all and merges dataClasses', () => {
+    expect(
+      normalizePurgeConfig({
+        mode: 'query',
+        dataClass: 'Employee',
+        dataClasses: [],
+        filter: '',
+        entitySetId: '',
+      })
+    ).toEqual({
+      mode: 'all',
+      dataClasses: ['Employee'],
+      dataClass: 'Employee',
+      filter: '',
+      entitySetId: '',
+    })
+  })
+
+  it('keeps multiple dataClasses for a full wipe', () => {
+    expect(
+      normalizePurgeConfig({
+        mode: 'all',
+        dataClasses: ['User', 'Employee'],
+        dataClass: '',
+        filter: '',
+        entitySetId: '',
+      })
+    ).toEqual({
+      mode: 'all',
+      dataClasses: ['User', 'Employee'],
+      dataClass: '',
+      filter: '',
+      entitySetId: '',
     })
   })
 })

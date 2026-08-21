@@ -259,7 +259,7 @@ export const purgeBlock: FlowBlockDefinition = {
   category: 'data',
   portsMode: 'fixed',
   defaultConfig: () => ({
-    mode: 'query',
+    mode: 'all',
     dataClasses: [],
     dataClass: '',
     filter: '',

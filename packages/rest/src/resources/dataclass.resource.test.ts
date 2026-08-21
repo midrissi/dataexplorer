@@ -88,6 +88,43 @@ describe('DataClassResource', () => {
     expect(calls[0].params.$asArray).toBe('true')
   })
 
+  it('updateMany() expands a paged entity-collection response via __ENTITYSET', async () => {
+    const { http, calls } = makeHttp({
+      __entityModel: 'Employee',
+      __COUNT: 3,
+      __SENT: 1,
+      __FIRST: 0,
+      __ENTITYSET: '/rest/Employee/$entityset/ES-TRUNC',
+      __ENTITIES: [{ __KEY: '1', __STAMP: 1, firstName: 'A' }],
+    })
+    // Second call: entity set page fetch
+    let getCount = 0
+    const originalGet = http.get.bind(http)
+    http.get = (async (path: string, params?: Record<string, unknown>) => {
+      getCount += 1
+      if (String(path).includes('$entityset')) {
+        return {
+          __COUNT: 3,
+          __ENTITIES: [
+            { __KEY: '1', __STAMP: 1, firstName: 'A' },
+            { __KEY: '2', __STAMP: 1, firstName: 'B' },
+            { __KEY: '3', __STAMP: 1, firstName: 'C' },
+          ],
+        }
+      }
+      return originalGet(path, params)
+    }) as typeof http.get
+
+    const result = await new DataClassResource<EmployeeEntity>(http, 'Employee').updateMany([
+      { firstName: 'A' },
+      { firstName: 'B' },
+      { firstName: 'C' },
+    ])
+    expect(result).toHaveLength(3)
+    expect(calls[0].params.$method).toBe('update')
+    expect(getCount).toBeGreaterThanOrEqual(1)
+  })
+
   it('updateMany() does not set asArray for a single entity', async () => {
     const { http, calls } = makeHttp({ __KEY: '1', __STAMP: 1 })
     const result = await new DataClassResource<EmployeeEntity>(http, 'Employee').updateMany([

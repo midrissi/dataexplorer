@@ -2,6 +2,7 @@ import { toolResultErr, toolResultOk } from '@4djs/assistant/core'
 import { type AssistantToolHandler, createAssistantToolRegistry } from '@4djs/assistant/tools'
 import { flows as enFlows } from '~/i18n/locales/en/flows'
 import { api } from '~/lib/api'
+import { applyCatalogFieldRemap } from '~/lib/flows/ai-config-normalize'
 import {
   applyFlowPatch,
   type FlowPatch,
@@ -45,9 +46,106 @@ function asStringArray(value: unknown): string[] {
   return value.filter((item): item is string => typeof item === 'string' && item.length > 0)
 }
 
-function useCaseFor(type: string): string {
+function blockUseCase(type: string): string {
   const nodes = enFlows.flows.nodes as Record<string, { useCase?: string }>
   return nodes[type]?.useCase ?? ''
+}
+
+type CatalogFieldNote = {
+  nodeId: string
+  dataClass: string
+  remapped: Array<{ from: string; to: string }>
+  unknown: string[]
+  filled?: string[]
+}
+
+/** Remap create/generate/update field keys; for generate, fill missing catalog attrs. */
+async function remapDocumentFieldsToCatalog(doc: FlowDocument): Promise<{
+  document: FlowDocument
+  notes: CatalogFieldNote[]
+}> {
+  const dataNodes = doc.nodes.filter(
+    (n) => n.type === 'create' || n.type === 'generate' || n.type === 'update'
+  )
+  if (dataNodes.length === 0) return { document: doc, notes: [] }
+
+  let catalog: Awaited<ReturnType<typeof api.getCatalog>>
+  try {
+    catalog = await api.getCatalog()
+  } catch {
+    return { document: doc, notes: [] }
+  }
+
+  const dcByName = new Map((catalog.dataClasses ?? []).map((dc) => [dc.name, dc]))
+  const { fillGenerateFieldsFromCatalog } = await import('~/lib/flows/ai-generate-fields')
+  const notes: CatalogFieldNote[] = []
+
+  const nodes = doc.nodes.map((node) => {
+    if (node.type !== 'create' && node.type !== 'generate' && node.type !== 'update') return node
+    const config = asRecord(node.data.config)
+    const dataClass = asString(config.dataClass)
+    if (!dataClass) return node
+    const dc = dcByName.get(dataClass)
+    if (!dc) return node
+
+    const attrs = (dc.attributes ?? []).map((a) => ({
+      name: a.name,
+      type: String(a.type ?? 'string'),
+      kind: a.kind,
+      readOnly: a.readOnly,
+      autosequence: (a as { autosequence?: boolean }).autosequence,
+      unique: a.unique,
+    }))
+    const attrNames = attrs.map((a) => a.name)
+    const primaryKey = dc.key?.[0]?.name
+
+    let nextConfig = config
+    const {
+      config: remappedConfig,
+      remapped,
+      unknown,
+    } = applyCatalogFieldRemap(nextConfig, attrNames)
+    nextConfig = remappedConfig
+
+    let filled: string[] = []
+    if (node.type === 'generate') {
+      const fieldsRaw = asRecord(nextConfig.fields)
+      const result = fillGenerateFieldsFromCatalog(fieldsRaw, attrs, primaryKey)
+      if (result.filled.length > 0) {
+        nextConfig = { ...nextConfig, fields: result.fields }
+        filled = result.filled
+      }
+    }
+
+    if (remapped.length === 0 && unknown.length === 0 && filled.length === 0) return node
+    notes.push({ nodeId: node.id, dataClass, remapped, unknown, filled })
+    return {
+      ...node,
+      data: { ...node.data, config: nextConfig },
+    }
+  })
+
+  return { document: { ...doc, nodes }, notes }
+}
+
+function formatCatalogNotes(notes: CatalogFieldNote[]): string[] {
+  const lines: string[] = []
+  for (const note of notes) {
+    for (const r of note.remapped) {
+      lines.push(`${note.nodeId} (${note.dataClass}): field "${r.from}" → "${r.to}"`)
+    }
+    if (note.filled && note.filled.length > 0) {
+      lines.push(
+        `${note.nodeId} (${note.dataClass}): filled generate fields from catalog: ${note.filled.join(', ')}`
+      )
+    }
+    if (note.unknown.length > 0) {
+      lines.push(
+        `${note.nodeId} (${note.dataClass}): unknown fields not in catalog: ${note.unknown.join(', ')} — call @flows/dataclasses`
+      )
+    }
+  }
+  return lines
 }
 
 function buildFlowTools(): AssistantToolHandler[] {
@@ -61,7 +159,11 @@ function buildFlowTools(): AssistantToolHandler[] {
       },
       invoke: async () => {
         const doc = selectedFlow()
-        if (!doc) return toolResultErr('No flow selected. Call @flows/create first.')
+        if (!doc) {
+          return toolResultErr(
+            'No flow selected. Ask the user to select a flow, or call @flows/create only if they explicitly want a new flow.'
+          )
+        }
         return toolResultOk(summarizeFlowDocument(doc))
       },
     },
@@ -98,49 +200,103 @@ function buildFlowTools(): AssistantToolHandler[] {
     {
       definition: {
         name: '@flows/blocks',
-        description: 'Palette blocks: type, category, portsMode, one-line use case.',
-        inputSchema: { type: 'object', properties: {} },
+        description:
+          'Block catalog with config schemas. Omit type for the full list; pass type for one block’s recipe + defaultConfig + ports.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            type: {
+              type: 'string',
+              description: 'Optional block type (e.g. purge, generate, opMap).',
+            },
+          },
+        },
       },
-      invoke: async () => {
-        const blocks = listPaletteBlocks().map((b) => ({
-          type: b.type,
-          category: b.category,
-          portsMode: b.portsMode ?? 'fixed',
-          useCase: useCaseFor(b.type),
-          defaultConfig: b.defaultConfig(),
-        }))
+      invoke: async (args) => {
+        const typeFilter = asString(args.type)
+        const { getFlowBlockConfigSchema } = await import('~/lib/flows/ai-block-schemas')
+        const { getFlowBlock } = await import('~/lib/flows/blocks/registry')
+        if (typeFilter) {
+          const block = getFlowBlock(typeFilter)
+          if (!block) return toolResultErr(`Unknown block type: ${typeFilter}`)
+          const defaultConfig = block.defaultConfig()
+          const ports = block.defaultPorts()
+          const schema = getFlowBlockConfigSchema(block.type, defaultConfig)
+          return toolResultOk({
+            type: block.type,
+            category: block.category,
+            portsMode: block.portsMode ?? 'fixed',
+            useCase: blockUseCase(block.type),
+            defaultConfig,
+            defaultPorts: ports,
+            configSchema: schema,
+          })
+        }
+        const blocks = listPaletteBlocks().map((b) => {
+          const defaultConfig = b.defaultConfig()
+          return {
+            type: b.type,
+            category: b.category,
+            portsMode: b.portsMode ?? 'fixed',
+            useCase: blockUseCase(b.type),
+            defaultConfig,
+            configSchema: getFlowBlockConfigSchema(b.type, defaultConfig),
+          }
+        })
         return toolResultOk({
           blocks,
-          configNotes: {
-            query:
-              'Use queries[{ dataClass, filter, top }]. filter is a 4D REST string, e.g. firstname begin "M". Emits on a port named after dataClass (not stdout).',
-            log: 'Use { message: "{{inputs.in}}", level }. Never {{inputs.<sourceNodeId>}}. Empty message also logs the wired input.',
-            set: 'Use { assignments: [{ key, value }] }.',
-          },
+          hint: 'For operators, use defaultConfig keys. For purge/create/generate/query/for, follow configSchema.recipe and example.',
         })
       },
     },
     {
       definition: {
         name: '@flows/dataclasses',
-        description: 'Dataclass names and attribute names from the catalog cache.',
+        description:
+          'REQUIRED before create/generate/update/query field names. Returns dataclass names and attribute names (+ types) from the catalog.',
         inputSchema: {
           type: 'object',
           properties: {
-            name: { type: 'string', description: 'Optional filter (substring, case-insensitive)' },
+            name: {
+              type: 'string',
+              description: 'Optional filter (substring, case-insensitive), e.g. Employee',
+            },
           },
         },
       },
       invoke: async (args) => {
         const filter = asString(args.name)?.toLowerCase()
         const catalog = await api.getCatalog()
+        const { fillGenerateFieldsFromCatalog } = await import('~/lib/flows/ai-generate-fields')
         const dataclasses = (catalog.dataClasses ?? [])
           .filter((dc) => !filter || dc.name.toLowerCase().includes(filter))
-          .map((dc) => ({
-            name: dc.name,
-            attributes: (dc.attributes ?? []).map((attr) => attr.name),
-          }))
-        return toolResultOk({ dataclasses })
+          .map((dc) => {
+            const attrs = (dc.attributes ?? []).map((attr) => ({
+              name: attr.name,
+              type: String(attr.type ?? 'string'),
+              kind: attr.kind,
+              readOnly: attr.readOnly ?? false,
+              autosequence: (attr as { autosequence?: boolean }).autosequence ?? false,
+              unique: attr.unique ?? false,
+            }))
+            const primaryKey = dc.key?.[0]?.name
+            const suggestedFields = fillGenerateFieldsFromCatalog({}, attrs, primaryKey).fields
+            return {
+              name: dc.name,
+              primaryKey: primaryKey ?? null,
+              attributes: attrs.map((attr) => ({
+                ...attr,
+                suggestedTemplate:
+                  typeof suggestedFields[attr.name] === 'string'
+                    ? suggestedFields[attr.name]
+                    : undefined,
+              })),
+            }
+          })
+        return toolResultOk({
+          dataclasses,
+          hint: 'For generate: include a field for every attribute that has suggestedTemplate (skip ID / FKs). Use attribute.name as field keys.',
+        })
       },
     },
     {
@@ -203,7 +359,8 @@ function buildFlowTools(): AssistantToolHandler[] {
     {
       definition: {
         name: '@flows/create',
-        description: 'Create a blank flow and select it. Optional name.',
+        description:
+          'Create a NEW blank flow and select it. ONLY when the user explicitly asks for a new/another flow — never for “build a flow that…”. Prefer @flows/apply on the current flow.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -226,7 +383,7 @@ function buildFlowTools(): AssistantToolHandler[] {
       definition: {
         name: '@flows/apply',
         description:
-          'Structured patch on the selected flow: insert, remove, connect, disconnect, setConfig. insert.beforeNodeId may be "$last".',
+          'Patch the SELECTED flow (preferred): insert, remove, connect, disconnect, setConfig. Use this for building or changing the current flow. insert.beforeNodeId may be "$last".',
         inputSchema: {
           type: 'object',
           properties: {
@@ -288,7 +445,11 @@ function buildFlowTools(): AssistantToolHandler[] {
       },
       invoke: async (args) => {
         const doc = selectedFlow()
-        if (!doc) return toolResultErr('No flow selected. Call @flows/create first.')
+        if (!doc) {
+          return toolResultErr(
+            'No flow selected. Ask the user to select a flow, or call @flows/create only if they explicitly want a new flow.'
+          )
+        }
         const insertRaw = Array.isArray(args.insert) ? args.insert : []
         const patch: FlowPatch = {
           insert: insertRaw.map((item) => {
@@ -335,10 +496,13 @@ function buildFlowTools(): AssistantToolHandler[] {
         }
         const result = applyFlowPatch(doc, patch)
         if (!result.ok) return toolResultErr(result.error)
-        const committed = commitFlow(result.document)
+        const remapped = await remapDocumentFieldsToCatalog(result.document)
+        const committed = commitFlow(remapped.document)
+        const catalogNotes = formatCatalogNotes(remapped.notes)
         return toolResultOk({
           ok: true,
-          summary: result.summary,
+          summary: [result.summary, ...catalogNotes].filter(Boolean).join('; '),
+          catalogNotes: catalogNotes.length > 0 ? catalogNotes : undefined,
           current: summarizeFlowDocument(committed),
         })
       },
@@ -347,7 +511,7 @@ function buildFlowTools(): AssistantToolHandler[] {
       definition: {
         name: '@flows/replace',
         description:
-          'Replace the selected flow with a full document (must pass parseFlowDocument). Use for refactors.',
+          'Replace the SELECTED flow’s document in place (same id). Full rebuild of the current flow — not a new library entry. Prefer @flows/apply for small edits.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -363,10 +527,13 @@ function buildFlowTools(): AssistantToolHandler[] {
         const replacement = selected
           ? { ...parsed.document, id: selected.id, name: parsed.document.name || selected.name }
           : parsed.document
-        const committed = commitFlow(replacement)
+        const remapped = await remapDocumentFieldsToCatalog(replacement)
+        const committed = commitFlow(remapped.document)
+        const catalogNotes = formatCatalogNotes(remapped.notes)
         return toolResultOk({
           ok: true,
-          summary: `replaced flow ${committed.id}`,
+          summary: [`replaced flow ${committed.id}`, ...catalogNotes].filter(Boolean).join('; '),
+          catalogNotes: catalogNotes.length > 0 ? catalogNotes : undefined,
           current: summarizeFlowDocument(committed),
         })
       },
