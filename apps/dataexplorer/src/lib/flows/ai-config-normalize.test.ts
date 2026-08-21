@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'bun:test'
+import './blocks'
 import {
   coerceQueryFilter,
+  constrainAiNodeConfig,
+  normalizeAiNodeConfig,
   normalizeAiTemplateValue,
   normalizeCreateGenerateConfig,
   normalizeForConfig,
@@ -142,6 +145,42 @@ describe('normalizeForConfig', () => {
         body: [{ type: 'create', config: { dataClass: 'User' } }],
       })
     ).toEqual({ source: '' })
+  })
+
+  it('coerces numeric source to string', () => {
+    expect(normalizeForConfig({ source: 10 })).toEqual({ source: '10' })
+  })
+})
+
+describe('constrainAiNodeConfig', () => {
+  it('maps for from/to onto source and drops unknown keys', () => {
+    expect(
+      constrainAiNodeConfig('for', {
+        source: '',
+        from: 1,
+        to: 10,
+      })
+    ).toEqual({ source: 10 })
+  })
+
+  it('maps opTake limit → count and prunes extras', () => {
+    expect(
+      constrainAiNodeConfig('opTake', {
+        limit: 5,
+        bogus: true,
+      })
+    ).toEqual({ count: 5 })
+  })
+
+  it('normalizeAiNodeConfig applies constrain then for coerce', () => {
+    expect(
+      normalizeAiNodeConfig('for', {
+        source: '',
+        from: 1,
+        to: 10,
+        body: [],
+      })
+    ).toEqual({ source: '10' })
   })
 })
 

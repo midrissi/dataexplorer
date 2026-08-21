@@ -144,25 +144,25 @@ export function startFlowSession(
     runId,
     pause: () => {
       control.pause()
-      pushState({ status: 'pausing' })
+      pushState({ status: 'pausing', pauseReason: 'manual' })
       queueMicrotask(() => {
         if (state.status === 'pausing' || state.status === 'running') {
-          pushState({ status: 'paused' })
+          pushState({ status: 'paused', pauseReason: 'manual' })
         }
       })
     },
     resume: () => {
       control.resume()
-      pushState({ status: 'running' })
+      pushState({ status: 'running', pauseReason: undefined })
     },
     stop: () => {
       control.stop()
       flushLogs()
-      pushState({ status: 'stopping' })
+      pushState({ status: 'stopping', pauseReason: undefined })
     },
     step: () => {
       control.stepOnce()
-      pushState({ status: 'running' })
+      pushState({ status: 'running', pauseReason: undefined })
     },
     setBreakpointsActive: (active) => {
       control.setBreakpointsActive(active)

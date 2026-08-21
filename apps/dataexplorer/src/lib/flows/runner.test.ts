@@ -1001,4 +1001,92 @@ describe('runFlowDocument', () => {
     expect(result.status).toBe('done')
     expect(logs).toEqual(['3'])
   })
+
+  test('step over pauses at the next node (does not resume to completion)', async () => {
+    const doc: FlowDocument = {
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id: 't-step',
+      name: 'step-over',
+      updatedAt: new Date().toISOString(),
+      nodes: [
+        {
+          id: 's',
+          type: 'manual',
+          position: { x: 0, y: 0 },
+          data: { name: 'Start', config: {} },
+        },
+        {
+          id: 'a',
+          type: 'log',
+          position: { x: 0, y: 40 },
+          data: { name: 'A', config: { message: 'a' }, breakpoint: true },
+        },
+        {
+          id: 'b',
+          type: 'log',
+          position: { x: 0, y: 80 },
+          data: { name: 'B', config: { message: 'b' } },
+        },
+        {
+          id: 'c',
+          type: 'log',
+          position: { x: 0, y: 120 },
+          data: { name: 'C', config: { message: 'c' } },
+        },
+      ],
+      edges: [
+        { id: 'e1', source: 's', target: 'a' },
+        { id: 'e2', source: 'a', target: 'b' },
+        { id: 'e3', source: 'b', target: 'c' },
+      ],
+    }
+
+    type Progress = { status: string; currentNodeId?: string | null; pauseReason?: string }
+    const progress: Progress[] = []
+    const control = createRunnerControl()
+
+    const runPromise = runFlowDocument(
+      doc,
+      {
+        invokeIo: async (req) =>
+          ({ id: req.id ?? '1', ok: true, result: null }) satisfies FlowIoResponse,
+        onProgress: (s) => {
+          if (s.status == null) return
+          progress.push({
+            status: s.status,
+            currentNodeId: s.currentNodeId,
+            pauseReason: s.pauseReason,
+          })
+        },
+        onLog: () => {},
+        control,
+      },
+      { runId: 'run-step' }
+    )
+
+    const waitForPause = async (nodeId: string, reason?: string) => {
+      for (let i = 0; i < 200; i++) {
+        const last = [...progress].reverse().find((p) => p.status === 'paused')
+        if (last?.currentNodeId === nodeId && (!reason || last.pauseReason === reason)) {
+          return last
+        }
+        await new Promise((r) => setTimeout(r, 5))
+      }
+      throw new Error(
+        `timed out waiting for pause at ${nodeId}; progress=${JSON.stringify(progress)}`
+      )
+    }
+
+    await waitForPause('a', 'breakpoint')
+    control.stepOnce()
+    await waitForPause('b', 'step')
+    control.stepOnce()
+    await waitForPause('c', 'step')
+    control.resume()
+
+    const result = await runPromise
+    expect(result.status).toBe('done')
+    expect(progress.some((p) => p.status === 'paused' && p.currentNodeId === 'b')).toBe(true)
+    expect(progress.some((p) => p.status === 'paused' && p.currentNodeId === 'c')).toBe(true)
+  })
 })

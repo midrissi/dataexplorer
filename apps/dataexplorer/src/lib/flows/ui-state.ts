@@ -20,6 +20,8 @@ export type FlowsUiState = {
   dockCollapsed: boolean
   /** Pan/highlight the block currently executing during a run. */
   followCurrentStep: boolean
+  /** Clear the run log when starting a new run. */
+  clearLogsBeforeRun: boolean
 }
 
 export const FLOWS_LIBRARY_MIN = 200
@@ -47,6 +49,7 @@ export const DEFAULT_FLOWS_UI: FlowsUiState = {
   paletteWidth: FLOWS_PALETTE_DEFAULT,
   dockCollapsed: false,
   followCurrentStep: true,
+  clearLogsBeforeRun: false,
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -115,5 +118,6 @@ export function normalizeFlowsUi(raw: unknown): FlowsUiState {
     paletteWidth: clampFlowsPaletteWidth(Number(record.paletteWidth)),
     dockCollapsed: record.dockCollapsed === true,
     followCurrentStep: record.followCurrentStep !== false,
+    clearLogsBeforeRun: record.clearLogsBeforeRun === true,
   }
 }

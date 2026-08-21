@@ -1,8 +1,28 @@
-import { Button, cn, ScrollArea } from '@4d/ui'
+import {
+  Button,
+  cn,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  ScrollArea,
+  useToast,
+} from '@4d/ui'
 import { CodeEditor, type CodeEditorInstance } from '@4d/ui/code-editor'
-import { CornerDownLeft, Eye, Loader2, Pencil, Play, Plus, Trash2 } from 'lucide-react'
+import {
+  ArrowDownToLine,
+  Copy,
+  CornerDownLeft,
+  Eraser,
+  Eye,
+  Loader2,
+  Pencil,
+  Play,
+  Plus,
+  Trash2,
+} from 'lucide-react'
 import type * as MonacoEditor from 'monaco-editor'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CopyLineButton } from '~/components/Console/CopyLineButton'
 import { ObjectTree } from '~/components/Console/ObjectTree'
 import { TerminalOutputRow } from '~/components/Terminal/TerminalOutputRow'
@@ -291,8 +311,35 @@ function WatchRow({
  */
 export function FlowRunConsole() {
   const { t } = useTranslation()
+  const toast = useToast()
   const run = useFlowRun()
   const debugging = useFlowIsRunning()
+  const clearLogs = useFlowsStore((s) => s.clearLogs)
+  const atBreakpoint = run?.status === 'paused' && run.pauseReason === 'breakpoint'
+  const showDebugger = atBreakpoint
+  const [showProgress, setShowProgress] = useState(false)
+  const runStartedAt = run?.startedAt
+  const [logMenu, setLogMenu] = useState<{ x: number; y: number } | null>(null)
+
+  // Reveal run progress after 2s so short runs do not flash the bar; breakpoints always show it.
+  useEffect(() => {
+    if (atBreakpoint) {
+      setShowProgress(true)
+      return
+    }
+    if (!debugging || runStartedAt == null) {
+      setShowProgress(false)
+      return
+    }
+    const elapsed = Date.now() - runStartedAt
+    if (elapsed >= 2000) {
+      setShowProgress(true)
+      return
+    }
+    setShowProgress(false)
+    const timer = window.setTimeout(() => setShowProgress(true), 2000 - elapsed)
+    return () => window.clearTimeout(timer)
+  }, [atBreakpoint, debugging, runStartedAt])
   const flow = useActiveFlow()
   const flowId = flow?.id
   const prefs = useCodeEditorPrefs()
@@ -330,15 +377,14 @@ export function FlowRunConsole() {
   const multiLine = lineCount > 1
   const contentHeight = heightForLines(Math.max(1, lineCount))
   const inputHeight = Math.min(heightForLines(MAX_LINES), contentHeight + extraHeight)
-  const canRun = debugging && Boolean(run) && !evaluating && draft.trim().length > 0
+  const canRun = showDebugger && Boolean(run) && !evaluating && draft.trim().length > 0
 
   const feed = useMemo((): FeedCell[] => {
     const fromLogs = (run?.log ?? []).map(flowLogToCell)
     const merged = [...fromLogs, ...evalOutput]
-    merged.sort((a, b) => {
-      if (a.timestamp !== b.timestamp) return a.timestamp - b.timestamp
-      return a.id.localeCompare(b.id)
-    })
+    // Stable sort by time only — equal timestamps keep emission / append order
+    // (for→log can finish many lines in the same ms; sorting by random ids scrambled them).
+    merged.sort((a, b) => a.timestamp - b.timestamp)
     return merged.slice(-flowLogsLimit)
   }, [run?.log, evalOutput, flowLogsLimit])
 
@@ -394,7 +440,7 @@ export function FlowRunConsole() {
   }, [])
 
   useEffect(() => {
-    if (!debugging || !run) return
+    if (!showDebugger || !run) return
     let cancelled = false
     const refresh = async () => {
       const next: Record<string, WatchValue> = {}
@@ -409,11 +455,11 @@ export function FlowRunConsole() {
     return () => {
       cancelled = true
     }
-  }, [debugging, run, watches])
+  }, [showDebugger, run, watches])
 
   useEffect(() => {
     const monaco = monacoRef.current
-    if (!monaco || !run || !debugging) return
+    if (!monaco || !run || !showDebugger) return
     const content = buildEvaluateExtraLib(buildRunEvaluateBindings(run))
     try {
       extraLibRef.current?.dispose()
@@ -432,7 +478,7 @@ export function FlowRunConsole() {
     } catch {
       /* ignore */
     }
-  }, [run, debugging])
+  }, [run, showDebugger])
 
   useEffect(
     () => () => {
@@ -629,7 +675,42 @@ export function FlowRunConsole() {
     )
   }
 
-  const showWatches = debugging && Boolean(flowId)
+  const showWatches = showDebugger && Boolean(flowId)
+  const hasFeed = feed.length > 0
+
+  const closeLogMenu = useCallback(() => setLogMenu(null), [])
+
+  const copyFeedText = useCallback(
+    async (includeTimestamp: boolean) => {
+      const text = feed
+        .map((cell) => clipboardTextForOutputCell(cell, { includeTimestamp }))
+        .join('\n')
+      if (!text) return
+      try {
+        await navigator.clipboard.writeText(text)
+      } catch {
+        toast.error(t('flows.logsCopyFailed'))
+      }
+    },
+    [feed, t, toast]
+  )
+
+  const handleClearLogs = useCallback(() => {
+    clearLogs()
+    setEvalOutput([])
+    closeLogMenu()
+  }, [clearLogs, closeLogMenu])
+
+  const scrollFeedToBottom = useCallback(() => {
+    const viewport = feedScrollRef.current?.querySelector(
+      '[data-radix-scroll-area-viewport]'
+    ) as HTMLElement | null
+    if (viewport) {
+      viewport.scrollTop = viewport.scrollHeight
+      stickToBottomRef.current = true
+    }
+    closeLogMenu()
+  }, [closeLogMenu])
 
   return (
     <div className="flex h-full min-h-0 flex-1 bg-linear-to-b from-muted/20 to-background">
@@ -654,7 +735,7 @@ export function FlowRunConsole() {
           <ScrollArea className="min-h-0 flex-1">
             {watches.length === 0 ? (
               <p className="px-1.5 py-1 text-[11px] text-muted-foreground leading-snug">
-                {t('flows.watchEmptyList')}
+                {t('flows.watchEmptyAtBreakpoint')}
               </p>
             ) : (
               <ul>
@@ -678,40 +759,56 @@ export function FlowRunConsole() {
       ) : null}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {debugging ? (
-          <div className="relative flex min-h-8 shrink-0 items-center border-b px-1.5 py-1">
-            <div className="min-w-0 flex-1 pr-20">
+        {showProgress ? (
+          <div
+            className={cn(
+              'relative flex min-h-8 shrink-0 items-center border-b px-1.5 py-1',
+              showDebugger && 'pr-1.5'
+            )}
+          >
+            <div className={cn('min-w-0 flex-1', showDebugger && 'pr-20')}>
               <FlowDebugStatus />
             </div>
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="pointer-events-auto">
-                <FlowDebugToolbar />
-              </div>
-            </div>
-            <div className="flex shrink-0 gap-0.5">
-              {['inputs.in', 'vars', 'nodes'].map((chip) => (
-                <Button
-                  key={chip}
-                  type="button"
-                  size="xs"
-                  variant="outline"
-                  className="h-5 px-1 font-mono text-[10px]"
-                  onClick={() => {
-                    setDraft(chip)
-                    queueMicrotask(() => editorRef.current?.focus())
-                  }}
-                >
-                  {chip}
-                </Button>
-              ))}
-            </div>
+            {showDebugger ? (
+              <>
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <div className="pointer-events-auto">
+                    <FlowDebugToolbar />
+                  </div>
+                </div>
+                <div className="flex shrink-0 gap-0.5">
+                  {['inputs.in', 'vars', 'nodes'].map((chip) => (
+                    <Button
+                      key={chip}
+                      type="button"
+                      size="xs"
+                      variant="outline"
+                      className="h-5 px-1 font-mono text-[10px]"
+                      onClick={() => {
+                        setDraft(chip)
+                        queueMicrotask(() => editorRef.current?.focus())
+                      }}
+                    >
+                      {chip}
+                    </Button>
+                  ))}
+                </div>
+              </>
+            ) : null}
           </div>
         ) : null}
 
-        <ScrollArea ref={feedScrollRef} className="min-h-0 flex-1">
+        <ScrollArea
+          ref={feedScrollRef}
+          className="min-h-0 flex-1"
+          onContextMenu={(e) => {
+            e.preventDefault()
+            setLogMenu({ x: e.clientX, y: e.clientY })
+          }}
+        >
           {feed.length === 0 ? (
             <p className="px-1.5 py-1 text-[11px] text-muted-foreground leading-snug">
-              {debugging ? t('flows.runConsoleIdle') : t('flows.noLogYet')}
+              {showDebugger ? t('flows.runConsoleIdleAtBreakpoint') : t('flows.noLogYet')}
             </p>
           ) : (
             <ul className={cn('flex flex-col px-0.5 py-0.5', CONSOLE_TEXT)}>
@@ -727,7 +824,59 @@ export function FlowRunConsole() {
           )}
         </ScrollArea>
 
-        {debugging ? (
+        <DropdownMenu
+          open={logMenu != null}
+          onOpenChange={(open) => {
+            if (!open) closeLogMenu()
+          }}
+        >
+          <DropdownMenuContent
+            style={{
+              position: 'fixed',
+              left: logMenu?.x ?? 0,
+              top: logMenu?.y ?? 0,
+            }}
+            className="min-w-56 whitespace-nowrap"
+            collisionPadding={12}
+            avoidCollisions
+          >
+            <DropdownMenuItem
+              disabled={!hasFeed}
+              onClick={() => {
+                void copyFeedText(true)
+                closeLogMenu()
+              }}
+            >
+              <Copy className="h-3.5 w-3.5" aria-hidden />
+              {t('flows.copyLogs')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              disabled={!hasFeed}
+              onClick={() => {
+                void copyFeedText(false)
+                closeLogMenu()
+              }}
+            >
+              <Copy className="h-3.5 w-3.5" aria-hidden />
+              {t('flows.copyLogsPlain')}
+            </DropdownMenuItem>
+            <DropdownMenuItem disabled={!hasFeed} onClick={scrollFeedToBottom}>
+              <ArrowDownToLine className="h-3.5 w-3.5" aria-hidden />
+              {t('flows.scrollLogsToBottom')}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              disabled={!hasFeed && !run?.log?.length}
+              className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+              onClick={handleClearLogs}
+            >
+              <Eraser className="h-3.5 w-3.5" aria-hidden />
+              {t('flows.clearLogs')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {showDebugger ? (
           <div className="shrink-0 overflow-visible border-t">
             <button
               type="button"

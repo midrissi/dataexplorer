@@ -39,6 +39,8 @@ type FlowsState = {
   breakpointsActive: boolean
   /** When true, canvas pans to and highlights the executing block. */
   followCurrentStep: boolean
+  /** When true, clear the run log at the start of each new run. */
+  clearLogsBeforeRun: boolean
   _session: FlowSessionHandle | null
 
   hydrate: () => void
@@ -63,6 +65,7 @@ type FlowsState = {
   stepRun: () => void
   setBreakpointsActive: (active: boolean) => void
   setFollowCurrentStep: (active: boolean) => void
+  setClearLogsBeforeRun: (active: boolean) => void
   clearLogs: () => void
   /** Bump seq so Flows AI chat clears its conversation. */
   clearAiChat: () => void
@@ -98,6 +101,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
   hasRunSession: false,
   breakpointsActive: true,
   followCurrentStep: true,
+  clearLogsBeforeRun: false,
   logsClearSeq: 0,
   aiChatClearSeq: 0,
   _session: null,
@@ -119,6 +123,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
       dirty: false,
       hydrated: true,
       followCurrentStep: ui.followCurrentStep,
+      clearLogsBeforeRun: ui.clearLogsBeforeRun,
     })
   },
 
@@ -255,7 +260,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
       useSettingsStore.getState().flowLogsLimit,
       DEFAULT_LOG_RETENTION_LIMIT
     )
-    const seedLog = (get().run?.log ?? []).slice(-logLimit)
+    const seedLog = get().clearLogsBeforeRun ? [] : (get().run?.log ?? []).slice(-logLimit)
     const session = startFlowSession(
       doc,
       {
@@ -266,7 +271,11 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
       },
       { inputs, breakpointsActive: get().breakpointsActive, seedLog, logLimit }
     )
-    set({ _session: session, hasRunSession: true })
+    set({
+      _session: session,
+      hasRunSession: true,
+      ...(get().clearLogsBeforeRun ? { logsClearSeq: get().logsClearSeq + 1 } : {}),
+    })
     void session.done.then(() => {
       if (get()._session?.runId === session.runId) {
         set({ _session: null })
@@ -284,11 +293,13 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
       useSettingsStore.getState().flowLogsLimit,
       DEFAULT_LOG_RETENTION_LIMIT
     )
-    const seedLog = (get().run?.log ?? []).slice(-logLimit)
+    const clearBefore = get().clearLogsBeforeRun
+    const seedLog = clearBefore ? [] : (get().run?.log ?? []).slice(-logLimit)
     const started = await startServerFlowRun(doc)
     if (!started.ok) {
       set({
         hasRunSession: true,
+        ...(clearBefore ? { logsClearSeq: get().logsClearSeq + 1 } : {}),
         run: {
           runId: `server-${Date.now()}`,
           flowId: doc.id,
@@ -310,6 +321,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
     const runId = `server-${Date.now()}`
     set({
       hasRunSession: true,
+      ...(clearBefore ? { logsClearSeq: get().logsClearSeq + 1 } : {}),
       run: {
         runId,
         flowId: doc.id,
@@ -373,6 +385,10 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
   setFollowCurrentStep: (active) => {
     set({ followCurrentStep: active })
     saveFlowsUi({ followCurrentStep: active })
+  },
+  setClearLogsBeforeRun: (active) => {
+    set({ clearLogsBeforeRun: active })
+    saveFlowsUi({ clearLogsBeforeRun: active })
   },
   clearLogs: () => {
     const run = get().run

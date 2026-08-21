@@ -1,5 +1,5 @@
 import { Button, cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@4d/ui'
-import { Ban, Eraser, LocateFixed, Play, Server } from 'lucide-react'
+import { Ban, Eraser, ListRestart, LocateFixed, Play, Server } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from '~/i18n'
 import { flowRequiresClientRunner, getFlowLocalRunBlockReason } from '~/lib/flows'
@@ -22,6 +22,8 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
   const setBreakpointsActive = useFlowsStore((s) => s.setBreakpointsActive)
   const followCurrentStep = useFlowsStore((s) => s.followCurrentStep)
   const setFollowCurrentStep = useFlowsStore((s) => s.setFollowCurrentStep)
+  const clearLogsBeforeRun = useFlowsStore((s) => s.clearLogsBeforeRun)
+  const setClearLogsBeforeRun = useFlowsStore((s) => s.setClearLogsBeforeRun)
   const clearLogs = useFlowsStore((s) => s.clearLogs)
   const clearAiChat = useFlowsStore((s) => s.clearAiChat)
   const clearLabel = tab === 'ai' ? t('flows.clearAiChat') : t('flows.clearLogs')
@@ -103,6 +105,36 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
           </TooltipTrigger>
           <TooltipContent side="bottom">{clearLabel}</TooltipContent>
         </Tooltip>
+        {tab !== 'ai' ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                size="xs"
+                variant="ghost"
+                className={cn(
+                  ICON_BTN,
+                  'text-muted-foreground hover:text-foreground',
+                  clearLogsBeforeRun && 'text-primary hover:text-primary'
+                )}
+                aria-label={
+                  clearLogsBeforeRun
+                    ? t('flows.clearLogsBeforeRunOn')
+                    : t('flows.clearLogsBeforeRunOff')
+                }
+                aria-pressed={clearLogsBeforeRun}
+                onClick={() => setClearLogsBeforeRun(!clearLogsBeforeRun)}
+              >
+                <ListRestart />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              {clearLogsBeforeRun
+                ? t('flows.clearLogsBeforeRunOnHint')
+                : t('flows.clearLogsBeforeRunOffHint')}
+            </TooltipContent>
+          </Tooltip>
+        ) : null}
         <Tooltip>
           <TooltipTrigger asChild>
             <Button

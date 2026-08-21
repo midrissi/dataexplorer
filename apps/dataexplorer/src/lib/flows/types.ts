@@ -176,11 +176,15 @@ export type FlowRunLogEntry = {
   data?: unknown
 }
 
+export type FlowRunPauseReason = 'breakpoint' | 'step' | 'manual'
+
 export type FlowRunState = {
   runId: string
   flowId: string
   flowName: string
   status: FlowRunStatus
+  /** Why the run is paused (when status is paused / pausing). */
+  pauseReason?: FlowRunPauseReason
   currentNodeId: string | null
   currentNodeName: string | null
   completed: number

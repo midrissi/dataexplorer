@@ -1,0 +1,20 @@
+---
+description: Never show "copied" success feedback as a toast
+alwaysApply: true
+---
+
+# No "copied" toasts
+
+Successful clipboard / copy actions must **not** surface a toast (e.g. "Copied", "Logs copied", "Copied to clipboard").
+
+## Do
+
+- **Button / clickable copy control:** use `@4d/ui` `ClickToCopy` (`packages/ui/src/components/click-to-copy.tsx`) — tooltip flips to “Copied!” on the control itself.
+- Other copy entry points (context menus, keyboard shortcuts, bulk “copy logs”): copy **silently** on success, or use existing inline patterns (e.g. `CopyLineButton`).
+- Reserve toasts for **failures** (clipboard denied, write error) when the user would otherwise have no signal.
+
+## Don't
+
+- `toast.success('…copied…')` / `toast({ title: 'Copied' })` after a successful `navigator.clipboard.writeText`.
+- Add new i18n keys whose only purpose is a copy-success toast.
+- Hand-roll a copy button with toast feedback when `ClickToCopy` fits.

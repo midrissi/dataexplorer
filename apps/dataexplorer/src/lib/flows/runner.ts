@@ -36,6 +36,8 @@ export type RunnerControl = {
   shouldPauseAtBreakpoint: (nodeId: string, nodeHasBreakpoint: boolean) => boolean
   areBreakpointsActive: () => boolean
   requestPause: () => void
+  /** Consume one-shot step mode after stopping at the next node. */
+  clearStepMode?: () => void
 }
 
 export type RunnerHost = {
@@ -61,8 +63,8 @@ function nodeById(doc: FlowDocument, id: string): FlowNode | undefined {
   return doc.nodes.find((n) => n.id === id)
 }
 
-function makeLogId(): string {
-  return `log-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+function makeLogId(seq: number): string {
+  return `log-${Date.now()}-${seq}`
 }
 
 function detectIllegalCycle(doc: FlowDocument): string | null {
@@ -132,6 +134,7 @@ export async function runFlowDocument(
   const runStartedAt = Date.now()
   const timingStarts = new Map<string, number>()
   const timingEnds = new Map<string, number>()
+  let logSeq = 0
 
   const markTimingStart = (nodeId: string) => {
     if (!timingStarts.has(nodeId)) timingStarts.set(nodeId, Date.now())
@@ -235,7 +238,7 @@ export async function runFlowDocument(
     data?: unknown
   ) => {
     host.onLog({
-      id: makeLogId(),
+      id: makeLogId(++logSeq),
       at: Date.now(),
       level,
       message,
@@ -326,7 +329,9 @@ export async function runFlowDocument(
     if (isNodeExecutable(node) && nodeStatus[node.id] !== 'error') {
       nodeStatus[node.id] = 'done'
       completed += 1
-      emitProgress({ status: 'running', completed }, true)
+      // Do not force status:'running' — a downstream node may already be paused
+      // at a breakpoint (upstream finalize races after the pause emit).
+      emitProgress({ completed }, true)
     }
   }
 
@@ -346,8 +351,8 @@ export async function runFlowDocument(
     const subj = outputSubjects.get(node.id)?.get(port)
     if (subj && !subj.isStopped) subj.next(value)
     // Throttled — for loops emit thousands of times; avoid cloning run state each tick.
+    // Omit status so a concurrent breakpoint pause is not overwritten to 'running'.
     emitProgress({
-      status: 'running',
       currentNodeId: node.id,
       currentNodeName: node.data.name,
     })
@@ -372,11 +377,21 @@ export async function runFlowDocument(
 
     const ports = portsFromLatest(node, latestInputs)
     if (host.control.shouldPauseAtBreakpoint(node.id, Boolean(node.data.breakpoint))) {
+      const pauseReason =
+        node.data.breakpoint && host.control.areBreakpointsActive()
+          ? ('breakpoint' as const)
+          : ('step' as const)
+      // One step = stop once at this node; clear so later nodes do not auto-pause.
+      host.control.clearStepMode?.()
       nodeOutputs[node.id] = buildSnapshot(node, latestInputs, latestOutputs)
       nodeStatus[node.id] = 'paused'
+      if (pauseReason === 'breakpoint') {
+        log('info', `Breakpoint · ${node.data.name?.trim() || node.id}`, node.id)
+      }
       emitProgress(
         {
           status: 'paused',
+          pauseReason,
           currentNodeId: node.id,
           currentNodeName: node.data.name,
         },
@@ -396,6 +411,7 @@ export async function runFlowDocument(
     nodeStatus[node.id] = 'running'
     emitProgress({
       status: 'running',
+      pauseReason: undefined,
       currentNodeId: node.id,
       currentNodeName: node.data.name,
     })
@@ -591,6 +607,7 @@ export function createRunnerControl(options?: { breakpointsActive?: boolean }): 
 } {
   let paused = false
   let stopRequested = false
+  /** When true, pause at the next node before execute (step over). */
   let stepMode = false
   let breakpointsActive = options?.breakpointsActive !== false
   let waitResolve: ((v: 'continue' | 'stop') => void) | null = null
@@ -614,9 +631,11 @@ export function createRunnerControl(options?: { breakpointsActive?: boolean }): 
     stop: () => {
       stopRequested = true
       paused = false
+      stepMode = false
       release('stop')
     },
     stepOnce: () => {
+      // Resume current pause, then stop again at the next node.
       stepMode = true
       paused = false
       release('continue')
@@ -627,19 +646,16 @@ export function createRunnerControl(options?: { breakpointsActive?: boolean }): 
     requestPause: () => {
       paused = true
     },
+    clearStepMode: () => {
+      stepMode = false
+    },
     isStopRequested: () => stopRequested,
     areBreakpointsActive: () => breakpointsActive,
     shouldPauseAtBreakpoint: (_nodeId, nodeHasBreakpoint) =>
       stepMode || (breakpointsActive && nodeHasBreakpoint),
     waitIfPaused: () => {
       if (stopRequested) return Promise.resolve('stop' as const)
-      if (!paused) {
-        if (stepMode) {
-          paused = true
-          stepMode = false
-        }
-        return Promise.resolve('continue' as const)
-      }
+      if (!paused) return Promise.resolve('continue' as const)
       return new Promise<'continue' | 'stop'>((resolve) => {
         waitResolve = resolve
       })
