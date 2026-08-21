@@ -15,6 +15,10 @@ export {
   fileExtensionTone,
   fileMatchesAccept,
   isImageFileName,
+  isTextPreviewableFileName,
+  TEXT_PREVIEW_MAX_BYTES,
+  TEXT_PREVIEW_MAX_LINES,
+  textPreviewFromBytes,
 } from './file-meta'
 export {
   ellipsizeMiddle,

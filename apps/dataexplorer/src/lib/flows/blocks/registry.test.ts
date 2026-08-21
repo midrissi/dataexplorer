@@ -43,6 +43,12 @@ describe('flow block registry', () => {
     expect(EXECUTABLE_NODE_TYPES.has('ai')).toBe(true)
   })
 
+  test('evaluate allows dynamic inputs; notes have no ports', () => {
+    expect(getFlowBlock('evaluate')?.portsMode).toBe('inputs')
+    expect(getFlowBlock('note')?.portsMode).toBe('none')
+    expect(getFlowBlock('http')?.portsMode ?? 'fixed').toBe('fixed')
+  })
+
   test('registerFlowBlock allows external types', () => {
     const custom: FlowBlockDefinition = {
       type: 'vendor.custom',

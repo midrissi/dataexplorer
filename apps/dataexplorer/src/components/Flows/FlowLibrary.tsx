@@ -1,5 +1,17 @@
 import { Button, cn, Input, ScrollArea, useConfirm } from '@4d/ui'
-import { Check, FileDown, FileUp, GitBranch, LayoutTemplate, Plus, Search, X } from 'lucide-react'
+import {
+  Check,
+  Database,
+  FileDown,
+  FileUp,
+  GitBranch,
+  Globe,
+  LayoutTemplate,
+  Plus,
+  Search,
+  Sparkles,
+  X,
+} from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { EmptyPanel, EmptyPanelAction } from '~/components/EmptyPanel'
 import { formatRelativeTime, SavedListBadge, SavedListRow } from '~/components/SavedListPanel'
@@ -273,17 +285,25 @@ export function FlowLibrary({ width }: { width: number }) {
 
       <ScrollArea className="min-h-0 flex-1 bg-background/40">
         {flows.length === 0 ? (
-          <div className="p-2">
+          <div className="flex flex-col gap-2 p-2">
             <EmptyPanel
               icon={GitBranch}
-              badgeTone="muted"
+              badgeIcon={Sparkles}
+              badgeTone="primary"
               title={t('flows.emptyLibraryTitle')}
               description={t('flows.emptyLibraryDescription')}
-              ghost="rows"
+              ghost="none"
               bordered
               size="sm"
+              align="start"
+              className="bg-muted/20"
               action={
-                <EmptyPanelAction icon={Plus} onClick={() => createFlow()}>
+                <EmptyPanelAction
+                  variant="default"
+                  icon={Plus}
+                  onClick={() => createFlow()}
+                  className="h-7 gap-1 px-2.5"
+                >
                   {t('flows.newFlow')}
                 </EmptyPanelAction>
               }
@@ -326,23 +346,49 @@ export function FlowLibrary({ width }: { width: number }) {
             {t('flows.templates')}
           </span>
         </div>
-        <div className="space-y-0.5 px-1 pb-1.5">
+        <div className="space-y-1 px-1.5 pb-2">
           {(
             [
-              { kind: 'demo-data' as const, label: t('flows.templateDemoData') },
-              { kind: 'ping-info' as const, label: t('flows.templatePingInfo') },
+              {
+                kind: 'demo-data' as const,
+                label: t('flows.templateDemoData'),
+                hint: t('flows.templateDemoDataHint'),
+                icon: Database,
+              },
+              {
+                kind: 'ping-info' as const,
+                label: t('flows.templatePingInfo'),
+                hint: t('flows.templatePingInfoHint'),
+                icon: Globe,
+              },
             ] as const
-          ).map((item) => (
-            <button
-              key={item.kind}
-              type="button"
-              className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-[11px] text-foreground/90 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              onClick={() => void addTemplate(item.kind)}
-            >
-              <Plus className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
-              <span className="min-w-0 truncate font-medium">{item.label}</span>
-            </button>
-          ))}
+          ).map((item) => {
+            const Icon = item.icon
+            return (
+              <button
+                key={item.kind}
+                type="button"
+                className="group flex w-full items-start gap-2 rounded-md border border-border/50 bg-background/60 px-2 py-1.5 text-left transition-colors hover:border-border hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => void addTemplate(item.kind)}
+              >
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-border/60 bg-muted/40 text-muted-foreground transition-colors group-hover:text-foreground">
+                  <Icon className="h-3 w-3" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium text-[11px] text-foreground leading-4">
+                    {item.label}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[10px] text-muted-foreground leading-snug">
+                    {item.hint}
+                  </span>
+                </span>
+                <Plus
+                  className="mt-1 h-3 w-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                  aria-hidden
+                />
+              </button>
+            )
+          })}
         </div>
         <input
           ref={fileRef}

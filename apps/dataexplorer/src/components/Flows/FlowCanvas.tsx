@@ -55,11 +55,23 @@ function estimateFlowNodeSize(node: FlowNode): { width: number; height: number }
   const outputs = n.data.outputs?.length ?? 0
   const rows = Math.max(inputs, outputs, node.type === 'manual' ? 1 : 0, 1)
   const isCompact = node.type === 'note' || node.type === 'log'
-  const hasBody = inputs > 0 || outputs > 0 || node.type === 'manual' || node.type === 'note'
+  const noteText =
+    node.type === 'note'
+      ? (
+          (typeof node.data.config?.text === 'string' && node.data.config.text) ||
+          node.data.notes ||
+          ''
+        ).trim()
+      : ''
+  const hasBody = inputs > 0 || outputs > 0 || node.type === 'manual' || Boolean(noteText)
   const header = isCompact ? 36 : 48
-  const body = hasBody ? 16 + rows * 28 : 0
+  const body = noteText
+    ? 16 + Math.min(120, 28 + Math.ceil(noteText.length / 40) * 14)
+    : hasBody
+      ? 16 + rows * 28
+      : 0
   return {
-    width: isCompact ? 180 : 220,
+    width: node.type === 'note' ? 220 : isCompact ? 180 : 220,
     height: header + body,
   }
 }
@@ -117,6 +129,8 @@ function toRfNodes(
       type: 'flowNode',
       position: n.position,
       selected: n.id === selectedNodeId,
+      // Notes annotate; keep them under executable blocks if they overlap.
+      zIndex: n.type === 'note' ? 0 : 1,
       width: size.width,
       height: size.height,
       data: {

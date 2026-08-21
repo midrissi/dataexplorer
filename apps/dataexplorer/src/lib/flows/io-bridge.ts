@@ -155,10 +155,54 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
       return api.updateEntity(dataClass, key, fields)
     }
     case 'purge': {
-      const dataClass = String(payload.dataClass ?? '')
-      const filter = String(payload.filter ?? '')
-      if (!dataClass) throw new Error('purge requires dataClass')
-      return api.deleteManyEntities(dataClass, filter ? { filter } : {})
+      const modeRaw = String(payload.mode ?? '')
+      const mode =
+        modeRaw === 'query' || modeRaw === 'entitySet' || modeRaw === 'all'
+          ? modeRaw
+          : String(payload.entitySetId ?? '').trim()
+            ? 'entitySet'
+            : String(payload.filter ?? '').trim()
+              ? 'query'
+              : 'all'
+      const fromList = Array.isArray(payload.dataClasses)
+        ? payload.dataClasses.map((n) => String(n ?? '').trim()).filter(Boolean)
+        : []
+      const legacy = String(payload.dataClass ?? '').trim()
+      const dataClasses = [...new Set(fromList.length > 0 ? fromList : legacy ? [legacy] : [])]
+      if (dataClasses.length === 0) throw new Error('purge requires at least one dataclass')
+
+      const filter = String(payload.filter ?? '').trim()
+      const entitySetId = String(payload.entitySetId ?? '').trim()
+
+      if (mode === 'entitySet') {
+        if (!entitySetId) throw new Error('purge entitySet mode requires entitySetId')
+        if (dataClasses.length > 1) {
+          throw new Error('purge by entity set supports a single dataclass')
+        }
+      }
+      if (mode === 'query' && !filter) {
+        throw new Error('purge query mode requires a filter')
+      }
+
+      const results: unknown[] = []
+      let total = 0
+      for (const dataClass of dataClasses) {
+        const result =
+          mode === 'entitySet'
+            ? await api.deleteManyEntities(dataClass, { entitySetId })
+            : mode === 'query'
+              ? await api.deleteManyEntities(dataClass, { filter })
+              : await api.deleteManyEntities(dataClass)
+        results.push(result)
+        total += Number((result as { count?: number })?.count) || 0
+      }
+      return {
+        mode,
+        dataClasses,
+        deleted: true,
+        count: total,
+        results,
+      }
     }
     case 'query': {
       const dataClass = String(payload.dataClass ?? '')

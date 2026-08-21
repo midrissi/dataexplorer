@@ -14,6 +14,8 @@ export const flows = {
     templates: 'Modèles',
     templateDemoData: 'Données de démo',
     templatePingInfo: 'Ping $info',
+    templateDemoDataHint: 'dataInit.generate (voitures, réservations…)',
+    templatePingInfoHint: 'HTTP GET /rest/$info',
     palette: 'Nœuds',
     inspector: 'Inspecteur',
     block: 'Bloc',
@@ -37,6 +39,10 @@ export const flows = {
     runRequiresDesktopTrustedFolders:
       'Ce flux utilise des dossiers de confiance, disponibles uniquement dans l’app bureau ou mobile.',
     noFlowSelected: 'Sélectionnez ou créez un flux',
+    emptyCanvasTitle: 'Créez votre premier flux',
+    emptyCanvasDescription:
+      'Partir d’un canevas vide ou d’un modèle. Vous pourrez ensuite ajouter des blocs, les connecter et lancer le flux.',
+    emptyCanvasOrTemplates: 'Ou partir d’un modèle',
     emptyLibrary: 'Aucun flux enregistré pour cette base.',
     emptyLibraryTitle: 'Aucun flux pour l’instant',
     emptyLibraryDescription: 'Créez un flux vide ou partez d’un modèle ci-dessous.',
@@ -51,6 +57,10 @@ export const flows = {
     name: 'Nom',
     color: 'Couleur',
     notes: 'Notes',
+    noteMarkdown: 'Markdown',
+    noteMarkdownPlaceholder: 'Rédigez des notes en Markdown…',
+    noteMarkdownHint:
+      'Éditez en Markdown (coloration syntaxique). Passez en vue Markdown pour l’aperçu rendu.',
     disabled: 'Désactivé',
     breakpoint: 'Point d’arrêt',
     enableNode: 'Activer',
@@ -135,6 +145,8 @@ export const flows = {
     noPorts: 'Aucun port',
     portAccessHint:
       'Accès : {{nodes.id.output[0]}} ou {{nodes.id.stdout}}. Entrées : {{nodes.id.input[0]}} / nodes.id.inputs.in',
+    portsFixedHint:
+      'Les ports de ce bloc sont fixes. Seul Évaluer permet d’ajouter des entrées nommées.',
     lastResult: 'Dernier résultat',
     deleteNode: 'Supprimer le bloc',
     deleteNodeHint: 'Sélectionnez un bloc ou une arête, puis appuyez sur Suppr ou Retour arrière',
@@ -143,7 +155,19 @@ export const flows = {
     applyFields: 'Appliquer les champs au nœud',
     openInMethodExecutor: 'Ouvrir dans l’exécuteur de méthodes',
     openInHttpClient: 'Ouvrir dans le client HTTP',
-    purgeWarning: 'Supprime les entités correspondantes. Filtre vide = toute la dataclass.',
+    purgeWarning:
+      'Supprime des entités via REST. Choisissez requête, jeu d’entités ou dataclass entière — et une ou plusieurs dataclasses.',
+    purgeMode: 'Mode de purge',
+    purgeModeQuery: 'Depuis une requête (filtre)',
+    purgeModeEntitySet: 'Depuis une clé de jeu d’entités',
+    purgeModeAll: 'Dataclass entière',
+    purgeDataClasses: 'Dataclasses',
+    purgeAddDataClass: 'Ajouter une dataclass',
+    purgeRemoveDataClass: 'Retirer {name}',
+    purgeFilterPlaceholder: 'ex. name = "Acme"',
+    purgeEntitySetId: 'Clé du jeu d’entités',
+    purgeEntitySetPlaceholder: 'Id du jeu d’entités',
+    purgeAllHint: 'Supprime toutes les entités de chaque dataclass sélectionnée.',
     selectNodeHint: 'Sélectionnez un bloc sur le canevas pour éditer sa configuration.',
     selectHint: 'Sélectionnez un bloc ou une connexion sur le canevas.',
     edge: 'Connexion',
@@ -238,7 +262,7 @@ export const flows = {
       purge: {
         label: 'Purger',
         useCase: 'Supprimer des entités',
-        doc: 'Supprime les entités correspondant au filtre, ou toute la dataclass si le filtre est vide.',
+        doc: 'Supprime des entités par filtre, clé de jeu d’entités, ou dataclass entière — éventuellement sur plusieurs dataclasses.',
       },
       set: {
         label: 'Affecter',
@@ -277,8 +301,8 @@ export const flows = {
       },
       note: {
         label: 'Note',
-        useCase: 'Annotation sur le canevas',
-        doc: 'Documentation uniquement — ignorée à l’exécution.',
+        useCase: 'Annotation sur le canevas (Markdown)',
+        doc: 'Documentation uniquement — rédigez en Markdown ; ignorée à l’exécution.',
       },
       ai: {
         label: 'IA',

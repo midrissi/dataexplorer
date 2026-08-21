@@ -13,6 +13,8 @@ export function FlowInspectorSection({
   children,
   className,
   bodyClassName,
+  /** Stretch to parent height (dock layout); body scrolls or flexes inside. */
+  fill = false,
 }: {
   icon: LucideIcon
   title: string
@@ -20,12 +22,17 @@ export function FlowInspectorSection({
   children: ReactNode
   className?: string
   bodyClassName?: string
+  fill?: boolean
 }) {
   return (
     <div
-      className={cn('overflow-hidden rounded-md border border-border/60 bg-muted/10', className)}
+      className={cn(
+        'flex flex-col overflow-hidden rounded-md border border-border/60 bg-muted/10',
+        fill && 'h-full min-h-0',
+        className
+      )}
     >
-      <div className="flex h-7 items-center gap-1.5 border-border/50 border-b bg-muted/20 px-2">
+      <div className="flex h-7 shrink-0 items-center gap-1.5 border-border/50 border-b bg-muted/20 px-2">
         <Icon className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
         <span className="min-w-0 flex-1 truncate font-medium text-[11px]">{title}</span>
         {badge != null ? (
@@ -34,7 +41,11 @@ export function FlowInspectorSection({
           </span>
         ) : null}
       </div>
-      <div className={cn('space-y-2 p-2', bodyClassName)}>{children}</div>
+      <div
+        className={cn('min-h-0 p-2', fill ? 'flex flex-1 flex-col' : 'space-y-2', bodyClassName)}
+      >
+        {children}
+      </div>
     </div>
   )
 }

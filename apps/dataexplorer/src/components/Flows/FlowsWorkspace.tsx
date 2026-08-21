@@ -1,7 +1,5 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@4d/ui'
-import { GitBranch } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { EmptyPanel } from '~/components/EmptyPanel'
 import { ResizableHandle, ResizableVerticalHandle } from '~/components/ResizablePanel'
 import { useTranslation } from '~/i18n'
 import type { FlowNode, FlowNodeType } from '~/lib/flows/types'
@@ -37,6 +35,9 @@ export function FlowsWorkspace() {
   const doc = useActiveFlow()
   const run = useFlowRun()
   const updateSelectedFlow = useFlowsStore((s) => s.updateSelectedFlow)
+  const createFlow = useFlowsStore((s) => s.createFlow)
+  const addTemplate = useFlowsStore((s) => s.addTemplate)
+  const flows = useFlowsStore((s) => s.flows)
   const [ui, setUi] = useState(loadUi)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null)
@@ -195,6 +196,17 @@ export function FlowsWorkspace() {
     [patchUi]
   )
 
+  if (flows.length === 0) {
+    return (
+      <FlowsEmptyCanvas
+        onNewFlow={() => createFlow()}
+        onTemplate={(kind) => {
+          void addTemplate(kind)
+        }}
+      />
+    )
+  }
+
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex min-h-0 flex-1">
@@ -255,7 +267,7 @@ export function FlowsWorkspace() {
                   </div>
                   <TabsContent
                     value="inspector"
-                    className="mt-0 min-h-0 flex-1 overflow-hidden data-[state=inactive]:hidden"
+                    className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden"
                   >
                     <FlowInspector
                       node={selectedNode}
@@ -296,15 +308,9 @@ export function FlowsWorkspace() {
             </>
           ) : (
             <div className="flex flex-1 items-center justify-center p-6">
-              <EmptyPanel
-                icon={GitBranch}
-                badgeTone="muted"
-                title={t('flows.noFlowSelected')}
-                description={t('flows.emptyLibraryDescription')}
-                ghost="rows"
-                bordered
-                size="md"
-              />
+              <p className="max-w-xs text-center text-muted-foreground text-sm leading-relaxed">
+                {t('flows.noFlowSelected')}
+              </p>
             </div>
           )}
         </div>

@@ -173,7 +173,7 @@ export function FlowHttpNodeEditor({
               onChange={(raw) => setBody({ raw })}
               height={120}
               language={draft.body.rawLanguage === 'json' ? 'json' : 'plaintext'}
-              showLineNumbers={false}
+              showLineNumbers
               toolbar
               onBlur={flushNow}
             />

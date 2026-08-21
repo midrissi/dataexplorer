@@ -14,6 +14,8 @@ export const flows = {
     templates: 'Plantillas',
     templateDemoData: 'Datos demo',
     templatePingInfo: 'Ping $info',
+    templateDemoDataHint: 'dataInit.generate (coches, reservas…)',
+    templatePingInfoHint: 'HTTP GET /rest/$info',
     palette: 'Nodos',
     inspector: 'Inspector',
     block: 'Bloque',
@@ -37,6 +39,10 @@ export const flows = {
     runRequiresDesktopTrustedFolders:
       'Este flujo usa carpetas de confianza, disponibles solo en la app de escritorio o móvil.',
     noFlowSelected: 'Selecciona o crea un flujo',
+    emptyCanvasTitle: 'Crea tu primer flujo',
+    emptyCanvasDescription:
+      'Empieza en blanco o con una plantilla. Luego podrás añadir bloques, conectarlos y ejecutarlo.',
+    emptyCanvasOrTemplates: 'O empieza con una plantilla',
     emptyLibrary: 'Aún no hay flujos guardados para esta base.',
     emptyLibraryTitle: 'Aún no hay flujos',
     emptyLibraryDescription: 'Crea un flujo en blanco o empieza desde una plantilla abajo.',
@@ -51,6 +57,10 @@ export const flows = {
     name: 'Nombre',
     color: 'Color',
     notes: 'Notas',
+    noteMarkdown: 'Markdown',
+    noteMarkdownPlaceholder: 'Escribe notas en Markdown…',
+    noteMarkdownHint:
+      'Edita en Markdown (resaltado de sintaxis). Cambia a Markdown para la vista previa renderizada.',
     disabled: 'Desactivado',
     breakpoint: 'Punto de interrupción',
     enableNode: 'Activar',
@@ -135,6 +145,8 @@ export const flows = {
     noPorts: 'Sin puertos',
     portAccessHint:
       'Acceso: {{nodes.id.output[0]}} o {{nodes.id.stdout}}. Entradas: {{nodes.id.input[0]}} / nodes.id.inputs.in',
+    portsFixedHint:
+      'Los puertos de este bloque son fijos. Solo Evaluar permite añadir entradas con nombre.',
     lastResult: 'Último resultado',
     deleteNode: 'Eliminar bloque',
     deleteNodeHint: 'Selecciona un bloque o arista y pulsa Supr o Retroceso',
@@ -143,7 +155,19 @@ export const flows = {
     applyFields: 'Aplicar campos al nodo',
     openInMethodExecutor: 'Abrir en el ejecutor de métodos',
     openInHttpClient: 'Abrir en el cliente HTTP',
-    purgeWarning: 'Elimina entidades coincidentes. Filtro vacío = toda la dataclass.',
+    purgeWarning:
+      'Elimina entidades vía REST. Elige consulta, conjunto de entidades o dataclass completa — y una o más dataclasses.',
+    purgeMode: 'Modo de purga',
+    purgeModeQuery: 'Desde consulta (filtro)',
+    purgeModeEntitySet: 'Desde clave de conjunto de entidades',
+    purgeModeAll: 'Dataclass completa',
+    purgeDataClasses: 'Dataclasses',
+    purgeAddDataClass: 'Añadir dataclass',
+    purgeRemoveDataClass: 'Quitar {name}',
+    purgeFilterPlaceholder: 'p. ej. name = "Acme"',
+    purgeEntitySetId: 'Clave del conjunto de entidades',
+    purgeEntitySetPlaceholder: 'Id del conjunto de entidades',
+    purgeAllHint: 'Elimina todas las entidades de cada dataclass seleccionada.',
     selectNodeHint: 'Selecciona un bloque en el lienzo para editar su configuración.',
     selectHint: 'Selecciona un bloque o una conexión en el lienzo.',
     edge: 'Conexión',
@@ -237,7 +261,7 @@ export const flows = {
       purge: {
         label: 'Purgar',
         useCase: 'Eliminar entidades',
-        doc: 'Elimina entidades que coincidan con el filtro, o toda la dataclass si el filtro está vacío.',
+        doc: 'Elimina entidades por filtro, clave de conjunto de entidades o dataclass completa — opcionalmente en varias dataclasses.',
       },
       set: {
         label: 'Asignar',
@@ -276,8 +300,8 @@ export const flows = {
       },
       note: {
         label: 'Nota',
-        useCase: 'Anotación en el lienzo',
-        doc: 'Solo documentación — se omite en la ejecución.',
+        useCase: 'Anotación en el lienzo (Markdown)',
+        doc: 'Solo documentación — escribe Markdown; se omite en la ejecución.',
       },
       ai: {
         label: 'IA',

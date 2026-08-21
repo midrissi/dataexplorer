@@ -79,6 +79,15 @@ export type FlowBlockDefinition = {
   clientOnly?: boolean
   defaultConfig: () => Record<string, unknown>
   defaultPorts: () => { inputs: FlowPort[]; outputs: FlowPort[] }
+  /**
+   * How the inspector treats ports.
+   * - `none` — hide ports (e.g. note)
+   * - `fixed` — show defaults read-only (most blocks)
+   * - `inputs` — add/rename/remove inputs only (e.g. evaluate fan-in)
+   * - `full` — edit inputs and outputs
+   * @default 'fixed'
+   */
+  portsMode?: 'none' | 'fixed' | 'inputs' | 'full'
   icon: LucideIcon
   accent: FlowBlockAccent
   labelKey: string

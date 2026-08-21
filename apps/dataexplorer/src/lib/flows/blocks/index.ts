@@ -46,6 +46,11 @@ export function registerBuiltinFlowBlocks(options: { force?: boolean } = {}): vo
   builtinsRegistered = true
 }
 
+/** Re-register builtins so HMR picks up updated block definitions. */
+export function refreshBuiltinFlowBlocks(): void {
+  registerBuiltinFlowBlocks({ force: true })
+}
+
 /** Tests: clear registry and allow builtins to register again. */
 export function __resetBuiltinFlowBlocksForTests(): void {
   builtinsRegistered = false
@@ -53,6 +58,13 @@ export function __resetBuiltinFlowBlocksForTests(): void {
 }
 
 registerBuiltinFlowBlocks()
+
+// Vite HMR: keep the registry in sync with edited block modules.
+if (import.meta.hot) {
+  import.meta.hot.accept(() => {
+    refreshBuiltinFlowBlocks()
+  })
+}
 
 export {
   __resetFlowBlockRegistryForTests,

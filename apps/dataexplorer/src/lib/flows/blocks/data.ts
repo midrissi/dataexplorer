@@ -1,4 +1,5 @@
 import { Eraser, List, type LucideIcon, Pencil, PlusCircle, Sparkles } from 'lucide-react'
+import { resolvePurgeDataClasses, resolvePurgeMode } from '../purge-config'
 import { wrapSingleOutput } from '../ports'
 import type { CreateConfig, PurgeConfig, QueryConfig, UpdateConfig } from '../types'
 import { asConfig, asString, truncateSummary, tryParseJson } from './helpers'
@@ -132,24 +133,57 @@ export const queryBlock = makeDataBlock({
   },
 })
 
-export const purgeBlock = makeDataBlock({
+export const purgeBlock: FlowBlockDefinition = {
   type: 'purge',
+  category: 'data',
+  defaultConfig: () => ({
+    mode: 'query',
+    dataClasses: [],
+    dataClass: '',
+    filter: '',
+    entitySetId: '',
+  }),
+  defaultPorts: standardInOutPorts,
   icon: Eraser,
   accent: {
     bar: 'bg-destructive',
     chip: 'border-destructive/40 bg-destructive/10 text-destructive',
   },
-  defaultConfig: () => ({ dataClass: '', filter: '' }),
+  labelKey: 'flows.nodes.purge.label',
+  useCaseKey: 'flows.nodes.purge.useCase',
+  docKey: 'flows.nodes.purge.doc',
+  summary: (config) => {
+    const cfg = config as PurgeConfig
+    const classes = resolvePurgeDataClasses(cfg)
+    const mode = resolvePurgeMode(cfg)
+    const label = classes.length === 0 ? '' : classes.length === 1 ? classes[0]! : `${classes.length} dataclasses`
+    return truncateSummary(label ? `${mode}: ${label}` : mode)
+  },
+  configEntries: (config) => {
+    const cfg = config as PurgeConfig
+    const mode = resolvePurgeMode(cfg)
+    const classes = resolvePurgeDataClasses(cfg)
+    const entries: Array<{ key: string; value: string }> = [{ key: 'mode', value: mode }]
+    if (classes.length) entries.push({ key: 'dataClass', value: classes.join(', ') })
+    if (mode === 'query' && cfg.filter?.trim()) {
+      entries.push({ key: 'filter', value: String(cfg.filter) })
+    }
+    if (mode === 'entitySet' && cfg.entitySetId?.trim()) {
+      entries.push({ key: 'entitySetId', value: String(cfg.entitySetId) })
+    }
+    return entries
+  },
   execute: async (node, ctx) => {
     const cfg = asConfig<PurgeConfig>(node)
+    const mode = resolvePurgeMode(cfg)
+    const dataClasses = resolvePurgeDataClasses(cfg)
+    const filter = cfg.filter ? ctx.resolveStr(cfg.filter) : ''
+    const entitySetId = cfg.entitySetId ? ctx.resolveStr(cfg.entitySetId) : ''
     const res = await ctx.host.invokeIo({
       kind: 'purge',
-      payload: {
-        dataClass: cfg.dataClass,
-        filter: cfg.filter ? ctx.resolveStr(cfg.filter) : '',
-      },
+      payload: { mode, dataClasses, filter, entitySetId },
     })
     if (!res.ok) throw new Error(res.error ?? 'Purge failed')
     return { kind: 'output', result: wrapSingleOutput(node, res.result, ctx.ports) }
   },
-})
+}

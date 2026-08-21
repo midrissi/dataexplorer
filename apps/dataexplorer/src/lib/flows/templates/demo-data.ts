@@ -21,9 +21,13 @@ function node(
   }
 }
 
+const SETUP_NOTE = `Creates **Customer** and **Employee** rows over the **REST API** using \`$faker\` expressions.
+
+Edit flow variables \`customers\` / \`employees\` (or the Counts block) before running. Does **not** call \`dataInitSingleton.generate\` or read trusted folders.`
+
 /**
- * Local-only demo seed: trusted-folder CSVs + evaluate + generate (REST create).
- * No 4D method / singleton calls — requires desktop/mobile trusted folders.
+ * Demo seed via REST create (`generate` blocks + $faker).
+ * No 4D singleton methods and no trusted-folder / CSV steps.
  */
 export function createDemoDataFlow(): FlowDocument {
   const id = 'template-demo-data'
@@ -52,8 +56,8 @@ export function createDemoDataFlow(): FlowDocument {
     id,
     name: 'Demo data',
     description:
-      'Local seed: read CSVs from trusted folder alias “seed”, then generate Customer/Employee rows via expressions (no server methods). Desktop/mobile only.',
-    tags: ['template', 'seed', 'demo', 'local'],
+      'Create Customer/Employee rows via REST ($faker). No server singleton methods, no trusted folders.',
+    tags: ['template', 'seed', 'demo', 'rest'],
     updatedAt: new Date().toISOString(),
     variables: [
       { key: 'customers', value: '25' },
@@ -72,12 +76,11 @@ export function createDemoDataFlow(): FlowDocument {
       node(
         'hint',
         'note',
-        { x: col(0), y: row(1) },
+        { x: col(0), y: row(1.4) },
         {
           name: 'Setup',
-          notes:
-            'Add a trusted folder alias named “seed” pointing at your dataInit CSVs (firstnames.csv, lastnames.csv). Optional “photos” alias — enable the List photos block. Run on desktop/mobile; trusted files are unavailable in the web app.',
-          config: {},
+          notes: SETUP_NOTE,
+          config: { text: SETUP_NOTE },
         }
       ),
       node(
@@ -96,79 +99,12 @@ export function createDemoDataFlow(): FlowDocument {
         }
       ),
       node(
-        'listSeed',
-        'file',
-        { x: col(2), y: 0 },
-        {
-          name: 'List seed CSVs',
-          notes: 'Trusted folder alias “seed” (CSV files).',
-          config: {
-            template: '{{$files.seed | ext:csv}}',
-            mode: 'list',
-          },
-        }
-      ),
-      node(
-        'readFirstnames',
-        'file',
-        { x: col(3), y: 0 },
-        {
-          name: 'Read firstnames.csv',
-          config: {
-            template: '{{$files.seed/firstnames.csv}}',
-            mode: 'text',
-          },
-        }
-      ),
-      node(
-        'readLastnames',
-        'file',
-        { x: col(4), y: 0 },
-        {
-          name: 'Read lastnames.csv',
-          config: {
-            template: '{{$files.seed/lastnames.csv}}',
-            mode: 'text',
-          },
-        }
-      ),
-      node(
-        'prep',
-        'evaluate',
-        { x: col(5), y: 0 },
-        {
-          name: 'Prep from files',
-          notes: 'Parses CSV name lists and returns a small summary for the log.',
-          config: {
-            code: `const listing = Array.isArray(nodes.listSeed?.stdout)
-  ? nodes.listSeed.stdout
-  : Array.isArray(nodes.listSeed?.output?.[0])
-    ? nodes.listSeed.output[0]
-    : []
-const firstPayload = nodes.readFirstnames?.stdout ?? nodes.readFirstnames?.output?.[0]
-const lastPayload = nodes.readLastnames?.stdout ?? nodes.readLastnames?.output?.[0]
-const firstText = typeof firstPayload === 'string' ? firstPayload : String(firstPayload?.text ?? '')
-const lastText = typeof lastPayload === 'string' ? lastPayload : String(lastPayload?.text ?? '')
-const firstnames = firstText.split(/\\r?\\n/).map((s) => s.trim()).filter(Boolean)
-const lastnames = lastText.split(/\\r?\\n/).map((s) => s.trim()).filter(Boolean)
-if (firstnames.length === 0) throw new Error('firstnames.csv is empty — check trusted folder alias “seed”')
-if (lastnames.length === 0) throw new Error('lastnames.csv is empty — check trusted folder alias “seed”')
-return {
-  csvFiles: listing.length,
-  firstnames: firstnames.length,
-  lastnames: lastnames.length,
-  sample: { firstname: firstnames[0], lastname: lastnames[0] },
-}`,
-          },
-        }
-      ),
-      node(
         'genCustomers',
         'generate',
-        { x: col(6), y: 0 },
+        { x: col(2), y: 0 },
         {
           name: 'Generate customers',
-          notes: 'REST create with $faker expressions (local client, no 4D methods).',
+          notes: 'REST create with $faker expressions.',
           config: {
             dataClass: 'Customer',
             count: '{{vars.customers}}',
@@ -179,7 +115,7 @@ return {
       node(
         'genEmployees',
         'generate',
-        { x: col(7), y: 0 },
+        { x: col(3), y: 0 },
         {
           name: 'Generate employees',
           config: {
@@ -190,36 +126,17 @@ return {
         }
       ),
       node(
-        'listPhotos',
-        'file',
-        { x: col(7), y: row(1) },
-        {
-          name: 'List photos',
-          notes: 'Optional trusted folder alias “photos”. Enable when configured.',
-          disabled: true,
-          config: {
-            template: '{{$files.photos | ext:jpg}}',
-            mode: 'list',
-          },
-        }
-      ),
-      node(
         'summary',
         'evaluate',
-        { x: col(8), y: 0 },
+        { x: col(4), y: 0 },
         {
           name: 'Summary',
           config: {
             code: `const customers = nodes.genCustomers?.stdout ?? nodes.genCustomers?.output?.[0]
 const employees = nodes.genEmployees?.stdout ?? nodes.genEmployees?.output?.[0]
-const photosRaw = nodes.listPhotos?.stdout ?? nodes.listPhotos?.output?.[0]
-const photos = Array.isArray(photosRaw) ? photosRaw : []
-const prep = nodes.prep?.stdout ?? nodes.prep?.output?.[0]
 return {
-  prep,
   customersCreated: customers?.count ?? customers?.entities?.length ?? vars.customers,
   employeesCreated: employees?.count ?? employees?.entities?.length ?? vars.employees,
-  photoFiles: photos.length,
 }`,
           },
         }
@@ -227,11 +144,11 @@ return {
       node(
         'done',
         'log',
-        { x: col(9), y: 0 },
+        { x: col(5), y: 0 },
         {
           name: 'Done',
           config: {
-            message: 'Local demo seed finished: {{inputs.in}}',
+            message: 'REST demo seed finished: {{inputs.in}}',
             level: 'info',
           },
         }
@@ -242,53 +159,25 @@ return {
       {
         id: 'e1',
         source: 'params',
-        target: 'listSeed',
-        sourceHandle: 'stdout',
-        targetHandle: 'in',
-      },
-      {
-        id: 'e2',
-        source: 'listSeed',
-        target: 'readFirstnames',
-        sourceHandle: 'stdout',
-        targetHandle: 'in',
-      },
-      {
-        id: 'e3',
-        source: 'readFirstnames',
-        target: 'readLastnames',
-        sourceHandle: 'stdout',
-        targetHandle: 'in',
-      },
-      {
-        id: 'e4',
-        source: 'readLastnames',
-        target: 'prep',
-        sourceHandle: 'stdout',
-        targetHandle: 'in',
-      },
-      {
-        id: 'e5',
-        source: 'prep',
         target: 'genCustomers',
         sourceHandle: 'stdout',
         targetHandle: 'in',
       },
       {
-        id: 'e6',
+        id: 'e2',
         source: 'genCustomers',
         target: 'genEmployees',
         sourceHandle: 'stdout',
         targetHandle: 'in',
       },
       {
-        id: 'e7',
+        id: 'e3',
         source: 'genEmployees',
         target: 'summary',
         sourceHandle: 'stdout',
         targetHandle: 'in',
       },
-      { id: 'e8', source: 'summary', target: 'done', sourceHandle: 'stdout', targetHandle: 'in' },
+      { id: 'e4', source: 'summary', target: 'done', sourceHandle: 'stdout', targetHandle: 'in' },
     ],
   }
 }

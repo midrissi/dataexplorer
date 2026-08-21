@@ -14,6 +14,8 @@ export const flows = {
     templates: 'Templates',
     templateDemoData: 'Demo data',
     templatePingInfo: 'Ping $info',
+    templateDemoDataHint: 'dataInit.generate (cars, reservations, …)',
+    templatePingInfoHint: 'HTTP GET /rest/$info',
     palette: 'Nodes',
     inspector: 'Inspector',
     block: 'Block',
@@ -36,6 +38,10 @@ export const flows = {
     runRequiresDesktopTrustedFolders:
       'This flow uses trusted folders, which require the desktop or mobile app.',
     noFlowSelected: 'Select or create a flow',
+    emptyCanvasTitle: 'Build your first flow',
+    emptyCanvasDescription:
+      'Start with a blank canvas or open a template. You can add blocks, connect them, and run anytime.',
+    emptyCanvasOrTemplates: 'Or start from a template',
     emptyLibrary: 'No saved flows for this database yet.',
     emptyLibraryTitle: 'No flows yet',
     emptyLibraryDescription: 'Create a blank flow or start from a template below.',
@@ -50,6 +56,10 @@ export const flows = {
     name: 'Name',
     color: 'Color',
     notes: 'Notes',
+    noteMarkdown: 'Markdown',
+    noteMarkdownPlaceholder: 'Write notes in Markdown…',
+    noteMarkdownHint:
+      'Edit as Markdown (syntax highlighted). Switch to Markdown for the rendered preview.',
     disabled: 'Disabled',
     breakpoint: 'Breakpoint',
     enableNode: 'Enable',
@@ -134,6 +144,7 @@ export const flows = {
     noPorts: 'No ports',
     portAccessHint:
       'Access: {{nodes.id.output[0]}} or {{nodes.id.stdout}} (named). Inputs: {{nodes.id.input[0]}} / nodes.id.inputs.in',
+    portsFixedHint: 'Ports for this block are fixed. Only Evaluate lets you add named inputs.',
     lastResult: 'Last run result',
     deleteNode: 'Delete block',
     deleteNodeHint: 'Select a block or edge, then press Delete or Backspace',
@@ -142,7 +153,18 @@ export const flows = {
     applyFields: 'Apply fields to node',
     openInMethodExecutor: 'Open in Method Executor',
     openInHttpClient: 'Open in HTTP Client',
-    purgeWarning: 'Deletes matching entities. Empty filter deletes the entire dataclass.',
+    purgeWarning: 'Deletes entities via REST. Choose query, entity set, or entire dataclass — and one or more dataclasses.',
+    purgeMode: 'Purge mode',
+    purgeModeQuery: 'From query (filter)',
+    purgeModeEntitySet: 'From entity set key',
+    purgeModeAll: 'Full dataclass',
+    purgeDataClasses: 'Dataclasses',
+    purgeAddDataClass: 'Add dataclass',
+    purgeRemoveDataClass: 'Remove {name}',
+    purgeFilterPlaceholder: 'e.g. name = "Acme"',
+    purgeEntitySetId: 'Entity set key',
+    purgeEntitySetPlaceholder: 'Entity set id',
+    purgeAllHint: 'Deletes every entity in each selected dataclass.',
     selectNodeHint: 'Select a block on the canvas to edit its configuration.',
     selectHint: 'Select a block or connection on the canvas.',
     edge: 'Connection',
@@ -236,7 +258,7 @@ export const flows = {
       purge: {
         label: 'Purge',
         useCase: 'Delete entities',
-        doc: 'Deletes entities matching a filter, or the whole dataclass if the filter is empty.',
+        doc: 'Deletes entities by filter, entity set key, or entire dataclass — optionally across multiple dataclasses.',
       },
       set: {
         label: 'Set',
@@ -275,8 +297,8 @@ export const flows = {
       },
       note: {
         label: 'Note',
-        useCase: 'Canvas annotation',
-        doc: 'Documentation only — skipped during execution.',
+        useCase: 'Canvas annotation (Markdown)',
+        doc: 'Documentation only — write Markdown; skipped during execution.',
       },
       ai: {
         label: 'AI',

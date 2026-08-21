@@ -1,10 +1,11 @@
-import { Input, Label, Textarea } from '@4d/ui'
+import { Input, Label } from '@4d/ui'
 import { useAssistantLlmConfigured } from '~/hooks/useAssistantLlmConfigured'
 import { useTranslation } from '~/i18n'
 import type { FlowBlockEditorProps } from '~/lib/flows/blocks/types'
+import { FlowCodeEditor } from '../FlowCodeEditor'
 import { FlowInspectorField } from '../FlowInspectorSection'
 
-export function AiBlockEditor({ config, onChange }: FlowBlockEditorProps) {
+export function AiBlockEditor({ nodeId, config, onChange }: FlowBlockEditorProps) {
   const { t } = useTranslation()
   const llmConfigured = useAssistantLlmConfigured()
 
@@ -16,21 +17,23 @@ export function AiBlockEditor({ config, onChange }: FlowBlockEditorProps) {
         </p>
       ) : null}
       <FlowInspectorField label={t('flows.aiSystemPrompt')}>
-        <Textarea
-          className="min-h-16 text-[11px] leading-snug"
+        <FlowCodeEditor
+          language="markdown"
+          height={96}
+          path={`inmemory://flow-ai/${nodeId}-system.md`}
           value={String(config.systemPrompt ?? '')}
-          onChange={(e) => onChange({ ...config, systemPrompt: e.target.value })}
-          placeholder={t('flows.aiSystemPromptPlaceholder')}
-          disabled={!llmConfigured}
+          onChange={(systemPrompt) => onChange({ ...config, systemPrompt })}
+          className={!llmConfigured ? 'pointer-events-none opacity-60' : undefined}
         />
       </FlowInspectorField>
       <FlowInspectorField label={t('flows.aiPrompt')}>
-        <Textarea
-          className="min-h-24 font-mono text-[11px] leading-snug"
+        <FlowCodeEditor
+          language="markdown"
+          height={140}
+          path={`inmemory://flow-ai/${nodeId}-prompt.md`}
           value={String(config.prompt ?? '')}
-          onChange={(e) => onChange({ ...config, prompt: e.target.value })}
-          placeholder={t('flows.aiPromptPlaceholder')}
-          disabled={!llmConfigured}
+          onChange={(prompt) => onChange({ ...config, prompt })}
+          className={!llmConfigured ? 'pointer-events-none opacity-60' : undefined}
         />
       </FlowInspectorField>
       <FlowInspectorField label={t('flows.aiModel')}>

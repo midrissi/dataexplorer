@@ -107,6 +107,14 @@ type TextPreviewPanelProps = {
   initialMode?: TextPreviewMode
   /** Monaco language for Code mode (e.g. yaml, xml, sql). */
   language?: string
+  /**
+   * When set, Code mode is editable and `text` is controlled by the parent.
+   * Mode sniffing only runs when `text` is replaced from outside (new payload),
+   * not on every keystroke.
+   */
+  onChange?: (text: string) => void
+  /** Subset of view modes to show. @default all modes */
+  modes?: readonly TextPreviewMode[]
 }
 
 export function TextPreviewPanel({
@@ -115,38 +123,50 @@ export function TextPreviewPanel({
   className,
   initialMode,
   language: preferredLanguage,
+  onChange,
+  modes = TEXT_PREVIEW_MODES,
 }: TextPreviewPanelProps) {
   const { t } = useTranslation()
   const editorPrefs = useCodeEditorPrefs()
   const updateEditorPrefs = useUpdateCodeEditorPrefs()
+  const editable = typeof onChange === 'function'
+  const availableModes = useMemo(
+    () => TEXT_PREVIEW_MODES.filter((id) => modes.includes(id)),
+    [modes]
+  )
   const suggested = useMemo(() => detectTextPreviewMode(text), [text])
-  const [mode, setMode] = useState<TextPreviewMode>(initialMode ?? suggested)
+  const [mode, setMode] = useState<TextPreviewMode>(() => {
+    const initial = initialMode ?? suggested
+    return availableModes.includes(initial) ? initial : (availableModes[0] ?? 'code')
+  })
   const [seenText, setSeenText] = useState(text)
   const [seenInitialMode, setSeenInitialMode] = useState(initialMode)
 
-  // New payload → re-sniff mode (unless parent pinned initialMode once).
+  // New payload → re-sniff mode (unless parent pinned initialMode / editable typing).
   if (text !== seenText) {
     setSeenText(text)
-    setMode(initialMode ?? detectTextPreviewMode(text))
+    if (!editable) {
+      const next = initialMode ?? detectTextPreviewMode(text)
+      setMode(availableModes.includes(next) ? next : (availableModes[0] ?? 'code'))
+    }
   }
   // Parent format change should update the preview tab even when text shape is similar.
   if (initialMode !== seenInitialMode) {
     setSeenInitialMode(initialMode)
-    if (initialMode) setMode(initialMode)
+    if (initialMode && availableModes.includes(initialMode)) setMode(initialMode)
   }
 
   const jsonValue = useMemo(() => tryParseJson(text), [text])
   const csvTable = useMemo(() => (mode === 'csv' ? parseCsv(text) : null), [mode, text])
-  const language = monacoLanguageForText(text, mode, preferredLanguage)
+  const language = monacoLanguageForText(text, mode === 'code' ? 'code' : mode, preferredLanguage)
   const htmlSrcDoc = useMemo(
     () => (mode === 'html' ? htmlPreviewDocument(text, baseUrl) : ''),
     [baseUrl, mode, text]
   )
 
   useEffect(() => {
-    // Keep mode valid if somehow unset
-    if (!TEXT_PREVIEW_MODES.includes(mode)) setMode('code')
-  }, [mode])
+    if (!availableModes.includes(mode)) setMode(availableModes[0] ?? 'code')
+  }, [availableModes, mode])
 
   const modeLabel = (id: TextPreviewMode) => {
     switch (id) {
@@ -187,7 +207,7 @@ export function TextPreviewPanel({
           {t('httpClient.textPreviewMode')}
         </span>
         <div className="flex flex-1 flex-wrap items-center gap-0.5">
-          {TEXT_PREVIEW_MODES.map((id) => (
+          {availableModes.map((id) => (
             <button
               key={id}
               type="button"
@@ -216,7 +236,8 @@ export function TextPreviewPanel({
           <CodeEditor
             value={text}
             language={language}
-            readOnly
+            readOnly={!editable}
+            onChange={editable ? onChange : undefined}
             height="100%"
             showLineNumbers
             toolbar
@@ -243,7 +264,13 @@ export function TextPreviewPanel({
 
         {mode === 'markdown' ? (
           <div className="h-full overflow-auto bg-background px-4 py-3">
-            <Markdown>{text}</Markdown>
+            {text.trim() ? (
+              <Markdown density="compact">{text}</Markdown>
+            ) : (
+              <p className="text-muted-foreground text-xs">
+                {t('httpClient.textPreviewMarkdownEmpty')}
+              </p>
+            )}
           </div>
         ) : null}
 

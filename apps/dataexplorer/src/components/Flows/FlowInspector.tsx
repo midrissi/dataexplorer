@@ -1,4 +1,4 @@
-import { Button, cn, Input, ScrollArea, Switch, Textarea, useConfirm } from '@4d/ui'
+import { Button, cn, Input, ScrollArea, Switch, useConfirm } from '@4d/ui'
 import { CodeEditor } from '@4d/ui/code-editor'
 import { Box, Cable, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
@@ -17,6 +17,8 @@ import type { FlowDocument, FlowEdge, FlowNode, FlowPort } from '~/lib/flows/typ
 import { useFlowRun } from '~/store/flows'
 import { useCodeEditorPrefs, useUpdateCodeEditorPrefs } from '~/store/settings'
 import { attachFlowBlockEditors } from './blocks/attach-editors'
+import { NoteBlockEditor } from './blocks/NoteBlockEditor'
+import { FlowCodeEditor, FlowJsonObjectEditor } from './FlowCodeEditor'
 import { FlowHttpNodeEditor } from './FlowHttpNodeEditor'
 import { FlowInspectorEdge } from './FlowInspectorEdge'
 import { FlowInspectorPortList } from './FlowInspectorPortList'
@@ -168,7 +170,12 @@ export function FlowInspector({
   const outputs = node.data.outputs?.length ? node.data.outputs : defaults.outputs
   const lastResult = run?.flowId === document.id ? run.nodeOutputs[node.id] : undefined
   const blockDef = getFlowBlock(node.type)
-  const ConfigEditor = blockDef?.ConfigEditor
+  // Prefer live registry editor; fall back to note editor so HMR can't leave notes blank.
+  const ConfigEditor =
+    blockDef?.ConfigEditor ?? (node.type === 'note' ? NoteBlockEditor : undefined)
+  const portsMode =
+    blockDef?.portsMode ??
+    (node.type === 'note' ? 'none' : node.type === 'evaluate' ? 'inputs' : 'fixed')
   const TypeIcon = FLOW_NODE_ICONS[node.type]
   const typeAccent = FLOW_NODE_ACCENT[node.type]
   const typeLabel = t(flowNodeTypeLabelKey(node.type))
@@ -218,6 +225,8 @@ export function FlowInspector({
     <FlowInspectorSection
       icon={Box}
       title={t('flows.block')}
+      fill={isDock}
+      bodyClassName={isDock ? 'gap-2 overflow-y-auto' : 'space-y-2'}
       badge={
         <span className="inline-flex items-center gap-1">
           <TypeIcon className="h-2.5 w-2.5" aria-hidden />
@@ -324,55 +333,102 @@ export function FlowInspector({
     </FlowInspectorSection>
   )
 
-  const ports = (
-    <FlowInspectorSection
-      icon={Cable}
-      title={t('flows.portsSection')}
-      badge={inputs.length + outputs.length}
-      bodyClassName="space-y-2"
-    >
-      <FlowInspectorPortList
-        label={t('flows.inputs')}
-        ports={inputs}
-        onChange={(next) => patchData({ inputs: sanitizePorts(next) })}
-      />
-      <div className="border-border/40 border-t" />
-      <FlowInspectorPortList
-        label={t('flows.outputs')}
-        ports={outputs}
-        onChange={(next) => patchData({ outputs: sanitizePorts(next) })}
-      />
-      <p className="text-[10px] text-muted-foreground/80 leading-snug">
-        {t('flows.portAccessHint')}
-      </p>
-    </FlowInspectorSection>
-  )
+  const portsEditableInputs = portsMode === 'inputs' || portsMode === 'full'
+  const portsEditableOutputs = portsMode === 'full'
 
+  const ports =
+    portsMode === 'none' ? null : (
+      <FlowInspectorSection
+        icon={Cable}
+        title={t('flows.portsSection')}
+        fill={isDock}
+        badge={inputs.length + outputs.length}
+        bodyClassName={cn('space-y-2', isDock && 'overflow-y-auto')}
+      >
+        <FlowInspectorPortList
+          label={t('flows.inputs')}
+          ports={inputs}
+          editable={portsEditableInputs}
+          onChange={(next) => patchData({ inputs: sanitizePorts(next) })}
+        />
+        <div className="border-border/40 border-t" />
+        <FlowInspectorPortList
+          label={t('flows.outputs')}
+          ports={outputs}
+          editable={portsEditableOutputs}
+          onChange={(next) => patchData({ outputs: sanitizePorts(next) })}
+        />
+        {portsEditableInputs || portsEditableOutputs ? (
+          <p className="text-[10px] text-muted-foreground/80 leading-snug">
+            {t('flows.portAccessHint')}
+          </p>
+        ) : (
+          <p className="text-[10px] text-muted-foreground/80 leading-snug">
+            {t('flows.portsFixedHint')}
+          </p>
+        )}
+      </FlowInspectorSection>
+    )
+
+  const configFillsEditor = isDock && (node.type === 'evaluate' || Boolean(ConfigEditor))
   const config = (
     <FlowInspectorSection
       icon={SlidersHorizontal}
       title={t('flows.config')}
+      fill={isDock}
       badge={
         <span className="inline-flex items-center gap-1 normal-case">
           <TypeIcon className="h-2.5 w-2.5" aria-hidden />
           {typeLabel}
         </span>
       }
-      bodyClassName="space-y-2"
+      bodyClassName={cn(
+        'space-y-2',
+        isDock && (configFillsEditor ? 'min-h-0 gap-2 overflow-hidden' : 'gap-2 overflow-y-auto')
+      )}
     >
       {ConfigEditor ? (
-        <ConfigEditor
-          nodeId={node.id}
-          config={node.data.config}
-          onChange={(next) => replaceConfig(next)}
-        />
+        <div
+          className={cn(
+            isDock && 'flex min-h-0 flex-1 flex-col overflow-hidden',
+            !isDock && 'min-w-0'
+          )}
+        >
+          {' '}
+          <ConfigEditor
+            nodeId={node.id}
+            config={
+              node.type === 'note' &&
+              !(typeof node.data.config.text === 'string' && node.data.config.text.trim()) &&
+              node.data.notes
+                ? { ...node.data.config, text: node.data.notes }
+                : node.data.config
+            }
+            onChange={(next) => {
+              if (node.type === 'note') {
+                const text = typeof next.text === 'string' ? next.text : ''
+                onChange({
+                  ...node,
+                  data: { ...node.data, config: next, notes: text },
+                })
+                return
+              }
+              replaceConfig(next)
+            }}
+          />
+        </div>
       ) : null}
       {!ConfigEditor && node.type === 'evaluate' ? (
-        <div className="space-y-1">
-          <p className="text-[10px] text-muted-foreground leading-snug">
+        <div className={cn('space-y-1', isDock && 'flex min-h-0 flex-1 flex-col')}>
+          <p className="shrink-0 text-[10px] text-muted-foreground leading-snug">
             {t('flows.evaluateHint')}
           </p>
-          <div className="h-44 overflow-hidden rounded border border-border/50">
+          <div
+            className={cn(
+              'overflow-hidden rounded border border-border/50',
+              isDock ? 'min-h-0 flex-1' : 'h-44'
+            )}
+          >
             <CodeEditor
               language="typescript"
               value={String(node.data.config.code ?? '')}
@@ -380,6 +436,10 @@ export function FlowInspector({
               editorPrefs={prefs}
               onEditorPrefsChange={updatePrefs}
               path={`inmemory://flow-evaluate/${node.id}.ts`}
+              height={isDock ? '100%' : 176}
+              showLineNumbers
+              toolbar
+              padding={{ top: 8, bottom: 48 }}
               onMount={(_editor, monaco) => {
                 try {
                   const ts = (
@@ -503,30 +563,12 @@ export function FlowInspector({
           </FlowInspectorField>
         </div>
       ) : null}
-      {!ConfigEditor && node.type === 'purge' ? (
-        <div className="space-y-2">
-          <p className="text-[10px] text-amber-700 leading-snug dark:text-amber-300">
-            {t('flows.purgeWarning')}
-          </p>
-          <DataclassField
-            value={String(node.data.config.dataClass ?? '')}
-            onChange={(v) => patchConfig({ dataClass: v })}
-          />
-          <FlowInspectorField label={t('flows.queryFilter')}>
-            <Input
-              className="h-7 font-mono text-[11px]"
-              placeholder={t('flows.queryFilter')}
-              value={String(node.data.config.filter ?? '')}
-              onChange={(e) => patchConfig({ filter: e.target.value })}
-            />
-          </FlowInspectorField>
-        </div>
-      ) : null}
       {!ConfigEditor && node.type === 'set' ? (
         <FlowInspectorField label={t('flows.setAssignments')}>
-          <Textarea
-            className="min-h-20 font-mono text-[11px]"
-            placeholder='{"key":"value"} or assignments'
+          <FlowCodeEditor
+            language="json"
+            height={isDock ? 220 : 160}
+            path={`inmemory://flow-set/${node.id}.json`}
             value={
               node.data.config.value !== undefined
                 ? typeof node.data.config.value === 'string'
@@ -534,19 +576,19 @@ export function FlowInspector({
                   : JSON.stringify(node.data.config.value, null, 2)
                 : JSON.stringify(node.data.config.assignments ?? [], null, 2)
             }
-            onChange={(e) => {
+            onChange={(raw) => {
               try {
-                const parsed = JSON.parse(e.target.value)
+                const parsed = JSON.parse(raw)
                 if (Array.isArray(parsed)) patchConfig({ assignments: parsed, value: undefined })
                 else patchConfig({ value: parsed, assignments: undefined })
               } catch {
-                patchConfig({ value: e.target.value })
+                patchConfig({ value: raw })
               }
             }}
           />
         </FlowInspectorField>
       ) : null}
-      {!ConfigEditor && (node.type === 'manual' || node.type === 'note') ? (
+      {!ConfigEditor && node.type === 'manual' ? (
         <p className="text-[10px] text-muted-foreground">
           {t('flows.nodeType')}: {typeLabel}
         </p>
@@ -571,24 +613,16 @@ export function FlowInspector({
         'note',
       ].includes(node.type) ? (
         <FlowInspectorField label={t('flows.config')}>
-          <Textarea
-            className="min-h-25 font-mono text-[11px]"
-            value={JSON.stringify(node.data.config ?? {}, null, 2)}
-            onChange={(e) => {
-              try {
-                const parsed = JSON.parse(e.target.value)
-                if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-                  replaceConfig(parsed as Record<string, unknown>)
-                }
-              } catch {
-                /* keep typing */
-              }
-            }}
+          <FlowJsonObjectEditor
+            height={isDock ? 220 : 160}
+            path={`inmemory://flow-config/${node.id}.json`}
+            value={(node.data.config ?? {}) as Record<string, unknown>}
+            onValidChange={(next) => replaceConfig(next)}
           />
         </FlowInspectorField>
       ) : null}
       {lastResult !== undefined ? (
-        <div className="space-y-1 border-border/40 border-t pt-2">
+        <div className="shrink-0 space-y-1 border-border/40 border-t pt-2">
           <span className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
             {t('flows.lastResult')}
           </span>
@@ -606,13 +640,18 @@ export function FlowInspector({
     return (
       <>
         <ConfirmDialog />
-        <ScrollArea className="h-full min-h-0">
-          <div className="grid gap-2 p-2 md:grid-cols-[minmax(220px,260px)_minmax(200px,240px)_1fr]">
-            {meta}
-            {ports}
-            {config}
-          </div>
-        </ScrollArea>
+        <div
+          className={cn(
+            'grid h-full min-h-0 gap-2 p-2',
+            ports
+              ? 'md:grid-cols-[minmax(220px,260px)_minmax(200px,240px)_minmax(0,1fr)]'
+              : 'md:grid-cols-[minmax(220px,280px)_minmax(0,1fr)]'
+          )}
+        >
+          {meta}
+          {ports}
+          {config}
+        </div>
       </>
     )
   }

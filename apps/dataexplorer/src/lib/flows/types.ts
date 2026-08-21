@@ -237,9 +237,23 @@ export type UpdateConfig = {
   fields?: Record<string, unknown>
 }
 
+export type PurgeMode = 'query' | 'entitySet' | 'all'
+
 export type PurgeConfig = {
-  dataClass: string
+  /**
+   * How to select entities:
+   * - `query` — 4D REST filter (required non-empty)
+   * - `entitySet` — delete by entity set key (single dataclass)
+   * - `all` — entire dataclass
+   * When omitted, inferred from legacy `filter` / `entitySetId` (empty filter ⇒ all).
+   */
+  mode?: PurgeMode
+  /** @deprecated Prefer `dataClasses` — still read for older flows. */
+  dataClass?: string
+  /** One or more dataclasses to purge (sequential REST deletes). */
+  dataClasses?: string[]
   filter?: string
+  entitySetId?: string
 }
 
 export type QueryConfig = {

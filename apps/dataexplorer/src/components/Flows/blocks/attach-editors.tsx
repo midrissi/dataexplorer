@@ -3,6 +3,8 @@ import type { FlowBlockEditorProps } from '~/lib/flows/blocks/types'
 import { FlowHttpNodeEditor } from '../FlowHttpNodeEditor'
 import { FlowMethodNodeEditor } from '../FlowMethodNodeEditor'
 import { AiBlockEditor } from './AiBlockEditor'
+import { NoteBlockEditor } from './NoteBlockEditor'
+import { PurgeBlockEditor } from './PurgeBlockEditor'
 
 function MethodConfigEditor({ nodeId, config, onChange }: FlowBlockEditorProps) {
   return (
@@ -28,9 +30,7 @@ let attached = false
 
 /** Wire React config editors onto registered block definitions (call once at UI bootstrap). */
 export function attachFlowBlockEditors(): void {
-  if (attached) return
-  attached = true
-
+  // Always (re)assign editors so HMR / late registration still picks them up.
   const method = getFlowBlock('method')
   if (method) method.ConfigEditor = MethodConfigEditor
 
@@ -39,4 +39,17 @@ export function attachFlowBlockEditors(): void {
 
   const ai = getFlowBlock('ai')
   if (ai) ai.ConfigEditor = AiBlockEditor
+
+  const note = getFlowBlock('note')
+  if (note) note.ConfigEditor = NoteBlockEditor
+
+  const purge = getFlowBlock('purge')
+  if (purge) purge.ConfigEditor = PurgeBlockEditor
+
+  attached = true
+}
+
+/** @internal — whether editors have been wired at least once (tests / diagnostics). */
+export function __flowBlockEditorsAttached(): boolean {
+  return attached
 }

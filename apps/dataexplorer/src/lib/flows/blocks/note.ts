@@ -6,7 +6,8 @@ export const noteBlock: FlowBlockDefinition = {
   type: 'note',
   category: 'misc',
   executable: false,
-  defaultConfig: () => ({}),
+  portsMode: 'none',
+  defaultConfig: () => ({ text: '' }),
   defaultPorts: () => ({ inputs: [], outputs: [] }),
   icon: StickyNote,
   accent: {

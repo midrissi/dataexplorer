@@ -6,6 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  Markdown,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -233,6 +234,8 @@ function NodeTypeIcon({
   chipClassName: string
 }) {
   const fields = flowNodeMainConfig(nodeType, config, notes)
+  const noteMarkdown =
+    nodeType === 'note' ? (fields.find((f) => f.key === 'text')?.value ?? notes ?? '').trim() : ''
 
   return (
     <Tooltip>
@@ -257,7 +260,11 @@ function NodeTypeIcon({
           />
         </button>
       </TooltipTrigger>
-      <TooltipContent side="top" sideOffset={6} className="max-w-[280px] p-2.5">
+      <TooltipContent
+        side="top"
+        sideOffset={6}
+        className={cn('p-2.5', noteMarkdown ? 'max-w-[360px]' : 'max-w-[280px]')}
+      >
         <div className="space-y-1.5">
           <div className="font-medium text-[11px] text-foreground">{typeLabel}</div>
           <dl className="grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-1 text-[11px]">
@@ -265,16 +272,23 @@ function NodeTypeIcon({
               <dt className="text-muted-foreground">{t('flows.blockId')}</dt>
               <dd className="break-all font-mono text-foreground">{nodeId}</dd>
             </div>
-            {fields.map(({ key, value }) => (
-              <div key={key} className="contents">
-                <dt className="text-muted-foreground">{configFieldLabel(t, key)}</dt>
-                <dd className="break-all font-mono text-foreground">
-                  {value.length > 200 ? `${value.slice(0, 199)}…` : value}
-                </dd>
-              </div>
-            ))}
+            {noteMarkdown
+              ? null
+              : fields.map(({ key, value }) => (
+                  <div key={key} className="contents">
+                    <dt className="text-muted-foreground">{configFieldLabel(t, key)}</dt>
+                    <dd className="break-all font-mono text-foreground">
+                      {value.length > 200 ? `${value.slice(0, 199)}…` : value}
+                    </dd>
+                  </div>
+                ))}
           </dl>
-          {fields.length === 0 ? (
+          {noteMarkdown ? (
+            <div className="max-h-64 overflow-auto border-border/50 border-t pt-1.5 text-left">
+              <Markdown density="compact">{noteMarkdown}</Markdown>
+            </div>
+          ) : null}
+          {!noteMarkdown && fields.length === 0 ? (
             <p className="text-[11px] text-muted-foreground">{t('flows.emptyNodeConfig')}</p>
           ) : null}
         </div>
@@ -380,7 +394,11 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
   const isCompact = data.nodeType === 'note' || data.nodeType === 'log'
   const isStart = data.nodeType === 'manual'
   const hasPorts = inputs.length > 0 || outputs.length > 0
-  const showBody = hasPorts || isStart || data.nodeType === 'note'
+  const noteMarkdown =
+    data.nodeType === 'note'
+      ? ((typeof data.config?.text === 'string' && data.config.text) || data.notes || '').trim()
+      : ''
+  const showBody = hasPorts || isStart || Boolean(noteMarkdown)
   const nodeResult = flowRun?.nodeOutputs?.[id]
   const showPortRuntime =
     Boolean(data.breakpoint) ||
@@ -395,7 +413,11 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
     <div
       className={cn(
         'group relative rounded-lg border bg-card shadow-sm',
-        isCompact ? 'min-w-[140px] max-w-[220px]' : 'min-w-[180px] max-w-[260px]',
+        isCompact
+          ? data.nodeType === 'note'
+            ? 'min-w-[160px] max-w-[280px]'
+            : 'min-w-[140px] max-w-[220px]'
+          : 'min-w-[180px] max-w-[260px]',
         selected && 'border-primary ring-2 ring-primary/35',
         data.disabled && 'opacity-50',
         run === 'running' && 'border-primary/60',
@@ -403,7 +425,7 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
         run === 'error' && 'border-destructive',
         run === 'paused' && 'ring-2 ring-amber-500/70',
         run === 'skipped' && 'opacity-40',
-        data.nodeType === 'note' && 'border-amber-500/25 bg-amber-500/5'
+        data.nodeType === 'note' && 'border-amber-500/35 bg-card'
       )}
       style={data.color && !selected ? { borderColor: data.color } : undefined}
       aria-current={run === 'running' ? 'step' : undefined}
@@ -483,107 +505,121 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
       {showBody ? (
         <div
           className={cn(
-            'flex items-start justify-between gap-2 pr-2.5 pl-3',
-            isCompact ? 'py-1' : 'py-1.5'
+            'pr-2.5 pl-3',
+            noteMarkdown && !hasPorts
+              ? isCompact
+                ? 'py-1.5'
+                : 'py-2'
+              : cn('flex items-start justify-between gap-2', isCompact ? 'py-1' : 'py-1.5')
           )}
         >
-          <div className="flex min-w-0 flex-col justify-center gap-0">
-            {inputs.map((port, i) => {
-              const runtimeProps = {
-                showRuntime: showPortRuntime,
-                runtimeValue: portRuntimeValue(nodeResult, 'input', port, i),
-              }
-              return (
-                <div key={`in-${port.name}`} className="relative flex h-5 items-center">
-                  <PortTooltip
-                    side="left"
-                    t={t}
-                    nodeId={id}
-                    port={port}
-                    direction="input"
-                    index={i}
-                    {...runtimeProps}
-                  >
-                    <Handle
-                      type="target"
-                      position={Position.Left}
-                      id={port.name}
-                      aria-label={portLabel(t, port)}
-                      className={cn(HANDLE_BASE, '!-left-1.5')}
-                    />
-                  </PortTooltip>
-                  <PortTooltip
-                    side="left"
-                    t={t}
-                    nodeId={id}
-                    port={port}
-                    direction="input"
-                    index={i}
-                    {...runtimeProps}
-                  >
-                    <span className="flex h-5 min-w-0 cursor-default items-center truncate text-left text-[10px] text-muted-foreground leading-none hover:text-foreground">
-                      {portLabel(t, port)}
-                    </span>
-                  </PortTooltip>
-                </div>
-              )
-            })}
-            {isStart && inputs.length === 0 ? (
-              <div className="flex h-5 items-center text-[10px] text-muted-foreground">
-                {t('flows.startHint')}
+          {noteMarkdown && !hasPorts ? (
+            <div className="max-h-36 overflow-hidden text-left">
+              <Markdown density="compact" className="text-[11px] leading-snug">
+                {noteMarkdown}
+              </Markdown>
+            </div>
+          ) : (
+            <>
+              <div className="flex min-w-0 flex-col justify-center gap-0">
+                {inputs.map((port, i) => {
+                  const runtimeProps = {
+                    showRuntime: showPortRuntime,
+                    runtimeValue: portRuntimeValue(nodeResult, 'input', port, i),
+                  }
+                  return (
+                    <div key={`in-${port.name}`} className="relative flex h-5 items-center">
+                      <PortTooltip
+                        side="left"
+                        t={t}
+                        nodeId={id}
+                        port={port}
+                        direction="input"
+                        index={i}
+                        {...runtimeProps}
+                      >
+                        <Handle
+                          type="target"
+                          position={Position.Left}
+                          id={port.name}
+                          aria-label={portLabel(t, port)}
+                          className={cn(HANDLE_BASE, '!-left-1.5')}
+                        />
+                      </PortTooltip>
+                      <PortTooltip
+                        side="left"
+                        t={t}
+                        nodeId={id}
+                        port={port}
+                        direction="input"
+                        index={i}
+                        {...runtimeProps}
+                      >
+                        <span className="flex h-5 min-w-0 cursor-default items-center truncate text-left text-[10px] text-muted-foreground leading-none hover:text-foreground">
+                          {portLabel(t, port)}
+                        </span>
+                      </PortTooltip>
+                    </div>
+                  )
+                })}
+                {isStart && inputs.length === 0 ? (
+                  <div className="flex h-5 items-center text-[10px] text-muted-foreground">
+                    {t('flows.startHint')}
+                  </div>
+                ) : null}
               </div>
-            ) : null}
-          </div>
 
-          <div className="flex min-w-0 flex-col items-end justify-center gap-0">
-            {outputs.map((port, i) => {
-              const runtimeProps = {
-                showRuntime: showPortRuntime,
-                runtimeValue: portRuntimeValue(nodeResult, 'output', port, i),
-              }
-              return (
-                <div
-                  key={`out-${port.name}`}
-                  className="relative flex h-5 w-full items-center justify-end"
-                >
-                  <PortTooltip
-                    side="right"
-                    t={t}
-                    nodeId={id}
-                    port={port}
-                    direction="output"
-                    index={i}
-                    {...runtimeProps}
-                  >
-                    <span className="flex h-5 min-w-0 cursor-default items-center justify-end truncate text-right text-[10px] text-muted-foreground leading-none hover:text-foreground">
-                      {portLabel(t, port)}
-                    </span>
-                  </PortTooltip>
-                  <PortTooltip
-                    side="right"
-                    t={t}
-                    nodeId={id}
-                    port={port}
-                    direction="output"
-                    index={i}
-                    {...runtimeProps}
-                  >
-                    <Handle
-                      type="source"
-                      position={Position.Right}
-                      id={port.name}
-                      aria-label={portLabel(t, port)}
-                      className={cn(
-                        HANDLE_BASE,
-                        '!-right-1.5',
-                        outputHandleClass(data.nodeType, port.name)
-                      )}
-                    />
-                  </PortTooltip>
-                </div>
-              )
-            })}
-          </div>
+              <div className="flex min-w-0 flex-col items-end justify-center gap-0">
+                {outputs.map((port, i) => {
+                  const runtimeProps = {
+                    showRuntime: showPortRuntime,
+                    runtimeValue: portRuntimeValue(nodeResult, 'output', port, i),
+                  }
+                  return (
+                    <div
+                      key={`out-${port.name}`}
+                      className="relative flex h-5 w-full items-center justify-end"
+                    >
+                      <PortTooltip
+                        side="right"
+                        t={t}
+                        nodeId={id}
+                        port={port}
+                        direction="output"
+                        index={i}
+                        {...runtimeProps}
+                      >
+                        <span className="flex h-5 min-w-0 cursor-default items-center justify-end truncate text-right text-[10px] text-muted-foreground leading-none hover:text-foreground">
+                          {portLabel(t, port)}
+                        </span>
+                      </PortTooltip>
+                      <PortTooltip
+                        side="right"
+                        t={t}
+                        nodeId={id}
+                        port={port}
+                        direction="output"
+                        index={i}
+                        {...runtimeProps}
+                      >
+                        <Handle
+                          type="source"
+                          position={Position.Right}
+                          id={port.name}
+                          aria-label={portLabel(t, port)}
+                          className={cn(
+                            HANDLE_BASE,
+                            '!-right-1.5',
+                            outputHandleClass(data.nodeType, port.name)
+                          )}
+                        />
+                      </PortTooltip>
+                    </div>
+                  )
+                })}
+              </div>
+            </>
+          )}
         </div>
       ) : null}
     </div>

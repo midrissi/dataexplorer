@@ -211,14 +211,26 @@ const HORIZONTAL_ROW_GAP = 130
 /**
  * Synchronous left→right layered layout (no ELK). Used for templates so create
  * never waits on the worker and edges stay horizontal by default.
+ *
+ * Annotation / orphan nodes (no edges — typically notes) keep their author
+ * offset relative to the primary root so they are not stacked on top of Start.
  */
 export function layoutFlowDocumentHorizontal(doc: FlowDocument): FlowDocument {
   if (doc.nodes.length === 0) return doc
 
   const nodes = doc.nodes.map((n) => ensureNodePorts(n))
+  const originalPos = new Map(nodes.map((n) => [n.id, { ...n.position }]))
+
+  const wired = new Set<string>()
+  for (const e of doc.edges) {
+    wired.add(e.source)
+    wired.add(e.target)
+  }
+
   const outs = new Map<string, string[]>()
   const indeg = new Map<string, number>()
   for (const n of nodes) {
+    if (!wired.has(n.id)) continue
     outs.set(n.id, [])
     indeg.set(n.id, 0)
   }
@@ -228,9 +240,10 @@ export function layoutFlowDocumentHorizontal(doc: FlowDocument): FlowDocument {
     indeg.set(e.target, (indeg.get(e.target) ?? 0) + 1)
   }
 
+  const wiredNodes = nodes.filter((n) => wired.has(n.id))
   const layer = new Map<string, number>()
   const indegWork = new Map(indeg)
-  const queue = nodes.filter((n) => (indeg.get(n.id) ?? 0) === 0).map((n) => n.id)
+  const queue = wiredNodes.filter((n) => (indeg.get(n.id) ?? 0) === 0).map((n) => n.id)
   for (const id of queue) layer.set(id, 0)
 
   const order: string[] = []
@@ -248,7 +261,7 @@ export function layoutFlowDocumentHorizontal(doc: FlowDocument): FlowDocument {
       if (next === 0) queue.push(target)
     }
   }
-  for (const n of nodes) {
+  for (const n of wiredNodes) {
     if (!seen.has(n.id)) {
       layer.set(n.id, 0)
       order.push(n.id)
@@ -285,6 +298,26 @@ export function layoutFlowDocumentHorizontal(doc: FlowDocument): FlowDocument {
       const y = (row - (sorted.length - 1) / 2) * HORIZONTAL_ROW_GAP
       pos.set(id, { x: L * HORIZONTAL_COL_GAP, y })
     })
+  }
+
+  // Park disconnected nodes (notes, etc.) using the template's offset from the root.
+  const rootId =
+    wiredNodes.find((n) => (indeg.get(n.id) ?? 0) === 0)?.id ?? wiredNodes[0]?.id ?? null
+  const rootOrig = rootId ? originalPos.get(rootId) : null
+  const rootLaid = rootId ? pos.get(rootId) : null
+
+  for (const n of nodes) {
+    if (wired.has(n.id)) continue
+    const orig = originalPos.get(n.id)
+    if (!orig) continue
+    if (rootOrig && rootLaid) {
+      pos.set(n.id, {
+        x: rootLaid.x + (orig.x - rootOrig.x),
+        y: rootLaid.y + (orig.y - rootOrig.y),
+      })
+    } else {
+      pos.set(n.id, orig)
+    }
   }
 
   return {
