@@ -21,6 +21,7 @@ import { FlowLibrary } from './FlowLibrary'
 import { FlowPalette } from './FlowPalette'
 import { FlowRunLog } from './FlowRunLog'
 import { FlowRunToolbar } from './FlowRunToolbar'
+import { FlowsEmptyCanvas } from './FlowsEmptyCanvas'
 
 function loadUi(): FlowsUiState {
   try {
