@@ -1,6 +1,6 @@
 /** Persisted Flows editor UI preferences (per database). */
 
-export type FlowsDockTab = 'library' | 'nodes' | 'inspector' | 'log'
+export type FlowsDockTab = 'library' | 'nodes' | 'inspector' | 'log' | 'ai'
 
 export type FlowWatchExpression = {
   id: string
@@ -35,7 +35,7 @@ export const FLOWS_DOCK_MAX = 520
 export const FLOWS_DOCK_DEFAULT = 260
 export const FLOWS_DOCK_HEADER_HEIGHT = 36
 
-const DOCK_TABS: readonly FlowsDockTab[] = ['library', 'nodes', 'inspector', 'log']
+const DOCK_TABS: readonly FlowsDockTab[] = ['library', 'nodes', 'inspector', 'log', 'ai']
 
 export const DEFAULT_FLOWS_UI: FlowsUiState = {
   selectedFlowId: null,

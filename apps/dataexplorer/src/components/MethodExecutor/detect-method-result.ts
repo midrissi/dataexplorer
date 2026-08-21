@@ -99,6 +99,42 @@ export function detectMethodResult(
     )
   }
 
+  // Data Explorer / Flows list page: { dataclass, entities, entitySetId, pagination }
+  // Must run before the __entityModel entity check — query pages also set __entityModel.
+  if (isRecord(value) && Array.isArray(value.entities)) {
+    const entities = value.entities.filter(isRecord)
+    const pagination = isRecord(value.pagination) ? value.pagination : null
+    const count =
+      typeof pagination?.total === 'number'
+        ? pagination.total
+        : typeof value.__COUNT === 'number'
+          ? value.__COUNT
+          : entities.length
+    const dataClass =
+      typeof value.dataclass === 'string'
+        ? value.dataclass
+        : typeof value.__entityModel === 'string'
+          ? value.__entityModel
+          : typeof entities[0]?.__DATACLASS === 'string'
+            ? entities[0].__DATACLASS
+            : undefined
+    const entitySetId =
+      typeof value.entitySetId === 'string' && value.entitySetId.trim()
+        ? value.entitySetId.trim()
+        : extractEntitySetId(value.__ENTITYSET)
+    return withWebform(
+      {
+        kind: 'entitysel',
+        value,
+        entities,
+        entitySetId,
+        dataClass,
+        count,
+      },
+      webform
+    )
+  }
+
   // New / unsaved entities (e.g. getNewBooking) may omit __KEY but still carry
   // dataclass markers. Prefer those over treating the payload as raw JSON.
   if (

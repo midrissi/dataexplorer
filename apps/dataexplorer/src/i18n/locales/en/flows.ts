@@ -13,6 +13,7 @@ export const flows = {
     delete: 'Delete',
     import: 'Import',
     export: 'Export',
+    copyJson: 'Copy JSON',
     templates: 'Templates',
     templateOperators: 'Operators tour',
     templateOperatorsHint: 'Map, filter, take — stream pipeline with notes',
@@ -38,8 +39,30 @@ export const flows = {
     runLog: 'Run log',
     dockInspector: 'Inspector',
     dockLog: 'Log',
+    dockAi: 'AI',
     collapseDock: 'Collapse panel',
     expandDock: 'Show panel',
+    aiTitle: 'Flows AI',
+    aiSubtitle: 'Create and edit flows with natural language',
+    aiWelcomeConnected:
+      'I can help build and edit flows with **{model}**. Ask to add blocks, wire CSV imports, or refactor the current graph — I use tools instead of dumping JSON.',
+    aiWelcomeDisconnected:
+      'Flows AI needs an LLM. Open **LLM settings** to connect a cloud provider or a local server such as Ollama or LM Studio.',
+    aiEmptyTitle: 'Flows AI',
+    aiEmptyDescription: 'Describe the flow you want, or pick a starter prompt below.',
+    aiOffline: 'Connect to the internet to use cloud AI, or switch to a local LLM in Settings.',
+    aiPromptTimingLabel: 'Add timing',
+    aiPromptTimingHint: 'Insert a timing block before the last node',
+    aiPromptTimingPrompt:
+      'Insert a timing block before the last linked node in the current flow, and wire it on the main path.',
+    aiPromptCsvLabel: 'CSV + photos',
+    aiPromptCsvHint: 'Fill a dataclass from a trusted-folder CSV',
+    aiPromptCsvPrompt:
+      'Create a flow that imports entities from a CSV in a trusted folder, then fills photo fields with random images from another trusted-folder alias. Ask me which aliases and dataclass if needed.',
+    aiPromptRefactorLabel: 'Simplify flow',
+    aiPromptRefactorHint: 'Refactor because the graph is too complicated',
+    aiPromptRefactorPrompt:
+      'Refactor the current flow — it is too complicated. Keep the same behavior with fewer blocks and clearer wiring.',
     run: 'Run',
     pause: 'Pause',
     resume: 'Resume',

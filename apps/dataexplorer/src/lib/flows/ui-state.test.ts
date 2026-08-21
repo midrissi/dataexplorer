@@ -7,6 +7,7 @@ describe('normalizeFlowsUi', () => {
     expect(normalizeFlowsUi({ dockTab: 'inspector' }).dockTab).toBe('inspector')
     expect(normalizeFlowsUi({ dockTab: 'library' }).dockTab).toBe('library')
     expect(normalizeFlowsUi({ dockTab: 'nodes' }).dockTab).toBe('nodes')
+    expect(normalizeFlowsUi({ dockTab: 'ai' }).dockTab).toBe('ai')
     expect(normalizeFlowsUi({ dockTab: 'nope' }).dockTab).toBe(DEFAULT_FLOWS_UI.dockTab)
   })
 
@@ -23,7 +24,8 @@ describe('normalizeFlowsUi', () => {
 })
 
 describe('asFlowsDockTab', () => {
-  it('falls back to the default tab', () => {
+  it('accepts the ai tab and falls back for unknown values', () => {
+    expect(asFlowsDockTab('ai')).toBe('ai')
     expect(asFlowsDockTab('nodes')).toBe('nodes')
     expect(asFlowsDockTab(undefined)).toBe(DEFAULT_FLOWS_UI.dockTab)
   })

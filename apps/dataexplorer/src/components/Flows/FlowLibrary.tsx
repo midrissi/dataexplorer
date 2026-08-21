@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import { EmptyPanel, EmptyPanelAction } from '~/components/EmptyPanel'
 import { useTranslation } from '~/i18n'
 import { downloadBytes } from '~/lib/download-bytes'
+import { serializeFlowDocument } from '~/lib/flows'
 import type { FlowDocument } from '~/lib/flows/types'
 import { useFlowsStore } from '~/store/flows'
 import { FlowLibraryNewMenu } from './FlowLibraryNewMenu'
@@ -11,7 +12,7 @@ import { FlowLibraryRow } from './FlowLibraryRow'
 import { useImportFlowJson } from './use-import-flow-json'
 
 function exportFlowJson(flow: FlowDocument) {
-  const json = `${JSON.stringify(flow, null, 2)}\n`
+  const json = serializeFlowDocument(flow)
   const safeName = (flow.name || flow.id).replace(/[^\w.-]+/g, '_').replace(/^_+|_+$/g, '')
   void downloadBytes({
     filename: `${safeName || flow.id}.json`,

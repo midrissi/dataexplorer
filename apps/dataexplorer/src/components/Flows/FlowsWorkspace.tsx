@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useAssistantLlmConfigured } from '~/hooks/useAssistantLlmConfigured'
 import { useTranslation } from '~/i18n'
 import type { FlowNode, FlowNodeType } from '~/lib/flows/types'
 import {
@@ -14,6 +15,7 @@ import { FlowInspector } from './FlowInspector'
 import { FlowLibrary } from './FlowLibrary'
 import { FlowPalette } from './FlowPalette'
 import { FlowRunLog } from './FlowRunLog'
+import { FlowsAiChat } from './FlowsAiChat'
 import { FlowsEditorDock } from './FlowsEditorDock'
 import { FlowsEmptyCanvas } from './FlowsEmptyCanvas'
 import { useImportFlowJson } from './use-import-flow-json'
@@ -45,6 +47,7 @@ export function FlowsWorkspace() {
   const importFlowJson = useImportFlowJson()
   const flows = useFlowsStore((s) => s.flows)
   const followCurrentStep = useFlowsStore((s) => s.followCurrentStep)
+  const llmConfigured = useAssistantLlmConfigured()
   const [ui, setUi] = useState(loadUi)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null)
@@ -230,6 +233,13 @@ export function FlowsWorkspace() {
     [patchUi]
   )
 
+  // If LLM was turned off while the AI tab was active, fall back to inspector.
+  useEffect(() => {
+    if (!llmConfigured && ui.dockTab === 'ai') {
+      patchUi({ dockTab: 'inspector' })
+    }
+  }, [llmConfigured, ui.dockTab, patchUi])
+
   if (!hydrated) {
     return (
       <div
@@ -325,6 +335,8 @@ export function FlowsWorkspace() {
             }
             inspector={inspector}
             log={<FlowRunLog embedded />}
+            showAiTab={llmConfigured}
+            ai={llmConfigured ? <FlowsAiChat /> : null}
           />
         </>
       ) : (

@@ -13,6 +13,7 @@ export const flows = {
     delete: 'Supprimer',
     import: 'Importer',
     export: 'Exporter',
+    copyJson: 'Copier le JSON',
     templates: 'Modèles',
     templateOperators: 'Tour des opérateurs',
     templateOperatorsHint: 'Map, filter, take — pipeline avec notes',
@@ -38,8 +39,30 @@ export const flows = {
     runLog: 'Journal d’exécution',
     dockInspector: 'Inspecteur',
     dockLog: 'Journal',
+    dockAi: 'IA',
     collapseDock: 'Réduire le panneau',
     expandDock: 'Afficher le panneau',
+    aiTitle: 'IA Flows',
+    aiSubtitle: 'Créer et modifier des flows en langage naturel',
+    aiWelcomeConnected:
+      'Je peux créer et modifier des flows avec **{model}**. Demandez d’ajouter des blocs, d’importer un CSV, ou de refactoriser le graphe — j’utilise des outils plutôt que de coller du JSON.',
+    aiWelcomeDisconnected:
+      'L’IA Flows nécessite un LLM. Ouvrez **Réglages LLM** pour connecter un fournisseur cloud ou un serveur local comme Ollama ou LM Studio.',
+    aiEmptyTitle: 'IA Flows',
+    aiEmptyDescription: 'Décrivez le flow souhaité, ou choisissez une suggestion ci-dessous.',
+    aiOffline: 'Connectez-vous à Internet pour l’IA cloud, ou passez à un LLM local dans Réglages.',
+    aiPromptTimingLabel: 'Ajouter un timing',
+    aiPromptTimingHint: 'Insérer un bloc timing avant le dernier nœud',
+    aiPromptTimingPrompt:
+      'Insère un bloc timing avant le dernier nœud lié du flow actuel, et connecte-le sur le chemin principal.',
+    aiPromptCsvLabel: 'CSV + photos',
+    aiPromptCsvHint: 'Remplir une dataclass depuis un CSV de dossier de confiance',
+    aiPromptCsvPrompt:
+      'Crée un flow qui importe des entités depuis un CSV dans un dossier de confiance, puis remplit des champs photo avec des images aléatoires d’un autre alias. Demande-moi les alias et la dataclass si besoin.',
+    aiPromptRefactorLabel: 'Simplifier le flow',
+    aiPromptRefactorHint: 'Refactoriser car le graphe est trop compliqué',
+    aiPromptRefactorPrompt:
+      'Refactorise le flow actuel — il est trop compliqué. Garde le même comportement avec moins de blocs et un câblage plus clair.',
     run: 'Exécuter',
     pause: 'Pause',
     resume: 'Reprendre',

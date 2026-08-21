@@ -65,6 +65,23 @@ describe('detectMethodResult', () => {
     })
   })
 
+  it('detects Data Explorer / Flows list pages as entity selections', () => {
+    expect(
+      detectMethodResult({
+        dataclass: 'Employee',
+        __entityModel: 'Employee',
+        entities: [{ __KEY: '1', __DATACLASS: 'Employee' }],
+        entitySetId: 'ABC123',
+        pagination: { page: 1, limit: 5, total: 5 },
+      })
+    ).toMatchObject({
+      kind: 'entitysel',
+      dataClass: 'Employee',
+      entitySetId: 'ABC123',
+      count: 5,
+    })
+  })
+
   it('keeps ordinary results as-is', () => {
     expect(detectMethodResult({ result: 42 })).toEqual({ kind: 'other', value: 42 })
   })
