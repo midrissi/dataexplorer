@@ -46,12 +46,16 @@ export function FlowsWorkspace() {
   const createFlow = useFlowsStore((s) => s.createFlow)
   const addTemplate = useFlowsStore((s) => s.addTemplate)
   const flows = useFlowsStore((s) => s.flows)
+  const followCurrentStep = useFlowsStore((s) => s.followCurrentStep)
   const [ui, setUi] = useState(loadUi)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null)
   const addNodeRef = useRef<((type: FlowNodeType) => void) | null>(null)
   const focusNodeRef = useRef<((nodeId: string) => void) | null>(null)
   const skipNodePersistRef = useRef(false)
+  const suppressInspectorSwitchRef = useRef(false)
+  const selectedNodeIdRef = useRef(selectedNodeId)
+  selectedNodeIdRef.current = selectedNodeId
 
   // Re-sync UI prefs after mount / remount; hydrate is idempotent.
   useLayoutEffect(() => {
@@ -110,6 +114,11 @@ export function FlowsWorkspace() {
 
   useEffect(() => {
     if (selectedNodeId || selectedEdgeId) {
+      // Follow-step auto-select must not yank the dock off Log during a run.
+      if (suppressInspectorSwitchRef.current) {
+        suppressInspectorSwitchRef.current = false
+        return
+      }
       setUi((prev) => {
         if (prev.dockTab === 'inspector') return prev
         const next = { ...prev, dockTab: 'inspector' as const }
@@ -150,6 +159,24 @@ export function FlowsWorkspace() {
     },
     [selectNodeId]
   )
+
+  useEffect(() => {
+    if (!followCurrentStep) return
+    const status = run?.status
+    if (
+      status !== 'running' &&
+      status !== 'paused' &&
+      status !== 'pausing' &&
+      status !== 'stopping'
+    ) {
+      return
+    }
+    const nodeId = run?.currentNodeId
+    if (!nodeId) return
+    // Only suppress the dock switch when selection actually changes.
+    suppressInspectorSwitchRef.current = nodeId !== selectedNodeIdRef.current
+    selectAndFocusNode(nodeId)
+  }, [followCurrentStep, run?.currentNodeId, run?.status, selectAndFocusNode])
 
   const selectEdgeId = useCallback((id: string | null) => {
     setSelectedEdgeId(id)

@@ -41,6 +41,10 @@ export const flows = {
     deactivateBreakpointsHint:
       'Ignorer les points d’arrêt jusqu’à réactivation (le pas à pas s’arrête toujours).',
     activateBreakpointsHint: 'S’arrêter à nouveau aux points d’arrêt.',
+    followCurrentStep: 'Suivre l’étape en cours',
+    unfollowCurrentStep: 'Ne plus suivre l’étape en cours',
+    followCurrentStepHint: 'Centrer le canevas sur le bloc en cours et le mettre en surbrillance.',
+    unfollowCurrentStepHint: 'Laisser le canevas où vous l’avez placé pendant l’exécution.',
     runOnServer: 'Exécuter sur le serveur',
     runOnServerUnavailable:
       'Cette base n’expose pas FlowRunner, ou le flux nécessite des nœuds client.',
@@ -158,6 +162,7 @@ export const flows = {
     generateCount: 'Nombre',
     setAssignments: 'Affectations',
     noLogYet: 'Exécutez le flux pour voir les journaux.',
+    clearLogs: 'Effacer les journaux',
     runConsoleHint: 'Évaluez et surveillez des expressions sur l’exécution en cours.',
     runConsoleIdle: 'Saisissez une expression et appuyez sur Entrée.',
     watches: 'Surveillances',

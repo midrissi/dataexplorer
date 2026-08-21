@@ -37,6 +37,8 @@ type FlowsState = {
   hasRunSession: boolean
   /** When false, node breakpoints are skipped (step-over still pauses). */
   breakpointsActive: boolean
+  /** When true, canvas pans to and highlights the executing block. */
+  followCurrentStep: boolean
   _session: FlowSessionHandle | null
 
   hydrate: () => void
@@ -60,10 +62,14 @@ type FlowsState = {
   stopRun: () => void
   stepRun: () => void
   setBreakpointsActive: (active: boolean) => void
+  setFollowCurrentStep: (active: boolean) => void
+  clearLogs: () => void
   clearRun: () => void
   appendLog: (entry: FlowRunLogEntry) => void
   serverRunnerAvailable: boolean | null
   refreshServerRunner: () => Promise<void>
+  /** Bumped when logs are cleared so the console can drop REPL output too. */
+  logsClearSeq: number
 }
 
 function loadFlows(): FlowDocument[] {
@@ -87,6 +93,8 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
   run: null,
   hasRunSession: false,
   breakpointsActive: true,
+  followCurrentStep: true,
+  logsClearSeq: 0,
   _session: null,
   serverRunnerAvailable: null,
 
@@ -105,6 +113,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
       selectedFlowId,
       dirty: false,
       hydrated: true,
+      followCurrentStep: ui.followCurrentStep,
     })
   },
 
@@ -355,6 +364,17 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
   setBreakpointsActive: (active) => {
     get()._session?.setBreakpointsActive(active)
     set({ breakpointsActive: active })
+  },
+  setFollowCurrentStep: (active) => {
+    set({ followCurrentStep: active })
+    saveFlowsUi({ followCurrentStep: active })
+  },
+  clearLogs: () => {
+    const run = get().run
+    set({
+      logsClearSeq: get().logsClearSeq + 1,
+      run: run ? { ...run, log: [] } : run,
+    })
   },
   clearRun: () => set({ run: null, hasRunSession: false }),
   appendLog: () => {},

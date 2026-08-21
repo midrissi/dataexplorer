@@ -1,5 +1,5 @@
 import { Button, cn } from '@4d/ui'
-import { Copy, Pencil, Star, Trash2 } from 'lucide-react'
+import { Copy, Download, Pencil, Star, Trash2 } from 'lucide-react'
 import type { MouseEvent, ReactNode } from 'react'
 import { isMobileShell } from '~/lib/platform'
 
@@ -19,6 +19,8 @@ export function SavedListRow({
   editLabel,
   onDuplicate,
   duplicateLabel,
+  onExport,
+  exportLabel,
   onRemove,
   onRemoveExcept,
   removeLabel,
@@ -41,6 +43,8 @@ export function SavedListRow({
   editLabel?: string
   onDuplicate?: () => void
   duplicateLabel?: string
+  onExport?: () => void
+  exportLabel?: string
   onRemove?: () => void
   /** Shift+click on remove retains this row and removes its siblings. */
   onRemoveExcept?: () => void
@@ -50,7 +54,7 @@ export function SavedListRow({
   onOpen: (event: MouseEvent<HTMLButtonElement>) => void
 }) {
   const mobile = isMobileShell()
-  const hasActions = Boolean(onEdit || onDuplicate || favourite || onRemove)
+  const hasActions = Boolean(onEdit || onDuplicate || onExport || favourite || onRemove)
 
   const actionBtn = mobile ? 'h-9 w-9' : 'h-5 w-5'
   const actionIcon = mobile ? 'h-3.5 w-3.5' : 'h-3 w-3'
@@ -86,6 +90,22 @@ export function SavedListRow({
           title={duplicateLabel}
         >
           <Copy className={actionIcon} />
+        </Button>
+      ) : null}
+
+      {onExport ? (
+        <Button
+          variant="ghost"
+          size="icon"
+          className={cn('text-muted-foreground hover:text-foreground', actionBtn)}
+          onClick={(event) => {
+            event.stopPropagation()
+            onExport()
+          }}
+          aria-label={exportLabel}
+          title={exportLabel}
+        >
+          <Download className={actionIcon} />
         </Button>
       ) : null}
 

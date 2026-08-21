@@ -30,7 +30,7 @@ import { FLOW_NODE_ACCENT, FLOW_NODE_ICONS, flowNodeTypeLabelKey } from '~/lib/f
 import { flowNodeMainConfig } from '~/lib/flows/node-summary'
 import { defaultPortsForType, portRuntimeValue } from '~/lib/flows/ports'
 import type { FlowNodeRunStatus, FlowNodeType, FlowPort } from '~/lib/flows/types'
-import { useFlowRun } from '~/store/flows'
+import { useFlowRun, useFlowsStore } from '~/store/flows'
 import { useFlowCanvasNodeActions } from './FlowCanvasNodeActions'
 
 export type FlowCanvasNodeData = {
@@ -385,6 +385,7 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
   const { t } = useTranslation()
   const updateNodeInternals = useUpdateNodeInternals()
   const flowRun = useFlowRun()
+  const followCurrentStep = useFlowsStore((s) => s.followCurrentStep)
   const run = data.runStatus
   const defaults = defaultPortsForType(data.nodeType)
   const inputs = data.inputs?.length ? data.inputs : defaults.inputs
@@ -402,6 +403,12 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
       : ''
   const showBody = hasPorts || isStart || Boolean(noteMarkdown)
   const nodeResult = flowRun?.nodeOutputs?.[id]
+  const runInFlight =
+    flowRun?.status === 'running' ||
+    flowRun?.status === 'paused' ||
+    flowRun?.status === 'pausing' ||
+    flowRun?.status === 'stopping'
+  const isCurrentStep = followCurrentStep && runInFlight && flowRun?.currentNodeId === id
   const showPortRuntime =
     Boolean(data.breakpoint) ||
     run === 'paused' ||
@@ -433,10 +440,12 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
         run === 'error' && 'border-destructive',
         run === 'paused' && 'ring-2 ring-amber-500/70',
         run === 'skipped' && data.nodeType !== 'note' && 'opacity-40',
-        data.nodeType === 'note' && 'border-amber-500/35 bg-background'
+        data.nodeType === 'note' && 'border-amber-500/35 bg-background',
+        isCurrentStep &&
+          'z-10 border-primary shadow-md ring-2 ring-primary/55 ring-offset-1 ring-offset-background'
       )}
-      style={data.color && !selected ? { borderColor: data.color } : undefined}
-      aria-current={run === 'running' ? 'step' : undefined}
+      style={data.color && !selected && !isCurrentStep ? { borderColor: data.color } : undefined}
+      aria-current={isCurrentStep || run === 'running' ? 'step' : undefined}
     >
       <div
         className={cn('pointer-events-none absolute inset-y-0 left-0 w-1 rounded-l-lg', accent.bar)}

@@ -2,8 +2,7 @@ import { Button, cn, Input, ScrollArea, useConfirm } from '@4d/ui'
 import {
   Check,
   Database,
-  FileDown,
-  FileUp,
+  FileInput,
   GitBranch,
   Globe,
   LayoutTemplate,
@@ -21,6 +20,16 @@ import type { FlowDocument } from '~/lib/flows/types'
 import { isMobileShell } from '~/lib/platform'
 import { useFlowsStore } from '~/store/flows'
 
+function exportFlowJson(flow: FlowDocument) {
+  const json = `${JSON.stringify(flow, null, 2)}\n`
+  const safeName = (flow.name || flow.id).replace(/[^\w.-]+/g, '_').replace(/^_+|_+$/g, '')
+  void downloadBytes({
+    filename: `${safeName || flow.id}.json`,
+    bytes: new TextEncoder().encode(json),
+    mime: 'application/json',
+  })
+}
+
 function FlowLibraryRow({
   flow,
   selected,
@@ -28,6 +37,7 @@ function FlowLibraryRow({
   onOpen,
   onEdit,
   onDuplicate,
+  onExport,
   onRemove,
   onSaveName,
   onCancelEdit,
@@ -38,6 +48,7 @@ function FlowLibraryRow({
   onOpen: () => void
   onEdit: () => void
   onDuplicate: () => void
+  onExport: () => void
   onRemove: () => void
   onSaveName: (name: string) => void
   onCancelEdit: () => void
@@ -128,6 +139,8 @@ function FlowLibraryRow({
         editLabel={t('flows.rename')}
         onDuplicate={onDuplicate}
         duplicateLabel={t('flows.duplicate')}
+        onExport={onExport}
+        exportLabel={t('flows.export')}
         onRemove={onRemove}
         removeLabel={t('flows.delete')}
         removeMode="trash"
@@ -161,18 +174,6 @@ export function FlowLibrary({ width }: { width: number }) {
       (f) => f.name.toLowerCase().includes(q) || f.description?.toLowerCase().includes(q)
     )
   }, [flows, query])
-
-  const onExportSelected = () => {
-    const flow = flows.find((f) => f.id === selectedFlowId)
-    if (!flow) return
-    const json = `${JSON.stringify(flow, null, 2)}\n`
-    const safeName = (flow.name || flow.id).replace(/[^\w.-]+/g, '_').replace(/^_+|_+$/g, '')
-    void downloadBytes({
-      filename: `${safeName || flow.id}.json`,
-      bytes: new TextEncoder().encode(json),
-      mime: 'application/json',
-    })
-  }
 
   const onImportFile = async (file: File) => {
     const text = await file.text()
@@ -231,19 +232,7 @@ export function FlowLibrary({ width }: { width: number }) {
             aria-label={t('flows.import')}
             title={t('flows.import')}
           >
-            <FileUp className="h-3.5 w-3.5" aria-hidden />
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            className="h-6 px-1.5 text-[11px] text-muted-foreground"
-            disabled={!selectedFlowId}
-            onClick={onExportSelected}
-            aria-label={t('flows.export')}
-            title={t('flows.export')}
-          >
-            <FileDown className="h-3.5 w-3.5" aria-hidden />
+            <FileInput className="h-3.5 w-3.5" aria-hidden />
           </Button>
           <Button
             type="button"
@@ -326,6 +315,7 @@ export function FlowLibrary({ width }: { width: number }) {
                 const id = duplicateFlow(flow.id)
                 if (id) setEditingId(id)
               }}
+              onExport={() => exportFlowJson(flow)}
               onRemove={() => {
                 void confirmRemove(flow)
               }}

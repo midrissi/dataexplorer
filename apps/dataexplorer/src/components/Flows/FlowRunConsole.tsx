@@ -20,7 +20,7 @@ import type { FlowWatchExpression } from '~/lib/flows/ui-state'
 import { getFlowsUi, saveFlowsUi } from '~/lib/storage'
 import { clipboardTextForOutputCell, formatTerminalResult } from '~/lib/terminal'
 import type { TerminalLogLevel } from '~/lib/terminal/execute-snippet'
-import { useActiveFlow, useFlowIsRunning, useFlowRun } from '~/store/flows'
+import { useActiveFlow, useFlowIsRunning, useFlowRun, useFlowsStore } from '~/store/flows'
 import { useCodeEditorPrefs, useFlowLogsLimit, useUpdateCodeEditorPrefs } from '~/store/settings'
 import type { TerminalOutputCell } from '~/store/terminal'
 import { FlowDebugStatus, FlowDebugToolbar } from './FlowDebugToolbar'
@@ -298,6 +298,7 @@ export function FlowRunConsole() {
   const prefs = useCodeEditorPrefs()
   const updatePrefs = useUpdateCodeEditorPrefs()
   const flowLogsLimit = useFlowLogsLimit()
+  const logsClearSeq = useFlowsStore((s) => s.logsClearSeq)
 
   const editorRef = useRef<CodeEditorInstance | null>(null)
   const extraLibRef = useRef<{ dispose: () => void } | null>(null)
@@ -359,6 +360,11 @@ export function FlowRunConsole() {
     historyCursorRef.current = -1
     setDraft('')
   }, [])
+
+  useEffect(() => {
+    if (logsClearSeq === 0) return
+    setEvalOutput([])
+  }, [logsClearSeq])
 
   const lastFeedId = feed[feed.length - 1]?.id
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-run when a new feed cell appears

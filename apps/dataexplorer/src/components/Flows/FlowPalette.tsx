@@ -20,7 +20,7 @@ import {
   type FlowBlockDefinition,
   listPaletteBlocks,
 } from '~/lib/flows/blocks'
-import { encodeFlowNodeDragType, FLOW_NODE_DND_MIME } from '~/lib/flows/create-node'
+import { startFlowPalettePointerDrag } from '~/lib/flows/create-node'
 import { getFlowNodeIcon } from '~/lib/flows/node-meta'
 import type { FlowNode, FlowNodeType } from '~/lib/flows/types'
 import { FlowOutline } from './FlowOutline'
@@ -100,7 +100,7 @@ function PaletteBlockButton({
         <span className="block min-w-0">
           <button
             type="button"
-            draggable={!disabled}
+            draggable={false}
             disabled={disabled}
             className={cn(
               'group flex w-full min-w-0 items-center gap-1.5 rounded-sm px-1.5 py-1 text-left transition-colors',
@@ -110,29 +110,27 @@ function PaletteBlockButton({
                 : 'cursor-grab hover:bg-muted/55 active:cursor-grabbing'
             )}
             aria-label={disabled ? t('flows.aiRequiresLlm') : t('flows.addNode', { type: label })}
+            onPointerDown={(e) => {
+              // Radix ScrollArea captures pointerdown for scroll; stop so we can drag.
+              if (disabled) return
+              e.stopPropagation()
+              const button = e.currentTarget
+              startFlowPalettePointerDrag(e.nativeEvent, type, {
+                sourceEl: button,
+                onSettled: ({ didDrag }) => {
+                  if (!didDrag) return
+                  // Suppress the click browsers fire after a drag.
+                  button.dataset.dragged = '1'
+                  window.setTimeout(() => {
+                    delete button.dataset.dragged
+                  }, 0)
+                },
+              })
+            }}
             onClick={(e) => {
               if (disabled) return
               if (e.currentTarget.dataset.dragged === '1') return
               onAdd(type)
-            }}
-            onDragStart={(e) => {
-              if (disabled) {
-                e.preventDefault()
-                return
-              }
-              // text/plain survives Electron / desktop webviews; custom MIME often does not.
-              e.dataTransfer.setData('text/plain', encodeFlowNodeDragType(type))
-              e.dataTransfer.setData(FLOW_NODE_DND_MIME, type)
-              e.dataTransfer.effectAllowed = 'copyMove'
-            }}
-            onDragEnd={(e) => {
-              // Suppress the click that browsers fire after a successful drag.
-              if (e.dataTransfer.dropEffect !== 'none') {
-                e.currentTarget.dataset.dragged = '1'
-                window.setTimeout(() => {
-                  delete e.currentTarget.dataset.dragged
-                }, 0)
-              }
             }}
           >
             <span

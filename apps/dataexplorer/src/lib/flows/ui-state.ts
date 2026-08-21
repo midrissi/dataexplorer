@@ -17,6 +17,8 @@ export type FlowsUiState = {
   dockHeight: number
   libraryWidth: number
   paletteWidth: number
+  /** Pan/highlight the block currently executing during a run. */
+  followCurrentStep: boolean
 }
 
 export const FLOWS_LIBRARY_MIN = 200
@@ -40,6 +42,7 @@ export const DEFAULT_FLOWS_UI: FlowsUiState = {
   dockHeight: FLOWS_DOCK_DEFAULT,
   libraryWidth: FLOWS_LIBRARY_DEFAULT,
   paletteWidth: FLOWS_PALETTE_DEFAULT,
+  followCurrentStep: true,
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -103,5 +106,6 @@ export function normalizeFlowsUi(raw: unknown): FlowsUiState {
     dockHeight: clampFlowsDockHeight(Number(record.dockHeight)),
     libraryWidth: clampFlowsLibraryWidth(Number(record.libraryWidth)),
     paletteWidth: clampFlowsPaletteWidth(Number(record.paletteWidth)),
+    followCurrentStep: record.followCurrentStep !== false,
   }
 }

@@ -26,7 +26,15 @@ import { TooltipProvider, useConfirm } from '@4d/ui'
 import { type DragEvent, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from '~/i18n'
 import { isAssistantLlmConfigured } from '~/lib/assistant-llm-configured'
-import { createFlowNode, decodeFlowNodeDragType } from '~/lib/flows/create-node'
+import {
+  createFlowNode,
+  decodeFlowNodeDragType,
+  FLOW_NODE_DND_MIME,
+  FLOW_PALETTE_DROP_EVENT,
+  type FlowPaletteDropDetail,
+  markFlowNodeDragDropped,
+  peekFlowNodeDragType,
+} from '~/lib/flows/create-node'
 import { layoutFlowElements } from '~/lib/flows/layout'
 import { flowNodeTypeLabelKey } from '~/lib/flows/node-meta'
 import { ensureNodePorts } from '~/lib/flows/ports'
@@ -420,7 +428,7 @@ function FlowCanvasInner({
     [onDocumentChange]
   )
 
-  const canvasRootRef = useRef<HTMLDivElement>(null)
+  const canvasRootRef = useRef<HTMLElement>(null)
 
   const handleMoveStart = useCallback(() => {
     canvasRootRef.current?.setAttribute('data-graph-moving', 'true')
@@ -978,15 +986,24 @@ function FlowCanvasInner({
   }, [focusNode, onFocusNode])
 
   const onDragOver = useCallback((event: DragEvent) => {
+    const types = Array.from(event.dataTransfer.types)
+    const isPaletteDrag =
+      Boolean(peekFlowNodeDragType()) ||
+      types.includes(FLOW_NODE_DND_MIME) ||
+      types.includes('text/plain') ||
+      types.includes('Text')
+    if (!isPaletteDrag) return
     event.preventDefault()
-    event.dataTransfer.dropEffect = 'move'
+    event.dataTransfer.dropEffect = 'copy'
   }, [])
 
   const onDrop = useCallback(
     (event: DragEvent) => {
-      event.preventDefault()
       const raw = decodeFlowNodeDragType(event.dataTransfer)
       if (!raw || !(FLOW_NODE_TYPES as string[]).includes(raw)) return
+      event.preventDefault()
+      event.stopPropagation()
+      markFlowNodeDragDropped()
       const position = screenToFlowPosition({
         x: event.clientX,
         y: event.clientY,
@@ -995,6 +1012,19 @@ function FlowCanvasInner({
     },
     [addNode, screenToFlowPosition]
   )
+
+  // Pointer DnD from palette (required on Tauri/WKWebView — HTML5 dragover never fires).
+  useEffect(() => {
+    const root = canvasRootRef.current
+    if (!root) return
+    const onPaletteDrop = (event: Event) => {
+      const { type, clientX, clientY } = (event as CustomEvent<FlowPaletteDropDetail>).detail
+      if (!(FLOW_NODE_TYPES as string[]).includes(type)) return
+      addNode(type as FlowNodeType, screenToFlowPosition({ x: clientX, y: clientY }))
+    }
+    root.addEventListener(FLOW_PALETTE_DROP_EVENT, onPaletteDrop)
+    return () => root.removeEventListener(FLOW_PALETTE_DROP_EVENT, onPaletteDrop)
+  }, [addNode, screenToFlowPosition])
 
   const handleNodeDragStop = useCallback(
     (_event: unknown, dragged: Node, draggedNodes?: Node[]) => {
@@ -1045,7 +1075,13 @@ function FlowCanvasInner({
   }, [commit, fitView, getNodes, getViewport, persistViewport, setNodes, updateNodeInternals])
 
   return (
-    <div ref={canvasRootRef} className="flow-canvas h-full min-h-0 w-full flex-1">
+    <section
+      ref={canvasRootRef}
+      aria-label={t('flows.title')}
+      className="flow-canvas h-full min-h-0 w-full flex-1"
+      onDragOver={onDragOver}
+      onDrop={onDrop}
+    >
       <ConfirmDialog />
       <TooltipProvider delayDuration={250}>
         <FlowCanvasNodeActionsProvider value={nodeActions}>
@@ -1120,6 +1156,6 @@ function FlowCanvasInner({
           </ReactFlow>
         </FlowCanvasNodeActionsProvider>
       </TooltipProvider>
-    </div>
+    </section>
   )
 }

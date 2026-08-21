@@ -40,6 +40,10 @@ export const flows = {
     deactivateBreakpointsHint:
       'Omitir puntos de interrupción hasta reactivarlos (paso a paso sigue pausando).',
     activateBreakpointsHint: 'Detenerse de nuevo en los puntos de interrupción.',
+    followCurrentStep: 'Seguir el paso actual',
+    unfollowCurrentStep: 'Dejar de seguir el paso actual',
+    followCurrentStepHint: 'Centrar el lienzo en el bloque en ejecución y resaltarlo.',
+    unfollowCurrentStepHint: 'Mantener el lienzo donde lo dejaste durante la ejecución.',
     runOnServer: 'Ejecutar en el servidor',
     runOnServerUnavailable:
       'Esta base no expone FlowRunner, o el flujo necesita nodos solo cliente.',
@@ -157,6 +161,7 @@ export const flows = {
     generateCount: 'Cantidad',
     setAssignments: 'Asignaciones',
     noLogYet: 'Ejecuta el flujo para ver los registros.',
+    clearLogs: 'Borrar registros',
     runConsoleHint: 'Evalúa y observa expresiones sobre la ejecución en vivo.',
     runConsoleIdle: 'Escribe una expresión y pulsa Intro.',
     watches: 'Observaciones',

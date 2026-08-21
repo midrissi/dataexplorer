@@ -70,11 +70,18 @@ export {
 } from './blocks'
 
 export {
+  beginFlowNodeDrag,
   createFlowNode,
   decodeFlowNodeDragType,
   encodeFlowNodeDragType,
+  endFlowNodeDrag,
   FLOW_NODE_DND_MIME,
   FLOW_NODE_DND_TEXT_PREFIX,
+  FLOW_PALETTE_DROP_EVENT,
+  type FlowPaletteDropDetail,
+  markFlowNodeDragDropped,
+  peekFlowNodeDragType,
+  startFlowPalettePointerDrag,
 } from './create-node'
 export { draftToHttpConfig, httpConfigToDraft, resolveHttpDraftTemplates } from './http-config'
 export { layoutFlowDocument, layoutFlowDocumentHorizontal, layoutFlowElements } from './layout'

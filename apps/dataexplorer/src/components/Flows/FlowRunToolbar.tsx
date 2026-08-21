@@ -1,5 +1,5 @@
 import { Button, cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@4d/ui'
-import { Ban, Play, Server } from 'lucide-react'
+import { Ban, Eraser, LocateFixed, Play, Server } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from '~/i18n'
 import { flowRequiresClientRunner, getFlowLocalRunBlockReason } from '~/lib/flows'
@@ -7,7 +7,7 @@ import { useActiveFlow, useFlowIsRunning, useFlowRun, useFlowsStore } from '~/st
 
 const ICON_BTN = 'h-6 w-6 shrink-0 p-0 [&_svg]:h-3.5 [&_svg]:w-3.5'
 
-/** Run / Run on server / deactivate breakpoints — dock tab header, flush right. */
+/** Run / Run on server / clear logs / follow step / deactivate breakpoints — dock tab header. */
 export function FlowRunToolbar() {
   const { t } = useTranslation()
   const run = useFlowRun()
@@ -19,6 +19,9 @@ export function FlowRunToolbar() {
   const serverRunnerAvailable = useFlowsStore((s) => s.serverRunnerAvailable)
   const breakpointsActive = useFlowsStore((s) => s.breakpointsActive)
   const setBreakpointsActive = useFlowsStore((s) => s.setBreakpointsActive)
+  const followCurrentStep = useFlowsStore((s) => s.followCurrentStep)
+  const setFollowCurrentStep = useFlowsStore((s) => s.setFollowCurrentStep)
+  const clearLogs = useFlowsStore((s) => s.clearLogs)
   const status = run?.status
   const needsClient = doc ? flowRequiresClientRunner(doc) : true
   const canServer = serverRunnerAvailable === true && !needsClient
@@ -78,6 +81,47 @@ export function FlowRunToolbar() {
             </Tooltip>
           </>
         ) : null}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              size="xs"
+              variant="ghost"
+              className={cn(ICON_BTN, 'text-muted-foreground hover:text-foreground')}
+              aria-label={t('flows.clearLogs')}
+              onClick={() => clearLogs()}
+            >
+              <Eraser />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">{t('flows.clearLogs')}</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              size="xs"
+              variant="ghost"
+              className={cn(
+                ICON_BTN,
+                'text-muted-foreground hover:text-foreground',
+                followCurrentStep && 'text-primary hover:text-primary'
+              )}
+              aria-label={
+                followCurrentStep ? t('flows.unfollowCurrentStep') : t('flows.followCurrentStep')
+              }
+              aria-pressed={followCurrentStep}
+              onClick={() => setFollowCurrentStep(!followCurrentStep)}
+            >
+              <LocateFixed />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            {followCurrentStep
+              ? t('flows.unfollowCurrentStepHint')
+              : t('flows.followCurrentStepHint')}
+          </TooltipContent>
+        </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
