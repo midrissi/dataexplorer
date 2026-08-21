@@ -1,0 +1,14 @@
+apps/dataexplorer/src/lib/flows/ai-generate-fields.test.ts
+  h_90186079e5a8a0 65
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "70ce93b0c323b51205d09230b84f60fd8b7c3082",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
