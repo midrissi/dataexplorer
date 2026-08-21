@@ -1,0 +1,125 @@
+apps/dataexplorer/src/components/Flows/FlowRunProgress.tsx
+  s_4dd6d8e38d265b::t_b8ece51fc34073 2,6-7,12-13,39,41-42,46-58,60-66,71-75,77-80,90
+  s_4dd6d8e38d265b::t_a7244166e9a7c6 76
+apps/dataexplorer/src/store/flows.ts
+  s_4dd6d8e38d265b::t_38d5b96258d9e8 42-43,68
+  s_4dd6d8e38d265b::t_85e1f974eded1b 126
+  s_4dd6d8e38d265b::t_1e46752296e16e 104
+  s_4dd6d8e38d265b::t_195165dc296b83 389-392
+  s_4dd6d8e38d265b::t_0551b3a0e72207 263,274-278,296-297,302,324
+apps/dataexplorer/src/lib/flows/ai-config-normalize.ts
+  s_4dd6d8e38d265b::t_ac9db55e29f1f1 1-2
+  s_4dd6d8e38d265b::t_5d10d76cd1eda8 269-271
+  s_4dd6d8e38d265b::t_06cb725c0ee506 242,250-256,258,260-261,263-268,273,277,280-291,300-310
+  s_4dd6d8e38d265b::t_e18f9e7c7c159e 216-221,223-224,237-241,243-249,257,259,262,272,274-276,278-279,292-299
+  s_4dd6d8e38d265b::t_62b8349141be2c 215
+  s_4dd6d8e38d265b::t_fcf369251c05a6 311-313
+apps/dataexplorer/src/lib/flows/runner.test.ts
+  s_4dd6d8e38d265b::t_64b2928752453a 1054
+  s_4dd6d8e38d265b::t_728503e6bdf981 1004-1053,1055-1091
+apps/dataexplorer/src/lib/flows/ai-config-normalize.test.ts
+  s_4dd6d8e38d265b::t_131c8cb7dee32c 149-184
+  s_4dd6d8e38d265b::t_0ef2e1a9b781ba 2,5-6
+apps/dataexplorer/src/lib/flows/session.ts
+  s_4dd6d8e38d265b::t_ff24b8dde1a7ef 147,150,156,161,165
+apps/dataexplorer/src/components/Flows/FlowRunConsole.tsx
+  s_4dd6d8e38d265b::t_f8b6190eeb08a6 321,330,334
+  s_4dd6d8e38d265b::t_71ae8ab16389aa 839
+  s_4dd6d8e38d265b::t_72edb3eb2d2082 692
+  s_4dd6d8e38d265b::t_50faed5e87698b 318-320,323-325,327-329,331-333,335-338,340-341
+  s_4dd6d8e38d265b::t_9584564f2a1e05 326,339
+  s_4dd6d8e38d265b::t_d18645ef3654ac 385-387
+  s_4dd6d8e38d265b::t_783054c65a364d 801-808,827-838,840-869,871-877
+  s_4dd6d8e38d265b::t_67c992b4c0ab3f 870
+  s_4dd6d8e38d265b::t_36c7bebca1dc53 678,738,762-769,772-797,879
+  s_4dd6d8e38d265b::t_e1915d6554fcdf 314,317,322
+  s_4dd6d8e38d265b::t_ada4aa72309d25 811
+  s_4dd6d8e38d265b::t_06c3323518caad 1-10,12-23,25
+  s_4dd6d8e38d265b::t_d914e7d67612bb 380
+  s_4dd6d8e38d265b::t_49f6217d67aec3 443,458,462,481
+  s_4dd6d8e38d265b::t_eb870fa6604c20 342
+  s_4dd6d8e38d265b::t_a3683ee0ddf59f 679-691,693-713
+  s_4dd6d8e38d265b::t_9e19f46ef3e550 878
+apps/dataexplorer/src/components/Flows/FlowOutline.tsx
+  s_4dd6d8e38d265b::t_6feb7e6250d002 43-44,85-92,103,106,108-109,127,188-194,203,265-268
+  s_4dd6d8e38d265b::t_997739245e767b 224,227,234-235,238-239,244-246,249-254
+  s_4dd6d8e38d265b::t_85a573309084ab 221,223
+  s_4dd6d8e38d265b::t_05dea8d7497064 215,225-226,228,231-233,236-237,240-243,255,260
+  s_4dd6d8e38d265b::t_2b26d98dcdb96e 132-135,154-161,208-209,216,229-230,247-248
+.cursor/rules/no-copied-toasts.mdc
+  s_4dd6d8e38d265b::t_9a66974c67a8b8 12-13,20
+  s_4dd6d8e38d265b::t_35e2401d9b5249 1-11,14-19
+apps/dataexplorer/src/lib/flows/ui-state.ts
+  s_4dd6d8e38d265b::t_55e14365bcaeba 121
+  s_4dd6d8e38d265b::t_08bac5e4cc5ec9 23-24
+  s_4dd6d8e38d265b::t_7add3db319beaf 52
+apps/dataexplorer/src/assistant/flow-tools/system-prompt.md
+  s_4dd6d8e38d265b::t_d2d3733be11160 11
+  s_4dd6d8e38d265b::t_324b1c7a7f78af 20-21
+  s_4dd6d8e38d265b::t_431f0ba8bbf791 38
+apps/dataexplorer/src/lib/flows/runner.ts
+  s_4dd6d8e38d265b::t_7327963aded18a 66-67
+  s_4dd6d8e38d265b::t_54b2103493f4eb 384-385
+  s_4dd6d8e38d265b::t_285f4803101675 137
+  s_4dd6d8e38d265b::t_4778a47df232ac 241
+  s_4dd6d8e38d265b::t_6863b4a987ff61 39-40
+  s_4dd6d8e38d265b::t_e0a784722b12ae 380-383,388-390,394,414
+  s_4dd6d8e38d265b::t_fb08a4a3db0350 610,634,638,649-651,658
+  s_4dd6d8e38d265b::t_24d898bf61183c 332-334,354
+apps/dataexplorer/src/i18n/locales/es/flows.ts
+  s_4dd6d8e38d265b::t_f09bbd7185c57f 210-214
+  s_4dd6d8e38d265b::t_a49bbe10cebda9 218-219,228-229
+  s_4dd6d8e38d265b::t_399d4faa0169e2 128-131
+  s_4dd6d8e38d265b::t_31791a29fde6b7 206-209
+apps/dataexplorer/src/lib/flows/ui-state.test.ts
+  s_4dd6d8e38d265b::t_0633f47685a123 24-27
+apps/dataexplorer/src/lib/flows/ai-block-schemas.ts
+  s_4dd6d8e38d265b::t_ff10c2a0511c0a 55-56
+  s_4dd6d8e38d265b::t_2a01826b9d3584 15-21
+  s_4dd6d8e38d265b::t_85ee78494c1a8c 184,194,203,212,218-230
+  s_4dd6d8e38d265b::t_eabe446f843014 22-26
+  s_4dd6d8e38d265b::t_beb56a40e4ba67 142-146,150-155,179,231
+  s_4dd6d8e38d265b::t_d6ac2a0dff1844 250,254-266
+  s_4dd6d8e38d265b::t_4f44b31c067637 108-118,121
+  s_4dd6d8e38d265b::t_f07c72de03df90 267
+apps/dataexplorer/src/i18n/locales/fr/flows.ts
+  s_4dd6d8e38d265b::t_33db32d7e8a58e 217-218,227-228
+  s_4dd6d8e38d265b::t_3a70d98006b5b3 127-130
+  s_4dd6d8e38d265b::t_548d82c37cb0c2 209-213
+  s_4dd6d8e38d265b::t_0818f6fc5a25b9 205-208
+apps/dataexplorer/src/lib/flows/types.ts
+  s_4dd6d8e38d265b::t_e8032a70b9b3b5 179-180,186-187
+apps/dataexplorer/src/i18n/locales/en/flows.ts
+  s_4dd6d8e38d265b::t_85decfbe4a8a07 204-207
+  s_4dd6d8e38d265b::t_6ddc5346bc700f 208-211
+  s_4dd6d8e38d265b::t_ee06982cb742a2 215-216,225-226
+  s_4dd6d8e38d265b::t_9ac4e5a3fa5f1c 126-129
+apps/dataexplorer/src/components/Flows/FlowCanvasNode.tsx
+  s_4dd6d8e38d265b::t_b1fbd277e93a0d 500-503,506-515,517-527
+  s_4dd6d8e38d265b::t_79661e9a5eb5c9 435-440,455-457,461,464-469
+  s_4dd6d8e38d265b::t_6973bd0c1b96ed 557
+  s_4dd6d8e38d265b::t_e0fe20722f394e 554-556,558-564,566-573
+apps/dataexplorer/src/components/Flows/FlowRunToolbar.tsx
+  s_4dd6d8e38d265b::t_4ff66e75dd018e 2,25-26,108-137
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "c65bf4d1616ffb635262f4132f3761cd4f761504",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_4dd6d8e38d265b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ea36ed5d-eb0d-461f-b312-6c2094a961a3",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
