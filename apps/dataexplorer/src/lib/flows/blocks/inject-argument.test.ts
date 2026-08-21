@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import type { InjectPayloadType } from '../types'
 import {
   applyInjectKind,
   argumentToInjectPatch,
@@ -16,7 +17,7 @@ describe('inject argument mapping', () => {
   })
 
   test('round-trips string, number, boolean, date, json', () => {
-    const cases: Array<{ payloadType: string; payload: string }> = [
+    const cases: Array<{ payloadType: InjectPayloadType; payload: string }> = [
       { payloadType: 'string', payload: 'hello {{vars.x}}' },
       { payloadType: 'number', payload: '{{vars.n}}' },
       { payloadType: 'boolean', payload: 'false' },

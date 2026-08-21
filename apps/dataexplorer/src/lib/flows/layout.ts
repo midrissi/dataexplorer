@@ -1,4 +1,5 @@
 import type { Edge, Node } from '@xyflow/react'
+import type { ElkNode } from 'elkjs/lib/elk-api'
 import { getElk, terminateElkWorker } from '~/lib/dataclass-graph/elk'
 import { ensureNodePorts } from './ports'
 import { FLOW_SCHEMA_VERSION, type FlowDocument, type FlowNode, type FlowPort } from './types'
@@ -235,7 +236,7 @@ const ELK_LAYOUT_TIMEOUT_MS = 4000
 
 async function layoutWithElk(
   nodes: Node[],
-  elkNodes: unknown[],
+  elkNodes: ElkNode[],
   elkEdges: Array<{ id: string; sources: string[]; targets: string[] }>
 ): Promise<Map<string, { x: number; y: number }> | null> {
   try {
@@ -255,7 +256,7 @@ async function layoutWithElk(
           'elk.layered.crossingMinimization.strategy': 'LAYER_SWEEP',
           'elk.layered.thoroughness': '7',
         },
-        children: elkNodes as never,
+        children: elkNodes,
         edges: elkEdges,
       }),
       new Promise<never>((_, reject) => {

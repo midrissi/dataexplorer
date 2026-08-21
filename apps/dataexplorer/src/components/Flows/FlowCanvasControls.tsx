@@ -16,13 +16,13 @@ export function FlowCanvasControls({
   onOrganize?: () => Promise<void> | void
 }) {
   const { t } = useTranslation()
-  const { zoomIn, zoomOut, fitView } = useReactFlow()
+  const { zoomIn, zoomOut, fitView, getNodes } = useReactFlow()
   const updateNodeInternals = useUpdateNodeInternals()
   const nodeCount = useStore((s) => s.nodes.length)
   const [organizing, setOrganizing] = useState(false)
 
   const handleFitView = useCallback(() => {
-    const ids = useStore.getState().nodes.map((n) => n.id)
+    const ids = getNodes().map((n) => n.id)
     if (ids.length === 0) return
     updateNodeInternals(ids)
     requestAnimationFrame(() => {
@@ -32,7 +32,7 @@ export function FlowCanvasControls({
         maxZoom: FIT_MAX_ZOOM,
       })
     })
-  }, [fitView, updateNodeInternals])
+  }, [fitView, getNodes, updateNodeInternals])
 
   const handleOrganize = useCallback(async () => {
     if (!onOrganize || organizing) return
