@@ -19,7 +19,10 @@ import {
 import type { MethodToolInvokeInput } from '@4djs/assistant/tools'
 import { consoleService } from '~/lib/console'
 import { COUNT_FETCH_CONCURRENCY, mapWithConcurrency } from '~/lib/dataclass-counts'
-import { materializeEntityMediaFields } from '~/lib/entity-media-templates'
+import {
+  materializeEntityMediaFields,
+  omitUnresolvedMediaFields,
+} from '~/lib/entity-media-templates'
 import { loadListsForValues, resolveEnvTemplates, resolveEnvTemplatesDeepWithThis } from '~/lib/env'
 import { coerceEntityDataBySchema } from '~/lib/env/coerce-entity-data'
 import { getActiveEnvMap } from '~/lib/env/runtime'
@@ -43,6 +46,11 @@ export type CreateManyProgressPhase = 'preparing' | 'creating'
 export type CreateManyEntitiesOptions = {
   onProgress?: (current: number, total: number, phase: CreateManyProgressPhase) => void
   signal?: AbortSignal
+  /**
+   * When true, skip uploading image/blob path fields (omit them instead).
+   * Used by catalog CSV seed where `/RESOURCES/…` photos are optional / slow.
+   */
+  skipMedia?: boolean
 }
 
 function throwIfAborted(signal?: AbortSignal) {
@@ -1072,11 +1080,22 @@ export const api = {
         if (!unresolved.includes(key)) unresolved.push(key)
       }
       prepared.push(
-        await materializeEntityMediaFields(
-          coerceEntityDataBySchema(resolved.value as Record<string, unknown>, schema.attributes),
-          schema.attributes,
-          { uploadFile: (file, isImage) => api.uploadFile(file, isImage) }
-        )
+        options?.skipMedia
+          ? omitUnresolvedMediaFields(
+              coerceEntityDataBySchema(
+                resolved.value as Record<string, unknown>,
+                schema.attributes
+              ),
+              schema.attributes
+            )
+          : await materializeEntityMediaFields(
+              coerceEntityDataBySchema(
+                resolved.value as Record<string, unknown>,
+                schema.attributes
+              ),
+              schema.attributes,
+              { uploadFile: (file, isImage) => api.uploadFile(file, isImage) }
+            )
       )
       const done = index + 1
       if (done === total || done % CREATE_ENTITIES_PREPARE_YIELD === 0) {

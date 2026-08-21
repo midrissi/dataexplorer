@@ -11,6 +11,7 @@ import {
   FileDown,
   FileText,
   FolderTree,
+  GitBranch,
   Info,
   List,
   MoreHorizontal,
@@ -24,6 +25,7 @@ import {
 import { AiTasksFooterControl } from '~/components/AiActions/AiTasksFooterControl'
 import { AppearanceControls } from '~/components/AppearanceControls'
 import { EnvSwitcher } from '~/components/Environments/EnvSwitcher'
+import { FlowsFooterControl } from '~/components/Flows/FlowsFooterControl'
 import { MobileDockButton } from '~/components/MobileDockButton'
 import { OnlineStatusFooterControl } from '~/components/OnlineStatusFooterControl'
 import { useAssistantLlmConfigured } from '~/hooks/useAssistantLlmConfigured'
@@ -56,6 +58,7 @@ export function MobileAppFooter() {
   )
   const openMethodExecutorTab = useTabsStore((state) => state.openMethodExecutorTab)
   const openHttpClientTab = useTabsStore((state) => state.openHttpClientTab)
+  const openFlowsTab = useTabsStore((state) => state.openFlowsTab)
   const openRestExportBuilderTab = useTabsStore((state) => state.openRestExportBuilderTab)
   const openSettingsTab = useTabsStore((state) => state.openSettingsTab)
   const openStaticTab = useTabsStore((state) => state.openStaticTab)
@@ -111,6 +114,7 @@ export function MobileAppFooter() {
         <EnvSwitcher side="top" align="center" size="sm" />
 
         {aiConfigured ? <AiTasksFooterControl dock /> : null}
+        <FlowsFooterControl />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -140,6 +144,13 @@ export function MobileAppFooter() {
             >
               <Send className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
               {t('tabs.httpClient')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className={mobileMenuItemClass()}
+              onClick={(event) => openFlowsTab({ forceNew: isModClick(event) })}
+            >
+              <GitBranch className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+              {t('tabs.flows')}
             </DropdownMenuItem>
             <DropdownMenuItem
               className={mobileMenuItemClass()}

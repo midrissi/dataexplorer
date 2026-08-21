@@ -46,7 +46,7 @@ const chipToneClass: Record<NonNullable<EmptyPanelChip['tone']>, string> = {
 
 /**
  * Shared empty-state panel used across Data Explorer.
- * Radial glow + dotted field + optional ghost silhouettes + icon badge.
+ * Optional ghost silhouettes + icon badge (solid surfaces only).
  */
 export function EmptyPanel({
   icon: Icon,
@@ -132,7 +132,7 @@ export function EmptyPanel({
         <div className={cn('relative', isSm ? 'mb-2' : 'mb-3')}>
           <div
             className={cn(
-              'flex items-center justify-center rounded-2xl border border-border/60 bg-background/80 shadow-sm backdrop-blur-sm',
+              'flex items-center justify-center rounded-2xl border border-border/70 bg-muted/30 shadow-xs',
               isSm ? 'h-9 w-9' : isLg ? 'h-14 w-14' : 'h-12 w-12'
             )}
           >

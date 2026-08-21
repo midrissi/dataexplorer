@@ -161,6 +161,12 @@ export const settings = {
     treatZeroRelationKeyAsNull: 'Treat relation key 0 as empty',
     treatZeroRelationKeyAsNullHelp:
       '4D often stores an empty related record as key 0. Show those relations as null instead of loading them.',
+    misc: 'Misc',
+    flowLogsLimit: 'Flow logs limit',
+    flowLogsLimitHelp:
+      'Keep the last N entries in the Flows Log tab across runs. Older entries are dropped.',
+    consoleLimit: 'Console limit',
+    consoleLimitHelp: 'Keep the last N entries in the Console panel. Older entries are dropped.',
     save: 'Save',
     aiSetup: 'AI setup',
     aiSetupDescription:

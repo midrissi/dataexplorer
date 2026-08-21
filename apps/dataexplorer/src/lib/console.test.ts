@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'bun:test'
 import { MAX_CONSOLE_ENTRIES, useConsoleStore } from '~/store/console'
+import { useSettingsStore } from '~/store/settings'
 import { consoleService } from './console'
 
 describe('consoleService', () => {
@@ -40,6 +41,7 @@ describe('consoleService', () => {
   })
 
   it('caps the in-memory log buffer', () => {
+    useSettingsStore.getState().setConsoleLimit(MAX_CONSOLE_ENTRIES)
     for (let index = 0; index <= MAX_CONSOLE_ENTRIES; index += 1) {
       consoleService.log(index)
     }

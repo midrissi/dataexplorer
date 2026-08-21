@@ -231,6 +231,13 @@ export type HttpClientTab = BaseTab & {
 }
 
 /**
+ * Flows tab — visual request / data pipelines.
+ */
+export type FlowsTab = BaseTab & {
+  type: 'flows'
+}
+
+/**
  * REST Export Builder tab — Postman / OpenAPI catalog export.
  */
 export type RestExportBuilderTab = BaseTab & {
@@ -280,6 +287,7 @@ export type Tab =
   | AssistantMetadataTab
   | MethodExecutorTab
   | HttpClientTab
+  | FlowsTab
   | RestExportBuilderTab
   | EnvironmentsTab
   | ListsTab
@@ -344,6 +352,10 @@ export function isMethodExecutorTab(tab: Tab): tab is MethodExecutorTab {
 
 export function isHttpClientTab(tab: Tab): tab is HttpClientTab {
   return tab.type === 'http-client'
+}
+
+export function isFlowsTab(tab: Tab): tab is FlowsTab {
+  return tab.type === 'flows'
 }
 
 export function isRestExportBuilderTab(tab: Tab): tab is RestExportBuilderTab {
@@ -539,6 +551,12 @@ const createHttpClientTab = (seed?: HttpClientSeed): HttpClientTab => ({
   seed,
 })
 
+const createFlowsTab = (): FlowsTab => ({
+  id: generateTabId(),
+  type: 'flows',
+  isPinned: false,
+})
+
 const createRestExportBuilderTab = (): RestExportBuilderTab => ({
   id: generateTabId(),
   type: 'rest-export-builder',
@@ -608,6 +626,7 @@ type TabsState = {
     seed?: HttpClientSeed,
     options?: { forceNew?: boolean; activate?: boolean }
   ) => string
+  openFlowsTab: (options?: { forceNew?: boolean }) => void
   openRestExportBuilderTab: (options?: { forceNew?: boolean }) => void
   openEnvironmentsTab: (options?: { forceNew?: boolean }) => void
   openListsTab: (options?: { forceNew?: boolean; scope?: ListsScope }) => void
@@ -1075,6 +1094,22 @@ export const useTabsStore = create<TabsState>()(
           const newTabs = [...tabs.slice(0, insertAt), newTab, ...tabs.slice(insertAt)]
           set(activate ? { tabs: newTabs, activeTabId: newTab.id } : { tabs: newTabs })
           return newTab.id
+        },
+
+        openFlowsTab: (options) => {
+          const { tabs } = get()
+          if (!options?.forceNew) {
+            const existingTab = tabs.find((t) => t.type === 'flows')
+            if (existingTab) {
+              set({ activeTabId: existingTab.id })
+              return
+            }
+          }
+
+          const newTab = createFlowsTab()
+          const pinnedCount = tabs.filter((t) => t.isPinned).length
+          const newTabs = [...tabs.slice(0, pinnedCount), newTab, ...tabs.slice(pinnedCount)]
+          set({ tabs: newTabs, activeTabId: newTab.id })
         },
 
         openRestExportBuilderTab: (options) => {
@@ -1771,6 +1806,16 @@ export const useIsHttpClientTabActive = () => {
 export const useActiveHttpClientTab = () => {
   const activeTab = useActiveTab()
   return activeTab && isHttpClientTab(activeTab) ? activeTab : null
+}
+
+export const useIsFlowsTabActive = () => {
+  const activeTab = useActiveTab()
+  return activeTab ? isFlowsTab(activeTab) : false
+}
+
+export const useActiveFlowsTab = () => {
+  const activeTab = useActiveTab()
+  return activeTab && isFlowsTab(activeTab) ? activeTab : null
 }
 
 export const useIsRestExportBuilderTabActive = () => {

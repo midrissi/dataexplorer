@@ -5,6 +5,7 @@ import {
   FileDown,
   FileText,
   FolderTree,
+  GitBranch,
   Home,
   List,
   Network,
@@ -19,6 +20,7 @@ import {
   isAssistantMetadataTab,
   isDataclassTab,
   isEnvironmentsTab,
+  isFlowsTab,
   isGraphTab,
   isHomeTab,
   isHttpClientTab,
@@ -56,6 +58,7 @@ export function getTabDisplayName(tab: Tab, t: TFunction): string {
     }
     return t('tabs.httpClient')
   }
+  if (isFlowsTab(tab)) return t('tabs.flows')
   if (isRestExportBuilderTab(tab)) return t('tabs.restExport')
   if (isEnvironmentsTab(tab)) return t('tabs.environments')
   if (isListsTab(tab)) return t('tabs.lists')
@@ -73,6 +76,7 @@ export function getTabIcon(tab: Tab): ReactNode {
   if (isAssistantMetadataTab(tab)) return <BookText className="h-4 w-4" />
   if (isMethodExecutorTab(tab)) return <Play className="h-4 w-4" />
   if (isHttpClientTab(tab)) return <Send className="h-4 w-4" />
+  if (isFlowsTab(tab)) return <GitBranch className="h-4 w-4" />
   if (isRestExportBuilderTab(tab)) return <FileDown className="h-4 w-4" />
   if (isEnvironmentsTab(tab)) return <Variable className="h-4 w-4" />
   if (isListsTab(tab)) return <List className="h-4 w-4" />

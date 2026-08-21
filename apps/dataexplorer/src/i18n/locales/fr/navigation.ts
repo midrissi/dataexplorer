@@ -56,6 +56,8 @@ export const navigation = {
     environmentsShort: 'Env',
     lists: 'Listes',
     listsShort: 'Listes',
+    flows: 'Flux',
+    flowsShort: 'Flux',
     trustedFolders: 'Dossiers de confiance',
     trustedFoldersShort: 'Fichiers',
     releaseNotes: 'Notes de version',

@@ -12,6 +12,7 @@ import {
   FileDown,
   FileStack,
   FolderOpen,
+  GitBranch,
   Hash,
   Home,
   Keyboard,
@@ -104,6 +105,7 @@ export type CommandContext = {
   openAssistantMetadataTab: () => void
   openMethodExecutorTab: () => string
   openHttpClientTab: () => string
+  openFlowsTab: () => void
   openRestExportBuilderTab: () => void
   openEnvironmentsTab: () => void
   openListsTab: () => void
@@ -463,6 +465,18 @@ function buildNavigationCommandsContinued(ctx: CommandContext): Command[] {
       category: 'Navigation',
       action: () => {
         ctx.openHttpClientTab()
+        ctx.onClose()
+      },
+    },
+    {
+      id: 'open-flows',
+      label: ctx.t('command.openFlows'),
+      description: ctx.t('commandDesc.openFlows'),
+      keywords: ['flow', 'workflow', 'pipeline', 'automation', 'n8n', 'graph'],
+      icon: <GitBranch className="h-4 w-4" />,
+      category: 'Navigation',
+      action: () => {
+        ctx.openFlowsTab()
         ctx.onClose()
       },
     },

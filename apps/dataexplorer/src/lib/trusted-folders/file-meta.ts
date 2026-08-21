@@ -67,6 +67,93 @@ export function isImageFileName(fileName: string): boolean {
   )
 }
 
+const TEXT_PREVIEW_EXTS = new Set([
+  'csv',
+  'tsv',
+  'txt',
+  'md',
+  'markdown',
+  'json',
+  'jsonl',
+  'xml',
+  'html',
+  'htm',
+  'css',
+  'js',
+  'jsx',
+  'ts',
+  'tsx',
+  'mjs',
+  'cjs',
+  'yml',
+  'yaml',
+  'toml',
+  'ini',
+  'log',
+  'env',
+  'sql',
+  'sh',
+  'bash',
+  'zsh',
+  'py',
+  'rb',
+  'go',
+  'rs',
+  'java',
+  'kt',
+  'swift',
+  'c',
+  'h',
+  'cpp',
+  'hpp',
+  'cs',
+  'php',
+  'r',
+  'plist',
+  'gitignore',
+  'dockerignore',
+  'editorconfig',
+])
+
+/** Files we can show as a short text snippet in the preview pane (not images). */
+export function isTextPreviewableFileName(fileName: string): boolean {
+  if (isImageFileName(fileName)) return false
+  const ext = fileExtension(fileName)
+  if (ext && TEXT_PREVIEW_EXTS.has(ext)) return true
+  const mime = contentTypeFromFileName(fileName)
+  return Boolean(
+    mime?.startsWith('text/') || mime === 'application/json' || mime === 'application/xml'
+  )
+}
+
+export const TEXT_PREVIEW_MAX_BYTES = 16_384
+export const TEXT_PREVIEW_MAX_LINES = 12
+
+/** Decode a UTF-8 byte prefix into the first `maxLines` lines for a preview pane. */
+export function textPreviewFromBytes(
+  bytes: Uint8Array,
+  options?: { maxBytes?: number; maxLines?: number }
+): { text: string; truncated: boolean; lineCount: number } {
+  const maxBytes = options?.maxBytes ?? TEXT_PREVIEW_MAX_BYTES
+  const maxLines = options?.maxLines ?? TEXT_PREVIEW_MAX_LINES
+  const truncatedByBytes = bytes.byteLength > maxBytes
+  const slice = truncatedByBytes ? bytes.subarray(0, maxBytes) : bytes
+  let text = new TextDecoder('utf-8', { fatal: false }).decode(slice)
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1)
+  const lines = text.split(/\r\n|\n|\r/)
+  const truncatedByLines = lines.length > maxLines
+  const shown = truncatedByLines ? lines.slice(0, maxLines) : lines
+  // Drop a trailing incomplete line when we cut mid-file by bytes.
+  if (truncatedByBytes && !truncatedByLines && shown.length > 1) {
+    shown.pop()
+  }
+  return {
+    text: shown.join('\n'),
+    truncated: truncatedByBytes || truncatedByLines,
+    lineCount: shown.length,
+  }
+}
+
 /** Whether `fileName` is allowed by an `<input accept>` list such as `image/*,.pdf`. */
 export function fileMatchesAccept(fileName: string, accept: string | undefined): boolean {
   if (!accept?.trim()) return true

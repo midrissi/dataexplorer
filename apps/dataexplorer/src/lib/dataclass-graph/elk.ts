@@ -1,16 +1,23 @@
-import ELK, { type ELK as ElkInstance } from 'elkjs/lib/elk-api.js'
-import elkWorkerUrl from 'elkjs/lib/elk-worker.min.js?url'
+import ELK, { type ELK as ElkInstance } from 'elkjs/lib/elk.bundled.js'
 
 let elk: ElkInstance | null = null
 
+/**
+ * Main-thread ELK (bundled). The worker + `?url` build hangs in Vite
+ * (`/…/@fs/…/elk-worker.min.js` never answers), which left Flows auto-organize spinning forever.
+ */
 export function getElk(): ElkInstance {
   if (!elk) {
-    elk = new ELK({ workerUrl: elkWorkerUrl })
+    elk = new ELK()
   }
   return elk
 }
 
 export function terminateElkWorker(): void {
-  elk?.terminateWorker()
+  try {
+    elk?.terminateWorker()
+  } catch {
+    /* bundled build may not expose a worker */
+  }
   elk = null
 }

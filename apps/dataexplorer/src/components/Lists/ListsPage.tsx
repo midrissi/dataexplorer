@@ -3,19 +3,18 @@ import { Download, List, Upload } from 'lucide-react'
 import { useRef } from 'react'
 import { ListsEditor } from '~/components/Lists/ListsEditor'
 import { useTranslation } from '~/i18n'
+import { downloadBytes } from '~/lib/download-bytes'
 import { applyListsImport, type ListsExport, type PickListScope } from '~/lib/env'
 import { getCurrentBaseId } from '~/lib/storage'
 import { useListsStore } from '~/store/lists'
 import { type ListsScope, useActiveListsTab, useTabsStore } from '~/store/tabs'
 
-function downloadJson(filename: string, data: unknown) {
-  const blob = new Blob([`${JSON.stringify(data, null, 2)}\n`], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = filename
-  anchor.click()
-  URL.revokeObjectURL(url)
+async function downloadJson(filename: string, data: unknown) {
+  await downloadBytes({
+    filename,
+    bytes: new TextEncoder().encode(`${JSON.stringify(data, null, 2)}\n`),
+    mime: 'application/json',
+  })
 }
 
 export function ListsPage() {
@@ -58,7 +57,7 @@ export function ListsPage() {
       profile: scoped.profile,
       ...(hasBase ? { base: scoped.base } : {}),
     }
-    downloadJson('dataexplorer-lists.json', payload)
+    void downloadJson('dataexplorer-lists.json', payload)
   }
 
   const onImportFile = async (file: File) => {

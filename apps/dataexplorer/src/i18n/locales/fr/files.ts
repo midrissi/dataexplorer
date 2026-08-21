@@ -67,6 +67,8 @@ export const files = {
       'Utilisé comme {{$files.alias}}, {{$files.alias/fichier.jpg}} ou {{$files.alias/**/*.png}}',
     aliasInvalid: 'Utilisez un nom lettre/underscore (A–Z, 0–9, _)',
     aliasDuplicate: 'Cet alias est déjà utilisé',
+    renameAlias: 'Renommer l’alias',
+    selectFolder: 'Sélectionner {alias}',
     remove: 'Retirer le dossier',
     removeConfirmTitle: 'Retirer le dossier de confiance ?',
     removeConfirmDescription:
@@ -114,6 +116,9 @@ export const files = {
     type: 'Type',
     kindFolder: 'Dossier',
     kindFile: 'Fichier',
+    textPreviewLabel: 'Aperçu du fichier',
+    textPreviewTruncated: 'Affichage des {count} premières lignes',
+    textPreviewError: 'Impossible d’afficher l’aperçu',
     templates: 'Modèles',
     folderCount: '{count} dossiers',
     folderCountOne: '1 dossier',

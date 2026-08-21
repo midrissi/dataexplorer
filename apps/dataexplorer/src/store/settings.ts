@@ -9,6 +9,11 @@ import {
   applyToolPattern,
   parseToolPattern,
 } from '~/assistant/tool-catalog'
+import {
+  clampLogRetentionLimit,
+  DEFAULT_LOG_RETENTION_LIMIT,
+  setActiveConsoleLimit,
+} from '~/lib/log-retention'
 import { prepareMobileOverlay } from '~/lib/mobile-overlays'
 import type { ProfileEntry, ProfilePrefs } from '~/lib/storage'
 import {
@@ -23,6 +28,13 @@ import {
   setTheme as saveThemeToStorage,
 } from '~/lib/storage'
 import { useTabsStore } from './tabs'
+
+export {
+  clampLogRetentionLimit,
+  DEFAULT_LOG_RETENTION_LIMIT,
+  MAX_LOG_RETENTION_LIMIT,
+  MIN_LOG_RETENTION_LIMIT,
+} from '~/lib/log-retention'
 
 // =============================================================================
 // Platform Detection
@@ -193,6 +205,8 @@ const createSettingsStorage = () =>
             treatZeroRelationKeyAsNull:
               (es.treatZeroRelationKeyAsNull as boolean) ??
               DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
+            flowLogsLimit: clampLogRetentionLimit(es.flowLogsLimit, DEFAULT_SETTINGS.flowLogsLimit),
+            consoleLimit: clampLogRetentionLimit(es.consoleLimit, DEFAULT_SETTINGS.consoleLimit),
             sidebarCollapsed: (es.sidebarCollapsed as boolean) ?? DEFAULT_SETTINGS.sidebarCollapsed,
             assistantOpen: (es.assistantOpen as boolean) ?? DEFAULT_SETTINGS.assistantOpen,
             consoleOpen: (es.consoleOpen as boolean) ?? DEFAULT_SETTINGS.consoleOpen,
@@ -279,6 +293,11 @@ const createSettingsStorage = () =>
           confirmDisconnect: state.confirmDisconnect ?? DEFAULT_SETTINGS.confirmDisconnect,
           treatZeroRelationKeyAsNull:
             state.treatZeroRelationKeyAsNull ?? DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
+          flowLogsLimit: clampLogRetentionLimit(
+            state.flowLogsLimit,
+            DEFAULT_SETTINGS.flowLogsLimit
+          ),
+          consoleLimit: clampLogRetentionLimit(state.consoleLimit, DEFAULT_SETTINGS.consoleLimit),
           sidebarCollapsed: state.sidebarCollapsed ?? DEFAULT_SETTINGS.sidebarCollapsed,
           assistantOpen: state.assistantOpen ?? DEFAULT_SETTINGS.assistantOpen,
           consoleOpen: state.consoleOpen ?? DEFAULT_SETTINGS.consoleOpen,
@@ -716,6 +735,10 @@ export type ProfileSettings = {
   confirmDisconnect: boolean
   /** When true, a related-entity key of `0` is shown as an empty relation. */
   treatZeroRelationKeyAsNull: boolean
+  /** Keep at most this many flow Log tab entries across runs. */
+  flowLogsLimit: number
+  /** Keep at most this many Console panel entries. */
+  consoleLimit: number
   sidebarCollapsed: boolean
   assistantOpen: boolean
   consoleOpen: boolean
@@ -763,6 +786,12 @@ export type SettingsState = {
 
   /** Treat related-entity key `0` as null (4D empty FK). */
   treatZeroRelationKeyAsNull: boolean
+
+  /** Max retained flow Log entries (across runs). */
+  flowLogsLimit: number
+
+  /** Max retained Console panel entries. */
+  consoleLimit: number
 
   // Sidebar collapsed state
   sidebarCollapsed: boolean
@@ -826,6 +855,8 @@ export type SettingsState = {
   toggleReadonlyMode: () => void
   setConfirmDisconnect: (confirm: boolean) => void
   setTreatZeroRelationKeyAsNull: (value: boolean) => void
+  setFlowLogsLimit: (value: number) => void
+  setConsoleLimit: (value: number) => void
   setSidebarCollapsed: (collapsed: boolean) => void
   toggleSidebarCollapsed: () => void
   setAssistantOpen: (open: boolean) => void
@@ -2270,6 +2301,8 @@ const DEFAULT_SETTINGS: ProfileSettings = {
   readonlyMode: false,
   confirmDisconnect: true,
   treatZeroRelationKeyAsNull: true,
+  flowLogsLimit: DEFAULT_LOG_RETENTION_LIMIT,
+  consoleLimit: DEFAULT_LOG_RETENTION_LIMIT,
   sidebarCollapsed: false,
   assistantOpen: false,
   consoleOpen: false,
@@ -2336,6 +2369,8 @@ function normalizeImportedProfile(
       confirmDisconnect: (s.confirmDisconnect as boolean) ?? DEFAULT_SETTINGS.confirmDisconnect,
       treatZeroRelationKeyAsNull:
         (s.treatZeroRelationKeyAsNull as boolean) ?? DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
+      flowLogsLimit: clampLogRetentionLimit(s.flowLogsLimit, DEFAULT_SETTINGS.flowLogsLimit),
+      consoleLimit: clampLogRetentionLimit(s.consoleLimit, DEFAULT_SETTINGS.consoleLimit),
       sidebarCollapsed: (s.sidebarCollapsed as boolean) ?? DEFAULT_SETTINGS.sidebarCollapsed,
       assistantOpen: (s.assistantOpen as boolean) ?? DEFAULT_SETTINGS.assistantOpen,
       consoleOpen: (s.consoleOpen as boolean) ?? DEFAULT_SETTINGS.consoleOpen,
@@ -2400,6 +2435,23 @@ export const useSettingsStore = create<SettingsState>()(
         toggleReadonlyMode: () => set({ readonlyMode: !get().readonlyMode }),
         setConfirmDisconnect: (confirm) => set({ confirmDisconnect: confirm }),
         setTreatZeroRelationKeyAsNull: (value) => set({ treatZeroRelationKeyAsNull: value }),
+        setFlowLogsLimit: (value) => {
+          const flowLogsLimit = clampLogRetentionLimit(value)
+          set({ flowLogsLimit })
+          void import('~/store/flows').then((m) => {
+            const run = m.useFlowsStore.getState().run
+            if (run && run.log.length > flowLogsLimit) {
+              m.useFlowsStore.setState({
+                run: { ...run, log: run.log.slice(-flowLogsLimit) },
+              })
+            }
+          })
+        },
+        setConsoleLimit: (value) => {
+          const consoleLimit = setActiveConsoleLimit(value)
+          set({ consoleLimit })
+          void import('~/store/console').then((m) => m.trimConsoleEntries(consoleLimit))
+        },
         setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
         toggleSidebarCollapsed: () => set({ sidebarCollapsed: !get().sidebarCollapsed }),
         setAssistantOpen: (open) => set({ assistantOpen: open }),
@@ -2717,6 +2769,8 @@ export const useSettingsStore = create<SettingsState>()(
             readonlyMode: state.readonlyMode,
             confirmDisconnect: state.confirmDisconnect,
             treatZeroRelationKeyAsNull: state.treatZeroRelationKeyAsNull,
+            flowLogsLimit: state.flowLogsLimit,
+            consoleLimit: state.consoleLimit,
             sidebarCollapsed: state.sidebarCollapsed,
             assistantOpen: state.assistantOpen,
             consoleOpen: state.consoleOpen,
@@ -2772,6 +2826,8 @@ export const useSettingsStore = create<SettingsState>()(
             readonlyMode,
             confirmDisconnect,
             treatZeroRelationKeyAsNull,
+            flowLogsLimit,
+            consoleLimit,
             sidebarCollapsed,
             assistantOpen,
             consoleOpen,
@@ -2798,6 +2854,8 @@ export const useSettingsStore = create<SettingsState>()(
                 readonlyMode,
                 confirmDisconnect,
                 treatZeroRelationKeyAsNull,
+                flowLogsLimit,
+                consoleLimit,
                 sidebarCollapsed,
                 assistantOpen,
                 consoleOpen,
@@ -2831,6 +2889,14 @@ export const useSettingsStore = create<SettingsState>()(
               confirmDisconnect: settings.confirmDisconnect ?? DEFAULT_SETTINGS.confirmDisconnect,
               treatZeroRelationKeyAsNull:
                 settings.treatZeroRelationKeyAsNull ?? DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
+              flowLogsLimit: clampLogRetentionLimit(
+                settings.flowLogsLimit,
+                DEFAULT_SETTINGS.flowLogsLimit
+              ),
+              consoleLimit: clampLogRetentionLimit(
+                settings.consoleLimit,
+                DEFAULT_SETTINGS.consoleLimit
+              ),
               sidebarCollapsed: settings.sidebarCollapsed ?? DEFAULT_SETTINGS.sidebarCollapsed,
               assistantOpen: settings.assistantOpen ?? DEFAULT_SETTINGS.assistantOpen,
               consoleOpen: settings.consoleOpen ?? DEFAULT_SETTINGS.consoleOpen,
@@ -3113,6 +3179,14 @@ export const useSettingsStore = create<SettingsState>()(
               persisted.disabledWidgetTypes ?? DEFAULT_SETTINGS.disabledWidgetTypes,
             treatZeroRelationKeyAsNull:
               persisted.treatZeroRelationKeyAsNull ?? DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
+            flowLogsLimit: clampLogRetentionLimit(
+              persisted.flowLogsLimit,
+              DEFAULT_SETTINGS.flowLogsLimit
+            ),
+            consoleLimit: clampLogRetentionLimit(
+              persisted.consoleLimit,
+              DEFAULT_SETTINGS.consoleLimit
+            ),
             // Restore dock open state (console vs terminal) after reload.
             consoleOpen:
               typeof persisted.consoleOpen === 'boolean'
@@ -3133,6 +3207,16 @@ export const useSettingsStore = create<SettingsState>()(
   )
 )
 
+// Keep console retention helper in sync without importing the console store here.
+queueMicrotask(() => {
+  useSettingsStore.subscribe((state, prev) => {
+    if (state.consoleLimit !== prev.consoleLimit) {
+      setActiveConsoleLimit(state.consoleLimit)
+    }
+  })
+  setActiveConsoleLimit(useSettingsStore.getState().consoleLimit)
+})
+
 // =============================================================================
 // Hooks
 // =============================================================================
@@ -3142,6 +3226,8 @@ export const useReadonlyMode = () => useSettingsStore((state) => state.readonlyM
 export const useConfirmDisconnect = () => useSettingsStore((state) => state.confirmDisconnect)
 export const useTreatZeroRelationKeyAsNull = () =>
   useSettingsStore((state) => state.treatZeroRelationKeyAsNull)
+export const useFlowLogsLimit = () => useSettingsStore((state) => state.flowLogsLimit)
+export const useConsoleLimit = () => useSettingsStore((state) => state.consoleLimit)
 
 // Hook for sidebar collapsed state
 export const useSidebarCollapsed = () => useSettingsStore((state) => state.sidebarCollapsed)

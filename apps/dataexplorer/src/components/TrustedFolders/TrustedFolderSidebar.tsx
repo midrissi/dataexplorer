@@ -1,7 +1,211 @@
-import { Button, cn, ScrollArea, Switch } from '@4d/ui'
-import { Folder, Trash2 } from 'lucide-react'
+import { Button, cn, Input, Switch } from '@4d/ui'
+import { Folder, Pencil, Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from '~/i18n'
-import type { TrustedFolder } from '~/lib/trusted-folders'
+import { isValidTrustedFolderAlias, type TrustedFolder } from '~/lib/trusted-folders'
+
+function TrustedFolderSidebarRow({
+  folder,
+  selected,
+  folders,
+  onSelect,
+  onRemove,
+  onToggleRecursive,
+  onRename,
+}: {
+  folder: TrustedFolder
+  selected: boolean
+  folders: TrustedFolder[]
+  onSelect: (id: string) => void
+  onRemove: (id: string) => void
+  onToggleRecursive: (id: string, recursive: boolean) => void
+  onRename: (id: string, alias: string) => boolean
+}) {
+  const { t } = useTranslation()
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(folder.alias)
+  const [error, setError] = useState<'invalid' | 'duplicate' | null>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const skipBlurCommit = useRef(false)
+
+  useEffect(() => {
+    if (!editing) setDraft(folder.alias)
+  }, [editing, folder.alias])
+
+  useEffect(() => {
+    if (!editing) return
+    const el = inputRef.current
+    if (!el) return
+    el.focus()
+    el.select()
+  }, [editing])
+
+  const startEdit = () => {
+    setDraft(folder.alias)
+    setError(null)
+    setEditing(true)
+  }
+
+  const cancelEdit = () => {
+    setEditing(false)
+    setDraft(folder.alias)
+    setError(null)
+  }
+
+  const commitEdit = () => {
+    const trimmed = draft.trim()
+    if (trimmed === folder.alias.trim()) {
+      cancelEdit()
+      return
+    }
+    if (!isValidTrustedFolderAlias(trimmed)) {
+      setError('invalid')
+      return
+    }
+    if (folders.some((item) => item.id !== folder.id && item.alias.trim() === trimmed)) {
+      setError('duplicate')
+      return
+    }
+    if (!onRename(folder.id, trimmed)) {
+      setError('invalid')
+      return
+    }
+    setEditing(false)
+    setError(null)
+  }
+
+  return (
+    <li>
+      <div
+        className={cn(
+          'group rounded-md border border-transparent px-2 py-1.5 hover:bg-muted/60',
+          selected && 'border-border/70 bg-muted'
+        )}
+      >
+        <div className="flex w-full min-w-0 items-start gap-2">
+          <button
+            type="button"
+            className="mt-0.5 shrink-0 text-left"
+            onClick={() => onSelect(folder.id)}
+            aria-label={t('trustedFolders.selectFolder', { alias: folder.alias })}
+          >
+            <Folder className="h-3.5 w-3.5 text-primary" aria-hidden />
+          </button>
+          <div className="min-w-0 flex-1">
+            <div className="flex h-4 min-w-0 items-center">
+              {editing ? (
+                <Input
+                  ref={inputRef}
+                  className={cn(
+                    'h-4 min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0',
+                    'font-mono text-xs leading-4 shadow-none',
+                    'focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-0',
+                    error && 'text-destructive'
+                  )}
+                  value={draft}
+                  aria-label={t('trustedFolders.renameAlias')}
+                  aria-invalid={error != null}
+                  onChange={(e) => {
+                    setDraft(e.target.value)
+                    setError(null)
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      commitEdit()
+                    } else if (e.key === 'Escape') {
+                      e.preventDefault()
+                      skipBlurCommit.current = true
+                      cancelEdit()
+                    }
+                  }}
+                  onBlur={() => {
+                    if (skipBlurCommit.current) {
+                      skipBlurCommit.current = false
+                      return
+                    }
+                    commitEdit()
+                  }}
+                />
+              ) : (
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 truncate text-left font-mono text-xs leading-4"
+                  title={folder.alias}
+                  onClick={() => onSelect(folder.id)}
+                  onDoubleClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    startEdit()
+                  }}
+                >
+                  {folder.alias}
+                </button>
+              )}
+            </div>
+            <span
+              className="mt-0 block truncate text-[10px] text-muted-foreground"
+              title={folder.path}
+            >
+              {folder.path}
+            </span>
+            {error === 'invalid' ? (
+              <p className="mt-0.5 text-[10px] text-destructive">
+                {t('trustedFolders.aliasInvalid')}
+              </p>
+            ) : null}
+            {error === 'duplicate' ? (
+              <p className="mt-0.5 text-[10px] text-destructive">
+                {t('trustedFolders.aliasDuplicate')}
+              </p>
+            ) : null}
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className={cn(
+              'h-6 w-6 shrink-0 text-muted-foreground',
+              editing
+                ? 'invisible'
+                : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100'
+            )}
+            onClick={(e) => {
+              e.stopPropagation()
+              onSelect(folder.id)
+              startEdit()
+            }}
+            aria-label={t('trustedFolders.renameAlias')}
+            tabIndex={editing ? -1 : undefined}
+          >
+            <Pencil className="h-3 w-3" />
+          </Button>
+        </div>
+        <div className="mt-1 flex items-center justify-between gap-2 pl-5">
+          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+            <Switch
+              checked={folder.recursive}
+              onCheckedChange={(checked) => onToggleRecursive(folder.id, checked === true)}
+              className="scale-75"
+              aria-label={t('trustedFolders.recursive')}
+            />
+            <span>{t('trustedFolders.recursive')}</span>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 text-muted-foreground opacity-0 hover:text-destructive group-hover:opacity-100"
+            onClick={() => onRemove(folder.id)}
+            aria-label={t('trustedFolders.remove')}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        </div>
+      </div>
+    </li>
+  )
+}
 
 export function TrustedFolderSidebar({
   folders,
@@ -9,72 +213,31 @@ export function TrustedFolderSidebar({
   onSelect,
   onRemove,
   onToggleRecursive,
+  onRename,
 }: {
   folders: TrustedFolder[]
   selectedId: string | null
   onSelect: (id: string) => void
   onRemove: (id: string) => void
   onToggleRecursive: (id: string, recursive: boolean) => void
+  onRename: (id: string, alias: string) => boolean
 }) {
-  const { t } = useTranslation()
-
   if (folders.length === 0) return null
 
   return (
-    <ScrollArea className="h-full min-h-0">
-      <ul className="flex flex-col gap-0.5 p-1">
-        {folders.map((folder) => {
-          const selected = folder.id === selectedId
-          return (
-            <li key={folder.id}>
-              <div
-                className={cn(
-                  'group rounded-md border border-transparent px-2 py-1.5 hover:bg-muted/60',
-                  selected && 'border-border/70 bg-muted'
-                )}
-              >
-                <button
-                  type="button"
-                  className="flex w-full min-w-0 items-start gap-2 text-left"
-                  onClick={() => onSelect(folder.id)}
-                >
-                  <Folder className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-mono text-xs">{folder.alias}</span>
-                    <span
-                      className="block truncate text-[10px] text-muted-foreground"
-                      title={folder.path}
-                    >
-                      {folder.path}
-                    </span>
-                  </span>
-                </button>
-                <div className="mt-1 flex items-center justify-between gap-2 pl-5">
-                  <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                    <Switch
-                      checked={folder.recursive}
-                      onCheckedChange={(checked) => onToggleRecursive(folder.id, checked === true)}
-                      className="scale-75"
-                      aria-label={t('trustedFolders.recursive')}
-                    />
-                    <span>{t('trustedFolders.recursive')}</span>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="h-6 w-6 text-muted-foreground opacity-0 hover:text-destructive group-hover:opacity-100"
-                    onClick={() => onRemove(folder.id)}
-                    aria-label={t('trustedFolders.remove')}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </div>
-            </li>
-          )
-        })}
-      </ul>
-    </ScrollArea>
+    <ul className="flex h-full min-h-0 flex-col gap-0.5 overflow-y-auto p-1">
+      {folders.map((folder) => (
+        <TrustedFolderSidebarRow
+          key={folder.id}
+          folder={folder}
+          selected={folder.id === selectedId}
+          folders={folders}
+          onSelect={onSelect}
+          onRemove={onRemove}
+          onToggleRecursive={onToggleRecursive}
+          onRename={onRename}
+        />
+      ))}
+    </ul>
   )
 }
