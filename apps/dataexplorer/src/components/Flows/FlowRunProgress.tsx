@@ -1,14 +1,16 @@
 import { cn, JobProgress, JobProgressCount } from '@4d/ui'
-import { GitBranch, Loader2, Pause } from 'lucide-react'
+import { CircleDot, GitBranch, Loader2, Pause } from 'lucide-react'
 import { useTranslation } from '~/i18n'
 import type { FlowRunState } from '~/lib/flows'
 
-function statusLabelKey(status: FlowRunState['status']): string {
-  switch (status) {
+function statusLabelKey(run: FlowRunState): string {
+  switch (run.status) {
     case 'running':
     case 'pausing':
       return 'flows.statusRunning'
     case 'paused':
+      if (run.pauseReason === 'breakpoint') return 'flows.statusBreakpoint'
+      if (run.pauseReason === 'step') return 'flows.statusStepPaused'
       return 'flows.statusPaused'
     case 'stopping':
     case 'cancelled':
@@ -34,25 +36,48 @@ export function FlowRunProgress({
   compact?: boolean
 }) {
   const { t } = useTranslation()
-  const { status, completed, total, currentNodeName, flowName } = run
+  const { status, completed, total, currentNodeName, flowName, pauseReason } = run
   const inFlight = status === 'running' || status === 'pausing'
-  const statusText = t(statusLabelKey(status))
+  const atBreakpoint = status === 'paused' && pauseReason === 'breakpoint'
+  const statusText = t(statusLabelKey(run))
   const nodeText = currentNodeName?.trim() || null
   const fillCurrent = Math.min(completed + (inFlight && total > 0 ? 1 : 0), total)
   const countLabel = t('flows.stepProgress', { completed, total })
-  const ariaLabel = t('flows.footerTooltip', {
-    name: flowName,
-    node: nodeText ?? '—',
-    completed,
-    total,
-  })
+  const ariaLabel = atBreakpoint
+    ? t('flows.breakpointPausedTooltip', {
+        name: flowName,
+        node: nodeText ?? '—',
+        completed,
+        total,
+      })
+    : t('flows.footerTooltip', {
+        name: flowName,
+        node: nodeText ?? '—',
+        completed,
+        total,
+      })
 
-  const Icon = status === 'paused' ? Pause : inFlight ? Loader2 : GitBranch
+  const Icon = atBreakpoint
+    ? CircleDot
+    : status === 'paused'
+      ? Pause
+      : inFlight
+        ? Loader2
+        : GitBranch
 
   return (
     <JobProgress
       className={cn(compact && '[&_.job-progress__content]:max-w-48', className)}
-      icon={<Icon className={cn('size-3.5', inFlight && 'animate-spin')} aria-hidden />}
+      icon={
+        <Icon
+          className={cn(
+            'size-3.5',
+            inFlight && 'animate-spin',
+            atBreakpoint && 'fill-red-500/80 text-red-600 dark:text-red-400'
+          )}
+          aria-hidden
+        />
+      }
       label={
         <>
           <span className="min-w-0 truncate">
@@ -62,7 +87,7 @@ export function FlowRunProgress({
           <JobProgressCount>{countLabel}</JobProgressCount>
         </>
       }
-      labelKey={`${status}-${completed}-${currentNodeName ?? ''}`}
+      labelKey={`${status}-${pauseReason ?? ''}-${completed}-${currentNodeName ?? ''}`}
       ariaLabel={ariaLabel}
       current={fillCurrent}
       total={total}

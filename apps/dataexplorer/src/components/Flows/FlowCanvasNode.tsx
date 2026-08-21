@@ -432,6 +432,12 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
     updateNodeInternals(id)
   }, [id, updateNodeInternals, inputPortNames, outputPortNames])
 
+  const atBreakpointPause =
+    run === 'paused' &&
+    data.breakpoint &&
+    flowRun?.pauseReason === 'breakpoint' &&
+    flowRun.currentNodeId === id
+
   return (
     <div
       className={cn(
@@ -446,14 +452,21 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
         run === 'running' && 'border-primary/60',
         run === 'done' && 'border-emerald-500/50',
         run === 'error' && 'border-destructive',
-        run === 'paused' && 'ring-2 ring-amber-500/70',
+        run === 'paused' && !atBreakpointPause && 'ring-2 ring-amber-500/70',
+        atBreakpointPause &&
+          'z-10 border-red-500/70 ring-2 ring-red-500/60 ring-offset-1 ring-offset-background',
         run === 'skipped' && data.nodeType !== 'note' && 'opacity-40',
         data.nodeType === 'note' && 'border-amber-500/35 bg-background',
         isCurrentStep &&
+          !atBreakpointPause &&
           'z-10 border-primary shadow-md ring-2 ring-primary/55 ring-offset-1 ring-offset-background'
       )}
-      style={data.color && !selected && !isCurrentStep ? { borderColor: data.color } : undefined}
-      aria-current={isCurrentStep || run === 'running' ? 'step' : undefined}
+      style={
+        data.color && !selected && !isCurrentStep && !atBreakpointPause
+          ? { borderColor: data.color }
+          : undefined
+      }
+      aria-current={isCurrentStep || run === 'running' || atBreakpointPause ? 'step' : undefined}
     >
       <div
         className={cn('pointer-events-none absolute inset-y-0 left-0 w-1 rounded-l-lg', accent.bar)}
@@ -484,16 +497,34 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
             <div
               role="img"
               className={cn(
-                'nodrag nopan flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-amber-500/40 bg-amber-500/10',
+                'nodrag nopan flex h-6 w-6 shrink-0 items-center justify-center rounded-md border',
+                data.breakpoint && flowRun?.pauseReason === 'breakpoint'
+                  ? 'border-red-500/50 bg-red-500/15'
+                  : 'border-amber-500/40 bg-amber-500/10',
                 accent.chip
               )}
-              aria-label={t('flows.pause')}
-              title={t('flows.pause')}
+              aria-label={
+                data.breakpoint && flowRun?.pauseReason === 'breakpoint'
+                  ? t('flows.statusBreakpoint')
+                  : t('flows.pause')
+              }
+              title={
+                data.breakpoint && flowRun?.pauseReason === 'breakpoint'
+                  ? t('flows.breakpointHitHint', { name: title })
+                  : t('flows.pause')
+              }
             >
-              <Pause
-                className="h-3.5 w-3.5 fill-amber-600 text-amber-600 dark:fill-amber-400 dark:text-amber-400"
-                aria-hidden
-              />
+              {data.breakpoint && flowRun?.pauseReason === 'breakpoint' ? (
+                <CircleDot
+                  className="h-3.5 w-3.5 fill-red-500 text-red-600 dark:text-red-400"
+                  aria-hidden
+                />
+              ) : (
+                <Pause
+                  className="h-3.5 w-3.5 fill-amber-600 text-amber-600 dark:fill-amber-400 dark:text-amber-400"
+                  aria-hidden
+                />
+              )}
             </div>
           ) : (
             <NodeTypeIcon
@@ -520,11 +551,26 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
           </div>
           {data.breakpoint ? (
             <span
-              className="h-2 w-2 shrink-0 rounded-full bg-red-500"
-              title={t('flows.breakpoint')}
+              className={cn(
+                'shrink-0 rounded-full bg-red-500',
+                atBreakpointPause
+                  ? 'flex h-5 items-center gap-1 px-1.5 font-medium text-[9px] text-white'
+                  : 'h-2 w-2'
+              )}
+              title={
+                atBreakpointPause
+                  ? t('flows.breakpointHitHint', { name: title })
+                  : t('flows.breakpoint')
+              }
               role="img"
-              aria-label={t('flows.breakpoint')}
-            />
+              aria-label={
+                atBreakpointPause
+                  ? t('flows.breakpointHitHint', { name: title })
+                  : t('flows.breakpoint')
+              }
+            >
+              {atBreakpointPause ? t('flows.breakpoint') : null}
+            </span>
           ) : null}
         </div>
         <NodeHoverActions

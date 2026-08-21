@@ -21,6 +21,10 @@ describe('normalizeFlowsUi', () => {
     expect(ui.libraryWidth).toBe(300)
     expect(ui).not.toHaveProperty('libraryCollapsed')
   })
+  it('preserves clearLogsBeforeRun when set', () => {
+    expect(normalizeFlowsUi({ clearLogsBeforeRun: true }).clearLogsBeforeRun).toBe(true)
+    expect(normalizeFlowsUi({}).clearLogsBeforeRun).toBe(false)
+  })
 })
 
 describe('asFlowsDockTab', () => {

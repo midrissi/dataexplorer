@@ -1,3 +1,5 @@
+import { getFlowBlockConfigAllowlist, getFlowBlockConfigSchema } from './ai-block-schemas'
+import { getFlowBlock } from './blocks/registry'
 import type { QueryConfig, QueryItem } from './types'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -210,8 +212,16 @@ export function normalizeForConfig(config: Record<string, unknown>): Record<stri
     next = rest
   }
 
+  // Coerce numeric / boolean source to string (ForConfig.source is string).
+  if (typeof next.source === 'number' && Number.isFinite(next.source)) {
+    next = { ...next, source: String(next.source) }
+  } else if (typeof next.source === 'boolean') {
+    next = { ...next, source: String(next.source) }
+  }
+
   const source = typeof next.source === 'string' ? next.source.trim() : ''
-  if (!source) return next
+  if (!source)
+    return next.source === '' || next.source === undefined ? { ...next, source: '' } : next
 
   // {{nodes.generate_employees.in}} / {{nodes.foo.inputs.in}} — wrong port.
   if (/^\{\{\s*nodes\.[A-Za-z_][A-Za-z0-9_]*\.(in|inputs\.in)\s*\}\}$/.test(source)) {
@@ -222,6 +232,83 @@ export function normalizeForConfig(config: Record<string, unknown>): Record<stri
     return { ...next, source: '{{inputs.in}}' }
   }
   return next.source === source ? next : { ...next, source }
+}
+
+function isConfigValueEmpty(value: unknown): boolean {
+  if (value === undefined || value === null) return true
+  if (typeof value === 'string') return value.trim() === ''
+  return false
+}
+
+function applyAiConfigKeyAliases(
+  type: string,
+  config: Record<string, unknown>
+): Record<string, unknown> {
+  const block = getFlowBlock(type)
+  const defaultConfig = block?.defaultConfig() ?? {}
+  const schema = getFlowBlockConfigSchema(type, defaultConfig)
+  const aliases = schema.keyAliases
+  if (!aliases) return config
+
+  const next = { ...config }
+  for (const [fromKey, toKey] of Object.entries(aliases)) {
+    if (!(fromKey in next)) continue
+    if (isConfigValueEmpty(next[toKey])) {
+      next[toKey] = next[fromKey]
+    }
+    delete next[fromKey]
+  }
+  return next
+}
+
+function pruneAiConfigToAllowlist(
+  type: string,
+  config: Record<string, unknown>
+): Record<string, unknown> {
+  const block = getFlowBlock(type)
+  const defaultConfig = block?.defaultConfig() ?? {}
+  const schema = getFlowBlockConfigSchema(type, defaultConfig)
+  if (schema.openConfig) return config
+
+  const allowlist = getFlowBlockConfigAllowlist(type, defaultConfig)
+  if (!allowlist) return config
+
+  const pruned: Record<string, unknown> = {}
+  for (const key of allowlist) {
+    if (key in config) pruned[key] = config[key]
+  }
+  return pruned
+}
+
+/**
+ * Remap mistaken AI keys onto real keys, then drop anything outside the block allowlist.
+ * Allowlist = defaultConfig keys ∪ schema.example ∪ schema.allowedKeys.
+ * When allowlist is empty (open configs), only aliases are applied.
+ */
+export function constrainAiNodeConfig(
+  type: string,
+  config: Record<string, unknown>
+): Record<string, unknown> {
+  return pruneAiConfigToAllowlist(type, applyAiConfigKeyAliases(type, config))
+}
+
+/** Normalize block config written by AI tools before it hits the store. */
+export function normalizeAiNodeConfig(
+  type: string,
+  config: Record<string, unknown> | undefined
+): Record<string, unknown> | undefined {
+  if (!config) return config
+  // Aliases before type-specific (e.g. query still sees limit if alias misses).
+  const aliased = applyAiConfigKeyAliases(type, config)
+  let next: Record<string, unknown>
+  if (type === 'query') next = normalizeQueryConfig(aliased)
+  else if (type === 'log') next = normalizeLogConfig(aliased)
+  else if (type === 'for') next = normalizeForConfig(aliased)
+  else if (type === 'purge') next = normalizePurgeConfig(aliased)
+  else if (type === 'create' || type === 'generate' || type === 'update') {
+    next = normalizeLoopFieldTemplates(normalizeCreateGenerateConfig(aliased))
+  } else next = aliased
+  return pruneAiConfigToAllowlist(type, next)
 }
 
 /** Synonym groups so AI keys like `email` map onto catalog attrs like `mail`. */
@@ -364,20 +451,4 @@ export function normalizeLoopFieldTemplates(
     fields[key] = normalized
   }
   return changed ? { ...config, fields } : { ...config, fields }
-}
-
-/** Normalize block config written by AI tools before it hits the store. */
-export function normalizeAiNodeConfig(
-  type: string,
-  config: Record<string, unknown> | undefined
-): Record<string, unknown> | undefined {
-  if (!config) return config
-  if (type === 'query') return normalizeQueryConfig(config)
-  if (type === 'log') return normalizeLogConfig(config)
-  if (type === 'for') return normalizeForConfig(config)
-  if (type === 'purge') return normalizePurgeConfig(config)
-  if (type === 'create' || type === 'generate' || type === 'update') {
-    return normalizeLoopFieldTemplates(normalizeCreateGenerateConfig(config))
-  }
-  return config
 }
