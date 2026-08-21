@@ -1,0 +1,192 @@
+apps/dataexplorer/src/lib/flows/ui-state.test.ts
+  s_4dd6d8e38d265b::t_3927f14408742a 2,5-10,13,17,20-28
+  s_4dd6d8e38d265b::t_94dc50dccd9213 1,3-4,11-12,14-16,18-19,29-30
+packages/ui/src/components/code-editor.tsx
+  s_4dd6d8e38d265b::t_4fdf23ef74f0a7 702
+  s_4dd6d8e38d265b::t_2d577e9385b601 1106-1107
+  s_4dd6d8e38d265b::t_2bb92735b3d11e 1151
+  s_4dd6d8e38d265b::t_15cd4b7f4b02cb 456-460
+  s_4dd6d8e38d265b::t_8d04945e466d12 1131
+  s_4dd6d8e38d265b::t_8bf05f2cbb7164 455
+apps/dataexplorer/src/i18n/locales/fr/flows.ts
+  s_4dd6d8e38d265b::t_3ce02803a19b1b 10-11
+  s_4dd6d8e38d265b::t_e9f79582df8009 83
+  s_4dd6d8e38d265b::t_e4e4fae42d2520 69
+  s_4dd6d8e38d265b::t_1e02a8fc02eb89 32
+  s_4dd6d8e38d265b::t_f3bcbb8b946f9d 65
+  s_4dd6d8e38d265b::t_1f9638ed2c69f4 41-42
+.cursor/rules/inline-rename-fields.mdc
+  s_4dd6d8e38d265b::t_e008766ff3bcd7 1-37
+apps/dataexplorer/src/components/Flows/FlowsWorkspace.tsx
+  s_4dd6d8e38d265b::t_f1ff7966064257 55,93,121-125,288-304,306-317,321-322,325-334,336
+  s_4dd6d8e38d265b::t_b71f7f4d183a36 248
+  s_4dd6d8e38d265b::t_aa9c79ebde5ecd 19
+  s_4dd6d8e38d265b::t_71b474feefede2 256-285,305
+  s_4dd6d8e38d265b::t_bfd651d06b65a0 17
+  s_4dd6d8e38d265b::t_91ce873d602ef2 160-161
+  s_4dd6d8e38d265b::t_2c87714b3341f8 318
+  s_4dd6d8e38d265b::t_052aea68975ddc 45
+  s_4dd6d8e38d265b::t_ec37b1b08fb36c 320
+  s_4dd6d8e38d265b::t_bc213769455cf5 127-129,143-145
+apps/dataexplorer/src/components/Flows/FlowsEmptyCanvas.tsx
+  s_4dd6d8e38d265b::t_e3a4562631b27a 137-158,160-165
+  s_4dd6d8e38d265b::t_12c77f49ff313c 65-70,72
+  s_4dd6d8e38d265b::t_4210086aaa02f7 159
+  s_4dd6d8e38d265b::t_b0b823a205b494 3-13,20
+apps/dataexplorer/src/components/Flows/set-editor.test.ts
+  s_4dd6d8e38d265b::t_ab371301bc6174 5-6,10-12,34,36-37,40-48,51,58,62-66
+  s_4dd6d8e38d265b::t_3c331bacab51f3 7-9
+  s_4dd6d8e38d265b::t_1a6ca94225a56e 1-4,13-33,35,38-39,49-50,52-57,59-61,67-68
+apps/dataexplorer/src/components/Flows/blocks/SetBlockEditor.tsx
+  s_4dd6d8e38d265b::t_fdcf406e886d61 3,11,27
+  s_4dd6d8e38d265b::t_7ce492b0d64343 1-2,4-6,8-10,12-26,28-33
+  s_4dd6d8e38d265b::t_e366654daf9a2a 7
+apps/dataexplorer/src/components/Flows/use-import-flow-json.ts
+  s_4dd6d8e38d265b::t_20a0845a540d65 1-20
+apps/dataexplorer/src/components/Flows/FlowLibrary.tsx
+  s_4dd6d8e38d265b::t_0f7f53bf9af770 3,10
+  s_4dd6d8e38d265b::t_6d3d6f925ab586 1,9
+  s_4dd6d8e38d265b::t_2e68c7e9d62a65 149,151
+  s_4dd6d8e38d265b::t_89d5e8e5dd7c69 11
+  s_4dd6d8e38d265b::t_3de05b8d769b1d 2
+  s_4dd6d8e38d265b::t_a49220e160b5ef 35
+  s_4dd6d8e38d265b::t_3b3b4448a77ea7 80,83-94,96-100,106,113-116,121,145-148,150,152-154
+  s_4dd6d8e38d265b::t_6fbf800d80d284 188-198
+  s_4dd6d8e38d265b::t_0a65c6d9f578b5 23
+apps/dataexplorer/src/components/Flows/FlowsEditorDock.tsx
+  s_4dd6d8e38d265b::t_5340765807ce6f 21,30-31,42-43,52,68-73,109-114
+  s_4dd6d8e38d265b::t_9712841bc8ac85 60-63
+  s_4dd6d8e38d265b::t_6626a5ce0e06e5 115
+  s_4dd6d8e38d265b::t_bd9c57e3793a80 12-19,22-29,32-41,44-51,53-54,56-59,64-67,74-108,116-117,119-126
+  s_4dd6d8e38d265b::t_8c1333f731b2f4 118
+  s_4dd6d8e38d265b::t_a481ffb1472740 20
+  s_4dd6d8e38d265b::t_b88b5fd61dfbb2 1-11
+  s_4dd6d8e38d265b::t_31e42298015d8b 55
+apps/dataexplorer/src/components/Flows/FlowPaletteAdd.tsx
+  s_4dd6d8e38d265b::t_3b17d615e02e4a 1-125
+apps/dataexplorer/src/lib/flows/blocks/registry.test.ts
+  s_4dd6d8e38d265b::t_181b80f2284e70 63-69
+apps/dataexplorer/src/components/Flows/FlowCodeEditor.tsx
+  s_4dd6d8e38d265b::t_599bb8f855d68b 10-13,21-22,25-29
+  s_4dd6d8e38d265b::t_552280a8280965 3,6-9,14-15,18-20,23-24,30-35
+  s_4dd6d8e38d265b::t_8a69a7fba26d78 58-64
+  s_4dd6d8e38d265b::t_df4e0e850545b3 112
+  s_4dd6d8e38d265b::t_748df5471118a4 98
+  s_4dd6d8e38d265b::t_4ddae9c1c39086 77
+  s_4dd6d8e38d265b::t_9cb355a35d3b2c 16-17
+packages/ui/src/components/password-input.tsx
+  s_4dd6d8e38d265b::t_445e42db790968 4,6
+packages/ui/src/components/input.tsx
+  s_4dd6d8e38d265b::t_554212d80d5fba 11-12
+  s_4dd6d8e38d265b::t_2e6328350549c8 1,5-10,13-26,34
+  s_4dd6d8e38d265b::t_45adaa4d057cf1 28
+apps/dataexplorer/src/lib/flows/types.ts
+  s_4dd6d8e38d265b::t_b701cddaa3c066 358-359
+apps/dataexplorer/src/components/EmptyPanel.tsx
+  s_4dd6d8e38d265b::t_dc0ca944f107c4 3
+  s_4dd6d8e38d265b::t_ab3323d993033e 227-240,243,255
+apps/dataexplorer/src/i18n/locales/es/flows.ts
+  s_4dd6d8e38d265b::t_b9bef9be09c0bd 65
+  s_4dd6d8e38d265b::t_874156e568b76d 69
+  s_4dd6d8e38d265b::t_74f8b56d402718 83
+  s_4dd6d8e38d265b::t_a3a590b0bf1b67 32
+  s_4dd6d8e38d265b::t_bc04c63213588e 41-42
+  s_4dd6d8e38d265b::t_701d7daf201976 10-11
+apps/dataexplorer/src/components/Flows/FlowLibraryNewMenu.tsx
+  s_4dd6d8e38d265b::t_b87ccfd01917a5 1-9,20-121
+  s_4dd6d8e38d265b::t_7fba756b0c5998 10-19
+packages/ui/src/index.ts
+  s_4dd6d8e38d265b::t_64bea1c5ec3e81 115
+  s_4dd6d8e38d265b::t_b907a2f6e66cbc 116
+apps/dataexplorer/src/components/Flows/set-editor.ts
+  s_4dd6d8e38d265b::t_1998718956cdae 1-2,4-10,12,14-17,21-26,29-31,33-34,37-38,40-41
+  s_4dd6d8e38d265b::t_105bde2dc47bc9 3,11,13,18-20,27-28,32,35-36,39
+apps/dataexplorer/src/lib/flows/blocks/operators.ts
+  s_4dd6d8e38d265b::t_88af658be636f3 976
+apps/dataexplorer/src/components/Flows/FlowInspector.tsx
+  s_4dd6d8e38d265b::t_83c0915a5824d5 50-51
+  s_4dd6d8e38d265b::t_b3a035a3292810 203
+  s_4dd6d8e38d265b::t_90d15e3b00fd82 205-206
+  s_4dd6d8e38d265b::t_1a33592e6013f7 408-409
+packages/ui/src/components/templated-text-input.tsx
+  s_4dd6d8e38d265b::t_0dca1cb3a326a5 11
+  s_4dd6d8e38d265b::t_f40b0ca590a99a 175
+apps/dataexplorer/src/components/Flows/FlowPalette.tsx
+  s_4dd6d8e38d265b::t_bd17d08db209a8 11,17
+  s_4dd6d8e38d265b::t_fbc9d6ae3ecb05 4
+  s_4dd6d8e38d265b::t_fc5b945f09e4c8 36
+  s_4dd6d8e38d265b::t_c0bafdff721f6a 27
+  s_4dd6d8e38d265b::t_4af072d2627bd9 1-2,6,25-26,28,30-35,37-51
+apps/dataexplorer/src/components/Flows/blocks/NoteBlockEditor.tsx
+  s_4dd6d8e38d265b::t_574edd3ff45364 19
+apps/dataexplorer/src/i18n/locales/en/flows.ts
+  s_4dd6d8e38d265b::t_4bccd036f46d7a 32
+  s_4dd6d8e38d265b::t_e592d681c27077 41-42
+  s_4dd6d8e38d265b::t_a2b47a8dacb997 10-11
+  s_4dd6d8e38d265b::t_5a46ae5d3ce501 64
+  s_4dd6d8e38d265b::t_44e70e3947757c 68
+  s_4dd6d8e38d265b::t_5b74b210d4fb84 82
+apps/dataexplorer/src/components/Flows/blocks/attach-editors.tsx
+  s_4dd6d8e38d265b::t_2e1cf9e4e00511 51-53
+  s_4dd6d8e38d265b::t_9ecc60b9ccf4de 11
+apps/dataexplorer/src/components/Flows/FlowCanvas.tsx
+  s_4dd6d8e38d265b::t_30ab44216916aa 251,261
+  s_4dd6d8e38d265b::t_534067b8de641f 231
+  s_4dd6d8e38d265b::t_5cb5737b12116c 1144
+apps/dataexplorer/src/lib/flows/index.ts
+  s_4dd6d8e38d265b::t_5b4b5503da29f1 127
+apps/dataexplorer/src/lib/flows/outline-order.test.ts
+  s_4dd6d8e38d265b::t_44ef811f491126 1-58,60-63,79-87,96
+  s_4dd6d8e38d265b::t_b842af9cc06f01 88-90,93,95
+  s_4dd6d8e38d265b::t_a1901c95404075 59,64-78
+  s_4dd6d8e38d265b::t_9f62b128a4a5a4 91-92,94
+apps/dataexplorer/src/lib/flows/ui-state.ts
+  s_4dd6d8e38d265b::t_204bd4d01d6260 116
+  s_4dd6d8e38d265b::t_ea2d110b75080a 20,27,29,31,36,48
+  s_4dd6d8e38d265b::t_0e17858ed541e3 3,35,38,73-76,112
+  s_4dd6d8e38d265b::t_81b970a160ca55 37
+apps/dataexplorer/src/components/SavedListPanel/SavedListRow.tsx
+  s_4dd6d8e38d265b::t_b94368fd0c09d0 18,43-44
+  s_4dd6d8e38d265b::t_2a590b393b42ef 60
+  s_4dd6d8e38d265b::t_45adaa4d057cf1 182-184,197-200
+  s_4dd6d8e38d265b::t_8065a813bac25e 179-181,185-196,201,216-223,225-227
+apps/dataexplorer/src/lib/flows/outline-order.ts
+  s_4dd6d8e38d265b::t_51a9ca4e3b69b9 10-12
+  s_4dd6d8e38d265b::t_03d49fc1187122 87
+  s_4dd6d8e38d265b::t_f0ddbc32a105a8 71
+  s_4dd6d8e38d265b::t_c3f71ca98076de 85
+  s_4dd6d8e38d265b::t_3d68882fd8a89c 52,55-66,70,73,76,78-81,83
+  s_4dd6d8e38d265b::t_d86f8360a8956a 1-9,13-51,53-54,67-69,72,74-75,77,82,84,86,88-91
+apps/dataexplorer/src/components/Flows/FlowLibraryRow.tsx
+  s_4dd6d8e38d265b::t_a90c7e326f54f1 2-45,47,49-55,79-82,106-127
+  s_4dd6d8e38d265b::t_977c167c9aeafb 1,46,48,56-78,83-105
+apps/dataexplorer/src/components/Flows/FlowOutline.tsx
+  s_4dd6d8e38d265b::t_5bc72876576fa3 23,28,35
+  s_4dd6d8e38d265b::t_b12318d77c3873 6-7
+apps/dataexplorer/src/components/Flows/PaletteBlockButton.tsx
+  s_4dd6d8e38d265b::t_074429ab253ff8 1-64,68-69,71,73-91
+  s_4dd6d8e38d265b::t_6bf412eee2d90b 72
+  s_4dd6d8e38d265b::t_91ac6a80cdffab 70
+  s_4dd6d8e38d265b::t_60de8d314f0355 65-67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "5aef223cd284c28edd81b558ce52ae13291ab213",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_4dd6d8e38d265b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ea36ed5d-eb0d-461f-b312-6c2094a961a3",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
