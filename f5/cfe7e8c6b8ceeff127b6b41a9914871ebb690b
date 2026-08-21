@@ -1,0 +1,189 @@
+apps/dataexplorer/src/i18n/locales/es/flows.ts
+  s_4dd6d8e38d265b::t_4f03a787d64f9a 198
+apps/dataexplorer/src/lib/flows/blocks/for.ts
+  s_4dd6d8e38d265b::t_a523a73206b564 23-51
+  s_4dd6d8e38d265b::t_c5b0f6fb1cb250 16-22
+apps/dataexplorer/src/lib/flows/ai-block-schemas.ts
+  s_4dd6d8e38d265b::t_fd04732e925023 55-56,61,63-65,70-72
+  s_4dd6d8e38d265b::t_7beac29ebe944f 1-54,57-60,62,66-69,73-167
+apps/dataexplorer/src/lib/api/errors.test.ts
+  s_4dd6d8e38d265b::t_bba2d238b755be 1-28
+apps/dataexplorer/src/i18n/locales/en/flows.ts
+  s_4dd6d8e38d265b::t_afe7bdb5b6d4ea 196
+apps/dataexplorer/src/lib/api/constants.ts
+  s_4dd6d8e38d265b::t_7c12bb292dac7a 1-46
+apps/dataexplorer/src/lib/flows/ai-config-normalize.ts
+  s_4dd6d8e38d265b::t_a4a5f2566064c6 310-341
+  s_4dd6d8e38d265b::t_a1dfaefc894f30 138-203,205-206,215-217,219-221,307-309,342-365,374-375,377
+  s_4dd6d8e38d265b::t_ad980ba1fc9d9d 204,207-214,218,222-306
+  s_4dd6d8e38d265b::t_07ebfcce96ea54 376
+  s_4dd6d8e38d265b::t_6c5b09989585f6 378
+packages/rest/src/utils/index.ts
+  s_4dd6d8e38d265b::t_8880060cf85cb9 2-6
+apps/dataexplorer/src/lib/api/created-selection.ts
+  s_4dd6d8e38d265b::t_cdfb402733ca2d 1-4,6-94
+  s_4dd6d8e38d265b::t_710addfce4f2d0 5
+apps/dataexplorer/src/lib/api/entities.ts
+  s_4dd6d8e38d265b::t_2c8a1ee4ae4e6e 1
+  s_fb304ab92825aa::t_0d4fee3a1a4dda 2-360
+apps/dataexplorer/src/assistant/flow-tools/registry.ts
+  s_4dd6d8e38d265b::t_b01479849c717d 229
+  s_4dd6d8e38d265b::t_a73f17d5299bbe 255-256,260-263,275,296-297,299
+  s_4dd6d8e38d265b::t_3cafd5ba7df902 514
+  s_4dd6d8e38d265b::t_316938d48a749f 5,54-58,60-61,63-78,81,83-87,122-135,141-149
+  s_4dd6d8e38d265b::t_598e05194f4ad3 59,62,79-80,82,88-105,107-121,136-140
+  s_4dd6d8e38d265b::t_f533f04b24e6a8 203-213,215-217,219-228,230-234,236-240,242-245,248
+  s_4dd6d8e38d265b::t_489e9bac709b99 270,273-274,276,278-295,298
+  s_4dd6d8e38d265b::t_ef42d4a16fcdc5 277
+  s_4dd6d8e38d265b::t_17e66ff876fcfe 362-363,386
+  s_4dd6d8e38d265b::t_f472cad86880f5 499-501,504-505,530-532,535-536
+  s_4dd6d8e38d265b::t_20269610c51df0 241
+  s_4dd6d8e38d265b::t_f649577844dfd0 49
+  s_4dd6d8e38d265b::t_0cea963e2c7b38 218,235
+  s_4dd6d8e38d265b::t_873ed1a7250385 162-166,448-452
+  s_4dd6d8e38d265b::t_b3a6bd88d7f53b 106,150
+apps/dataexplorer/src/lib/env/suggest-field-templates.ts
+  s_4dd6d8e38d265b::t_52614df680d14d 39-40,42,45-48
+  s_4dd6d8e38d265b::t_f81234c3525d59 41,211-212
+apps/dataexplorer/src/lib/api/entity-set-lifecycle.ts
+  s_4dd6d8e38d265b::t_56aa1fb1719353 2-65
+  s_4dd6d8e38d265b::t_1a275fcf96a8c0 1
+apps/dataexplorer/src/lib/flows/ai-generate-fields.ts
+  s_4dd6d8e38d265b::t_b9e3a2caf35332 1-48
+apps/dataexplorer/src/lib/api.test.ts
+  s_4dd6d8e38d265b::t_e7e27d6b6e55bd 431,436-438
+apps/dataexplorer/src/lib/api/errors.ts
+  s_4dd6d8e38d265b::t_43225eed49ea93 1-48
+apps/dataexplorer/src/lib/flows/ai-patch.ts
+  s_4dd6d8e38d265b::t_1e036bbc01658d 149,154-254,266-268
+  s_4dd6d8e38d265b::t_e02a31ccc78b27 470-474,490-494
+apps/dataexplorer/src/lib/api/filter-params.test.ts
+  s_4dd6d8e38d265b::t_62576c7359f5df 1-23
+packages/rest/src/resources/dataclass.resource.ts
+  s_4dd6d8e38d265b::t_ca8f53cebef155 12
+  s_4dd6d8e38d265b::t_5acc558791ab48 114-116,127-161
+apps/dataexplorer/src/components/Flows/FlowRunToolbar.tsx
+  s_4dd6d8e38d265b::t_bc0a6169c55c67 98-99,104
+  s_4dd6d8e38d265b::t_9d7a4646a726eb 6,11-12,26-31
+apps/dataexplorer/src/lib/api/created-selection.test.ts
+  s_4dd6d8e38d265b::t_b4b411db399e14 1-11,13-78
+  s_4dd6d8e38d265b::t_710addfce4f2d0 12
+packages/rest/src/utils/entity-mutation.ts
+  s_4dd6d8e38d265b::t_9af093f101c77f 10-33,35-37,43-50,53,55-62
+apps/dataexplorer/src/lib/api/client.ts
+  s_4dd6d8e38d265b::t_f521b74d1ce4e0 1-94
+apps/dataexplorer/src/lib/flows/blocks/data.ts
+  s_4dd6d8e38d265b::t_974d17e25413b7 262
+apps/dataexplorer/src/lib/api/index.ts
+  s_4dd6d8e38d265b::t_467a2365aec9a2 73
+  s_4dd6d8e38d265b::t_c4b1d54bb7793b 8,26-37,71-72
+  s_4dd6d8e38d265b::t_59ac011fede32e 16-24
+  s_fb304ab92825aa::t_2501424e92f791 1-2,4-7,38-70
+  s_4dd6d8e38d265b::t_710addfce4f2d0 9-15,25
+  s_4dd6d8e38d265b::t_2c8a1ee4ae4e6e 3
+apps/dataexplorer/src/assistant/flow-tools/system-prompt.md
+  s_4dd6d8e38d265b::t_761fdbb69ea225 18,28,39,50
+  s_4dd6d8e38d265b::t_70e7c21905dd52 6-7,16,32-36,54,56-58,60-61
+  s_4dd6d8e38d265b::t_070afc36e8fb34 8-9,11
+  s_4dd6d8e38d265b::t_65816f0ea649fb 44-49
+  s_4dd6d8e38d265b::t_54f269dfc5ee53 59
+  s_4dd6d8e38d265b::t_440bbc4f86f115 15,23,25-27,51-52,55
+apps/dataexplorer/src/lib/flows/ai-generate-fields.test.ts
+  s_4dd6d8e38d265b::t_40e7a55c6936ab 1-44
+packages/rest/src/utils/entity-mutation.test.ts
+  s_4dd6d8e38d265b::t_c7ce3190dc365d 25-39
+  s_4dd6d8e38d265b::t_ba8811dc70f279 2
+apps/dataexplorer/src/store/flows.ts
+  s_4dd6d8e38d265b::t_319b910b8966a9 384-386
+  s_4dd6d8e38d265b::t_6057894723ad8a 102
+  s_4dd6d8e38d265b::t_0a7565439bef0a 67-68,75-76
+apps/dataexplorer/src/lib/flows/runner.test.ts
+  s_4dd6d8e38d265b::t_57eda7ca16c75f 560-648
+apps/dataexplorer/src/lib/flows/ai-config-normalize.test.ts
+  s_4dd6d8e38d265b::t_4cb5794eb24d5b 9
+  s_4dd6d8e38d265b::t_dfb2317be63bfe 94,98,103,105,112-114,121-122,129-130,135-136,180,183-184,186-187,190-224
+  s_4dd6d8e38d265b::t_8733de6bb3cde2 11
+  s_4dd6d8e38d265b::t_15031fefbf4976 99,117,120,123,137-176,188
+  s_4dd6d8e38d265b::t_7f76a1f79c69ca 6-8
+  s_4dd6d8e38d265b::t_88c7fcb9d56d05 10
+  s_4dd6d8e38d265b::t_a00ae4f516ca79 12
+  s_4dd6d8e38d265b::t_7c8bc2cc546ac7 91-93
+  s_4dd6d8e38d265b::t_b7312437433df4 95-97
+  s_4dd6d8e38d265b::t_2c817c44688302 100-102
+  s_4dd6d8e38d265b::t_d2af4275b45ead 104
+  s_4dd6d8e38d265b::t_ebfeaeceaa15b9 106-111
+  s_4dd6d8e38d265b::t_dec03400f1aa28 115-116
+  s_4dd6d8e38d265b::t_a8b7b14e52b72f 118-119
+  s_4dd6d8e38d265b::t_0ffb0e31b5c2a0 124-128
+  s_4dd6d8e38d265b::t_7081e28e88d9ac 131-134
+  s_4dd6d8e38d265b::t_9328c1fe5f7e7a 177-179
+  s_4dd6d8e38d265b::t_27276736e52b96 181-182
+  s_4dd6d8e38d265b::t_6d51f61fb54c0b 185
+  s_4dd6d8e38d265b::t_21410aa8d57cd3 189
+apps/dataexplorer/src/lib/api/filter-params.ts
+  s_4dd6d8e38d265b::t_585dee681647c0 1-49
+apps/dataexplorer/src/lib/api/auth.ts
+  s_fb304ab92825aa::t_b90997db20e698 1-2,5-60
+  s_4dd6d8e38d265b::t_2c8a1ee4ae4e6e 3-4
+apps/dataexplorer/src/lib/api/mutations.ts
+  s_fb304ab92825aa::t_51869b94fa27cd 1-290
+apps/dataexplorer/src/lib/api/catalog.ts
+  s_fb304ab92825aa::t_1b7868c204b276 2-116
+  s_4dd6d8e38d265b::t_2c8a1ee4ae4e6e 1
+apps/dataexplorer/src/i18n/locales/fr/flows.ts
+  s_4dd6d8e38d265b::t_72e8707706007a 197
+apps/dataexplorer/src/lib/api/methods.ts
+  s_fb304ab92825aa::t_0986367dc2eae6 1-10,12-62,64-124
+  s_4dd6d8e38d265b::t_2c8a1ee4ae4e6e 11,63
+apps/dataexplorer/src/lib/flows/ai-patch.test.ts
+  s_4dd6d8e38d265b::t_dfc020f35e9fd7 4,92-151,162-219,232-300
+apps/dataexplorer/src/lib/api/query.ts
+  s_4dd6d8e38d265b::t_54a2d4dab01b85 1,3,5,8-10,13,30-31,34,59-60,103
+packages/rest/src/resources/dataclass.resource.test.ts
+  s_4dd6d8e38d265b::t_4cb81f040824bd 91-125
+  s_4dd6d8e38d265b::t_5d77fd358c96ce 126-127
+apps/dataexplorer/src/lib/api/query.test.ts
+  s_4dd6d8e38d265b::t_4b4dbe2d5bf1d5 1-2,4-34
+  s_4dd6d8e38d265b::t_710addfce4f2d0 3
+apps/dataexplorer/src/lib/api/entity-sets.ts
+  s_4dd6d8e38d265b::t_2c8a1ee4ae4e6e 3-7,105
+  s_fb304ab92825aa::t_bfa351ae72f4d3 1-2,8-104,106-144
+apps/dataexplorer/src/lib/flows/index.ts
+  s_4dd6d8e38d265b::t_50fb7eb4b7e800 58
+apps/dataexplorer/src/components/Flows/FlowsEditorDock.tsx
+  s_4dd6d8e38d265b::t_b5e25c80f06f72 105
+apps/dataexplorer/src/components/Flows/FlowsAiChat.tsx
+  s_4dd6d8e38d265b::t_7c604de43967ab 1-2,42-46
+  s_4dd6d8e38d265b::t_aa1d5273a128ca 8-22
+  s_4dd6d8e38d265b::t_f487ec59d0f631 7
+  s_4dd6d8e38d265b::t_dba444915d74b2 41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.23",
+  "base_commit_sha": "f5cfe7e8c6b8ceeff127b6b41a9914871ebb690b",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_4dd6d8e38d265b": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "ea36ed5d-eb0d-461f-b312-6c2094a961a3",
+        "model": "default"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_fb304ab92825aa": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "581c3033-eec7-4551-b706-f8500503e796",
+        "model": "composer-2.5-fast"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
