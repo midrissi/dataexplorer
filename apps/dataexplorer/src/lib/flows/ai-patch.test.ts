@@ -240,9 +240,17 @@ describe('applyFlowPatch', () => {
     })
     expect(result.ok).toBe(true)
     if (!result.ok) return
-    expect(result.document.edges.some((e) => e.source === 'start' || e.target === 'guide')).toBe(
+    expect(result.document.edges.some((e) => e.source === 'guide' || e.target === 'guide')).toBe(
       false
     )
+  })
+
+  it('rejects removing Start or End', () => {
+    const blank = createEmptyFlowDocument({ id: 'f7', name: 'Blank' })
+    const startRm = applyFlowPatch(blank, { remove: ['start'] })
+    expect(startRm.ok).toBe(false)
+    const endRm = applyFlowPatch(blank, { remove: ['end'] })
+    expect(endRm.ok).toBe(false)
   })
 
   it('rejects unknown block types', () => {

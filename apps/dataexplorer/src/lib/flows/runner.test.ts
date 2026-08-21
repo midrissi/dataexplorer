@@ -33,8 +33,11 @@ describe('flow document', () => {
     expect(parsed.ok).toBe(true)
     if (parsed.ok) {
       expect(parsed.document.schemaVersion).toBe(2)
-      expect(parsed.document.nodes[0]?.data.inputs?.[0]?.name).toBe('in')
-      expect(parsed.document.nodes[0]?.data.outputs?.[0]?.name).toBe('stdout')
+      const http = parsed.document.nodes.find((n) => n.id === 'http')
+      expect(http?.data.inputs?.[0]?.name).toBe('in')
+      expect(http?.data.outputs?.[0]?.name).toBe('stdout')
+      expect(parsed.document.nodes.some((n) => n.type === 'manual')).toBe(true)
+      expect(parsed.document.nodes.some((n) => n.type === 'end')).toBe(true)
     }
   })
 

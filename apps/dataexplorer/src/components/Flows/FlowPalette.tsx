@@ -11,12 +11,14 @@ export function FlowPalette({
   edges = [],
   selectedNodeId = null,
   onSelectNode,
+  onDeleteNodes,
 }: {
   onAdd: (type: FlowNodeType) => void
   nodes?: FlowNode[]
   edges?: FlowEdge[]
   selectedNodeId?: string | null
   onSelectNode?: (nodeId: string) => void
+  onDeleteNodes?: (nodeIds: string[]) => void
 }) {
   const { t } = useTranslation()
 
@@ -36,6 +38,7 @@ export function FlowPalette({
             edges={edges}
             selectedNodeId={selectedNodeId}
             onSelect={(id) => onSelectNode?.(id)}
+            onDeleteNodes={onDeleteNodes}
           />
         </section>
 

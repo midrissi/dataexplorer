@@ -1,10 +1,27 @@
 import { cn } from '@4d/ui'
-import { BaseEdge, EdgeLabelRenderer, type EdgeProps, useReactFlow } from '@xyflow/react'
-import { X } from 'lucide-react'
-import { memo } from 'react'
+import { BaseEdge, EdgeLabelRenderer, type EdgeProps } from '@xyflow/react'
+import { Plus } from 'lucide-react'
+import { memo, useCallback, useState, useSyncExternalStore, type DragEvent } from 'react'
 import { useTranslation } from '~/i18n'
+import {
+  decodeFlowNodeDragType,
+  FLOW_NODE_DND_MIME,
+  FLOW_PALETTE_DROP_EVENT,
+  markFlowNodeDragDropped,
+  peekFlowNodeDragType,
+  subscribeFlowNodeDrag,
+  type FlowPaletteDropDetail,
+} from '~/lib/flows/create-node'
 import { useFlowCanvasEdgeHover, useIsFlowCanvasEdgeHovered } from './FlowCanvasEdgeHover'
 import { getFlowEdgePath } from './flow-edge-path'
+
+function usePaletteDragging(): boolean {
+  return useSyncExternalStore(
+    subscribeFlowNodeDrag,
+    () => Boolean(peekFlowNodeDragType()),
+    () => false
+  )
+}
 
 function FlowCanvasEdgeComponent({
   id,
@@ -19,10 +36,11 @@ function FlowCanvasEdgeComponent({
   selected,
 }: EdgeProps) {
   const { t } = useTranslation()
-  const { deleteElements } = useReactFlow()
   const { setHoveredEdgeId, cancelClearHoveredEdgeId, clearHoveredEdgeIdSoon } =
     useFlowCanvasEdgeHover()
   const hovered = useIsFlowCanvasEdgeHovered(id)
+  const paletteDragging = usePaletteDragging()
+  const [dropReady, setDropReady] = useState(false)
   const [edgePath, labelX, labelY] = getFlowEdgePath({
     sourceX,
     sourceY,
@@ -31,16 +49,44 @@ function FlowCanvasEdgeComponent({
     sourcePosition,
     targetPosition,
   })
-  const active = Boolean(selected || hovered)
+  const active = Boolean(selected || hovered || paletteDragging)
+  const insertHot = dropReady || (paletteDragging && hovered)
 
   const edgeStyle = active
     ? {
         ...style,
         stroke: 'var(--primary)',
-        strokeWidth: selected ? 2.5 : 2.15,
+        strokeWidth: selected || insertHot ? 2.5 : 2.15,
         opacity: 1,
       }
     : style
+
+  const acceptPaletteDrag = useCallback((event: DragEvent) => {
+    const types = Array.from(event.dataTransfer.types)
+    const isPaletteDrag =
+      Boolean(peekFlowNodeDragType()) ||
+      types.includes(FLOW_NODE_DND_MIME) ||
+      types.includes('text/plain') ||
+      types.includes('Text')
+    if (!isPaletteDrag) return false
+    event.preventDefault()
+    event.stopPropagation()
+    event.dataTransfer.dropEffect = 'copy'
+    return true
+  }, [])
+
+  const dispatchEdgeInsert = useCallback(
+    (type: string, clientX: number, clientY: number) => {
+      const canvas = globalThis.document.querySelector('.flow-canvas')
+      canvas?.dispatchEvent(
+        new CustomEvent<FlowPaletteDropDetail>(FLOW_PALETTE_DROP_EVENT, {
+          detail: { type, clientX, clientY, edgeId: id },
+          bubbles: true,
+        })
+      )
+    },
+    [id]
+  )
 
   return (
     <>
@@ -49,13 +95,12 @@ function FlowCanvasEdgeComponent({
           d={edgePath}
           fill="none"
           stroke="var(--primary)"
-          strokeWidth={9}
-          strokeOpacity={0.16}
+          strokeWidth={insertHot ? 11 : 9}
+          strokeOpacity={insertHot ? 0.28 : 0.16}
           className="pointer-events-none"
         />
       ) : null}
       <BaseEdge id={id} path={edgePath} style={edgeStyle} markerEnd={markerEnd} />
-      {/* SVG disc lives in the elevated edge layer so the stroke cannot paint through the control. */}
       {active ? (
         <circle
           cx={labelX}
@@ -67,9 +112,10 @@ function FlowCanvasEdgeComponent({
       ) : null}
       {active ? (
         <EdgeLabelRenderer>
-          {/* biome-ignore lint/a11y/noStaticElementInteractions: keeps hover while moving from edge path onto the remove control */}
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: keeps hover while moving from edge path onto the insert control */}
           <div
             className="nodrag nopan"
+            data-flow-edge-insert={id}
             style={{
               position: 'absolute',
               transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
@@ -80,32 +126,51 @@ function FlowCanvasEdgeComponent({
               cancelClearHoveredEdgeId()
               setHoveredEdgeId(id)
             }}
-            onMouseLeave={() => clearHoveredEdgeIdSoon()}
+            onMouseLeave={() => {
+              setDropReady(false)
+              clearHoveredEdgeIdSoon()
+            }}
+            onDragEnter={(e) => {
+              if (!acceptPaletteDrag(e)) return
+              setDropReady(true)
+              cancelClearHoveredEdgeId()
+              setHoveredEdgeId(id)
+            }}
+            onDragOver={(e) => {
+              if (!acceptPaletteDrag(e)) return
+              setDropReady(true)
+            }}
+            onDragLeave={() => setDropReady(false)}
+            onDrop={(e) => {
+              const raw = decodeFlowNodeDragType(e.dataTransfer)
+              if (!raw) return
+              e.preventDefault()
+              e.stopPropagation()
+              setDropReady(false)
+              markFlowNodeDragDropped()
+              dispatchEdgeInsert(raw, e.clientX, e.clientY)
+            }}
           >
             <div className="relative flex items-center justify-center">
               <span
                 aria-hidden
                 className="pointer-events-none absolute top-1/2 left-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full bg-background"
               />
-              <button
-                type="button"
-                aria-label={t('flows.deleteEdge')}
-                title={t('flows.deleteEdge')}
+              <div
+                role="img"
+                aria-label={t('flows.insertOnEdge')}
+                title={t('flows.insertOnEdgeHint')}
                 className={cn(
-                  'relative z-[1] flex h-7 w-7 items-center justify-center rounded-full',
-                  'border border-border bg-card text-foreground shadow-sm',
-                  'transition-[opacity,transform,background-color,border-color,color,box-shadow] duration-150 ease-out',
-                  'hover:border-destructive hover:bg-destructive hover:text-destructive-foreground hover:shadow-md',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
-                  'active:scale-95'
+                  'relative z-1 flex h-7 w-7 items-center justify-center rounded-full',
+                  'border shadow-sm transition-[opacity,transform,background-color,border-color,color,box-shadow] duration-150 ease-out',
+                  insertHot
+                    ? 'scale-110 border-primary bg-primary text-primary-foreground shadow-md'
+                    : 'border-primary/50 bg-primary/10 text-primary',
+                  paletteDragging && !insertHot && 'border-primary/70 bg-primary/15'
                 )}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  void deleteElements({ edges: [{ id }] })
-                }}
               >
-                <X className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden />
-              </button>
+                <Plus className="h-3.5 w-3.5 stroke-[2.5]" aria-hidden />
+              </div>
             </div>
           </div>
         </EdgeLabelRenderer>

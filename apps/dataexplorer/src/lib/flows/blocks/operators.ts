@@ -94,7 +94,7 @@ const OP_ACCENT = {
   chip: 'border-violet-500/40 bg-violet-500/15 text-violet-700 dark:text-violet-400',
 } as const
 
-const MULTI_IN: FlowPort[] = [{ name: 'in' }, { name: 'in2' }, { name: 'in3' }]
+const MULTI_IN: FlowPort[] = [{ name: 'in' }, { name: 'in2' }]
 const PAIR_IN: FlowPort[] = [{ name: 'in' }, { name: 'in2' }]
 
 function multiInPorts(): { inputs: FlowPort[]; outputs: FlowPort[] } {

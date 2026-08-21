@@ -21,6 +21,7 @@ import { SearchableDataclassSelect } from '~/components/MethodExecutor/Searchabl
 import { useMethodCatalog } from '~/components/MethodExecutor/useMethodCatalog'
 import { TrustedFileTemplateField } from '~/components/TrustedFolders/TrustedFileTemplateField'
 import { useTranslation } from '~/i18n'
+import { entityFormRecordsEqual } from '~/lib/entity-form-field-mode'
 import { EVALUATE_EXTRALIB } from '~/lib/flows'
 import { getFlowBlock } from '~/lib/flows/blocks'
 import { csvOutputPorts } from '~/lib/flows/csv-config'
@@ -57,6 +58,17 @@ import { FlowMethodNodeEditor } from './FlowMethodNodeEditor'
 
 attachFlowBlockEditors()
 
+const EMPTY_ENTITY_FIELDS: Record<string, unknown> = {}
+
+function persistNodeFields(
+  current: Record<string, unknown>,
+  next: Record<string, unknown>,
+  patchConfig: (partial: Record<string, unknown>) => void
+) {
+  if (entityFormRecordsEqual(current, next)) return
+  patchConfig({ fields: next })
+}
+
 function DataclassField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const { t } = useTranslation()
   const catalog = useMethodCatalog()
@@ -82,7 +94,8 @@ function EntityFieldsConfig({
   const { t } = useTranslation()
   const formRef = useRef<EntityFormHandle>(null)
   const dataClass = String(node.data.config.dataClass ?? '')
-  const fields = (node.data.config.fields as Record<string, unknown>) ?? {}
+  const fields =
+    (node.data.config.fields as Record<string, unknown> | undefined) ?? EMPTY_ENTITY_FIELDS
   const showCount = node.type === 'generate'
   const showKey = node.type === 'update'
 
@@ -116,8 +129,9 @@ function EntityFieldsConfig({
             entityId={showKey ? String(node.data.config.key ?? '') : null}
             scrollHeight="220px"
             fieldIdPrefix={`flow-${node.id}`}
+            onValuesChange={(data) => persistNodeFields(fields, data, patchConfig)}
             onSubmit={async (data) => {
-              patchConfig({ fields: data })
+              persistNodeFields(fields, data, patchConfig)
             }}
             showError
           />
@@ -128,7 +142,7 @@ function EntityFieldsConfig({
             className="h-7 text-xs"
             onClick={() => {
               const data = formRef.current?.getFormData()
-              if (data) patchConfig({ fields: data })
+              if (data) persistNodeFields(fields, data, patchConfig)
             }}
           >
             {t('flows.applyFields')}
@@ -336,7 +350,7 @@ export function FlowInspector({
         </div>
       </div>
 
-      {onDeleteNode ? (
+      {onDeleteNode && node.type !== 'manual' && node.type !== 'end' ? (
         <Button
           type="button"
           variant="ghost"
@@ -626,7 +640,7 @@ export function FlowInspector({
       {!ConfigEditor && node.type === 'update' ? (
         <EntityFieldsConfig node={node} mode="edit" patchConfig={patchConfig} />
       ) : null}
-      {!ConfigEditor && node.type === 'manual' ? (
+      {!ConfigEditor && (node.type === 'manual' || node.type === 'end') ? (
         <p className="text-[10px] text-muted-foreground">
           {t('flows.nodeType')}: {typeLabel}
         </p>
@@ -649,6 +663,7 @@ export function FlowInspector({
         'csv',
         'set',
         'manual',
+        'end',
         'note',
       ].includes(node.type) ? (
         <FlowInspectorField label={t('flows.config')}>

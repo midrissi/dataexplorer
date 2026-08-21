@@ -301,10 +301,12 @@ function NodeTypeIcon({
 
 function NodeHoverActions({
   nodeId,
+  nodeType,
   disabled,
   breakpoint,
 }: {
   nodeId: string
+  nodeType: FlowNodeType
   disabled?: boolean
   breakpoint?: boolean
 }) {
@@ -313,6 +315,7 @@ function NodeHoverActions({
   const [open, setOpen] = useState(false)
   if (!actions) return null
 
+  const isBoundary = nodeType === 'manual' || nodeType === 'end'
   const enableLabel = disabled ? t('flows.enableNode') : t('flows.disableNode')
   const breakpointLabel = breakpoint ? t('flows.removeBreakpoint') : t('flows.addBreakpoint')
 
@@ -364,14 +367,18 @@ function NodeHoverActions({
           )}
           {breakpointLabel}
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          className="gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
-          onSelect={() => actions.requestDeleteNode(nodeId)}
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-          {t('flows.deleteNode')}
-        </DropdownMenuItem>
+        {isBoundary ? null : (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              className="gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
+              onSelect={() => actions.requestDeleteNode(nodeId)}
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              {t('flows.deleteNode')}
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )
@@ -396,12 +403,13 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
   const title = data.name?.trim() || typeLabel
   const isCompact = data.nodeType === 'note' || data.nodeType === 'log'
   const isStart = data.nodeType === 'manual'
+  const isEnd = data.nodeType === 'end'
   const hasPorts = inputs.length > 0 || outputs.length > 0
   const noteMarkdown =
     data.nodeType === 'note'
       ? ((typeof data.config?.text === 'string' && data.config.text) || data.notes || '').trim()
       : ''
-  const showBody = hasPorts || isStart || Boolean(noteMarkdown)
+  const showBody = hasPorts || isStart || isEnd || Boolean(noteMarkdown)
   const nodeResult = flowRun?.nodeOutputs?.[id]
   const runInFlight =
     flowRun?.status === 'running' ||
@@ -519,7 +527,12 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
             />
           ) : null}
         </div>
-        <NodeHoverActions nodeId={id} disabled={data.disabled} breakpoint={data.breakpoint} />
+        <NodeHoverActions
+          nodeId={id}
+          nodeType={data.nodeType}
+          disabled={data.disabled}
+          breakpoint={data.breakpoint}
+        />
       </div>
 
       {showBody ? (

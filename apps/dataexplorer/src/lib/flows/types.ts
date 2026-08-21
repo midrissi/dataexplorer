@@ -13,6 +13,7 @@ export const FLOW_SCHEMA_VERSION = 2 as const
 /** Built-in block type ids (registry may also hold external marketplace ids). */
 export type BuiltinFlowNodeType =
   | 'manual'
+  | 'end'
   | 'method'
   | 'http'
   | 'create'
@@ -409,6 +410,7 @@ export type AiConfig = {
 /** Canonical builtin type list (registry is source of truth at runtime after bootstrap). */
 export const BUILTIN_FLOW_NODE_TYPES: BuiltinFlowNodeType[] = [
   'manual',
+  'end',
   'method',
   'http',
   'create',

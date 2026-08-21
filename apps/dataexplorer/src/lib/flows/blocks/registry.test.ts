@@ -35,6 +35,7 @@ describe('flow block registry', () => {
     expect(paletteTypes).toContain('ai')
     expect(paletteTypes).toContain('http')
     expect(paletteTypes).not.toContain('manual')
+    expect(paletteTypes).not.toContain('end')
   })
 
   test('ai defaults and client-only flags', () => {

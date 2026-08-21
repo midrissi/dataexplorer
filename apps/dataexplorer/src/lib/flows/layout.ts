@@ -16,9 +16,14 @@ function estimateNodeSize(node: FlowNode): { width: number; height: number } {
   const n = ensureNodePorts(node)
   const inputs = n.data.inputs?.length ?? 0
   const outputs = n.data.outputs?.length ?? 0
-  const rows = Math.max(inputs, outputs, node.type === 'manual' ? 1 : 0, 1)
+  const rows = Math.max(inputs, outputs, node.type === 'manual' || node.type === 'end' ? 1 : 0, 1)
   const isCompact = node.type === 'note' || node.type === 'log'
-  const hasBody = inputs > 0 || outputs > 0 || node.type === 'manual' || node.type === 'note'
+  const hasBody =
+    inputs > 0 ||
+    outputs > 0 ||
+    node.type === 'manual' ||
+    node.type === 'end' ||
+    node.type === 'note'
   const header = isCompact ? 36 : 48
   const body = hasBody ? 16 + rows * 28 : 0
   return {

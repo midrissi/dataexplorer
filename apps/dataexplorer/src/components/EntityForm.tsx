@@ -194,6 +194,7 @@ import {
   entityFormValueForMode,
   initialEntityFormFieldMode,
   isSwitchableEntityAttrType,
+  shouldSyncEntityFormFromProps,
   switchableEntityAttrKind,
 } from '~/lib/entity-form-field-mode'
 import { isNumberAttrType, prepareEntityFormData } from '~/lib/env/coerce-entity-data'
@@ -232,6 +233,8 @@ export interface EntityFormProps {
   /** For edit mode: entity ID (e.g. for file upload context). Optional for create. */
   entityId?: string | null
   onSubmit: (data: Record<string, unknown>) => Promise<void>
+  /** Live field updates (e.g. persist generate/create config without an Apply click). */
+  onValuesChange?: (data: Record<string, unknown>) => void
   /** Scroll height for form area (e.g. "300px"). Default "300px". */
   scrollHeight?: string
   /** Prefix for field ids (for a11y). Default "entity-form". */
@@ -260,6 +263,7 @@ export const EntityForm = forwardRef<EntityFormHandle, EntityFormProps>(function
     mode,
     entityId: _entityId,
     onSubmit,
+    onValuesChange,
     scrollHeight = '300px',
     fieldIdPrefix = 'entity-form',
     onSubmittingChange,
@@ -278,14 +282,13 @@ export const EntityForm = forwardRef<EntityFormHandle, EntityFormProps>(function
   const [error, setError] = useState<string | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const hasAutoFocusedRef = useRef(false)
+  const formDataRef = useRef(formData)
+  formDataRef.current = formData
+  const onValuesChangeRef = useRef(onValuesChange)
+  onValuesChangeRef.current = onValuesChange
 
   // Sync from initialData when it changes (e.g. dialog opened with new data)
   const [dataVersion, setDataVersion] = useState(0)
-  useEffect(() => {
-    setFormData(initialData)
-    setError(null)
-    setDataVersion((version) => version + 1)
-  }, [initialData])
 
   useEffect(() => {
     if (!dataclassName) {
@@ -315,7 +318,35 @@ export const EntityForm = forwardRef<EntityFormHandle, EntityFormProps>(function
   )
 
   const [fieldModes, setFieldModes] = useState<Record<string, EntityFormFieldMode>>({})
+  const displayableAttributesRef = useRef(displayableAttributes)
+  displayableAttributesRef.current = displayableAttributes
+
+  const emitValues = useCallback((next: Record<string, unknown>) => {
+    onValuesChangeRef.current?.(prepareEntityFormData(next, displayableAttributesRef.current))
+  }, [])
+
+  // Replace local state only when the parent loaded a different entity/config —
+  // not when it echoed a live persist of the same fields (avoids cursor loss).
   useEffect(() => {
+    const current = formDataRef.current
+    if (!shouldSyncEntityFormFromProps(current, initialData, displayableAttributesRef.current)) {
+      setFieldModes((prev) => {
+        if (switchableAttributes.length === 0) return prev
+        const next = { ...prev }
+        let changed = false
+        for (const attr of switchableAttributes) {
+          if (next[attr.name] != null) continue
+          next[attr.name] = initialEntityFormFieldMode(initialData[attr.name])
+          changed = true
+        }
+        return changed ? next : prev
+      })
+      return
+    }
+    formDataRef.current = initialData
+    setFormData(initialData)
+    setError(null)
+    setDataVersion((version) => version + 1)
     setFieldModes(() => {
       const next: Record<string, EntityFormFieldMode> = {}
       for (const attr of switchableAttributes) {
@@ -325,14 +356,28 @@ export const EntityForm = forwardRef<EntityFormHandle, EntityFormProps>(function
     })
   }, [initialData, switchableAttributes])
 
+  useEffect(() => {
+    return () => {
+      const emit = onValuesChangeRef.current
+      if (!emit) return
+      emit(prepareEntityFormData(formDataRef.current, displayableAttributesRef.current))
+    }
+  }, [])
+
   const canSubmit = displayableAttributes.length > 0
   useEffect(() => {
     onCanSubmitChange?.(canSubmit)
   }, [canSubmit, onCanSubmitChange])
 
-  const handleFormFieldChange = useCallback((field: string, value: unknown) => {
-    setFormData((prev) => ({ ...prev, [field]: value }))
-  }, [])
+  const handleFormFieldChange = useCallback(
+    (field: string, value: unknown) => {
+      const next = { ...formDataRef.current, [field]: value }
+      formDataRef.current = next
+      setFormData(next)
+      emitValues(next)
+    },
+    [emitValues]
+  )
 
   const handleFieldModeChange = useCallback(
     (attrName: string, nextMode: EntityFormFieldMode, applyToAll: boolean) => {
@@ -347,17 +392,17 @@ export const EntityForm = forwardRef<EntityFormHandle, EntityFormProps>(function
         for (const attr of targets) next[attr.name] = nextMode
         return next
       })
-      setFormData((prev) => {
-        const next = { ...prev }
-        for (const attr of targets) {
-          const kind = switchableEntityAttrKind(attr.type)
-          if (!kind) continue
-          next[attr.name] = entityFormValueForMode(kind, prev[attr.name], nextMode)
-        }
-        return next
-      })
+      const next = { ...formDataRef.current }
+      for (const attr of targets) {
+        const kind = switchableEntityAttrKind(attr.type)
+        if (!kind) continue
+        next[attr.name] = entityFormValueForMode(kind, next[attr.name], nextMode)
+      }
+      formDataRef.current = next
+      setFormData(next)
+      emitValues(next)
     },
-    [fieldModes, switchableAttributes]
+    [emitValues, fieldModes, switchableAttributes]
   )
 
   const submit = useCallback(async () => {

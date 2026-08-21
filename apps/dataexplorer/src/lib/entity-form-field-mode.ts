@@ -1,5 +1,6 @@
 import {
   isNumberAttrType,
+  prepareEntityFormData,
   stringHasEnvTemplate,
   toDateOnlyString,
 } from '~/lib/env/coerce-entity-data'
@@ -23,6 +24,48 @@ export function isSwitchableEntityAttrType(type: string): boolean {
 
 export function initialEntityFormFieldMode(fieldValue: unknown): EntityFormFieldMode {
   return typeof fieldValue === 'string' && stringHasEnvTemplate(fieldValue) ? 'template' : 'value'
+}
+
+function jsonEqual(a: unknown, b: unknown): boolean {
+  try {
+    return JSON.stringify(a) === JSON.stringify(b)
+  } catch {
+    return false
+  }
+}
+
+/** Shallow field-map equality; nested objects compare by JSON. */
+export function entityFormRecordsEqual(
+  a: Record<string, unknown>,
+  b: Record<string, unknown>
+): boolean {
+  const aKeys = Object.keys(a)
+  const bKeys = Object.keys(b)
+  if (aKeys.length !== bKeys.length) return false
+  for (const key of aKeys) {
+    if (!Object.hasOwn(b, key)) return false
+    const av = a[key]
+    const bv = b[key]
+    if (Object.is(av, bv)) continue
+    if (av != null && bv != null && typeof av === 'object' && typeof bv === 'object') {
+      if (jsonEqual(av, bv)) continue
+    }
+    return false
+  }
+  return true
+}
+
+/**
+ * True when `incoming` is a new entity/config (not an echo of the in-progress form).
+ * Live-persisted templates like `{{$pick|from:ds.Employee.ID}}` must not remount the form.
+ */
+export function shouldSyncEntityFormFromProps(
+  current: Record<string, unknown>,
+  incoming: Record<string, unknown>,
+  attributes: ReadonlyArray<{ name: string; type: string }>
+): boolean {
+  if (entityFormRecordsEqual(current, incoming)) return false
+  return !entityFormRecordsEqual(prepareEntityFormData(current, attributes), incoming)
 }
 
 export function dateDisplayValue(fieldValue: unknown): string {
