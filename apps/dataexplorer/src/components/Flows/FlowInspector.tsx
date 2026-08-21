@@ -47,7 +47,8 @@ import { useFlowRun } from '~/store/flows'
 import { useCodeEditorPrefs, useUpdateCodeEditorPrefs } from '~/store/settings'
 import { attachFlowBlockEditors } from './blocks/attach-editors'
 import { NoteBlockEditor } from './blocks/NoteBlockEditor'
-import { FlowCodeEditor, FlowJsonObjectEditor } from './FlowCodeEditor'
+import { SetBlockEditor } from './blocks/SetBlockEditor'
+import { FlowJsonObjectEditor } from './FlowCodeEditor'
 import { FlowHttpNodeEditor } from './FlowHttpNodeEditor'
 import { FlowInspectorEdge } from './FlowInspectorEdge'
 import { FlowInspectorPortList } from './FlowInspectorPortList'
@@ -199,9 +200,10 @@ export function FlowInspector({
   const outputs = node.data.outputs?.length ? node.data.outputs : defaults.outputs
   const lastResult = run?.flowId === document.id ? run.nodeOutputs[node.id] : undefined
   const blockDef = getFlowBlock(node.type)
-  // Prefer live registry editor; fall back to note editor so HMR can't leave notes blank.
+  // Prefer live registry editor; fall back so HMR can't leave note/set config blank.
   const ConfigEditor =
-    blockDef?.ConfigEditor ?? (node.type === 'note' ? NoteBlockEditor : undefined)
+    blockDef?.ConfigEditor ??
+    (node.type === 'note' ? NoteBlockEditor : node.type === 'set' ? SetBlockEditor : undefined)
   const portsMode =
     blockDef?.portsMode ??
     (node.type === 'note' ? 'none' : node.type === 'evaluate' ? 'full' : 'fixed')
@@ -403,7 +405,8 @@ export function FlowInspector({
 
   // Evaluate / note fill the dock pane with an internal editor scroll; form-style
   // ConfigEditors (csv, query, purge, …) must scroll on the section body or long lists clip.
-  const configFillsEditor = isDock && (node.type === 'evaluate' || node.type === 'note')
+  const configFillsEditor =
+    isDock && (node.type === 'evaluate' || node.type === 'note' || node.type === 'set')
   const config = (
     <FlowInspectorSection
       icon={SlidersHorizontal}
@@ -622,31 +625,6 @@ export function FlowInspector({
       ) : null}
       {!ConfigEditor && node.type === 'update' ? (
         <EntityFieldsConfig node={node} mode="edit" patchConfig={patchConfig} />
-      ) : null}
-      {!ConfigEditor && node.type === 'set' ? (
-        <FlowInspectorField label={t('flows.setAssignments')}>
-          <FlowCodeEditor
-            language="json"
-            height={isDock ? 220 : 160}
-            path={`inmemory://flow-set/${node.id}.json`}
-            value={
-              node.data.config.value !== undefined
-                ? typeof node.data.config.value === 'string'
-                  ? node.data.config.value
-                  : JSON.stringify(node.data.config.value, null, 2)
-                : JSON.stringify(node.data.config.assignments ?? [], null, 2)
-            }
-            onChange={(raw) => {
-              try {
-                const parsed = JSON.parse(raw)
-                if (Array.isArray(parsed)) patchConfig({ assignments: parsed, value: undefined })
-                else patchConfig({ value: parsed, assignments: undefined })
-              } catch {
-                patchConfig({ value: raw })
-              }
-            }}
-          />
-        </FlowInspectorField>
       ) : null}
       {!ConfigEditor && node.type === 'manual' ? (
         <p className="text-[10px] text-muted-foreground">

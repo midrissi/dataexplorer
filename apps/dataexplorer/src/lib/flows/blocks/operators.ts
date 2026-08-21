@@ -973,6 +973,7 @@ export const opTapBlock = opBlock({
 
 export const opDelayBlock = opBlock({
   type: 'opDelay',
+  palette: false,
   defaultConfig: () => ({ ms: 300 }),
   defaultPorts: standardInOutPorts,
   icon: Timer,

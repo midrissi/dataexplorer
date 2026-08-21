@@ -60,6 +60,13 @@ describe('flow block registry', () => {
     expect(listPaletteBlocks().map((b) => b.type)).toContain('timing')
   })
 
+  test('RxJS delay is hidden from the palette (logic Delay covers wait)', () => {
+    expect(getFlowBlock('opDelay')).toBeDefined()
+    expect(getFlowBlock('opDelay')?.palette).toBe(false)
+    expect(listPaletteBlocks().map((b) => b.type)).not.toContain('opDelay')
+    expect(listPaletteBlocks().map((b) => b.type)).toContain('delay')
+  })
+
   test('csv block is client-only and in the palette', () => {
     expect(getFlowBlock('csv')?.clientOnly).toBe(true)
     expect(CLIENT_ONLY_NODE_TYPES.has('csv')).toBe(true)

@@ -15,6 +15,7 @@ export function SavedListRow({
   primaryClassName,
   meta,
   favourite,
+  editing = false,
   onEdit,
   editLabel,
   onDuplicate,
@@ -39,6 +40,8 @@ export function SavedListRow({
     addLabel: string
     removeLabel: string
   }
+  /** Replace the open-button with a static row so an inline rename field can sit in `primary`. */
+  editing?: boolean
   onEdit?: () => void
   editLabel?: string
   onDuplicate?: () => void
@@ -54,7 +57,7 @@ export function SavedListRow({
   onOpen: (event: MouseEvent<HTMLButtonElement>) => void
 }) {
   const mobile = isMobileShell()
-  const hasActions = Boolean(onEdit || onDuplicate || onExport || favourite || onRemove)
+  const hasActions = !editing && Boolean(onEdit || onDuplicate || onExport || favourite || onRemove)
 
   const actionBtn = mobile ? 'h-9 w-9' : 'h-5 w-5'
   const actionIcon = mobile ? 'h-3.5 w-3.5' : 'h-3 w-3'
@@ -173,6 +176,29 @@ export function SavedListRow({
     </>
   )
 
+  const title = (
+    <>
+      {badge ? (
+        <span className="inline-flex h-4 min-w-8 shrink-0 items-center justify-center">
+          {badge}
+        </span>
+      ) : null}
+      <span
+        className={cn(
+          'flex min-h-4 min-w-0 flex-1 items-center overflow-hidden font-mono text-[11px] text-foreground/90 leading-4',
+          mobile && 'text-xs',
+          primaryClassName
+        )}
+      >
+        {primary}
+      </span>
+    </>
+  )
+  const titleClass = cn(
+    'flex min-w-0 flex-1 items-center gap-2 py-0.5 pl-1.5',
+    mobile && 'min-h-11'
+  )
+
   return (
     <div
       className={cn(
@@ -187,31 +213,18 @@ export function SavedListRow({
         />
       ) : null}
 
-      <button
-        type="button"
-        className={cn(
-          // Same inset for every row so badge/title columns stay aligned; accent is absolute.
-          'flex min-w-0 flex-1 items-center gap-2 py-0.5 pl-1.5 text-left',
-          mobile && 'min-h-11'
-        )}
-        onClick={(event) => onOpen(event)}
-        title={primaryTitle}
-      >
-        {badge ? (
-          <span className="inline-flex h-4 min-w-8 shrink-0 items-center justify-center">
-            {badge}
-          </span>
-        ) : null}
-        <span
-          className={cn(
-            'flex min-h-4 min-w-0 flex-1 items-center overflow-hidden font-mono text-[11px] text-foreground/90 leading-4',
-            mobile && 'text-xs',
-            primaryClassName
-          )}
+      {editing ? (
+        <div className={titleClass}>{title}</div>
+      ) : (
+        <button
+          type="button"
+          className={cn(titleClass, 'text-left')}
+          onClick={(event) => onOpen(event)}
+          title={primaryTitle}
         >
-          {primary}
-        </span>
-      </button>
+          {title}
+        </button>
+      )}
 
       {meta ? <span className="flex shrink-0 items-center gap-1">{meta}</span> : null}
 

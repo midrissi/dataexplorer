@@ -1,7 +1,37 @@
 import { cn } from '@4d/ui'
 import { CodeEditor } from '@4d/ui/code-editor'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useCodeEditorPrefs, useUpdateCodeEditorPrefs } from '~/store/settings'
+
+/**
+ * Keep editor text local so parent parse/pretty-print round-trips do not rewrite
+ * the Monaco model (which resets the caret and drops Up/Down navigation).
+ * Sync from `serialized` only when it changed independently of this draft.
+ *
+ * `draftRef` is updated synchronously so a parent store flush in the same
+ * onChange (e.g. Zustand) still sees the typed text as `value` — otherwise
+ * Monaco-react treats the stale prop as a reset and Enter/edits are lost.
+ */
+export function usePublishedTextDraft(serialized: string) {
+  const [, setDraftState] = useState(serialized)
+  const draftRef = useRef(serialized)
+  const publishedRef = useRef(serialized)
+  if (serialized !== publishedRef.current) {
+    publishedRef.current = serialized
+    draftRef.current = serialized
+    setDraftState(serialized)
+  }
+  return {
+    draft: draftRef.current,
+    setDraft: (raw: string) => {
+      draftRef.current = raw
+      setDraftState(raw)
+    },
+    publish: (canonical: string) => {
+      publishedRef.current = canonical
+    },
+  }
+}
 
 /** Monaco editor for flow inspector JSON / TS / Markdown / plain code fields. */
 export function FlowCodeEditor({
@@ -25,7 +55,13 @@ export function FlowCodeEditor({
   const updatePrefs = useUpdateCodeEditorPrefs()
 
   return (
-    <div className={cn('overflow-hidden rounded-md border border-border/50', className)}>
+    <div
+      className={cn(
+        'nokey overflow-hidden rounded-md border border-border/50',
+        (height === '100%' || height === 'inherit') && 'h-full min-h-0',
+        className
+      )}
+    >
       <CodeEditor
         value={value}
         onChange={onChange}
@@ -38,6 +74,7 @@ export function FlowCodeEditor({
         editorPrefs={prefs}
         onEditorPrefsChange={updatePrefs}
         padding={{ top: 8, bottom: 24 }}
+        acceptSuggestionOnEnter="off"
       />
     </div>
   )
@@ -58,12 +95,7 @@ export function FlowJsonObjectEditor({
   className?: string
 }) {
   const serialized = JSON.stringify(value ?? {}, null, 2)
-  const [draft, setDraft] = useState(serialized)
-  const [seen, setSeen] = useState(serialized)
-  if (serialized !== seen) {
-    setSeen(serialized)
-    setDraft(serialized)
-  }
+  const { draft, setDraft, publish } = usePublishedTextDraft(serialized)
 
   return (
     <FlowCodeEditor
@@ -77,6 +109,7 @@ export function FlowJsonObjectEditor({
         try {
           const parsed = JSON.parse(raw) as unknown
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            publish(JSON.stringify(parsed, null, 2))
             onValidChange(parsed as Record<string, unknown>)
           }
         } catch {

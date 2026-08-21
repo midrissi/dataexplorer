@@ -16,7 +16,7 @@ export function NoteBlockEditor({ nodeId, config, onChange }: FlowBlockEditorPro
       </p>
       <TextPreviewPanel
         text={text}
-        initialMode="code"
+        initialMode="markdown"
         language="markdown"
         modes={NOTE_PREVIEW_MODES}
         path={`inmemory://flow-note/${nodeId}.md`}

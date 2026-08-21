@@ -1,9 +1,9 @@
 import { Eye, EyeOff } from 'lucide-react'
 import * as React from 'react'
 import { cn } from '../lib/utils'
-import { Input } from './input'
+import { Input, type InputProps } from './input'
 
-export interface PasswordInputProps extends Omit<React.ComponentProps<'input'>, 'type'> {
+export interface PasswordInputProps extends Omit<InputProps, 'type'> {
   /** Accessible label when the value is hidden. Defaults to "Show password". */
   showPasswordLabel?: string
   /** Accessible label when the value is visible. Defaults to "Hide password". */

@@ -1,6 +1,6 @@
 /** Persisted Flows editor UI preferences (per database). */
 
-export type FlowsDockTab = 'inspector' | 'log'
+export type FlowsDockTab = 'library' | 'nodes' | 'inspector' | 'log'
 
 export type FlowWatchExpression = {
   id: string
@@ -17,22 +17,25 @@ export type FlowsUiState = {
   dockHeight: number
   libraryWidth: number
   paletteWidth: number
+  dockCollapsed: boolean
   /** Pan/highlight the block currently executing during a run. */
   followCurrentStep: boolean
 }
 
 export const FLOWS_LIBRARY_MIN = 200
 export const FLOWS_LIBRARY_MAX = 420
-export const FLOWS_LIBRARY_DEFAULT = 260
+export const FLOWS_LIBRARY_DEFAULT = 240
 
-/** Wide enough for 2-col block labels (e.g. DefaultIfEmpty) without 10px dense type. */
-export const FLOWS_PALETTE_MIN = 260
+export const FLOWS_PALETTE_MIN = 220
 export const FLOWS_PALETTE_MAX = 420
-export const FLOWS_PALETTE_DEFAULT = 300
+export const FLOWS_PALETTE_DEFAULT = 240
 
 export const FLOWS_DOCK_MIN = 160
 export const FLOWS_DOCK_MAX = 520
-export const FLOWS_DOCK_DEFAULT = 280
+export const FLOWS_DOCK_DEFAULT = 260
+export const FLOWS_DOCK_HEADER_HEIGHT = 36
+
+const DOCK_TABS: readonly FlowsDockTab[] = ['library', 'nodes', 'inspector', 'log']
 
 export const DEFAULT_FLOWS_UI: FlowsUiState = {
   selectedFlowId: null,
@@ -42,6 +45,7 @@ export const DEFAULT_FLOWS_UI: FlowsUiState = {
   dockHeight: FLOWS_DOCK_DEFAULT,
   libraryWidth: FLOWS_LIBRARY_DEFAULT,
   paletteWidth: FLOWS_PALETTE_DEFAULT,
+  dockCollapsed: false,
   followCurrentStep: true,
 }
 
@@ -66,6 +70,10 @@ export function clampFlowsDockHeight(height: number): number {
   return clamp(height, FLOWS_DOCK_MIN, FLOWS_DOCK_MAX)
 }
 
+export function asFlowsDockTab(raw: unknown): FlowsDockTab {
+  return DOCK_TABS.includes(raw as FlowsDockTab) ? (raw as FlowsDockTab) : DEFAULT_FLOWS_UI.dockTab
+}
+
 function normalizeWatchesByFlowId(raw: unknown): Record<string, FlowWatchExpression[]> {
   if (!raw || typeof raw !== 'object') return {}
   const out: Record<string, FlowWatchExpression[]> = {}
@@ -88,7 +96,6 @@ function normalizeWatchesByFlowId(raw: unknown): Record<string, FlowWatchExpress
 export function normalizeFlowsUi(raw: unknown): FlowsUiState {
   if (!raw || typeof raw !== 'object') return { ...DEFAULT_FLOWS_UI }
   const record = raw as Record<string, unknown>
-  const dockTab = record.dockTab === 'log' ? 'log' : 'inspector'
   const selectedNodeByFlowId: Record<string, string> = {}
   if (record.selectedNodeByFlowId && typeof record.selectedNodeByFlowId === 'object') {
     for (const [flowId, nodeId] of Object.entries(
@@ -102,10 +109,11 @@ export function normalizeFlowsUi(raw: unknown): FlowsUiState {
     selectedFlowId: asString(record.selectedFlowId),
     selectedNodeByFlowId,
     watchesByFlowId: normalizeWatchesByFlowId(record.watchesByFlowId),
-    dockTab,
+    dockTab: asFlowsDockTab(record.dockTab),
     dockHeight: clampFlowsDockHeight(Number(record.dockHeight)),
     libraryWidth: clampFlowsLibraryWidth(Number(record.libraryWidth)),
     paletteWidth: clampFlowsPaletteWidth(Number(record.paletteWidth)),
+    dockCollapsed: record.dockCollapsed === true,
     followCurrentStep: record.followCurrentStep !== false,
   }
 }

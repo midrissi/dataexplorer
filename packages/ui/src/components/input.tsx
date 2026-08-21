@@ -1,21 +1,34 @@
+import { cva, type VariantProps } from 'class-variance-authority'
 import * as React from 'react'
 import { cn } from '../lib/utils'
 
-const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<'input'>>(
-  ({ className, type, ...props }, ref) => {
+const inputVariants = cva(
+  'flex w-full rounded-sm border border-input bg-background text-foreground ring-offset-background file:border-0 file:bg-transparent file:font-medium file:text-foreground file:text-xs placeholder:text-muted-foreground read-only:cursor-default read-only:bg-input read-only:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-50 read-only:[-webkit-text-fill-color:var(--foreground)]',
+  {
+    variants: {
+      size: {
+        default: 'h-7 px-2.5 py-1 text-sm',
+        inline:
+          'h-4 min-h-4 border-0 bg-transparent px-0.5 py-0 text-[11px] leading-4 shadow-none focus-visible:ring-1',
+      },
+    },
+    defaultVariants: {
+      size: 'default',
+    },
+  }
+)
+
+export interface InputProps
+  extends Omit<React.ComponentProps<'input'>, 'size'>,
+    VariantProps<typeof inputVariants> {}
+
+const Input = React.forwardRef<HTMLInputElement, InputProps>(
+  ({ className, type, size, ...props }, ref) => {
     return (
-      <input
-        type={type}
-        className={cn(
-          'flex h-7 w-full rounded-sm border border-input bg-background px-2.5 py-1 text-foreground text-sm ring-offset-background file:border-0 file:bg-transparent file:font-medium file:text-foreground file:text-xs placeholder:text-muted-foreground read-only:cursor-default read-only:bg-input read-only:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-50 read-only:[-webkit-text-fill-color:var(--foreground)]',
-          className
-        )}
-        ref={ref}
-        {...props}
-      />
+      <input type={type} className={cn(inputVariants({ size }), className)} ref={ref} {...props} />
     )
   }
 )
 Input.displayName = 'Input'
 
-export { Input }
+export { Input, inputVariants }

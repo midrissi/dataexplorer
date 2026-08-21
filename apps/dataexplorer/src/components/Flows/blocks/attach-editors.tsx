@@ -8,6 +8,7 @@ import { NoteBlockEditor } from './NoteBlockEditor'
 import { OperatorBlockEditor } from './OperatorBlockEditor'
 import { PurgeBlockEditor } from './PurgeBlockEditor'
 import { QueryBlockEditor } from './QueryBlockEditor'
+import { SetBlockEditor } from './SetBlockEditor'
 import { TimingBlockEditor } from './TimingBlockEditor'
 
 function MethodConfigEditor({ nodeId, config, onChange }: FlowBlockEditorProps) {
@@ -46,6 +47,9 @@ export function attachFlowBlockEditors(): void {
 
   const note = getFlowBlock('note')
   if (note) note.ConfigEditor = NoteBlockEditor
+
+  const set = getFlowBlock('set')
+  if (set) set.ConfigEditor = SetBlockEditor
 
   const purge = getFlowBlock('purge')
   if (purge) purge.ConfigEditor = PurgeBlockEditor

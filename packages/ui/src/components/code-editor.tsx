@@ -453,6 +453,12 @@ export interface CodeEditorProps {
    */
   wordBasedSuggestions?: false | 'off' | 'currentDocument' | 'matchingDocuments'
   /**
+   * When suggestions are visible, Enter can accept the item instead of inserting
+   * a newline. Use `'off'` for JSON/code fields where newline must always work.
+   * @default 'on'
+   */
+  acceptSuggestionOnEnter?: 'on' | 'off' | 'smart'
+  /**
    * `false` / `undefined` → no toolbar.
    * `true` → all tools, position from saved preference.
    * `ToolbarConfig` → fine-grained control.
@@ -693,6 +699,7 @@ export function CodeEditor({
   readOnly = false,
   wordWrap: wordWrapProp,
   wordBasedSuggestions: wordBasedSuggestionsProp,
+  acceptSuggestionOnEnter = 'on',
   toolbar: toolbarProp,
   labels: labelsProp,
   editorPrefs: editorPrefsProp,
@@ -1096,6 +1103,8 @@ export function CodeEditor({
       minimap: { enabled: isMinimapOn },
       tabSize: 2,
       insertSpaces: true,
+      formatOnType: false,
+      formatOnPaste: false,
       scrollBeyondLastLine: false,
       renderLineHighlight: highlightActiveLine ? 'line' : 'none',
       // Avoid the thin dark overview-ruler gutter on the far right.
@@ -1119,7 +1128,7 @@ export function CodeEditor({
       quickSuggestions: { other: true, comments: false, strings: true },
       quickSuggestionsDelay: 100,
       suggestOnTriggerCharacters: true,
-      acceptSuggestionOnEnter: 'on',
+      acceptSuggestionOnEnter,
       wordBasedSuggestions:
         wordBasedSuggestionsProp === false || wordBasedSuggestionsProp === 'off'
           ? 'off'
@@ -1139,6 +1148,7 @@ export function CodeEditor({
       readOnly,
       editorTheme,
       wordBasedSuggestionsProp,
+      acceptSuggestionOnEnter,
       lineHeightProp,
       paddingProp?.top,
       paddingProp?.bottom,

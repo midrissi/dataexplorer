@@ -1,6 +1,6 @@
 import { Button, cn } from '@4d/ui'
 import type { LucideIcon } from 'lucide-react'
-import type { MouseEvent, ReactNode } from 'react'
+import { forwardRef, type MouseEvent, type ReactNode } from 'react'
 
 export type EmptyPanelChip = {
   label: string
@@ -224,23 +224,23 @@ export function EmptyPanel({
 }
 
 /** Convenience button sized for EmptyPanel actions. */
-export function EmptyPanelAction({
-  children,
-  onClick,
-  disabled,
-  icon: ActionIcon,
-  variant = 'outline',
-  className,
-}: {
-  children: ReactNode
-  onClick?: (event: MouseEvent<HTMLButtonElement>) => void
-  disabled?: boolean
-  icon?: LucideIcon
-  variant?: 'outline' | 'ghost' | 'default' | 'secondary'
-  className?: string
-}) {
+export const EmptyPanelAction = forwardRef<
+  HTMLButtonElement,
+  {
+    children: ReactNode
+    onClick?: (event: MouseEvent<HTMLButtonElement>) => void
+    disabled?: boolean
+    icon?: LucideIcon
+    variant?: 'outline' | 'ghost' | 'default' | 'secondary'
+    className?: string
+  }
+>(function EmptyPanelAction(
+  { children, onClick, disabled, icon: ActionIcon, variant = 'outline', className },
+  ref
+) {
   return (
     <Button
+      ref={ref}
       type="button"
       variant={variant}
       size="xs"
@@ -252,4 +252,4 @@ export function EmptyPanelAction({
       {children}
     </Button>
   )
-}
+})
