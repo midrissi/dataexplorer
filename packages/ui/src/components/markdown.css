@@ -644,3 +644,68 @@
   margin: 0.5em 0;
   padding: 0.4em 0.5em;
 }
+
+/* Dense — flow canvas notes (stack on compact). */
+.md-preview.md-preview-dense {
+  font-size: 0.625rem; /* 10px */
+  line-height: 1.35;
+}
+
+.md-preview.md-preview-dense h1,
+.md-preview.md-preview-dense h2,
+.md-preview.md-preview-dense h3,
+.md-preview.md-preview-dense h4,
+.md-preview.md-preview-dense h5,
+.md-preview.md-preview-dense h6 {
+  margin: 0.5em 0 0.2em;
+  line-height: 1.25;
+}
+
+.md-preview.md-preview-dense h1 {
+  font-size: 0.75rem; /* 12px */
+}
+
+.md-preview.md-preview-dense h2 {
+  font-size: 0.6875rem; /* 11px */
+}
+
+.md-preview.md-preview-dense h3,
+.md-preview.md-preview-dense h4,
+.md-preview.md-preview-dense h5,
+.md-preview.md-preview-dense h6 {
+  font-size: 0.625rem;
+}
+
+.md-preview.md-preview-dense p {
+  margin: 0.25em 0;
+}
+
+.md-preview.md-preview-dense ul,
+.md-preview.md-preview-dense ol {
+  margin: 0.25em 0;
+  padding-left: 1.1em;
+}
+
+.md-preview.md-preview-dense li {
+  margin: 0;
+}
+
+.md-preview.md-preview-dense table {
+  margin: 0.35em 0;
+  font-size: 0.5625rem;
+}
+
+.md-preview.md-preview-dense pre {
+  margin: 0.3em 0;
+  padding: 0.3em 0.4em;
+}
+
+.md-preview.md-preview-dense pre code {
+  font-size: 0.5625rem;
+  line-height: 1.35;
+}
+
+.md-preview.md-preview-dense .md-mermaid {
+  margin: 0.3em 0;
+  padding: 0.25em 0.3em;
+}

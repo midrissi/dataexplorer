@@ -38,6 +38,7 @@ import {
 import { insertFlowNodeOnEdge } from '~/lib/flows/insert-on-edge'
 import { layoutFlowElements } from '~/lib/flows/layout'
 import { flowNodeTypeLabelKey } from '~/lib/flows/node-meta'
+import { estimateNoteNodeSize, noteTextFromNode } from '~/lib/flows/note-size'
 import { ensureNodePorts } from '~/lib/flows/ports'
 import {
   FLOW_NODE_TYPES,
@@ -59,29 +60,17 @@ const edgeTypes = { flowEdge: FlowCanvasEdge }
 
 /** Size hints so onlyRenderVisibleElements can cull before first measure. */
 function estimateFlowNodeSize(node: FlowNode): { width: number; height: number } {
+  if (node.type === 'note') return estimateNoteNodeSize(noteTextFromNode(node), node)
   const n = ensureNodePorts(node)
   const inputs = n.data.inputs?.length ?? 0
   const outputs = n.data.outputs?.length ?? 0
   const rows = Math.max(inputs, outputs, node.type === 'manual' || node.type === 'end' ? 1 : 0, 1)
-  const isCompact = node.type === 'note' || node.type === 'log'
-  const noteText =
-    node.type === 'note'
-      ? (
-          (typeof node.data.config?.text === 'string' && node.data.config.text) ||
-          node.data.notes ||
-          ''
-        ).trim()
-      : ''
-  const hasBody =
-    inputs > 0 || outputs > 0 || node.type === 'manual' || node.type === 'end' || Boolean(noteText)
+  const isCompact = node.type === 'log'
+  const hasBody = inputs > 0 || outputs > 0 || node.type === 'manual' || node.type === 'end'
   const header = isCompact ? 36 : 48
-  const body = noteText
-    ? 16 + Math.min(120, 28 + Math.ceil(noteText.length / 40) * 14)
-    : hasBody
-      ? 16 + rows * 28
-      : 0
+  const body = hasBody ? 16 + rows * 28 : 0
   return {
-    width: node.type === 'note' ? 220 : isCompact ? 180 : 220,
+    width: isCompact ? 180 : 220,
     height: header + body,
   }
 }
@@ -135,15 +124,17 @@ function toRfNodes(
     const n = ensureNodePorts(raw)
     const size = estimateFlowNodeSize(n)
     const boundary = n.type === 'manual' || n.type === 'end'
+    const isNote = n.type === 'note'
     return {
       id: n.id,
       type: 'flowNode',
       position: n.position,
       selected: n.id === selectedNodeId,
       // Notes annotate; keep them under executable blocks if they overlap.
-      zIndex: n.type === 'note' ? 0 : 1,
+      zIndex: isNote ? 0 : 1,
       width: size.width,
       height: size.height,
+      ...(isNote ? { style: { width: size.width, height: size.height } } : {}),
       deletable: !boundary,
       data: {
         name: n.data.name,
@@ -197,10 +188,17 @@ function fromRf(
     nodes: nodes.map((n) => {
       const prevNode = byId.get(n.id)
       const data = n.data as FlowCanvasNodeData
+      const isNote = (prevNode?.type ?? data.nodeType) === 'note'
+      const width = isNote ? (n.width ?? n.measured?.width ?? prevNode?.width) : prevNode?.width
+      const height = isNote
+        ? (n.height ?? n.measured?.height ?? prevNode?.height)
+        : prevNode?.height
       return {
         id: n.id,
         type: (prevNode?.type ?? data.nodeType) as FlowNodeType,
         position: n.position,
+        ...(typeof width === 'number' && width > 0 ? { width: Math.round(width) } : {}),
+        ...(typeof height === 'number' && height > 0 ? { height: Math.round(height) } : {}),
         data: {
           name: data.name ?? prevNode?.data.name ?? n.id,
           color: data.color ?? prevNode?.data.color,
@@ -787,6 +785,8 @@ function FlowCanvasInner({
         if (selectedNodeIdRef.current && removedIds.has(selectedNodeIdRef.current)) {
           onSelectNodeId(null)
         }
+      } else if (changes.some((c) => c.type === 'dimensions' && c.resizing === false)) {
+        commit(next, edgesRef.current)
       }
 
       for (const change of changes) {

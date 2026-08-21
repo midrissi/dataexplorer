@@ -1,5 +1,6 @@
 import './blocks'
 import { defaultConfigForType, defaultPortsForType } from './blocks/registry'
+import { NOTE_NODE_DEFAULT_HEIGHT, NOTE_NODE_DEFAULT_WIDTH } from './note-size'
 import type { FlowNode, FlowNodeType } from './types'
 
 /** Custom MIME for HTML5 DnD (web). Desktop WKWebView does not deliver dragover/drop. */
@@ -208,6 +209,9 @@ export function createFlowNode(type: FlowNodeType, position: { x: number; y: num
     id: `${type}_${Date.now()}`,
     type,
     position,
+    ...(type === 'note'
+      ? { width: NOTE_NODE_DEFAULT_WIDTH, height: NOTE_NODE_DEFAULT_HEIGHT }
+      : {}),
     data: {
       name: type,
       inputs: ports.inputs,

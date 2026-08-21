@@ -136,6 +136,9 @@ export type FlowNode = {
   id: string
   type: FlowNodeType
   position: { x: number; y: number }
+  /** Explicit canvas size (notes are user-resizable). */
+  width?: number
+  height?: number
   data: FlowNodeData
 }
 

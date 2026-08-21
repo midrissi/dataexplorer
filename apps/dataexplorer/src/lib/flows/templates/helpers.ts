@@ -1,3 +1,4 @@
+import { estimateNoteNodeSize } from '../note-size'
 import { defaultPortsForType } from '../ports'
 import {
   FLOW_SCHEMA_VERSION,
@@ -53,10 +54,13 @@ export function note(
   text: string,
   name = 'How this flow works'
 ): FlowNode {
+  const size = estimateNoteNodeSize(text)
   return {
     id,
     type: 'note',
     position,
+    width: size.width,
+    height: size.height,
     data: {
       name,
       inputs: [],
