@@ -1,4 +1,4 @@
-import { col, edge, flowDocument, node, note, row } from './helpers'
+import { col, edge, flowDocument, guideNote, node } from './helpers'
 
 const GUIDE = `# HTTP · Ping \\$info
 
@@ -11,7 +11,7 @@ Calls the connected server’s **\`GET /rest/$info\`** endpoint — session cach
 
 \`\`\`mermaid
 flowchart LR
-  Start --> Http["GET /rest/$info"]
+  Start --> Http[GET rest info]
   Http --> Log
 \`\`\`
 
@@ -46,7 +46,7 @@ export function createHttpInfoFlow() {
     description: 'GET /rest/$info on the current server and log status + body.',
     tags: ['http', 'rest'],
     nodes: [
-      note('guide', { x: col(0), y: row(-1.5) }, GUIDE),
+      guideNote(GUIDE),
       node('start', 'manual', { x: col(0), y: 0 }, { name: 'Start' }),
       node(
         'http',

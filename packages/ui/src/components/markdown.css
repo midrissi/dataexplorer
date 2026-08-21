@@ -624,6 +624,12 @@
   opacity: 0.55;
 }
 
+.md-preview .md-mermaid-skeleton {
+  height: 4.5rem;
+  border-radius: 0.25rem;
+  background: color-mix(in oklch, var(--muted-foreground) 14%, transparent);
+}
+
 .md-preview .md-mermaid-error {
   border-color: color-mix(in oklab, var(--destructive) 45%, var(--border));
 }

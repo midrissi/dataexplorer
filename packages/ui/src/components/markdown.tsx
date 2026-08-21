@@ -13,11 +13,10 @@ import markdownItSub from 'markdown-it-sub'
 import markdownItSup from 'markdown-it-sup'
 import { useEffect, useMemo, useRef } from 'react'
 import { cn } from '../lib/utils'
+import { MarkdownMermaid } from './markdown-mermaid'
 import './markdown.css'
 
 const CONTAINER_NAMES = ['warning', 'info', 'tip', 'note', 'danger'] as const
-
-let mermaidId = 0
 
 function createMarkdownIt(): MarkdownIt {
   const md = new MarkdownIt({
@@ -62,7 +61,6 @@ function createMarkdownIt(): MarkdownIt {
     })
   }
 
-  // Open external links in a new tab.
   const defaultLinkOpen =
     md.renderer.rules.link_open ??
     ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
@@ -77,8 +75,6 @@ function createMarkdownIt(): MarkdownIt {
     return defaultLinkOpen(tokens, idx, options, env, self)
   }
 
-  // Wrap fenced code blocks with a language toolbar (copy added in React).
-  // Mermaid fences become diagram hosts (source kept for lazy render).
   const defaultFence =
     md.renderer.rules.fence ??
     ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
@@ -87,14 +83,6 @@ function createMarkdownIt(): MarkdownIt {
     const token = tokens[idx]
     const info = token.info ? md.utils.unescapeAll(token.info).trim() : ''
     const lang = info ? info.split(/\s+/g)[0] : ''
-    if (lang.toLowerCase() === 'mermaid') {
-      const source = token.content.replace(/\n$/, '')
-      return (
-        `<div class="md-mermaid" data-md-type="mermaid">` +
-        `<pre class="md-mermaid-source">${md.utils.escapeHtml(source)}</pre>` +
-        `</div>\n`
-      )
-    }
     const highlighted = defaultFence(tokens, idx, options, env, self)
     const langLabel = lang || 'text'
     return `<div class="md-code-block" data-lang="${md.utils.escapeHtml(langLabel)}">${highlighted}</div>`
@@ -105,12 +93,62 @@ function createMarkdownIt(): MarkdownIt {
 
 const md = createMarkdownIt()
 
-function renderMarkdown(source: string): string {
-  const dirty = md.render(source)
+function sanitizeHtml(dirty: string): string {
   return DOMPurify.sanitize(dirty, {
     ADD_ATTR: ['target', 'rel', 'data-lang', 'data-md-type'],
     ADD_TAGS: ['aside'],
   })
+}
+
+function fenceLang(info: string | undefined): string {
+  const raw = info ? md.utils.unescapeAll(info).trim() : ''
+  const lang = raw.split(/\s+/g)[0]
+  return lang ? lang.toLowerCase() : ''
+}
+
+export type MarkdownBlock =
+  | { type: 'html'; html: string; key: string }
+  | { type: 'mermaid'; source: string; key: string }
+
+function blockKey(kind: 'html' | 'mermaid', body: string, seen: Map<string, number>): string {
+  let hash = 5381
+  for (let i = 0; i < body.length; i++) {
+    hash = Math.imul(hash, 33) ^ body.charCodeAt(i)
+  }
+  const base = `${kind}-${(hash >>> 0).toString(36)}`
+  const n = seen.get(base) ?? 0
+  seen.set(base, n + 1)
+  return n === 0 ? base : `${base}-${n}`
+}
+
+/** Split markdown into HTML segments and mermaid diagrams (rendered as React nodes). */
+export function markdownToBlocks(source: string): MarkdownBlock[] {
+  const tokens = md.parse(source, {})
+  const blocks: MarkdownBlock[] = []
+  const seen = new Map<string, number>()
+  let start = 0
+
+  const flushHtml = (end: number) => {
+    if (end <= start) return
+    const html = sanitizeHtml(md.renderer.render(tokens.slice(start, end), md.options, {}))
+    if (html.trim()) blocks.push({ type: 'html', html, key: blockKey('html', html, seen) })
+  }
+
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]
+    if (token?.type !== 'fence') continue
+    if (fenceLang(token.info) !== 'mermaid') continue
+    flushHtml(i)
+    const mermaidSource = token.content.replace(/\n$/, '')
+    blocks.push({
+      type: 'mermaid',
+      source: mermaidSource,
+      key: blockKey('mermaid', mermaidSource, seen),
+    })
+    start = i + 1
+  }
+  flushHtml(tokens.length)
+  return blocks
 }
 
 function enhanceCodeBlocks(root: HTMLElement) {
@@ -144,62 +182,19 @@ function enhanceCodeBlocks(root: HTMLElement) {
   }
 }
 
-function prefersDarkTheme(): boolean {
-  if (typeof document === 'undefined') return false
-  const root = document.documentElement
-  if (root.classList.contains('dark')) return true
-  if (root.classList.contains('light')) return false
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false
-}
-
-async function renderMermaidBlocks(root: HTMLElement, signal: { cancelled: boolean }) {
-  const hosts = [...root.querySelectorAll<HTMLElement>('.md-mermaid')]
-  if (hosts.length === 0) return
-
-  const pending = hosts.filter((host) => host.dataset.rendered !== '1')
-  if (pending.length === 0) return
-
-  const mermaid = (await import('mermaid')).default
-  if (signal.cancelled) return
-
-  mermaid.initialize({
-    startOnLoad: false,
-    securityLevel: 'strict',
-    theme: prefersDarkTheme() ? 'dark' : 'neutral',
-    fontFamily: 'inherit',
-  })
-
-  for (const host of pending) {
-    if (signal.cancelled) return
-    const sourceEl = host.querySelector('.md-mermaid-source')
-    const source = sourceEl?.textContent?.trim() ?? ''
-    if (!source) continue
-
-    host.dataset.rendered = '1'
-    host.classList.add('md-mermaid-loading')
-    try {
-      mermaidId += 1
-      const id = `md-mermaid-${mermaidId}`
-      const { svg } = await mermaid.render(id, source)
-      if (signal.cancelled) return
-      host.classList.remove('md-mermaid-loading')
-      host.classList.add('md-mermaid-ready')
-      // Mermaid returns SVG markup; trust library output under securityLevel: strict.
-      host.innerHTML = svg
-    } catch (err) {
-      host.classList.remove('md-mermaid-loading')
-      host.classList.add('md-mermaid-error')
-      const message = err instanceof Error ? err.message : String(err)
-      host.replaceChildren()
-      const pre = document.createElement('pre')
-      pre.className = 'md-mermaid-fallback'
-      pre.textContent = source
-      const hint = document.createElement('p')
-      hint.className = 'md-mermaid-error-msg'
-      hint.textContent = `Mermaid: ${message}`
-      host.append(hint, pre)
-    }
-  }
+function MarkdownHtml({ html }: { html: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const root = ref.current
+    if (root) enhanceCodeBlocks(root)
+  }, [])
+  return (
+    <div
+      ref={ref}
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML is produced by markdown-it and sanitized with DOMPurify
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  )
 }
 
 export type MarkdownProps = {
@@ -221,32 +216,25 @@ export type MarkdownProps = {
  * syntax-highlighted fenced code, and Mermaid diagrams.
  */
 export function Markdown({ children, className, density = 'default' }: MarkdownProps) {
-  const rootRef = useRef<HTMLDivElement>(null)
-  const html = useMemo(() => renderMarkdown(children), [children])
-
-  useEffect(() => {
-    const root = rootRef.current
-    if (!root || !html) return
-    enhanceCodeBlocks(root)
-    const signal = { cancelled: false }
-    void renderMermaidBlocks(root, signal)
-    return () => {
-      signal.cancelled = true
-    }
-  }, [html])
+  const blocks = useMemo(() => markdownToBlocks(children), [children])
 
   return (
     <div
-      ref={rootRef}
       className={cn(
         'md-preview',
         density === 'compact' && 'md-preview-compact',
         density === 'dense' && 'md-preview-compact md-preview-dense',
         className
       )}
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML is produced by markdown-it and sanitized with DOMPurify
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    >
+      {blocks.map((block) =>
+        block.type === 'mermaid' ? (
+          <MarkdownMermaid key={block.key} source={block.source} />
+        ) : (
+          <MarkdownHtml key={block.key} html={block.html} />
+        )
+      )}
+    </div>
   )
 }
 

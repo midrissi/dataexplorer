@@ -1,4 +1,4 @@
-import { col, edge, flowDocument, node, note, row } from './helpers'
+import { col, edge, flowDocument, guideNote, node } from './helpers'
 
 const GUIDE = `# Operators tour
 
@@ -15,10 +15,10 @@ This flow shows how **stream operators** transform a single value into a pipelin
 
 \`\`\`mermaid
 flowchart LR
-  Seed["Evaluate\\n[1…10]"] --> Flat[ConcatMap]
-  Flat --> Map["Map ×2"]
+  Seed[Evaluate] --> Flat[ConcatMap]
+  Flat --> Map[Map x2]
   Map --> Filter[Filter even]
-  Filter --> Take["Take 3"]
+  Filter --> Take[Take 3]
   Take --> Arr[ToArray]
   Arr --> Log
 \`\`\`
@@ -48,7 +48,7 @@ export function createOperatorsFlow() {
       'Seed an array, flatten it, then Map / Filter / Take / ToArray — with notes and a diagram.',
     tags: ['operators', 'evaluate', 'streams'],
     nodes: [
-      note('guide', { x: col(0), y: row(-1.6) }, GUIDE),
+      guideNote(GUIDE),
       node('start', 'manual', { x: col(0), y: 0 }, { name: 'Start' }),
       node(
         'seed',
