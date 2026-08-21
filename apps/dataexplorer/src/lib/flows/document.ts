@@ -5,6 +5,7 @@ import {
   isExecutableFlowNodeType,
   isValidFlowBlockTypeId,
 } from './blocks/registry'
+import { ensureFlowBoundaries } from './boundaries'
 import { defaultPortsForType, ensureNodePorts, parsePorts } from './ports'
 import {
   FLOW_SCHEMA_VERSION,
@@ -142,7 +143,7 @@ export function parseFlowDocument(input: unknown): ParseFlowDocumentResult {
 
   return {
     ok: true,
-    document: {
+    document: ensureFlowBoundaries({
       schemaVersion: FLOW_SCHEMA_VERSION,
       id,
       name,
@@ -155,7 +156,7 @@ export function parseFlowDocument(input: unknown): ParseFlowDocumentResult {
       viewport,
       variables: parseVariables(input.variables),
       updatedAt: asString(input.updatedAt, new Date().toISOString()),
-    },
+    }),
   }
 }
 
@@ -170,7 +171,8 @@ export function createEmptyFlowDocument(partial?: { id?: string; name?: string }
       ? crypto.randomUUID()
       : `flow-${Date.now()}`)
   const startPorts = defaultPortsForType('manual')
-  return {
+  const endPorts = defaultPortsForType('end')
+  return ensureFlowBoundaries({
     schemaVersion: FLOW_SCHEMA_VERSION,
     id,
     name: partial?.name ?? 'Untitled flow',
@@ -186,11 +188,30 @@ export function createEmptyFlowDocument(partial?: { id?: string; name?: string }
           config: { inputs: [] },
         },
       },
+      {
+        id: 'end',
+        type: 'end',
+        position: { x: 320, y: 0 },
+        data: {
+          name: 'End',
+          inputs: endPorts.inputs,
+          outputs: endPorts.outputs,
+          config: {},
+        },
+      },
     ],
-    edges: [],
+    edges: [
+      {
+        id: 'e-start-end',
+        source: 'start',
+        target: 'end',
+        sourceHandle: 'stdout',
+        targetHandle: 'in',
+      },
+    ],
     variables: [],
     updatedAt: new Date().toISOString(),
-  }
+  })
 }
 
 export function countExecutableNodes(doc: FlowDocument): number {

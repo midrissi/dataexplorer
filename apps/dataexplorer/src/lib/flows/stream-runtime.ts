@@ -329,7 +329,7 @@ export function waitForBodyEmissions(
           const node = nodeById.get(id)
           const port = node ? primaryOutputName(node) : 'stdout'
           const subj = outputSubjects.get(id)?.get(port)
-          if (!subj) {
+          if (!subj || subj.closed || subj.isStopped) {
             resolve(undefined)
             return
           }

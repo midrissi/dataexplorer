@@ -18,6 +18,8 @@ export type FlowPaletteDropDetail = {
   type: string
   clientX: number
   clientY: number
+  /** When set, splice the block onto this edge instead of a free canvas drop. */
+  edgeId?: string
 }
 
 const POINTER_DRAG_THRESHOLD_PX = 6
@@ -25,15 +27,30 @@ const POINTER_DRAG_THRESHOLD_PX = 6
 /** In-memory drag payload — used by pointer DnD and as HTML5 fallback. */
 let activeFlowNodeDragType: string | null = null
 let flowNodeDragDidDrop = false
+const dragListeners = new Set<() => void>()
+
+function emitFlowNodeDragChange() {
+  for (const listener of dragListeners) listener()
+}
+
+/** Subscribe to palette drag start/end (edges show insert targets while dragging). */
+export function subscribeFlowNodeDrag(listener: () => void): () => void {
+  dragListeners.add(listener)
+  return () => {
+    dragListeners.delete(listener)
+  }
+}
 
 export function beginFlowNodeDrag(type: string): void {
   activeFlowNodeDragType = type
   flowNodeDragDidDrop = false
+  emitFlowNodeDragChange()
 }
 
 export function markFlowNodeDragDropped(): void {
   flowNodeDragDidDrop = true
   activeFlowNodeDragType = null
+  emitFlowNodeDragChange()
 }
 
 /** Clears active drag; returns whether a canvas drop already handled it. */
@@ -41,6 +58,7 @@ export function endFlowNodeDrag(): { didDrop: boolean } {
   const didDrop = flowNodeDragDidDrop
   activeFlowNodeDragType = null
   flowNodeDragDidDrop = false
+  emitFlowNodeDragChange()
   return { didDrop }
 }
 
@@ -158,12 +176,14 @@ export function startFlowPalettePointerDrag(
     }
     const canvas = globalThis.document.querySelector('.flow-canvas')
     const under = globalThis.document.elementFromPoint(ev.clientX, ev.clientY)
+    const insertHost = under instanceof Element ? under.closest('[data-flow-edge-insert]') : null
+    const edgeId = insertHost?.getAttribute('data-flow-edge-insert')?.trim() || undefined
     const inCanvas = Boolean(canvas && under && canvas.contains(under))
     if (inCanvas && canvas) {
       markFlowNodeDragDropped()
       canvas.dispatchEvent(
         new CustomEvent<FlowPaletteDropDetail>(FLOW_PALETTE_DROP_EVENT, {
-          detail: { type, clientX: ev.clientX, clientY: ev.clientY },
+          detail: { type, clientX: ev.clientX, clientY: ev.clientY, edgeId },
           bubbles: true,
         })
       )

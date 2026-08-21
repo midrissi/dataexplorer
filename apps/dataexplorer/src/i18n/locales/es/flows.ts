@@ -33,6 +33,10 @@ export const flows = {
     outlineSearch: 'Filtrar este flujo…',
     outlineEmpty: 'Todavía no hay bloques en este flujo.',
     outlineNoMatch: 'Ningún bloque coincide con la búsqueda.',
+    outlineSelectAll: 'Seleccionar todo',
+    outlineSelectNode: 'Seleccionar {name}',
+    outlineSelectedCount: '{count} seleccionados',
+    outlineDeleteSelected: 'Eliminar',
     inspector: 'Inspector',
     block: 'Bloque',
     portsSection: 'Puertos',
@@ -254,6 +258,8 @@ export const flows = {
     edgeSourcePort: 'Puerto origen',
     edgeTargetPort: 'Puerto destino',
     deleteEdge: 'Quitar conexión',
+    insertOnEdge: 'Insertar bloque aquí',
+    insertOnEdgeHint: 'Suelta un bloque de la paleta para insertarlo en esta conexión',
     autoOrganize: 'Organizar automáticamente',
     viewNodeConfig: 'Ver configuración',
     emptyNodeConfig: 'Sin configuración todavía.',
@@ -308,7 +314,12 @@ export const flows = {
       manual: {
         label: 'Inicio',
         useCase: 'Punto de entrada del flujo',
-        doc: 'Comienza la ejecución. Conecta su salida al primer bloque.',
+        doc: 'Comienza la ejecución. Conecta su salida al primer bloque. Siempre presente y no se puede eliminar.',
+      },
+      end: {
+        label: 'Fin',
+        useCase: 'Punto de salida del flujo',
+        doc: 'Termina la ejecución. Conecta el último bloque a Fin. Siempre presente y no se puede eliminar.',
       },
       method: {
         label: 'Método',

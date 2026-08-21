@@ -1,3 +1,9 @@
+export {
+  ensureFlowBoundaries,
+  isFlowBoundaryNode,
+  isFlowBoundaryNodeType,
+} from './boundaries'
+
 import {
   cloneFlowDocument,
   countExecutableNodes,

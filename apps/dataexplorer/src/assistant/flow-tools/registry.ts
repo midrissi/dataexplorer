@@ -254,7 +254,7 @@ function buildFlowTools(): AssistantToolHandler[] {
         })
         return toolResultOk({
           blocks,
-          hint: 'For operators, use defaultConfig keys. For purge/create/generate/query/for, follow configSchema.recipe and example.',
+          hint: 'Prefer generate + {{$pick|from:ds.<Class>.<Attr>}} for random FKs (no for). Use for only for explicit one-per-row. Prefer RxJS operators for stream transforms. Follow configSchema.recipe / example.',
         })
       },
     },
@@ -321,7 +321,7 @@ function buildFlowTools(): AssistantToolHandler[] {
           })
         return toolResultOk({
           dataclasses,
-          hint: 'For generate: every attribute with suggestedTemplate. For create inside a for over Parent: set relations[].foreignKey (e.g. ID_employee) to {{item.__KEY}}, copy {{item.<attr>}} when useful, and fill remaining suggestedTemplate fields with {{$faker…}}.',
+          hint: 'For generate: every suggestedTemplate attr. Random FKs: {{$pick|from:ds.<Parent>.<PkAttr>}} on a separate generate — no for. For “for each parent” only: set relations[].foreignKey to {{item.__KEY}} on create.',
         })
       },
     },

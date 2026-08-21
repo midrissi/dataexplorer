@@ -33,6 +33,10 @@ export const flows = {
     outlineSearch: 'Filter this flow…',
     outlineEmpty: 'No blocks in this flow yet.',
     outlineNoMatch: 'No blocks match your search.',
+    outlineSelectAll: 'Select all',
+    outlineSelectNode: 'Select {name}',
+    outlineSelectedCount: '{count} selected',
+    outlineDeleteSelected: 'Delete',
     inspector: 'Inspector',
     block: 'Block',
     portsSection: 'Ports',
@@ -252,6 +256,8 @@ export const flows = {
     edgeSourcePort: 'Source port',
     edgeTargetPort: 'Target port',
     deleteEdge: 'Remove connection',
+    insertOnEdge: 'Insert block here',
+    insertOnEdgeHint: 'Drop a block from the palette to insert it on this connection',
     autoOrganize: 'Auto-organize layout',
     viewNodeConfig: 'View configuration',
     emptyNodeConfig: 'No configuration set yet.',
@@ -306,7 +312,12 @@ export const flows = {
       manual: {
         label: 'Start',
         useCase: 'Flow entry point',
-        doc: 'Begins the run. Connect its output to the first block.',
+        doc: 'Begins the run. Connect its output to the first block. Always present and cannot be removed.',
+      },
+      end: {
+        label: 'End',
+        useCase: 'Flow exit point',
+        doc: 'Terminates the run. Wire the last block into End. Always present and cannot be removed.',
       },
       method: {
         label: 'Method',

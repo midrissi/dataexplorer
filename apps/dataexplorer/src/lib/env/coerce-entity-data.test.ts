@@ -38,6 +38,14 @@ describe('coerceEntityDataBySchema', () => {
     ).toEqual({ age: '{{$faker.number.int}}', birthdate: '{{$faker.date.anytime}}' })
   })
 
+  it('keeps $pick foreign-key templates as strings', () => {
+    expect(
+      prepareEntityFormData({ ID_employee: '{{$pick|from:ds.Employee.ID}}' }, [
+        { name: 'ID_employee', type: 'long' },
+      ])
+    ).toEqual({ ID_employee: '{{$pick|from:ds.Employee.ID}}' })
+  })
+
   it('prepareEntityFormData matches coerce for plain values', () => {
     expect(prepareEntityFormData({ age: '7' }, attrs)).toEqual({ age: 7 })
   })

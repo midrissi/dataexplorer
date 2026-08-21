@@ -35,6 +35,7 @@ import {
   markFlowNodeDragDropped,
   peekFlowNodeDragType,
 } from '~/lib/flows/create-node'
+import { insertFlowNodeOnEdge } from '~/lib/flows/insert-on-edge'
 import { layoutFlowElements } from '~/lib/flows/layout'
 import { flowNodeTypeLabelKey } from '~/lib/flows/node-meta'
 import { ensureNodePorts } from '~/lib/flows/ports'
@@ -61,7 +62,7 @@ function estimateFlowNodeSize(node: FlowNode): { width: number; height: number }
   const n = ensureNodePorts(node)
   const inputs = n.data.inputs?.length ?? 0
   const outputs = n.data.outputs?.length ?? 0
-  const rows = Math.max(inputs, outputs, node.type === 'manual' ? 1 : 0, 1)
+  const rows = Math.max(inputs, outputs, node.type === 'manual' || node.type === 'end' ? 1 : 0, 1)
   const isCompact = node.type === 'note' || node.type === 'log'
   const noteText =
     node.type === 'note'
@@ -71,7 +72,8 @@ function estimateFlowNodeSize(node: FlowNode): { width: number; height: number }
           ''
         ).trim()
       : ''
-  const hasBody = inputs > 0 || outputs > 0 || node.type === 'manual' || Boolean(noteText)
+  const hasBody =
+    inputs > 0 || outputs > 0 || node.type === 'manual' || node.type === 'end' || Boolean(noteText)
   const header = isCompact ? 36 : 48
   const body = noteText
     ? 16 + Math.min(120, 28 + Math.ceil(noteText.length / 40) * 14)
@@ -132,6 +134,7 @@ function toRfNodes(
   return doc.nodes.map((raw) => {
     const n = ensureNodePorts(raw)
     const size = estimateFlowNodeSize(n)
+    const boundary = n.type === 'manual' || n.type === 'end'
     return {
       id: n.id,
       type: 'flowNode',
@@ -141,6 +144,7 @@ function toRfNodes(
       zIndex: n.type === 'note' ? 0 : 1,
       width: size.width,
       height: size.height,
+      deletable: !boundary,
       data: {
         name: n.data.name,
         color: n.data.color,
@@ -534,13 +538,20 @@ function FlowCanvasInner({
   const removeNodesFromDocument = useCallback(
     (ids: Set<string>) => {
       const prev = documentRef.current
+      const removable = new Set(
+        [...ids].filter((id) => {
+          const n = prev.nodes.find((node) => node.id === id)
+          return n && n.type !== 'manual' && n.type !== 'end'
+        })
+      )
+      if (removable.size === 0) return
       onDocumentChange({
         ...prev,
-        nodes: prev.nodes.filter((n) => !ids.has(n.id)),
-        edges: prev.edges.filter((e) => !ids.has(e.source) && !ids.has(e.target)),
+        nodes: prev.nodes.filter((n) => !removable.has(n.id)),
+        edges: prev.edges.filter((e) => !removable.has(e.source) && !removable.has(e.target)),
         updatedAt: new Date().toISOString(),
       })
-      if (selectedNodeIdRef.current && ids.has(selectedNodeIdRef.current)) {
+      if (selectedNodeIdRef.current && removable.has(selectedNodeIdRef.current)) {
         onSelectNodeId(null)
       }
     },
@@ -554,6 +565,7 @@ function FlowCanvasInner({
       requestDeleteNode: (nodeId) => {
         const node = nodesRef.current.find((n) => n.id === nodeId)
         if (!node) return
+        if (node.data.nodeType === 'manual' || node.data.nodeType === 'end') return
         void (async () => {
           const ok = await confirmDeleteNodes([node])
           if (!ok) return
@@ -594,6 +606,7 @@ function FlowCanvasInner({
       if (nodeId) {
         const node = nodesRef.current.find((n) => n.id === nodeId)
         if (node) {
+          if (node.data.nodeType === 'manual' || node.data.nodeType === 'end') return false
           const ok = await confirmDeleteNodes([node])
           if (!ok) return false
           const connected = edgesRef.current.filter(
@@ -611,7 +624,11 @@ function FlowCanvasInner({
 
       if (deletedNodes.length === 0) return true
 
-      return confirmDeleteNodes(deletedNodes)
+      const removable = deletedNodes.filter(
+        (n) => n.data?.nodeType !== 'manual' && n.data?.nodeType !== 'end'
+      )
+      if (removable.length === 0) return false
+      return confirmDeleteNodes(removable)
     },
     [confirmDeleteNodes]
   )
@@ -930,7 +947,7 @@ function FlowCanvasInner({
   }, [onSelectEdgeId, onSelectNodeId])
 
   const addNode = useCallback(
-    (type: FlowNodeType, position?: { x: number; y: number }) => {
+    (type: FlowNodeType, position?: { x: number; y: number }, edgeId?: string) => {
       if (type === 'ai' && !isAssistantLlmConfigured()) return
       const dropAt =
         position ??
@@ -945,6 +962,19 @@ function FlowCanvasInner({
           }
           return { x: 80 + Math.random() * 120, y: 80 + Math.random() * 120 }
         })()
+
+      if (edgeId) {
+        const prev = documentRef.current
+        const inserted = insertFlowNodeOnEdge(prev, edgeId, type, dropAt)
+        if (inserted) {
+          onDocumentChange(inserted.document)
+          selectedEdgeIdRef.current = null
+          onSelectEdgeId(null)
+          onSelectNodeId(inserted.nodeId)
+          return
+        }
+      }
+
       const flowNode = createFlowNode(type, dropAt)
       const prev = documentRef.current
       onDocumentChange({
@@ -1007,11 +1037,15 @@ function FlowCanvasInner({
       event.preventDefault()
       event.stopPropagation()
       markFlowNodeDragDropped()
+      const under = globalThis.document.elementFromPoint(event.clientX, event.clientY)
+      const insertHost =
+        under instanceof Element ? under.closest('[data-flow-edge-insert]') : null
+      const edgeId = insertHost?.getAttribute('data-flow-edge-insert')?.trim() || undefined
       const position = screenToFlowPosition({
         x: event.clientX,
         y: event.clientY,
       })
-      addNode(raw as FlowNodeType, position)
+      addNode(raw as FlowNodeType, position, edgeId)
     },
     [addNode, screenToFlowPosition]
   )
@@ -1021,9 +1055,14 @@ function FlowCanvasInner({
     const root = canvasRootRef.current
     if (!root) return
     const onPaletteDrop = (event: Event) => {
-      const { type, clientX, clientY } = (event as CustomEvent<FlowPaletteDropDetail>).detail
+      const { type, clientX, clientY, edgeId } = (event as CustomEvent<FlowPaletteDropDetail>)
+        .detail
       if (!(FLOW_NODE_TYPES as string[]).includes(type)) return
-      addNode(type as FlowNodeType, screenToFlowPosition({ x: clientX, y: clientY }))
+      addNode(
+        type as FlowNodeType,
+        screenToFlowPosition({ x: clientX, y: clientY }),
+        edgeId
+      )
     }
     root.addEventListener(FLOW_PALETTE_DROP_EVENT, onPaletteDrop)
     return () => root.removeEventListener(FLOW_PALETTE_DROP_EVENT, onPaletteDrop)

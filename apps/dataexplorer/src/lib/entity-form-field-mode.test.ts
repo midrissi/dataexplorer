@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'bun:test'
 import {
+  entityFormRecordsEqual,
   entityFormValueForMode,
   initialEntityFormFieldMode,
   isSwitchableEntityAttrType,
+  shouldSyncEntityFormFromProps,
   switchableEntityAttrKind,
   toPickerBoolValue,
   toPickerDateValue,
@@ -53,5 +55,39 @@ describe('entity form field mode', () => {
     expect(toPickerNumberValue('{{$faker.number.int}}')).toBe('')
     expect(toPickerBoolValue('true')).toBe(true)
     expect(toPickerBoolValue('nope')).toBe(false)
+  })
+})
+
+describe('entity form live persist sync', () => {
+  const attrs = [{ name: 'ID_employee', type: 'long' }]
+
+  it('treats matching field maps as equal', () => {
+    expect(
+      entityFormRecordsEqual(
+        { ID_employee: '{{$pick|from:ds.Employee.ID}}' },
+        { ID_employee: '{{$pick|from:ds.Employee.ID}}' }
+      )
+    ).toBe(true)
+    expect(
+      entityFormRecordsEqual(
+        { ID_employee: '{{$pick|from:ds.Employee.ID}}' },
+        { ID_employee: '{{item.__KEY}}' }
+      )
+    ).toBe(false)
+  })
+
+  it('does not resync when the parent echoes a $pick FK template', () => {
+    const fields = { ID_employee: '{{$pick|from:ds.Employee.ID}}' }
+    expect(shouldSyncEntityFormFromProps(fields, { ...fields }, attrs)).toBe(false)
+  })
+
+  it('resyncs when the stored FK template is a different expression', () => {
+    expect(
+      shouldSyncEntityFormFromProps(
+        { ID_employee: '{{$pick|from:ds.Employee.ID}}' },
+        { ID_employee: '{{item.__KEY}}' },
+        attrs
+      )
+    ).toBe(true)
   })
 })

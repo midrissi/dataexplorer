@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useAssistantLlmConfigured } from '~/hooks/useAssistantLlmConfigured'
 import { useTranslation } from '~/i18n'
+import { ensureFlowBoundaries } from '~/lib/flows/boundaries'
 import type { FlowNode, FlowNodeType } from '~/lib/flows/types'
 import {
   clampFlowsDockHeight,
@@ -328,6 +329,24 @@ export function FlowsWorkspace() {
                 edges={doc.edges}
                 selectedNodeId={selectedNodeId}
                 onSelectNode={(id) => selectAndFocusNode(id, true)}
+                onDeleteNodes={(nodeIds) => {
+                  const remove = new Set(
+                    nodeIds.filter((id) => {
+                      const n = doc.nodes.find((node) => node.id === id)
+                      return n && n.type !== 'manual' && n.type !== 'end'
+                    })
+                  )
+                  if (remove.size === 0) return
+                  if (selectedNodeId && remove.has(selectedNodeId)) setSelectedNodeId(null)
+                  updateSelectedFlow((d) =>
+                    ensureFlowBoundaries({
+                      ...d,
+                      nodes: d.nodes.filter((n) => !remove.has(n.id)),
+                      edges: d.edges.filter((e) => !remove.has(e.source) && !remove.has(e.target)),
+                      updatedAt: new Date().toISOString(),
+                    })
+                  )
+                }}
                 onAdd={(type) => {
                   addNodeRef.current?.(type)
                 }}

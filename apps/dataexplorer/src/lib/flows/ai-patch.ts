@@ -1,5 +1,6 @@
 import { normalizeAiNodeConfig } from './ai-config-normalize'
 import { isExecutableFlowNodeType, isFlowBlockRegistered } from './blocks/registry'
+import { ensureFlowBoundaries, isFlowBoundaryNode } from './boundaries'
 import { createFlowNode } from './create-node'
 import { parseFlowDocument } from './document'
 import { sortFlowNodesByLinkOrder } from './outline-order'
@@ -42,18 +43,24 @@ function wiredNodeIds(doc: FlowDocument): Set<string> {
   return wired
 }
 
-/** Last executable node on the wired chain (orphans are ignored). */
+/** Last executable node on the wired chain before End (orphans / End ignored). */
 export function lastLinkedNodeId(doc: FlowDocument): string | null {
   const wired = wiredNodeIds(doc)
   const ordered = sortFlowNodesByLinkOrder(doc.nodes, doc.edges)
-  const linked = ordered.filter((n) => wired.has(n.id) && isExecutableFlowNodeType(n.type))
+  const linked = ordered.filter(
+    (n) =>
+      wired.has(n.id) && isExecutableFlowNodeType(n.type) && n.type !== 'end' && n.type !== 'manual'
+  )
   if (linked.length > 0) return linked[linked.length - 1]?.id ?? null
-  const executable = ordered.filter((n) => isExecutableFlowNodeType(n.type))
+  const executable = ordered.filter(
+    (n) => isExecutableFlowNodeType(n.type) && n.type !== 'end' && n.type !== 'manual'
+  )
   return executable[executable.length - 1]?.id ?? null
 }
 
 function isLastSentinel(value: string | undefined): boolean {
-  return value === '$last' || value === 'last' || value === '$end' || value === 'end'
+  // Keep `$end` as a sentinel; bare `end` is the fixed End node id.
+  return value === '$last' || value === 'last' || value === '$end'
 }
 
 function isBeforeLastSentinel(value: string | undefined): boolean {
@@ -187,6 +194,10 @@ function resolveBeforeLastInsertMode(doc: FlowDocument): {
   beforeNodeId?: string
   afterNodeId?: string
 } {
+  const end = doc.nodes.find((n) => n.type === 'end')
+  if (end && doc.edges.some((e) => e.target === end.id)) {
+    return { beforeNodeId: end.id }
+  }
   const lastId = lastLinkedNodeId(doc)
   if (!lastId) return {}
   const last = doc.nodes.find((n) => n.id === lastId)
@@ -195,8 +206,12 @@ function resolveBeforeLastInsertMode(doc: FlowDocument): {
   return { beforeNodeId: lastId }
 }
 
-/** Append after the wired chain end (or Start when the canvas is still empty). */
-function resolveAppendToChain(doc: FlowDocument): { afterNodeId?: string } {
+/** Append into the run chain immediately before End when present. */
+function resolveAppendToChain(doc: FlowDocument): { beforeNodeId?: string; afterNodeId?: string } {
+  const end = doc.nodes.find((n) => n.type === 'end')
+  if (end && doc.edges.some((e) => e.target === end.id)) {
+    return { beforeNodeId: end.id }
+  }
   const lastId = lastLinkedNodeId(doc)
   if (lastId) return { afterNodeId: lastId }
   const start =
@@ -257,6 +272,7 @@ export function ensureFlowTriggerConnectivity(doc: FlowDocument): FlowDocument {
   const unreachableExecutable = nodes.filter(
     (n) =>
       n.type !== 'manual' &&
+      n.type !== 'end' &&
       isExecutableFlowNodeType(n.type) &&
       hasInputPort(n) &&
       !reachable.has(n.id)
@@ -300,6 +316,9 @@ function insertNode(doc: FlowDocument, item: FlowPatchInsert): ApplyFlowPatchRes
   if (!isFlowBlockRegistered(item.type)) {
     return { ok: false, error: `Unknown block type: ${item.type}` }
   }
+  if (item.type === 'manual' || item.type === 'end') {
+    return { ok: false, error: 'Start and End are fixed on every flow — do not insert them' }
+  }
 
   let beforeSpec = item.beforeNodeId
   let afterSpec = item.afterNodeId
@@ -309,12 +328,15 @@ function insertNode(doc: FlowDocument, item: FlowPatchInsert): ApplyFlowPatchRes
     beforeSpec = mode.beforeNodeId
     afterSpec = mode.afterNodeId
   } else if (isLastSentinel(beforeSpec) || isLastSentinel(afterSpec)) {
-    // "$last" / "$end" always append after the end of the run chain.
-    beforeSpec = undefined
-    afterSpec = resolveAppendToChain(doc).afterNodeId
+    // "$last" / "$end" insert into the chain before End (or after last when no End).
+    const mode = resolveAppendToChain(doc)
+    beforeSpec = mode.beforeNodeId
+    afterSpec = mode.afterNodeId
   } else if (isExecutableFlowNodeType(item.type) && !beforeSpec && !afterSpec) {
     // Insert into the run chain (append), not as a floating orphan.
-    afterSpec = resolveAppendToChain(doc).afterNodeId
+    const mode = resolveAppendToChain(doc)
+    beforeSpec = mode.beforeNodeId
+    afterSpec = mode.afterNodeId
   }
 
   const before = resolveAnchor(doc, beforeSpec)
@@ -436,6 +458,9 @@ export function applyFlowPatch(doc: FlowDocument, patch: FlowPatch): ApplyFlowPa
       if (!node) {
         return { ok: false, error: `Cannot remove missing node(s): ${ref}` }
       }
+      if (isFlowBoundaryNode(node)) {
+        return { ok: false, error: `Cannot remove Start/End node: ${node.id}` }
+      }
       removeIds.push(node.id)
     }
     const remove = new Set(removeIds)
@@ -540,7 +565,7 @@ export function applyFlowPatch(doc: FlowDocument, patch: FlowPatch): ApplyFlowPa
 
   return {
     ok: true,
-    document: ensureFlowTriggerConnectivity(next),
+    document: ensureFlowBoundaries(ensureFlowTriggerConnectivity(next)),
     summary: lines.join('; '),
   }
 }
@@ -560,7 +585,7 @@ export function parseReplaceDocument(input: unknown): ApplyFlowPatchResult {
   }
   return {
     ok: true,
-    document: ensureFlowTriggerConnectivity(document),
+    document: ensureFlowBoundaries(ensureFlowTriggerConnectivity(document)),
     summary: `replace ${document.id}`,
   }
 }
