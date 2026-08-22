@@ -63,7 +63,7 @@ export function FlowsEditorDock({
 
   return (
     <div
-      className="flex min-h-0 shrink-0 flex-col border-t bg-muted/10"
+      className="flex min-h-0 min-w-0 shrink-0 flex-col border-t bg-muted/10"
       style={{ height: bodyHeight }}
     >
       {collapsed ? null : (
@@ -75,33 +75,35 @@ export function FlowsEditorDock({
           onTabChange(v as FlowsDockTab)
           if (collapsed) onToggleCollapsed()
         }}
-        className="flex min-h-0 flex-1 flex-col"
+        className="flex min-h-0 min-w-0 flex-1 flex-col"
       >
-        <div className="flex h-9 shrink-0 items-center gap-2 border-b px-2">
-          <TabsList className="h-8 bg-transparent p-0">
-            <TabsTrigger value="library" className={TAB_TRIGGER}>
-              <GitBranch className={TAB_ICON} aria-hidden />
-              {t('flows.library')}
-            </TabsTrigger>
-            <TabsTrigger value="nodes" className={TAB_TRIGGER}>
-              <Boxes className={TAB_ICON} aria-hidden />
-              {t('flows.palette')}
-            </TabsTrigger>
-            <TabsTrigger value="inspector" className={TAB_TRIGGER}>
-              <SlidersHorizontal className={TAB_ICON} aria-hidden />
-              {t('flows.dockInspector')}
-            </TabsTrigger>
-            <TabsTrigger value="log" className={TAB_TRIGGER}>
-              <ScrollText className={TAB_ICON} aria-hidden />
-              {t('flows.dockLog')}
-            </TabsTrigger>
-            {showAiTab ? (
-              <TabsTrigger value="ai" className={TAB_TRIGGER}>
-                <Sparkles className={TAB_ICON} aria-hidden />
-                {t('flows.dockAi')}
+        <div className="flex h-9 min-w-0 shrink-0 items-center gap-1 border-b px-2">
+          <div className="scrollbar-none min-w-0 flex-1 touch-pan-x overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden">
+            <TabsList className="h-8 w-max bg-transparent p-0">
+              <TabsTrigger value="library" className={TAB_TRIGGER}>
+                <GitBranch className={TAB_ICON} aria-hidden />
+                {t('flows.library')}
               </TabsTrigger>
-            ) : null}
-          </TabsList>
+              <TabsTrigger value="nodes" className={TAB_TRIGGER}>
+                <Boxes className={TAB_ICON} aria-hidden />
+                {t('flows.palette')}
+              </TabsTrigger>
+              <TabsTrigger value="inspector" className={TAB_TRIGGER}>
+                <SlidersHorizontal className={TAB_ICON} aria-hidden />
+                {t('flows.dockInspector')}
+              </TabsTrigger>
+              <TabsTrigger value="log" className={TAB_TRIGGER}>
+                <ScrollText className={TAB_ICON} aria-hidden />
+                {t('flows.dockLog')}
+              </TabsTrigger>
+              {showAiTab ? (
+                <TabsTrigger value="ai" className={TAB_TRIGGER}>
+                  <Sparkles className={TAB_ICON} aria-hidden />
+                  {t('flows.dockAi')}
+                </TabsTrigger>
+              ) : null}
+            </TabsList>
+          </div>
           <FlowRunToolbar tab={tab} />
           <TooltipProvider delayDuration={250}>
             <Tooltip>

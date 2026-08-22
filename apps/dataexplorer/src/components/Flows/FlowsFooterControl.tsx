@@ -1,6 +1,7 @@
 import { Button, cn, JobProgress, Popover, PopoverContent, PopoverTrigger } from '@4d/ui'
 import { ArrowRight, CircleDot, GitBranch, Loader2, Pause, Play, Square } from 'lucide-react'
 import { useState } from 'react'
+import { MobileDockButton } from '~/components/MobileDockButton'
 import { useTranslation } from '~/i18n'
 import type { FlowRunState } from '~/lib/flows'
 import { isMobileShell } from '~/lib/platform'
@@ -87,18 +88,30 @@ export function FlowsFooterControl() {
       run.status === 'stopping')
 
   if (!active || !run) {
+    if (mobile) {
+      return (
+        <MobileDockButton
+          label={t('tabs.flows')}
+          pressed={flowsTabActive}
+          onClick={() => openFlowsTab()}
+          aria-label={t('flows.openFlows')}
+        >
+          <GitBranch className="h-5 w-5" />
+        </MobileDockButton>
+      )
+    }
     return (
       <Button
         variant={flowsTabActive ? 'secondary' : 'ghost'}
-        size={mobile ? 'icon' : 'sm'}
-        className={cn('relative', mobile ? 'h-11 w-11' : 'h-6 gap-1.5 px-2 text-[11px]')}
+        size="sm"
+        className="relative h-6 gap-1.5 px-2 text-[11px]"
         onClick={() => openFlowsTab()}
         aria-label={t('flows.openFlows')}
         aria-pressed={flowsTabActive}
         title={t('flows.openFlows')}
       >
         <GitBranch className="h-3 w-3" />
-        {!mobile ? <span>{t('tabs.flows')}</span> : null}
+        <span>{t('tabs.flows')}</span>
       </Button>
     )
   }
@@ -120,54 +133,71 @@ export function FlowsFooterControl() {
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          variant="secondary"
-          size={mobile ? 'icon' : 'sm'}
-          className={cn(
-            'relative',
-            mobile ? 'h-11 w-11' : 'h-6 gap-1.5 px-2 pr-3 text-[11px]',
-            chrome.trigger
-          )}
-          aria-label={label}
-          aria-expanded={open}
-          title={label}
-        >
-          {runStatusIcon(run, 'h-3 w-3')}
-          {!mobile ? (
+      {mobile ? (
+        <PopoverTrigger asChild>
+          <MobileDockButton
+            label={t('tabs.flows')}
+            pressed
+            className={cn('relative', chrome.trigger)}
+            aria-label={label}
+            aria-expanded={open}
+          >
+            {runStatusIcon(run, 'h-5 w-5')}
+            <span
+              className={cn('absolute top-1.5 right-[28%] h-2 w-2 rounded-full', chrome.dot)}
+              aria-hidden
+            />
+            {run.total > 0 ? (
+              <span
+                className="pointer-events-none absolute inset-x-1.5 bottom-1 h-0.5 bg-current/15"
+                aria-hidden
+              >
+                <span
+                  className="block h-full bg-current/70 transition-[width] duration-300 ease-out"
+                  style={{ width: `${percent}%` }}
+                />
+              </span>
+            ) : null}
+          </MobileDockButton>
+        </PopoverTrigger>
+      ) : (
+        <PopoverTrigger asChild>
+          <Button
+            variant="secondary"
+            size="sm"
+            className={cn('relative h-6 gap-1.5 px-2 pr-3 text-[11px]', chrome.trigger)}
+            aria-label={label}
+            aria-expanded={open}
+            title={label}
+          >
+            {runStatusIcon(run, 'h-3 w-3')}
             <span className="max-w-40 truncate" aria-live="polite">
               {t('flows.footerLabel')}: {run.flowName}
             </span>
-          ) : null}
-          {!mobile ? (
             <span className="font-medium tabular-nums">
               {t('flows.stepProgress', {
                 completed: run.completed,
                 total: run.total,
               })}
             </span>
-          ) : null}
-          <span
-            className={cn(
-              'absolute rounded-full',
-              mobile ? 'top-1.5 right-1.5 h-2 w-2' : 'top-1 right-1 h-1.5 w-1.5',
-              chrome.dot
-            )}
-            aria-hidden
-          />
-          {run.total > 0 ? (
             <span
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-current/15"
+              className={cn('absolute top-1 right-1 h-1.5 w-1.5 rounded-full', chrome.dot)}
               aria-hidden
-            >
+            />
+            {run.total > 0 ? (
               <span
-                className="block h-full bg-current/70 transition-[width] duration-300 ease-out"
-                style={{ width: `${percent}%` }}
-              />
-            </span>
-          ) : null}
-        </Button>
-      </PopoverTrigger>
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 bg-current/15"
+                aria-hidden
+              >
+                <span
+                  className="block h-full bg-current/70 transition-[width] duration-300 ease-out"
+                  style={{ width: `${percent}%` }}
+                />
+              </span>
+            ) : null}
+          </Button>
+        </PopoverTrigger>
+      )}
 
       <PopoverContent
         side="top"

@@ -161,6 +161,7 @@ export function FlowInspector({
   onDocumentChange,
   onDeleteNode,
   onDeleteEdge,
+  onSelectNode,
   layout = 'rail',
 }: {
   node: FlowNode | null
@@ -170,6 +171,7 @@ export function FlowInspector({
   onDocumentChange: (doc: FlowDocument) => void
   onDeleteNode?: (nodeId: string) => void
   onDeleteEdge?: (edgeId: string) => void
+  onSelectNode?: (nodeId: string) => void
   layout?: 'rail' | 'dock'
 }) {
   const { t } = useTranslation()
@@ -183,7 +185,13 @@ export function FlowInspector({
 
   if (edge && document && onDeleteEdge) {
     return (
-      <FlowInspectorEdge edge={edge} document={document} layout={layout} onDelete={onDeleteEdge} />
+      <FlowInspectorEdge
+        edge={edge}
+        document={document}
+        layout={layout}
+        onDelete={onDeleteEdge}
+        onSelectNode={onSelectNode}
+      />
     )
   }
 

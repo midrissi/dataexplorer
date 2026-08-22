@@ -34,54 +34,6 @@
   shape-rendering: optimizeSpeed;
 }
 
-/* Flows canvas: edge hover / selection chrome. */
-.flow-canvas .react-flow__edgelabel-renderer {
-  /* Above elevateEdgesOnSelect (z-index 1000) so remove controls stay on top of strokes. */
-  z-index: 1001;
-}
-.flow-canvas[data-graph-moving="true"] .react-flow__edge path {
-  shape-rendering: optimizeSpeed;
-  transition: none;
-}
-.flow-canvas[data-graph-moving="true"] .react-flow__edgelabel-renderer {
-  visibility: hidden;
-}
-.flow-canvas .react-flow__edge.selectable .react-flow__edge-path {
-  transition:
-    stroke 120ms ease,
-    stroke-width 120ms ease,
-    opacity 120ms ease;
-}
-.flow-canvas .react-flow__edge.selectable:hover .react-flow__edge-path {
-  stroke: var(--primary);
-  stroke-width: 2.15;
-  opacity: 1;
-}
-.flow-canvas .react-flow__edge.selected .react-flow__edge-path {
-  stroke: var(--primary);
-  stroke-width: 2.5;
-  opacity: 1;
-}
-.flow-canvas .react-flow__edge.selected .react-flow__edge-interaction,
-.flow-canvas .react-flow__edge.selectable:hover .react-flow__edge-interaction {
-  cursor: pointer;
-}
-.flow-canvas .react-flow__edge.selected marker path,
-.flow-canvas .react-flow__edge.selectable:hover marker path {
-  fill: var(--primary);
-  stroke: var(--primary);
-  transition:
-    fill 120ms ease,
-    stroke 120ms ease;
-}
-/* Reconnect handles on edge ends */
-.flow-canvas .react-flow__edgeupdater {
-  cursor: grab;
-}
-.flow-canvas .react-flow__edgeupdater:active {
-  cursor: grabbing;
-}
-
 /* Theme-aware React Flow chrome (controls / minimap use full color tokens). */
 .structure-graph .react-flow {
   --xy-controls-button-background-color: var(--card);

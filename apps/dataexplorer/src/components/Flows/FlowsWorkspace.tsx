@@ -291,11 +291,12 @@ export function FlowsWorkspace() {
           updatedAt: new Date().toISOString(),
         }))
       }}
+      onSelectNode={(nodeId) => selectAndFocusNode(nodeId)}
     />
   ) : null
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 min-w-0 flex-col">
       {doc ? (
         <>
           <FlowCanvas

@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import { type ReactNode, useMemo, useState } from 'react'
 import { EnvTemplatePlaygroundDialog } from '~/components/Environments/EnvTemplatePlaygroundDialog'
+import { MobileDockButton } from '~/components/MobileDockButton'
 import { useTranslation } from '~/i18n'
 import { effectiveEnvValue } from '~/lib/env/merge-active'
 import type { EnvVariable } from '~/lib/env/types'
@@ -395,10 +396,13 @@ export function EnvSwitcher({
   side = 'top',
   align = 'end',
   size = 'sm',
+  dock = false,
 }: {
   side?: 'top' | 'bottom'
   align?: 'start' | 'center' | 'end'
   size?: 'sm' | 'default'
+  /** Labeled icon button for the mobile footer dock. */
+  dock?: boolean
 }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -494,64 +498,81 @@ export function EnvSwitcher({
     </div>
   )
 
+  const switcherAria = `${t('environments.switcherLabel')}: ${label}`
+  const envDots = (
+    <span className="inline-flex items-center gap-1">
+      {profile ? <EnvColorDot color={profile.color} /> : null}
+      {base ? <EnvColorDot color={base.color} /> : null}
+      {!hasActiveEnv ? <EnvColorDot empty /> : null}
+    </span>
+  )
+
   return (
     <>
       <Popover open={open} onOpenChange={setOpen}>
-        <TooltipProvider delayDuration={250}>
-          <Tooltip
-            onOpenChange={(tooltipOpen) => {
-              if (!tooltipOpen) setRevealSecrets(false)
-            }}
-          >
-            <TooltipTrigger asChild>
-              <PopoverTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size={size === 'sm' ? 'sm' : 'default'}
-                  className={cn(
-                    'h-6 max-w-[18rem] gap-1 px-1 text-[11px] transition-colors duration-150',
-                    hasActiveEnv
-                      ? 'text-foreground hover:bg-muted'
-                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                    open && 'bg-muted text-foreground'
-                  )}
-                  aria-label={`${t('environments.switcherLabel')}: ${label}`}
-                >
-                  <span className="hidden min-w-0 sm:inline-flex">{activeSummary}</span>
-                  <span className="inline-flex items-center gap-1 sm:hidden">
-                    {profile ? <EnvColorDot color={profile.color} /> : null}
-                    {base ? <EnvColorDot color={base.color} /> : null}
-                    {!hasActiveEnv ? <EnvColorDot empty /> : null}
-                  </span>
-                </Button>
-              </PopoverTrigger>
-            </TooltipTrigger>
-            {!open ? (
-              <TooltipContent side={side} className="max-w-80 overflow-hidden p-0">
-                <EnvVarsPreview
-                  vars={previewVars}
-                  revealSecrets={revealSecrets}
-                  onToggleSecrets={() => setRevealSecrets((value) => !value)}
-                  hasSecrets={hasSecrets}
-                  title={t('environments.switcherLabel')}
-                  activeSummary={
-                    hasActiveEnv ? (
-                      activeSummary
-                    ) : (
-                      <span className="text-[10px] text-muted-foreground">
-                        {t('environments.noEnvironment')}
-                      </span>
-                    )
-                  }
-                  emptyLabel={t('environments.switcherEmptyVars')}
-                  showSecretsLabel={t('environments.showSecrets')}
-                  hideSecretsLabel={t('environments.hideSecrets')}
-                />
-              </TooltipContent>
-            ) : null}
-          </Tooltip>
-        </TooltipProvider>
+        {dock ? (
+          <PopoverTrigger asChild>
+            <MobileDockButton
+              label={t('environments.switcherLabel')}
+              pressed={open}
+              aria-label={switcherAria}
+            >
+              <Variable className="h-5 w-5" />
+            </MobileDockButton>
+          </PopoverTrigger>
+        ) : (
+          <TooltipProvider delayDuration={250}>
+            <Tooltip
+              onOpenChange={(tooltipOpen) => {
+                if (!tooltipOpen) setRevealSecrets(false)
+              }}
+            >
+              <TooltipTrigger asChild>
+                <PopoverTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size={size === 'sm' ? 'sm' : 'default'}
+                    className={cn(
+                      'h-6 max-w-[18rem] gap-1 px-1 text-[11px] transition-colors duration-150',
+                      hasActiveEnv
+                        ? 'text-foreground hover:bg-muted'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                      open && 'bg-muted text-foreground'
+                    )}
+                    aria-label={switcherAria}
+                  >
+                    <span className="hidden min-w-0 sm:inline-flex">{activeSummary}</span>
+                    <span className="inline-flex items-center gap-1 sm:hidden">{envDots}</span>
+                  </Button>
+                </PopoverTrigger>
+              </TooltipTrigger>
+              {!open ? (
+                <TooltipContent side={side} className="max-w-80 overflow-hidden p-0">
+                  <EnvVarsPreview
+                    vars={previewVars}
+                    revealSecrets={revealSecrets}
+                    onToggleSecrets={() => setRevealSecrets((value) => !value)}
+                    hasSecrets={hasSecrets}
+                    title={t('environments.switcherLabel')}
+                    activeSummary={
+                      hasActiveEnv ? (
+                        activeSummary
+                      ) : (
+                        <span className="text-[10px] text-muted-foreground">
+                          {t('environments.noEnvironment')}
+                        </span>
+                      )
+                    }
+                    emptyLabel={t('environments.switcherEmptyVars')}
+                    showSecretsLabel={t('environments.showSecrets')}
+                    hideSecretsLabel={t('environments.hideSecrets')}
+                  />
+                </TooltipContent>
+              ) : null}
+            </Tooltip>
+          </TooltipProvider>
+        )}
 
         <PopoverContent
           side={side}
