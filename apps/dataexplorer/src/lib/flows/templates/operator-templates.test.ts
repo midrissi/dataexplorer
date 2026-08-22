@@ -61,3 +61,38 @@ describe('evaluate-logic template', () => {
     expect(logs.some((m) => m.includes('FAIL'))).toBe(false)
   })
 })
+
+describe('query-data template', () => {
+  test('Set vars then query logs all fetched keys', async () => {
+    const logs: string[] = []
+    const tops: unknown[] = []
+    const result = await runFlowDocument(
+      createFlowTemplate('query-data'),
+      {
+        invokeIo: async (req) => {
+          if (req.kind === 'query') {
+            const top = Number(req.payload.top) || 0
+            tops.push(top)
+            const entities = Array.from({ length: top }, (_, i) => ({ __KEY: String(i + 1) }))
+            return {
+              id: req.id ?? '1',
+              ok: true,
+              result: { __COUNT: 42, __SENT: top, entities },
+            } satisfies FlowIoResponse
+          }
+          return { id: req.id ?? '1', ok: true, result: null } satisfies FlowIoResponse
+        },
+        onProgress: () => {},
+        onLog: (e) => logs.push(e.message),
+        control: createRunnerControl(),
+      },
+      { runId: 'tpl-query-data' }
+    )
+    expect(result.status).toBe('done')
+    expect(tops).toEqual([10])
+    expect(logs.some((m) => m.includes('fetched 10'))).toBe(true)
+    expect(logs.some((m) => m.includes('10'))).toBe(true)
+    expect(logs.join('\n')).toContain('"1"')
+    expect(logs.join('\n')).toContain('"10"')
+  })
+})
