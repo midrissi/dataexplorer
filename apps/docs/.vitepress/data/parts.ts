@@ -508,7 +508,7 @@ export const uiScreens: UiScreen[] = [
         purpose: 'Run, Pause, Resume, Stop, Step, breakpoints, follow step, Run on server',
       },
       { id: 'log', name: 'Log', purpose: 'Run output, console, and watches' },
-      { id: 'flows-ai', name: 'Flows AI', purpose: 'Natural-language graph edits' },
+      { id: 'flows-ai', name: 'Flows AI', purpose: 'Build and optimize graphs from a prompt' },
       {
         id: 'flows-dock',
         name: 'Flows dock',

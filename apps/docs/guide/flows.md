@@ -59,7 +59,7 @@ Palette categories:
 | **Data** | List (one or more dataclasses), Create, Generate, Update, Purge (query / entity set / full dataclass), CSV import |
 | **Network** | HTTP, Method (catalog / singleton / dataclass / entity) |
 | **Code** | Set variables, Evaluate (sandboxed TypeScript `main()`), AI prompt |
-| **Logic** | If, For, Delay |
+| **Logic** | If, For, Repeat each, Delay |
 | **Operators** | RxJS-style Map, Filter, Take, Merge, ForkJoin, Buffer, Debounce, and related operators |
 | **Files** | File (`{{$files.alias}}` on desktop / mobile) |
 | **Misc** | Start, End, Log, Timing timeline, Note (Markdown — skipped at run) |
@@ -67,6 +67,44 @@ Palette categories:
 Start and End are always present and cannot be removed. **Inputs** blocks are sources: they have no inbound port and fire when you run the flow (Interval keeps emitting until its count is reached or you stop).
 
 Templated fields resolve [environment variables](/guide/environments) at run time (`{{vars…}}`, `{{nodes.id.stdout}}`, `$faker`, `$this`, …). CSV imports support dataInit-style `$rel_*` relation columns, dependency-ordered waves, and optional skip-when-not-empty.
+
+## Generate (bulk create)
+
+**Generate** inserts many entities with the same field templates. `$faker` and `$pick` stay unresolved until **each** row is created, so names, addresses, and pictures differ across the batch (REST `createMany`, chunks of 100).
+
+Use **Create** for a single row (or an explicit `entities` array). Prefer **Generate** when count is greater than 1.
+
+### Zip foreign keys
+
+On a Generate block, **Zip from parent lists** copies a sequential value onto each new row:
+
+| Inspector field | Meaning |
+|-----------------|--------|
+| **Field (FK)** | Attribute on the new entity (for example `address` or `comp_id`) |
+| **From path** | Binding to a previous result, usually <code v-pre>nodes.addr_hq.stdout.entities</code> |
+| **Parent attr** | Attribute to copy (default `ID`, with `__KEY` fallback) |
+
+When zip is set, **count** follows that list length. Two zip columns must be the same length (for example staff addresses and repeated companies).
+
+Use zip when each parent must get a **deterministic** number of children. Use <code v-pre>{{$pick\|from:ds.Parent.ID}}</code> only when a **random** FK from the pool is enough (counts per parent will be uneven).
+
+### Repeat each
+
+**Repeat each** (Logic palette) is CPU-only: it takes the inbound entity list (including a generate result’s `entities`) and emits a flattened list — each parent repeated N times. N can be a number or a template resolved **per parent**, for example <code v-pre>{{$faker.number.int \| between:10,50}}</code>.
+
+Typical seed:
+
+1. **Purge** dependents first (one block, several dataclasses)
+2. Generate parent rows (for example 100 addresses, then 100 companies **zipped** to those IDs)
+3. **Repeat each** on the companies
+4. Generate child addresses with count <code v-pre>{{nodes.staff_slots.stdout.length}}</code>
+5. Generate children **zipped** to those addresses and the repeated company list
+
+Do **not** put Create/Generate on `for.item` for bulk inserts — that is one REST round trip per row.
+
+### Images in generate
+
+<code v-pre>{{$faker.company.logo}}</code> and <code v-pre>{{$faker.image.personPortrait}}</code> resolve to compact **SVG data URIs** (optional <code v-pre>\| female</code> / <code v-pre>\| male</code> on portraits). They do not download from a CDN before `$upload`, so large employee batches stay fast.
 
 ## Run and debug
 
@@ -88,9 +126,9 @@ When the base exposes `FlowRunner` and the flow has no client-only nodes (CSV an
 
 ## Flows AI
 
-The **AI** dock tab creates and edits the current flow with tools (add blocks, wire CSV imports, refactor) instead of dumping JSON. Configure an LLM in [Settings](/guide/settings) — the same providers as the [AI assistant](/guide/assistant).
+The **AI** dock tab **builds optimized flows** from a prompt and **refactors** the current graph with tools (instead of dumping JSON). It prefers batched **generate** (and **zip** / **repeatEach** for parent–child data) over per-row `for` + create. Configure an LLM in [Settings](/guide/settings) — the same providers as the [AI assistant](/guide/assistant).
 
-Starter prompts include adding a timing block, CSV + photos from trusted folders, and simplifying a complicated graph.
+Starter prompts include adding a timing block, CSV + photos from trusted folders, **optimize for speed**, and simplifying a complicated graph.
 
 ## Related
 

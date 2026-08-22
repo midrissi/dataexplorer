@@ -1,5 +1,5 @@
 import type { AssistantConfig, AssistantMessage } from '@4djs/assistant'
-import { FileSpreadsheet, Sparkles, Timer, WandSparkles } from 'lucide-react'
+import { FileSpreadsheet, Sparkles, Timer, WandSparkles, Zap } from 'lucide-react'
 import { getAssistantLabelOverrides } from '~/i18n/assistant-ui'
 import type { Locale } from '~/i18n/labels'
 import { getMergedAssistantLlmSettings } from '~/lib/assistant-llm-configured'
@@ -71,6 +71,13 @@ export function createFlowsAssistantConfig(
           label: t('flows.aiPromptCsvLabel'),
           hint: t('flows.aiPromptCsvHint'),
           prompt: t('flows.aiPromptCsvPrompt'),
+        },
+        {
+          id: 'optimize',
+          icon: Zap,
+          label: t('flows.aiPromptOptimizeLabel'),
+          hint: t('flows.aiPromptOptimizeHint'),
+          prompt: t('flows.aiPromptOptimizePrompt'),
         },
         {
           id: 'refactor',

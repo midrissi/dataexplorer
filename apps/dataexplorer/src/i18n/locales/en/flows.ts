@@ -74,9 +74,9 @@ export const flows = {
     collapseDock: 'Collapse panel',
     expandDock: 'Show panel',
     aiTitle: 'Flows AI',
-    aiSubtitle: 'Create and edit flows with natural language',
+    aiSubtitle: 'Create, refactor, and optimize flows with natural language',
     aiWelcomeConnected:
-      'I can help build and edit flows with **{model}**. Ask to add blocks, wire CSV imports, or refactor the current graph — I use tools instead of dumping JSON.',
+      'I can help **build optimized flows** and **refactor** the current graph with **{model}**. Ask to seed data, speed up a slow loop, wire CSV, or simplify wiring — I use tools instead of dumping JSON.',
     aiWelcomeDisconnected:
       'Flows AI needs an LLM. Open **LLM settings** to connect a cloud provider or a local server such as Ollama or LM Studio.',
     aiEmptyTitle: 'Flows AI',
@@ -91,9 +91,13 @@ export const flows = {
     aiPromptCsvPrompt:
       'Create a flow that imports entities from a CSV in a trusted folder, then fills photo fields with random images from another trusted-folder alias. Ask me which aliases and dataclass if needed.',
     aiPromptRefactorLabel: 'Simplify flow',
-    aiPromptRefactorHint: 'Refactor because the graph is too complicated',
+    aiPromptRefactorHint: 'Fewer blocks, same behavior',
     aiPromptRefactorPrompt:
-      'Refactor the current flow — it is too complicated. Keep the same behavior with fewer blocks and clearer wiring.',
+      'Refactor and optimize the current flow. Call optimize-hints, then rewrite slow for→create/generate loops into batched generate, zip FKs, and repeatEach when N children per parent. Keep the same data outcome with fewer REST round trips and clearer wiring.',
+    aiPromptOptimizeLabel: 'Optimize for speed',
+    aiPromptOptimizeHint: 'Replace per-row creates with batched generate',
+    aiPromptOptimizePrompt:
+      'Optimize the current flow for speed: inspect optimize-hints and the graph, then rewrite bulk inserts to generate (createMany), sequential FKs with zip, and N-per-parent with repeatEach. Do not leave create/generate inside for or concatMap.',
     run: 'Run',
     pause: 'Pause',
     resume: 'Resume',

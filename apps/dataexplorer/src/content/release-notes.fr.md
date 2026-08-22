@@ -6,7 +6,7 @@
 
 ### Aperçu
 
-La version `1.5.x` ajoute les **Flux** (canevas visuel pour des pipelines de données/requêtes avec exécution/debug, modèles, bibliothèque, import/export et IA Flows) ; ajoute les **actions et tâches IA** (Générer des données / Interroger la dataclass avec historique en pied de page) ; ajoute le **plan et chemin de requête**, **Copier au format**, **Copier la session** sur desktop, le **zoom d'image**, l'hébergement **Docker**, le **playground de templates** d'environnement et des évolutions des formulaires d'entité (champs booléens, champ d'upload, vider avant insertion) ; et peaufine les limites/aperçu d'anonymisation, les compteurs/rechargement du catalogue, le statut en ligne, la gestion des clés de relation et le clavier mobile.
+La version `1.5.x` ajoute les **Flux** (canevas visuel pour des pipelines de données/requêtes avec exécution/debug, modèles, bibliothèque, import/export et IA Flows) ; **zip** sur Générer / **Répéter chacun** pour des seeds parent–enfant rapides ; logos et portraits SVG locaux ; une IA Flows qui **construit et optimise** les graphes ; ajoute les **actions et tâches IA** (Générer des données / Interroger la dataclass avec historique en pied de page) ; ajoute le **plan et chemin de requête**, **Copier au format**, **Copier la session** sur desktop, le **zoom d'image**, l'hébergement **Docker**, le **playground de templates** d'environnement et des évolutions des formulaires d'entité (champs booléens, champ d'upload, vider avant insertion) ; et peaufine les limites/aperçu d'anonymisation, les compteurs/rechargement du catalogue, le statut en ligne, la gestion des clés de relation et le clavier mobile.
 
 ### Fonctionnalités
 
@@ -17,11 +17,15 @@ La version `1.5.x` ajoute les **Flux** (canevas visuel pour des pipelines de don
 - **Modèles** — Partez du Tour des opérateurs, Evaluate et logique, Interroger des données, HTTP · Ping `$info`, ou Fichiers de confiance.
 - **Blocs données et réseau** — Lister (multi-dataclass), Créer, Générer, Mettre à jour, Purger (requête / ensemble d'entités / dataclass entière), Import CSV, HTTP, et Méthode (catalogue / singleton / dataclass / entité).
 - **Blocs d'entrée** — Injecter une charge (y compris les nombres `$faker`), ticks d'Intervalle (`{ counter, timestamp }`) et Horodatage — sources qui émettent au démarrage (sans fil d'entrée).
-- **Code et logique** — Affecter des variables, Évaluer (TypeScript sandboxé `main()`), Si / Pour / Délai, Journal, Chronologie, Note (Markdown, ignorée à l'exécution), et blocs d'invite IA.
+- **Code et logique** — Affecter des variables, Évaluer (TypeScript sandboxé `main()`), Si / Pour / **Répéter chacun** / Délai, Journal, Chronologie, Note (Markdown, ignorée à l'exécution), et blocs d'invite IA.
 - **Opérateurs de flux** — Map, Filter, Take, Merge, ForkJoin, Buffer, Debounce et opérateurs liés style RxJS pour composer les pipelines.
 - **Exécution et debug** — Exécuter, pause/reprendre, arrêter, pas à pas ; points d'arrêt par bloc avec activation/désactivation globale ; suivre l'étape en cours sur le canevas ; journal d'exécution, watches, et console d'évaluation au point d'arrêt.
 - **Exécuter sur le serveur** — Lorsque la base expose `FlowRunner` et que le flux n'a pas de nœuds client uniquement ; les flux avec dossiers de confiance restent limités au desktop ou au mobile.
-- **IA Flows** — Chat ancré pour créer et modifier des flux avec des outils (ajouter des blocs, câbler des imports CSV, refactoriser). Configurez un LLM dans Réglages.
+- **IA Flows** — Chat ancré pour **créer des flux rapides** à partir d'une invite et **refactoriser** le graphe (generate par lots, zip des FK, repeatEach). Suggestions dont **Optimiser la vitesse**. Configurez un LLM dans Réglages.
+- **Zip sur Générer** — FK séquentielles : la ligne `i` copie `entities[i]` d'un generate précédent (chemin `from` tel que `nodes.addr.stdout.entities`, `attr` par défaut `ID`). Le nombre suit la liste parente. Préférez ceci à `$pick` quand chaque parent doit avoir un nombre garanti d'enfants.
+- **Répéter chacun** — Bloc logique qui répète chaque entité entrante N fois (valeur ou `{{$faker.number.int | between:10,50}}` par parent). À coupler avec le zip pour « 10–50 employés par société » sans boucle Pour + Créer.
+- **Faker par ligne sur Générer** — Les modèles `$faker` / `$pick` restent non résolus jusqu'à la création de chaque entité, donc noms, adresses et médias varient dans le lot (createMany).
+- **Logos et portraits SVG locaux** — `{{$faker.company.logo}}` et `{{$faker.image.personPortrait}}` produisent des data URI SVG compactes (`female` / `male` optionnels). Pas d'appel CDN avant `$upload`.
 - **CSV et relations** — Imports CSV style dataInit avec colonnes de relation `$rel_*`, vagues ordonnées par dépendances, et option ignorer-si-non-vide.
 - **Champs IA alignés sur le catalogue** — Remappez les clés de champs IA sur les attributs réels du catalogue ; renseignez les clés étrangères d'entités liées depuis `{{item.__KEY}}` lors de la génération de lignes liées.
 
@@ -69,10 +73,12 @@ La version `1.5.x` ajoute les **Flux** (canevas visuel pour des pipelines de don
 
 ### Documentation
 
-- Pages guide [Flux](https://midrissi.github.io/4d-dataexplorer/guide/flows.html), [Actions et tâches IA](https://midrissi.github.io/4d-dataexplorer/guide/ai-actions.html), [Docker](https://midrissi.github.io/4d-dataexplorer/guide/getting-started.html#run-with-docker), plan de requête (Query Builder / Client HTTP / Exécuteur de méthodes), Copier au format, et Copier la session (desktop macOS).
+- Pages guide [Flux](https://midrissi.github.io/4d-dataexplorer/guide/flows.html) (zip Générer, Répéter chacun, optimisation IA Flows), [Actions et tâches IA](https://midrissi.github.io/4d-dataexplorer/guide/ai-actions.html), [Docker](https://midrissi.github.io/4d-dataexplorer/guide/getting-started.html#run-with-docker), plan de requête (Query Builder / Client HTTP / Exécuteur de méthodes), Copier au format, et Copier la session (desktop macOS).
 
 ### Corrections
 
+- **Unicité Generate** — Generate n'applique plus une seule valeur faker résolue à toutes les lignes clonées.
+- **Portraits** — `$faker.image.personPortrait` ne dépend plus d'une URL d'image distante.
 - **Clavier virtuel mobile** — Les éditeurs restent au-dessus du clavier à l'écran pour que les champs restent visibles pendant la saisie.
 
 ## 1.4.x

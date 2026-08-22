@@ -28,7 +28,7 @@ Open with the Status bar **Assistant** control or `⌘ ⇧ A`.
 ## Related
 
 - [AI actions & tasks](/guide/ai-actions) — generate sample data and ask about a selected dataclass
-- [Flows](/guide/flows) — visual pipelines; Flows AI uses the same LLM settings
+- [Flows](/guide/flows) — visual pipelines; Flows AI uses the same LLM settings to build and optimize graphs
 - [Assistant Metadata Editor](/guide/metadata-editor) — schema documentation for the model
 - [Settings & appearance](/guide/settings) — tool preferences
 

@@ -25,7 +25,7 @@ const capabilities = [
   {
     num: '04',
     title: 'Flows',
-    desc: 'Visual pipelines for REST, data, and logic — run, debug, and edit with Flows AI.',
+    desc: 'Visual pipelines for REST, data, and logic — run, debug, and create or optimize graphs with Flows AI.',
     link: '/guide/flows',
   },
   {
@@ -121,7 +121,7 @@ const gallery: GalleryItem[] = [
   {
     num: '04',
     title: 'Flows',
-    desc: 'Build request and data pipelines on a canvas — templates, breakpoints, run on server, and Flows AI to edit the graph.',
+    desc: 'Build request and data pipelines on a canvas — templates, breakpoints, batched generate, and Flows AI to create or optimize the graph.',
     link: '/guide/flows',
     src: '/screenshots/43-flows.png',
     alt: 'Flows canvas with connected blocks, palette, and inspector',

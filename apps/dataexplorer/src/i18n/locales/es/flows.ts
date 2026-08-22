@@ -74,9 +74,9 @@ export const flows = {
     collapseDock: 'Contraer panel',
     expandDock: 'Mostrar panel',
     aiTitle: 'IA de Flows',
-    aiSubtitle: 'Crear y editar flows con lenguaje natural',
+    aiSubtitle: 'Crear, refactorizar y optimizar flows con lenguaje natural',
     aiWelcomeConnected:
-      'Puedo ayudar a crear y editar flows con **{model}**. Pide añadir bloques, importar CSV o refactorizar el grafo — uso herramientas en lugar de pegar JSON.',
+      'Puedo **crear flows rápidos** y **refactorizar** el grafo actual con **{model}**. Pide datos de prueba, acelerar un bucle, importar CSV o simplificar el cableado — uso herramientas en lugar de pegar JSON.',
     aiWelcomeDisconnected:
       'La IA de Flows necesita un LLM. Abre **Ajustes LLM** para conectar un proveedor en la nube o un servidor local como Ollama o LM Studio.',
     aiEmptyTitle: 'IA de Flows',
@@ -92,9 +92,13 @@ export const flows = {
     aiPromptCsvPrompt:
       'Crea un flow que importe entidades desde un CSV en una carpeta de confianza, y luego rellene campos de foto con imágenes aleatorias de otro alias. Pregúntame los alias y la dataclass si hace falta.',
     aiPromptRefactorLabel: 'Simplificar flow',
-    aiPromptRefactorHint: 'Refactorizar porque el grafo es demasiado complicado',
+    aiPromptRefactorHint: 'Menos bloques, mismo comportamiento',
     aiPromptRefactorPrompt:
-      'Refactoriza el flow actual — es demasiado complicado. Mantén el mismo comportamiento con menos bloques y un cableado más claro.',
+      'Refactoriza y optimiza el flow actual. Llama optimize-hints y reescribe bucles lentos for→create/generate en generate por lotes, zip para FK, y repeatEach cuando hay N hijos por padre. Mantén el mismo resultado con menos idas y vueltas REST y un cableado más claro.',
+    aiPromptOptimizeLabel: 'Optimizar velocidad',
+    aiPromptOptimizeHint: 'Sustituir altas fila a fila por generate por lotes',
+    aiPromptOptimizePrompt:
+      'Optimiza el flow actual para velocidad: inspecciona optimize-hints y el grafo, luego reescribe altas masivas con generate (createMany), FK secuenciales con zip, y N-por-padre con repeatEach. No dejes create/generate dentro de for o concatMap.',
     run: 'Ejecutar',
     pause: 'Pausa',
     resume: 'Reanudar',
