@@ -70,7 +70,8 @@ async function fetchAllFromEntitySet(
   primaryKey: string
 ): Promise<CreatedEntityRow[]> {
   const set = client.dataclass(dataclassName).entitySet(entitySetId)
-  const pageSize = Math.max(expectedTotal, 200)
+  // Page at 200 — a single $top equal to expectedTotal (10k+) times out on 4D REST.
+  const pageSize = 200
   const all: object[] = []
   let skip = 0
   let total = expectedTotal

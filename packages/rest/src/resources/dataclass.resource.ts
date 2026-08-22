@@ -144,7 +144,7 @@ export class DataClassResource<T extends Entity = Entity> {
     entitySetId: string,
     expectedTotal: number
   ): Promise<EntityMutationResult<T>[]> {
-    const pageSize = Math.max(expectedTotal, 200)
+    const pageSize = 200
     const set = this.entitySet(entitySetId)
     const all: EntityMutationResult<T>[] = []
     let skip = 0
