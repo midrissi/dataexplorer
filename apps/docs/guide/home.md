@@ -4,7 +4,7 @@ title: Home screen
 
 # Home screen
 
-The Home screen is the default landing page when no dataclass tab is open. It shows:
+The Home screen is the default landing page when no dataclass tab is open. [Named parts](/guide/parts#home). It shows:
 
 - **Database statistics** — dataclass count, total entities, largest dataclass, average size
 - **Server info** — live metrics from `/rest/$info`: cache size, sessions, privileges, active entity sets (refresh with the ↻ button). Entity-set rows expose [Selection tools](/guide/selection-tools) when a set id is available.

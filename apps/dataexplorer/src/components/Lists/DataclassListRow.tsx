@@ -1,4 +1,4 @@
-import { Badge, Button } from '@4d/ui'
+import { Badge, Button, cn } from '@4d/ui'
 import { CircleAlert, Loader2, RefreshCw } from 'lucide-react'
 import type { MutableRefObject } from 'react'
 import { EntityIoSelect, type EntityIoSelectOption } from '~/components/EntityIo/EntityIoSelect'
@@ -10,8 +10,17 @@ import type {
   PickListScope,
   PickListValuesState,
 } from '~/lib/env'
+import { isMobileShell } from '~/lib/platform'
 import { formatListValuesPreview } from './format-list-values-preview'
 import { ListRowChrome } from './ListRowChrome'
+
+function FieldLabel({ children }: { children: string }) {
+  return (
+    <span className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+      {children}
+    </span>
+  )
+}
 
 export function DataclassListRow({
   entry,
@@ -51,6 +60,7 @@ export function DataclassListRow({
   onDuplicateTo: (scope: PickListScope) => void
 }) {
   const { t } = useTranslation()
+  const mobile = isMobileShell()
   const preview = formatListValuesPreview(valuesState)
   const attributeOptions: EntityIoSelectOption<string>[] = [
     ...(entry.attribute && !attrs.some((a) => a.name === entry.attribute)
@@ -80,7 +90,7 @@ export function DataclassListRow({
           type="button"
           variant="ghost"
           size="icon"
-          className="h-7 w-7 text-muted-foreground"
+          className={cn('text-muted-foreground', mobile ? 'h-9 w-9' : 'h-7 w-7')}
           aria-label={t('lists.load')}
           title={t('lists.load')}
           disabled={
@@ -94,65 +104,161 @@ export function DataclassListRow({
         >
           {loading ? (
             <span className="animate-spin">
-              <Loader2 className="h-3.5 w-3.5" aria-hidden />
+              <Loader2 className={mobile ? 'h-4 w-4' : 'h-3.5 w-3.5'} aria-hidden />
             </span>
           ) : (
-            <RefreshCw className="h-3.5 w-3.5" aria-hidden />
+            <RefreshCw className={mobile ? 'h-4 w-4' : 'h-3.5 w-3.5'} aria-hidden />
           )}
         </Button>
       }
     >
-      <div className="grid min-w-0 grid-cols-[minmax(7rem,0.9fr)_minmax(7rem,0.9fr)_minmax(0,1.1fr)] items-center gap-1.5">
-        <div className="focus-ring-wrap min-w-0">
-          <EntityIoSelect
-            ariaLabel={t('lists.dataclass')}
-            value={entry.dataclass}
-            onValueChange={onDataclassChange}
-            options={dataclassOptions}
-            className="h-7 min-w-0 font-mono text-[10px]"
-          />
+      {mobile ? (
+        <div className="space-y-2.5">
+          <div className="space-y-1">
+            <FieldLabel>{t('lists.dataclass')}</FieldLabel>
+            <div className="focus-ring-wrap min-w-0">
+              <EntityIoSelect
+                ariaLabel={t('lists.dataclass')}
+                value={entry.dataclass}
+                onValueChange={onDataclassChange}
+                options={dataclassOptions}
+                className="h-9 min-w-0 font-mono text-sm"
+              />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <FieldLabel>{t('lists.attribute')}</FieldLabel>
+            <div className="focus-ring-wrap min-w-0">
+              <EntityIoSelect
+                ariaLabel={t('lists.attribute')}
+                value={entry.attribute}
+                disabled={!entry.dataclass}
+                onValueChange={onAttributeChange}
+                options={attributeOptions}
+                className="h-9 min-w-0 font-mono text-sm"
+              />
+            </div>
+          </div>
+          <div
+            className="flex min-w-0 items-center gap-2 overflow-hidden"
+            title={valuesState.status === 'error' ? valuesState.message : (preview ?? undefined)}
+          >
+            <ValuesPreview
+              entry={entry}
+              valuesState={valuesState}
+              preview={preview}
+              truncatedLabel={t('lists.truncated')}
+              emptyLabel={t('lists.emptyValues')}
+              large
+            />
+          </div>
         </div>
-        <div className="focus-ring-wrap min-w-0">
-          <EntityIoSelect
-            ariaLabel={t('lists.attribute')}
-            value={entry.attribute}
-            disabled={!entry.dataclass}
-            onValueChange={onAttributeChange}
-            options={attributeOptions}
-            className="h-7 min-w-0 font-mono text-[10px]"
-          />
+      ) : (
+        <div className="grid min-w-0 grid-cols-[minmax(7rem,0.9fr)_minmax(7rem,0.9fr)_minmax(0,1.1fr)] items-center gap-1.5">
+          <div className="focus-ring-wrap min-w-0">
+            <EntityIoSelect
+              ariaLabel={t('lists.dataclass')}
+              value={entry.dataclass}
+              onValueChange={onDataclassChange}
+              options={dataclassOptions}
+              className="h-7 min-w-0 font-mono text-[10px]"
+            />
+          </div>
+          <div className="focus-ring-wrap min-w-0">
+            <EntityIoSelect
+              ariaLabel={t('lists.attribute')}
+              value={entry.attribute}
+              disabled={!entry.dataclass}
+              onValueChange={onAttributeChange}
+              options={attributeOptions}
+              className="h-7 min-w-0 font-mono text-[10px]"
+            />
+          </div>
+          <div
+            className="flex min-w-0 items-center gap-1.5 overflow-hidden"
+            title={valuesState.status === 'error' ? valuesState.message : (preview ?? undefined)}
+          >
+            <ValuesPreview
+              entry={entry}
+              valuesState={valuesState}
+              preview={preview}
+              truncatedLabel={t('lists.truncated')}
+              emptyLabel={t('lists.emptyValues')}
+            />
+          </div>
         </div>
-        <div
-          className="flex min-w-0 items-center gap-1.5 overflow-hidden"
-          title={valuesState.status === 'error' ? valuesState.message : (preview ?? undefined)}
-        >
-          {valuesState.status === 'ready' ? (
-            <>
-              <Badge
-                variant="muted"
-                className="h-5 shrink-0 px-1.5 py-0 font-mono text-[9px] tabular-nums"
-              >
-                {valuesState.values.length}
-                {valuesState.truncated ? ` · ${t('lists.truncated')}` : null}
-              </Badge>
-              <span className="truncate font-mono text-[9px] text-muted-foreground">{preview}</span>
-            </>
-          ) : valuesState.status === 'empty' ? (
-            <span className="truncate text-[10px] text-muted-foreground">
-              {t('lists.emptyValues')}
-            </span>
-          ) : valuesState.status === 'error' ? (
-            <>
-              <CircleAlert className="size-3.5 shrink-0 text-destructive" aria-hidden />
-              <span className="truncate text-[10px] text-destructive">{valuesState.message}</span>
-            </>
-          ) : (
-            <span className="truncate font-mono text-[9px] text-muted-foreground/70">
-              {entry.dataclass && entry.attribute ? `${entry.dataclass}.${entry.attribute}` : '—'}
-            </span>
-          )}
-        </div>
-      </div>
+      )}
     </ListRowChrome>
+  )
+}
+
+function ValuesPreview({
+  entry,
+  valuesState,
+  preview,
+  truncatedLabel,
+  emptyLabel,
+  large = false,
+}: {
+  entry: DataclassPickListDeclaration
+  valuesState: PickListValuesState
+  preview: string | null
+  truncatedLabel: string
+  emptyLabel: string
+  large?: boolean
+}) {
+  if (valuesState.status === 'ready') {
+    return (
+      <>
+        <Badge
+          variant="muted"
+          className={cn(
+            'shrink-0 font-mono tabular-nums',
+            large ? 'h-6 px-2 py-0 text-[11px]' : 'h-5 px-1.5 py-0 text-[9px]'
+          )}
+        >
+          {valuesState.values.length}
+          {valuesState.truncated ? ` · ${truncatedLabel}` : null}
+        </Badge>
+        <span
+          className={cn(
+            'truncate font-mono text-muted-foreground',
+            large ? 'text-xs' : 'text-[9px]'
+          )}
+        >
+          {preview}
+        </span>
+      </>
+    )
+  }
+  if (valuesState.status === 'empty') {
+    return (
+      <span className={cn('truncate text-muted-foreground', large ? 'text-sm' : 'text-[10px]')}>
+        {emptyLabel}
+      </span>
+    )
+  }
+  if (valuesState.status === 'error') {
+    return (
+      <>
+        <CircleAlert
+          className={cn('shrink-0 text-destructive', large ? 'size-4' : 'size-3.5')}
+          aria-hidden
+        />
+        <span className={cn('truncate text-destructive', large ? 'text-sm' : 'text-[10px]')}>
+          {valuesState.message}
+        </span>
+      </>
+    )
+  }
+  return (
+    <span
+      className={cn(
+        'truncate font-mono text-muted-foreground/70',
+        large ? 'text-xs' : 'text-[9px]'
+      )}
+    >
+      {entry.dataclass && entry.attribute ? `${entry.dataclass}.${entry.attribute}` : '—'}
+    </span>
   )
 }

@@ -34,28 +34,24 @@
 }
 
 @media (min-width: 768px) {
-  .VPNavBar.has-sidebar .VPNavBarSearch.search,
-  .docs-site.is-home .VPNavBar .VPNavBarSearch.search {
+  .VPNavBar .VPNavBarSearch.search {
     flex: 1 1 auto;
     min-width: 240px;
     max-width: 42rem;
   }
 
-  .VPNavBar.has-sidebar #local-search,
-  .docs-site.is-home .VPNavBar #local-search {
+  .VPNavBar #local-search {
     width: 100%;
   }
 
-  .VPNavBar.has-sidebar #local-search .DocSearch-Button,
-  .docs-site.is-home .VPNavBar #local-search .DocSearch-Button {
+  .VPNavBar #local-search .DocSearch-Button {
     width: 100%;
     height: 44px;
     padding: 0 14px 0 16px;
     justify-content: space-between;
   }
 
-  .VPNavBar.has-sidebar #local-search .DocSearch-Button .DocSearch-Button-Keys,
-  .docs-site.is-home .VPNavBar #local-search .DocSearch-Button .DocSearch-Button-Keys {
+  .VPNavBar #local-search .DocSearch-Button .DocSearch-Button-Keys {
     margin-left: auto;
     flex-shrink: 0;
   }
@@ -78,9 +74,12 @@
     border-bottom-color: transparent;
   }
 
-  .VPNavBar.has-sidebar .content-body {
+  .VPNavBar .content-body {
     justify-content: flex-start;
     gap: 12px;
+  }
+
+  .VPNavBar.has-sidebar .content-body {
     border-bottom: 1px solid var(--vp-c-divider);
     box-sizing: border-box;
   }
@@ -89,19 +88,18 @@
     display: none;
   }
 
-  .VPNavBar.has-sidebar .VPNavBarSearch.search,
-  .docs-site.is-home .VPNavBar .VPNavBarSearch.search {
+  .VPNavBar .VPNavBarSearch.search {
     min-width: 280px;
     padding-left: 24px;
     padding-right: 8px;
   }
 
-  .docs-site.is-home .VPNavBar .container > .title {
+  .VPNavBar .container > .title {
     flex-shrink: 0;
     padding-right: 24px;
   }
 
-  .docs-site.is-home .VPNavBar .content {
+  .VPNavBar .content {
     flex: 1;
     min-width: 0;
   }

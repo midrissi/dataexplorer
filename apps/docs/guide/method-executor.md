@@ -4,7 +4,7 @@ title: Method Executor
 
 # Method Executor
 
-Configure and run exposed 4D / ORDA methods from a dedicated tab. Open it from the **command palette**, dataclass and entity views, the **Tools** menu, or the assistant.
+Configure and run exposed 4D / ORDA methods from a dedicated tab. Open it from the **command palette**, dataclass and entity views, the **Tools menu**, or the assistant. [Named parts](/guide/parts#method-executor).
 
 The left panel selects the method and arguments; the right panel shows the result.
 

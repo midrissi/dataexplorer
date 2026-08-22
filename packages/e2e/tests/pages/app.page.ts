@@ -1,5 +1,5 @@
 import path from 'node:path'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { waitForAppReady, waitForDataclassesLoaded } from '../helpers/app'
 import { getDataExplorerUrl } from '../helpers/config'
 import { AssistantPage } from './assistant.page'
@@ -120,7 +120,7 @@ export class AppPage extends BasePage {
     await this.pause(300)
   }
 
-  async screenshot(name: string): Promise<void> {
+  async screenshot(name: string, locator?: Locator): Promise<void> {
     if (!this.options.screenshotDir) {
       throw new Error('screenshotDir is not configured on AppPage')
     }
@@ -129,11 +129,23 @@ export class AppPage extends BasePage {
     }
     const theme = this.options.screenshotTheme
     const relativePath = theme ? screenshotFileName(name, theme) : `${name}.png`
-    await this.page.screenshot({
-      path: path.join(this.options.screenshotDir, relativePath),
-      fullPage: false,
-    })
+    const filePath = path.join(this.options.screenshotDir, relativePath)
+    if (locator) {
+      await locator.screenshot({ path: filePath })
+    } else {
+      await this.page.screenshot({
+        path: filePath,
+        fullPage: false,
+      })
+    }
     console.log(`  ✓ ${relativePath}`)
+  }
+
+  /** Crop to the tab body (no header, sidebar, tab bar, or status bar). */
+  async screenshotEditor(name: string): Promise<void> {
+    const pane = this.page.getByTestId('editor-pane')
+    await pane.waitFor({ state: 'visible', timeout: 15_000 })
+    await this.screenshot(name, pane)
   }
 }
 

@@ -5,7 +5,10 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  Input,
   ScrollArea,
+  SegmentedControl,
+  type SegmentedControlOption,
   useToast,
 } from '@4d/ui'
 import { CodeEditor, type CodeEditorInstance } from '@4d/ui/code-editor'
@@ -16,15 +19,20 @@ import {
   Eraser,
   Eye,
   Loader2,
-  Pencil,
   Play,
   Plus,
-  Trash2,
 } from 'lucide-react'
 import type * as MonacoEditor from 'monaco-editor'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { CopyLineButton } from '~/components/Console/CopyLineButton'
-import { ObjectTree } from '~/components/Console/ObjectTree'
 import { TerminalOutputRow } from '~/components/Terminal/TerminalOutputRow'
 import { TerminalResultCell } from '~/components/Terminal/TerminalResultCell'
 import { useTranslation } from '~/i18n'
@@ -37,6 +45,7 @@ import {
 import { resolveFlowLogDisplay } from '~/lib/flows/log-display'
 import type { FlowRunLogEntry, FlowRunState } from '~/lib/flows/types'
 import type { FlowWatchExpression } from '~/lib/flows/ui-state'
+import { isMobileShell } from '~/lib/platform'
 import { getFlowsUi, saveFlowsUi } from '~/lib/storage'
 import { clipboardTextForOutputCell, formatTerminalResult } from '~/lib/terminal'
 import type { TerminalLogLevel } from '~/lib/terminal/execute-snippet'
@@ -44,14 +53,20 @@ import { useActiveFlow, useFlowIsRunning, useFlowRun, useFlowsStore } from '~/st
 import { useCodeEditorPrefs, useFlowLogsLimit, useUpdateCodeEditorPrefs } from '~/store/settings'
 import type { TerminalOutputCell } from '~/store/terminal'
 import { FlowDebugStatus, FlowDebugToolbar } from './FlowDebugToolbar'
+import { FlowWatchRow, type FlowWatchValue } from './FlowWatchRow'
 
 const LINE_PX = 18
 const PAD_Y = 4
 const MAX_LINES = 6
 /** Shared mono size for watches + console feed. */
 const CONSOLE_TEXT = 'font-mono text-[11px] leading-tight'
-/** Fixed height for watch expression label ↔ input swap (avoids layout flicker). */
-const WATCH_EXPR_H = 'h-5'
+const EVAL_CHIPS = ['inputs.in', 'vars', 'nodes'] as const
+type DebugPane = 'log' | 'watches'
+
+function feedScroller(root: HTMLDivElement | null): HTMLElement | null {
+  if (!root) return null
+  return (root.querySelector('[data-radix-scroll-area-viewport]') as HTMLElement | null) ?? root
+}
 
 function makeId(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -117,11 +132,13 @@ function formatFeedTimestamp(timestamp: number): string {
 }
 
 function FeedRow({ cell, isFirstOfRun }: { cell: FeedCell; isFirstOfRun?: boolean }) {
+  const mobile = isMobileShell()
   if (cell.labelPrefix && cell.formatted) {
     return (
       <li
         className={cn(
           'group flex min-h-6 items-start gap-1.5 px-1.5 py-0.5',
+          mobile && 'min-h-9 py-1',
           isFirstOfRun &&
             'mt-1.5 border-border/40 border-t border-dashed first:mt-0 first:border-t-0',
           cell.logLevel === 'error' && 'bg-destructive/5'
@@ -146,8 +163,18 @@ function FeedRow({ cell, isFirstOfRun }: { cell: FeedCell; isFirstOfRun?: boolea
         >
           ◦
         </span>
-        <div className="flex min-w-0 flex-1 select-text items-start gap-1.5">
-          <span className="shrink-0 pt-0.5 font-mono text-[11px] text-foreground/85 leading-4">
+        <div
+          className={cn(
+            'flex min-w-0 flex-1 select-text',
+            mobile ? 'flex-col gap-0.5' : 'items-start gap-1.5'
+          )}
+        >
+          <span
+            className={cn(
+              'font-mono text-[11px] text-foreground/85 leading-4',
+              mobile ? 'wrap-break-word whitespace-pre-wrap' : 'shrink-0 pt-0.5'
+            )}
+          >
             {cell.labelPrefix}
           </span>
           <div className="min-w-0 flex-1 overflow-x-auto">
@@ -160,11 +187,6 @@ function FeedRow({ cell, isFirstOfRun }: { cell: FeedCell; isFirstOfRun?: boolea
   }
   return <TerminalOutputRow cell={cell} isFirstOfRun={isFirstOfRun} />
 }
-
-type WatchValue =
-  | { status: 'idle' }
-  | { status: 'ok'; value: unknown }
-  | { status: 'error'; message: string }
 
 function loadWatches(flowId: string): FlowWatchExpression[] {
   return getFlowsUi().watchesByFlowId[flowId] ?? []
@@ -180,129 +202,12 @@ function persistWatches(flowId: string, watches: FlowWatchExpression[]) {
   })
 }
 
-async function evalExpression(source: string, run: FlowRunState): Promise<WatchValue> {
+async function evalExpression(source: string, run: FlowRunState): Promise<FlowWatchValue> {
   const trimmed = source.trim()
   if (!trimmed) return { status: 'idle' }
   const result = await runEvaluateCode(trimmed, buildRunEvaluateBindings(run))
   if (result.ok) return { status: 'ok', value: result.value }
   return { status: 'error', message: result.error }
-}
-
-function WatchRow({
-  watch,
-  value,
-  onChange,
-  onRemove,
-}: {
-  watch: FlowWatchExpression
-  value: WatchValue
-  onChange: (expression: string) => void
-  onRemove: () => void
-}) {
-  const { t } = useTranslation()
-  const [editing, setEditing] = useState(!watch.expression.trim())
-  const [draft, setDraft] = useState(watch.expression)
-
-  useEffect(() => {
-    if (!editing) setDraft(watch.expression)
-  }, [watch.expression, editing])
-
-  const commit = () => {
-    const next = draft.trim()
-    if (!next) {
-      onRemove()
-      return
-    }
-    onChange(next)
-    setEditing(false)
-  }
-
-  return (
-    <li className="group flex items-start gap-1 border-border/40 border-b px-1.5 py-0.5 last:border-b-0">
-      <span
-        className="mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-sm bg-emerald-500/15 font-semibold text-[10px] text-emerald-700 leading-none dark:text-emerald-400"
-        aria-hidden
-      >
-        ›
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className={cn(WATCH_EXPR_H, 'w-full')}>
-          {editing ? (
-            <input
-              className={cn(
-                WATCH_EXPR_H,
-                CONSOLE_TEXT,
-                'box-border w-full rounded-sm border border-border/70 bg-background px-1 leading-none outline-none focus-visible:ring-1 focus-visible:ring-ring'
-              )}
-              value={draft}
-              placeholder={t('flows.watchPlaceholder')}
-              onChange={(e) => setDraft(e.target.value)}
-              onBlur={commit}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  commit()
-                }
-                if (e.key === 'Escape') {
-                  if (!watch.expression.trim()) onRemove()
-                  else {
-                    setDraft(watch.expression)
-                    setEditing(false)
-                  }
-                }
-              }}
-            />
-          ) : (
-            <button
-              type="button"
-              className={cn(
-                WATCH_EXPR_H,
-                CONSOLE_TEXT,
-                'box-border flex w-full items-center truncate rounded-sm border border-transparent px-1 text-left text-foreground leading-none hover:text-primary'
-              )}
-              onClick={() => setEditing(true)}
-              title={watch.expression}
-            >
-              {watch.expression}
-            </button>
-          )}
-        </div>
-        <div className={cn('min-w-0 overflow-x-auto pl-1', CONSOLE_TEXT)}>
-          {value.status === 'idle' ? (
-            <span className="text-muted-foreground">{t('flows.watchEmpty')}</span>
-          ) : null}
-          {value.status === 'error' ? (
-            <span className="text-destructive">{value.message}</span>
-          ) : null}
-          {value.status === 'ok' ? (
-            <ObjectTree value={value.value} defaultOpen={false} gutter={false} />
-          ) : null}
-        </div>
-      </div>
-      <div className="flex h-5 shrink-0 items-center gap-0 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
-        <Button
-          type="button"
-          size="xs"
-          variant="ghost"
-          className="h-5 w-5 p-0"
-          aria-label={t('flows.watchEdit')}
-          onClick={() => setEditing(true)}
-        >
-          <Pencil className="h-2.5 w-2.5" />
-        </Button>
-        <Button
-          type="button"
-          size="xs"
-          variant="ghost"
-          className="h-5 w-5 p-0 text-destructive hover:text-destructive"
-          aria-label={t('flows.watchRemove')}
-          onClick={onRemove}
-        >
-          <Trash2 className="h-2.5 w-2.5" />
-        </Button>
-      </div>
-    </li>
-  )
 }
 
 /**
@@ -317,6 +222,8 @@ export function FlowRunConsole() {
   const clearLogs = useFlowsStore((s) => s.clearLogs)
   const atBreakpoint = run?.status === 'paused' && run.pauseReason === 'breakpoint'
   const showDebugger = atBreakpoint
+  const mobile = isMobileShell()
+  const [debugPane, setDebugPane] = useState<DebugPane>('log')
   const [logMenu, setLogMenu] = useState<{ x: number; y: number } | null>(null)
 
   const flow = useActiveFlow()
@@ -334,12 +241,13 @@ export function FlowRunConsole() {
   const runningRef = useRef(false)
   const outputEndRef = useRef<HTMLDivElement>(null)
   const feedScrollRef = useRef<HTMLDivElement>(null)
+  const replInputRef = useRef<HTMLInputElement>(null)
   const stickToBottomRef = useRef(true)
   const runRef = useRef(run)
   const evaluateRef = useRef<(source: string) => Promise<void>>(async () => {})
 
   const [watches, setWatches] = useState<FlowWatchExpression[]>([])
-  const [watchValues, setWatchValues] = useState<Record<string, WatchValue>>({})
+  const [watchValues, setWatchValues] = useState<Record<string, FlowWatchValue>>({})
   const [draft, setDraft] = useState('')
   const [evaluating, setEvaluating] = useState(false)
   const [evalOutput, setEvalOutput] = useState<FeedCell[]>([])
@@ -395,9 +303,7 @@ export function FlowRunConsole() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-run when a new feed cell appears
   useLayoutEffect(() => {
     if (!stickToBottomRef.current) return
-    const viewport = feedScrollRef.current?.querySelector(
-      '[data-radix-scroll-area-viewport]'
-    ) as HTMLElement | null
+    const viewport = feedScroller(feedScrollRef.current)
     if (viewport) {
       viewport.scrollTop = viewport.scrollHeight
       return
@@ -406,9 +312,7 @@ export function FlowRunConsole() {
   }, [lastFeedId])
 
   useEffect(() => {
-    const viewport = feedScrollRef.current?.querySelector(
-      '[data-radix-scroll-area-viewport]'
-    ) as HTMLElement | null
+    const viewport = feedScroller(feedScrollRef.current)
     if (!viewport) return
     const onScroll = () => {
       stickToBottomRef.current =
@@ -422,7 +326,7 @@ export function FlowRunConsole() {
     if (!showDebugger || !run) return
     let cancelled = false
     const refresh = async () => {
-      const next: Record<string, WatchValue> = {}
+      const next: Record<string, FlowWatchValue> = {}
       await Promise.all(
         watches.map(async (watch) => {
           next[watch.id] = await evalExpression(watch.expression, run)
@@ -528,7 +432,13 @@ export function FlowRunConsole() {
     } finally {
       runningRef.current = false
       setEvaluating(false)
-      queueMicrotask(() => editorRef.current?.focus())
+      queueMicrotask(() => {
+        if (mobile) {
+          replInputRef.current?.blur()
+          return
+        }
+        editorRef.current?.focus()
+      })
     }
   }
 
@@ -548,10 +458,12 @@ export function FlowRunConsole() {
     const trimmed = draft.trim()
     if (!trimmed) {
       addWatch('')
+      if (mobile) setDebugPane('watches')
       return
     }
     addWatch(trimmed)
     setDraft('')
+    if (mobile) setDebugPane('watches')
   }
 
   const beginResize = (clientY: number) => {
@@ -656,6 +568,36 @@ export function FlowRunConsole() {
 
   const showWatches = showDebugger && Boolean(flowId)
   const hasFeed = feed.length > 0
+  const paneOptions = useMemo(
+    (): SegmentedControlOption<DebugPane>[] => [
+      { value: 'log', label: t('flows.dockLog') },
+      {
+        value: 'watches',
+        icon: Eye,
+        label: (
+          <>
+            {t('flows.watches')}
+            {watches.length > 0 ? (
+              <span className="ml-1 font-mono text-[10px] tabular-nums opacity-70">
+                {watches.length}
+              </span>
+            ) : null}
+          </>
+        ),
+      },
+    ],
+    [t, watches.length]
+  )
+
+  const insertChip = (chip: string) => {
+    setDraft(chip)
+    if (mobile) {
+      setDebugPane('log')
+      queueMicrotask(() => replInputRef.current?.focus())
+      return
+    }
+    queueMicrotask(() => editorRef.current?.focus())
+  }
 
   const closeLogMenu = useCallback(() => setLogMenu(null), [])
 
@@ -681,9 +623,7 @@ export function FlowRunConsole() {
   }, [clearLogs, closeLogMenu])
 
   const scrollFeedToBottom = useCallback(() => {
-    const viewport = feedScrollRef.current?.querySelector(
-      '[data-radix-scroll-area-viewport]'
-    ) as HTMLElement | null
+    const viewport = feedScroller(feedScrollRef.current)
     if (viewport) {
       viewport.scrollTop = viewport.scrollHeight
       stickToBottomRef.current = true
@@ -691,106 +631,179 @@ export function FlowRunConsole() {
     closeLogMenu()
   }, [closeLogMenu])
 
+  const debugToolbar = debugging ? (
+    <div className="flex min-h-8 shrink-0 items-center gap-1 border-b px-1.5 py-1">
+      <div className="min-w-0 flex-1">
+        <FlowDebugStatus />
+      </div>
+      <FlowDebugToolbar />
+      {showDebugger && !mobile ? (
+        <div className="flex shrink-0 gap-0.5">
+          {EVAL_CHIPS.map((chip) => (
+            <Button
+              key={chip}
+              type="button"
+              size="xs"
+              variant="outline"
+              className="h-5 px-1 font-mono text-[10px]"
+              onClick={() => insertChip(chip)}
+            >
+              {chip}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  ) : null
+
+  const watchesBody =
+    watches.length === 0 ? (
+      <p
+        className={cn(
+          'px-1.5 py-1 text-muted-foreground leading-snug',
+          mobile ? 'text-xs' : 'text-[11px]'
+        )}
+      >
+        {t('flows.watchEmptyAtBreakpoint')}
+      </p>
+    ) : (
+      <ul>
+        {watches.map((watch) => (
+          <FlowWatchRow
+            key={watch.id}
+            watch={watch}
+            value={watchValues[watch.id] ?? { status: 'idle' }}
+            onChange={(expression) =>
+              updateWatches(watches.map((w) => (w.id === watch.id ? { ...w, expression } : w)))
+            }
+            onRemove={() => updateWatches(watches.filter((w) => w.id !== watch.id))}
+          />
+        ))}
+      </ul>
+    )
+
+  const feedBody =
+    feed.length === 0 ? (
+      <p
+        className={cn(
+          'px-1.5 py-1 text-muted-foreground leading-snug',
+          mobile ? 'text-xs' : 'text-[11px]'
+        )}
+      >
+        {showDebugger ? t('flows.runConsoleIdleAtBreakpoint') : t('flows.noLogYet')}
+      </p>
+    ) : (
+      <ul className={cn('flex flex-col px-0.5 py-0.5', CONSOLE_TEXT)}>
+        {feed.map((cell, index) => (
+          <FeedRow key={cell.id} cell={cell} isFirstOfRun={cell.kind === 'input' && index > 0} />
+        ))}
+        <div ref={outputEndRef} aria-hidden />
+      </ul>
+    )
+
+  const onFeedContextMenu = (e: MouseEvent) => {
+    e.preventDefault()
+    setLogMenu({ x: e.clientX, y: e.clientY })
+  }
+
   return (
-    <div className="flex h-full min-h-0 flex-1 bg-linear-to-b from-muted/20 to-background">
+    <div
+      className={cn(
+        'flex h-full min-h-0 flex-1 bg-linear-to-b from-muted/20 to-background',
+        mobile ? 'flex-col' : ''
+      )}
+    >
+      {mobile ? debugToolbar : null}
+      {mobile && showWatches ? (
+        <div className="shrink-0 border-border/60 border-b px-1.5 py-1">
+          <SegmentedControl
+            value={debugPane}
+            options={paneOptions}
+            onValueChange={setDebugPane}
+            fullWidth
+            size="sm"
+            aria-label={t('flows.runLog')}
+          />
+        </div>
+      ) : null}
+
       {showWatches ? (
-        <div className="flex w-[min(36%,280px)] min-w-40 shrink-0 flex-col border-border/60 border-r">
-          <div className="flex h-6 shrink-0 items-center gap-1 border-b px-1.5">
-            <Eye className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
-            <span className="min-w-0 truncate font-medium text-[11px] leading-none">
-              {t('flows.watches')}
-            </span>
+        <div
+          className={cn(
+            'flex min-h-0 flex-col overflow-hidden',
+            mobile
+              ? cn('flex-1', debugPane !== 'watches' && 'hidden')
+              : 'w-[min(36%,280px)] min-w-40 shrink-0 border-border/60 border-r'
+          )}
+          hidden={mobile && debugPane !== 'watches'}
+        >
+          <div
+            className={cn(
+              'flex shrink-0 items-center gap-1 border-b px-1.5',
+              mobile ? 'h-8' : 'h-6'
+            )}
+          >
+            {mobile ? null : <Eye className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />}
+            {mobile ? null : (
+              <span className="min-w-0 truncate font-medium text-[11px] leading-none">
+                {t('flows.watches')}
+              </span>
+            )}
             <Button
               type="button"
               size="xs"
               variant="ghost"
-              className="ml-auto h-5 gap-0.5 px-1 text-[11px]"
+              className={cn(
+                'ml-auto gap-0.5',
+                mobile ? 'h-8 px-2 text-xs' : 'h-5 px-1 text-[11px]'
+              )}
               onClick={() => addWatch('')}
             >
-              <Plus className="h-2.5 w-2.5" />
+              <Plus className={mobile ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5'} />
               {t('flows.watchAdd')}
             </Button>
           </div>
-          <ScrollArea className="min-h-0 flex-1">
-            {watches.length === 0 ? (
-              <p className="px-1.5 py-1 text-[11px] text-muted-foreground leading-snug">
-                {t('flows.watchEmptyAtBreakpoint')}
-              </p>
-            ) : (
-              <ul>
-                {watches.map((watch) => (
-                  <WatchRow
-                    key={watch.id}
-                    watch={watch}
-                    value={watchValues[watch.id] ?? { status: 'idle' }}
-                    onChange={(expression) =>
-                      updateWatches(
-                        watches.map((w) => (w.id === watch.id ? { ...w, expression } : w))
-                      )
-                    }
-                    onRemove={() => updateWatches(watches.filter((w) => w.id !== watch.id))}
-                  />
-                ))}
-              </ul>
-            )}
-          </ScrollArea>
+          {mobile ? (
+            <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]">
+              {watchesBody}
+            </div>
+          ) : (
+            <ScrollArea className="min-h-0 flex-1">{watchesBody}</ScrollArea>
+          )}
         </div>
       ) : null}
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        {debugging ? (
-          <div className="flex min-h-8 shrink-0 items-center gap-1 border-b px-1.5 py-1">
-            <div className="min-w-0 flex-1">
-              <FlowDebugStatus />
-            </div>
-            <FlowDebugToolbar />
-            {showDebugger ? (
-              <div className="flex shrink-0 gap-0.5">
-                {['inputs.in', 'vars', 'nodes'].map((chip) => (
-                  <Button
-                    key={chip}
-                    type="button"
-                    size="xs"
-                    variant="outline"
-                    className="h-5 px-1 font-mono text-[10px]"
-                    onClick={() => {
-                      setDraft(chip)
-                      queueMicrotask(() => editorRef.current?.focus())
-                    }}
-                  >
-                    {chip}
-                  </Button>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
+      <div
+        className={cn(
+          'flex min-h-0 min-w-0 flex-1 flex-col',
+          mobile && showWatches && debugPane !== 'log' && 'hidden'
+        )}
+        hidden={mobile && showWatches && debugPane !== 'log'}
+      >
+        {mobile ? null : debugToolbar}
 
-        <ScrollArea
-          ref={feedScrollRef}
-          className="min-h-0 flex-1"
-          onContextMenu={(e) => {
-            e.preventDefault()
-            setLogMenu({ x: e.clientX, y: e.clientY })
-          }}
-        >
-          {feed.length === 0 ? (
-            <p className="px-1.5 py-1 text-[11px] text-muted-foreground leading-snug">
-              {showDebugger ? t('flows.runConsoleIdleAtBreakpoint') : t('flows.noLogYet')}
-            </p>
-          ) : (
-            <ul className={cn('flex flex-col px-0.5 py-0.5', CONSOLE_TEXT)}>
-              {feed.map((cell, index) => (
-                <FeedRow
-                  key={cell.id}
-                  cell={cell}
-                  isFirstOfRun={cell.kind === 'input' && index > 0}
-                />
-              ))}
-              <div ref={outputEndRef} aria-hidden />
-            </ul>
-          )}
-        </ScrollArea>
+        {mobile ? (
+          <div
+            ref={feedScrollRef}
+            role="log"
+            className="min-h-16 flex-1 touch-pan-y overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]"
+            onContextMenu={onFeedContextMenu}
+            onScroll={(e) => {
+              const el = e.currentTarget
+              stickToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48
+            }}
+          >
+            {feedBody}
+          </div>
+        ) : (
+          <ScrollArea
+            ref={feedScrollRef}
+            className="min-h-0 flex-1"
+            onContextMenu={onFeedContextMenu}
+          >
+            {feedBody}
+          </ScrollArea>
+        )}
 
         <DropdownMenu
           open={logMenu != null}
@@ -845,111 +858,178 @@ export function FlowRunConsole() {
         </DropdownMenu>
 
         {showDebugger ? (
-          <div className="shrink-0 overflow-visible border-t">
-            <button
-              type="button"
-              className="group flex h-1.5 w-full cursor-ns-resize items-center justify-center hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
-              aria-label={t('terminal.resizeInput')}
-              onMouseDown={(event) => {
-                event.preventDefault()
-                beginResize(event.clientY)
-              }}
-            >
-              <span
-                className="h-0.5 w-6 rounded-full bg-border transition-colors group-hover:bg-primary/50"
-                aria-hidden
-              />
-            </button>
-
-            <div className="flex h-6 items-center gap-1 px-1.5">
-              <span
-                className="hidden shrink-0 rounded border border-primary/20 bg-primary/5 px-1 py-px font-mono text-[10px] text-primary leading-none sm:inline"
-                aria-hidden
-              >
-                js
-              </span>
-              <div className="min-w-0 flex-1" />
-              <Button
-                type="button"
-                size="xs"
-                variant="secondary"
-                className="h-5 gap-0.5 px-1.5 text-[11px]"
-                disabled={!draft.trim()}
-                onClick={watchDraft}
-              >
-                <Eye className="h-2.5 w-2.5" />
-                {t('flows.watch')}
-              </Button>
-              <Button
-                type="button"
-                size="xs"
-                variant="default"
-                className="h-5 gap-1 px-2 text-[11px]"
-                disabled={!canRun}
-                onClick={() => void evaluate(draft)}
-              >
-                {evaluating ? (
-                  <Loader2 className="h-2.5 w-2.5 animate-spin" aria-hidden />
-                ) : (
-                  <Play className="h-2.5 w-2.5" aria-hidden />
-                )}
-                {t('flows.run')}
-                <kbd className="ml-0.5 hidden rounded bg-primary-foreground/15 px-0.5 font-mono text-[9px] opacity-80 sm:inline">
-                  ↵
-                </kbd>
-              </Button>
-            </div>
-
-            <div
-              style={{ height: inputHeight }}
-              className={cn(
-                'relative flex overflow-hidden border-border/50 border-t bg-background/40',
-                evaluating && 'opacity-80'
-              )}
-            >
-              <div
-                className={cn(
-                  'flex shrink-0 select-none items-center font-mono text-[12px]',
-                  multiLine
-                    ? 'items-start py-1 pr-0.5 pl-1.5 text-emerald-600 leading-4.5 dark:text-emerald-400'
-                    : 'pr-0.5 pl-1.5 text-emerald-600 dark:text-emerald-400'
-                )}
-                aria-hidden
-              >
-                {'>'}
+          mobile ? (
+            <div className="shrink-0 border-t px-1.5 py-1">
+              <div className="scrollbar-none mb-1 flex touch-pan-x gap-1 overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                {EVAL_CHIPS.map((chip) => (
+                  <Button
+                    key={chip}
+                    type="button"
+                    size="xs"
+                    variant={draft === chip ? 'outline' : 'ghost'}
+                    className="h-6 shrink-0 px-1.5 font-mono text-[10px]"
+                    onClick={() => insertChip(chip)}
+                  >
+                    {chip}
+                  </Button>
+                ))}
               </div>
-              <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-                <CodeEditor
+              <div className={cn('flex items-center gap-1', evaluating && 'opacity-80')}>
+                <span
+                  className="select-none font-mono text-emerald-600 text-sm dark:text-emerald-400"
+                  aria-hidden
+                >
+                  {'>'}
+                </span>
+                <Input
+                  ref={replInputRef}
                   value={draft}
-                  onChange={(value) => setDraft(value ?? '')}
-                  language="typescript"
-                  height={inputHeight}
-                  fontSize={14}
-                  lineHeight={LINE_PX}
-                  padding={{ top: PAD_Y, bottom: PAD_Y }}
-                  showLineNumbers={multiLine}
-                  wordBasedSuggestions="off"
-                  toolbar={false}
-                  path="inmemory://flow-run-console/repl.ts"
-                  editorPrefs={prefs}
-                  onEditorPrefsChange={updatePrefs}
-                  onMount={onMount}
-                  className={cn(
-                    'min-h-0 flex-1 rounded-none border-0 [&_.monaco-editor]:outline-none',
-                    '[&_.monaco-editor_.overflow-guard]:pl-0!',
-                    !multiLine &&
-                      '[&_.monaco-editor_.margin-view-overlays]:w-0! [&_.monaco-editor_.margin]:w-0!'
-                  )}
+                  onChange={(e) => setDraft(e.target.value)}
+                  enterKeyHint="go"
+                  placeholder={t('flows.watchPlaceholder')}
+                  aria-label={t('flows.runConsoleHint')}
+                  className="h-9 min-w-0 flex-1 font-mono text-sm"
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Enter' || e.shiftKey) return
+                    e.preventDefault()
+                    if (canRun) void evaluate(draft)
+                  }}
                 />
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="secondary"
+                  className="h-9 w-9 shrink-0 p-0"
+                  disabled={!draft.trim()}
+                  aria-label={t('flows.watch')}
+                  onClick={watchDraft}
+                >
+                  <Eye className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="default"
+                  className="h-9 shrink-0 gap-1 px-2.5 text-sm"
+                  disabled={!canRun}
+                  aria-label={t('flows.run')}
+                  onClick={() => void evaluate(draft)}
+                >
+                  {evaluating ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                  ) : (
+                    <Play className="h-4 w-4" aria-hidden />
+                  )}
+                  {t('flows.run')}
+                </Button>
               </div>
-              {!multiLine ? (
-                <div className="pointer-events-none absolute right-1.5 bottom-0.5 flex items-center gap-0.5 rounded bg-background/70 px-1 py-px text-[9px] text-muted-foreground/80 backdrop-blur-sm">
-                  <CornerDownLeft className="h-2 w-2" aria-hidden />
-                  {t('terminal.runHint')}
-                </div>
-              ) : null}
             </div>
-          </div>
+          ) : (
+            <div className="shrink-0 overflow-visible border-t">
+              <button
+                type="button"
+                className="group flex h-1.5 w-full cursor-ns-resize items-center justify-center hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+                aria-label={t('terminal.resizeInput')}
+                onMouseDown={(event) => {
+                  event.preventDefault()
+                  beginResize(event.clientY)
+                }}
+              >
+                <span
+                  className="h-0.5 w-6 rounded-full bg-border transition-colors group-hover:bg-primary/50"
+                  aria-hidden
+                />
+              </button>
+
+              <div className="flex h-6 items-center gap-1 px-1.5">
+                <span
+                  className="hidden shrink-0 rounded border border-primary/20 bg-primary/5 px-1 py-px font-mono text-[10px] text-primary leading-none sm:inline"
+                  aria-hidden
+                >
+                  js
+                </span>
+                <div className="min-w-0 flex-1" />
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="secondary"
+                  className="h-5 gap-0.5 px-1.5 text-[11px]"
+                  disabled={!draft.trim()}
+                  onClick={watchDraft}
+                >
+                  <Eye className="h-2.5 w-2.5" />
+                  {t('flows.watch')}
+                </Button>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="default"
+                  className="h-5 gap-1 px-2 text-[11px]"
+                  disabled={!canRun}
+                  onClick={() => void evaluate(draft)}
+                >
+                  {evaluating ? (
+                    <Loader2 className="h-2.5 w-2.5 animate-spin" aria-hidden />
+                  ) : (
+                    <Play className="h-2.5 w-2.5" aria-hidden />
+                  )}
+                  {t('flows.run')}
+                  <kbd className="ml-0.5 hidden rounded bg-primary-foreground/15 px-0.5 font-mono text-[9px] opacity-80 sm:inline">
+                    ↵
+                  </kbd>
+                </Button>
+              </div>
+
+              <div
+                style={{ height: inputHeight }}
+                className={cn(
+                  'relative flex overflow-hidden border-border/50 border-t bg-background/40',
+                  evaluating && 'opacity-80'
+                )}
+              >
+                <div
+                  className={cn(
+                    'flex shrink-0 select-none items-center font-mono text-[12px]',
+                    multiLine
+                      ? 'items-start py-1 pr-0.5 pl-1.5 text-emerald-600 leading-4.5 dark:text-emerald-400'
+                      : 'pr-0.5 pl-1.5 text-emerald-600 dark:text-emerald-400'
+                  )}
+                  aria-hidden
+                >
+                  {'>'}
+                </div>
+                <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+                  <CodeEditor
+                    value={draft}
+                    onChange={(value) => setDraft(value ?? '')}
+                    language="typescript"
+                    height={inputHeight}
+                    fontSize={14}
+                    lineHeight={LINE_PX}
+                    padding={{ top: PAD_Y, bottom: PAD_Y }}
+                    showLineNumbers={multiLine}
+                    wordBasedSuggestions="off"
+                    toolbar={false}
+                    path="inmemory://flow-run-console/repl.ts"
+                    editorPrefs={prefs}
+                    onEditorPrefsChange={updatePrefs}
+                    onMount={onMount}
+                    className={cn(
+                      'min-h-0 flex-1 rounded-none border-0 [&_.monaco-editor]:outline-none',
+                      '[&_.monaco-editor_.overflow-guard]:pl-0!',
+                      !multiLine &&
+                        '[&_.monaco-editor_.margin-view-overlays]:w-0! [&_.monaco-editor_.margin]:w-0!'
+                    )}
+                  />
+                </div>
+                {!multiLine ? (
+                  <div className="pointer-events-none absolute right-1.5 bottom-0.5 flex items-center gap-0.5 rounded bg-background/70 px-1 py-px text-[9px] text-muted-foreground/80 backdrop-blur-sm">
+                    <CornerDownLeft className="h-2 w-2" aria-hidden />
+                    {t('terminal.runHint')}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          )
         ) : null}
       </div>
     </div>

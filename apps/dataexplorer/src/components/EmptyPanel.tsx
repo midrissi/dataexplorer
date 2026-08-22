@@ -1,6 +1,7 @@
 import { Button, cn } from '@4d/ui'
 import type { LucideIcon } from 'lucide-react'
 import { forwardRef, type MouseEvent, type ReactNode } from 'react'
+import { isMobileShell } from '~/lib/platform'
 
 export type EmptyPanelChip = {
   label: string
@@ -176,7 +177,7 @@ export function EmptyPanel({
           <p
             className={cn(
               'text-muted-foreground leading-relaxed',
-              isSm ? 'mt-1 text-[11px]' : 'mt-1.5 text-xs'
+              isSm ? 'mt-1 text-[11px]' : isLg ? 'mt-2 text-sm' : 'mt-1.5 text-xs'
             )}
           >
             {description}
@@ -238,15 +239,16 @@ export const EmptyPanelAction = forwardRef<
   { children, onClick, disabled, icon: ActionIcon, variant = 'outline', className },
   ref
 ) {
+  const mobile = isMobileShell()
   return (
     <Button
       ref={ref}
       type="button"
       variant={variant}
-      size="xs"
+      size={mobile ? 'lg' : 'xs'}
       onClick={onClick}
       disabled={disabled}
-      className={className}
+      className={cn(mobile && 'h-11 min-h-11 gap-2 px-4 text-sm [&_svg]:size-4', className)}
     >
       {ActionIcon ? <ActionIcon /> : null}
       {children}

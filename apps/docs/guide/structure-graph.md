@@ -8,7 +8,7 @@ import { structureToolbarColumns, structureToolbarRows } from '../.vitepress/dat
 
 # Structure graph
 
-The **Structure** tab renders an interactive diagram of dataclasses, attributes, relations, **singletons**, and **catalog methods**.
+The **Structure graph** renders an interactive diagram of dataclasses, attributes, relations, **singletons**, and **catalog methods**. [Named parts](/guide/parts#structure-graph).
 
 ![Structure graph](/screenshots/08-structure-graph.png)
 
@@ -16,7 +16,7 @@ The **Structure** tab renders an interactive diagram of dataclasses, attributes,
 
 - **Pan & zoom** — mouse wheel and drag; minimap in the corner; built-in zoom controls
 - **Persisted viewport** — zoom and pan are saved per database (**BASEID**)
-- Open from the footer network icon, command palette, or `⇧ ⌘ S`
+- Open from the Status bar **Structure** control, command palette, or `⇧ ⌘ S`
 
 ### Toolbar
 

@@ -12,10 +12,15 @@ const isHome = computed(() => {
   const pageClass = String(frontmatter.value.pageClass ?? '')
   return pageClass.split(/\s+/).includes('is-home')
 })
+
+const isParts = computed(() => {
+  const pageClass = String(frontmatter.value.pageClass ?? '')
+  return pageClass.split(/\s+/).includes('parts-page')
+})
 </script>
 
 <template>
-  <div class="docs-site" :class="{ 'is-home': isHome }">
+  <div class="docs-site" :class="{ 'is-home': isHome, 'is-parts': isParts }">
     <VPLayout>
       <template #layout-top>
         <ImageZoomProvider />

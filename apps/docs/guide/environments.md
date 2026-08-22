@@ -8,7 +8,7 @@ import { dynamicEnvVarColumns, dynamicEnvVarRows } from '../.vitepress/data/dyna
 
 # Environment variables
 
-Environments hold reusable key/value pairs you can insert anywhere templated text is accepted — HTTP Client URLs and bodies, Method Executor arguments, Query Builder filters, ORDA Terminal snippets, [Create entity](/guide/browsing#create-entity) / [Anonymize](/guide/selection-tools#anonymize) field values, and more.
+Environments hold reusable key/value pairs you can insert anywhere templated text is accepted — HTTP Client URLs and bodies, Method Executor arguments, Query Builder filters, ORDA Terminal snippets, [Create entity](/guide/browsing#create-entity) / [Anonymize](/guide/selection-tools#anonymize) field values, and more. Manage them in the **Environments editor** ([named parts](/guide/parts#environments)).
 
 Values resolve at **execution** time. Saved drafts and favourites keep the raw <code>&#123;&#123;variable&#125;&#125;</code> text.
 
@@ -24,7 +24,7 @@ Three layers merge when a template resolves. Higher layers win when the same key
 | Middle | **Profile** | Named environments stored with the current UI profile |
 | Lowest | **Globals** | Always available across profiles and databases |
 
-Open the editor from the footer **Environment** switcher → **Manage…**, or the command palette (**Environments**).
+Open the editor from the Status bar **Env switcher** → **Manage…**, or the command palette (**Environments**).
 
 Use the scope control at the top of the editor to switch between **Globals**, **Profile**, and **This database**.
 
@@ -32,7 +32,7 @@ Use the scope control at the top of the editor to switch between **Globals**, **
 
 ### Active environments
 
-Only one profile environment and one database environment can be **active** at a time. The footer switcher selects them; hover it to preview the merged variable list (secrets stay masked until you reveal them).
+Only one profile environment and one database environment can be **active** at a time. The Status bar **Env switcher** selects them; hover it to preview the merged variable list (secrets stay masked until you reveal them).
 
 ![Environment switcher](/screenshots/42-environments-switcher.png)
 

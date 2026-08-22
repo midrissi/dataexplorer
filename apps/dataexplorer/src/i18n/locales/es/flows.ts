@@ -84,6 +84,7 @@ export const flows = {
     followCurrentStepHint: 'Centrar el lienzo en el bloque en ejecución y resaltarlo.',
     unfollowCurrentStepHint: 'Mantener el lienzo donde lo dejaste durante la ejecución.',
     runOnServer: 'Ejecutar en el servidor',
+    runOnServerComingSoon: 'Ejecutar en el servidor estará disponible pronto',
     runOnServerUnavailable:
       'Esta base no expone FlowRunner, o el flujo necesita nodos solo cliente.',
     runRequiresDesktopTrustedFolders:

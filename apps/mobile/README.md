@@ -8,7 +8,7 @@ Tauri 2 shell for **iOS** and **Android**. Reuses `@4d/dataexplorer` with a mobi
 - Rust toolchain (same as desktop Tauri)
 - [Tauri mobile prerequisites](https://v2.tauri.app/start/prerequisites/)
   - **Android:** Android Studio, SDK, NDK, emulator or device
-  - **iOS:** macOS, Xcode, CocoaPods, simulator or device
+  - **iOS:** macOS, full Xcode (not only Command Line Tools), CocoaPods (`brew install cocoapods`), simulator or device
 
 From the monorepo root:
 
@@ -44,8 +44,8 @@ Phones and tablets cannot use `localhost` to reach a server on your computer. En
 
 ```bash
 cd apps/mobile
-bun run tauri:ios:dev                 # boots simulator first (default: iPhone 16 Pro Max)
-bun run tauri:ios:dev -- "iPhone 16"  # or pass another simulator name
+bun run tauri:ios:dev                 # boots an available iPhone (prefers Pro Max)
+bun run tauri:ios:dev -- "iPhone 17 Pro Max"  # or pass another simulator name
 bun run tauri:ios:build               # simulator (aarch64-sim) via scripts/ios-build.sh
 bun run tauri:ios:build:device        # physical device / IPA
 ```
@@ -57,7 +57,7 @@ bun run tauri:ios:build:device        # physical device / IPA
 If deploy fails with `Unable to lookup in current state: Shutdown` / `simctl install` exit 149, the chosen simulator was not booted. `tauri:ios:dev` boots and waits before install. You can also boot manually:
 
 ```bash
-xcrun simctl boot "iPhone 16 Pro Max"
+xcrun simctl boot "iPhone 17 Pro Max"
 open -a Simulator
 ```
 

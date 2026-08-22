@@ -1,6 +1,5 @@
 import {
   Button,
-  Checkbox,
   cn,
   DropdownMenu,
   DropdownMenuContent,
@@ -8,7 +7,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   Input,
-  PasswordInput,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -32,8 +30,9 @@ import {
   Upload,
   Variable,
 } from 'lucide-react'
-import { type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { EmptyPanel as AppEmptyPanel, EmptyPanelAction } from '~/components/EmptyPanel'
+import { EnvVariableRow } from '~/components/Environments/EnvVariableRow'
 import { SavedListBadge } from '~/components/SavedListPanel'
 import { useTranslation } from '~/i18n'
 import { downloadBytes } from '~/lib/download-bytes'
@@ -47,56 +46,65 @@ import {
   nextNewEnvironmentName,
   parseEnvironmentsImport,
 } from '~/lib/env'
+import {
+  mobileMenuCollisionProps,
+  mobileMenuContentClass,
+  mobileMenuItemClass,
+} from '~/lib/mobile-menu'
+import { isMobileShell } from '~/lib/platform'
 import { getCurrentBaseId } from '~/lib/storage'
 import { useEnvironmentsStore } from '~/store/environments'
 import { type EnvironmentsScope, useActiveEnvironmentsTab, useTabsStore } from '~/store/tabs'
 
 type ScopeTab = EnvironmentsScope
 
-type EnvVarField = 'key' | 'initial' | 'current'
-
 function EnvironmentColorPicker({
   color,
   onChange,
   align = 'start',
-  triggerClassName,
+  size = 'sm',
 }: {
   color?: string
   onChange: (color: string) => void
   align?: 'start' | 'center' | 'end'
-  triggerClassName?: string
+  size?: 'sm' | 'md'
 }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  const md = size === 'md'
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
           type="button"
-          className={cn('shrink-0 rounded-full p-0.5 hover:bg-muted', triggerClassName)}
+          className={cn('shrink-0 rounded-full hover:bg-muted', md ? 'p-1.5' : 'p-0.5')}
           onClick={(event) => event.stopPropagation()}
           aria-label={t('environments.color')}
           title={t('environments.color')}
         >
           <span
-            className="block size-2.5 rounded-full border border-border"
+            className={cn('block rounded-full border border-border', md ? 'size-5' : 'size-2.5')}
             style={{ backgroundColor: color || '#94a3b8' }}
           />
         </button>
       </PopoverTrigger>
       <PopoverContent
         align={align}
-        className="w-46 p-1.5"
+        className={
+          md ? 'w-[min(calc(100vw-2rem),20rem)] max-w-[calc(100vw-2rem)] p-3' : 'w-46 p-1.5'
+        }
         onClick={(event) => event.stopPropagation()}
+        {...(md ? mobileMenuCollisionProps : {})}
       >
-        <div className="grid grid-cols-6 gap-1">
+        <div className={cn('grid', md ? 'grid-cols-5 gap-2.5' : 'grid-cols-6 gap-1')}>
           {ENVIRONMENT_COLORS.map((swatch) => (
             <button
               key={swatch}
               type="button"
               className={cn(
-                'size-3.5 rounded-full border border-border transition-transform hover:scale-110',
-                color === swatch && 'ring-1 ring-ring ring-offset-1 ring-offset-background'
+                'rounded-full border border-border transition-transform hover:scale-110',
+                md ? 'size-11' : 'size-3.5',
+                color === swatch && 'ring-2 ring-ring ring-offset-2 ring-offset-background'
               )}
               style={{ backgroundColor: swatch }}
               onClick={() => {
@@ -112,126 +120,12 @@ function EnvironmentColorPicker({
   )
 }
 
-function focusAdjacentEnvVarRow(event: KeyboardEvent<HTMLInputElement>, field: EnvVarField) {
-  if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-  const row = event.currentTarget.closest('[data-env-var-row]')
-  const list = row?.parentElement
-  if (!row || !list) return
-  const rows = [...list.querySelectorAll<HTMLElement>(':scope > [data-env-var-row]')]
-  const index = rows.indexOf(row as HTMLElement)
-  if (index < 0) return
-  const next = rows[event.key === 'ArrowUp' ? index - 1 : index + 1]
-  if (!next) return
-  const target = next.querySelector<HTMLInputElement>(`[data-env-var-field="${field}"]`)
-  if (!target) return
-  event.preventDefault()
-  target.focus()
-  const len = target.value.length
-  try {
-    target.setSelectionRange(len, len)
-  } catch {
-    // Some input types (e.g. password in older engines) may not support selection.
-  }
-}
-
 async function downloadJson(filename: string, data: unknown) {
   await downloadBytes({
     filename,
     bytes: new TextEncoder().encode(`${JSON.stringify(data, null, 2)}\n`),
     mime: 'application/json',
   })
-}
-
-function VariableRow({
-  row,
-  onChange,
-  onRemove,
-  onRemoveExcept,
-}: {
-  row: EnvVariable
-  onChange: (patch: Partial<EnvVariable>) => void
-  onRemove: () => void
-  onRemoveExcept: () => void
-}) {
-  const { t } = useTranslation()
-  const ValueInput = row.type === 'secret' ? PasswordInput : Input
-
-  return (
-    <div
-      data-env-var-row
-      data-env-var-id={row.id}
-      className={cn(
-        'group grid grid-cols-[1.5rem_minmax(7rem,0.9fr)_minmax(0,1fr)_minmax(0,1fr)_5.5rem_1.75rem] items-center gap-1 border-border/50 border-b px-2 py-1',
-        'hover:bg-muted/30',
-        !row.enabled && 'opacity-55'
-      )}
-    >
-      <Checkbox
-        checked={row.enabled}
-        onCheckedChange={(checked) => onChange({ enabled: checked === true })}
-        aria-label={t('environments.enabled')}
-      />
-      <Input
-        value={row.key}
-        onChange={(e) => onChange({ key: e.target.value })}
-        onKeyDown={(e) => focusAdjacentEnvVarRow(e, 'key')}
-        data-env-var-field="key"
-        placeholder={t('environments.variablePlaceholder')}
-        className="h-6 rounded-none border-0 bg-transparent px-1.5 font-mono text-xs shadow-none focus-visible:ring-0"
-      />
-      <ValueInput
-        value={row.initialValue ?? ''}
-        onChange={(e) => {
-          const initialValue = e.target.value
-          // Keep Current linked to Initial until the user edits Current on its own.
-          const previousInitial = row.initialValue ?? ''
-          const syncCurrent = row.value === previousInitial
-          onChange(syncCurrent ? { initialValue, value: initialValue } : { initialValue })
-        }}
-        onKeyDown={(e) => focusAdjacentEnvVarRow(e, 'initial')}
-        data-env-var-field="initial"
-        placeholder={t('environments.initialValue')}
-        className="h-6 rounded-none border-0 bg-transparent px-1.5 font-mono text-xs shadow-none focus-visible:ring-0"
-      />
-      <ValueInput
-        value={row.value}
-        onChange={(e) => onChange({ value: e.target.value })}
-        onKeyDown={(e) => focusAdjacentEnvVarRow(e, 'current')}
-        data-env-var-field="current"
-        placeholder={t('environments.currentValue')}
-        className="h-6 rounded-none border-0 bg-transparent px-1.5 font-mono text-xs shadow-none focus-visible:ring-0"
-      />
-      <Select
-        value={row.type}
-        onValueChange={(type) => onChange({ type: type === 'secret' ? 'secret' : 'default' })}
-      >
-        <SelectTrigger className="h-6 border-0 bg-transparent px-1 text-[10px] shadow-none focus:ring-0">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="default">{t('environments.typeDefault')}</SelectItem>
-          <SelectItem value="secret">{t('environments.typeSecret')}</SelectItem>
-        </SelectContent>
-      </Select>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="h-5 w-5 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-focus-within:opacity-100 group-hover:opacity-100"
-        onClick={(event) => {
-          if (event.shiftKey) {
-            onRemoveExcept()
-            return
-          }
-          onRemove()
-        }}
-        aria-label={t('environments.removeVariable')}
-      >
-        <Trash2 className="h-3 w-3" />
-      </Button>
-    </div>
-  )
 }
 
 function VariablesList({
@@ -247,6 +141,7 @@ function VariablesList({
 }) {
   const { t } = useTranslation()
   const { confirm, ConfirmDialog } = useConfirm()
+  const mobile = isMobileShell()
   const focusKeyForIdRef = useRef<string | null>(null)
 
   const addVariable = () => {
@@ -287,7 +182,7 @@ function VariablesList({
   if (variables.length === 0) {
     return (
       <>
-        <div className="p-2">
+        <div className={cn('flex min-h-0 flex-1 flex-col', mobile ? 'p-3' : 'p-2')}>
           <AppEmptyPanel
             icon={Variable}
             badgeTone="muted"
@@ -295,7 +190,9 @@ function VariablesList({
             description={emptyDescription}
             ghost="rows"
             bordered
-            size="sm"
+            size={mobile ? 'lg' : 'sm'}
+            className={mobile ? 'min-h-0 flex-1' : undefined}
+            contentClassName={mobile ? 'max-w-md' : undefined}
             action={
               <EmptyPanelAction icon={Plus} onClick={addVariable}>
                 {t('environments.addVariable')}
@@ -310,17 +207,19 @@ function VariablesList({
 
   return (
     <>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background/40">
-        <div className="sticky top-0 z-10 grid grid-cols-[1.5rem_minmax(7rem,0.9fr)_minmax(0,1fr)_minmax(0,1fr)_5.5rem_1.75rem] gap-1 border-border/60 border-b bg-muted/25 px-2 py-1 text-[10px] text-muted-foreground">
-          <span />
-          <span>{t('environments.variable')}</span>
-          <span>{t('environments.initialValue')}</span>
-          <span>{t('environments.currentValue')}</span>
-          <span>{t('environments.type')}</span>
-          <span />
-        </div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background/40 [-webkit-overflow-scrolling:touch]">
+        {mobile ? null : (
+          <div className="sticky top-0 z-10 grid grid-cols-[1.5rem_minmax(7rem,0.9fr)_minmax(0,1fr)_minmax(0,1fr)_5.5rem_1.75rem] gap-1 border-border/60 border-b bg-muted/25 px-2 py-1 text-[10px] text-muted-foreground">
+            <span />
+            <span>{t('environments.variable')}</span>
+            <span>{t('environments.initialValue')}</span>
+            <span>{t('environments.currentValue')}</span>
+            <span>{t('environments.type')}</span>
+            <span />
+          </div>
+        )}
         {variables.map((row, index) => (
-          <VariableRow
+          <EnvVariableRow
             key={row.id}
             row={row}
             onChange={(patch) => updateRow(index, patch)}
@@ -328,15 +227,18 @@ function VariablesList({
             onRemoveExcept={() => void removeAllExcept(index)}
           />
         ))}
-        <div className="border-border/50 border-t px-2 py-1.5">
+        <div className={cn('border-border/50 border-t px-2', mobile ? 'py-2' : 'py-1.5')}>
           <Button
             type="button"
             variant="ghost"
             size="sm"
-            className="h-6 px-2 text-[11px] text-muted-foreground"
+            className={cn(
+              'text-muted-foreground',
+              mobile ? 'min-h-10 px-3 text-sm' : 'h-6 px-2 text-[11px]'
+            )}
             onClick={addVariable}
           >
-            <Plus className="mr-1 h-3.5 w-3.5" />
+            <Plus className={cn('mr-1', mobile ? 'h-4 w-4' : 'h-3.5 w-3.5')} />
             {t('environments.addVariable')}
           </Button>
         </div>
@@ -508,6 +410,7 @@ function EnvironmentsEditor({
 }) {
   const { t } = useTranslation()
   const { confirm, ConfirmDialog } = useConfirm()
+  const mobile = isMobileShell()
   const [selectedId, setSelectedId] = useState<string | null>(
     activeEnvironmentId ?? environments[0]?.id ?? null
   )
@@ -596,7 +499,7 @@ function EnvironmentsEditor({
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         <ConfirmDialog />
-        <div className="p-2">
+        <div className={cn('flex min-h-0 flex-1 flex-col', mobile ? 'p-3' : 'p-2')}>
           <AppEmptyPanel
             icon={Variable}
             badgeTone="muted"
@@ -604,14 +507,236 @@ function EnvironmentsEditor({
             description={t('environments.addEnvironmentHint')}
             ghost="rows"
             bordered
-            size="sm"
+            size={mobile ? 'lg' : 'sm'}
+            className={mobile ? 'min-h-0 flex-1' : undefined}
+            contentClassName={mobile ? 'max-w-md' : undefined}
             action={
               <EmptyPanelAction icon={Plus} onClick={addEnvironment}>
-                {t('environments.addVariable')}
+                {t('environments.addEnvironment')}
               </EmptyPanelAction>
             }
           />
         </div>
+      </div>
+    )
+  }
+
+  const editorToolbar = selected ? (
+    <>
+      <Input
+        value={selected.name}
+        onChange={(e) => updateSelected({ name: e.target.value })}
+        onBlur={(e) => {
+          const trimmed = e.target.value.trim()
+          if (trimmed && trimmed !== selected.name) {
+            updateSelected({ name: trimmed })
+          } else if (!trimmed) {
+            updateSelected({
+              name: selected.name.trim() || t('environments.newEnvironment'),
+            })
+          }
+        }}
+        data-env-name-input
+        className={cn(
+          mobile
+            ? 'h-9 min-w-0 flex-1 text-sm'
+            : 'h-6 max-w-48 border-0 bg-transparent px-1.5 text-xs shadow-none focus-visible:ring-0'
+        )}
+        aria-label={t('environments.name')}
+      />
+      <EnvironmentColorPicker
+        color={selected.color}
+        onChange={(color) => updateSelected({ color })}
+        size={mobile ? 'md' : 'sm'}
+      />
+      {mobile ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 shrink-0 text-muted-foreground"
+              aria-label={t('environments.listActions')}
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            className={mobileMenuContentClass()}
+            {...mobileMenuCollisionProps}
+          >
+            <DropdownMenuItem
+              className={mobileMenuItemClass()}
+              onSelect={() =>
+                onChange({
+                  environments,
+                  activeEnvironmentId: selected.id === activeEnvironmentId ? null : selected.id,
+                })
+              }
+            >
+              <Check className="h-4 w-4" />
+              {selected.id === activeEnvironmentId
+                ? t('environments.unsetActive')
+                : t('environments.setActive')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className={mobileMenuItemClass()}
+              onSelect={() => duplicateEnvironment(selected)}
+            >
+              <Copy className="h-4 w-4" />
+              {t('environments.duplicate')}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className={mobileMenuItemClass()}
+              onSelect={() =>
+                updateSelected({
+                  variables: selected.variables.map((v) => ({
+                    ...v,
+                    value: v.initialValue ?? v.value,
+                  })),
+                })
+              }
+            >
+              <RotateCcw className="h-4 w-4" />
+              {t('environments.resetToInitial')}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              className={mobileMenuItemClass('text-destructive focus:text-destructive')}
+              onSelect={() => void deleteEnvironment(selected.id)}
+            >
+              <Trash2 className="h-4 w-4" />
+              {t('environments.delete')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : (
+        <div className="ml-auto flex items-center gap-0.5">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-6 gap-1 px-1.5 text-[11px] text-muted-foreground"
+            aria-label={
+              selected.id === activeEnvironmentId
+                ? t('environments.unsetActive')
+                : t('environments.setActive')
+            }
+            title={
+              selected.id === activeEnvironmentId
+                ? t('environments.unsetActive')
+                : t('environments.setActive')
+            }
+            onClick={() =>
+              onChange({
+                environments,
+                activeEnvironmentId: selected.id === activeEnvironmentId ? null : selected.id,
+              })
+            }
+          >
+            <Check
+              className={cn(
+                'h-3.5 w-3.5',
+                selected.id === activeEnvironmentId ? 'text-primary' : undefined
+              )}
+            />
+            {selected.id === activeEnvironmentId
+              ? t('environments.unsetActive')
+              : t('environments.setActive')}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-5 w-5 text-muted-foreground"
+            onClick={() => duplicateEnvironment(selected)}
+            aria-label={t('environments.duplicate')}
+            title={t('environments.duplicate')}
+          >
+            <Copy className="h-3 w-3" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-5 w-5 text-muted-foreground"
+            onClick={() =>
+              updateSelected({
+                variables: selected.variables.map((v) => ({
+                  ...v,
+                  value: v.initialValue ?? v.value,
+                })),
+              })
+            }
+            aria-label={t('environments.resetToInitial')}
+            title={t('environments.resetToInitial')}
+          >
+            <RotateCcw className="h-3 w-3" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-5 w-5 text-muted-foreground hover:text-destructive"
+            onClick={() => deleteEnvironment(selected.id)}
+            aria-label={t('environments.delete')}
+            title={t('environments.delete')}
+          >
+            <Trash2 className="h-3 w-3" />
+          </Button>
+        </div>
+      )}
+    </>
+  ) : null
+
+  const variablesEditor = selected ? (
+    <VariablesList
+      variables={selected.variables}
+      onChange={(variables) => updateSelected({ variables })}
+      emptyTitle={t('environments.noVariablesTitle')}
+      emptyDescription={t('environments.noVariablesDescription')}
+    />
+  ) : null
+
+  if (mobile) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <ConfirmDialog />
+        <div className="shrink-0 space-y-2 border-border/60 border-b bg-muted/15 px-2 py-2">
+          <div className="flex items-center gap-2">
+            <Select value={selected?.id} onValueChange={(id) => setSelectedId(id)}>
+              <SelectTrigger
+                className="h-9 min-w-0 flex-1 text-sm"
+                aria-label={t('environments.list')}
+              >
+                <SelectValue placeholder={t('environments.list')} />
+              </SelectTrigger>
+              <SelectContent className={mobileMenuContentClass()} {...mobileMenuCollisionProps}>
+                {environments.map((env) => (
+                  <SelectItem key={env.id} value={env.id} className="min-h-12 py-3 text-sm">
+                    {env.id === activeEnvironmentId
+                      ? `${env.name} · ${t('environments.active')}`
+                      : env.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              type="button"
+              variant="secondary"
+              size="icon"
+              className="h-9 w-9 shrink-0"
+              onClick={addEnvironment}
+              aria-label={t('environments.add')}
+            >
+              <Plus className="h-4 w-4" />
+            </Button>
+          </div>
+          {selected ? <div className="flex items-center gap-1.5">{editorToolbar}</div> : null}
+        </div>
+        {variablesEditor}
       </div>
     )
   }
@@ -668,97 +793,9 @@ function EnvironmentsEditor({
         {selected ? (
           <>
             <div className="flex flex-wrap items-center gap-1.5 border-border/60 border-b bg-muted/15 px-2 py-1">
-              <Input
-                value={selected.name}
-                onChange={(e) => updateSelected({ name: e.target.value })}
-                onBlur={(e) => {
-                  const trimmed = e.target.value.trim()
-                  if (trimmed && trimmed !== selected.name) {
-                    updateSelected({ name: trimmed })
-                  } else if (!trimmed) {
-                    updateSelected({
-                      name: selected.name.trim() || t('environments.newEnvironment'),
-                    })
-                  }
-                }}
-                data-env-name-input
-                className="h-6 max-w-48 border-0 bg-transparent px-1.5 text-xs shadow-none focus-visible:ring-0"
-                aria-label={t('environments.name')}
-              />
-              <EnvironmentColorPicker
-                color={selected.color}
-                onChange={(color) => updateSelected({ color })}
-              />
-              <div className="ml-auto flex items-center gap-0.5">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-6 gap-1 px-1.5 text-[11px] text-muted-foreground"
-                  onClick={() =>
-                    onChange({
-                      environments,
-                      activeEnvironmentId: selected.id === activeEnvironmentId ? null : selected.id,
-                    })
-                  }
-                >
-                  {selected.id === activeEnvironmentId ? (
-                    <>
-                      <Check className="h-3 w-3 text-primary" />
-                      {t('environments.unsetActive')}
-                    </>
-                  ) : (
-                    t('environments.setActive')
-                  )}
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-5 w-5 text-muted-foreground"
-                  onClick={() => duplicateEnvironment(selected)}
-                  aria-label={t('environments.duplicate')}
-                  title={t('environments.duplicate')}
-                >
-                  <Copy className="h-3 w-3" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-5 w-5 text-muted-foreground"
-                  onClick={() =>
-                    updateSelected({
-                      variables: selected.variables.map((v) => ({
-                        ...v,
-                        value: v.initialValue ?? v.value,
-                      })),
-                    })
-                  }
-                  aria-label={t('environments.resetToInitial')}
-                  title={t('environments.resetToInitial')}
-                >
-                  <RotateCcw className="h-3 w-3" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-5 w-5 text-muted-foreground hover:text-destructive"
-                  onClick={() => deleteEnvironment(selected.id)}
-                  aria-label={t('environments.delete')}
-                  title={t('environments.delete')}
-                >
-                  <Trash2 className="h-3 w-3" />
-                </Button>
-              </div>
+              {editorToolbar}
             </div>
-            <VariablesList
-              variables={selected.variables}
-              onChange={(variables) => updateSelected({ variables })}
-              emptyTitle={t('environments.noVariablesTitle')}
-              emptyDescription={t('environments.noVariablesDescription')}
-            />
+            {variablesEditor}
           </>
         ) : null}
       </div>
@@ -768,6 +805,7 @@ function EnvironmentsEditor({
 
 export function EnvironmentsPage() {
   const { t } = useTranslation()
+  const mobile = isMobileShell()
   const fileRef = useRef<HTMLInputElement>(null)
   const tab = useActiveEnvironmentsTab()
   const setEnvironmentsScope = useTabsStore((s) => s.setEnvironmentsScope)
@@ -904,38 +942,52 @@ export function EnvironmentsPage() {
   ].filter((opt) => opt.value !== 'base' || hasBase)
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden p-3 md:p-4">
+    <div
+      className={cn('flex h-full min-h-0 flex-col overflow-hidden', mobile ? 'p-2' : 'p-3 md:p-4')}
+    >
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1">
+        <div
+          className={cn(
+            'flex shrink-0 items-center gap-2 border-border/60 border-b bg-muted/25 px-2',
+            mobile ? 'py-1.5' : 'flex-wrap py-1'
+          )}
+        >
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <Variable className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-            <p className="font-medium text-xs">{t('environments.title')}</p>
+            <Variable
+              className={cn('shrink-0 text-muted-foreground', mobile ? 'h-4 w-4' : 'h-3.5 w-3.5')}
+              aria-hidden
+            />
+            <p className={cn('font-medium', mobile ? 'text-sm' : 'text-xs')}>
+              {t('environments.title')}
+            </p>
             {count > 0 ? (
               <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
                 {count}
               </span>
             ) : null}
           </div>
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-0.5">
             <Button
               type="button"
               variant="ghost"
-              size="sm"
-              className="h-6 px-2 text-[11px] text-muted-foreground"
+              size={mobile ? 'icon' : 'sm'}
+              className={cn('text-muted-foreground', mobile ? 'h-9 w-9' : 'h-6 px-2 text-[11px]')}
               onClick={exportAll}
+              aria-label={t('environments.export')}
             >
-              <Upload className="mr-1 h-3.5 w-3.5" aria-hidden />
-              {t('environments.export')}
+              <Upload className={cn(mobile ? 'h-4 w-4' : 'mr-1 h-3.5 w-3.5')} aria-hidden />
+              {mobile ? null : t('environments.export')}
             </Button>
             <Button
               type="button"
               variant="ghost"
-              size="sm"
-              className="h-6 px-2 text-[11px] text-muted-foreground"
+              size={mobile ? 'icon' : 'sm'}
+              className={cn('text-muted-foreground', mobile ? 'h-9 w-9' : 'h-6 px-2 text-[11px]')}
               onClick={() => fileRef.current?.click()}
+              aria-label={t('environments.import')}
             >
-              <Download className="mr-1 h-3.5 w-3.5" aria-hidden />
-              {t('environments.import')}
+              <Download className={cn(mobile ? 'h-4 w-4' : 'mr-1 h-3.5 w-3.5')} aria-hidden />
+              {mobile ? null : t('environments.import')}
             </Button>
             <input
               ref={fileRef}
@@ -951,15 +1003,28 @@ export function EnvironmentsPage() {
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-border/50 border-b px-2 py-1.5">
+        <div
+          className={cn(
+            'flex shrink-0 gap-1.5 border-border/50 border-b px-2',
+            mobile ? 'flex-col py-2' : 'flex-wrap items-center gap-2 py-1.5'
+          )}
+        >
           <SegmentedControl
             value={scope}
             options={scopeOptions}
             onValueChange={(value) => setScope(value)}
             aria-label={t('environments.title')}
-            size="sm"
+            size={mobile ? 'md' : 'sm'}
+            fullWidth={mobile}
           />
-          <p className="min-w-0 flex-1 truncate text-[10px] text-muted-foreground">{scopeHint}</p>
+          <p
+            className={cn(
+              'text-muted-foreground',
+              mobile ? 'text-[11px] leading-snug' : 'min-w-0 flex-1 truncate text-[10px]'
+            )}
+          >
+            {scopeHint}
+          </p>
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">

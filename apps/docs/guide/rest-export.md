@@ -4,7 +4,7 @@ title: REST Export
 
 # REST Export
 
-Build a **Collection v2.1** or **OpenAPI 3.1** toolkit from the connected 4D REST catalog. Open it from the **Tools** menu or the command palette (**REST Export**).
+Build a **Collection v2.1** or **OpenAPI 3.1** toolkit from the connected 4D REST catalog. Open it from the **Tools menu** or the command palette (**REST Export**). [Named parts](/guide/parts#rest-export).
 
 ![REST Export](/screenshots/39-rest-export.png)
 

@@ -20,6 +20,7 @@ export const environments = {
       'Add a key to use as {{variable}} in requests and methods. Filters: {{key | upper}}, {{$faker.person.firstName | female}}.',
     list: 'Environments',
     add: 'Add',
+    addEnvironment: 'Add environment',
     addVariable: 'Add variable',
     removeVariable: 'Remove variable',
     variable: 'Variable',

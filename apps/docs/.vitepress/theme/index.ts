@@ -2,6 +2,7 @@ import DefaultTheme from 'vitepress/theme'
 import type { App } from 'vue'
 import AppLayoutDiagram from './components/AppLayoutDiagram.vue'
 import DocScreenshot from './components/DocScreenshot.vue'
+import PartsExplorer from './components/PartsExplorer.vue'
 import DocTable from './components/DocTable.vue'
 import DownloadDesktop from './components/DownloadDesktop.vue'
 import DownloadStats from './components/DownloadStats.vue'
@@ -18,6 +19,7 @@ export default {
   enhanceApp({ app }: { app: App }) {
     app.component('AppLayoutDiagram', AppLayoutDiagram)
     app.component('DocScreenshot', DocScreenshot)
+    app.component('PartsExplorer', PartsExplorer)
     app.component('DocTable', DocTable)
     app.component('DownloadDesktop', DownloadDesktop)
     app.component('DownloadStats', DownloadStats)

@@ -6,7 +6,7 @@ title: Language & localization
 
 The UI is available in **English**, **French**, and **Spanish**.
 
-- Change language from the footer **Languages** menu (globe icon)
+- Change language from the Status bar **Language** menu
 - A short overlay appears while the new locale loads
 - Release notes and assistant UI follow the selected language where translations exist
 - JSON Schema Builder and Monaco labels use the active locale

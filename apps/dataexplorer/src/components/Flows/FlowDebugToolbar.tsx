@@ -1,15 +1,14 @@
 import { Button, cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@4d/ui'
 import { Pause, Play, SkipForward, Square } from 'lucide-react'
 import { useTranslation } from '~/i18n'
+import { isMobileShell } from '~/lib/platform'
 import { useFlowIsRunning, useFlowRun, useFlowsStore } from '~/store/flows'
 import { FlowRunProgress } from './FlowRunProgress'
-
-const ICON_BTN =
-  'h-5 w-5 shrink-0 p-0 text-muted-foreground hover:text-foreground [&_svg]:h-3 [&_svg]:w-3'
 
 /** Icon-only pause / resume / step / stop — log header while a run is active. */
 export function FlowDebugToolbar() {
   const { t } = useTranslation()
+  const mobile = isMobileShell()
   const run = useFlowRun()
   const running = useFlowIsRunning()
   const pauseRun = useFlowsStore((s) => s.pauseRun)
@@ -17,6 +16,10 @@ export function FlowDebugToolbar() {
   const stopRun = useFlowsStore((s) => s.stopRun)
   const stepRun = useFlowsStore((s) => s.stepRun)
   const status = run?.status
+  const iconBtn = cn(
+    'shrink-0 p-0 text-muted-foreground hover:text-foreground',
+    mobile ? 'h-7 w-7 [&_svg]:h-3.5 [&_svg]:w-3.5' : 'h-5 w-5 [&_svg]:h-3 [&_svg]:w-3'
+  )
 
   if (!running || !run || !status) return null
 
@@ -34,7 +37,7 @@ export function FlowDebugToolbar() {
                 type="button"
                 size="xs"
                 variant="ghost"
-                className={ICON_BTN}
+                className={iconBtn}
                 aria-label={t('flows.pause')}
                 onClick={pauseRun}
               >
@@ -51,7 +54,7 @@ export function FlowDebugToolbar() {
                 type="button"
                 size="xs"
                 variant="ghost"
-                className={cn(ICON_BTN, 'text-primary hover:text-primary')}
+                className={cn(iconBtn, 'text-primary hover:text-primary')}
                 aria-label={t('flows.resume')}
                 onClick={resumeRun}
               >
@@ -67,7 +70,7 @@ export function FlowDebugToolbar() {
               type="button"
               size="xs"
               variant="ghost"
-              className={ICON_BTN}
+              className={iconBtn}
               aria-label={t('flows.step')}
               onClick={stepRun}
             >
@@ -82,7 +85,7 @@ export function FlowDebugToolbar() {
               type="button"
               size="xs"
               variant="ghost"
-              className={cn(ICON_BTN, 'hover:text-destructive')}
+              className={cn(iconBtn, 'hover:text-destructive')}
               aria-label={t('flows.stop')}
               onClick={stopRun}
             >
@@ -100,9 +103,16 @@ export function FlowDebugToolbar() {
 export function FlowDebugStatus() {
   const run = useFlowRun()
   const running = useFlowIsRunning()
+  const mobile = isMobileShell()
   const status = run?.status
 
   if (!running || !run || !status) return null
 
-  return <FlowRunProgress run={run} className="min-w-0 max-w-xs flex-1" />
+  return (
+    <FlowRunProgress
+      run={run}
+      compact={mobile}
+      className={cn('min-w-0 flex-1', !mobile && 'max-w-xs')}
+    />
+  )
 }

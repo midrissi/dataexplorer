@@ -4,7 +4,7 @@ title: HTTP Client
 
 # HTTP Client
 
-Build and send HTTP requests from a dedicated tab — against the current connection or a custom origin. Open it from the **Tools** menu or the command palette (**HTTP Client**).
+Build and send HTTP requests from a dedicated tab — against the current connection or a custom origin. Open it from the **Tools menu** or the command palette (**HTTP Client**). [Named parts](/guide/parts#http-client).
 
 ![HTTP Client](/screenshots/27-http-client.png)
 

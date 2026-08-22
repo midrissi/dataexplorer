@@ -83,6 +83,7 @@ export const flows = {
     followCurrentStepHint: 'Centrer le canevas sur le bloc en cours et le mettre en surbrillance.',
     unfollowCurrentStepHint: 'Laisser le canevas où vous l’avez placé pendant l’exécution.',
     runOnServer: 'Exécuter sur le serveur',
+    runOnServerComingSoon: 'L’exécution sur le serveur arrive bientôt',
     runOnServerUnavailable:
       'Cette base n’expose pas FlowRunner, ou le flux nécessite des nœuds client.',
     runRequiresDesktopTrustedFolders:

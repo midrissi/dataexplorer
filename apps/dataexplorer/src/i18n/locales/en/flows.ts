@@ -75,13 +75,14 @@ export const flows = {
     step: 'Step over',
     deactivateBreakpoints: 'Disable breakpoints',
     activateBreakpoints: 'Enable breakpoints',
-    deactivateBreakpointsHint: 'Skip breakpoints until re-enabled (step over still pauses).',
+    deactivateBreakpointsHint: 'Ignore breakpoints until re-enabled (step over still pauses).',
     activateBreakpointsHint: 'Stop at breakpoints again.',
     followCurrentStep: 'Follow current step',
     unfollowCurrentStep: 'Stop following current step',
     followCurrentStepHint: 'Pan the canvas to the running block and highlight it.',
     unfollowCurrentStepHint: 'Keep the canvas where you left it during the run.',
     runOnServer: 'Run on server',
+    runOnServerComingSoon: 'Run on server is coming soon',
     runOnServerUnavailable:
       'This base does not expose FlowRunner, or the flow needs client-only nodes.',
     runRequiresDesktopTrustedFolders:

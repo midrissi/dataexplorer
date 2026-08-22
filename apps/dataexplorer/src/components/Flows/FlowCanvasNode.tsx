@@ -327,67 +327,70 @@ function NodeHoverActions({
   const breakpointLabel = breakpoint ? t('flows.removeBreakpoint') : t('flows.addBreakpoint')
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className={cn(
-            'nodrag nopan absolute top-1/2 right-0 z-10 h-6 w-6 -translate-y-1/2 text-muted-foreground',
-            'bg-card hover:bg-card hover:text-foreground',
-            'transition-opacity duration-150',
-            open
-              ? 'opacity-100'
-              : 'pointer-events-none opacity-0 focus-visible:pointer-events-auto focus-visible:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100'
-          )}
-          aria-label={t('flows.nodeActions')}
-          onClick={(e) => e.stopPropagation()}
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-          <MoreHorizontal className="h-3.5 w-3.5" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        side="bottom"
-        sideOffset={4}
-        className="nodrag nopan w-48"
-        onClick={(e) => e.stopPropagation()}
-        onCloseAutoFocus={(e) => e.preventDefault()}
-      >
-        <DropdownMenuItem
-          className="gap-2"
-          onSelect={() => actions.setNodeDisabled(nodeId, !disabled)}
-        >
-          {disabled ? <Power className="h-3.5 w-3.5" /> : <Ban className="h-3.5 w-3.5" />}
-          {enableLabel}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          className="gap-2"
-          onSelect={() => actions.setNodeBreakpoint(nodeId, !breakpoint)}
-        >
-          {breakpoint ? (
-            <CircleDot className="h-3.5 w-3.5 text-red-500" />
-          ) : (
-            <Circle className="h-3.5 w-3.5" />
-          )}
-          {breakpointLabel}
-        </DropdownMenuItem>
-        {isBoundary ? null : (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className="gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
-              onSelect={() => actions.requestDeleteNode(nodeId)}
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              {t('flows.deleteNode')}
-            </DropdownMenuItem>
-          </>
+    <div className="nodrag nopan ml-auto flex shrink-0 items-center">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className={cn(
+          'h-7 w-7 text-muted-foreground hover:text-foreground',
+          breakpoint && 'text-red-500 hover:text-red-500'
         )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+        aria-label={breakpointLabel}
+        aria-pressed={Boolean(breakpoint)}
+        onClick={(e) => {
+          e.stopPropagation()
+          actions.setNodeBreakpoint(nodeId, !breakpoint)
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
+      >
+        {breakpoint ? <CircleDot className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
+      </Button>
+      <DropdownMenu open={open} onOpenChange={setOpen}>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+            aria-label={t('flows.nodeActions')}
+            onClick={(e) => e.stopPropagation()}
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            <MoreHorizontal className="h-3.5 w-3.5" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="end"
+          side="bottom"
+          sideOffset={4}
+          className="nodrag nopan w-48"
+          onClick={(e) => e.stopPropagation()}
+          onCloseAutoFocus={(e) => e.preventDefault()}
+        >
+          <DropdownMenuItem
+            className="gap-2"
+            onSelect={() => actions.setNodeDisabled(nodeId, !disabled)}
+          >
+            {disabled ? <Power className="h-3.5 w-3.5" /> : <Ban className="h-3.5 w-3.5" />}
+            {enableLabel}
+          </DropdownMenuItem>
+          {isBoundary ? null : (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className="gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
+                onSelect={() => actions.requestDeleteNode(nodeId)}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                {t('flows.deleteNode')}
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   )
 }
 
@@ -567,36 +570,13 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
               ) : null}
             </div>
           </div>
-          {data.breakpoint ? (
-            <span
-              className={cn(
-                'shrink-0 rounded-full bg-red-500',
-                atBreakpointPause
-                  ? 'flex h-5 items-center gap-1 px-1.5 font-medium text-[9px] text-white'
-                  : 'h-2 w-2'
-              )}
-              title={
-                atBreakpointPause
-                  ? t('flows.breakpointHitHint', { name: title })
-                  : t('flows.breakpoint')
-              }
-              role="img"
-              aria-label={
-                atBreakpointPause
-                  ? t('flows.breakpointHitHint', { name: title })
-                  : t('flows.breakpoint')
-              }
-            >
-              {atBreakpointPause ? t('flows.breakpoint') : null}
-            </span>
-          ) : null}
+          <NodeHoverActions
+            nodeId={id}
+            nodeType={data.nodeType}
+            disabled={data.disabled}
+            breakpoint={data.breakpoint}
+          />
         </div>
-        <NodeHoverActions
-          nodeId={id}
-          nodeType={data.nodeType}
-          disabled={data.disabled}
-          breakpoint={data.breakpoint}
-        />
       </div>
 
       {showBody ? (

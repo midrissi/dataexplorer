@@ -8,7 +8,7 @@ import { browsingPanelRows, panelColumns } from '../.vitepress/data/tables'
 
 # Browsing entities
 
-Click a dataclass in the sidebar or on the Home screen to open a tab. The dataclass view has three panels:
+Click a dataclass in the sidebar or on the Home screen to open a tab. The **Dataclass browser** has three panels ([named parts](/guide/parts#dataclass-browser)):
 
 <DocTable :columns="panelColumns" :rows="browsingPanelRows" variant="meta" />
 

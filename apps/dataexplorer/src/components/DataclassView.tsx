@@ -443,13 +443,18 @@ export function DataclassView() {
   }
 
   return (
-    <div className="h-full">
+    <div className="h-full" data-testid="editor-pane">
       {mountedIds.map((id) => {
         const tab = tabs.find((t) => t.id === id)
         if (!tab || !isDataclassTab(tab)) return null
         const isActive = id === activeTabId
         return (
-          <div key={id} className="h-full" style={{ display: isActive ? 'block' : 'none' }}>
+          <div
+            key={id}
+            className="h-full"
+            data-testid={isActive ? 'dataclass-browser' : undefined}
+            style={{ display: isActive ? 'block' : 'none' }}
+          >
             <DataclassTabContent
               key={remountKeys[id] ?? 0}
               tabId={id}

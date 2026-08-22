@@ -75,6 +75,10 @@ export const DOC_SCREENSHOT_PAGE_NAMES = [
   '41-environments-profile',
   '42-environments-switcher',
   '43-flows',
+  '44-lists-editor',
+  '45-trusted-folders',
+  '46-loading-screen',
+  '47-empty-catalog',
 ] as const
 
 export type DocScreenshotPageName = (typeof DOC_SCREENSHOT_PAGE_NAMES)[number]
@@ -599,13 +603,13 @@ export async function captureHttpClientScreenshots(
     await app.prepareForScreenshot()
     if (isSelected('27-http-client')) {
       logDocScreenshotStep('📡', 'HTTP Client request')
-      await app.screenshot('27-http-client')
+      await app.screenshotEditor('27-http-client')
     }
     if (isSelected('28-http-client-settings')) {
       logDocScreenshotStep('⚙️', 'HTTP Client settings')
       await http.openSettingsTab()
       await app.prepareForScreenshot()
-      await app.screenshot('28-http-client-settings')
+      await app.screenshotEditor('28-http-client-settings')
     }
     // Leave Settings so later response shots show Params (not leftover settings UI).
     await http.openParamsTab()
@@ -616,7 +620,7 @@ export async function captureHttpClientScreenshots(
     await http.requestSample('/text.txt')
     await http.waitForContentType('text/plain')
     await app.prepareForScreenshot()
-    await app.screenshot('29-http-client-response-text')
+    await app.screenshotEditor('29-http-client-response-text')
   }
 
   if (isSelected('30-http-client-response-markdown')) {
@@ -625,7 +629,7 @@ export async function captureHttpClientScreenshots(
     await http.previewBinaryAsText()
     await http.selectTextPreviewMode('Markdown')
     await app.prepareForScreenshot()
-    await app.screenshot('30-http-client-response-markdown')
+    await app.screenshotEditor('30-http-client-response-markdown')
   }
 
   if (isSelected('31-http-client-response-html')) {
@@ -633,7 +637,7 @@ export async function captureHttpClientScreenshots(
     await http.requestSample('/html.html')
     await http.waitForContentType('text/html')
     await app.prepareForScreenshot()
-    await app.screenshot('31-http-client-response-html')
+    await app.screenshotEditor('31-http-client-response-html')
   }
 
   if (isSelected('32-http-client-response-csv')) {
@@ -641,7 +645,7 @@ export async function captureHttpClientScreenshots(
     await http.requestSample('/CSV.csv')
     await http.waitForContentType('text/csv')
     await app.prepareForScreenshot()
-    await app.screenshot('32-http-client-response-csv')
+    await app.screenshotEditor('32-http-client-response-csv')
   }
 
   if (isSelected('33-http-client-response-pdf')) {
@@ -650,7 +654,7 @@ export async function captureHttpClientScreenshots(
     await http.waitForContentType('application/pdf')
     await http.waitForPdfPreviewLoaded()
     await app.prepareForScreenshot()
-    await app.screenshot('33-http-client-response-pdf')
+    await app.screenshotEditor('33-http-client-response-pdf')
   }
 
   if (isSelected('34-http-client-response-image')) {
@@ -658,7 +662,7 @@ export async function captureHttpClientScreenshots(
     await http.requestSample('/JPG.png')
     await http.waitForContentType('image/')
     await app.prepareForScreenshot()
-    await app.screenshot('34-http-client-response-image')
+    await app.screenshotEditor('34-http-client-response-image')
   }
 
   if (isSelected('35-http-client-history')) {
@@ -667,7 +671,7 @@ export async function captureHttpClientScreenshots(
     await http.requestSample('/text.txt')
     await http.openHistory()
     await app.prepareForScreenshot()
-    await app.screenshot('35-http-client-history')
+    await app.screenshotEditor('35-http-client-history')
     // Collapse history so later captures show the composer again.
     await http.historyButton.click()
     await ctx.page.waitForTimeout(300)
@@ -685,7 +689,7 @@ export async function captureHttpClientScreenshots(
       .first()
       .waitFor({ state: 'visible', timeout: 15000 })
     await app.prepareForScreenshot()
-    await app.screenshot('36-http-client-network-error')
+    await app.screenshotEditor('36-http-client-network-error')
   }
 }
 

@@ -4,7 +4,7 @@ title: Settings & appearance
 
 # Settings & appearance
 
-Open **Settings** from the footer gear icon or the command palette.
+Open **Settings** from the Status bar or the command palette. [Named parts](/guide/parts#settings).
 
 ![Settings overview](/screenshots/09-settings-general.png)
 
@@ -25,7 +25,7 @@ Data Explorer supports multiple color themes and light/dark mode.
 
 Available themes: **Slate**, **Tangerine**, **Violet Bloom**, **Graphite**, **Aurora**, and **Vercel**.
 
-Switch theme quickly from the footer palette icon:
+Switch theme quickly from the Status bar **Theme picker**:
 
 ![Theme selector](/screenshots/12-theme-selector.png)
 
@@ -48,7 +48,7 @@ Configure Monaco editor preferences (font size, word wrap, toolbar) with a live 
 
 ### Keyboard shortcuts
 
-View and customize all shortcuts in Settings, or open the quick reference modal from the footer.
+View and customize all shortcuts in Settings, or open the **Shortcuts sheet** from the Status bar.
 
 ![Keyboard shortcuts modal](/screenshots/11-keyboard-shortcuts.png)
 
