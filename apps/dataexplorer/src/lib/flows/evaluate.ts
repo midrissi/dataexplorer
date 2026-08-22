@@ -23,6 +23,8 @@ export type EvaluateBindings = {
   inputs: Record<string, unknown>
   item: unknown
   index: number
+  /** Accumulator for Scan / Reduce operator expressions. */
+  acc?: unknown
   files?: {
     read: (template: string) => Promise<{
       name: string
@@ -78,6 +80,7 @@ export async function runEvaluateCode(
     inputs,
     item: bindings.item,
     index: bindings.index,
+    acc: bindings.acc,
     files,
   }
 
@@ -111,6 +114,7 @@ export async function runEvaluateCode(
       'inputs',
       'item',
       'index',
+      'acc',
       'console',
       'files',
       'ctx',
@@ -124,6 +128,7 @@ export async function runEvaluateCode(
       inputs,
       bindings.item,
       bindings.index,
+      bindings.acc,
       capturedConsole,
       files,
       ctx
@@ -205,6 +210,7 @@ declare const input: unknown[]
 declare const inputs: Record<string, unknown>
 declare const item: unknown
 declare const index: number
+declare const acc: unknown
 declare const console: Pick<Console, 'log' | 'info' | 'warn' | 'error'>
 declare const files: {
   read(template: string): Promise<{ name: string; type: string; text: string; bytes: Uint8Array }>
@@ -218,6 +224,7 @@ declare const ctx: {
   inputs: typeof inputs
   item: unknown
   index: number
+  acc: unknown
   files: typeof files
 }
 `
@@ -281,6 +288,7 @@ export function buildEvaluateExtraLib(bindings: EvaluateBindings): string {
   const inputType = inferTsType(bindings.input)
   const inputsType = inferTsType(bindings.inputs)
   const itemType = inferTsType(bindings.item)
+  const accType = inferTsType(bindings.acc)
   return `
 declare const env: ${envType}
 declare const vars: ${varsType}
@@ -289,6 +297,7 @@ declare const input: ${inputType}
 declare const inputs: ${inputsType}
 declare const item: ${itemType}
 declare const index: number
+declare const acc: ${accType}
 declare const console: Pick<Console, 'log' | 'info' | 'warn' | 'error'>
 declare const files: {
   read(template: string): Promise<{ name: string; type: string; text: string; bytes: Uint8Array }>
@@ -302,6 +311,7 @@ declare const ctx: {
   inputs: typeof inputs
   item: typeof item
   index: number
+  acc: typeof acc
   files: typeof files
 }
 `

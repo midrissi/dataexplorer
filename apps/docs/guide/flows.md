@@ -39,6 +39,9 @@ From an empty canvas or **New flow**, start with:
 | Template | What it shows |
 |----------|----------------|
 | **Operators tour** | Map, filter, take — a stream pipeline with notes |
+| **Operators · Combine** | ForkJoin two parallel branches into one array |
+| **Operators · Accumulate** | Scan running totals vs Reduce a single sum |
+| **Operators · Slice** | Distinct, skip, and take last |
 | **Evaluate & logic** | Set variables → evaluate → If true/false |
 | **Query data** | REST list + evaluate summary |
 | **HTTP · Ping `$info`** | `GET /rest/$info` on the current server |

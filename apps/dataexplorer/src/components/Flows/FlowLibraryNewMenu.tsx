@@ -8,9 +8,12 @@ import {
   DropdownMenuTrigger,
 } from '@4d/ui'
 import {
+  Binary,
   ChevronDown,
+  Combine,
   Database,
   FilePlus,
+  FlipHorizontal2,
   FolderOpen,
   Globe,
   Plus,
@@ -27,6 +30,24 @@ const TEMPLATES = [
     labelKey: 'flows.templateOperators',
     hintKey: 'flows.templateOperatorsHint',
     icon: Sparkles,
+  },
+  {
+    kind: 'operators-combine' as const,
+    labelKey: 'flows.templateOperatorsCombine',
+    hintKey: 'flows.templateOperatorsCombineHint',
+    icon: Combine,
+  },
+  {
+    kind: 'operators-accumulate' as const,
+    labelKey: 'flows.templateOperatorsAccumulate',
+    hintKey: 'flows.templateOperatorsAccumulateHint',
+    icon: Binary,
+  },
+  {
+    kind: 'operators-slice' as const,
+    labelKey: 'flows.templateOperatorsSlice',
+    hintKey: 'flows.templateOperatorsSliceHint',
+    icon: FlipHorizontal2,
   },
   {
     kind: 'evaluate-logic' as const,

@@ -158,7 +158,9 @@ function runInterval(config: Record<string, unknown>, ctx: FlowBlockStreamCtx): 
     if (!immediate) await interruptibleDelay(ms, ctx.host.control)
 
     while (!cancelled && !ctx.host.control.isStopRequested()) {
-      const gate = await ctx.host.control.waitIfPaused()
+      const gate = ctx.onBeforeExecute
+        ? await ctx.onBeforeExecute()
+        : await ctx.host.control.waitIfPaused()
       if (gate === 'stop' || cancelled) break
       ctx.emit('stdout', intervalTick(i))
       i += 1

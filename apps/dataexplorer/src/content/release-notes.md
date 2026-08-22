@@ -14,7 +14,7 @@ Version `1.5.x` adds **Flows** (visual canvas for data/request pipelines with ru
 
 - **Flows workspace** — Open from the footer **Flows** control, the command palette (**Flows**), or the welcome screen. Build pipelines on a canvas with Start/End anchors, a block palette, outline, and inspector.
 - **Library** — Save flows per database; search, duplicate, delete, clear all; import / export / copy JSON.
-- **Templates** — Start from Operators tour, Evaluate & logic, Query data, HTTP · Ping `$info`, or Trusted files.
+- **Templates** — Start from Operators tour, Operators · Combine / Accumulate / Slice, Evaluate & logic, Query data, HTTP · Ping `$info`, or Trusted files.
 - **Data & network blocks** — List (multi-dataclass), Create, Generate, Update, Purge (query / entity set / full dataclass), CSV import, HTTP, and Method (catalog / singleton / dataclass / entity).
 - **Input blocks** — Inject a payload (including `$faker` numbers), Interval ticks (`{ counter, timestamp }`), and Timestamp sources that fire when the run starts (no inbound wire).
 - **Code & logic** — Set variables, Evaluate (sandboxed TypeScript `main()`), If / For / Delay, Log, Timing timeline, Note (Markdown, skipped at run), and AI prompt blocks.

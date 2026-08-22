@@ -127,6 +127,8 @@ export function FlowsWorkspace() {
         skipInspectorFromOutlineRef.current = false
         return
       }
+      // Keep the debugger (log) dock while the runner is stopped.
+      if (useFlowsStore.getState().run?.status === 'paused') return
       setUi((prev) => {
         if (prev.dockTab === 'inspector' && !prev.dockCollapsed) return prev
         const next = { ...prev, dockTab: 'inspector' as const, dockCollapsed: false }

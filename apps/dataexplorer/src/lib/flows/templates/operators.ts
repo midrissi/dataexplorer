@@ -8,17 +8,17 @@ This flow shows how **stream operators** transform a single value into a pipelin
 
 1. **Seed** — \`evaluate\` returns a plain JS array \`[1…10]\` (one emission).
 2. **Flatten** — \`ConcatMap\` turns that array into a **stream of numbers** (one emission per element).
-3. **Map** — doubles each number (\`item * 2\`).
-4. **Filter** — keeps even results only.
+3. **Filter** — keeps even numbers only (\`2, 4, 6, …\`).
+4. **Map** — doubles each remaining number (\`item * 2\`).
 5. **Take** — keeps the first 3 items, then completes.
 6. **ToArray** — collects the remaining stream into one array for logging.
 
 \`\`\`mermaid
 flowchart LR
   Seed[Evaluate] --> Flat[ConcatMap]
-  Flat --> Map[Map x2]
-  Map --> Filter[Filter even]
-  Filter --> Take[Take 3]
+  Flat --> Filter[Filter even]
+  Filter --> Map[Map x2]
+  Map --> Take[Take 3]
   Take --> Arr[ToArray]
   Arr --> Log
 \`\`\`
@@ -38,14 +38,14 @@ Expected log payload: \`[4, 8, 12]\` (from 2→4, 4→8, 6→12).
 `
 
 /**
- * Teach stream operators: seed array → flatten → map → filter → take → toArray.
+ * Teach stream operators: seed array → flatten → filter → map → take → toArray.
  */
 export function createOperatorsFlow() {
   return flowDocument({
     id: 'template-operators',
     name: 'Operators tour',
     description:
-      'Seed an array, flatten it, then Map / Filter / Take / ToArray — with notes and a diagram.',
+      'Seed an array, flatten it, then Filter / Map / Take / ToArray — with notes and a diagram.',
     tags: ['operators', 'evaluate', 'streams'],
     nodes: [
       guideNote(GUIDE),
@@ -77,23 +77,24 @@ export function createOperatorsFlow() {
         }
       ),
       node(
-        'double',
-        'opMap',
+        'evens',
+        'opFilter',
         { x: col(3), y: 0 },
         {
-          name: 'Double',
-          notes: '`item` is each number from the flattened stream.',
-          config: { expression: 'Number(item) * 2' },
+          name: 'Keep even',
+          notes:
+            'Truthy expression keeps the item; falsy drops it. Odds are dropped before doubling.',
+          config: { expression: 'Number(item) % 2 === 0' },
         }
       ),
       node(
-        'evens',
-        'opFilter',
+        'double',
+        'opMap',
         { x: col(4), y: 0 },
         {
-          name: 'Keep even',
-          notes: 'Truthy expression keeps the item; falsy drops it.',
-          config: { expression: 'Number(item) % 2 === 0' },
+          name: 'Double',
+          notes: '`item` is each even number from Filter.',
+          config: { expression: 'Number(item) * 2' },
         }
       ),
       node(
@@ -133,9 +134,9 @@ export function createOperatorsFlow() {
     edges: [
       edge('e0', 'start', 'seed'),
       edge('e1', 'seed', 'flatten'),
-      edge('e2', 'flatten', 'double'),
-      edge('e3', 'double', 'evens'),
-      edge('e4', 'evens', 'take3'),
+      edge('e2', 'flatten', 'evens'),
+      edge('e3', 'evens', 'double'),
+      edge('e4', 'double', 'take3'),
       edge('e5', 'take3', 'collect'),
       edge('e6', 'collect', 'log'),
     ],

@@ -306,6 +306,74 @@ describe('runFlowDocument', () => {
     expect(logs).not.toContain('no')
   })
 
+  test('if branches on inbound item.pass', async () => {
+    const doc: FlowDocument = {
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id: 't2-item',
+      name: 'if-item',
+      updatedAt: new Date().toISOString(),
+      nodes: [
+        {
+          id: 's',
+          type: 'manual',
+          position: { x: 0, y: 0 },
+          data: { name: 'Start', config: {} },
+        },
+        {
+          id: 'score',
+          type: 'evaluate',
+          position: { x: 0, y: 40 },
+          data: {
+            name: 'Score',
+            config: {
+              code: `async function main() {
+  return { pass: true, score: 75 }
+}`,
+            },
+          },
+        },
+        {
+          id: 'iff',
+          type: 'if',
+          position: { x: 0, y: 80 },
+          data: { name: 'If', config: { expression: 'Boolean(item?.pass)' } },
+        },
+        {
+          id: 'yes',
+          type: 'log',
+          position: { x: -80, y: 140 },
+          data: { name: 'Yes', config: { message: 'yes' } },
+        },
+        {
+          id: 'no',
+          type: 'log',
+          position: { x: 80, y: 140 },
+          data: { name: 'No', config: { message: 'no' } },
+        },
+      ],
+      edges: [
+        { id: 'e1', source: 's', target: 'score' },
+        { id: 'e2', source: 'score', target: 'iff' },
+        { id: 'e3', source: 'iff', target: 'yes', sourceHandle: 'true' },
+        { id: 'e4', source: 'iff', target: 'no', sourceHandle: 'false' },
+      ],
+    }
+    const logs: string[] = []
+    const result = await runFlowDocument(
+      doc,
+      {
+        invokeIo: async (req) => ({ id: req.id ?? '1', ok: true }),
+        onProgress: () => {},
+        onLog: (e) => logs.push(e.message),
+        control: createRunnerControl(),
+      },
+      { runId: 'run-2-item' }
+    )
+    expect(result.status).toBe('done')
+    expect(logs).toContain('yes')
+    expect(logs).not.toContain('no')
+  })
+
   test('stop cancels mid-run', async () => {
     const doc: FlowDocument = {
       schemaVersion: FLOW_SCHEMA_VERSION,
@@ -1191,6 +1259,250 @@ describe('runFlowDocument', () => {
     expect(result.status).toBe('done')
     expect(progress.some((p) => p.status === 'paused' && p.currentNodeId === 'b')).toBe(true)
     expect(progress.some((p) => p.status === 'paused' && p.currentNodeId === 'c')).toBe(true)
+  })
+
+  test('step over pauses at operator (run) nodes, not only execute nodes', async () => {
+    const doc: FlowDocument = {
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id: 't-step-ops',
+      name: 'step-over-operators',
+      updatedAt: new Date().toISOString(),
+      nodes: [
+        {
+          id: 's',
+          type: 'manual',
+          position: { x: 0, y: 0 },
+          data: { name: 'Start', config: {}, breakpoint: true },
+        },
+        {
+          id: 'seed',
+          type: 'evaluate',
+          position: { x: 200, y: 0 },
+          data: {
+            name: 'Seed',
+            inputs: [{ name: 'in' }],
+            outputs: [{ name: 'stdout' }, { name: 'error' }],
+            config: { code: 'async function main() {\n  return 1\n}' },
+          },
+        },
+        {
+          id: 'flat',
+          type: 'opConcatMap',
+          position: { x: 400, y: 0 },
+          data: {
+            name: 'Flatten',
+            inputs: [{ name: 'in' }],
+            outputs: [{ name: 'stdout' }, { name: 'error' }],
+            config: { expression: 'Array.isArray(item) ? item : [item]' },
+          },
+        },
+        {
+          id: 'double',
+          type: 'opMap',
+          position: { x: 600, y: 0 },
+          data: {
+            name: 'Double',
+            inputs: [{ name: 'in' }],
+            outputs: [{ name: 'stdout' }, { name: 'error' }],
+            config: { expression: 'Number(item) * 2' },
+          },
+        },
+        {
+          id: 'log',
+          type: 'log',
+          position: { x: 800, y: 0 },
+          data: { name: 'Log', config: { message: '{{inputs.in}}' } },
+        },
+      ],
+      edges: [
+        { id: 'e0', source: 's', target: 'seed', sourceHandle: 'stdout', targetHandle: 'in' },
+        { id: 'e1', source: 'seed', target: 'flat', sourceHandle: 'stdout', targetHandle: 'in' },
+        { id: 'e2', source: 'flat', target: 'double', sourceHandle: 'stdout', targetHandle: 'in' },
+        { id: 'e3', source: 'double', target: 'log', sourceHandle: 'stdout', targetHandle: 'in' },
+      ],
+    }
+
+    type Progress = { status: string; currentNodeId?: string | null; pauseReason?: string }
+    const progress: Progress[] = []
+    const control = createRunnerControl()
+
+    const runPromise = runFlowDocument(
+      doc,
+      {
+        invokeIo: async (req) =>
+          ({ id: req.id ?? '1', ok: true, result: null }) satisfies FlowIoResponse,
+        onProgress: (s) => {
+          if (s.status == null) return
+          progress.push({
+            status: s.status,
+            currentNodeId: s.currentNodeId,
+            pauseReason: s.pauseReason,
+          })
+        },
+        onLog: () => {},
+        control,
+      },
+      { runId: 'run-step-ops' }
+    )
+
+    const waitForPause = async (nodeId: string, reason?: string) => {
+      for (let i = 0; i < 200; i++) {
+        const last = [...progress].reverse().find((p) => p.status === 'paused')
+        if (last?.currentNodeId === nodeId && (!reason || last.pauseReason === reason)) {
+          return last
+        }
+        await new Promise((r) => setTimeout(r, 5))
+      }
+      throw new Error(
+        `timed out waiting for pause at ${nodeId}; progress=${JSON.stringify(progress)}`
+      )
+    }
+
+    await waitForPause('s', 'breakpoint')
+    control.stepOnce()
+    await waitForPause('seed', 'step')
+    control.stepOnce()
+    await waitForPause('flat', 'step')
+    control.stepOnce()
+    await waitForPause('double', 'step')
+    control.stepOnce()
+    await waitForPause('log', 'step')
+    control.resume()
+
+    const result = await runPromise
+    expect(result.status).toBe('done')
+  })
+
+  test('step over at toArray completes the operator instead of hanging', async () => {
+    const doc: FlowDocument = {
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id: 't-step-toarray',
+      name: 'step-toarray',
+      updatedAt: new Date().toISOString(),
+      nodes: [
+        {
+          id: 's',
+          type: 'manual',
+          position: { x: 0, y: 0 },
+          data: { name: 'Start', config: {}, breakpoint: true },
+        },
+        {
+          id: 'seed',
+          type: 'evaluate',
+          position: { x: 200, y: 0 },
+          data: {
+            name: 'Seed',
+            inputs: [{ name: 'in' }],
+            outputs: [{ name: 'stdout' }, { name: 'error' }],
+            config: { code: 'async function main() {\n  return [1, 2, 3, 4, 5]\n}' },
+          },
+        },
+        {
+          id: 'flat',
+          type: 'opConcatMap',
+          position: { x: 400, y: 0 },
+          data: {
+            name: 'Flatten',
+            inputs: [{ name: 'in' }],
+            outputs: [{ name: 'stdout' }, { name: 'error' }],
+            config: { expression: 'Array.isArray(item) ? item : [item]' },
+          },
+        },
+        {
+          id: 'take3',
+          type: 'opTake',
+          position: { x: 600, y: 0 },
+          data: {
+            name: 'Take 3',
+            inputs: [{ name: 'in' }],
+            outputs: [{ name: 'stdout' }, { name: 'error' }],
+            config: { count: 3 },
+          },
+        },
+        {
+          id: 'collect',
+          type: 'opToArray',
+          position: { x: 800, y: 0 },
+          data: {
+            name: 'To array',
+            inputs: [{ name: 'in' }],
+            outputs: [{ name: 'stdout' }, { name: 'error' }],
+            config: {},
+          },
+        },
+        {
+          id: 'log',
+          type: 'log',
+          position: { x: 1000, y: 0 },
+          data: { name: 'Log', config: { message: '{{inputs.in}}' } },
+        },
+      ],
+      edges: [
+        { id: 'e0', source: 's', target: 'seed', sourceHandle: 'stdout', targetHandle: 'in' },
+        { id: 'e1', source: 'seed', target: 'flat', sourceHandle: 'stdout', targetHandle: 'in' },
+        { id: 'e2', source: 'flat', target: 'take3', sourceHandle: 'stdout', targetHandle: 'in' },
+        {
+          id: 'e3',
+          source: 'take3',
+          target: 'collect',
+          sourceHandle: 'stdout',
+          targetHandle: 'in',
+        },
+        { id: 'e4', source: 'collect', target: 'log', sourceHandle: 'stdout', targetHandle: 'in' },
+      ],
+    }
+
+    type Progress = { status: string; currentNodeId?: string | null; pauseReason?: string }
+    const progress: Progress[] = []
+    const control = createRunnerControl()
+    const logs: string[] = []
+
+    const runPromise = runFlowDocument(
+      doc,
+      {
+        invokeIo: async (req) =>
+          ({ id: req.id ?? '1', ok: true, result: null }) satisfies FlowIoResponse,
+        onProgress: (s) => {
+          if (s.status == null) return
+          progress.push({
+            status: s.status,
+            currentNodeId: s.currentNodeId,
+            pauseReason: s.pauseReason,
+          })
+        },
+        onLog: (e) => logs.push(e.message),
+        control,
+      },
+      { runId: 'run-step-toarray' }
+    )
+
+    const waitForPause = async (nodeId: string) => {
+      for (let i = 0; i < 200; i++) {
+        const last = [...progress].reverse().find((p) => p.status === 'paused')
+        if (last?.currentNodeId === nodeId) return last
+        await new Promise((r) => setTimeout(r, 5))
+      }
+      throw new Error(
+        `timed out waiting for pause at ${nodeId}; progress=${JSON.stringify(progress)}`
+      )
+    }
+
+    await waitForPause('s')
+    control.stepOnce()
+    await waitForPause('seed')
+    control.stepOnce()
+    await waitForPause('flat')
+    control.stepOnce()
+    await waitForPause('take3')
+    control.stepOnce()
+    await waitForPause('collect')
+    control.stepOnce()
+    await waitForPause('log')
+    control.resume()
+
+    const result = await runPromise
+    expect(result.status).toBe('done')
+    expect(logs.some((m) => m.includes('1') && m.includes('2') && m.includes('3'))).toBe(true)
   })
 
   test('inject source emits payload without wiring from start', async () => {
