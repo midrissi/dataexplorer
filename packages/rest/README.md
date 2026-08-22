@@ -125,11 +125,12 @@ const updated = await dc.update(42, {
 // Delete
 await dc.delete(42)
 
-// Batch update
-await dc.updateMany([
+// Batch create/update — POST ?$method=entityset&$top=0 with { __ENTITIES }
+const { entities, entitySet } = await dc.updateMany([
   { __KEY: '1', salary: 80000 },
   { __KEY: '2', salary: 85000 }
 ])
+console.log(entitySet.id, entities.length)
 ```
 
 ### Entity Operations

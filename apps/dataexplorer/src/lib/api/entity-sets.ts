@@ -30,6 +30,56 @@ export async function createEntitySet(
 }
 
 /**
+ * OR together one or more cached entity sets. Releases intermediate operands and
+ * returns the surviving set (or null when none of the ids are usable).
+ */
+export async function unionEntitySets(
+  dataclassName: string,
+  sets: Array<{ id: string; uri: string }>
+): Promise<{ id: string; uri: string } | null> {
+  const unique: Array<{ id: string; uri: string }> = []
+  const seen = new Set<string>()
+  for (const set of sets) {
+    const id = set.id.trim()
+    if (!id || seen.has(id)) continue
+    seen.add(id)
+    unique.push({ id, uri: set.uri })
+  }
+  if (unique.length === 0) return null
+  const first = unique[0]
+  if (!first) return null
+  if (unique.length === 1) return first
+
+  const produced: Array<{ id: string; uri: string }> = []
+  try {
+    let current = first
+    for (let i = 1; i < unique.length; i++) {
+      const other = unique[i]
+      if (!other) continue
+      const combined = await combineEntitySets(dataclassName, {
+        entitySetId: current.id,
+        otherEntitySetId: other.id,
+        operator: 'OR',
+      })
+      if (combined.operator === 'INTERSECT') {
+        throw new Error('unionEntitySets expected OR to return an entity set')
+      }
+      const next = { id: combined.entitySetId, uri: combined.uri }
+      produced.push(next)
+      await Promise.allSettled([
+        releaseEntitySet(dataclassName, current.id),
+        releaseEntitySet(dataclassName, other.id),
+      ])
+      current = next
+    }
+    return current
+  } catch (err) {
+    await Promise.allSettled(produced.map((set) => releaseEntitySet(dataclassName, set.id)))
+    throw err
+  }
+}
+
+/**
  * Combine two cached entity sets on the same dataclass ($logicOperator + $otherCollection).
  * AND/OR/EXCEPT create a new entity set; INTERSECT returns whether they share any entity.
  */

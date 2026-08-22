@@ -12,7 +12,13 @@ import type {
 import { normalizeEntityMutationResponse } from '../utils/entity-mutation'
 import { EntityResource } from './entity.resource'
 import { EntitySetResource } from './entityset.resource'
-import { QueryBuilder } from './query-builder'
+import { type EntitySetReference, QueryBuilder } from './query-builder'
+
+/** Result of a bulk create/update that also cached the rows as an entity set. */
+export type BulkMutationResult<T extends Entity = Entity> = {
+  entities: EntityMutationResult<T>[]
+  entitySet: EntitySetReference
+}
 
 /**
  * Resource for dataclass operations
@@ -112,31 +118,59 @@ export class DataClassResource<T extends Entity = Entity> {
 
   /**
    * Update or create multiple entities at once.
-   * Uses `$asArray=true` for multi-entity posts so 4D returns every created row
-   * (without it the server returns a single entity object).
-   * When the response is a paged `__ENTITIES` collection, expands via `__ENTITYSET`.
+   * POST `/{dataClass}?$method=entityset&$top=0` with `{ __ENTITIES: [...] }` so 4D
+   * mutates the rows and returns a cached entity set of the created/updated entities.
+   * Rows are then paged from that set (`$top=0` omits them from the POST body).
    */
   async updateMany(
     entities: Array<Partial<T> & { __KEY?: string; __STAMP?: number }>
-  ): Promise<EntityMutationResult<T>[]> {
+  ): Promise<BulkMutationResult<T>> {
+    if (entities.length === 0) {
+      return {
+        entities: [],
+        entitySet: { id: '', uri: '', dataClass: this.name, count: 0 },
+      }
+    }
+
     const response = await this.http.post<
       EntityMutationResult<T>[] | EntityCollection<T> | EntityMutationResult<T>
-    >(`/${this.name}`, entities, {
-      $method: 'update',
-      // Required for multi-create: without $asArray, 4D returns only one entity.
-      $asArray: entities.length > 1,
-    })
+    >(
+      `/${this.name}`,
+      { __ENTITIES: entities },
+      {
+        $method: 'entityset',
+        $top: 0,
+      }
+    )
     const normalized = normalizeEntityMutationResponse(response)
-    const expected = entities.length
+    const uri =
+      response &&
+      typeof response === 'object' &&
+      '__ENTITYSET' in response &&
+      typeof response.__ENTITYSET === 'string'
+        ? response.__ENTITYSET
+        : ''
+    const entitySetId = normalized.entitySetId ?? ''
+    const count = normalized.total ?? entities.length
     const needsExpand =
-      Boolean(normalized.entitySetId) &&
-      (normalized.entities.length < expected ||
+      Boolean(entitySetId) &&
+      (normalized.entities.length < entities.length ||
         (normalized.total != null && normalized.entities.length < normalized.total))
 
-    if (needsExpand && normalized.entitySetId) {
-      return this.fetchAllFromEntitySet(normalized.entitySetId, normalized.total ?? expected)
+    const rows =
+      needsExpand && entitySetId
+        ? await this.fetchAllFromEntitySet(entitySetId, count)
+        : normalized.entities
+
+    return {
+      entities: rows,
+      entitySet: {
+        id: entitySetId,
+        uri: uri || (entitySetId ? `/${this.name}/$entityset/${entitySetId}` : ''),
+        dataClass: this.name,
+        count: normalized.total ?? rows.length,
+      },
     }
-    return normalized.entities
   }
 
   /** Page through a server entity set until all rows (or `expectedTotal`) are loaded. */

@@ -33,7 +33,7 @@ export {
   type FunctionCallOptions,
 } from './operations/functions'
 // Resources
-export { DataClassResource } from './resources/dataclass.resource'
+export { type BulkMutationResult, DataClassResource } from './resources/dataclass.resource'
 export { EntityResource } from './resources/entity.resource'
 export { EntitySetResource } from './resources/entityset.resource'
 export {

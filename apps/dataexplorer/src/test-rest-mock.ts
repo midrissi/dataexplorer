@@ -116,12 +116,39 @@ export const mockCombineToEntitySet = mock(() =>
   })
 )
 export const mockEntitySetIntersects = mock(() => Promise.resolve(true))
-export const mockDataclassUpdateMany = mock(() =>
-  Promise.resolve([
-    { __KEY: '1', name: 'Updated' },
-    { __KEY: '2', name: 'Updated' },
-  ])
-)
+export function mockBulkMutationResult(
+  entities: Array<Record<string, unknown>>,
+  entitySetId = 'mock-created-set-id'
+) {
+  return {
+    entities,
+    entitySet: {
+      id: entitySetId,
+      uri: `http://test/rest/Employee/$entityset/${entitySetId}`,
+      dataClass: 'Employee',
+      count: entities.length,
+    },
+  }
+}
+
+export function defaultDataclassUpdateManyImpl(entities: unknown[] = []) {
+  const rows = Array.isArray(entities)
+    ? (entities as Array<Record<string, unknown>>).map((entity, index) => ({
+        __KEY: entity.__KEY != null ? String(entity.__KEY) : String(index + 1),
+        ...entity,
+      }))
+    : []
+  const resolved =
+    rows.length > 0
+      ? rows
+      : [
+          { __KEY: '1', name: 'Updated' },
+          { __KEY: '2', name: 'Updated' },
+        ]
+  return Promise.resolve(mockBulkMutationResult(resolved))
+}
+
+export const mockDataclassUpdateMany = mock(defaultDataclassUpdateManyImpl)
 
 function createChainable(
   impl: () => Promise<unknown>,
