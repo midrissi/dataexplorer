@@ -6,6 +6,7 @@ import { ChatActivityTimeline } from './ChatActivityTimeline'
 import { ChatMarkdown } from './ChatMarkdown'
 import { ChatMessageWidgets } from './ChatMessageWidgets'
 import { ChatReplySuggestions } from './ChatReplySuggestions'
+import { isWidgetActivityStep } from './is-widget-activity-step'
 
 export function ChatAssistantMessage({
   message,
@@ -20,22 +21,34 @@ export function ChatAssistantMessage({
 }) {
   const { t } = useTranslation()
   const steps = message.activity ?? []
+  const hasReplyBody = Boolean(message.content) || steps.some(isWidgetActivityStep)
 
   return (
-    <div className="group relative space-y-2 border-border/80 border-l pl-2.5">
+    <div className="group relative space-y-2">
       {message.streaming && !message.content && steps.length === 0 ? (
-        <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
-          <Loader2 className="h-3 w-3 animate-spin" />
+        <div className="flex items-center gap-1.5 rounded-md border border-border/60 bg-muted/20 px-3 py-2 text-muted-foreground text-xs">
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
           {t('assistant.chat.thinking')}
         </div>
       ) : null}
       {steps.length > 0 ? (
         <ChatActivityTimeline steps={steps} streaming={message.streaming} />
       ) : null}
-      <ChatMessageWidgets steps={steps} />
-      {message.content ? (
-        <div className={cn('text-[13px] text-foreground', message.isError && 'text-destructive')}>
-          <ChatMarkdown content={message.content} />
+      {hasReplyBody ? (
+        <div
+          className={cn(
+            'overflow-hidden rounded-md border border-border/70 bg-card px-3 py-2.5 shadow-xs',
+            message.isError && 'border-destructive/40'
+          )}
+        >
+          <ChatMessageWidgets steps={steps} />
+          {message.content ? (
+            <div
+              className={cn('text-[13px] text-foreground', message.isError && 'text-destructive')}
+            >
+              <ChatMarkdown content={message.content} />
+            </div>
+          ) : null}
         </div>
       ) : null}
       {message.replySuggestions ? (
@@ -48,11 +61,11 @@ export function ChatAssistantMessage({
         {message.content ? (
           <ClickToCopy
             value={message.content}
-            className="inline-flex h-6 w-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
             tooltipLabel={t('assistant.chat.copy')}
             tooltipCopiedLabel={t('assistant.chat.copied')}
           >
-            <Copy className="h-3 w-3" />
+            <Copy className="h-3.5 w-3.5" />
           </ClickToCopy>
         ) : null}
         {onRetry ? (

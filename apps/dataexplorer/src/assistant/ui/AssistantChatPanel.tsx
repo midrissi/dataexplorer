@@ -1,4 +1,4 @@
-import { Button, ScrollArea } from '@4d/ui'
+import { Button } from '@4d/ui'
 import {
   useAssistant,
   useAssistantActions,
@@ -16,7 +16,7 @@ import {
   runAssistantChatCommand,
   splitMessagesForCompaction,
 } from '@4djs/assistant/core'
-import { Eraser, Loader2, Sparkles } from 'lucide-react'
+import { Eraser, Loader2, Settings2, Sparkles } from 'lucide-react'
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { subscribeAssistantLlmSettingsSaved } from '~/hooks/useAssistantLlmConfigured'
 import { useTranslation } from '~/i18n'
@@ -25,6 +25,7 @@ import { ChatComposer } from './ChatComposer'
 import { ChatEmptyState } from './ChatEmptyState'
 import { ChatHeaderIconButton } from './ChatHeaderIconButton'
 import { ChatLlmSetupBanner } from './ChatLlmSetupBanner'
+import { ChatMessageScroll } from './ChatMessageScroll'
 import { ChatModelSelect } from './ChatModelSelect'
 import { ChatPanelHeader } from './ChatPanelHeader'
 import { ChatUserMessage } from './ChatUserMessage'
@@ -60,6 +61,7 @@ export function AssistantChatPanel({
   const [input, setInput] = useState('')
   const [commandError, setCommandError] = useState<string | null>(null)
   const [usageOpen, setUsageOpen] = useState(false)
+  const [scrollToBottomKey, setScrollToBottomKey] = useState(0)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   const visible = useMemo(() => visibleChatMessages(messages), [messages])
@@ -69,6 +71,14 @@ export function AssistantChatPanel({
   const streaming = composerStreaming || contextCompacting
   const lastErrorId = [...visible].reverse().find((message) => message.isError)?.id ?? null
   const showEmpty = visible.length === 0 && !chatLoading && !isStreaming
+  const lastVisible = visible[visible.length - 1]
+  const scrollDependencyKey = [
+    visible.length,
+    lastVisible?.id ?? '',
+    lastVisible?.content.length ?? 0,
+    lastVisible?.streaming ? '1' : '0',
+    lastVisible?.activity?.map((step) => `${step.id}:${step.status}`).join(',') ?? '',
+  ].join(':')
 
   const listTools = useMemo(() => {
     if (config.listTools) return config.listTools
@@ -146,6 +156,7 @@ export function AssistantChatPanel({
 
     setCommandError(null)
     setInput('')
+    setScrollToBottomKey((key) => key + 1)
     await sendChat(text)
   }
 
@@ -219,6 +230,12 @@ export function AssistantChatPanel({
           actions={
             <>
               <ChatModelSelect />
+              <ChatHeaderIconButton
+                label={t('assistant.chat.openLlmSettings')}
+                onClick={onOpenLlmSettings}
+              >
+                <Settings2 className="h-3.5 w-3.5" aria-hidden />
+              </ChatHeaderIconButton>
               {showUsage ? (
                 <ContextUsageButton usage={llmUsage} open={usageOpen} onOpenChange={setUsageOpen} />
               ) : null}
@@ -243,7 +260,7 @@ export function AssistantChatPanel({
         />
       ) : null}
 
-      <ScrollArea className="min-h-0 flex-1">
+      <ChatMessageScroll dependencyKey={scrollDependencyKey} scrollToBottomKey={scrollToBottomKey}>
         <div className="space-y-3 px-3 py-3">
           {compactSummary ? (
             <CompactedContextBanner
@@ -285,7 +302,7 @@ export function AssistantChatPanel({
             </p>
           ) : null}
         </div>
-      </ScrollArea>
+      </ChatMessageScroll>
 
       <footer className="shrink-0 space-y-2 border-border border-t bg-muted/10 px-3 py-2">
         {!llmEnabled && !hasLlmSetupInChat ? (
