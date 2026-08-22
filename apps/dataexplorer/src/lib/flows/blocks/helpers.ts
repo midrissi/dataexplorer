@@ -1,5 +1,6 @@
 /** Shared helpers for block execute handlers (avoid circular imports with runner). */
 
+import { resolveEnvTemplates } from '~/lib/env/resolve'
 import type { FlowBlockHost } from './types'
 
 export function tryParseJson(text: string): unknown {
@@ -78,4 +79,23 @@ export function coerceToIterable(value: unknown): unknown[] | null {
     }
   }
   return null
+}
+
+/**
+ * Repeat count for create/generate. Templates are resolved first so
+ * `{{$faker.number.int | min:1 | max:20}}` can produce a random amount.
+ */
+export function resolveRepeatCount(
+  raw: number | string | undefined,
+  resolveStr: (s: string) => string,
+  fallback = 1
+): number {
+  let resolved: unknown = typeof raw === 'string' ? resolveStr(raw).trim() : raw
+  if (typeof resolved === 'string' && resolved.includes('{{')) {
+    resolved = resolveEnvTemplates(resolved, {}).text.trim()
+  }
+  if (resolved === '' || resolved == null) return fallback
+  const n = typeof resolved === 'number' ? resolved : Number(resolved)
+  if (!Number.isFinite(n)) return fallback
+  return Math.max(1, Math.floor(n))
 }

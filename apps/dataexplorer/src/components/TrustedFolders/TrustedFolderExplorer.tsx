@@ -33,6 +33,7 @@ import { useTranslation } from '~/i18n'
 import {
   attachFileStats,
   countDirKinds,
+  filterDirEntriesByAccept,
   formatDirListingSummary,
   getTrustedFolderFsAPI,
   joinTrustedPath,
@@ -53,11 +54,15 @@ export function TrustedFolderExplorer({
   onPickFile,
   pickLabel,
   showPickAction = true,
+  showPreview = true,
+  accept,
 }: {
   folder: TrustedFolder
   onPickFile?: (entry: TrustedFolderDirEntry) => void
   pickLabel?: string
   showPickAction?: boolean
+  showPreview?: boolean
+  accept?: string
 }) {
   const { t } = useTranslation()
   const revision = useTrustedFoldersStore((s) => s.revision)
@@ -195,15 +200,19 @@ export function TrustedFolderExplorer({
 
   const filteredRoot = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return rootEntries
-    return rootEntries.filter((entry) => entry.name.toLowerCase().includes(q))
-  }, [query, rootEntries])
+    const listed = q
+      ? rootEntries.filter((entry) => entry.name.toLowerCase().includes(q))
+      : rootEntries
+    return filterDirEntriesByAccept(listed, accept)
+  }, [accept, query, rootEntries])
 
   const filteredDir = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return dirEntries
-    return dirEntries.filter((entry) => entry.name.toLowerCase().includes(q))
-  }, [dirEntries, query])
+    const listed = q
+      ? dirEntries.filter((entry) => entry.name.toLowerCase().includes(q))
+      : dirEntries
+    return filterDirEntriesByAccept(listed, accept)
+  }, [accept, dirEntries, query])
 
   const crumbs = useMemo(() => {
     if (!currentDirRel) return []
@@ -415,7 +424,9 @@ export function TrustedFolderExplorer({
               ))}
             </div>
             {viewMode === 'icons' && listingSummary ? (
-              <span className="shrink-0 text-[11px] text-muted-foreground">{listingSummary}</span>
+              <span className="min-w-0 truncate text-right text-[11px] text-muted-foreground">
+                {listingSummary}
+              </span>
             ) : null}
           </nav>
         ) : null}
@@ -494,30 +505,34 @@ export function TrustedFolderExplorer({
           )}
         </ScrollArea>
       </div>
-      <ResizableHandle
-        className="hidden md:flex"
-        onResize={(delta) => {
-          const next = clampPreviewWidth(previewWidth - delta)
-          setPreviewWidth(next)
-          persistPreviewWidth(next)
-        }}
-        onDoubleClick={() => {
-          setPreviewWidth(224)
-          persistPreviewWidth(224)
-        }}
-      />
-      <aside
-        className="hidden min-h-0 shrink-0 flex-col overflow-hidden md:flex"
-        style={{ width: previewWidth }}
-      >
-        <TrustedFolderPreviewPane
-          folder={folder}
-          selected={selected}
-          onPickFile={onPickFile}
-          pickLabel={pickLabel}
-          showPickAction={showPickAction}
-        />
-      </aside>
+      {showPreview ? (
+        <>
+          <ResizableHandle
+            className="hidden md:flex"
+            onResize={(delta) => {
+              const next = clampPreviewWidth(previewWidth - delta)
+              setPreviewWidth(next)
+              persistPreviewWidth(next)
+            }}
+            onDoubleClick={() => {
+              setPreviewWidth(224)
+              persistPreviewWidth(224)
+            }}
+          />
+          <aside
+            className="hidden min-h-0 shrink-0 flex-col overflow-hidden md:flex"
+            style={{ width: previewWidth }}
+          >
+            <TrustedFolderPreviewPane
+              folder={folder}
+              selected={selected}
+              onPickFile={onPickFile}
+              pickLabel={pickLabel}
+              showPickAction={showPickAction}
+            />
+          </aside>
+        </>
+      ) : null}
     </div>
   )
 }

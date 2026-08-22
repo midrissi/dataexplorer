@@ -15,11 +15,15 @@ function parseStructuredValue(value: string): unknown | null {
   }
 }
 
+function isFakerImagePreviewKey(key: string): boolean {
+  return key.startsWith('$faker.image.') || key === '$faker.company.logo'
+}
+
 function imagePreviewForSuggestion(
   key: string,
   value: string
 ): { src: string; external: boolean } | null {
-  if (!key.startsWith('$faker.image.')) return null
+  if (!isFakerImagePreviewKey(key)) return null
   if (/^data:image\/[a-z0-9.+-]+(?:;[^,]*)?,/i.test(value)) {
     return { src: value, external: false }
   }

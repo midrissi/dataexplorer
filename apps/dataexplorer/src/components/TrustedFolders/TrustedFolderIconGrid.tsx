@@ -111,6 +111,7 @@ export function TrustedFolderIconGrid({
           isTabStop={index === tabStopIndex}
           onSelect={onSelect}
           onOpenDirectory={onOpenDirectory}
+          onPickFile={onPickFile}
         />
       ))}
     </div>

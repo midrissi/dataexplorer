@@ -18,12 +18,14 @@ export function TrustedFolderIconTile({
   isTabStop,
   onSelect,
   onOpenDirectory,
+  onPickFile,
 }: {
   entry: TrustedFolderDirEntry
   selected: boolean
   isTabStop: boolean
   onSelect: (entry: TrustedFolderDirEntry) => void
   onOpenDirectory: (entry: TrustedFolderDirEntry) => void
+  onPickFile?: (entry: TrustedFolderDirEntry) => void
 }) {
   const { t } = useTranslation()
   const isDir = entry.kind === 'directory'
@@ -47,6 +49,7 @@ export function TrustedFolderIconTile({
       onClick={() => onSelect(entry)}
       onDoubleClick={() => {
         if (isDir) onOpenDirectory(entry)
+        else if (onPickFile) onPickFile(entry)
         else onSelect(entry)
       }}
     >

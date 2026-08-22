@@ -22,6 +22,7 @@ import {
   Ban,
   Circle,
   CircleDot,
+  Copy,
   Info,
   Loader2,
   MoreHorizontal,
@@ -378,6 +379,10 @@ function NodeHoverActions({
           </DropdownMenuItem>
           {isBoundary ? null : (
             <>
+              <DropdownMenuItem className="gap-2" onSelect={() => actions.duplicateNode(nodeId)}>
+                <Copy className="h-3.5 w-3.5" />
+                {t('flows.duplicateNode')}
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive"

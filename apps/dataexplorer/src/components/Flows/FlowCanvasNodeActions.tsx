@@ -3,6 +3,7 @@ import { createContext, type ReactNode, useContext } from 'react'
 export type FlowCanvasNodeActions = {
   setNodeDisabled: (nodeId: string, disabled: boolean) => void
   setNodeBreakpoint: (nodeId: string, breakpoint: boolean) => void
+  duplicateNode: (nodeId: string) => void
   requestDeleteNode: (nodeId: string) => void
 }
 

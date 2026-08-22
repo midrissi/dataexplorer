@@ -128,20 +128,29 @@ export function isTextPreviewableFileName(fileName: string): boolean {
 
 export const TEXT_PREVIEW_MAX_BYTES = 16_384
 export const TEXT_PREVIEW_MAX_LINES = 12
+/** Skip in-app text/CSV/JSON preview (and the file read) above this size. */
+export const TEXT_PREVIEW_MAX_FILE_BYTES = 128 * 1024
 
-/** Decode a UTF-8 byte prefix into the first `maxLines` lines for a preview pane. */
+export function isTooLargeForTextPreview(size: number | undefined): boolean {
+  return typeof size === 'number' && Number.isFinite(size) && size > TEXT_PREVIEW_MAX_FILE_BYTES
+}
+
+/** Decode a UTF-8 byte prefix into the first `maxLines` lines for a preview pane.
+ * Pass `maxLines: 0` to keep every line in the byte window (needed for JSON/CSV parse).
+ */
 export function textPreviewFromBytes(
   bytes: Uint8Array,
   options?: { maxBytes?: number; maxLines?: number }
 ): { text: string; truncated: boolean; lineCount: number } {
   const maxBytes = options?.maxBytes ?? TEXT_PREVIEW_MAX_BYTES
   const maxLines = options?.maxLines ?? TEXT_PREVIEW_MAX_LINES
+  const unlimitedLines = !Number.isFinite(maxLines) || maxLines <= 0
   const truncatedByBytes = bytes.byteLength > maxBytes
   const slice = truncatedByBytes ? bytes.subarray(0, maxBytes) : bytes
   let text = new TextDecoder('utf-8', { fatal: false }).decode(slice)
   if (text.charCodeAt(0) === 0xfeff) text = text.slice(1)
   const lines = text.split(/\r\n|\n|\r/)
-  const truncatedByLines = lines.length > maxLines
+  const truncatedByLines = !unlimitedLines && lines.length > maxLines
   const shown = truncatedByLines ? lines.slice(0, maxLines) : lines
   // Drop a trailing incomplete line when we cut mid-file by bytes.
   if (truncatedByBytes && !truncatedByLines && shown.length > 1) {

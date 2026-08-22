@@ -14,13 +14,18 @@ describe('flowEdgeMidpointMode', () => {
     )
   })
 
-  test('shows insert while a palette block is dragging', () => {
-    expect(flowEdgeMidpointMode({ hovered: false, paletteDragging: true, dropReady: false })).toBe(
-      'insert'
-    )
-    expect(flowEdgeMidpointMode({ hovered: true, paletteDragging: true, dropReady: false })).toBe(
-      'insert'
-    )
+  test('shows insert on the targeted edge while a palette block is dragging', () => {
+    expect(
+      flowEdgeMidpointMode({ hovered: false, paletteDragging: true, dropReady: false })
+    ).toBeNull()
+    expect(
+      flowEdgeMidpointMode({
+        hovered: true,
+        paletteDragging: true,
+        dropReady: false,
+        insertTargeted: true,
+      })
+    ).toBe('insert')
   })
 
   test('keeps insert while the drop target is armed', () => {

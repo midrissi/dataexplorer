@@ -66,6 +66,7 @@ describe('flow block registry', () => {
   test('timing block is in the palette', () => {
     expect(getFlowBlock('timing')?.palette).not.toBe(false)
     expect(listPaletteBlocks().map((b) => b.type)).toContain('timing')
+    expect(listPaletteBlocks().map((b) => b.type)).toContain('repeatEach')
   })
 
   test('RxJS delay is hidden from the palette (logic Delay covers wait)', () => {

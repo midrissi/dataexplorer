@@ -30,6 +30,10 @@ const FIELD_SYNONYMS: readonly SynonymRule[] = [
   { test: /^street$|^address$|^streetaddress$/, keys: ['$faker.location.streetAddress'] },
   { test: /^zip$|^zipcode$|^postal$|^postcode$/, keys: ['$faker.location.zipCode'] },
   { test: /^company$|^org$|^organization$/, keys: ['$faker.company.name'] },
+  {
+    test: /^logo$|^companylogo$|^brandlogo$|^logotype$/,
+    keys: ['$faker.company.logo'],
+  },
   { test: /^job$|^jobtitle$|^title$|^role$/, keys: ['$faker.person.jobTitle'] },
   { test: /^url$|^website$|^homepage$/, keys: ['$faker.internet.url'] },
   { test: /^password$|^passwd$|^secret$/, keys: ['$faker.internet.password'] },
@@ -197,6 +201,9 @@ export function proposeFieldTemplateKeys(hint: FieldTemplateHint): string[] {
   }
   if (tokens.includes('last') && tokens.includes('name')) {
     bump('$faker.person.lastName', 180)
+  }
+  if (tokens.includes('company') && tokens.includes('logo')) {
+    bump('$faker.company.logo', 180)
   }
 
   for (const key of typeDefaultKeys(hint.type)) {

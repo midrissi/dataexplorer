@@ -210,7 +210,7 @@ export function EmptyPanel({
         {action ? (
           <div
             className={cn(
-              'flex flex-wrap items-center justify-center gap-2',
+              'flex w-full flex-wrap items-center justify-center gap-2',
               isSm ? 'mt-3' : 'mt-4'
             )}
           >

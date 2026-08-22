@@ -7,6 +7,8 @@
  */
 
 import { fakerEN as faker } from '@faker-js/faker'
+import { generateCompanyLogoDataUri } from './company-logo'
+import { generatePersonPortraitDataUri } from './person-portrait'
 
 export type DynamicGenerateOptions = {
   gender?: 'female' | 'male'
@@ -123,7 +125,7 @@ function stringifyFakerResult(value: unknown): string | undefined {
   }
 }
 
-function listModuleMethods(moduleValue: object): string[] {
+function listModuleMethods(moduleName: string, moduleValue: object): string[] {
   const names = new Set<string>()
   for (const name of Object.keys(moduleValue)) {
     if (name.startsWith('_')) continue
@@ -136,6 +138,9 @@ function listModuleMethods(moduleValue: object): string[] {
       if (typeof (moduleValue as Record<string, unknown>)[name] === 'function') names.add(name)
     }
     proto = Object.getPrototypeOf(proto)
+  }
+  for (const extra of Object.keys(CUSTOM_FAKER_METHODS[moduleName] ?? {})) {
+    names.add(extra)
   }
   return [...names].sort((a, b) => a.localeCompare(b))
 }
@@ -156,6 +161,15 @@ const DEPRECATED_FAKER_METHODS: Readonly<Record<string, ReadonlySet<string>>> = 
   image: new Set(['urlLoremFlickr']),
 }
 
+const CUSTOM_FAKER_METHODS: Readonly<
+  Record<string, Readonly<Record<string, (options?: DynamicGenerateOptions) => string>>>
+> = {
+  company: { logo: () => generateCompanyLogoDataUri(faker) },
+  image: {
+    personPortrait: (options) => generatePersonPortraitDataUri(faker, options?.gender),
+  },
+}
+
 function resolveFakerMethodName(moduleName: string, methodName: string): string {
   return FAKER_METHOD_ALIASES[moduleName]?.[methodName] ?? methodName
 }
@@ -164,9 +178,15 @@ function getFakerMethod(
   moduleName: string,
   methodName: string
 ): ((...args: unknown[]) => unknown) | undefined {
+  const resolvedName = resolveFakerMethodName(moduleName, methodName)
+  const custom =
+    CUSTOM_FAKER_METHODS[moduleName]?.[resolvedName] ??
+    CUSTOM_FAKER_METHODS[moduleName]?.[methodName]
+  if (custom) {
+    return (...args: unknown[]) => custom(args[0] as DynamicGenerateOptions | undefined)
+  }
   const mod = getFakerModule(moduleName)
   if (!mod) return undefined
-  const resolvedName = resolveFakerMethodName(moduleName, methodName)
   const fn = (mod as Record<string, unknown>)[resolvedName]
   return typeof fn === 'function' ? (fn as (...args: unknown[]) => unknown).bind(mod) : undefined
 }
@@ -258,6 +278,11 @@ export function invokeFakerPath(key: string, options?: DynamicGenerateOptions): 
   if (!match) return undefined
   const moduleName = match[1] ?? ''
   const methodName = match[2] ?? ''
+  const resolvedName = resolveFakerMethodName(moduleName, methodName)
+  const custom =
+    CUSTOM_FAKER_METHODS[moduleName]?.[resolvedName] ??
+    CUSTOM_FAKER_METHODS[moduleName]?.[methodName]
+  if (custom) return custom(options)
   const fn = getFakerMethod(moduleName, methodName)
   if (!fn) return undefined
   const args = buildFakerCallArgs(moduleName, methodName, options)
@@ -275,7 +300,7 @@ function enumerateFakerPathDefs(): DynamicEnvVarDef[] {
   for (const moduleName of FAKER_MODULES) {
     const mod = getFakerModule(moduleName)
     if (!mod) continue
-    for (const methodName of listModuleMethods(mod)) {
+    for (const methodName of listModuleMethods(moduleName, mod)) {
       if (DEPRECATED_FAKER_METHODS[moduleName]?.has(methodName)) continue
       const key = `$faker.${moduleName}.${methodName}`
       defs.push(
@@ -373,7 +398,7 @@ export function listFakerModules(): readonly FakerModuleName[] {
 export function listFakerModuleMethods(moduleName: string): string[] {
   const mod = getFakerModule(moduleName)
   if (!mod) return []
-  return listModuleMethods(mod)
+  return listModuleMethods(moduleName, mod)
 }
 
 /** @internal Exported for tests — Faker module names used by the path API. */

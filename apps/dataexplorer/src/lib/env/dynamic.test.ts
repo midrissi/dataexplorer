@@ -49,6 +49,20 @@ describe('dynamic env vars', () => {
     expect(resolveDynamicEnvVar('$faker.image.urlLoremFlickr')).toBeTruthy()
   })
 
+  it('resolves custom $faker.company.logo as an SVG data URI', () => {
+    expect(listDynamicEnvVarKeys()).toContain('$faker.company.logo')
+    expect(isFakerPathKey('$faker.company.logo')).toBe(true)
+    const uri = resolveDynamicEnvVar('$faker.company.logo')
+    expect(uri).toMatch(/^data:image\/svg\+xml;base64,/)
+    if (!uri) return
+    const comma = uri.indexOf(',')
+    const svg = Buffer.from(uri.slice(comma + 1), 'base64').toString('utf8')
+    expect(svg).toContain('<svg')
+    expect(svg).toMatch(/<text[^>]*>[A-Z0-9]{1,2}<\/text>/)
+    expect(svg).toContain('text-anchor="middle"')
+    expect(svg).toContain('dy="0.36em"')
+  })
+
   it('resolves clock aliases', () => {
     expect(isDynamicEnvVar('$timestamp')).toBe(true)
     const ts = resolveDynamicEnvVar('$timestamp')
@@ -123,9 +137,9 @@ describe('dynamic env vars', () => {
       expect(fakerFemale?.length).toBeGreaterThan(0)
       expect(fakerMale?.length).toBeGreaterThan(0)
     }
-    expect(resolveDynamicEnvVar('$faker.image.personPortrait', { gender: 'female' })).toContain(
-      '/female/'
-    )
+    const portrait = resolveDynamicEnvVar('$faker.image.personPortrait', { gender: 'female' })
+    expect(portrait).toContain('data:image/svg+xml')
+    expect(atob(portrait?.split(',')[1] ?? '')).toContain('data-gender="female"')
   })
 
   it('honors int between options on faker.number.int', () => {

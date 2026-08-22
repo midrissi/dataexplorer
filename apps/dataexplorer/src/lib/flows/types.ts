@@ -26,6 +26,7 @@ export type BuiltinFlowNodeType =
   | 'purge'
   | 'csv'
   | 'set'
+  | 'repeatEach'
   | 'file'
   | 'if'
   | 'delay'
@@ -286,6 +287,17 @@ export type HttpConfig = {
   disabledBuiltInHeaders?: string[]
 }
 
+export type GenerateZipSpec = {
+  /** Stable inspector row id (optional; ignored at runtime). */
+  id?: string
+  /** Attribute on the new row (usually an FK). */
+  field: string
+  /** Binding path to a parent entity list, e.g. `nodes.addr_hq.stdout.entities`. */
+  from: string
+  /** Parent attribute to copy (default `ID`, with `__KEY` fallback). */
+  attr?: string
+}
+
 export type CreateConfig = {
   dataClass: string
   fields?: Record<string, unknown>
@@ -295,6 +307,13 @@ export type CreateConfig = {
    * e.g. `{{inputs.in}}`). When set, takes precedence over repeating `fields` × `count`.
    */
   entities?: Record<string, unknown>[] | string
+  /** Row `i` copies `entities[i][attr]` onto `field` (same length; sets count when present). */
+  zip?: GenerateZipSpec[]
+}
+
+export type RepeatEachConfig = {
+  /** Times to repeat each inbound item (number or template, resolved per parent). */
+  count?: number | string
 }
 
 /** Import a trusted-folder CSV into a dataclass (dataInit `$rel_*` headers). */
@@ -457,6 +476,7 @@ export const BUILTIN_FLOW_NODE_TYPES: BuiltinFlowNodeType[] = [
   'purge',
   'csv',
   'set',
+  'repeatEach',
   'file',
   'if',
   'delay',

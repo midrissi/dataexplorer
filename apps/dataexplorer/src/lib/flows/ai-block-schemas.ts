@@ -77,7 +77,7 @@ export const FLOW_BLOCK_CONFIG_SCHEMAS: Record<string, FlowBlockConfigSchema> = 
   },
   generate: {
     recipe:
-      '{ dataClass, fields: { [every writable attr]: "{{$faker…}}" | "{{$pick|from:ds.Class.Attr}}" }, count }. Fill ALL suggestedTemplate attrs from @flows/dataclasses.',
+      '{ dataClass, fields: { [every writable attr]: "{{$faker…}}" | "{{$pick|from:ds.Class.Attr}}" }, count?, zip?: [{ field, from, attr? }] }. Fill ALL suggestedTemplate attrs from @flows/dataclasses.',
     example: {
       dataClass: 'ChildClass',
       fields: {
@@ -89,10 +89,11 @@ export const FLOW_BLOCK_CONFIG_SCHEMAS: Record<string, FlowBlockConfigSchema> = 
     },
     notes: [
       'Call @flows/dataclasses first and copy every attribute that has suggestedTemplate.',
+      'Sequential parent FK (N children per parent): generate parents → repeatEach → generate children with zip field/from (not $pick).',
       'Random parent FK: {{$pick|from:ds.<Parent>.<PkAttr>}}. Do NOT invent a for-loop for that.',
-      'Wire parent generate → this generate so $pick can load values.',
+      'Wire parent generate → this generate so $pick can load values, or zip from nodes.<id>.stdout.entities.',
       'Skip primary key, autosequence, readOnly, relation objects.',
-      'Image → {{$faker.image.personPortrait}}; date/birthdate → {{$faker.date.birthdate}}.',
+      'Image → {{$faker.image.personPortrait}}; logo → {{$faker.company.logo}}; date/birthdate → {{$faker.date.birthdate}}.',
     ],
   },
   update: {
@@ -143,6 +144,15 @@ export const FLOW_BLOCK_CONFIG_SCHEMAS: Record<string, FlowBlockConfigSchema> = 
     recipe: '{ ms }',
     example: { ms: 500 },
     keyAliases: { delay: 'ms', seconds: 'ms', timeout: 'ms' },
+  },
+  repeatEach: {
+    recipe:
+      '{ count } — inbound list (wired in). Repeats each parent N times; stdout is the flattened list. Resolve count per parent (faker templates re-roll).',
+    example: { count: '{{$faker.number.int | between:10,50}}' },
+    notes: [
+      'CPU-only. Do not put create inside for/opConcatMap — generate zip after this instead.',
+      'Wire generate companies → repeatEach → generate staff addresses / employees.',
+    ],
   },
   inject: {
     recipe:

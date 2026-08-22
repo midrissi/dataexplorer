@@ -16,6 +16,7 @@ export function SavedListRow({
   meta,
   favourite,
   editing = false,
+  extraActions,
   onEdit,
   editLabel,
   onDuplicate,
@@ -45,6 +46,7 @@ export function SavedListRow({
   }
   /** Replace the open-button with a static row so an inline rename field can sit in `primary`. */
   editing?: boolean
+  extraActions?: ReactNode
   onEdit?: () => void
   editLabel?: string
   onDuplicate?: () => void
@@ -66,13 +68,22 @@ export function SavedListRow({
   const mobile = isMobileShell()
   const hasActions =
     !editing &&
-    Boolean(onEdit || onDuplicate || copyJsonValue != null || onExport || favourite || onRemove)
+    Boolean(
+      extraActions ||
+        onEdit ||
+        onDuplicate ||
+        copyJsonValue != null ||
+        onExport ||
+        favourite ||
+        onRemove
+    )
 
   const actionBtn = mobile ? 'h-9 w-9' : 'h-5 w-5'
   const actionIcon = mobile ? 'h-3.5 w-3.5' : 'h-3 w-3'
 
   const actions = (
     <>
+      {extraActions}
       {onEdit ? (
         <Button
           variant="ghost"
@@ -240,14 +251,18 @@ export function SavedListRow({
       {editing ? (
         <div className={titleClass}>{title}</div>
       ) : (
-        <button
-          type="button"
-          className={cn(titleClass, 'text-left')}
-          onClick={(event) => onOpen(event)}
-          title={primaryTitle}
-        >
-          {title}
-        </button>
+        <div className={cn(titleClass, 'relative')}>
+          <button
+            type="button"
+            className="absolute inset-0 z-0"
+            onClick={(event) => onOpen(event)}
+            title={primaryTitle}
+            aria-label={primaryTitle}
+          />
+          <div className="pointer-events-none relative z-1 flex min-w-0 flex-1 items-center gap-2 [&_button]:pointer-events-auto">
+            {title}
+          </div>
+        </div>
       )}
 
       {meta ? <span className="flex shrink-0 items-center gap-1">{meta}</span> : null}

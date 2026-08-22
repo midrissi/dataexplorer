@@ -19,6 +19,11 @@ import {
   peekFlowNodeDragType,
   subscribeFlowNodeDrag,
 } from '~/lib/flows/create-node'
+import {
+  peekNodeMoveInsertActive,
+  peekPaletteInsertHover,
+  subscribePaletteInsertHover,
+} from '~/lib/flows/palette-insert-hover'
 import { useFlowCanvasEdgeHover, useIsFlowCanvasEdgeHovered } from './FlowCanvasEdgeHover'
 import { flowEdgeMidpointMode } from './flow-edge-midpoint'
 import { getFlowEdgePath } from './flow-edge-path'
@@ -29,6 +34,21 @@ function usePaletteDragging(): boolean {
     () => Boolean(peekFlowNodeDragType()),
     () => false
   )
+}
+
+function usePaletteInsertHover(edgeId: string): { clientX: number; clientY: number } | null {
+  return useSyncExternalStore(
+    subscribePaletteInsertHover,
+    () => {
+      const hover = peekPaletteInsertHover()
+      return hover?.edgeId === edgeId ? hover : null
+    },
+    () => null
+  )
+}
+
+function useNodeMoveInsertActive(): boolean {
+  return useSyncExternalStore(subscribePaletteInsertHover, peekNodeMoveInsertActive, () => false)
 }
 
 function FlowCanvasEdgeComponent({
@@ -45,11 +65,14 @@ function FlowCanvasEdgeComponent({
   interactionWidth,
 }: EdgeProps) {
   const { t } = useTranslation()
-  const { deleteElements } = useReactFlow()
+  const { deleteElements, screenToFlowPosition } = useReactFlow()
   const { setHoveredEdgeId, cancelClearHoveredEdgeId, clearHoveredEdgeIdSoon } =
     useFlowCanvasEdgeHover()
   const hovered = useIsFlowCanvasEdgeHovered(id)
   const paletteDragging = usePaletteDragging()
+  const nodeMoveInsert = useNodeMoveInsertActive()
+  const insertDragging = paletteDragging || nodeMoveInsert
+  const insertHover = usePaletteInsertHover(id)
   const [dropReady, setDropReady] = useState(false)
   const [edgePath, labelX, labelY] = getFlowEdgePath({
     sourceX,
@@ -59,9 +82,18 @@ function FlowCanvasEdgeComponent({
     sourcePosition,
     targetPosition,
   })
-  const highlighted = Boolean(selected || hovered || paletteDragging)
-  const insertHot = dropReady || (paletteDragging && hovered)
-  const midpointMode = flowEdgeMidpointMode({ hovered, paletteDragging, dropReady })
+  const insertTargeted = dropReady || Boolean(insertHover)
+  const highlighted = Boolean(selected || hovered || insertDragging || insertTargeted)
+  const insertHot = insertTargeted
+  const midpointMode = flowEdgeMidpointMode({
+    hovered,
+    paletteDragging: insertDragging,
+    dropReady,
+    insertTargeted,
+  })
+  const plusPos = insertHover
+    ? screenToFlowPosition({ x: insertHover.clientX, y: insertHover.clientY })
+    : { x: labelX, y: labelY }
 
   const edgeStyle = highlighted
     ? {
@@ -127,6 +159,36 @@ function FlowCanvasEdgeComponent({
         markerEnd={markerEnd}
         interactionWidth={interactionWidth}
       />
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: SVG stroke hit target for palette / Shift-drop insert */}
+      <path
+        d={edgePath}
+        fill="none"
+        stroke="transparent"
+        strokeWidth={insertDragging ? 48 : 0}
+        data-flow-edge-insert={id}
+        className="nopan nodrag"
+        style={{ pointerEvents: insertDragging ? 'stroke' : 'none' }}
+        onDragEnter={(e) => {
+          if (!acceptPaletteDrag(e)) return
+          setDropReady(true)
+          cancelClearHoveredEdgeId()
+          setHoveredEdgeId(id)
+        }}
+        onDragOver={(e) => {
+          if (!acceptPaletteDrag(e)) return
+          setDropReady(true)
+        }}
+        onDragLeave={() => setDropReady(false)}
+        onDrop={(e) => {
+          const raw = decodeFlowNodeDragType(e.dataTransfer)
+          if (!raw) return
+          e.preventDefault()
+          e.stopPropagation()
+          setDropReady(false)
+          markFlowNodeDragDropped()
+          dispatchEdgeInsert(raw, e.clientX, e.clientY)
+        }}
+      />
       {midpointMode === 'delete' ? (
         <>
           {/* biome-ignore lint/a11y/noStaticElementInteractions: SVG hit target; HTML <button> stacks under the selected edge in WKWebView */}
@@ -166,7 +228,7 @@ function FlowCanvasEdgeComponent({
             data-flow-edge-insert={id}
             style={{
               position: 'absolute',
-              transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
+              transform: `translate(-50%, -50%) translate(${plusPos.x}px,${plusPos.y}px)`,
               pointerEvents: 'all',
             }}
             onMouseEnter={() => {

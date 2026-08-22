@@ -2,7 +2,7 @@ import type { AssistantMetadataSchema } from './assistant-metadata-schema'
 import { normalizePickListDeclarations, type PickListDeclaration } from './env/pick-lists'
 import type { Environment } from './env/types'
 import { eventBus } from './eventBus'
-import type { FlowDocument } from './flows/types'
+import type { PersistedFlowEntry } from './flows/file-ref'
 import type { FlowsUiState } from './flows/ui-state'
 import { normalizeFlowsUi } from './flows/ui-state'
 import { normalizeTrustedFolders, type TrustedFolder } from './trusted-folders'
@@ -124,8 +124,8 @@ export type BaseSettings = {
    * Dataclass lists persist source only; hardcoded lists persist values.
    */
   pickLists?: PickListDeclaration[]
-  /** Saved Flows for this database (local per-base). */
-  flows?: FlowDocument[]
+  /** Saved Flows for this database (local per-base, or file-backed stubs). */
+  flows?: PersistedFlowEntry[]
   /** Flows editor selection + panel sizes for this database. */
   flowsUi?: FlowsUiState
 }
@@ -991,12 +991,12 @@ export function saveAssistantMetadataSchema(schema: AssistantMetadataSchema): vo
 // Flows Helpers (Base-specific)
 // =============================================================================
 
-export function getSavedFlows(): FlowDocument[] {
+export function getSavedFlows(): PersistedFlowEntry[] {
   const raw = getBaseSettings().flows
-  return Array.isArray(raw) ? (raw as FlowDocument[]) : []
+  return Array.isArray(raw) ? (raw as PersistedFlowEntry[]) : []
 }
 
-export function saveSavedFlows(flows: FlowDocument[]): void {
+export function saveSavedFlows(flows: PersistedFlowEntry[]): void {
   saveBaseSettings({ flows })
 }
 

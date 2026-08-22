@@ -13,11 +13,11 @@ export function TrustedFolderPreviewFacts({ facts }: { facts: readonly PreviewFa
           aria-busy={fact.pending || undefined}
         >
           <dt className="text-[10px] text-muted-foreground">{fact.label}</dt>
-          <dd className="flex h-4 items-center font-medium text-[12px] tabular-nums">
+          <dd className="flex min-h-5 items-center font-medium text-[12px] tabular-nums leading-5">
             {fact.pending ? (
               <Skeleton className="h-3 w-24" aria-hidden />
             ) : (
-              <span className="min-w-0 truncate" title={fact.value}>
+              <span className="wrap-break-word min-w-0" title={fact.value}>
                 {fact.value}
               </span>
             )}

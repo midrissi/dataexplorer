@@ -128,6 +128,7 @@ describe('getPath', () => {
     const root = { nodes: { a: { output: [{ x: 1 }, { x: 2 }] } } }
     expect(getPath(root, 'nodes.a.output[1].x')).toBe(2)
     expect(getPath(root, 'nodes.a.output.0.x')).toBe(1)
+    expect(getPath(root, 'nodes.a.output.length')).toBe(2)
   })
 })
 

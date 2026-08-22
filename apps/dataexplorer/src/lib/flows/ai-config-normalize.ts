@@ -153,6 +153,8 @@ const RANDOM_CALL_TO_FAKER: Record<string, string> = {
   password: '{{$faker.internet.password}}',
   city: '{{$faker.location.city}}',
   company: '{{$faker.company.name}}',
+  logo: '{{$faker.company.logo}}',
+  companylogo: '{{$faker.company.logo}}',
   url: '{{$faker.internet.url}}',
   int: '{{$faker.number.int}}',
   integer: '{{$faker.number.int}}',

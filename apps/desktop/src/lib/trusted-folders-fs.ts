@@ -107,4 +107,22 @@ export const tauriTrustedFolderFs: TrustedFolderFsAPI = {
       mapScopeError(err)
     }
   },
+
+  async writeFile(path, bytes) {
+    try {
+      const { writeFile } = await import('@tauri-apps/plugin-fs')
+      await writeFile(path, bytes)
+    } catch (err) {
+      mapScopeError(err)
+    }
+  },
+
+  async removeFile(path) {
+    try {
+      const { remove } = await import('@tauri-apps/plugin-fs')
+      await remove(path)
+    } catch (err) {
+      mapScopeError(err)
+    }
+  },
 }

@@ -16,10 +16,22 @@ export {
   fileMatchesAccept,
   isImageFileName,
   isTextPreviewableFileName,
+  isTooLargeForTextPreview,
   TEXT_PREVIEW_MAX_BYTES,
+  TEXT_PREVIEW_MAX_FILE_BYTES,
   TEXT_PREVIEW_MAX_LINES,
   textPreviewFromBytes,
 } from './file-meta'
+export {
+  filenameStemSelectionEnd,
+  filterDirEntriesByAccept,
+  firstAcceptExtension,
+  isAllFilesAccept,
+  resolveFilePickerDestination,
+  type TrustedFilePickerDestination,
+  type TrustedFilePickerFilter,
+  withAcceptExtension,
+} from './file-picker-filter'
 export {
   ellipsizeMiddle,
   estimatedCharsPerLine,
@@ -71,6 +83,15 @@ export {
   resolveRandomFileFromFolder,
   resolveTrustedFile,
 } from './resolve-file'
+export {
+  absolutePathForFileRef,
+  explorerStateForFileRef,
+  explorerStateForTrustedFile,
+  fileRefDisplayPath,
+  fileRefToken,
+  type RevealTrustedFileTarget,
+  relativeFromTrustedAbsolute,
+} from './reveal-file'
 export type {
   FilesTemplateRef,
   TrustedFolder,
@@ -81,3 +102,10 @@ export type {
   TrustedFolderStat,
 } from './types'
 export { TrustedFolderError } from './types'
+export {
+  findTrustedFolderForPath,
+  removeTrustedPath,
+  resolveTrustedWritePath,
+  trustedPathExists,
+  writeTrustedPath,
+} from './write-path'

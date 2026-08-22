@@ -1,4 +1,5 @@
 import { mapWithConcurrency } from '~/lib/dataclass-counts'
+import { fileFromDataImageUri, isDataImageUri } from '~/lib/entity-media-templates'
 import { getEnvFaker } from '~/lib/env/dynamic'
 import { resolveEnvString } from '~/lib/env/runtime'
 import { proposeFieldTemplateKeys } from '~/lib/env/suggest-field-templates'
@@ -343,6 +344,15 @@ export async function uploadAnonymizedImages(
     }
     if (!asText) {
       throw new Error(`Image template for ${field.name} did not produce a URL`)
+    }
+    if (isDataImageUri(asText)) {
+      const file = fileFromDataImageUri(asText)
+      throwIfAborted(signal)
+      const result = await uploadImage(file)
+      entity[field.name] = { ID: result.ID }
+      uploaded += 1
+      onProgress(uploaded, total)
+      return
     }
     const response = await fetchImage(asText, signal)
     if (!response.ok) throw new Error(`Could not fetch generated image: ${response.status}`)
