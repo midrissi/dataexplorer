@@ -28,6 +28,7 @@ import { ChatLlmSetupBanner } from './ChatLlmSetupBanner'
 import { ChatMessageScroll } from './ChatMessageScroll'
 import { ChatModelSelect } from './ChatModelSelect'
 import { ChatPanelHeader } from './ChatPanelHeader'
+import { ChatSuggestedPromptChips } from './ChatSuggestedPromptChips'
 import { ChatUserMessage } from './ChatUserMessage'
 import { CompactedContextBanner } from './CompactedContextBanner'
 import { ContextUsageButton } from './ContextUsageButton'
@@ -314,17 +315,33 @@ export function AssistantChatPanel({
           </p>
         ) : null}
         {dynamicSuggestedPrompts && llmEnabled && !showEmpty ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            className="h-7 px-1 text-xs"
-            onClick={() => void suggestions.refresh()}
-            disabled={suggestions.loading}
-          >
-            <Sparkles className="h-3 w-3" />
-            {t('assistant.chat.generateSuggestions')}
-          </Button>
+          <div className="space-y-1.5">
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="h-7 px-1 text-xs"
+              onClick={() => void suggestions.refresh()}
+              disabled={suggestions.loading}
+            >
+              {suggestions.loading ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : (
+                <Sparkles className="h-3 w-3" />
+              )}
+              {t('assistant.chat.generateSuggestions')}
+            </Button>
+            {suggestions.error ? (
+              <p className="text-destructive text-xs" role="alert">
+                {suggestions.error}
+              </p>
+            ) : null}
+            <ChatSuggestedPromptChips
+              prompts={hostPrompts}
+              disabled={composerStreaming}
+              onSelect={(prompt) => void handleSubmit(prompt)}
+            />
+          </div>
         ) : null}
         <ChatComposer
           input={input}
