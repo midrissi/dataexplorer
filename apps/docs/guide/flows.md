@@ -43,7 +43,7 @@ From an empty canvas or **New flow**, start with:
 | **Operators · Accumulate** | Scan running totals vs Reduce a single sum |
 | **Operators · Slice** | Distinct, skip, and take last |
 | **Evaluate & logic** | Set variables → evaluate → If true/false |
-| **Query data** | REST list + evaluate summary |
+| **Query data** | Set vars → REST list + evaluate summary |
 | **HTTP · Ping `$info`** | `GET /rest/$info` on the current server |
 | **Trusted files** | List a trusted-folder alias (desktop / mobile) |
 

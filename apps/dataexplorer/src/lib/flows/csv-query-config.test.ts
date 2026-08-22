@@ -47,4 +47,27 @@ describe('resolveQueryItems', () => {
       }).map((p) => p.name)
     ).toEqual(['CarModel', 'colors'])
   })
+
+  it('keeps stdout when dataClass is a template expression', () => {
+    expect(
+      resolveQueryItems({
+        queries: [{ port: '', dataClass: '{{vars.dataClass}}', top: '{{vars.top}}' }],
+      })
+    ).toEqual([
+      { port: 'stdout', dataClass: '{{vars.dataClass}}', filter: undefined, top: '{{vars.top}}' },
+    ])
+    expect(
+      queryOutputPorts({
+        queries: [{ dataClass: '{{vars.dataClass}}', top: 10 }],
+      }).map((p) => p.name)
+    ).toEqual(['stdout'])
+  })
+
+  it('honors an explicit port even when dataClass is templated', () => {
+    expect(
+      queryOutputPorts({
+        queries: [{ port: 'entities', dataClass: '{{vars.dataClass}}', top: 10 }],
+      }).map((p) => p.name)
+    ).toEqual(['entities'])
+  })
 })

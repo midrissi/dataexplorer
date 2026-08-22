@@ -4,11 +4,17 @@ import type { FlowPort, QueryConfig, QueryItem } from './types'
 
 const PORT_NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/
 
+function isTemplateExpr(value: string): boolean {
+  return value.includes('{{')
+}
+
 function sanitizePortName(raw: string, fallback: string): string {
   const trimmed = raw.trim()
-  if (trimmed && PORT_NAME_RE.test(trimmed)) return trimmed
-  const fromFallback = fallback.trim().replace(/[^A-Za-z0-9_]/g, '_')
-  if (fromFallback && PORT_NAME_RE.test(fromFallback)) return fromFallback
+  if (trimmed && PORT_NAME_RE.test(trimmed) && !isTemplateExpr(trimmed)) return trimmed
+  const fb = fallback.trim()
+  if (fb && PORT_NAME_RE.test(fb) && !isTemplateExpr(fb)) return fb
+  const fromFallback = fb.replace(/[^A-Za-z0-9_]/g, '_')
+  if (fromFallback && PORT_NAME_RE.test(fromFallback) && !isTemplateExpr(fb)) return fromFallback
   return 'stdout'
 }
 

@@ -6,13 +6,15 @@ Minimal **read** path against the connected 4D Server.
 
 ## What runs
 
-1. **Query** — \`GET /rest/{DataClass}\` with \`$top\` (and optional \`$filter\`).
-2. **Evaluate** — derives \`count\` / sample keys from the page payload.
-3. **Log** — prints a short summary using templates.
+1. **Set** — writes \`dataClass\` and \`top\` into \`vars\`.
+2. **Query** — \`GET /rest/{DataClass}\` with \`$top\` (and optional \`$filter\`).
+3. **Evaluate** — derives \`count\` / keys from the page payload.
+4. **Log** — prints a short summary using templates.
 
 \`\`\`mermaid
 flowchart LR
-  Start --> Query[Query Employee]
+  Start --> Set
+  Set --> Query[Query Employee]
   Query --> Eval[Evaluate summary]
   Eval --> Log
 \`\`\`
@@ -25,7 +27,7 @@ The block output typically looks like:
 {
   "__COUNT": 42,
   "__FIRST": 0,
-  "__SENT": 5,
+  "__SENT": 10,
   "entities": [ { "__KEY": "1", … }, … ]
 }
 \`\`\`
@@ -34,7 +36,7 @@ Use \`{{inputs.in.__COUNT}}\` or evaluate \`item.entities\` for downstream Creat
 
 ## Customize
 
-- Change **dataClass** to any catalog class on your base.
+- Change **dataClass** / **top** on the Set block (or the flow variables panel).
 - Add a filter, e.g. \`name = :1\` with params in the inspector.
 - Add a second Query + **ForkJoin** to load two classes in parallel.
 
@@ -45,33 +47,45 @@ Use \`{{inputs.in.__COUNT}}\` or evaluate \`item.entities\` for downstream Creat
 `
 
 /**
- * Teach REST query → evaluate summary → log.
+ * Teach Set vars → REST query → evaluate summary → log.
  */
 export function createQueryDataFlow() {
   return flowDocument({
     id: 'template-query-data',
     name: 'Query data',
-    description: 'REST query a dataclass, summarize the page in Evaluate, then log the result.',
-    tags: ['query', 'data', 'rest', 'evaluate'],
-    variables: [
-      { key: 'dataClass', value: 'Employee' },
-      { key: 'top', value: '5' },
-    ],
+    description: 'Set vars, REST query a dataclass, summarize the page, then log the result.',
+    tags: ['query', 'data', 'rest', 'evaluate', 'set'],
     nodes: [
       guideNote(GUIDE),
       node('start', 'manual', { x: col(0), y: 0 }, { name: 'Start' }),
       node(
-        'query',
-        'query',
+        'set',
+        'set',
         { x: col(1), y: 0 },
+        {
+          name: 'Set query vars',
+          notes:
+            'Assignments merge into `vars`. Query reads `{{vars.dataClass}}` and `{{vars.top}}`.',
+          config: {
+            assignments: [
+              { key: 'dataClass', value: 'Employee' },
+              { key: 'top', value: '10' },
+            ],
+          },
+        }
+      ),
+      node(
+        'query',
+        'query',
+        { x: col(2), y: 0 },
         {
           name: 'List entities',
           notes:
-            'Uses flow variables `dataClass` and `top`. Point them at a class that exists on your server.',
+            'Uses vars from Set. Change dataClass to a class that exists on your server. Output stays on `stdout` so the next block stays wired.',
           config: {
             queries: [
               {
-                port: '',
+                port: 'stdout',
                 dataClass: '{{vars.dataClass}}',
                 filter: '',
                 top: '{{vars.top}}',
@@ -83,10 +97,10 @@ export function createQueryDataFlow() {
       node(
         'summary',
         'evaluate',
-        { x: col(2), y: 0 },
+        { x: col(3), y: 0 },
         {
           name: 'Summarize page',
-          notes: '`item` is the query page object. Keep summaries small for the log.',
+          notes: '`item` is the query page. Keys listed here match the fetched `$top` page.',
           config: {
             code: `async function main() {
   const page = item && typeof item === 'object' ? item : {}
@@ -95,7 +109,7 @@ export function createQueryDataFlow() {
     dataClass: String(vars.dataClass ?? ''),
     reportedCount: page.__COUNT ?? null,
     fetched: entities.length,
-    sampleKeys: entities.slice(0, 3).map((e) => e?.__KEY ?? e?.id ?? null),
+    keys: entities.map((e) => e?.__KEY ?? e?.id ?? null),
   }
 }`,
           },
@@ -104,21 +118,22 @@ export function createQueryDataFlow() {
       node(
         'log',
         'log',
-        { x: col(3), y: 0 },
+        { x: col(4), y: 0 },
         {
           name: 'Log summary',
           config: {
             message:
-              'Query {{inputs.in.dataClass}}: fetched {{inputs.in.fetched}} (count {{inputs.in.reportedCount}}) keys={{inputs.in.sampleKeys}}',
+              'Query {{inputs.in.dataClass}}: fetched {{inputs.in.fetched}} (count {{inputs.in.reportedCount}}) keys={{inputs.in.keys}}',
             level: 'info',
           },
         }
       ),
     ],
     edges: [
-      edge('e0', 'start', 'query'),
-      edge('e1', 'query', 'summary'),
-      edge('e2', 'summary', 'log'),
+      edge('e0', 'start', 'set'),
+      edge('e1', 'set', 'query'),
+      edge('e2', 'query', 'summary'),
+      edge('e3', 'summary', 'log'),
     ],
   })
 }

@@ -26,7 +26,7 @@ export const flows = {
     templateEvaluateLogic: 'Evaluate et logique',
     templateEvaluateLogicHint: 'Set vars → evaluate → if vrai/faux',
     templateQueryData: 'Interroger des données',
-    templateQueryDataHint: 'Requête REST + résumé evaluate',
+    templateQueryDataHint: 'Set vars → requête REST + résumé evaluate',
     templateHttpInfo: 'HTTP · Ping $info',
     templateHttpInfoHint: 'GET /rest/$info sur le serveur courant',
     templateFiles: 'Fichiers de confiance',
