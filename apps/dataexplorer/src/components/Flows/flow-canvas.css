@@ -1,0 +1,78 @@
+/* Selected edges get z-index 1000 (elevateEdgesOnSelect). Trap that inside
+   .react-flow__edges so the halo / hit path cannot cover midpoint controls.
+   This file is imported by FlowCanvas so desktop/mobile shells pick it up. */
+.flow-canvas .react-flow__edges {
+  z-index: 2;
+}
+.flow-canvas .react-flow__edgelabel-renderer {
+  z-index: 10;
+}
+.flow-canvas .react-flow__nodes {
+  z-index: 5;
+}
+.flow-canvas[data-graph-moving="true"] .react-flow__edge path {
+  shape-rendering: optimizeSpeed;
+  transition: none;
+}
+.flow-canvas[data-graph-moving="true"] .react-flow__edgelabel-renderer {
+  visibility: hidden;
+}
+.flow-canvas .react-flow__edge.selectable .react-flow__edge-path {
+  transition:
+    stroke 120ms ease,
+    stroke-width 120ms ease,
+    opacity 120ms ease;
+}
+.flow-canvas .react-flow__edge.selectable:hover .react-flow__edge-path {
+  stroke: var(--primary);
+  stroke-width: 2.15;
+  opacity: 1;
+}
+.flow-canvas .react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--primary);
+  stroke-width: 2.5;
+  opacity: 1;
+}
+.flow-canvas .react-flow__edge.selected .react-flow__edge-interaction,
+.flow-canvas .react-flow__edge.selectable:hover .react-flow__edge-interaction {
+  cursor: pointer;
+}
+.flow-canvas .react-flow__edge.selected marker path,
+.flow-canvas .react-flow__edge.selectable:hover marker path {
+  fill: var(--primary);
+  stroke: var(--primary);
+  transition:
+    fill 120ms ease,
+    stroke 120ms ease;
+}
+.flow-canvas .react-flow__edgeupdater {
+  cursor: grab;
+}
+.flow-canvas .react-flow__edgeupdater:active {
+  cursor: grabbing;
+}
+
+/* Override inherited pointer-events: visibleStroke so the filled × is clickable. */
+.flow-canvas .flow-edge-delete {
+  pointer-events: all;
+  cursor: pointer;
+}
+.flow-canvas .flow-edge-delete-bg {
+  fill: var(--background);
+  stroke: var(--destructive);
+  stroke-opacity: 0.5;
+  stroke-width: 1.25px;
+}
+.flow-canvas .flow-edge-delete-x {
+  fill: none;
+  stroke: var(--destructive);
+  stroke-width: 1.75px;
+}
+.flow-canvas .flow-edge-delete:hover .flow-edge-delete-bg {
+  fill: var(--destructive);
+  stroke: var(--destructive);
+  stroke-opacity: 1;
+}
+.flow-canvas .flow-edge-delete:hover .flow-edge-delete-x {
+  stroke: var(--destructive-foreground);
+}

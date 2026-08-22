@@ -22,6 +22,7 @@ import {
   type Viewport,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
+import './flow-canvas.css'
 import { TooltipProvider, useConfirm } from '@4d/ui'
 import { type DragEvent, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from '~/i18n'
@@ -47,6 +48,7 @@ import {
   type FlowNodeRunStatus,
   type FlowNodeType,
 } from '~/lib/flows/types'
+import { isMobileShell } from '~/lib/platform'
 import { useTheme } from '~/providers/ThemeProvider'
 import { useFlowRun } from '~/store/flows'
 import { FlowCanvasControls } from './FlowCanvasControls'
@@ -263,6 +265,7 @@ function FlowCanvasInner({
   showMinimap?: boolean
 }) {
   const { t } = useTranslation()
+  const mobile = isMobileShell()
   const { confirm, ConfirmDialog } = useConfirm()
   const { theme } = useTheme()
   const { screenToFlowPosition, getNodes, fitView, getViewport, setViewport } = useReactFlow()
@@ -1184,6 +1187,8 @@ function FlowCanvasInner({
                 nodeStrokeWidth={2}
                 maskColor="color-mix(in oklab, var(--foreground) 30%, transparent)"
                 style={{
+                  width: mobile ? 96 : 200,
+                  height: mobile ? 72 : 150,
                   backgroundColor: 'var(--card)',
                   border: '1px solid var(--border)',
                   borderRadius: '6px',

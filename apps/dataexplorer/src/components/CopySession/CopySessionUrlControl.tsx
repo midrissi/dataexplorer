@@ -4,6 +4,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -23,6 +24,13 @@ import {
   type CopySessionStatus,
   DEFAULT_COPY_SESSION_PATH,
 } from '~/lib/copy-session'
+import {
+  mobileMenuCollisionProps,
+  mobileMenuContentClass,
+  mobileMenuHeaderClass,
+  mobileMenuItemClass,
+} from '~/lib/mobile-menu'
+import { isMobileShell } from '~/lib/platform'
 
 type BrowserOption = { id: CopySessionBrowserId; openWith: string }
 
@@ -59,6 +67,7 @@ export function CopySessionUrlControl({
   onDownloadSingleton,
 }: CopySessionUrlControlProps) {
   const { t } = useTranslation()
+  const mobile = isMobileShell()
   const [pathDraft, setPathDraft] = useState(catalogPath)
   const waiting = status === 'waiting'
 
@@ -66,6 +75,24 @@ export function CopySessionUrlControl({
 
   const iconClass = compact ? 'h-3 w-3' : 'h-3.5 w-3.5'
   const btnClass = compact ? 'h-5 rounded-sm px-1 text-[10px]' : 'h-8 rounded-md px-2 text-xs'
+  const itemClass = mobile ? mobileMenuItemClass() : 'gap-2'
+
+  const browserItems = (
+    <>
+      <DropdownMenuItem className={itemClass} onSelect={() => onOpenWith()}>
+        {t('connectionScreen.copySessionOpenDefault')}
+      </DropdownMenuItem>
+      {browsers.map((browser) => (
+        <DropdownMenuItem
+          key={browser.id}
+          className={itemClass}
+          onSelect={() => onOpenWith(browser.id)}
+        >
+          {t(`connectionScreen.copySessionBrowser.${BROWSER_LABEL[browser.id]}`)}
+        </DropdownMenuItem>
+      ))}
+    </>
+  )
 
   return (
     <div
@@ -101,7 +128,11 @@ export function CopySessionUrlControl({
             <Pencil className={iconClass} />
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="end" className="w-80 space-y-2 p-3">
+        <PopoverContent
+          align="end"
+          collisionPadding={mobile ? 16 : undefined}
+          className={cn('space-y-2 p-3', mobile ? 'w-[min(calc(100vw-2rem),20rem)]' : 'w-80')}
+        >
           <p className="font-medium text-xs">{t('connectionScreen.copySessionEditPath')}</p>
           <p className="text-[11px] text-muted-foreground">
             {t('connectionScreen.copySessionEditPathHint')}
@@ -148,39 +179,46 @@ export function CopySessionUrlControl({
             <ChevronDown className={iconClass} />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-52">
+        <DropdownMenuContent
+          align="end"
+          {...(mobile ? mobileMenuCollisionProps : {})}
+          className={mobile ? mobileMenuContentClass() : 'w-52'}
+        >
           <DropdownMenuItem
-            className="gap-2"
+            className={itemClass}
             onSelect={() => {
               void onCopyLink()
             }}
           >
-            <Copy className="h-3.5 w-3.5" />
+            <Copy className={mobile ? 'h-4 w-4' : 'h-3.5 w-3.5'} />
             {t('connectionScreen.copySessionCopyLink')}
           </DropdownMenuItem>
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              {t('connectionScreen.copySessionOpenWith')}
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              <DropdownMenuItem onSelect={() => onOpenWith()}>
-                {t('connectionScreen.copySessionOpenDefault')}
-              </DropdownMenuItem>
-              {browsers.map((browser) => (
-                <DropdownMenuItem key={browser.id} onSelect={() => onOpenWith(browser.id)}>
-                  {t(`connectionScreen.copySessionBrowser.${BROWSER_LABEL[browser.id]}`)}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-          <DropdownMenuSeparator />
+          {mobile ? (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel
+                className={mobileMenuHeaderClass('font-medium text-muted-foreground text-xs')}
+              >
+                {t('connectionScreen.copySessionOpenWith')}
+              </DropdownMenuLabel>
+              {browserItems}
+              <DropdownMenuSeparator />
+            </>
+          ) : (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                {t('connectionScreen.copySessionOpenWith')}
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>{browserItems}</DropdownMenuSubContent>
+            </DropdownMenuSub>
+          )}
           <DropdownMenuItem
-            className="gap-2"
+            className={itemClass}
             onSelect={() => {
               void onDownloadSingleton()
             }}
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download className={mobile ? 'h-4 w-4' : 'h-3.5 w-3.5'} />
             {t('connectionScreen.copySessionDownloadClass')}
           </DropdownMenuItem>
         </DropdownMenuContent>

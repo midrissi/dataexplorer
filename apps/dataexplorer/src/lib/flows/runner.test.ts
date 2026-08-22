@@ -588,6 +588,81 @@ describe('runFlowDocument', () => {
     expect(logs).toEqual(['A', 'B'])
   })
 
+  test('log keeps generate entityset when for.item also feeds the same in port', async () => {
+    const created = {
+      dataclass: 'User',
+      created: true,
+      count: 2,
+      entities: [
+        { __KEY: '131', __DATACLASS: 'User', id: 131 },
+        { __KEY: '132', __DATACLASS: 'User', id: 132 },
+      ],
+      entitySetId: 'GEN-SET',
+      __ENTITYSET: '/rest/User/$entityset/GEN-SET',
+      __entityModel: 'User',
+      pagination: { page: 1, limit: 2, total: 2, hasNext: false, hasPrev: false },
+    }
+    const doc: FlowDocument = {
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id: 't-log-entityset',
+      name: 'log-entityset',
+      updatedAt: new Date().toISOString(),
+      nodes: [
+        {
+          id: 's',
+          type: 'manual',
+          position: { x: 0, y: 0 },
+          data: { name: 'Start', config: {} },
+        },
+        {
+          id: 'set',
+          type: 'set',
+          position: { x: 0, y: 40 },
+          data: {
+            name: 'generate',
+            config: { path: 'vars.created', value: JSON.stringify(created) },
+          },
+        },
+        {
+          id: 'loop',
+          type: 'for',
+          position: { x: 200, y: 80 },
+          data: { name: 'for', config: { source: '' } },
+        },
+        {
+          id: 'log',
+          type: 'log',
+          position: { x: 400, y: 40 },
+          data: { name: 'log', config: { message: '{{inputs.in}}' } },
+        },
+      ],
+      edges: [
+        { id: 'e1', source: 's', target: 'set' },
+        { id: 'e2', source: 'set', target: 'log', sourceHandle: 'stdout', targetHandle: 'in' },
+        { id: 'e3', source: 'set', target: 'loop', sourceHandle: 'stdout', targetHandle: 'in' },
+        { id: 'e4', source: 'loop', target: 'log', sourceHandle: 'item', targetHandle: 'in' },
+      ],
+    }
+    const logs: unknown[] = []
+    const result = await runFlowDocument(
+      doc,
+      {
+        invokeIo: async (req) => ({ id: req.id ?? '1', ok: true }),
+        onProgress: () => {},
+        onLog: (e) => {
+          if (e.nodeId === 'log') logs.push(e.data)
+        },
+        control: createRunnerControl(),
+      },
+      { runId: 'run-log-entityset' }
+    )
+    expect(result.status).toBe('done')
+    expect(logs).toHaveLength(3)
+    expect(logs[0]).toMatchObject({ created: true, entitySetId: 'GEN-SET', count: 2 })
+    expect(logs[1]).toMatchObject({ __KEY: '131' })
+    expect(logs[2]).toMatchObject({ __KEY: '132' })
+  })
+
   test('for expands incomplete bulk-create selection via fetchAllEntities', async () => {
     const doc: FlowDocument = {
       schemaVersion: FLOW_SCHEMA_VERSION,

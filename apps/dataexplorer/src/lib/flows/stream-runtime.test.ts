@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 import { ensureNodePorts } from './ports'
-import { buildInputObservables, createPortSubjects, forBodyTargets } from './stream-runtime'
+import {
+  buildInputObservables,
+  createPortSubjects,
+  forBodyTargets,
+  portsWithPrimaryInbound,
+} from './stream-runtime'
 import type { FlowDocument } from './types'
 import { FLOW_SCHEMA_VERSION } from './types'
 
@@ -116,5 +121,21 @@ describe('stream-runtime', () => {
       ],
     }
     expect(forBodyTargets(doc, 'loop')).toEqual(['log'])
+  })
+
+  test('portsWithPrimaryInbound pins the triggering value on a single in port', () => {
+    const node = ensureNodePorts({
+      id: 'log',
+      type: 'log',
+      position: { x: 0, y: 0 },
+      data: { name: 'Log', config: {} },
+    })
+    const pinned = portsWithPrimaryInbound(
+      node,
+      { input: [{ overwritten: true }], inputs: { in: { overwritten: true } } },
+      { created: true, entitySetId: 'SET' }
+    )
+    expect(pinned.inputs.in).toEqual({ created: true, entitySetId: 'SET' })
+    expect(pinned.input[0]).toEqual({ created: true, entitySetId: 'SET' })
   })
 })

@@ -82,6 +82,26 @@ describe('detectMethodResult', () => {
     })
   })
 
+  it('detects generate/create stdout ({ created, entities, entitySetId }) as an entity selection', () => {
+    expect(
+      detectMethodResult({
+        dataclass: 'User',
+        created: true,
+        count: 10,
+        entities: [{ __KEY: '131', __DATACLASS: 'User' }],
+        entitySetId: 'GEN-SET',
+        __ENTITYSET: '/rest/User/$entityset/GEN-SET',
+        __entityModel: 'User',
+        pagination: { page: 1, limit: 10, total: 10 },
+      })
+    ).toMatchObject({
+      kind: 'entitysel',
+      dataClass: 'User',
+      entitySetId: 'GEN-SET',
+      count: 10,
+    })
+  })
+
   it('keeps ordinary results as-is', () => {
     expect(detectMethodResult({ result: 42 })).toEqual({ kind: 'other', value: 42 })
   })

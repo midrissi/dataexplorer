@@ -141,6 +141,26 @@ export function portsFromLatest(
   return { input, inputs }
 }
 
+/**
+ * Bind a single-input execute to the value that triggered this run.
+ * Latest-port maps can be overwritten by concurrent wires (e.g. generate.stdout
+ * and for.item both feeding log.in) between the trigger and `await`.
+ */
+export function portsWithPrimaryInbound(
+  node: FlowNode,
+  ports: { input: unknown[]; inputs: Record<string, unknown> },
+  inbound: unknown
+): { input: unknown[]; inputs: Record<string, unknown> } {
+  const names = inputPorts(node)
+  if (names.length !== 1) return ports
+  const name = names[0]?.name
+  if (!name) return ports
+  return {
+    input: names.map((p) => (p.name === name ? inbound : ports.inputs[p.name])),
+    inputs: { ...ports.inputs, [name]: inbound },
+  }
+}
+
 export function completeNodeOutputs(node: FlowNode, outputSubjects: PortSubjects) {
   const outs = outputSubjects.get(node.id)
   if (!outs) return
@@ -198,15 +218,19 @@ export function adaptExecuteToStream(
   const execute = def.execute
   return trigger$
     .pipe(
-      concatMap(async () => {
+      concatMap(async (inbound) => {
         if (ctx.host.control.isStopRequested()) throw new Error('__FLOW_STOPPED__')
+        const portState = portsWithPrimaryInbound(node, ctx.refreshPorts(), inbound)
         const gate = await options.onBeforeExecute()
         if (gate === 'stop') throw new Error('__FLOW_STOPPED__')
 
-        const portState = ctx.refreshPorts()
         const execCtx: FlowBlockExecCtx = {
           resolveStr: ctx.resolveStr,
-          evaluateBindings: ctx.evaluateBindings,
+          evaluateBindings: () => ({
+            ...ctx.evaluateBindings(),
+            input: portState.input,
+            inputs: portState.inputs,
+          }),
           host: ctx.host,
           vars: ctx.vars,
           nodeOutputs: ctx.nodeOutputs,

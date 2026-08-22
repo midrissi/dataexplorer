@@ -1,45 +1,42 @@
-import { Button, cn } from '@4d/ui'
-import { ArrowRight, Cable, Trash2 } from 'lucide-react'
+import { Button, ClickToCopy, cn } from '@4d/ui'
+import { ArrowDown, Cable, Trash2 } from 'lucide-react'
 import { useTranslation } from '~/i18n'
-import { flowNodeTypeLabelKey } from '~/lib/flows/node-meta'
-import type { FlowDocument, FlowEdge, FlowNode } from '~/lib/flows/types'
+import type { FlowDocument, FlowEdge } from '~/lib/flows/types'
+import { FlowInspectorEdgeEndpoint } from './FlowInspectorEdgeEndpoint'
 import { FlowInspectorField, FlowInspectorSection } from './FlowInspectorSection'
+import { flowEdgePortId } from './flow-inspector-edge'
 
-function nodeLabel(node: FlowNode | undefined, t: (key: string) => string): string {
-  if (!node) return '—'
-  const typeLabel = t(flowNodeTypeLabelKey(node.type))
-  const name = node.data.name?.trim()
-  return name && name !== typeLabel ? `${name} (${typeLabel})` : typeLabel
-}
-
-function portLabel(
-  t: (key: string, params?: Record<string, string | number>) => string,
+function translatedPort(
+  t: (key: string) => string,
   handle: string | null | undefined,
   fallback: string
 ): string {
-  if (!handle || handle === 'default') return fallback
-  const key = `flows.ports.${handle}`
+  const id = flowEdgePortId(handle, fallback)
+  const key = `flows.ports.${id}`
   const label = t(key)
-  return label === key ? handle : label
+  return label === key ? id : label
 }
 
 export function FlowInspectorEdge({
   edge,
   document,
   onDelete,
+  onSelectNode,
   layout = 'rail',
 }: {
   edge: FlowEdge
   document: FlowDocument
   onDelete: (edgeId: string) => void
+  onSelectNode?: (nodeId: string) => void
   layout?: 'rail' | 'dock'
 }) {
   const { t } = useTranslation()
   const isDock = layout === 'dock'
   const source = document.nodes.find((n) => n.id === edge.source)
   const target = document.nodes.find((n) => n.id === edge.target)
-  const sourcePort = portLabel(t, edge.sourceHandle, t('flows.ports.stdout'))
-  const targetPort = portLabel(t, edge.targetHandle, t('flows.ports.in'))
+  const sourcePort = translatedPort(t, edge.sourceHandle, 'stdout')
+  const targetPort = translatedPort(t, edge.targetHandle, 'in')
+  const missing = !source || !target
 
   const body = (
     <FlowInspectorSection
@@ -48,69 +45,63 @@ export function FlowInspectorEdge({
       badge={t('flows.connection')}
       className={isDock ? 'max-w-md' : undefined}
     >
-      <div className="flex items-center gap-2 rounded bg-primary/10 px-2 py-1.5 text-primary">
-        <Cable className="h-3.5 w-3.5 shrink-0" aria-hidden />
-        <span className="min-w-0 flex-1 truncate font-medium text-[11px]">
-          {t('flows.connection')}
-        </span>
+      <div className="flex flex-col">
+        <FlowInspectorEdgeEndpoint
+          roleLabel={t('flows.edgeSource')}
+          node={source}
+          nodeId={edge.source}
+          portId={flowEdgePortId(edge.sourceHandle, 'stdout')}
+          portLabel={sourcePort}
+          missingLabel={t('flows.edgeMissingNode')}
+          viewBlockLabel={t('flows.edgeViewBlock')}
+          onSelect={onSelectNode}
+        />
+        <div className="flex items-center gap-2 py-1 pl-3" aria-hidden>
+          <div className="flex h-6 w-6 items-center justify-center rounded-full border border-primary/25 bg-primary/10">
+            <ArrowDown className="h-3 w-3 text-primary" />
+          </div>
+          <div className="h-px flex-1 bg-border/60" />
+        </div>
+        <FlowInspectorEdgeEndpoint
+          roleLabel={t('flows.edgeTarget')}
+          node={target}
+          nodeId={edge.target}
+          portId={flowEdgePortId(edge.targetHandle, 'in')}
+          portLabel={targetPort}
+          missingLabel={t('flows.edgeMissingNode')}
+          viewBlockLabel={t('flows.edgeViewBlock')}
+          onSelect={onSelectNode}
+        />
       </div>
 
-      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-        <span className="min-w-0 flex-1 truncate font-medium text-foreground">
-          {nodeLabel(source, t)}
-        </span>
-        <ArrowRight className="h-3 w-3 shrink-0 opacity-60" aria-hidden />
-        <span className="min-w-0 flex-1 truncate text-right font-medium text-foreground">
-          {nodeLabel(target, t)}
-        </span>
-      </div>
+      <p className="text-[10px] text-muted-foreground/90 leading-snug">{t('flows.edgeHint')}</p>
+
+      {missing ? (
+        <p className="text-[10px] text-warning leading-snug" role="status">
+          {t('flows.edgeMissingNodeHint')}
+        </p>
+      ) : null}
 
       <FlowInspectorField label={t('flows.edgeId')}>
-        <code className="block truncate rounded bg-muted/40 px-1.5 py-1 font-mono text-[11px]">
+        <ClickToCopy
+          as="code"
+          value={edge.id}
+          tooltipLabel={t('common.clickToCopy')}
+          tooltipCopiedLabel={t('common.copied')}
+          className="block w-full truncate rounded-md border border-border/50 bg-muted/40 px-2 py-1.5 text-left font-mono text-[11px] hover:bg-muted/70"
+        >
           {edge.id}
-        </code>
+        </ClickToCopy>
       </FlowInspectorField>
-
-      <div className="grid grid-cols-2 gap-2">
-        <FlowInspectorField label={t('flows.edgeSource')}>
-          <div className="space-y-0.5 leading-tight">
-            <div className="truncate text-[11px]">{nodeLabel(source, t)}</div>
-            <div className="truncate font-mono text-[10px] text-muted-foreground">
-              {edge.source}
-            </div>
-          </div>
-        </FlowInspectorField>
-        <FlowInspectorField label={t('flows.edgeTarget')}>
-          <div className="space-y-0.5 leading-tight">
-            <div className="truncate text-[11px]">{nodeLabel(target, t)}</div>
-            <div className="truncate font-mono text-[10px] text-muted-foreground">
-              {edge.target}
-            </div>
-          </div>
-        </FlowInspectorField>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
-        <FlowInspectorField label={t('flows.edgeSourcePort')}>
-          <code className="block truncate rounded bg-muted/40 px-1.5 py-1 font-mono text-[11px]">
-            {sourcePort}
-          </code>
-        </FlowInspectorField>
-        <FlowInspectorField label={t('flows.edgeTargetPort')}>
-          <code className="block truncate rounded bg-muted/40 px-1.5 py-1 font-mono text-[11px]">
-            {targetPort}
-          </code>
-        </FlowInspectorField>
-      </div>
 
       <Button
         type="button"
         variant="ghost"
         size="sm"
-        className="h-7 w-full justify-start px-1.5 text-[11px] text-destructive hover:bg-destructive/10"
+        className="h-8 w-full justify-start px-2 text-[11px] text-destructive hover:bg-destructive/10 hover:text-destructive"
         onClick={() => onDelete(edge.id)}
       >
-        <Trash2 className="mr-1.5 h-3 w-3" />
+        <Trash2 className="mr-1.5 h-3.5 w-3.5" aria-hidden />
         {t('flows.deleteEdge')}
       </Button>
     </FlowInspectorSection>
