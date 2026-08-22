@@ -1,0 +1,354 @@
+{
+  "schemaVersion": 2,
+  "id": "428a30c6-e037-4892-a8b4-1f5fcc2ffd56",
+  "name": "Generate Data",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "manual",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "name": "Start",
+        "disabled": false,
+        "breakpoint": false,
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {
+          "inputs": []
+        }
+      }
+    },
+    {
+      "id": "purge",
+      "type": "purge",
+      "position": {
+        "x": 280,
+        "y": 0
+      },
+      "data": {
+        "name": "Purge EmpComp",
+        "disabled": false,
+        "breakpoint": false,
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "Employee",
+            "label": "Employee"
+          },
+          {
+            "name": "Company",
+            "label": "Company"
+          },
+          {
+            "name": "Address",
+            "label": "Address"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {
+          "mode": "all",
+          "dataClasses": ["Employee", "Company", "Address"],
+          "dataClass": "",
+          "filter": "",
+          "entitySetId": ""
+        }
+      }
+    },
+    {
+      "id": "addr_hq",
+      "type": "generate",
+      "position": {
+        "x": 560,
+        "y": 0
+      },
+      "data": {
+        "name": "HQ addresses",
+        "disabled": false,
+        "breakpoint": false,
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {
+          "dataClass": "Address",
+          "count": 100,
+          "zip": [],
+          "fields": {
+            "address_l1": "{{$faker.location.streetAddress}}",
+            "address_l2": "{{$faker.location.secondaryAddress}}",
+            "zip_code": "{{$faker.location.zipCode}}",
+            "city": "{{$faker.location.city}}",
+            "country": "{{$faker.location.country}}",
+            "state": "{{$faker.location.state}}"
+          }
+        }
+      }
+    },
+    {
+      "id": "companies",
+      "type": "generate",
+      "position": {
+        "x": 840,
+        "y": 0
+      },
+      "data": {
+        "name": "Companies",
+        "disabled": false,
+        "breakpoint": false,
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {
+          "dataClass": "Company",
+          "count": 100,
+          "fields": {
+            "name": "{{$faker.company.name}}",
+            "logo": "{{$faker.company.logo}}"
+          },
+          "zip": [
+            {
+              "field": "address",
+              "from": "nodes.addr_hq.stdout.entities",
+              "attr": "ID"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "staff_slots",
+      "type": "repeatEach",
+      "position": {
+        "x": 1120,
+        "y": 0
+      },
+      "data": {
+        "name": "Staff per company",
+        "disabled": false,
+        "breakpoint": false,
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {
+          "count": "{{$faker.number.int | between:10,50}}"
+        }
+      }
+    },
+    {
+      "id": "addr_staff",
+      "type": "generate",
+      "position": {
+        "x": 1400,
+        "y": 0
+      },
+      "data": {
+        "name": "Staff addresses",
+        "disabled": false,
+        "breakpoint": false,
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {
+          "dataClass": "Address",
+          "count": "{{nodes.staff_slots.stdout.length}}",
+          "zip": [],
+          "fields": {
+            "address_l1": "{{$faker.location.streetAddress}}",
+            "address_l2": "{{$faker.location.secondaryAddress}}",
+            "zip_code": "{{$faker.location.zipCode}}",
+            "city": "{{$faker.location.city}}",
+            "country": "{{$faker.location.country}}",
+            "state": "{{$faker.location.state}}"
+          }
+        }
+      }
+    },
+    {
+      "id": "employees",
+      "type": "generate",
+      "position": {
+        "x": 1680,
+        "y": 0
+      },
+      "data": {
+        "name": "Employees",
+        "disabled": false,
+        "breakpoint": false,
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {
+          "dataClass": "Employee",
+          "fields": {
+            "firstname": "{{$faker.person.firstName}}",
+            "lastname": "{{$faker.person.lastName}}",
+            "birthdate": "{{$faker.date.birthdate}}",
+            "picture": "{{$faker.image.personPortrait}}"
+          },
+          "zip": [
+            {
+              "field": "address_id",
+              "from": "nodes.addr_staff.stdout.entities",
+              "attr": "ID"
+            },
+            {
+              "field": "comp_id",
+              "from": "nodes.staff_slots.stdout",
+              "attr": "ID"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "position": {
+        "x": 1960,
+        "y": 0
+      },
+      "data": {
+        "name": "End",
+        "disabled": false,
+        "breakpoint": false,
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [],
+        "config": {}
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-start-purge",
+      "source": "start",
+      "target": "purge",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e-purge-addr_hq",
+      "source": "purge",
+      "target": "addr_hq",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e-addr_hq-companies",
+      "source": "addr_hq",
+      "target": "companies",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e-companies-staff_slots",
+      "source": "companies",
+      "target": "staff_slots",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e-staff_slots-addr_staff",
+      "source": "staff_slots",
+      "target": "addr_staff",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e-addr_staff-employees",
+      "source": "addr_staff",
+      "target": "employees",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e-employees-end",
+      "source": "employees",
+      "target": "end",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "xy-edge__purgeEmployee-addr_hqin",
+      "source": "purge",
+      "target": "addr_hq",
+      "sourceHandle": "Employee",
+      "targetHandle": "in"
+    }
+  ],
+  "viewport": {
+    "x": -621,
+    "y": 268,
+    "zoom": 1.15
+  },
+  "variables": [],
+  "updatedAt": "2026-08-22T20:44:16.705Z"
+}
