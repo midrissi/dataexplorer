@@ -1,4 +1,4 @@
-/** Max entities per `$method=update` array body when bulk-creating. */
+/** Max entities per `$method=entityset` `__ENTITIES` body when bulk-creating. */
 export const CREATE_ENTITIES_BATCH_SIZE = 100
 
 /**

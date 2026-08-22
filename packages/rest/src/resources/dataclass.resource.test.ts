@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { makeHttp } from '../mock-http.test-helper'
+import { makeHttp, type RecordedCall } from '../mock-http.test-helper'
 import type { Entity } from '../types'
 import { DataClassResource } from './dataclass.resource'
 import { EntityResource } from './entity.resource'
@@ -75,63 +75,96 @@ describe('DataClassResource', () => {
     expect(calls[0].body).toEqual({ __KEY: '5', firstName: 'Jo', __STAMP: 1 })
   })
 
-  it('updateMany() sends asArray for multiple entities and normalizes the result', async () => {
-    const { http, calls } = makeHttp([
-      { __KEY: '1', __STAMP: 1 },
-      { __KEY: '2', __STAMP: 2 },
-    ])
-    const result = await new DataClassResource<EmployeeEntity>(http, 'Employee').updateMany([
-      { firstName: 'A' },
-      { firstName: 'B' },
-    ])
-    expect(result).toHaveLength(2)
-    expect(calls[0].params.$asArray).toBe('true')
-  })
-
-  it('updateMany() expands a paged entity-collection response via __ENTITYSET', async () => {
-    const { http, calls } = makeHttp({
-      __entityModel: 'Employee',
-      __COUNT: 3,
-      __SENT: 1,
-      __FIRST: 0,
-      __ENTITYSET: '/rest/Employee/$entityset/ES-TRUNC',
-      __ENTITIES: [{ __KEY: '1', __STAMP: 1, firstName: 'A' }],
-    })
-    // Second call: entity set page fetch
-    let getCount = 0
-    const originalGet = http.get.bind(http)
-    http.get = (async (path: string, params?: Record<string, unknown>) => {
-      getCount += 1
-      if (String(path).includes('$entityset')) {
+  it('updateMany() posts __ENTITIES with $method=entityset and $top=0', async () => {
+    const posted = [{ firstName: 'A' }, { firstName: 'B' }]
+    const { http, calls } = makeHttp((call: RecordedCall) => {
+      if (call.method === 'POST') {
         return {
-          __COUNT: 3,
-          __ENTITIES: [
-            { __KEY: '1', __STAMP: 1, firstName: 'A' },
-            { __KEY: '2', __STAMP: 1, firstName: 'B' },
-            { __KEY: '3', __STAMP: 1, firstName: 'C' },
-          ],
+          __entityModel: 'Employee',
+          __COUNT: 2,
+          __SENT: 0,
+          __FIRST: 0,
+          __ENTITYSET: '/rest/Employee/$entityset/ES-NEW',
+          __ENTITIES: [],
         }
       }
-      return originalGet(path, params)
-    }) as typeof http.get
+      return {
+        __COUNT: 2,
+        __ENTITIES: [
+          { __KEY: '1', __STAMP: 1, firstName: 'A' },
+          { __KEY: '2', __STAMP: 2, firstName: 'B' },
+        ],
+      }
+    })
+    const result = await new DataClassResource<EmployeeEntity>(http, 'Employee').updateMany(posted)
+    expect(result.entities).toHaveLength(2)
+    expect(result.entitySet.id).toBe('ES-NEW')
+    expect(result.entitySet.count).toBe(2)
+    expect(calls[0].method).toBe('POST')
+    expect(calls[0].params.$method).toBe('entityset')
+    expect(calls[0].params.$top).toBe('0')
+    expect(calls[0].params.$asArray).toBeUndefined()
+    expect(calls[0].body).toEqual({ __ENTITIES: posted })
+  })
+
+  it('updateMany() pages the returned entity set when $top=0 omits rows', async () => {
+    const { http, calls } = makeHttp((call: RecordedCall) => {
+      if (call.method === 'POST') {
+        return {
+          __entityModel: 'Employee',
+          __COUNT: 3,
+          __SENT: 0,
+          __FIRST: 0,
+          __ENTITYSET: '/rest/Employee/$entityset/ES-TRUNC',
+          __ENTITIES: [],
+        }
+      }
+      return {
+        __COUNT: 3,
+        __ENTITIES: [
+          { __KEY: '1', __STAMP: 1, firstName: 'A' },
+          { __KEY: '2', __STAMP: 1, firstName: 'B' },
+          { __KEY: '3', __STAMP: 1, firstName: 'C' },
+        ],
+      }
+    })
 
     const result = await new DataClassResource<EmployeeEntity>(http, 'Employee').updateMany([
       { firstName: 'A' },
       { firstName: 'B' },
       { firstName: 'C' },
     ])
-    expect(result).toHaveLength(3)
-    expect(calls[0].params.$method).toBe('update')
-    expect(getCount).toBeGreaterThanOrEqual(1)
+    expect(result.entities).toHaveLength(3)
+    expect(result.entitySet.id).toBe('ES-TRUNC')
+    expect(calls[0].params.$method).toBe('entityset')
+    expect(calls[0].params.$top).toBe('0')
+    expect(calls.some((c) => c.path.includes('$entityset'))).toBe(true)
   })
 
-  it('updateMany() does not set asArray for a single entity', async () => {
-    const { http, calls } = makeHttp({ __KEY: '1', __STAMP: 1 })
+  it('updateMany() uses the same entityset POST for a single entity', async () => {
+    const { http, calls } = makeHttp((call: RecordedCall) => {
+      if (call.method === 'POST') {
+        return {
+          __entityModel: 'Employee',
+          __COUNT: 1,
+          __SENT: 0,
+          __FIRST: 0,
+          __ENTITYSET: '/rest/Employee/$entityset/ES-ONE',
+          __ENTITIES: [],
+        }
+      }
+      return {
+        __COUNT: 1,
+        __ENTITIES: [{ __KEY: '1', __STAMP: 1, firstName: 'A' }],
+      }
+    })
     const result = await new DataClassResource<EmployeeEntity>(http, 'Employee').updateMany([
       { firstName: 'A' },
     ])
-    expect(result).toHaveLength(1)
-    expect(calls[0].params.$asArray).toBe('false')
+    expect(result.entities).toHaveLength(1)
+    expect(result.entitySet.id).toBe('ES-ONE')
+    expect(calls[0].params.$method).toBe('entityset')
+    expect(calls[0].body).toEqual({ __ENTITIES: [{ firstName: 'A' }] })
   })
 
   it('delete() posts with the delete method', async () => {

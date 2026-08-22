@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, mock } from 'bun:test'
 import {
+  defaultDataclassUpdateManyImpl,
+  mockBulkMutationResult,
   mockCatalogGetAll,
   mockCatalogGetAllCached,
   mockCatalogGetAllWithMetadataCached,
@@ -428,12 +430,12 @@ describe('lib/api', () => {
       const payload = [{ name: 'A' }, { name: 'B' }]
       const result = await api.createManyEntities('Employee', payload)
       expect(mockDataclassUpdateMany).toHaveBeenCalledWith(payload)
-      expect(mockToEntitySet).toHaveBeenCalled()
+      expect(mockToEntitySet).not.toHaveBeenCalled()
       expect(result.dataclass).toBe('Employee')
       expect(result.created).toBe(true)
       expect(result.count).toBe(2)
       expect(result.entities).toHaveLength(2)
-      expect(result.entitySetId).toBe('mock-entity-set-id')
+      expect(result.entitySetId).toBe('mock-created-set-id')
       expect(result.pagination.total).toBe(2)
       expect(result.__entityModel).toBe('Employee')
     })
@@ -444,11 +446,16 @@ describe('lib/api', () => {
         name: `N${i}`,
       }))
       mockDataclassUpdateMany.mockClear()
-      mockDataclassUpdateMany.mockImplementation((async (entities: unknown[]) =>
-        (entities as Array<{ name: string }>).map((entity, index) => ({
+      mockCombineToEntitySet.mockClear()
+      let batch = 0
+      mockDataclassUpdateMany.mockImplementation((async (entities: unknown[]) => {
+        batch += 1
+        const rows = (entities as Array<{ name: string }>).map((entity, index) => ({
           __KEY: String(index + 1),
           ...entity,
-        }))) as typeof mockDataclassUpdateMany)
+        }))
+        return mockBulkMutationResult(rows, `batch-set-${batch}`)
+      }) as typeof mockDataclassUpdateMany)
 
       try {
         const result = await api.createManyEntities('Employee', payload)
@@ -457,13 +464,10 @@ describe('lib/api', () => {
         expect(calls[0]?.[0]).toHaveLength(CREATE_ENTITIES_BATCH_SIZE)
         expect(calls[1]?.[0]).toHaveLength(5)
         expect(result.count).toBe(CREATE_ENTITIES_BATCH_SIZE + 5)
+        expect(mockCombineToEntitySet).toHaveBeenCalledWith('OR', 'batch-set-2', 7200)
+        expect(result.entitySetId).toBe('combined-entity-set-id')
       } finally {
-        mockDataclassUpdateMany.mockImplementation(() =>
-          Promise.resolve([
-            { __KEY: '1', name: 'Updated' },
-            { __KEY: '2', name: 'Updated' },
-          ])
-        )
+        mockDataclassUpdateMany.mockImplementation(defaultDataclassUpdateManyImpl)
       }
     })
 
@@ -507,17 +511,22 @@ describe('lib/api', () => {
         name: 'Anonymous',
       }))
       mockDataclassUpdateMany.mockClear()
-      mockDataclassUpdateMany.mockImplementation(
-        (async (entities: unknown[]) => entities) as typeof mockDataclassUpdateMany
-      )
+      mockDataclassUpdateMany.mockImplementation((async (entities: unknown[]) =>
+        mockBulkMutationResult(
+          entities as Array<Record<string, unknown>>
+        )) as typeof mockDataclassUpdateMany)
 
-      const result = await api.updateManyEntities('Employee', payload)
+      try {
+        const result = await api.updateManyEntities('Employee', payload)
 
-      expect(mockDataclassUpdateMany).toHaveBeenCalledTimes(2)
-      const calls = mockDataclassUpdateMany.mock.calls as unknown as Array<[unknown[]]>
-      expect(calls[0]?.[0]).toHaveLength(CREATE_ENTITIES_BATCH_SIZE)
-      expect(calls[1]?.[0]).toHaveLength(1)
-      expect(result.count).toBe(CREATE_ENTITIES_BATCH_SIZE + 1)
+        expect(mockDataclassUpdateMany).toHaveBeenCalledTimes(2)
+        const calls = mockDataclassUpdateMany.mock.calls as unknown as Array<[unknown[]]>
+        expect(calls[0]?.[0]).toHaveLength(CREATE_ENTITIES_BATCH_SIZE)
+        expect(calls[1]?.[0]).toHaveLength(1)
+        expect(result.count).toBe(CREATE_ENTITIES_BATCH_SIZE + 1)
+      } finally {
+        mockDataclassUpdateMany.mockImplementation(defaultDataclassUpdateManyImpl)
+      }
     })
   })
 

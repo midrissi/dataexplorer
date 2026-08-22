@@ -26,7 +26,7 @@ import {
   buildCreatedEntitySelectionPayload,
   emptyCreatedEntitySelection,
 } from './created-selection'
-import { combineEntitySets, createEntitySet, releaseEntitySet } from './entity-sets'
+import { createEntitySet, releaseEntitySet, unionEntitySets } from './entity-sets'
 import { uploadFile } from './methods'
 import { buildDataclassQuery } from './query'
 
@@ -88,45 +88,6 @@ async function fetchAllFromEntitySet(
     if (all.length >= total) break
   }
   return toCreatedRows(dataclassName, primaryKey, all)
-}
-
-/**
- * When bulk create responses omit rows (common with pictures), recover created
- * entities via after∖before entity-set EXCEPT — works for any primary key type
- * (longint, UUID, string), unlike ordering by ID.
- */
-async function recoverCreatedViaEntitySetDiff(
-  dataclassName: string,
-  beforeSetId: string,
-  expectedCount: number,
-  primaryKey: string
-): Promise<{ rows: CreatedEntityRow[]; entitySet: { id: string; uri: string } | null }> {
-  const afterSet = await createEntitySet(dataclassName)
-  try {
-    const created = await combineEntitySets(dataclassName, {
-      entitySetId: afterSet.id,
-      otherEntitySetId: beforeSetId,
-      operator: 'EXCEPT',
-    })
-    if (created.operator === 'INTERSECT') {
-      return { rows: [], entitySet: null }
-    }
-    const rows = await fetchAllFromEntitySet(
-      dataclassName,
-      created.entitySetId,
-      created.count || expectedCount,
-      primaryKey
-    )
-    return {
-      rows,
-      entitySet: { id: created.entitySetId, uri: created.uri },
-    }
-  } finally {
-    await Promise.allSettled([
-      releaseEntitySet(dataclassName, afterSet.id),
-      releaseEntitySet(dataclassName, beforeSetId),
-    ])
-  }
 }
 
 function resolveEntityEnvTemplates<T>(
@@ -279,8 +240,9 @@ export async function deleteManyEntities(
 }
 
 /**
- * Create multiple entities via REST `$method=update` (array body).
+ * Create multiple entities via REST `$method=entityset` (`{ __ENTITIES }`).
  * Resolves env templates per entity, then sends in batches of {@link CREATE_ENTITIES_BATCH_SIZE}.
+ * Each batch returns an entity set of the created rows; multiple batches are OR-unioned.
  */
 export async function createManyEntities(
   dataclassName: string,
@@ -317,11 +279,21 @@ export async function createManyEntities(
     !options?.skipMedia && schema.attributes.some((attr) => isEntityMediaAttrType(attr.type))
 
   const primaryKey = schema.key?.trim() || ''
-  // Snapshot before creates so we can recover via EXCEPT when the mutation
-  // response is truncated (PK-type agnostic: longint, UUID, string, …).
-  const beforeSet = await createEntitySet(dataclassName)
-  const mutationRows: CreatedEntityRow[] = []
+  const batchSets: Array<{ id: string; uri: string }> = []
+  let mutationRows: CreatedEntityRow[] = []
   let createdCount = 0
+  let keptSet: { id: string; uri: string } | null = null
+
+  const applyChunk = async (chunk: Record<string, unknown>[], progressTotal: number) => {
+    throwIfAborted(options?.signal)
+    const result = await client.dataclass(dataclassName).updateMany(chunk)
+    mutationRows.push(...toCreatedRows(dataclassName, primaryKey, result.entities))
+    if (result.entitySet.id) {
+      batchSets.push({ id: result.entitySet.id, uri: result.entitySet.uri })
+    }
+    createdCount += chunk.length
+    options?.onProgress?.(createdCount, progressTotal, 'creating')
+  }
 
   try {
     if (!needsMedia) {
@@ -331,12 +303,10 @@ export async function createManyEntities(
       options?.onProgress?.(total, total, 'preparing')
       options?.onProgress?.(0, prepared.length, 'creating')
       for (let offset = 0; offset < prepared.length; offset += CREATE_ENTITIES_BATCH_SIZE) {
-        throwIfAborted(options?.signal)
-        const chunk = prepared.slice(offset, offset + CREATE_ENTITIES_BATCH_SIZE)
-        const results = await client.dataclass(dataclassName).updateMany(chunk)
-        mutationRows.push(...toCreatedRows(dataclassName, primaryKey, results))
-        createdCount += chunk.length
-        options?.onProgress?.(createdCount, prepared.length, 'creating')
+        await applyChunk(
+          prepared.slice(offset, offset + CREATE_ENTITIES_BATCH_SIZE),
+          prepared.length
+        )
       }
     } else {
       // Upload then assign in a tight window so picture refs stay valid.
@@ -355,44 +325,28 @@ export async function createManyEntities(
           },
         })
         options?.onProgress?.(Math.min(offset + slice.length, total), total, 'creating')
-        const results = await client.dataclass(dataclassName).updateMany(prepared)
-        mutationRows.push(...toCreatedRows(dataclassName, primaryKey, results))
-        createdCount += prepared.length
-        options?.onProgress?.(createdCount, total, 'creating')
+        await applyChunk(prepared, total)
       }
     }
 
-    const mutationComplete = mutationRows.length >= total
+    keptSet = await unionEntitySets(dataclassName, batchSets)
 
-    if (mutationComplete) {
-      await releaseEntitySet(dataclassName, beforeSet.id).catch(() => {})
-      return attachCreatedEntitySelection(
+    if (mutationRows.length < createdCount && keptSet) {
+      mutationRows = await fetchAllFromEntitySet(
         dataclassName,
-        mutationRows,
-        (dc, params) => createEntitySet(dc, params),
-        {
-          primaryKey,
-          onWarn: (message) => consoleService.warn(message),
-        }
+        keptSet.id,
+        createdCount,
+        primaryKey
       )
     }
 
-    const recovered = await recoverCreatedViaEntitySetDiff(
-      dataclassName,
-      beforeSet.id,
-      total,
-      primaryKey
-    )
-    if (recovered.entitySet) {
-      return buildCreatedEntitySelectionPayload(
-        dataclassName,
-        recovered.rows.length > 0 ? recovered.rows : mutationRows,
-        recovered.entitySet
-      )
+    if (keptSet) {
+      return buildCreatedEntitySelectionPayload(dataclassName, mutationRows, keptSet)
     }
+
     return attachCreatedEntitySelection(
       dataclassName,
-      recovered.rows.length > 0 ? recovered.rows : mutationRows,
+      mutationRows,
       (dc, params) => createEntitySet(dc, params),
       {
         primaryKey,
@@ -400,13 +354,17 @@ export async function createManyEntities(
       }
     )
   } catch (err) {
-    await releaseEntitySet(dataclassName, beforeSet.id).catch(() => {})
+    await Promise.allSettled(
+      [...batchSets, ...(keptSet ? [keptSet] : [])].map((set) =>
+        releaseEntitySet(dataclassName, set.id)
+      )
+    )
     throw err
   }
 }
 
 /**
- * Update multiple entities via REST `$method=update`, in bounded batches.
+ * Update multiple entities via REST `$method=entityset`, in bounded batches.
  * Each item must include __KEY and __STAMP from a prior query.
  */
 export async function updateManyEntities(
@@ -414,10 +372,18 @@ export async function updateManyEntities(
   entities: Record<string, unknown>[]
 ) {
   const results = []
-  for (let offset = 0; offset < entities.length; offset += CREATE_ENTITIES_BATCH_SIZE) {
-    const chunk = entities.slice(offset, offset + CREATE_ENTITIES_BATCH_SIZE)
-    const updated = await client.dataclass(dataclassName).updateMany(chunk)
-    results.push(...updated)
+  const batchSets: Array<{ id: string; uri: string }> = []
+  try {
+    for (let offset = 0; offset < entities.length; offset += CREATE_ENTITIES_BATCH_SIZE) {
+      const chunk = entities.slice(offset, offset + CREATE_ENTITIES_BATCH_SIZE)
+      const updated = await client.dataclass(dataclassName).updateMany(chunk)
+      results.push(...updated.entities)
+      if (updated.entitySet.id) {
+        batchSets.push({ id: updated.entitySet.id, uri: updated.entitySet.uri })
+      }
+    }
+  } finally {
+    await Promise.allSettled(batchSets.map((set) => releaseEntitySet(dataclassName, set.id)))
   }
   return {
     dataclass: dataclassName,
