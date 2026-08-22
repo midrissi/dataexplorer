@@ -8,7 +8,8 @@ export const areaColumns: DocTableColumn[] = [
 export const areaRows: DocTableRow[] = [
   {
     area: '**Header**',
-    purpose: 'Search bar (opens [command palette](/guide/command-palette)), Mode toggle, Connection menu',
+    purpose:
+      'Search bar (opens [command palette](/guide/command-palette)), Mode toggle, Connection menu',
   },
   {
     area: '**Sidebar**',
@@ -68,14 +69,12 @@ export const footerRows: DocTableRow[] = [
   },
   {
     control: 'Env switcher',
-    action:
-      'Switch active environments; open the [Environments editor](/guide/environments)',
+    action: 'Switch active environments; open the [Environments editor](/guide/environments)',
   },
   { control: 'Lists switcher', action: 'Open named `$lists` sources' },
   {
     control: 'Files',
-    action:
-      'Open the [Files editor](/guide/trusted-folders) (desktop/mobile `$files` uploads)',
+    action: 'Open the [Files editor](/guide/trusted-folders) (desktop/mobile `$files` uploads)',
   },
   { control: 'Profile switcher', action: 'Switch profile (when multiple profiles exist)' },
   { control: 'Settings', action: 'Open **Settings**' },

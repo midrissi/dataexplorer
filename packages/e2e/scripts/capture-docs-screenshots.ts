@@ -66,10 +66,7 @@ async function seedGlobalLists(page: DocScreenshotContext['page']): Promise<void
   }, SAMPLE_GLOBAL_LISTS)
 }
 
-async function runCommandPaletteCommand(
-  ctx: DocScreenshotContext,
-  search: string
-): Promise<void> {
+async function runCommandPaletteCommand(ctx: DocScreenshotContext, search: string): Promise<void> {
   const { app, page } = ctx
   await app.commandPalette.openFromHeader()
   await app.commandPalette.search(search)
@@ -196,7 +193,7 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
       id: 'dataclass',
       label: 'Dataclass views',
       async capture(ctx) {
-        const { app, page } = ctx
+        const { app } = ctx
         await bootstrapAuthenticatedJob(ctx, { openFirstDataclass: false })
         if (!(await app.home.openFirstDataclass())) return
         if (selection.isSelected('04-dataclass-view')) {
@@ -669,7 +666,10 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
         await page.reload({ waitUntil: 'domcontentloaded' })
         await bootstrapAuthenticatedJob(ctx, { openFirstDataclass: false })
         await page.getByRole('button', { name: /^Lists:/i }).click()
-        await page.getByRole('button', { name: /^Manage/i }).last().click()
+        await page
+          .getByRole('button', { name: /^Manage/i })
+          .last()
+          .click()
         await page.getByRole('button', { name: /^Global$/i }).click()
         await page.waitForTimeout(800)
         await app.prepareForScreenshot()

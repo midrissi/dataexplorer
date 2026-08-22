@@ -11,8 +11,8 @@ import {
   uiScreens,
 } from '../../data/parts'
 import { docsScreenshotPaths, screenshotBaseName } from '../doc-screenshots'
-import EditorAnatomy from './EditorAnatomy.vue'
 import AppLayoutDiagram from './AppLayoutDiagram.vue'
+import EditorAnatomy from './EditorAnatomy.vue'
 import ScreenshotFrame from './ScreenshotFrame.vue'
 
 const query = ref('')
@@ -20,15 +20,11 @@ const selectedId = ref<string | null>(null)
 const activePartId = ref<string | null>(null)
 const hoverId = ref<string | null>(null)
 
-const catalogScreens = uiScreens.filter((s) =>
-  PARTS_CATALOG_GROUPS.some((g) => g.id === s.group)
-)
+const catalogScreens = uiScreens.filter((s) => PARTS_CATALOG_GROUPS.some((g) => g.id === s.group))
 
 const workspaceScreen = screenById.workspace
 
-const selected = computed(() =>
-  selectedId.value ? (screenById[selectedId.value] ?? null) : null
-)
+const selected = computed(() => (selectedId.value ? (screenById[selectedId.value] ?? null) : null))
 
 const focused = computed(() => selected.value !== null)
 

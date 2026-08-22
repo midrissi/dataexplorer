@@ -90,7 +90,11 @@ export const uiScreens: UiScreen[] = [
     screenshot: '/screenshots/46-loading-screen.png',
     anatomy: 'simple',
     parts: [
-      { id: 'loading-steps', name: 'Loading steps', purpose: 'Connecting, then loading dataclasses' },
+      {
+        id: 'loading-steps',
+        name: 'Loading steps',
+        purpose: 'Connecting, then loading dataclasses',
+      },
     ],
   },
   {
@@ -131,7 +135,8 @@ export const uiScreens: UiScreen[] = [
       {
         id: 'editor',
         name: 'Editor',
-        purpose: 'Active tab body — Home, Dataclass browser, Flows, Settings, and the other editors',
+        purpose:
+          'Active tab body — Home, Dataclass browser, Flows, Settings, and the other editors',
       },
       {
         id: 'console-dock',
@@ -309,7 +314,8 @@ export const uiScreens: UiScreen[] = [
       {
         id: 'dataclass-toolbar',
         name: 'Dataclass toolbar',
-        purpose: 'Refresh, New, Structure, Top/limit, Cards/Table, Display fields, Selection tools, AI, Methods',
+        purpose:
+          'Refresh, New, Structure, Top/limit, Cards/Table, Display fields, Selection tools, AI, Methods',
       },
       {
         id: 'query-bar',
@@ -344,12 +350,24 @@ export const uiScreens: UiScreen[] = [
         name: 'Entity viewer',
         purpose: 'Detail for the selected entity',
         children: [
-          { id: 'viewer-toolbar', name: 'Viewer toolbar', purpose: 'Form / Tree / JSON, edit, save' },
+          {
+            id: 'viewer-toolbar',
+            name: 'Viewer toolbar',
+            purpose: 'Form / Tree / JSON, edit, save',
+          },
           { id: 'form-view', name: 'Form', purpose: 'Type-aware attribute editing' },
           { id: 'tree-view', name: 'Tree', purpose: 'Nested objects and relations' },
           { id: 'json-view', name: 'JSON', purpose: 'Raw JSON in the code editor' },
-          { id: 'metadata-panel', name: 'Metadata panel', purpose: '__KEY, __STAMP, and system keys' },
-          { id: 'related-entity', name: 'Related entity', purpose: 'Deferred relation opened inline' },
+          {
+            id: 'metadata-panel',
+            name: 'Metadata panel',
+            purpose: '__KEY, __STAMP, and system keys',
+          },
+          {
+            id: 'related-entity',
+            name: 'Related entity',
+            purpose: 'Deferred relation opened inline',
+          },
           {
             id: 'related-selection',
             name: 'Related selection',
@@ -393,7 +411,11 @@ export const uiScreens: UiScreen[] = [
       },
       { id: 'dataclass-node', name: 'Dataclass node', purpose: 'One exposed class' },
       { id: 'relation-edge', name: 'Relation edge', purpose: 'Link between dataclasses' },
-      { id: 'structure-ai', name: 'AI menu', purpose: 'Generate data / Ask dataclass on selection' },
+      {
+        id: 'structure-ai',
+        name: 'AI menu',
+        purpose: 'Generate data / Ask dataclass on selection',
+      },
     ],
   },
   {
@@ -515,7 +537,11 @@ export const uiScreens: UiScreen[] = [
         purpose: 'Presets, chords, and Shortcut Radar',
       },
       { id: 'ai-setup', name: 'AI setup', purpose: 'LLM base URL, key, and model' },
-      { id: 'assistant-tools', name: 'AI Assistant Tools', purpose: 'Enable or disable tool namespaces' },
+      {
+        id: 'assistant-tools',
+        name: 'AI Assistant Tools',
+        purpose: 'Enable or disable tool namespaces',
+      },
       { id: 'widgets', name: 'Widgets', purpose: 'Built-in assistant widgets' },
       { id: 'appearance', name: 'Appearance', purpose: 'Theme and light / dark' },
       { id: 'code-editor', name: 'Code Editor', purpose: 'Monaco font, wrap, toolbar' },
@@ -590,7 +616,11 @@ export const uiScreens: UiScreen[] = [
     guide: '/guide/rest-export',
     anatomy: 'simple',
     parts: [
-      { id: 'selection-step', name: 'Selection', purpose: 'Dataclasses, singletons, dataclass mode' },
+      {
+        id: 'selection-step',
+        name: 'Selection',
+        purpose: 'Dataclasses, singletons, dataclass mode',
+      },
       { id: 'categories-step', name: 'Categories', purpose: 'Request groups to include' },
       { id: 'variables-step', name: 'Variables', purpose: 'Collection name, URL, login' },
       { id: 'preview-step', name: 'Preview', purpose: 'Folder tree, emojis, 4D docs, Export' },
@@ -722,7 +752,9 @@ export const uiScreens: UiScreen[] = [
     purpose: 'Mobile overlay for the Dataclass list.',
     guide: '/guide/mobile',
     anatomy: 'simple',
-    parts: [{ id: 'mobile-catalog', name: 'Dataclass list', purpose: 'Same catalog as the Sidebar' }],
+    parts: [
+      { id: 'mobile-catalog', name: 'Dataclass list', purpose: 'Same catalog as the Sidebar' },
+    ],
   },
   {
     id: 'mobile-dock',
