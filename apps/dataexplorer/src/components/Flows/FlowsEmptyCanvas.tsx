@@ -13,14 +13,17 @@ import {
   Sparkles,
   Variable,
 } from 'lucide-react'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { EmptyPanel, EmptyPanelAction } from '~/components/EmptyPanel'
+import { TrustedFolderFilePickerDialog } from '~/components/TrustedFolders/TrustedFolderFilePickerDialog'
 import { useTranslation } from '~/i18n'
 import type { FlowTemplateKind } from '~/lib/flows'
+import { useFlowsStore } from '~/store/flows'
+import { flowTrustedFilePickerFilters } from './flow-file-picker-filters'
 
 type FlowsEmptyCanvasProps = {
   onNewFlow: () => void
-  onImport: (text: string) => void
+  onImport: (text: string) => { ok: true; id: string } | { ok: false; error: string }
   onTemplate: (kind: FlowTemplateKind) => void
   className?: string
 }
@@ -73,6 +76,10 @@ export function FlowsEmptyCanvas({
 }: FlowsEmptyCanvasProps) {
   const { t } = useTranslation()
   const fileRef = useRef<HTMLInputElement>(null)
+  const [importError, setImportError] = useState<string | null>(null)
+  const [openTrusted, setOpenTrusted] = useState(false)
+  const filePickerFilters = flowTrustedFilePickerFilters(t)
+  const openFlowFromTrustedFile = useFlowsStore((s) => s.openFlowFromTrustedFile)
 
   const templates: Array<{
     kind: FlowTemplateKind
@@ -154,8 +161,30 @@ export function FlowsEmptyCanvas({
         className="relative z-1 h-full min-h-0 w-full flex-1 justify-center"
         contentClassName="max-w-lg"
         action={
-          <div className="flex w-full max-w-md flex-col gap-3">
-            <div className="flex w-full gap-2">
+          <div className="flex w-full min-w-0 max-w-lg flex-col gap-2">
+            <TrustedFolderFilePickerDialog
+              open={openTrusted}
+              onOpenChange={setOpenTrusted}
+              title={t('flows.openFromTrustedFolder')}
+              mode="open"
+              showPreview={false}
+              filters={filePickerFilters}
+              defaultFilterId="json"
+              confirmLabel={t('trustedFolders.pickerOpen')}
+              onConfirm={async (dest) => {
+                const result = await openFlowFromTrustedFile({
+                  alias: dest.alias,
+                  relativePath: dest.relativePath,
+                })
+                if (!result.ok) {
+                  return {
+                    ok: false as const,
+                    error: t('flows.fileOpenFailed', { error: result.error }),
+                  }
+                }
+              }}
+            />
+            <div className="flex w-full min-w-0 gap-2">
               <EmptyPanelAction
                 variant="default"
                 icon={Plus}
@@ -173,6 +202,19 @@ export function FlowsEmptyCanvas({
                 {t('flows.import')}
               </EmptyPanelAction>
             </div>
+            <EmptyPanelAction
+              variant="outline"
+              icon={FolderOpen}
+              onClick={() => setOpenTrusted(true)}
+              className="h-9 w-full min-w-0 gap-1.5 px-3 text-xs"
+            >
+              {t('flows.openFromTrustedFolder')}
+            </EmptyPanelAction>
+            {importError ? (
+              <p className="text-center text-[11px] text-destructive" role="alert">
+                {importError}
+              </p>
+            ) : null}
             <input
               ref={fileRef}
               type="file"
@@ -180,7 +222,14 @@ export function FlowsEmptyCanvas({
               className="hidden"
               onChange={(e) => {
                 const file = e.target.files?.[0]
-                if (file) void file.text().then(onImport)
+                if (file) {
+                  void file.text().then((text) => {
+                    const result = onImport(text)
+                    setImportError(
+                      result.ok ? null : t('flows.importFailed', { error: result.error })
+                    )
+                  })
+                }
                 e.target.value = ''
               }}
             />

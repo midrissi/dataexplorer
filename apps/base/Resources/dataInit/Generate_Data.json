@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 2,
+  "id": "428a30c6-e037-4892-a8b4-1f5fcc2ffd56",
+  "name": "Generate Data",
+  "nodes": [
+    {
+      "id": "start",
+      "type": "manual",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "name": "Start",
+        "inputs": [],
+        "outputs": [
+          {
+            "name": "stdout"
+          }
+        ],
+        "config": {
+          "inputs": []
+        }
+      }
+    },
+    {
+      "id": "end",
+      "type": "end",
+      "position": {
+        "x": 320,
+        "y": 0
+      },
+      "data": {
+        "name": "End",
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [],
+        "config": {}
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-start-end",
+      "source": "start",
+      "target": "end",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    }
+  ],
+  "variables": [],
+  "updatedAt": "2026-08-22T20:18:06.627Z"
+}

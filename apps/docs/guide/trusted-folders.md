@@ -38,6 +38,8 @@ Relative paths cannot contain `..` or start with an absolute drive / root.
 
 The editor has a folder list, an explorer, and a preview pane (wide screens). Sidebar width, preview width, list vs icons, the selected folder, expanded tree paths, and the current file persist on this device.
 
+Flows **Open** / **Save to trusted folder** reuse the same picker without the preview pane, with a file-type menu (**JSON** or **All files**). Other pickers can keep preview and pass their own extensions.
+
 - **List** — tree of folders and files
 - **Icons** — folder contents as a grid; double-click a folder to open it; use the breadcrumbs to go up
 - **Preview** — image thumbnail when possible, plus copy actions for `$files` templates (specific file, type glob, this-folder glob, random)
@@ -68,4 +70,4 @@ While editing an image or blob attribute, **From trusted folder** opens the expl
 
 In Anonymize, set an image field’s template to <code v-pre>{{$files.photos}}</code> (or a specific path / glob). The run loads the local file and uploads it instead of fetching a remote Faker image URL.
 
-[Flows](/guide/flows) **File** and **CSV import** blocks also read trusted-folder aliases (desktop / mobile).
+[Flows](/guide/flows) **File** and **CSV import** blocks also read trusted-folder aliases (desktop / mobile). The Flows library can **open** and **save** a flow JSON as a live file inside a trusted folder; later edits auto-save to that file.

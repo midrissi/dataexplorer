@@ -5,8 +5,10 @@ export function flowEdgeMidpointMode(args: {
   hovered: boolean
   paletteDragging: boolean
   dropReady: boolean
+  insertTargeted?: boolean
 }): FlowEdgeMidpointMode | null {
-  if (args.paletteDragging || args.dropReady) return 'insert'
+  if (args.dropReady || args.insertTargeted) return 'insert'
+  if (args.paletteDragging) return null
   if (args.hovered) return 'delete'
   return null
 }

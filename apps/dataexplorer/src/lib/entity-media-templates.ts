@@ -5,8 +5,38 @@ import { parseStandaloneFilesTemplate, resolveTrustedFile } from '~/lib/trusted-
 /** Bounded in-flight `$upload` / trusted-file reads (I/O bound — not worker-CPU). */
 export const MEDIA_UPLOAD_CONCURRENCY = 12
 
+const DATA_IMAGE_URI_RE = /^data:image\/[a-z0-9.+-]+(?:;[^,]*)?,/i
+
 function isHttpUrl(value: string): boolean {
   return /^https?:\/\//i.test(value.trim())
+}
+
+/** True for `data:image/…` values (e.g. `$faker.company.logo` letter-marks). */
+export function isDataImageUri(value: string): boolean {
+  return DATA_IMAGE_URI_RE.test(value.trim())
+}
+
+function extensionFromImageMime(mime: string): string {
+  if (mime.toLowerCase().includes('svg')) return 'svg'
+  return mime.split('/')[1]?.split('+')[0] || 'png'
+}
+
+/** Decode a `data:image/…` URI into a File for `$upload`. */
+export function fileFromDataImageUri(uri: string): File {
+  const trimmed = uri.trim()
+  const comma = trimmed.indexOf(',')
+  if (!trimmed.toLowerCase().startsWith('data:') || comma < 0) {
+    throw new Error('Invalid data URI')
+  }
+  const header = trimmed.slice('data:'.length, comma)
+  const payload = trimmed.slice(comma + 1)
+  const parts = header.split(';')
+  const mime = parts[0] || 'image/png'
+  const isBase64 = parts.some((part) => part.toLowerCase() === 'base64')
+  const bytes = isBase64
+    ? Uint8Array.from(atob(payload), (char) => char.charCodeAt(0))
+    : new TextEncoder().encode(decodeURIComponent(payload))
+  return new File([bytes], `templated-media.${extensionFromImageMime(mime)}`, { type: mime })
 }
 
 function isFilesTemplateString(value: string): boolean {
@@ -33,7 +63,7 @@ export function rewriteResourcePathToFilesTemplate(path: string): string | null 
 export function isLikelyMediaFilePath(value: string): boolean {
   const trimmed = value.trim()
   if (!trimmed) return false
-  if (isHttpUrl(trimmed) || isFilesTemplateString(trimmed)) return false
+  if (isHttpUrl(trimmed) || isFilesTemplateString(trimmed) || isDataImageUri(trimmed)) return false
   if (/^\/RESOURCES\//i.test(trimmed)) return true
   return /\.(png|jpe?g|gif|webp|bmp|svg|pdf|tiff?)$/i.test(trimmed)
 }
@@ -59,7 +89,7 @@ export function shouldMaterializeMediaValue(value: unknown): boolean {
   if (typeof value !== 'string') return false
   const trimmed = value.trim()
   if (!trimmed) return false
-  if (isHttpUrl(trimmed) || isFilesTemplateString(trimmed)) return true
+  if (isHttpUrl(trimmed) || isFilesTemplateString(trimmed) || isDataImageUri(trimmed)) return true
   // dataInit CSV picture columns use `/RESOURCES/…` paths — rewrite + upload.
   return rewriteResourcePathToFilesTemplate(trimmed) != null
 }
@@ -123,7 +153,8 @@ async function resolveMediaFile(
   }
 ): Promise<File | null> {
   const filesTemplate = rewriteResourcePathToFilesTemplate(text)
-  const canUpload = isHttpUrl(text) || isFilesTemplateString(text) || filesTemplate != null
+  const canUpload =
+    isHttpUrl(text) || isFilesTemplateString(text) || isDataImageUri(text) || filesTemplate != null
   if (!canUpload) return null
 
   const cacheKey = filesTemplate ?? text
@@ -133,6 +164,7 @@ async function resolveMediaFile(
 
   const pending = (async (): Promise<File | null> => {
     try {
+      if (isDataImageUri(text)) return fileFromDataImageUri(text)
       return isHttpUrl(text)
         ? await fileFromUrl(text, options.fetchUrl)
         : await options.resolveFile(filesTemplate ?? text)
@@ -167,8 +199,8 @@ async function materializeOneMediaValue(
 }
 
 /**
- * Turn image/blob template results (`{{$files…}}`, `/RESOURCES/…`, or faker URLs)
- * into `{ ID }` upload refs. Plain path strings that cannot be uploaded are
+ * Turn image/blob template results (`{{$files…}}`, `/RESOURCES/…`, faker URLs,
+ * or `data:image/…` URIs) into `{ ID }` upload refs. Plain path strings that cannot be uploaded are
  * omitted — REST rejects assigning a path to picture/blob attributes.
  *
  * Media attributes on one entity are resolved in parallel; pass `fileCache` to

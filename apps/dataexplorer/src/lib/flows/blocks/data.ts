@@ -1,10 +1,17 @@
 import { Eraser, List, type LucideIcon, Pencil, PlusCircle, Sparkles } from 'lucide-react'
+import { buildGenerateEntities, prepareGenerateFields, resolveZipValues } from '../generate-rows'
 import { wrapMultiOutput, wrapSingleOutput } from '../ports'
 import { resolvePurgeDataClasses, resolvePurgeMode } from '../purge-config'
 import { resolveQueryItems } from '../query-config'
 import { getPath } from '../templates'
-import type { CreateConfig, PurgeConfig, QueryConfig, UpdateConfig } from '../types'
-import { asConfig, asString, truncateSummary, tryParseJson } from './helpers'
+import type {
+  CreateConfig,
+  GenerateZipSpec,
+  PurgeConfig,
+  QueryConfig,
+  UpdateConfig,
+} from '../types'
+import { asConfig, asString, resolveRepeatCount, truncateSummary, tryParseJson } from './helpers'
 import { standardInOutPorts } from './registry'
 import type { FlowBlockAccent, FlowBlockDefinition } from './types'
 
@@ -18,8 +25,16 @@ function dataClassSummary(config: Record<string, unknown>): string {
 }
 
 function dataClassEntries(config: Record<string, unknown>): Array<{ key: string; value: string }> {
+  const entries: Array<{ key: string; value: string }> = []
   const dataClass = asString(config.dataClass).trim()
-  return dataClass ? [{ key: 'dataClass', value: dataClass }] : []
+  if (dataClass) entries.push({ key: 'dataClass', value: dataClass })
+  if (config.count != null && config.count !== '') {
+    entries.push({ key: 'count', value: String(config.count) })
+  }
+  if (Array.isArray(config.zip) && config.zip.length > 0) {
+    entries.push({ key: 'zip', value: String(config.zip.length) })
+  }
+  return entries
 }
 
 function makeDataBlock(args: {
@@ -91,30 +106,58 @@ function resolveCreateEntities(
   return null
 }
 
+function zipSpecsFromConfig(cfg: CreateConfig): GenerateZipSpec[] {
+  if (!Array.isArray(cfg.zip)) return []
+  return cfg.zip.filter(
+    (row): row is GenerateZipSpec =>
+      row != null &&
+      typeof row === 'object' &&
+      typeof row.field === 'string' &&
+      typeof row.from === 'string' &&
+      row.field.trim() !== '' &&
+      row.from.trim() !== ''
+  )
+}
+
+function buildCreateManyEntities(
+  cfg: CreateConfig,
+  ctx: {
+    resolveStr: (s: string) => string
+    evaluateBindings: () => Record<string, unknown>
+    ports: { input: unknown[]; inputs: Record<string, unknown> }
+  },
+  defaultCount: number
+): Record<string, unknown>[] {
+  const explicit = resolveCreateEntities(cfg, ctx)
+  if (explicit) return explicit
+  const fields = prepareGenerateFields(cfg.fields, ctx.resolveStr)
+  const root = {
+    ...ctx.evaluateBindings(),
+    input: ctx.ports.input,
+    inputs: ctx.ports.inputs,
+  }
+  const zipCols = zipSpecsFromConfig(cfg).map((spec) => resolveZipValues(spec, root))
+  if (zipCols.length > 0) {
+    const len = zipCols[0]?.values.length ?? 0
+    if (len === 0 || zipCols.some((col) => col.values.length !== len)) {
+      throw new Error('generate zip columns must be the same non-empty length')
+    }
+    return buildGenerateEntities(fields, len, zipCols)
+  }
+  const count = resolveRepeatCount(cfg.count, ctx.resolveStr, defaultCount)
+  return buildGenerateEntities(fields, count, [])
+}
+
 export const createBlock = makeDataBlock({
   type: 'create',
   icon: PlusCircle,
   defaultConfig: () => ({ dataClass: '', fields: {}, count: 1 }),
   execute: async (node, ctx) => {
     const cfg = asConfig<CreateConfig>(node)
-    const entities = resolveCreateEntities(cfg, ctx)
-    if (entities) {
-      const res = await ctx.host.invokeIo({
-        kind: 'create',
-        payload: { dataClass: cfg.dataClass, entities },
-      })
-      if (!res.ok) throw new Error(res.error ?? 'Create failed')
-      return { kind: 'output', result: wrapSingleOutput(node, res.result, ctx.ports) }
-    }
-    const fields: Record<string, unknown> = {}
-    for (const [k, v] of Object.entries(cfg.fields ?? {})) {
-      fields[k] = typeof v === 'string' ? tryParseJson(ctx.resolveStr(v)) : v
-    }
-    const count =
-      typeof cfg.count === 'string' ? Number(ctx.resolveStr(cfg.count)) || 1 : (cfg.count ?? 1)
+    const entities = buildCreateManyEntities(cfg, ctx, 1)
     const res = await ctx.host.invokeIo({
       kind: 'create',
-      payload: { dataClass: cfg.dataClass, fields, count },
+      payload: { dataClass: cfg.dataClass, entities },
     })
     if (!res.ok) throw new Error(res.error ?? 'Create failed')
     return { kind: 'output', result: wrapSingleOutput(node, res.result, ctx.ports) }
@@ -124,27 +167,13 @@ export const createBlock = makeDataBlock({
 export const generateBlock = makeDataBlock({
   type: 'generate',
   icon: Sparkles,
-  defaultConfig: () => ({ dataClass: '', fields: {}, count: 10 }),
+  defaultConfig: () => ({ dataClass: '', fields: {}, count: 10, zip: [] }),
   execute: async (node, ctx) => {
     const cfg = asConfig<CreateConfig>(node)
-    const entities = resolveCreateEntities(cfg, ctx)
-    if (entities) {
-      const res = await ctx.host.invokeIo({
-        kind: 'create',
-        payload: { dataClass: cfg.dataClass, entities },
-      })
-      if (!res.ok) throw new Error(res.error ?? 'Create failed')
-      return { kind: 'output', result: wrapSingleOutput(node, res.result, ctx.ports) }
-    }
-    const fields: Record<string, unknown> = {}
-    for (const [k, v] of Object.entries(cfg.fields ?? {})) {
-      fields[k] = typeof v === 'string' ? tryParseJson(ctx.resolveStr(v)) : v
-    }
-    const count =
-      typeof cfg.count === 'string' ? Number(ctx.resolveStr(cfg.count)) || 1 : (cfg.count ?? 1)
+    const entities = buildCreateManyEntities(cfg, ctx, 10)
     const res = await ctx.host.invokeIo({
       kind: 'create',
-      payload: { dataClass: cfg.dataClass, fields, count },
+      payload: { dataClass: cfg.dataClass, entities },
     })
     if (!res.ok) throw new Error(res.error ?? 'Create failed')
     return { kind: 'output', result: wrapSingleOutput(node, res.result, ctx.ports) }

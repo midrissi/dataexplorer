@@ -1,0 +1,36 @@
+---
+description: Toasts only when the triggering UI is gone after an async action
+alwaysApply: true
+---
+
+# Toasts only when the UI is gone
+
+Do **not** use toasts for success, or for errors that the same screen can show (status dots, dialog text, inline `role="alert"`, banners).
+
+A toast is allowed **only** when all of these are true:
+
+1. The user triggered an **async** action.
+2. The **control or surface that started it is no longer visible** (dialog closed, panel unmounted, navigated away).
+3. There is **no remaining UI** that already reflects the outcome.
+
+## Do
+
+- Keep dialogs/popovers **open** until the async result is known; put failures in that surface.
+- Prefer status already in the UI (e.g. file-sync error dot, list row) over a toast.
+- Copy / clipboard success: follow `no-copied-toasts.mdc` (never a success toast).
+
+## Don't
+
+```tsx
+// ❌ BAD — popover still open; status already turns red
+void reloadFlowFromFile(id).then((result) => {
+  if (!result.ok) toast({ title: result.error, variant: 'destructive' })
+})
+```
+
+```tsx
+// ✅ GOOD — stay on the dialog; inline error; close only on success
+const result = await openFlowFromTrustedFile(source)
+if (!result.ok) return { ok: false, error: result.error }
+close()
+```

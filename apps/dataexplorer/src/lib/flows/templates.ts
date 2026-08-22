@@ -191,6 +191,10 @@ export function getPath(root: unknown, path: string): unknown {
     if (cur == null) return undefined
     if (typeof cur !== 'object') return undefined
     if (Array.isArray(cur)) {
+      if (part === 'length') {
+        cur = cur.length
+        continue
+      }
       const idx = Number(part)
       if (!Number.isInteger(idx)) return undefined
       cur = cur[idx]

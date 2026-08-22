@@ -68,6 +68,7 @@ function TrustedFolderPreviewSelectedComponent({
         <TrustedFolderPreviewHero
           entry={entry}
           alt={entry.name}
+          statPending={statPending}
           onDimensions={entry.kind === 'file' ? setDimensions : undefined}
         />
 

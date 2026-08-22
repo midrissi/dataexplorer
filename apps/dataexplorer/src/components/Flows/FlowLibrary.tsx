@@ -1,14 +1,28 @@
 import { Button, Input, ScrollArea, useConfirm } from '@4d/ui'
-import { ChevronDown, FileInput, GitBranch, Plus, Search, Sparkles } from 'lucide-react'
-import { useMemo, useRef, useState } from 'react'
+import {
+  ChevronDown,
+  FileInput,
+  FolderOpen,
+  GitBranch,
+  HardDrive,
+  Plus,
+  Search,
+  Sparkles,
+} from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { EmptyPanel, EmptyPanelAction } from '~/components/EmptyPanel'
+import { TrustedFolderFilePickerDialog } from '~/components/TrustedFolders/TrustedFolderFilePickerDialog'
 import { useTranslation } from '~/i18n'
 import { downloadBytes } from '~/lib/download-bytes'
 import { serializeFlowDocument } from '~/lib/flows'
 import type { FlowDocument } from '~/lib/flows/types'
+import { hasTrustedFolderFs } from '~/lib/trusted-folders'
 import { useFlowsStore } from '~/store/flows'
+import { FlowFileRemoveDialog } from './FlowFileRemoveDialog'
 import { FlowLibraryNewMenu } from './FlowLibraryNewMenu'
 import { FlowLibraryRow } from './FlowLibraryRow'
+import { FlowTrustedFileSaveDialog } from './FlowTrustedFileSaveDialog'
+import { flowTrustedFilePickerFilters } from './flow-file-picker-filters'
 import { useImportFlowJson } from './use-import-flow-json'
 
 function exportFlowJson(flow: FlowDocument) {
@@ -25,6 +39,7 @@ export function FlowLibrary() {
   const { t } = useTranslation()
   const { confirm, ConfirmDialog } = useConfirm()
   const flows = useFlowsStore((s) => s.flows)
+  const fileSources = useFlowsStore((s) => s.fileSources)
   const selectedFlowId = useFlowsStore((s) => s.selectedFlowId)
   const selectFlow = useFlowsStore((s) => s.selectFlow)
   const createFlow = useFlowsStore((s) => s.createFlow)
@@ -33,10 +48,25 @@ export function FlowLibrary() {
   const clearFlows = useFlowsStore((s) => s.clearFlows)
   const updateFlowMeta = useFlowsStore((s) => s.updateFlowMeta)
   const addTemplate = useFlowsStore((s) => s.addTemplate)
+  const openFlowFromTrustedFile = useFlowsStore((s) => s.openFlowFromTrustedFile)
   const importFlowJson = useImportFlowJson()
   const [query, setQuery] = useState('')
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [openTrusted, setOpenTrusted] = useState(false)
+  const [saveFlowId, setSaveFlowId] = useState<string | null>(null)
+  const [removeFlowId, setRemoveFlowId] = useState<string | null>(null)
+  const [importError, setImportError] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const native = hasTrustedFolderFs()
+  const filePickerFilters = useMemo(() => flowTrustedFilePickerFilters(t), [t])
+
+  useEffect(() => {
+    void useFlowsStore.getState().refreshFileStatuses()
+    const timer = window.setInterval(() => {
+      void useFlowsStore.getState().refreshFileStatuses()
+    }, 4000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -48,10 +78,15 @@ export function FlowLibrary() {
 
   const onImportFile = async (file: File) => {
     const text = await file.text()
-    importFlowJson(text)
+    const result = importFlowJson(text)
+    setImportError(result.ok ? null : t('flows.importFailed', { error: result.error }))
   }
 
   const confirmRemove = async (flow: FlowDocument) => {
+    if (fileSources[flow.id]) {
+      setRemoveFlowId(flow.id)
+      return
+    }
     const ok = await confirm({
       title: t('flows.deleteConfirmTitle'),
       description: t('flows.deleteConfirmDescription', { name: flow.name }),
@@ -80,6 +115,44 @@ export function FlowLibrary() {
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
       <ConfirmDialog />
+      <FlowFileRemoveDialog
+        open={removeFlowId != null}
+        flowId={removeFlowId}
+        onOpenChange={(open) => {
+          if (!open) setRemoveFlowId(null)
+        }}
+      />
+      <FlowTrustedFileSaveDialog
+        open={saveFlowId != null}
+        flowId={saveFlowId}
+        onOpenChange={(open) => {
+          if (!open) setSaveFlowId(null)
+        }}
+      />
+      {native ? (
+        <TrustedFolderFilePickerDialog
+          open={openTrusted}
+          onOpenChange={setOpenTrusted}
+          title={t('flows.openFromTrustedFolder')}
+          mode="open"
+          showPreview={false}
+          filters={filePickerFilters}
+          defaultFilterId="json"
+          confirmLabel={t('trustedFolders.pickerOpen')}
+          onConfirm={async (dest) => {
+            const result = await openFlowFromTrustedFile({
+              alias: dest.alias,
+              relativePath: dest.relativePath,
+            })
+            if (!result.ok) {
+              return {
+                ok: false as const,
+                error: t('flows.fileOpenFailed', { error: result.error }),
+              }
+            }
+          }}
+        />
+      ) : null}
       <div className="flex items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1.5">
         <div className="relative min-w-0 max-w-56 flex-1">
           <Search
@@ -100,6 +173,33 @@ export function FlowLibrary() {
           </span>
         ) : null}
         <div className="flex shrink-0 items-center gap-0.5">
+          {native ? (
+            <>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="h-7 w-7 px-0 text-muted-foreground"
+                onClick={() => setOpenTrusted(true)}
+                aria-label={t('flows.openFromTrustedFolder')}
+                title={t('flows.openFromTrustedFolder')}
+              >
+                <FolderOpen className="h-3.5 w-3.5" aria-hidden />
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                className="h-7 w-7 px-0 text-muted-foreground"
+                disabled={!selectedFlowId}
+                onClick={() => setSaveFlowId(selectedFlowId)}
+                aria-label={t('flows.saveToTrustedFolder')}
+                title={t('flows.saveToTrustedFolder')}
+              >
+                <HardDrive className="h-3.5 w-3.5" aria-hidden />
+              </Button>
+            </>
+          ) : null}
           <Button
             type="button"
             size="sm"
@@ -127,6 +227,14 @@ export function FlowLibrary() {
           </Button>
         </div>
       </div>
+      {importError ? (
+        <p
+          className="border-border/60 border-b px-2 py-1 text-[11px] text-destructive"
+          role="alert"
+        >
+          {importError}
+        </p>
+      ) : null}
 
       <ScrollArea className="min-h-0 flex-1 bg-background/40">
         {flows.length === 0 ? (
@@ -174,6 +282,7 @@ export function FlowLibrary() {
                 if (id) setEditingId(id)
               }}
               onExport={() => exportFlowJson(flow)}
+              onSaveToFolder={() => setSaveFlowId(flow.id)}
               onRemove={() => {
                 void confirmRemove(flow)
               }}

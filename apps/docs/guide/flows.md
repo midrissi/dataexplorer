@@ -15,7 +15,7 @@ Open from:
 - Welcome screen **Operators tour** (loads a starter template)
 - Assistant navigation tools
 
-Flows are saved **per database** (`BASEID`) on this device.
+Flows are saved **per database** (`BASEID`) on this device. File-backed flows (desktop / mobile) keep only a path reference in that store; edits auto-save to the JSON file in a [trusted folder](/guide/trusted-folders).
 
 ## Workspace
 
@@ -23,12 +23,14 @@ The editor has four areas:
 
 | Area | Purpose |
 |------|---------|
-| **Library** | Saved flows for this database — search, tags, duplicate, delete, clear all; import / export / copy JSON |
+| **Library** | Saved flows for this database — search, duplicate, delete, clear all; import / export / copy JSON. On desktop and mobile, **Open from trusted folder** and **Save to trusted folder** use a file picker (folders + explorer, no preview pane) with a type filter (**JSON** or **All files**). File-backed flows keep only a path reference in the store; edits auto-save to the JSON file. |
 | **Canvas** | Start and End anchors plus connected blocks; drag from the palette, drop on an edge to insert |
 | **Outline / Nodes** | Search and multi-select blocks; add from the palette |
 | **Dock** | Inspector, run log, and Flows AI — collapse or expand from the toolbar |
 
 Double-click a block name (or use the pencil) to rename. Select a block or edge, then **Delete** / **Backspace** to remove it. **Auto-organize** lays the graph out.
+
+File-backed flows show a drive icon. Open it for the path, **Open in Files**, and **Reload**. Removing a file-backed flow asks whether to unlink it from the library or also delete the JSON file. **Clear all** unlinks file-backed flows without deleting files.
 
 Disable a block to skip it at run time. Open **Method** and **HTTP** nodes in the [Method Executor](/guide/method-executor) or [HTTP Client](/guide/http-client) when you want the full request UI.
 

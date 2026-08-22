@@ -16,6 +16,7 @@ import { methodBlock } from './method'
 import { noteBlock } from './note'
 import { OPERATOR_BLOCKS } from './operators'
 import { __resetFlowBlockRegistryForTests, registerFlowBlock } from './registry'
+import { repeatEachBlock } from './repeat-each'
 import { setBlock } from './set'
 import { timingBlock } from './timing'
 import type { FlowBlockDefinition } from './types'
@@ -29,6 +30,7 @@ const BUILTIN_BLOCKS: FlowBlockDefinition[] = [
   timingBlock,
   delayBlock,
   setBlock,
+  repeatEachBlock,
   ifBlock,
   forBlock,
   evaluateBlock,

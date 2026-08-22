@@ -36,10 +36,22 @@ import {
   markFlowNodeDragDropped,
   peekFlowNodeDragType,
 } from '~/lib/flows/create-node'
-import { insertFlowNodeOnEdge } from '~/lib/flows/insert-on-edge'
+import { duplicateFlowNode } from '~/lib/flows/duplicate-node'
+import {
+  edgeHitSegmentsFromGraph,
+  hitEdgeForNodeMove,
+  hitFlowEdgeInsertTarget,
+  nearestEdgeOnSegments,
+} from '~/lib/flows/hit-edge-insert'
+import { insertFlowNodeOnEdge, moveFlowNodeOntoEdge } from '~/lib/flows/insert-on-edge'
 import { layoutFlowElements } from '~/lib/flows/layout'
 import { flowNodeTypeLabelKey } from '~/lib/flows/node-meta'
 import { estimateNoteNodeSize, noteTextFromNode } from '~/lib/flows/note-size'
+import {
+  clearPaletteInsertHover,
+  setNodeMoveInsertActive,
+  setPaletteInsertHover,
+} from '~/lib/flows/palette-insert-hover'
 import { ensureNodePorts } from '~/lib/flows/ports'
 import {
   FLOW_NODE_TYPES,
@@ -180,6 +192,43 @@ function toRfEdges(doc: FlowDocument, selectedEdgeId: string | null): Edge[] {
   })
 }
 
+function rfNodeIdsChanged(prev: Node[], next: Node[]): boolean {
+  if (prev.length !== next.length) return true
+  return prev.some((n, i) => n.id !== next[i]?.id)
+}
+
+function rfEdgesStale(prev: Edge[], next: Edge[]): boolean {
+  if (prev.length !== next.length) return true
+  return prev.some((e, i) => {
+    const b = next[i]
+    if (!b) return true
+    return (
+      e.id !== b.id ||
+      e.source !== b.source ||
+      e.target !== b.target ||
+      (e.sourceHandle ?? undefined) !== (b.sourceHandle ?? undefined) ||
+      (e.targetHandle ?? undefined) !== (b.targetHandle ?? undefined)
+    )
+  })
+}
+
+function pointerShiftHeld(event: unknown): boolean {
+  return Boolean(
+    event &&
+      typeof event === 'object' &&
+      'shiftKey' in event &&
+      (event as { shiftKey?: boolean }).shiftKey
+  )
+}
+
+function pointerClient(event: unknown): { clientX: number; clientY: number } | null {
+  if (!event || typeof event !== 'object') return null
+  if (!('clientX' in event) || !('clientY' in event)) return null
+  const { clientX, clientY } = event as { clientX: unknown; clientY: unknown }
+  if (typeof clientX !== 'number' || typeof clientY !== 'number') return null
+  return { clientX, clientY }
+}
+
 function fromRf(
   nodes: Node[],
   edges: Edge[],
@@ -233,6 +282,7 @@ export function FlowCanvas(props: {
   onAddNodeType?: (add: (type: FlowNodeType, position?: { x: number; y: number }) => void) => void
   onFocusNode?: (focus: (nodeId: string) => void) => void
   showMinimap?: boolean
+  readOnly?: boolean
 }) {
   return (
     <ReactFlowProvider>
@@ -253,6 +303,7 @@ function FlowCanvasInner({
   onAddNodeType,
   onFocusNode,
   showMinimap = true,
+  readOnly = false,
 }: {
   document: FlowDocument
   selectedNodeId: string | null
@@ -263,6 +314,7 @@ function FlowCanvasInner({
   onAddNodeType?: (add: (type: FlowNodeType, position?: { x: number; y: number }) => void) => void
   onFocusNode?: (focus: (nodeId: string) => void) => void
   showMinimap?: boolean
+  readOnly?: boolean
 }) {
   const { t } = useTranslation()
   const mobile = isMobileShell()
@@ -318,9 +370,7 @@ function FlowCanvasInner({
     }
     setNodes((prev) => {
       const next = toRfNodes(document, runStatus, selectedNodeIdRef.current)
-      if (prev.length !== next.length || prev.some((n, i) => n.id !== next[i]?.id)) {
-        return next
-      }
+      if (rfNodeIdsChanged(prev, next)) return next
       return prev.map((n) => {
         const docNode = document.nodes.find((d) => d.id === n.id)
         const status = runStatus?.[n.id]
@@ -345,9 +395,7 @@ function FlowCanvasInner({
     })
     setEdges((prev) => {
       const next = toRfEdges(document, selectedEdgeIdRef.current)
-      if (prev.length !== next.length || prev.some((e, i) => e.id !== next[i]?.id)) {
-        return next
-      }
+      if (rfEdgesStale(prev, next)) return next
       return prev.map((e) => ({
         ...e,
         selected: e.id === selectedEdgeIdRef.current,
@@ -563,6 +611,12 @@ function FlowCanvasInner({
     () => ({
       setNodeDisabled: (nodeId, disabled) => patchNodeData(nodeId, { disabled }),
       setNodeBreakpoint: (nodeId, breakpoint) => patchNodeData(nodeId, { breakpoint }),
+      duplicateNode: (nodeId) => {
+        const result = duplicateFlowNode(documentRef.current, nodeId)
+        if (!result) return
+        onSelectNodeId(result.nodeId)
+        onDocumentChange(result.document)
+      },
       requestDeleteNode: (nodeId) => {
         const node = nodesRef.current.find((n) => n.id === nodeId)
         if (!node) return
@@ -586,7 +640,15 @@ function FlowCanvasInner({
         })()
       },
     }),
-    [confirmDeleteNodes, onSelectNodeId, patchNodeData, removeNodesFromDocument, setEdges, setNodes]
+    [
+      confirmDeleteNodes,
+      onDocumentChange,
+      onSelectNodeId,
+      patchNodeData,
+      removeNodesFromDocument,
+      setEdges,
+      setNodes,
+    ]
   )
 
   const handleBeforeDelete = useCallback(
@@ -779,14 +841,18 @@ function FlowCanvasInner({
 
       if (removes.length > 0) {
         const removedIds = new Set(removes.map((c) => c.id))
-        const nextEdges = edgesRef.current.filter(
-          (e) => !removedIds.has(e.source) && !removedIds.has(e.target)
-        )
-        edgesRef.current = nextEdges
-        setEdges(nextEdges)
-        commit(next, nextEdges)
-        if (selectedNodeIdRef.current && removedIds.has(selectedNodeIdRef.current)) {
-          onSelectNodeId(null)
+        const prev = documentRef.current
+        const ghostRename = [...removedIds].every((id) => !prev.nodes.some((n) => n.id === id))
+        if (!ghostRename) {
+          const nextEdges = edgesRef.current.filter(
+            (e) => !removedIds.has(e.source) && !removedIds.has(e.target)
+          )
+          edgesRef.current = nextEdges
+          setEdges(nextEdges)
+          commit(next, nextEdges)
+          if (selectedNodeIdRef.current && removedIds.has(selectedNodeIdRef.current)) {
+            onSelectNodeId(null)
+          }
         }
       } else if (changes.some((c) => c.type === 'dimensions' && c.resizing === false)) {
         commit(next, edgesRef.current)
@@ -812,12 +878,26 @@ function FlowCanvasInner({
 
   const handleEdgesChange = useCallback(
     (changes: EdgeChange[]) => {
-      const next = applyEdgeChanges(changes, edgesRef.current)
-      edgesRef.current = next
-      setEdges(next)
+      const before = edgesRef.current
+      const next = applyEdgeChanges(changes, before)
 
       if (changes.some((c) => c.type === 'remove')) {
         const prev = documentRef.current
+        const staleAfterRename = changes.some((c) => {
+          if (c.type !== 'remove') return false
+          const rf = before.find((e) => e.id === c.id)
+          const docEdge = prev.edges.find((e) => e.id === c.id)
+          if (!rf || !docEdge) return false
+          return rf.source !== docEdge.source || rf.target !== docEdge.target
+        })
+        if (staleAfterRename) {
+          const restored = toRfEdges(prev, selectedEdgeIdRef.current)
+          edgesRef.current = restored
+          setEdges(restored)
+          return
+        }
+        edgesRef.current = next
+        setEdges(next)
         onDocumentChange({
           ...prev,
           edges: next.map((e) => ({
@@ -832,6 +912,9 @@ function FlowCanvasInner({
         if (selectedEdgeIdRef.current && !next.some((e) => e.id === selectedEdgeIdRef.current)) {
           onSelectEdgeId(null)
         }
+      } else {
+        edgesRef.current = next
+        setEdges(next)
       }
 
       for (const change of changes) {
@@ -859,6 +942,7 @@ function FlowCanvasInner({
     (deleted: Node[]) => {
       const removedIds = new Set(deleted.map((n) => n.id))
       const prev = documentRef.current
+      if ([...removedIds].every((id) => !prev.nodes.some((n) => n.id === id))) return
       onDocumentChange({
         ...prev,
         nodes: prev.nodes.filter((n) => !removedIds.has(n.id)),
@@ -1021,6 +1105,20 @@ function FlowCanvasInner({
     onFocusNode?.(focusNode)
   }, [focusNode, onFocusNode])
 
+  const resolvePaletteInsertEdge = useCallback(
+    (clientX: number, clientY: number, flowPos: { x: number; y: number }) => {
+      const fromDom = hitFlowEdgeInsertTarget(clientX, clientY)
+      if (fromDom) return fromDom
+      const zoom = Math.max(getViewport().zoom, 0.2)
+      return nearestEdgeOnSegments(
+        flowPos,
+        edgeHitSegmentsFromGraph(nodesRef.current, edgesRef.current),
+        36 / zoom
+      )
+    },
+    [getViewport]
+  )
+
   const onDragOver = useCallback((event: DragEvent) => {
     const types = Array.from(event.dataTransfer.types)
     const isPaletteDrag =
@@ -1035,21 +1133,23 @@ function FlowCanvasInner({
 
   const onDrop = useCallback(
     (event: DragEvent) => {
+      if (readOnly) return
       const raw = decodeFlowNodeDragType(event.dataTransfer)
       if (!raw || !(FLOW_NODE_TYPES as string[]).includes(raw)) return
       event.preventDefault()
       event.stopPropagation()
       markFlowNodeDragDropped()
-      const under = globalThis.document.elementFromPoint(event.clientX, event.clientY)
-      const insertHost = under instanceof Element ? under.closest('[data-flow-edge-insert]') : null
-      const edgeId = insertHost?.getAttribute('data-flow-edge-insert')?.trim() || undefined
       const position = screenToFlowPosition({
         x: event.clientX,
         y: event.clientY,
       })
-      addNode(raw as FlowNodeType, position, edgeId)
+      addNode(
+        raw as FlowNodeType,
+        position,
+        resolvePaletteInsertEdge(event.clientX, event.clientY, position)
+      )
     },
-    [addNode, screenToFlowPosition]
+    [addNode, readOnly, resolvePaletteInsertEdge, screenToFlowPosition]
   )
 
   // Pointer DnD from palette (required on Tauri/WKWebView — HTML5 dragover never fires).
@@ -1060,15 +1160,87 @@ function FlowCanvasInner({
       const { type, clientX, clientY, edgeId } = (event as CustomEvent<FlowPaletteDropDetail>)
         .detail
       if (!(FLOW_NODE_TYPES as string[]).includes(type)) return
-      addNode(type as FlowNodeType, screenToFlowPosition({ x: clientX, y: clientY }), edgeId)
+      const position = screenToFlowPosition({ x: clientX, y: clientY })
+      addNode(
+        type as FlowNodeType,
+        position,
+        edgeId ?? resolvePaletteInsertEdge(clientX, clientY, position)
+      )
     }
     root.addEventListener(FLOW_PALETTE_DROP_EVENT, onPaletteDrop)
     return () => root.removeEventListener(FLOW_PALETTE_DROP_EVENT, onPaletteDrop)
-  }, [addNode, screenToFlowPosition])
+  }, [addNode, resolvePaletteInsertEdge, screenToFlowPosition])
+
+  const handleNodeDrag = useCallback(
+    (event: unknown, dragged: Node) => {
+      const shift = pointerShiftHeld(event)
+      setNodeMoveInsertActive(shift)
+      if (!shift) {
+        clearPaletteInsertHover()
+        return
+      }
+      const client = pointerClient(event)
+      if (!client) return
+      const flowPos = screenToFlowPosition({ x: client.clientX, y: client.clientY })
+      const zoom = Math.max(getViewport().zoom, 0.2)
+      const edgeId = hitEdgeForNodeMove(
+        client.clientX,
+        client.clientY,
+        flowPos,
+        dragged.id,
+        nodesRef.current,
+        edgesRef.current,
+        72 / zoom
+      )
+      setPaletteInsertHover(edgeId, client.clientX, client.clientY)
+    },
+    [getViewport, screenToFlowPosition]
+  )
 
   const handleNodeDragStop = useCallback(
-    (_event: unknown, dragged: Node, draggedNodes?: Node[]) => {
+    (event: unknown, dragged: Node, draggedNodes?: Node[]) => {
       const moved = draggedNodes?.length ? draggedNodes : [dragged]
+      const client = pointerClient(event)
+      let spliced = false
+      if (pointerShiftHeld(event) && moved.length === 1 && client) {
+        const flowPos = screenToFlowPosition({ x: client.clientX, y: client.clientY })
+        const zoom = Math.max(getViewport().zoom, 0.2)
+        const edgeId = hitEdgeForNodeMove(
+          client.clientX,
+          client.clientY,
+          flowPos,
+          dragged.id,
+          nodesRef.current,
+          edgesRef.current,
+          72 / zoom
+        )
+        if (edgeId) {
+          const prev = documentRef.current
+          const withDragPos: FlowDocument = {
+            ...prev,
+            nodes: prev.nodes.map((n) =>
+              n.id === dragged.id ? { ...n, position: { ...dragged.position } } : n
+            ),
+          }
+          const result = moveFlowNodeOntoEdge(withDragPos, dragged.id, edgeId, dragged.position)
+          if (result) {
+            spliced = true
+            const rfNodes = toRfNodes(result.document, runStatus, result.nodeId)
+            const rfEdges = toRfEdges(result.document, null)
+            nodesRef.current = rfNodes
+            edgesRef.current = rfEdges
+            setNodes(rfNodes)
+            setEdges(rfEdges)
+            selectedEdgeIdRef.current = null
+            onSelectEdgeId(null)
+            onSelectNodeId(result.nodeId)
+            onDocumentChange(result.document)
+          }
+        }
+      }
+      setNodeMoveInsertActive(false)
+      clearPaletteInsertHover()
+      if (spliced) return
       const movedById = new Map(moved.map((n) => [n.id, n]))
       const next = nodesRef.current.map((n) => {
         const m = movedById.get(n.id)
@@ -1078,8 +1250,25 @@ function FlowCanvasInner({
       setNodes(next)
       commit(next, edgesRef.current)
     },
-    [commit, setNodes]
+    [
+      commit,
+      getViewport,
+      onDocumentChange,
+      onSelectEdgeId,
+      onSelectNodeId,
+      runStatus,
+      screenToFlowPosition,
+      setEdges,
+      setNodes,
+    ]
   )
+
+  useEffect(() => {
+    return () => {
+      setNodeMoveInsertActive(false)
+      clearPaletteInsertHover()
+    }
+  }, [])
 
   const handleOrganize = useCallback(async () => {
     const requestId = ++organizeRequestRef.current
@@ -1137,6 +1326,7 @@ function FlowCanvasInner({
             onNodeClick={handleNodeClick}
             onEdgeClick={handleEdgeClick}
             onPaneClick={handlePaneClick}
+            onNodeDrag={handleNodeDrag}
             onNodeDragStop={handleNodeDragStop}
             onConnect={onConnect}
             onReconnect={onReconnect}
@@ -1151,14 +1341,16 @@ function FlowCanvasInner({
             defaultEdgeOptions={DEFAULT_EDGE_OPTIONS}
             connectionLineType={ConnectionLineType.Straight}
             connectionLineStyle={{ stroke: 'var(--muted-foreground)', strokeWidth: 1.5 }}
-            nodesDraggable
-            nodesConnectable
+            nodesDraggable={!readOnly}
+            nodesConnectable={!readOnly}
             elementsSelectable
             edgesFocusable
             edgesReconnectable
             elevateEdgesOnSelect
             selectNodesOnDrag={false}
             onlyRenderVisibleElements
+            // Shift is used to drop a node onto a wire; keep Cmd/Ctrl-click for multi-select.
+            selectionKeyCode={null}
             // Selection-aware Delete/Backspace is handled in a window keydown listener
             // so the inspector-selected node or edge is always the one removed.
             deleteKeyCode={null}

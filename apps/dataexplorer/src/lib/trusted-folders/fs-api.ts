@@ -10,6 +10,10 @@ export type TrustedFolderFsAPI = {
   readFile: (path: string) => Promise<TrustedFolderFileBytes>
   /** Optional; used to fill file sizes after a fast directory listing. */
   statPath?: (path: string) => Promise<TrustedFolderStat>
+  /** Optional; write bytes to an absolute path inside a trusted folder. */
+  writeFile?: (path: string, bytes: Uint8Array) => Promise<void>
+  /** Optional; delete a file at an absolute path inside a trusted folder. */
+  removeFile?: (path: string) => Promise<void>
 }
 
 let _api: TrustedFolderFsAPI | null = null

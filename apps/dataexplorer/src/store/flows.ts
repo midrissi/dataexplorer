@@ -3,13 +3,22 @@ import {
   cloneFlowDocument,
   createEmptyFlowDocument,
   createFlowTemplate,
+  type FlowFileSource,
+  type FlowFileStatus,
   type FlowTemplateKind,
+  findFlowIdByFileSource,
   flowRequiresClientRunner,
   getFlowLocalRunBlockReason,
+  isFlowFileRef,
   layoutFlowDocumentHorizontal,
   parseFlowDocument,
+  parseFlowFileRefToken,
+  persistFlowEntries,
+  readFlowDocumentFromTrustedFile,
   serializeFlowDocument,
   startFlowSession,
+  trustedFlowFileExists,
+  writeFlowDocumentToTrustedFile,
 } from '~/lib/flows'
 import {
   detectFlowRunner,
@@ -22,12 +31,92 @@ import {
 import type { FlowDocument, FlowRunLogEntry, FlowRunState } from '~/lib/flows/types'
 import { clampLogRetentionLimit, DEFAULT_LOG_RETENTION_LIMIT } from '~/lib/log-retention'
 import { getFlowsUi, getSavedFlows, saveFlowsUi, saveSavedFlows } from '~/lib/storage'
+import { absolutePathForFileRef, removeTrustedPath } from '~/lib/trusted-folders'
+import { getTrustedFolderFsAPI } from '~/lib/trusted-folders/fs-api'
 import { useSettingsStore } from '~/store/settings'
+import { useTrustedFoldersStore } from '~/store/trusted-folders'
 
 type FlowSessionHandle = ReturnType<typeof startFlowSession>
 
+export const FILE_WRITE_DEBOUNCE_MS = 400
+
+let fileWriteTimer: ReturnType<typeof setTimeout> | null = null
+const pendingFileWriteIds = new Set<string>()
+let visibilityFlushBound = false
+
+function trustedFolders() {
+  return useTrustedFoldersStore.getState().getFolders()
+}
+
+function persistFlows(flows: FlowDocument[], fileSources: Record<string, FlowFileSource>) {
+  saveSavedFlows(persistFlowEntries(flows, fileSources))
+}
+
+function bindFileWriteFlush() {
+  if (visibilityFlushBound || typeof document === 'undefined') return
+  visibilityFlushBound = true
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') void flushPendingFlowFileWrites()
+    else void useFlowsStore.getState().refreshFileStatuses()
+  })
+  window.addEventListener('focus', () => {
+    void useFlowsStore.getState().refreshFileStatuses()
+  })
+  window.addEventListener('pagehide', () => {
+    void flushPendingFlowFileWrites()
+  })
+}
+
+export async function flushPendingFlowFileWrites(): Promise<void> {
+  if (fileWriteTimer) {
+    clearTimeout(fileWriteTimer)
+    fileWriteTimer = null
+  }
+  const ids = [...pendingFileWriteIds]
+  pendingFileWriteIds.clear()
+  if (ids.length === 0) return
+  const state = useFlowsStore.getState()
+  const folders = trustedFolders()
+  for (const id of ids) {
+    const doc = state.flows.find((flow) => flow.id === id)
+    const source = state.fileSources[id]
+    if (!doc || !source) continue
+    try {
+      if (getTrustedFolderFsAPI()?.statPath) {
+        const exists = await trustedFlowFileExists(source, folders)
+        if (!exists) {
+          useFlowsStore.setState((current) => ({
+            fileStatus: { ...current.fileStatus, [id]: 'error' },
+          }))
+          continue
+        }
+      }
+      await writeFlowDocumentToTrustedFile(doc, source, folders)
+    } catch {
+      useFlowsStore.setState((current) => ({
+        fileStatus: { ...current.fileStatus, [id]: 'error' },
+      }))
+    }
+  }
+}
+
+function scheduleFileWrite(id: string) {
+  pendingFileWriteIds.add(id)
+  if (fileWriteTimer) clearTimeout(fileWriteTimer)
+  fileWriteTimer = setTimeout(() => {
+    fileWriteTimer = null
+    void flushPendingFlowFileWrites()
+  }, FILE_WRITE_DEBOUNCE_MS)
+}
+
+function cancelFileWrite(id: string) {
+  pendingFileWriteIds.delete(id)
+}
+
 type FlowsState = {
   flows: FlowDocument[]
+  fileSources: Record<string, FlowFileSource>
+  fileStatus: Record<string, FlowFileStatus>
   selectedFlowId: string | null
   dirty: boolean
   /** False until the first `hydrate()` from storage (avoids empty-state flash). */
@@ -43,18 +132,31 @@ type FlowsState = {
   clearLogsBeforeRun: boolean
   _session: FlowSessionHandle | null
 
-  hydrate: () => void
+  hydrate: () => Promise<void>
   persist: () => void
   selectFlow: (id: string | null) => void
   upsertFlow: (doc: FlowDocument) => void
   updateSelectedFlow: (updater: (doc: FlowDocument) => FlowDocument) => void
   deleteFlow: (id: string) => void
+  deleteFlowFile: (id: string) => Promise<{ ok: true } | { ok: false; error: string }>
   clearFlows: () => void
   createFlow: (name?: string) => string
   duplicateFlow: (id: string) => string | null
   updateFlowMeta: (id: string, meta: { name?: string; tags?: string[] }) => void
   importFlowJson: (text: string) => { ok: true; id: string } | { ok: false; error: string }
   exportSelectedFlowJson: () => string | null
+  openFlowFromTrustedFile: (
+    source: FlowFileSource
+  ) => Promise<{ ok: true; id: string } | { ok: false; error: string }>
+  saveFlowToTrustedFile: (
+    id: string,
+    source: FlowFileSource,
+    options?: { overwrite?: boolean }
+  ) => Promise<
+    { ok: true; id: string } | { ok: false; error: string; reason?: 'exists' | 'missing' }
+  >
+  reloadFlowFromFile: (id: string) => Promise<{ ok: true } | { ok: false; error: string }>
+  refreshFileStatuses: () => Promise<void>
   addTemplate: (kind: FlowTemplateKind) => Promise<string>
 
   runSelected: (inputs?: Record<string, unknown>) => void
@@ -79,21 +181,38 @@ type FlowsState = {
   aiChatClearSeq: number
 }
 
-function loadFlows(): FlowDocument[] {
+function loadLocalFlows(): { flows: FlowDocument[]; fileSources: Record<string, FlowFileSource> } {
+  const flows: FlowDocument[] = []
+  const fileSources: Record<string, FlowFileSource> = {}
   try {
-    const out: FlowDocument[] = []
-    for (const f of getSavedFlows()) {
-      const parsed = parseFlowDocument(f)
-      if (parsed.ok) out.push(parsed.document)
+    for (const entry of getSavedFlows()) {
+      if (isFlowFileRef(entry)) {
+        let source: FlowFileSource
+        try {
+          source = parseFlowFileRefToken(entry.fileRef)
+        } catch {
+          continue
+        }
+        flows.push({
+          ...createEmptyFlowDocument({ id: entry.id, name: entry.name }),
+          updatedAt: entry.updatedAt,
+        })
+        fileSources[entry.id] = source
+        continue
+      }
+      const parsed = parseFlowDocument(entry)
+      if (parsed.ok) flows.push(parsed.document)
     }
-    return out
   } catch {
-    return []
+    return { flows: [], fileSources: {} }
   }
+  return { flows, fileSources }
 }
 
 export const useFlowsStore = create<FlowsState>((set, get) => ({
   flows: [],
+  fileSources: {},
+  fileStatus: {},
   selectedFlowId: null,
   dirty: false,
   hydrated: false,
@@ -107,8 +226,11 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
   _session: null,
   serverRunnerAvailable: null,
 
-  hydrate: () => {
-    const flows = loadFlows()
+  hydrate: async () => {
+    bindFileWriteFlush()
+    const { flows, fileSources } = loadLocalFlows()
+    const fileStatus: Record<string, FlowFileStatus> = {}
+    for (const id of Object.keys(fileSources)) fileStatus[id] = 'loading'
     const ui = getFlowsUi()
     const selectedFlowId =
       ui.selectedFlowId && flows.some((f) => f.id === ui.selectedFlowId)
@@ -119,20 +241,43 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
     }
     set({
       flows,
+      fileSources,
+      fileStatus,
       selectedFlowId,
       dirty: false,
       hydrated: true,
       followCurrentStep: ui.followCurrentStep,
       clearLogsBeforeRun: ui.clearLogsBeforeRun,
     })
+    const folders = trustedFolders()
+    const resolved = [...flows]
+    const nextStatus = { ...fileStatus }
+    await Promise.all(
+      Object.entries(fileSources).map(async ([id, source]) => {
+        try {
+          const doc = await readFlowDocumentFromTrustedFile(source, folders)
+          const idx = resolved.findIndex((flow) => flow.id === id)
+          const withId = doc.id === id ? doc : { ...doc, id }
+          if (idx >= 0) resolved[idx] = withId
+          nextStatus[id] = 'ok'
+        } catch {
+          nextStatus[id] = 'error'
+        }
+      })
+    )
+    set({ flows: resolved, fileStatus: nextStatus })
   },
 
   persist: () => {
-    saveSavedFlows(get().flows)
+    persistFlows(get().flows, get().fileSources)
     set({ dirty: false })
+    void flushPendingFlowFileWrites()
   },
 
   selectFlow: (id) => {
+    if (get().selectedFlowId && get().selectedFlowId !== id) {
+      void flushPendingFlowFileWrites()
+    }
     set({ selectedFlowId: id })
     saveFlowsUi({ selectedFlowId: id })
   },
@@ -144,38 +289,62 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
     if (idx >= 0) flows[idx] = next
     else flows.unshift(next)
     set({ flows, selectedFlowId: next.id, dirty: true })
-    saveSavedFlows(flows)
+    persistFlows(flows, get().fileSources)
     saveFlowsUi({ selectedFlowId: next.id })
+    if (get().fileSources[next.id]) scheduleFileWrite(next.id)
     set({ dirty: false })
   },
 
   updateSelectedFlow: (updater) => {
-    const { flows, selectedFlowId } = get()
+    const { flows, selectedFlowId, fileSources, fileStatus } = get()
     if (!selectedFlowId) return
+    if (fileSources[selectedFlowId] && fileStatus[selectedFlowId] !== 'ok') return
     const idx = flows.findIndex((f) => f.id === selectedFlowId)
     if (idx < 0) return
     const next = { ...updater(flows[idx]), updatedAt: new Date().toISOString() }
     const copy = [...flows]
     copy[idx] = next
     set({ flows: copy, dirty: true })
-    saveSavedFlows(copy)
+    persistFlows(copy, fileSources)
+    if (fileSources[selectedFlowId]) scheduleFileWrite(selectedFlowId)
     set({ dirty: false })
   },
 
   deleteFlow: (id) => {
+    cancelFileWrite(id)
     const flows = get().flows.filter((f) => f.id !== id)
+    const { [id]: _src, ...fileSources } = get().fileSources
+    const { [id]: _st, ...fileStatus } = get().fileStatus
     const selectedFlowId =
       get().selectedFlowId === id ? (flows[0]?.id ?? null) : get().selectedFlowId
-    set({ flows, selectedFlowId })
-    saveSavedFlows(flows)
+    set({ flows, selectedFlowId, fileSources, fileStatus })
+    persistFlows(flows, fileSources)
     const ui = getFlowsUi()
     const { [id]: _removed, ...selectedNodeByFlowId } = ui.selectedNodeByFlowId
     const { [id]: _removedWatches, ...watchesByFlowId } = ui.watchesByFlowId
     saveFlowsUi({ selectedFlowId, selectedNodeByFlowId, watchesByFlowId })
   },
 
+  deleteFlowFile: async (id) => {
+    const source = get().fileSources[id]
+    if (!source) return { ok: false, error: 'Flow is not file-backed' }
+    try {
+      const abs = absolutePathForFileRef(trustedFolders(), source.alias, source.relativePath)
+      await removeTrustedPath(abs, trustedFolders())
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) }
+    }
+    get().deleteFlow(id)
+    return { ok: true }
+  },
+
   clearFlows: () => {
-    set({ flows: [], selectedFlowId: null })
+    pendingFileWriteIds.clear()
+    if (fileWriteTimer) {
+      clearTimeout(fileWriteTimer)
+      fileWriteTimer = null
+    }
+    set({ flows: [], selectedFlowId: null, fileSources: {}, fileStatus: {} })
     saveSavedFlows([])
     saveFlowsUi({ selectedFlowId: null, selectedNodeByFlowId: {}, watchesByFlowId: {} })
   },
@@ -207,7 +376,8 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
     }
     flows[idx] = next
     set({ flows, dirty: true })
-    saveSavedFlows(flows)
+    persistFlows(flows, get().fileSources)
+    if (get().fileSources[id]) scheduleFileWrite(id)
     set({ dirty: false })
   },
 
@@ -234,6 +404,101 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
     const doc = get().flows.find((f) => f.id === get().selectedFlowId)
     if (!doc) return null
     return serializeFlowDocument(doc)
+  },
+
+  openFlowFromTrustedFile: async (source) => {
+    const existing = findFlowIdByFileSource(get().fileSources, source)
+    if (existing) {
+      get().selectFlow(existing)
+      return { ok: true, id: existing }
+    }
+    try {
+      const doc = await readFlowDocumentFromTrustedFile(source, trustedFolders())
+      const taken = get().flows.some((flow) => flow.id === doc.id)
+      const id = taken
+        ? typeof crypto !== 'undefined' && 'randomUUID' in crypto
+          ? crypto.randomUUID()
+          : `flow-${Date.now()}`
+        : doc.id
+      const next = { ...doc, id, updatedAt: new Date().toISOString() }
+      const flows = [next, ...get().flows.filter((flow) => flow.id !== id)]
+      const fileSources = { ...get().fileSources, [id]: source }
+      const fileStatus = { ...get().fileStatus, [id]: 'ok' as const }
+      set({ flows, fileSources, fileStatus, selectedFlowId: id })
+      persistFlows(flows, fileSources)
+      saveFlowsUi({ selectedFlowId: id })
+      return { ok: true, id }
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) }
+    }
+  },
+
+  saveFlowToTrustedFile: async (id, source, options) => {
+    const doc = get().flows.find((flow) => flow.id === id)
+    if (!doc) return { ok: false, error: 'Flow not found', reason: 'missing' }
+    const current = get().fileSources[id]
+    const samePath =
+      current && current.alias === source.alias && current.relativePath === source.relativePath
+    const otherId = findFlowIdByFileSource(get().fileSources, source)
+    if (otherId && otherId !== id) {
+      return { ok: false, error: 'Another flow is already linked to this file' }
+    }
+    try {
+      if (!options?.overwrite && !samePath) {
+        const exists = await trustedFlowFileExists(source, trustedFolders())
+        if (exists) return { ok: false, error: 'File already exists', reason: 'exists' }
+      }
+      await writeFlowDocumentToTrustedFile(doc, source, trustedFolders())
+      const fileSources = { ...get().fileSources, [id]: source }
+      const fileStatus = { ...get().fileStatus, [id]: 'ok' as const }
+      set({ fileSources, fileStatus })
+      persistFlows(get().flows, fileSources)
+      return { ok: true, id }
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err) }
+    }
+  },
+
+  reloadFlowFromFile: async (id) => {
+    const source = get().fileSources[id]
+    if (!source) return { ok: false, error: 'Flow is not file-backed' }
+    cancelFileWrite(id)
+    try {
+      const doc = await readFlowDocumentFromTrustedFile(source, trustedFolders())
+      const withId = { ...doc, id }
+      const flows = get().flows.map((flow) => (flow.id === id ? withId : flow))
+      set({
+        flows,
+        fileStatus: { ...get().fileStatus, [id]: 'ok' },
+      })
+      persistFlows(flows, get().fileSources)
+      return { ok: true }
+    } catch (err) {
+      set({ fileStatus: { ...get().fileStatus, [id]: 'error' } })
+      return { ok: false, error: err instanceof Error ? err.message : String(err) }
+    }
+  },
+
+  refreshFileStatuses: async () => {
+    if (!getTrustedFolderFsAPI()?.statPath) return
+    const { fileSources } = get()
+    const ids = Object.keys(fileSources)
+    if (ids.length === 0) return
+    const folders = trustedFolders()
+    const nextStatus = { ...get().fileStatus }
+    await Promise.all(
+      ids.map(async (id) => {
+        const source = fileSources[id]
+        if (!source) return
+        try {
+          const exists = await trustedFlowFileExists(source, folders)
+          nextStatus[id] = exists ? 'ok' : 'error'
+        } catch {
+          nextStatus[id] = 'error'
+        }
+      })
+    )
+    set({ fileStatus: nextStatus })
   },
 
   addTemplate: async (kind) => {

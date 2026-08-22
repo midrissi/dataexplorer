@@ -14,6 +14,28 @@ export const flows = {
     import: 'Importer',
     export: 'Exporter',
     copyJson: 'Copier le JSON',
+    openFromTrustedFolder: 'Ouvrir depuis un dossier de confiance',
+    saveToTrustedFolder: 'Enregistrer dans un dossier de confiance',
+    saveToTrustedFolderHint:
+      'Écrire ce flux en JSON dans un dossier de confiance. Les enregistrements suivants iront vers ce fichier.',
+    fileBacked: 'Enregistré dans un dossier de confiance',
+    fileSyncOk: 'Synchronisé avec le fichier',
+    fileSyncLoading: 'Chargement depuis le disque…',
+    fileSyncError: 'Impossible de charger ce fichier',
+    fileSyncOffline: 'Dossiers de confiance indisponibles',
+    fileName: 'Nom du fichier',
+    openInFiles: 'Ouvrir dans Fichiers',
+    reloadFromFile: 'Recharger',
+    fileOpenFailed: 'Impossible d’ouvrir le flux : {error}',
+    fileSaveFailed: 'Impossible d’enregistrer : {error}',
+    fileOverwriteTitle: 'Remplacer le fichier existant ?',
+    fileOverwriteDescription:
+      'Un fichier existe déjà à cet emplacement. Le remplacer par ce flux ?',
+    fileOverwrite: 'Remplacer le fichier',
+    deleteTrustedFileToo: 'Supprimer aussi le fichier du dossier de confiance',
+    fileDeleteFailed: 'Impossible de supprimer le fichier : {error}',
+    fileLoadFailed: 'Impossible de charger ce fichier',
+    fileLoading: 'Chargement depuis le disque…',
     templates: 'Modèles',
     templateOperators: 'Tour des opérateurs',
     templateOperatorsHint: 'Map, filter, take — pipeline avec notes',
@@ -97,7 +119,7 @@ export const flows = {
     noFlowSelected: 'Sélectionnez ou créez un flux',
     emptyCanvasTitle: 'Créez votre premier flux',
     emptyCanvasDescription:
-      'Partir d’un canevas vide, importer un flux ou ouvrir un modèle. Vous pourrez ensuite ajouter des blocs, les connecter et lancer le flux.',
+      'Partir d’un canevas vide, importer un flux, ouvrir un fichier d’un dossier de confiance ou choisir un modèle. Vous pourrez ensuite ajouter des blocs, les connecter et lancer le flux.',
     emptyCanvasOrTemplates: 'Ou partir d’un modèle',
     emptyLibrary: 'Aucun flux enregistré pour cette base.',
     emptyLibraryTitle: 'Aucun flux pour l’instant',
@@ -105,7 +127,7 @@ export const flows = {
     clearAll: 'Tout effacer',
     clearAllTitle: 'Effacer tous les flux ?',
     clearAllDescription:
-      'Tous les flux enregistrés pour cette base seront supprimés. Cette action est irréversible.',
+      'Tous les flux enregistrés pour cette base seront retirés de la bibliothèque. Les flux liés à un fichier sont seulement détachés ; les fichiers sur le disque ne sont pas supprimés. Cette action est irréversible.',
     noTagMatches: 'Aucun flux avec cette balise.',
     noSearchMatches: 'Aucun flux ne correspond à votre recherche.',
     blockCount: '{count} blocs',
@@ -120,6 +142,7 @@ export const flows = {
     breakpoint: 'Point d’arrêt',
     enableNode: 'Activer',
     disableNode: 'Désactiver',
+    duplicateNode: 'Dupliquer',
     addBreakpoint: 'Ajouter un point d’arrêt',
     removeBreakpoint: 'Retirer le point d’arrêt',
     nodeActions: 'Actions du bloc',
@@ -147,7 +170,6 @@ export const flows = {
     deleteConfirmTitle: 'Supprimer le flux ?',
     deleteConfirmDescription: '« {name} » sera retiré de la bibliothèque de cette base.',
     importFailed: 'Impossible d’importer le flux : {error}',
-    importSuccess: 'Flux importé',
     exportSuccess: 'Flux exporté',
     evaluateCode: 'TypeScript',
     evaluateHint:
@@ -208,6 +230,18 @@ export const flows = {
     queryTop: 'Top',
     entityKey: 'Clé d’entité',
     generateCount: 'Nombre',
+    generateCountHint:
+      'Nombre d’entités à créer. Passez en Modèle pour un tirage aléatoire, p. ex. {{$faker.number.int | min:1 | max:20}}. Ignoré si zip est défini (le nombre suit la liste parente).',
+    generateZip: 'Zip depuis des listes parentes',
+    generateZipHint:
+      'La ligne i copie une valeur séquentielle d’un generate précédent (souvent un ID). Le nombre suit la longueur de la liste.',
+    generateZipField: 'Champ (FK)',
+    generateZipFrom: 'Chemin source (ex. nodes.addr.stdout.entities)',
+    generateZipAttr: 'Attribut parent (ID)',
+    generateZipAdd: 'Ajouter un zip',
+    repeatEachCount: 'Fois chaque',
+    repeatEachCountHint:
+      'Nombre de copies de chaque élément entrant. Un modèle comme {{$faker.number.int | between:10,50}} est relancé pour chaque parent.',
     setAssignments: 'Affectations',
     noLogYet: 'Exécutez le flux pour voir les journaux.',
     clearLogs: 'Effacer les journaux',
@@ -288,7 +322,8 @@ export const flows = {
     edgeViewBlock: 'Voir le bloc',
     edgeHint: 'Les valeurs quittent le port source et arrivent sur le port cible.',
     insertOnEdge: 'Insérer un bloc ici',
-    insertOnEdgeHint: 'Déposez un bloc de la palette pour l’insérer sur cette connexion',
+    insertOnEdgeHint:
+      'Déposez un bloc du panneau, ou glissez un nœud avec Maj, sur cette connexion pour l’insérer',
     autoOrganize: 'Organiser automatiquement',
     viewNodeConfig: 'Voir la configuration',
     emptyNodeConfig: 'Aucune configuration pour le moment.',
@@ -414,7 +449,7 @@ export const flows = {
       generate: {
         label: 'Générer',
         useCase: 'Créer plusieurs entités',
-        doc: 'Réutilise le formulaire de création et répète les insertions selon le nombre.',
+        doc: 'Réutilise le formulaire de création et répète les insertions selon le nombre (valeur ou modèle). Zip optionnel : copies d’FK séquentielles depuis une liste d’entités parentes.',
       },
       update: {
         label: 'Mettre à jour',
@@ -440,6 +475,11 @@ export const flows = {
         label: 'Affecter',
         useCase: 'Définir des variables de flux',
         doc: 'Assigne des variables utilisées ensuite via {{vars…}}.',
+      },
+      repeatEach: {
+        label: 'Répéter chacun',
+        useCase: 'Répéter chaque élément N fois',
+        doc: 'Aplatit la liste d’entités en répétant chaque parent un nombre de fois (valeur ou modèle, résolu par parent). À placer avant un generate zip pour 10–50 employés par société.',
       },
       file: {
         label: 'Fichier',

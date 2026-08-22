@@ -41,6 +41,7 @@ type TrustedFoldersState = {
   setListColumns: (listColumns: readonly TrustedFolderListColumn[]) => void
   setSidebarWidth: (width: number) => void
   setPreviewWidth: (width: number) => void
+  setFilePickerSize: (showPreview: boolean, size: { width: number; height: number } | null) => void
   getExplorer: (folderId: string) => TrustedFolderExplorerState
   patchExplorer: (folderId: string, patch: Partial<TrustedFolderExplorerState>) => void
 }
@@ -159,6 +160,22 @@ export const useTrustedFoldersStore = create<TrustedFoldersState>()((set, get) =
     const previewWidth = clampPreviewWidth(width)
     if (ui.previewWidth === previewWidth) return
     saveTrustedFoldersUi({ ...ui, previewWidth })
+    get().touch()
+  },
+
+  setFilePickerSize: (showPreview, size) => {
+    const ui = getTrustedFoldersUi()
+    const key = showPreview ? 'filePickerSizePreview' : 'filePickerSize'
+    const current = ui[key]
+    if (size == null) {
+      if (current == null) return
+      saveTrustedFoldersUi({ ...ui, [key]: null })
+      get().touch()
+      return
+    }
+    const next = { width: Math.round(size.width), height: Math.round(size.height) }
+    if (current && current.width === next.width && current.height === next.height) return
+    saveTrustedFoldersUi({ ...ui, [key]: next })
     get().touch()
   },
 

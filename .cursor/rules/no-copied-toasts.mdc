@@ -11,7 +11,7 @@ Successful clipboard / copy actions must **not** surface a toast (e.g. "Copied",
 
 - **Button / clickable copy control:** use `@4d/ui` `ClickToCopy` (`packages/ui/src/components/click-to-copy.tsx`) — tooltip flips to “Copied!” on the control itself.
 - Other copy entry points (context menus, keyboard shortcuts, bulk “copy logs”): copy **silently** on success, or use existing inline patterns (e.g. `CopyLineButton`).
-- Reserve toasts for **failures** (clipboard denied, write error) when the user would otherwise have no signal.
+- Reserve toasts for **failures** (clipboard denied, write error) when the user would otherwise have no signal, and only if the triggering UI is gone (see `toasts-only-when-ui-gone.mdc`).
 
 ## Don't
 

@@ -1,6 +1,8 @@
 import './blocks'
 import { defaultConfigForType, defaultPortsForType } from './blocks/registry'
+import { hitFlowEdgeInsertTarget } from './hit-edge-insert'
 import { NOTE_NODE_DEFAULT_HEIGHT, NOTE_NODE_DEFAULT_WIDTH } from './note-size'
+import { clearPaletteInsertHover, setPaletteInsertHover } from './palette-insert-hover'
 import type { FlowNode, FlowNodeType } from './types'
 
 /** Custom MIME for HTML5 DnD (web). Desktop WKWebView does not deliver dragover/drop. */
@@ -124,6 +126,7 @@ export function startFlowPalettePointerDrag(
     globalThis.window.removeEventListener('pointercancel', onCancel)
     globalThis.document.body.style.cursor = previousCursor
     globalThis.document.body.style.userSelect = previousUserSelect
+    clearPaletteInsertHover()
     removeGhost()
     endFlowNodeDrag()
     options?.onSettled?.({ didDrop, didDrag: dragging })
@@ -165,9 +168,11 @@ export function startFlowPalettePointerDrag(
       globalThis.document.body.style.userSelect = 'none'
       createGhost(ev.clientX, ev.clientY)
       options?.onDragStarted?.()
+      setPaletteInsertHover(hitFlowEdgeInsertTarget(ev.clientX, ev.clientY), ev.clientX, ev.clientY)
       return
     }
     moveGhost(ev.clientX, ev.clientY)
+    setPaletteInsertHover(hitFlowEdgeInsertTarget(ev.clientX, ev.clientY), ev.clientX, ev.clientY)
   }
 
   const onUp = (ev: PointerEvent) => {
@@ -177,8 +182,7 @@ export function startFlowPalettePointerDrag(
     }
     const canvas = globalThis.document.querySelector('.flow-canvas')
     const under = globalThis.document.elementFromPoint(ev.clientX, ev.clientY)
-    const insertHost = under instanceof Element ? under.closest('[data-flow-edge-insert]') : null
-    const edgeId = insertHost?.getAttribute('data-flow-edge-insert')?.trim() || undefined
+    const edgeId = hitFlowEdgeInsertTarget(ev.clientX, ev.clientY)
     const inCanvas = Boolean(canvas && under && canvas.contains(under))
     if (inCanvas && canvas) {
       markFlowNodeDragDropped()

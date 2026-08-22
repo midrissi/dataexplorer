@@ -196,6 +196,15 @@ describe('anonymize', () => {
     expect(buildAnonymizeFieldPlan(portrait).fakerKey).toContain('$faker.image')
   })
 
+  it('maps logo image attributes to company.logo', () => {
+    const plan = buildAnonymizeFieldPlan({
+      name: 'logo',
+      type: 'image',
+      kind: 'storage',
+    })
+    expect(plan.fakerKey).toBe('{{$faker.company.logo}}')
+  })
+
   it('includes writable object attributes in anonymization mappings', () => {
     const mappable = listAnonymizeMappableAttributes(
       [...agencyAttrs, { name: 'preferences', type: 'object', kind: 'storage' as const }],
@@ -236,6 +245,29 @@ describe('anonymize', () => {
     expect(uploaded[0]?.type).toBe('image/jpeg')
     expect(rows[0]?.portrait).toEqual({ ID: 'IMAGE-UPLOAD-ID' })
     expect(progress).toEqual([[1, 1]])
+  })
+
+  it('uploads generated logo data URIs without fetching', async () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg"></svg>'
+    const uri = `data:image/svg+xml;base64,${Buffer.from(svg, 'utf8').toString('base64')}`
+    let fetched = 0
+    const uploaded: File[] = []
+    const rows = await uploadAnonymizedImages(
+      [{ logo: uri }],
+      [{ name: 'logo', type: 'image', mode: 'faker', fakerKey: '{{$faker.company.logo}}' }],
+      async (file) => {
+        uploaded.push(file)
+        return { ID: 'LOGO-ID' }
+      },
+      () => {},
+      async () => {
+        fetched += 1
+        return new Response('nope', { status: 500 })
+      }
+    )
+    expect(fetched).toBe(0)
+    expect(uploaded[0]?.type).toBe('image/svg+xml')
+    expect(rows[0]?.logo).toEqual({ ID: 'LOGO-ID' })
   })
 
   it('uploads generated images with bounded concurrency', async () => {

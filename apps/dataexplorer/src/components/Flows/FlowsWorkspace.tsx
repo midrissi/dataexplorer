@@ -12,6 +12,7 @@ import {
 import { getFlowsUi, saveFlowsUi } from '~/lib/storage'
 import { useActiveFlow, useFlowRun, useFlowsStore } from '~/store/flows'
 import { FlowCanvas } from './FlowCanvas'
+import { FlowFileSourcePopover } from './FlowFileSourcePopover'
 import { FlowInspector } from './FlowInspector'
 import { FlowLibrary } from './FlowLibrary'
 import { FlowPalette } from './FlowPalette'
@@ -34,7 +35,7 @@ export function FlowsWorkspace() {
 
   // Hydrate before reading the store so the first paint never shows the empty canvas.
   useState(() => {
-    useFlowsStore.getState().hydrate()
+    void useFlowsStore.getState().hydrate()
     return true
   })
 
@@ -49,6 +50,9 @@ export function FlowsWorkspace() {
   const flows = useFlowsStore((s) => s.flows)
   const followCurrentStep = useFlowsStore((s) => s.followCurrentStep)
   const llmConfigured = useAssistantLlmConfigured()
+  const fileStatus = useFlowsStore((s) => (doc ? s.fileStatus[doc.id] : undefined))
+  const fileSource = useFlowsStore((s) => (doc ? s.fileSources[doc.id] : undefined))
+  const readOnly = Boolean(fileSource && fileStatus && fileStatus !== 'ok')
   const [ui, setUi] = useState(loadUi)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null)
@@ -62,7 +66,7 @@ export function FlowsWorkspace() {
 
   // Re-sync UI prefs after mount / remount; hydrate is idempotent.
   useLayoutEffect(() => {
-    hydrate()
+    void hydrate()
     setUi(getFlowsUi())
   }, [hydrate])
 
@@ -94,7 +98,7 @@ export function FlowsWorkspace() {
     if (selectedNodeId && !doc.nodes.some((n) => n.id === selectedNodeId)) {
       setSelectedNodeId(null)
     }
-    if (selectedEdgeId && !doc.edges.some((e) => e.id !== selectedEdgeId)) {
+    if (selectedEdgeId && !doc.edges.some((e) => e.id === selectedEdgeId)) {
       setSelectedEdgeId(null)
     }
   }, [doc, selectedNodeId, selectedEdgeId])
@@ -301,22 +305,32 @@ export function FlowsWorkspace() {
     <div className="flex h-full min-h-0 min-w-0 flex-col">
       {doc ? (
         <>
-          <FlowCanvas
-            document={doc}
-            selectedNodeId={selectedNodeId}
-            selectedEdgeId={selectedEdgeId}
-            onSelectNodeId={selectNodeId}
-            onSelectEdgeId={selectEdgeId}
-            onDocumentChange={(next) => {
-              updateSelectedFlow(() => next)
-            }}
-            onAddNodeType={(add) => {
-              addNodeRef.current = add
-            }}
-            onFocusNode={(focus) => {
-              focusNodeRef.current = focus
-            }}
-          />
+          <div className="relative min-h-0 min-w-0 flex-1">
+            <FlowCanvas
+              document={doc}
+              selectedNodeId={selectedNodeId}
+              selectedEdgeId={selectedEdgeId}
+              readOnly={readOnly}
+              onSelectNodeId={selectNodeId}
+              onSelectEdgeId={selectEdgeId}
+              onDocumentChange={(next) => {
+                updateSelectedFlow(() => next)
+              }}
+              onAddNodeType={(add) => {
+                addNodeRef.current = add
+              }}
+              onFocusNode={(focus) => {
+                focusNodeRef.current = focus
+              }}
+            />
+            {fileSource ? (
+              <div className="pointer-events-none absolute top-2 right-2 z-20">
+                <div className="pointer-events-auto">
+                  <FlowFileSourcePopover flowId={doc.id} size="md" />
+                </div>
+              </div>
+            ) : null}
+          </div>
           <FlowsEditorDock
             collapsed={ui.dockCollapsed}
             height={ui.dockHeight}

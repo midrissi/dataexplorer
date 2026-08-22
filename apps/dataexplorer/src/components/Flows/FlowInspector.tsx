@@ -14,7 +14,7 @@ import {
   useConfirm,
 } from '@4d/ui'
 import { CodeEditor } from '@4d/ui/code-editor'
-import { Box, Cable, SlidersHorizontal, Trash2 } from 'lucide-react'
+import { Box, Cable, Copy, Plus, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { JsonTreePreview } from '~/components/Console/ObjectTree'
 import { EmptyPanel } from '~/components/EmptyPanel'
@@ -27,6 +27,7 @@ import { entityFormRecordsEqual } from '~/lib/entity-form-field-mode'
 import { EVALUATE_EXTRALIB } from '~/lib/flows'
 import { getFlowBlock } from '~/lib/flows/blocks'
 import { csvOutputPorts } from '~/lib/flows/csv-config'
+import { duplicateFlowNode } from '~/lib/flows/duplicate-node'
 import { FLOW_NODE_ACCENT, FLOW_NODE_ICONS, flowNodeTypeLabelKey } from '~/lib/flows/node-meta'
 import {
   BLOCK_ID_RE,
@@ -43,6 +44,7 @@ import type {
   FlowEdge,
   FlowNode,
   FlowPort,
+  GenerateZipSpec,
   PurgeConfig,
   QueryConfig,
 } from '~/lib/flows/types'
@@ -62,6 +64,7 @@ import {
   inspectorControlClass,
 } from './FlowInspectorSection'
 import { FlowMethodNodeEditor } from './FlowMethodNodeEditor'
+import { FlowNumberOrTemplateField } from './FlowNumberOrTemplateField'
 
 attachFlowBlockEditors()
 
@@ -88,6 +91,91 @@ function DataclassField({ value, onChange }: { value: string; onChange: (v: stri
       argumentName={t('flows.dataClass')}
       onChange={onChange}
     />
+  )
+}
+
+function GenerateZipFields({
+  node,
+  patchConfig,
+}: {
+  node: FlowNode
+  patchConfig: (partial: Record<string, unknown>) => void
+}) {
+  const { t } = useTranslation()
+  const zip = Array.isArray(node.data.config.zip) ? (node.data.config.zip as GenerateZipSpec[]) : []
+
+  const setZip = (next: GenerateZipSpec[]) => patchConfig({ zip: next })
+
+  return (
+    <div className="space-y-1.5">
+      <p className="font-medium text-[10px] text-muted-foreground">{t('flows.generateZip')}</p>
+      <p className="text-[10px] text-muted-foreground/80 leading-snug">
+        {t('flows.generateZipHint')}
+      </p>
+      {zip.map((row, index) => (
+        <div
+          key={row.id ?? `${row.field}|${row.from}|${row.attr ?? 'ID'}`}
+          className="flex flex-col gap-1 rounded-md border border-border/60 p-1.5"
+        >
+          <Input
+            className={cn('font-mono', inspectorControlClass())}
+            placeholder={t('flows.generateZipField')}
+            value={row.field}
+            onChange={(e) => {
+              const next = zip.map((item, i) =>
+                i === index ? { ...item, field: e.target.value } : item
+              )
+              setZip(next)
+            }}
+          />
+          <Input
+            className={cn('font-mono', inspectorControlClass())}
+            placeholder={t('flows.generateZipFrom')}
+            value={row.from}
+            onChange={(e) => {
+              const next = zip.map((item, i) =>
+                i === index ? { ...item, from: e.target.value } : item
+              )
+              setZip(next)
+            }}
+          />
+          <div className="flex gap-1">
+            <Input
+              className={cn('font-mono', inspectorControlClass())}
+              placeholder={t('flows.generateZipAttr')}
+              value={row.attr ?? ''}
+              onChange={(e) => {
+                const next = zip.map((item, i) =>
+                  i === index ? { ...item, attr: e.target.value || undefined } : item
+                )
+                setZip(next)
+              }}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 shrink-0 px-2"
+              onClick={() => setZip(zip.filter((_, i) => i !== index))}
+            >
+              <Trash2 className="h-3 w-3" />
+            </Button>
+          </div>
+        </div>
+      ))}
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        className={cn(isMobileShell() ? 'min-h-10 text-sm' : 'h-7 text-xs')}
+        onClick={() =>
+          setZip([...zip, { id: crypto.randomUUID(), field: '', from: '', attr: 'ID' }])
+        }
+      >
+        <Plus className="mr-1 h-3 w-3" />
+        {t('flows.generateZipAdd')}
+      </Button>
+    </div>
   )
 }
 
@@ -120,13 +208,17 @@ function EntityFieldsConfig({
         />
       ) : null}
       {showCount ? (
-        <Input
-          className={inspectorControlClass()}
-          placeholder={t('flows.generateCount')}
-          value={String(node.data.config.count ?? 1)}
-          onChange={(e) => patchConfig({ count: e.target.value })}
+        <FlowNumberOrTemplateField
+          key={node.id}
+          id={`flow-${node.id}-count`}
+          label={t('flows.generateCount')}
+          hint={t('flows.generateCountHint')}
+          placeholder="10"
+          value={node.data.config.count as number | string | undefined}
+          onChange={(count) => patchConfig({ count })}
         />
       ) : null}
+      {showCount ? <GenerateZipFields node={node} patchConfig={patchConfig} /> : null}
       {dataClass ? (
         <>
           <EntityForm
@@ -336,9 +428,8 @@ export function FlowInspector({
             }
             setIdError(null)
             const renamed = renameNodeId(document, node.id, next)
+            onSelectNode?.(next)
             onDocumentChange(renamed)
-            const updated = renamed.nodes.find((n) => n.id === next)
-            if (updated) onChange(updated)
           }}
         />
       </FlowInspectorField>
@@ -373,6 +464,27 @@ export function FlowInspector({
           />
         </div>
       </div>
+
+      {node.type !== 'manual' && node.type !== 'end' ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className={cn(
+            'w-full justify-start',
+            mobile ? 'min-h-10 px-2 text-sm' : 'h-7 px-1.5 text-[11px]'
+          )}
+          onClick={() => {
+            const result = duplicateFlowNode(document, node.id)
+            if (!result) return
+            onSelectNode?.(result.nodeId)
+            onDocumentChange(result.document)
+          }}
+        >
+          <Copy className="mr-1.5 h-3 w-3" />
+          {t('flows.duplicateNode')}
+        </Button>
+      ) : null}
 
       {onDeleteNode && node.type !== 'manual' && node.type !== 'end' ? (
         <Button
@@ -587,6 +699,17 @@ export function FlowInspector({
           />
         </FlowInspectorField>
       ) : null}
+      {!ConfigEditor && node.type === 'repeatEach' ? (
+        <FlowNumberOrTemplateField
+          key={node.id}
+          id={`flow-${node.id}-repeat-each`}
+          label={t('flows.repeatEachCount')}
+          hint={t('flows.repeatEachCountHint')}
+          placeholder="{{$faker.number.int | between:10,50}}"
+          value={node.data.config.count as number | string | undefined}
+          onChange={(count) => patchConfig({ count })}
+        />
+      ) : null}
       {!ConfigEditor && node.type === 'delay' ? (
         <FlowInspectorField label={t('flows.delayMs')}>
           <Input
@@ -681,6 +804,7 @@ export function FlowInspector({
         'evaluate',
         'if',
         'delay',
+        'repeatEach',
         'for',
         'log',
         'file',

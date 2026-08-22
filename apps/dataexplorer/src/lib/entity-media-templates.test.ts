@@ -21,6 +21,7 @@ describe('entity media templates', () => {
     )
     expect(shouldMaterializeMediaValue({ ID: 'x' })).toBe(false)
     expect(shouldMaterializeMediaValue('{{$faker.image.avatar}}')).toBe(false)
+    expect(shouldMaterializeMediaValue('data:image/svg+xml;base64,PHN2Zz4=')).toBe(true)
   })
 
   it('rewrites /RESOURCES/{alias}/… to $files templates', () => {
@@ -66,6 +67,31 @@ describe('entity media templates', () => {
     expect(result.photo).toEqual({ ID: expect.stringMatching(/^id-[12]$/) })
     expect(result.docs).toEqual({ ID: expect.stringMatching(/^id-[12]$/) })
     expect(result.photo).not.toEqual(result.docs)
+  })
+
+  it('uploads data:image URIs without fetching', async () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg"></svg>'
+    const uri = `data:image/svg+xml;base64,${Buffer.from(svg, 'utf8').toString('base64')}`
+    let fetched = 0
+    const uploaded: File[] = []
+    const result = await materializeEntityMediaFields(
+      { logo: uri },
+      [{ name: 'logo', type: 'image' }],
+      {
+        uploadFile: async (file) => {
+          uploaded.push(file)
+          return { ID: 'logo-1' }
+        },
+        fetchUrl: async () => {
+          fetched += 1
+          return new Response('nope', { status: 500 })
+        },
+      }
+    )
+    expect(fetched).toBe(0)
+    expect(uploaded[0]?.name).toBe('templated-media.svg')
+    expect(uploaded[0]?.type).toBe('image/svg+xml')
+    expect(result.logo).toEqual({ ID: 'logo-1' })
   })
 
   it('uploads /RESOURCES paths via $files rewrite, omits missing files', async () => {

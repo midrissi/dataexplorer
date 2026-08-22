@@ -20,6 +20,10 @@ export type TrustedFoldersUiState = {
   selectedFolderId: string | null
   listColumns: TrustedFolderListColumn[]
   explorers: Record<string, TrustedFolderExplorerState>
+  /** Last size of the file picker without a preview pane. Null = use default. */
+  filePickerSize: { width: number; height: number } | null
+  /** Last size of the file picker with a preview pane. Null = use default. */
+  filePickerSizePreview: { width: number; height: number } | null
 }
 
 export const DEFAULT_TRUSTED_FOLDERS_UI: TrustedFoldersUiState = {
@@ -29,6 +33,8 @@ export const DEFAULT_TRUSTED_FOLDERS_UI: TrustedFoldersUiState = {
   selectedFolderId: null,
   listColumns: [...DEFAULT_LIST_COLUMNS],
   explorers: {},
+  filePickerSize: null,
+  filePickerSizePreview: null,
 }
 
 const MIN_SIDEBAR = 160
@@ -40,6 +46,15 @@ const MAX_EXPANDED = 200
 function clamp(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) return min
   return Math.min(max, Math.max(min, Math.round(value)))
+}
+
+function parseDialogSize(raw: unknown): { width: number; height: number } | null {
+  if (!raw || typeof raw !== 'object') return null
+  const record = raw as Record<string, unknown>
+  const width = Number(record.width)
+  const height = Number(record.height)
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width < 1 || height < 1) return null
+  return { width: Math.round(width), height: Math.round(height) }
 }
 
 function asString(value: unknown): string | null {
@@ -91,6 +106,8 @@ export function normalizeTrustedFoldersUi(raw: unknown): TrustedFoldersUiState {
     selectedFolderId: asString(record.selectedFolderId),
     listColumns: normalizeListColumns(record.listColumns),
     explorers,
+    filePickerSize: parseDialogSize(record.filePickerSize),
+    filePickerSizePreview: parseDialogSize(record.filePickerSizePreview),
   }
 }
 

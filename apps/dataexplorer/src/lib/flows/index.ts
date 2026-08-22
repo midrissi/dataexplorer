@@ -104,6 +104,22 @@ export {
   peekFlowNodeDragType,
   startFlowPalettePointerDrag,
 } from './create-node'
+export { duplicateFlowNode } from './duplicate-node'
+export {
+  readFlowDocumentFromTrustedFile,
+  trustedFlowFileExists,
+  writeFlowDocumentToTrustedFile,
+} from './file-io'
+export type { FlowFileRef, FlowFileSource, FlowFileStatus, PersistedFlowEntry } from './file-ref'
+export {
+  findFlowIdByFileSource,
+  flowFileRefToken,
+  isFlowFileRef,
+  parseFlowFileRefToken,
+  persistFlowEntries,
+  placeholderFlowFromStub,
+  toFlowFileRefStub,
+} from './file-ref'
 export { draftToHttpConfig, httpConfigToDraft, resolveHttpDraftTemplates } from './http-config'
 export { layoutFlowDocument, layoutFlowDocumentHorizontal, layoutFlowElements } from './layout'
 export {

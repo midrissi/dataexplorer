@@ -46,6 +46,12 @@ describe('proposeFieldTemplateKeys', () => {
     expect(keys[0]).toBe('$files.photos')
     expect(keys).toContain('$faker.image.avatar')
   })
+
+  it('suggests company.logo for logo fields', () => {
+    expect(proposeFieldTemplateKeys({ name: 'logo', type: 'image' })[0]).toBe('$faker.company.logo')
+    expect(proposeFieldTemplateKeys({ name: 'companyLogo' })).toContain('$faker.company.logo')
+    expect(proposeFieldTemplateKeys({ name: 'brand_logo' })).toContain('$faker.company.logo')
+  })
 })
 
 describe('buildFieldTemplateSuggestions / merge', () => {

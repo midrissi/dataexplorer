@@ -1,22 +1,24 @@
 import { cn, Skeleton } from '@4d/ui'
 import { memo, useEffect, useState } from 'react'
 import { type TextPreviewMode, TextPreviewPanel } from '~/components/HttpClient/TextPreviewPanel'
+import { TrustedFolderPreviewTooLarge } from '~/components/TrustedFolders/TrustedFolderPreviewTooLarge'
 import { useTranslation } from '~/i18n'
 import {
   extensionLabel,
   fileExtension,
   fileExtensionTone,
   getTrustedFolderFsAPI,
+  isTooLargeForTextPreview,
+  TEXT_PREVIEW_MAX_FILE_BYTES,
   textPreviewFromBytes,
 } from '~/lib/trusted-folders'
 
-/** Enough prefix for CSV/JSON table & tree previews without loading huge files. */
-const PREVIEW_MAX_BYTES = 65_536
 const PREVIEW_MAX_LINES = 200
 
 type PreviewState =
   | { status: 'loading' }
   | { status: 'error' }
+  | { status: 'too-large'; size: number }
   | { status: 'ready'; text: string; truncated: boolean; lineCount: number }
 
 function initialModeForFileName(fileName: string): TextPreviewMode | undefined {
@@ -42,22 +44,48 @@ function languageForFileName(fileName: string): string | undefined {
   return undefined
 }
 
-function TrustedFolderTextPreviewComponent({ path, fileName }: { path: string; fileName: string }) {
+function TrustedFolderTextPreviewComponent({
+  path,
+  fileName,
+  size,
+}: {
+  path: string
+  fileName: string
+  size?: number
+}) {
   const { t } = useTranslation()
   const [state, setState] = useState<PreviewState>({ status: 'loading' })
 
   useEffect(() => {
     let cancelled = false
+    if (isTooLargeForTextPreview(size)) {
+      setState({ status: 'too-large', size: size ?? 0 })
+      return
+    }
     setState({ status: 'loading' })
     void (async () => {
       try {
         const fs = getTrustedFolderFsAPI()
         if (!fs) throw new Error('no-fs')
+        if (size == null && fs.statPath) {
+          const info = await fs.statPath(path)
+          if (cancelled) return
+          if (isTooLargeForTextPreview(info.size)) {
+            setState({ status: 'too-large', size: info.size })
+            return
+          }
+        }
         const file = await fs.readFile(path)
         if (cancelled) return
+        if (isTooLargeForTextPreview(file.bytes.byteLength)) {
+          setState({ status: 'too-large', size: file.bytes.byteLength })
+          return
+        }
+        const ext = fileExtension(fileName)
+        const jsonLike = ext === 'json' || ext === 'jsonl'
         const preview = textPreviewFromBytes(file.bytes, {
-          maxBytes: PREVIEW_MAX_BYTES,
-          maxLines: PREVIEW_MAX_LINES,
+          maxBytes: TEXT_PREVIEW_MAX_FILE_BYTES,
+          maxLines: jsonLike ? 0 : PREVIEW_MAX_LINES,
         })
         setState({
           status: 'ready',
@@ -72,7 +100,7 @@ function TrustedFolderTextPreviewComponent({ path, fileName }: { path: string; f
     return () => {
       cancelled = true
     }
-  }, [path])
+  }, [fileName, path, size])
 
   if (state.status === 'loading') {
     return (
@@ -84,6 +112,10 @@ function TrustedFolderTextPreviewComponent({ path, fileName }: { path: string; f
         <Skeleton className="h-3 w-4/5" />
       </div>
     )
+  }
+
+  if (state.status === 'too-large') {
+    return <TrustedFolderPreviewTooLarge size={state.size} />
   }
 
   if (state.status === 'error') {
@@ -104,6 +136,7 @@ function TrustedFolderTextPreviewComponent({ path, fileName }: { path: string; f
     )
   }
 
+  const jsonLike = fileExtension(fileName) === 'json' || fileExtension(fileName) === 'jsonl'
   return (
     <section
       className="flex h-72 min-h-0 flex-col overflow-hidden rounded-md border border-border"
@@ -111,7 +144,7 @@ function TrustedFolderTextPreviewComponent({ path, fileName }: { path: string; f
     >
       <TextPreviewPanel
         text={state.text}
-        initialMode={initialModeForFileName(fileName)}
+        initialMode={state.truncated && jsonLike ? 'code' : initialModeForFileName(fileName)}
         language={languageForFileName(fileName)}
         className="min-h-0 flex-1 rounded-none border-0"
       />
@@ -126,5 +159,6 @@ function TrustedFolderTextPreviewComponent({ path, fileName }: { path: string; f
 
 export const TrustedFolderTextPreview = memo(
   TrustedFolderTextPreviewComponent,
-  (prev, next) => prev.path === next.path && prev.fileName === next.fileName
+  (prev, next) =>
+    prev.path === next.path && prev.fileName === next.fileName && prev.size === next.size
 )

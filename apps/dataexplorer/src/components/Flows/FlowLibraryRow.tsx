@@ -1,11 +1,14 @@
 import { Button, Input } from '@4d/ui'
-import { Check, X } from 'lucide-react'
+import { Check, HardDrive, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { formatRelativeTime, SavedListBadge, SavedListRow } from '~/components/SavedListPanel'
 import { useTranslation } from '~/i18n'
 import { serializeFlowDocument } from '~/lib/flows'
 import type { FlowDocument } from '~/lib/flows/types'
 import { isMobileShell } from '~/lib/platform'
+import { hasTrustedFolderFs } from '~/lib/trusted-folders'
+import { useFlowsStore } from '~/store/flows'
+import { FlowFileSourcePopover } from './FlowFileSourcePopover'
 
 export function FlowLibraryRow({
   flow,
@@ -16,6 +19,7 @@ export function FlowLibraryRow({
   onDuplicate,
   onExport,
   onRemove,
+  onSaveToFolder,
   onSaveName,
   onCancelEdit,
 }: {
@@ -27,11 +31,14 @@ export function FlowLibraryRow({
   onDuplicate: () => void
   onExport: () => void
   onRemove: () => void
+  onSaveToFolder?: () => void
   onSaveName: (name: string) => void
   onCancelEdit: () => void
 }) {
   const { t } = useTranslation()
   const mobile = isMobileShell()
+  const fileSource = useFlowsStore((s) => s.fileSources[flow.id])
+  const fileStatus = useFlowsStore((s) => s.fileStatus[flow.id])
   const nameRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState(flow.name)
   const absoluteTime = new Date(flow.updatedAt).toLocaleString()
@@ -73,13 +80,16 @@ export function FlowLibraryRow({
               }}
             />
           ) : (
-            <span className="truncate font-medium font-sans text-[11px] text-foreground leading-4">
-              {flow.name}
+            <span className="flex min-w-0 items-center gap-1">
+              <span className="truncate font-medium font-sans text-[11px] text-foreground leading-4">
+                {flow.name}
+              </span>
+              {fileSource ? <FlowFileSourcePopover flowId={flow.id} className="h-4 w-4" /> : null}
             </span>
           )
         }
         primaryClassName="min-w-0"
-        primaryTitle={flow.name}
+        primaryTitle={fileStatus === 'error' ? t('flows.fileLoadFailed') : flow.name}
         meta={
           editing ? (
             <span className="flex shrink-0 items-center gap-px">
@@ -103,13 +113,35 @@ export function FlowLibraryRow({
                 <Check className="h-3 w-3" />
               </Button>
             </span>
-          ) : !mobile ? (
-            <span
-              className="shrink-0 text-right text-[10px] text-muted-foreground/80 tabular-nums"
-              title={absoluteTime}
-            >
-              {formatRelativeTime(new Date(flow.updatedAt).getTime())}
+          ) : (
+            <span className="flex shrink-0 items-center gap-1">
+              {!mobile ? (
+                <span
+                  className="shrink-0 text-right text-[10px] text-muted-foreground/80 tabular-nums"
+                  title={absoluteTime}
+                >
+                  {formatRelativeTime(new Date(flow.updatedAt).getTime())}
+                </span>
+              ) : null}
             </span>
+          )
+        }
+        extraActions={
+          onSaveToFolder && hasTrustedFolderFs() && !fileSource ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-5 w-5 text-muted-foreground hover:text-foreground"
+              onClick={(event) => {
+                event.stopPropagation()
+                onSaveToFolder()
+              }}
+              aria-label={t('flows.saveToTrustedFolder')}
+              title={t('flows.saveToTrustedFolder')}
+            >
+              <HardDrive className="h-3 w-3" />
+            </Button>
           ) : null
         }
         onEdit={onEdit}

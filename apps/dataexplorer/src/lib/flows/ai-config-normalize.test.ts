@@ -94,6 +94,7 @@ describe('normalizeAiTemplateValue', () => {
     expect(normalizeAiTemplateValue('random.firstName()')).toBe('{{$faker.person.firstName}}')
     expect(normalizeAiTemplateValue('random.email()')).toBe('{{$faker.internet.email}}')
     expect(normalizeAiTemplateValue('random.string()')).toBe('{{$faker.string.alphanumeric}}')
+    expect(normalizeAiTemplateValue('random.logo()')).toBe('{{$faker.company.logo}}')
   })
 
   it('wraps bare $faker paths', () => {
