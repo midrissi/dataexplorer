@@ -173,4 +173,45 @@ describe('layoutFlowElements', () => {
     if (!start || !log) return
     expect(log.position.x).toBeGreaterThan(start.position.x)
   })
+
+  it('does not stack two 1-in siblings that share the same source port', async () => {
+    const flowNode = (
+      id: string,
+      position: { x: number; y: number },
+      extra?: { outputs?: Array<{ name: string }> }
+    ): Node => ({
+      id,
+      type: 'flowNode',
+      position,
+      width: 220,
+      height: 120,
+      measured: { width: 220, height: 120 },
+      data: {
+        nodeType: 'create',
+        name: id,
+        inputs: [{ name: 'in' }],
+        outputs: extra?.outputs ?? [{ name: 'stdout' }, { name: 'error' }],
+      },
+    })
+    const nodes: Node[] = [
+      flowNode('src', { x: 0, y: 200 }, { outputs: [{ name: 'stdout' }, { name: 'error' }] }),
+      flowNode('chosen', { x: 400, y: 80 }),
+      flowNode('inv', { x: 400, y: 280 }),
+      flowNode('join', { x: 800, y: 200 }),
+    ]
+    const edges: Edge[] = [
+      { id: 'e1', source: 'src', target: 'chosen', sourceHandle: 'stdout', targetHandle: 'in' },
+      { id: 'e2', source: 'src', target: 'inv', sourceHandle: 'stdout', targetHandle: 'in' },
+      { id: 'e3', source: 'chosen', target: 'join', sourceHandle: 'stdout', targetHandle: 'in' },
+      { id: 'e4', source: 'inv', target: 'join', sourceHandle: 'stdout', targetHandle: 'in' },
+    ]
+    const laid = await layoutFlowElements(nodes, edges)
+    const chosen = laid.find((n) => n.id === 'chosen')
+    const inv = laid.find((n) => n.id === 'inv')
+    expect(chosen).toBeDefined()
+    expect(inv).toBeDefined()
+    if (!chosen || !inv) return
+    const dy = Math.abs(chosen.position.y - inv.position.y)
+    expect(dy).toBeGreaterThanOrEqual(120)
+  })
 })

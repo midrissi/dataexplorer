@@ -61,6 +61,9 @@ function uncrossFanOutTargets(
       if (prev === undefined || idx < prev) byTarget.set(edge.target, idx)
     }
     if (byTarget.size < 2) continue
+    // Same source port (e.g. two creates from stdout) — keep ELK's Y spacing.
+    // Reassigning the sorted Y list by id stacked those siblings onto each other.
+    if (new Set(byTarget.values()).size < 2) continue
 
     const targets = [...byTarget.entries()].map(([id, idx]) => ({
       id,
@@ -94,6 +97,13 @@ function alignPortsForStraightEdges(
     incoming.set(e.target, (incoming.get(e.target) ?? 0) + 1)
   }
 
+  const oneInShare = new Map<string, number>()
+  for (const e of edges) {
+    if ((incoming.get(e.target) ?? 0) !== 1) continue
+    const key = `${e.source}::${e.sourceHandle ?? ''}`
+    oneInShare.set(key, (oneInShare.get(key) ?? 0) + 1)
+  }
+
   const ordered = [...edges].sort((a, b) => {
     const ax = positions.get(a.source)?.x ?? 0
     const bx = positions.get(b.source)?.x ?? 0
@@ -102,6 +112,7 @@ function alignPortsForStraightEdges(
 
   for (const edge of ordered) {
     if ((incoming.get(edge.target) ?? 0) !== 1) continue
+    if ((oneInShare.get(`${edge.source}::${edge.sourceHandle ?? ''}`) ?? 0) > 1) continue
     const source = nodeById.get(edge.source)
     const target = nodeById.get(edge.target)
     const sp = positions.get(edge.source)
