@@ -1,6 +1,6 @@
 /** Shared CSV import config helpers — re-export stream helpers used by runner. */
 
-import { finalize, merge, type Observable, of, Subject, Subscription } from 'rxjs'
+import { EMPTY, finalize, from, merge, type Observable, of, Subject, Subscription } from 'rxjs'
 import { concatMap, shareReplay } from 'rxjs/operators'
 import { getFlowBlock, isExecutableFlowNodeType } from './blocks/registry'
 import type { FlowBlockDefinition, FlowBlockExecCtx, FlowBlockStreamCtx } from './blocks/types'
@@ -167,6 +167,26 @@ export function completeNodeOutputs(node: FlowNode, outputSubjects: PortSubjects
   for (const s of outs.values()) {
     if (!s.isStopped) s.complete()
   }
+}
+
+/**
+ * Pause / step / breakpoint gate for `run()` blocks (operators, if, for, …).
+ * Execute-adapted nodes use `onBeforeExecute` inside `adaptExecuteToStream` instead.
+ * On stop, skip the value without erroring the stream (operators would log `__FLOW_STOPPED__`).
+ */
+export function gateStreamInputs(
+  inputs: Record<string, Observable<unknown>>,
+  gate: () => Promise<'continue' | 'stop'>
+): Record<string, Observable<unknown>> {
+  const out: Record<string, Observable<unknown>> = {}
+  for (const [name, src$] of Object.entries(inputs)) {
+    out[name] = src$.pipe(
+      concatMap((value) =>
+        from(gate()).pipe(concatMap((result) => (result === 'stop' ? EMPTY : of(value))))
+      )
+    )
+  }
+  return out
 }
 
 export function runPassThrough(

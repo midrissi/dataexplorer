@@ -18,8 +18,11 @@ import {
   ListX,
   LocateFixed,
   MoreHorizontal,
+  Pause,
   Play,
   Server,
+  SkipForward,
+  Square,
 } from 'lucide-react'
 import { useTranslation } from '~/i18n'
 import { getFlowLocalRunBlockReason } from '~/lib/flows'
@@ -34,7 +37,7 @@ import { useActiveFlow, useFlowIsRunning, useFlowRun, useFlowsStore } from '~/st
 
 const ICON_BTN = 'h-6 w-6 shrink-0 p-0 [&_svg]:h-3.5 [&_svg]:w-3.5'
 
-/** Run / Run on server / clear (tab-aware) / follow step / deactivate breakpoints — dock tab header. */
+/** Run / pause / resume / step / stop plus clear, follow step, breakpoints — dock tab header. */
 export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
   const { t } = useTranslation()
   const mobile = isMobileShell()
@@ -42,6 +45,10 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
   const doc = useActiveFlow()
   const running = useFlowIsRunning()
   const runSelected = useFlowsStore((s) => s.runSelected)
+  const pauseRun = useFlowsStore((s) => s.pauseRun)
+  const resumeRun = useFlowsStore((s) => s.resumeRun)
+  const stopRun = useFlowsStore((s) => s.stopRun)
+  const stepRun = useFlowsStore((s) => s.stepRun)
   const breakpointsActive = useFlowsStore((s) => s.breakpointsActive)
   const setBreakpointsActive = useFlowsStore((s) => s.setBreakpointsActive)
   const followCurrentStep = useFlowsStore((s) => s.followCurrentStep)
@@ -60,23 +67,80 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
   const canRunLocal = localRunBlockReason == null
   const canStart =
     !running || status === 'done' || status === 'error' || status === 'cancelled' || !status
+  const paused = status === 'paused'
+  const stopping = status === 'stopping'
+
+  const primaryControl = canStart ? (
+    <Button
+      type="button"
+      size="xs"
+      variant="default"
+      className={ICON_BTN}
+      disabled={!canRunLocal}
+      aria-label={canRunLocal ? t('flows.run') : t(localRunBlockReason)}
+      onClick={() => runSelected()}
+    >
+      <Play />
+    </Button>
+  ) : paused ? (
+    <Button
+      type="button"
+      size="xs"
+      variant="ghost"
+      className={cn(ICON_BTN, 'text-primary hover:text-primary')}
+      aria-label={t('flows.resume')}
+      onClick={resumeRun}
+    >
+      <Play />
+    </Button>
+  ) : (
+    <Button
+      type="button"
+      size="xs"
+      variant="ghost"
+      className={ICON_BTN}
+      aria-label={t('flows.pause')}
+      disabled={stopping || status === 'pausing'}
+      onClick={pauseRun}
+    >
+      <Pause />
+    </Button>
+  )
+
+  const stepControl = (
+    <Button
+      type="button"
+      size="xs"
+      variant="ghost"
+      className={cn(ICON_BTN, 'text-muted-foreground hover:text-foreground')}
+      aria-label={t('flows.step')}
+      disabled={canStart || stopping}
+      onClick={stepRun}
+    >
+      <SkipForward />
+    </Button>
+  )
+
+  const stopControl = (
+    <Button
+      type="button"
+      size="xs"
+      variant="ghost"
+      className={cn(ICON_BTN, 'text-muted-foreground hover:text-destructive')}
+      aria-label={t('flows.stop')}
+      disabled={canStart || stopping}
+      onClick={stopRun}
+    >
+      <Square />
+    </Button>
+  )
 
   if (mobile) {
     return (
       <div className="flex shrink-0 items-center gap-0.5">
-        {canStart ? (
-          <Button
-            type="button"
-            size="xs"
-            variant="default"
-            className={ICON_BTN}
-            disabled={!canRunLocal}
-            aria-label={canRunLocal ? t('flows.run') : t(localRunBlockReason)}
-            onClick={() => runSelected()}
-          >
-            <Play />
-          </Button>
-        ) : null}
+        {primaryControl}
+        {stepControl}
+        {stopControl}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -146,47 +210,49 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
   return (
     <TooltipProvider delayDuration={300}>
       <div className="ml-auto flex shrink-0 items-center gap-0.5">
-        {canStart ? (
-          <>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="inline-flex">
-                  <Button
-                    type="button"
-                    size="xs"
-                    variant="default"
-                    className={ICON_BTN}
-                    disabled={!canRunLocal}
-                    aria-label={t('flows.run')}
-                    onClick={() => runSelected()}
-                  >
-                    <Play />
-                  </Button>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                {canRunLocal ? t('flows.run') : t(localRunBlockReason)}
-              </TooltipContent>
-            </Tooltip>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <span className="inline-flex">
-                  <Button
-                    type="button"
-                    size="xs"
-                    variant="outline"
-                    className={ICON_BTN}
-                    disabled
-                    aria-label={t('flows.runOnServerComingSoon')}
-                  >
-                    <Server />
-                  </Button>
-                </span>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">{t('flows.runOnServerComingSoon')}</TooltipContent>
-            </Tooltip>
-          </>
-        ) : null}
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex">{primaryControl}</span>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            {canStart
+              ? canRunLocal
+                ? t('flows.run')
+                : t(localRunBlockReason)
+              : paused
+                ? t('flows.resume')
+                : t('flows.pause')}
+          </TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex">{stepControl}</span>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">{t('flows.step')}</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex">{stopControl}</span>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">{t('flows.stop')}</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex">
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                className={ICON_BTN}
+                disabled
+                aria-label={t('flows.runOnServerComingSoon')}
+              >
+                <Server />
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">{t('flows.runOnServerComingSoon')}</TooltipContent>
+        </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button

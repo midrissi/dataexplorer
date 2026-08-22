@@ -40,7 +40,14 @@ export const ifBlock: FlowBlockDefinition = {
           const ports = ctx.refreshPorts()
           const cfg = asConfig<IfConfig>(node)
           const expr = cfg.expression ?? 'false'
-          const evalResult = await runEvaluateCode(expr, ctx.evaluateBindings() as never)
+          ctx.setItem(value)
+          const base = ctx.evaluateBindings()
+          const evalResult = await runEvaluateCode(expr, {
+            ...base,
+            item: value,
+            input: [value],
+            inputs: { ...ports.inputs, in: value },
+          } as never)
           if (!evalResult.ok) throw new Error(evalResult.error)
           const truthy = Boolean(evalResult.value)
           const handle = truthy ? 'true' : 'false'
@@ -65,7 +72,19 @@ export const ifBlock: FlowBlockDefinition = {
   execute: async (node, ctx) => {
     const cfg = asConfig<IfConfig>(node)
     const expr = cfg.expression ?? 'false'
-    const evalResult = await runEvaluateCode(expr, ctx.evaluateBindings() as never)
+    const base = ctx.evaluateBindings() as {
+      item?: unknown
+      input?: unknown[]
+      inputs?: Record<string, unknown>
+    }
+    const inbound = ctx.ports.inputs.in ?? ctx.ports.input[0]
+    const item = inbound !== undefined ? inbound : base.item
+    const evalResult = await runEvaluateCode(expr, {
+      ...base,
+      item,
+      input: ctx.ports.input,
+      inputs: ctx.ports.inputs,
+    } as never)
     if (!evalResult.ok) throw new Error(evalResult.error)
     const truthy = Boolean(evalResult.value)
     const handle = truthy ? 'true' : 'false'

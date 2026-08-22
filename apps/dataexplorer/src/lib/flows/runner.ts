@@ -10,6 +10,7 @@ import {
   completeNodeOutputs,
   createPortSubjects,
   forBodyTargets,
+  gateStreamInputs,
   getBlockOrThrow,
   isNodeExecutable,
   type LatestInputs,
@@ -38,6 +39,8 @@ export type RunnerControl = {
   requestPause: () => void
   /** Consume one-shot step mode after stopping at the next node. */
   clearStepMode?: () => void
+  /** True after step-over until the next pending node pauses. */
+  isStepMode?: () => boolean
 }
 
 export type RunnerHost = {
@@ -253,7 +256,7 @@ export async function runFlowDocument(
     nodes: nodeOutputs,
     input: ports?.input,
     inputs: ports?.inputs,
-    item: currentItem,
+    item: currentItem !== undefined ? currentItem : (ports?.inputs?.in ?? ports?.input?.[0]),
     index: currentIndex,
     runId: options.runId,
   })
@@ -286,7 +289,7 @@ export async function runFlowDocument(
       nodes,
       input: ports?.input ?? [],
       inputs: ports?.inputs ?? {},
-      item: currentItem,
+      item: currentItem !== undefined ? currentItem : (ports?.inputs?.in ?? ports?.input?.[0]),
       index: currentIndex,
       files: {
         read: async (template: string) => {
@@ -377,11 +380,12 @@ export async function runFlowDocument(
     if (gate === 'stop') return 'stop'
 
     const ports = portsFromLatest(node, latestInputs)
-    if (host.control.shouldPauseAtBreakpoint(node.id, Boolean(node.data.breakpoint))) {
-      const pauseReason =
-        node.data.breakpoint && host.control.areBreakpointsActive()
-          ? ('breakpoint' as const)
-          : ('step' as const)
+    const inbound = ports.inputs.in ?? ports.input[0]
+    if (inbound !== undefined) currentItem = inbound
+    const hitBreakpoint = host.control.areBreakpointsActive() && Boolean(node.data.breakpoint)
+    const hitStep = Boolean(host.control.isStepMode?.()) && nodeStatus[node.id] === 'pending'
+    if (hitBreakpoint || hitStep) {
+      const pauseReason = hitBreakpoint ? ('breakpoint' as const) : ('step' as const)
       // One step = stop once at this node; clear so later nodes do not auto-pause.
       host.control.clearStepMode?.()
       nodeOutputs[node.id] = buildSnapshot(node, latestInputs, latestOutputs)
@@ -470,6 +474,7 @@ export async function runFlowDocument(
         if (targets.length === 0) return null
         return waitForBodyEmissions(prepared, targets, outputSubjects)
       },
+      onBeforeExecute: () => onBeforeExecute(node),
     }
 
     if (node.data.disabled || node.type === 'note') {
@@ -480,6 +485,9 @@ export async function runFlowDocument(
     const def = getBlockOrThrow(node.type)
 
     if (def.run) {
+      // Gate each inbound emission so step-over / breakpoints apply to operators
+      // (Map, Filter, …) the same way as execute-adapted nodes.
+      streamCtx.inputs = gateStreamInputs(inputs, () => onBeforeExecute(node))
       // Source `run()` handlers (interval, …) self-start after yielding so other
       // subscribers can attach before the first emission.
       const sub = def.run(node, streamCtx)
@@ -609,13 +617,12 @@ export function createRunnerControl(options?: { breakpointsActive?: boolean }): 
   /** When true, pause at the next node before execute (step over). */
   let stepMode = false
   let breakpointsActive = options?.breakpointsActive !== false
-  let waitResolve: ((v: 'continue' | 'stop') => void) | null = null
+  let waitResolvers: Array<(v: 'continue' | 'stop') => void> = []
 
   const release = (v: 'continue' | 'stop') => {
-    if (waitResolve) {
-      waitResolve(v)
-      waitResolve = null
-    }
+    const pending = waitResolvers
+    waitResolvers = []
+    for (const resolve of pending) resolve(v)
   }
 
   return {
@@ -634,7 +641,7 @@ export function createRunnerControl(options?: { breakpointsActive?: boolean }): 
       release('stop')
     },
     stepOnce: () => {
-      // Resume current pause, then stop again at the next node.
+      // Resume current pause, then stop again at the next pending node.
       stepMode = true
       paused = false
       release('continue')
@@ -648,15 +655,15 @@ export function createRunnerControl(options?: { breakpointsActive?: boolean }): 
     clearStepMode: () => {
       stepMode = false
     },
+    isStepMode: () => stepMode,
     isStopRequested: () => stopRequested,
     areBreakpointsActive: () => breakpointsActive,
-    shouldPauseAtBreakpoint: (_nodeId, nodeHasBreakpoint) =>
-      stepMode || (breakpointsActive && nodeHasBreakpoint),
+    shouldPauseAtBreakpoint: (_nodeId, nodeHasBreakpoint) => breakpointsActive && nodeHasBreakpoint,
     waitIfPaused: () => {
       if (stopRequested) return Promise.resolve('stop' as const)
       if (!paused) return Promise.resolve('continue' as const)
       return new Promise<'continue' | 'stop'>((resolve) => {
-        waitResolve = resolve
+        waitResolvers.push(resolve)
       })
     },
   }

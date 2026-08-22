@@ -72,6 +72,24 @@ describe('EVALUATE_EXTRALIB', () => {
     const { EVALUATE_EXTRALIB } = await import('./evaluate')
     expect(EVALUATE_EXTRALIB).toContain('[portName: string]: any')
     expect(EVALUATE_EXTRALIB).toContain('stdout?: any')
+    expect(EVALUATE_EXTRALIB).toContain('declare const acc:')
+  })
+})
+
+describe('runEvaluateCode acc', () => {
+  test('exposes acc for Scan / Reduce expressions', async () => {
+    const result = await runEvaluateCode('(acc ?? 0) + Number(item)', {
+      env: {},
+      vars: {},
+      nodes: {},
+      input: [2],
+      inputs: { in: 2 },
+      item: 2,
+      index: 0,
+      acc: 3,
+    })
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.value).toBe(5)
   })
 })
 

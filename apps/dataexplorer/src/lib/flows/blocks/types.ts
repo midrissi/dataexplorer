@@ -96,6 +96,11 @@ export type FlowBlockStreamCtx = {
    * Returns null when there are no body edges. Call before emitting `item` / `index`.
    */
   waitNextBodyResults?: () => Promise<unknown[]> | null
+  /**
+   * Pause at breakpoints / step-over before doing work. The runner also wraps
+   * input streams; source `run()` handlers (interval) should call this themselves.
+   */
+  onBeforeExecute?: () => Promise<'continue' | 'stop'>
 }
 
 export type FlowBlockEditorProps = {

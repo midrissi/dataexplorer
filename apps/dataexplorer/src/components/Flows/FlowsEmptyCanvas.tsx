@@ -1,8 +1,11 @@
 import { cn } from '@4d/ui'
 import type { LucideIcon } from 'lucide-react'
 import {
+  Binary,
+  Combine,
   Database,
   FileInput,
+  FlipHorizontal2,
   FolderOpen,
   GitBranch,
   Globe,
@@ -82,6 +85,24 @@ export function FlowsEmptyCanvas({
       icon: Sparkles,
       title: t('flows.templateOperators'),
       hint: t('flows.templateOperatorsHint'),
+    },
+    {
+      kind: 'operators-combine',
+      icon: Combine,
+      title: t('flows.templateOperatorsCombine'),
+      hint: t('flows.templateOperatorsCombineHint'),
+    },
+    {
+      kind: 'operators-accumulate',
+      icon: Binary,
+      title: t('flows.templateOperatorsAccumulate'),
+      hint: t('flows.templateOperatorsAccumulateHint'),
+    },
+    {
+      kind: 'operators-slice',
+      icon: FlipHorizontal2,
+      title: t('flows.templateOperatorsSlice'),
+      hint: t('flows.templateOperatorsSliceHint'),
     },
     {
       kind: 'evaluate-logic',

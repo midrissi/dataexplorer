@@ -52,7 +52,7 @@ import type { TerminalLogLevel } from '~/lib/terminal/execute-snippet'
 import { useActiveFlow, useFlowIsRunning, useFlowRun, useFlowsStore } from '~/store/flows'
 import { useCodeEditorPrefs, useFlowLogsLimit, useUpdateCodeEditorPrefs } from '~/store/settings'
 import type { TerminalOutputCell } from '~/store/terminal'
-import { FlowDebugStatus, FlowDebugToolbar } from './FlowDebugToolbar'
+import { FlowDebugStatus } from './FlowDebugToolbar'
 import { FlowWatchRow, type FlowWatchValue } from './FlowWatchRow'
 
 const LINE_PX = 18
@@ -220,8 +220,7 @@ export function FlowRunConsole() {
   const run = useFlowRun()
   const debugging = useFlowIsRunning()
   const clearLogs = useFlowsStore((s) => s.clearLogs)
-  const atBreakpoint = run?.status === 'paused' && run.pauseReason === 'breakpoint'
-  const showDebugger = atBreakpoint
+  const showDebugger = run?.status === 'paused'
   const mobile = isMobileShell()
   const [debugPane, setDebugPane] = useState<DebugPane>('log')
   const [logMenu, setLogMenu] = useState<{ x: number; y: number } | null>(null)
@@ -286,13 +285,6 @@ export function FlowRunConsole() {
     }
     setWatches(loadWatches(flowId))
   }, [flowId])
-
-  useEffect(() => {
-    setEvalOutput([])
-    historyRef.current = []
-    historyCursorRef.current = -1
-    setDraft('')
-  }, [])
 
   useEffect(() => {
     if (logsClearSeq === 0) return
@@ -636,7 +628,6 @@ export function FlowRunConsole() {
       <div className="min-w-0 flex-1">
         <FlowDebugStatus />
       </div>
-      <FlowDebugToolbar />
       {showDebugger && !mobile ? (
         <div className="flex shrink-0 gap-0.5">
           {EVAL_CHIPS.map((chip) => (

@@ -27,6 +27,7 @@ import { FLOWS_DOCK_HEADER_HEIGHT } from '~/lib/flows/ui-state'
 import { isMobileShell } from '~/lib/platform'
 import { FlowRunToolbar } from './FlowRunToolbar'
 
+/** Inactive tabs stay mounted (`forceMount`) and are only CSS-hidden. */
 const TAB_CONTENT = 'mt-0 flex min-h-0 flex-1 flex-col overflow-hidden data-[state=inactive]:hidden'
 const TAB_TRIGGER = 'h-8 gap-1.5 px-2.5 text-xs'
 const TAB_TRIGGER_MOBILE = 'h-8 w-8 gap-0 px-0'
@@ -139,27 +140,30 @@ export function FlowsEditorDock({
             </Tooltip>
           </TooltipProvider>
         </div>
-        {collapsed ? null : (
-          <>
-            <TabsContent value="library" className={TAB_CONTENT}>
-              {library}
+        <div
+          className={cn(
+            'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden',
+            collapsed && 'hidden'
+          )}
+        >
+          <TabsContent forceMount value="library" className={TAB_CONTENT}>
+            {library}
+          </TabsContent>
+          <TabsContent forceMount value="nodes" className={TAB_CONTENT}>
+            {nodes}
+          </TabsContent>
+          <TabsContent forceMount value="inspector" className={TAB_CONTENT}>
+            {inspector}
+          </TabsContent>
+          <TabsContent forceMount value="log" className={TAB_CONTENT}>
+            {log}
+          </TabsContent>
+          {showAiTab ? (
+            <TabsContent forceMount value="ai" className={TAB_CONTENT}>
+              {ai}
             </TabsContent>
-            <TabsContent value="nodes" className={TAB_CONTENT}>
-              {nodes}
-            </TabsContent>
-            <TabsContent value="inspector" className={TAB_CONTENT}>
-              {inspector}
-            </TabsContent>
-            <TabsContent value="log" className={TAB_CONTENT}>
-              {log}
-            </TabsContent>
-            {showAiTab ? (
-              <TabsContent value="ai" className={TAB_CONTENT}>
-                {ai}
-              </TabsContent>
-            ) : null}
-          </>
-        )}
+          ) : null}
+        </div>
       </Tabs>
     </div>
   )
