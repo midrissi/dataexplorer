@@ -138,13 +138,13 @@ async function main(): Promise<void> {
         if (selection.isSelected('40-environments-editor')) {
           await page.getByRole('button', { name: /^Globals$/i }).click()
           await page.waitForTimeout(400)
-          await app.screenshot('40-environments-editor')
+          await app.screenshotEditor('40-environments-editor')
         }
 
         if (selection.isSelected('41-environments-profile')) {
           await page.getByRole('button', { name: /^Profile$/i }).click()
           await page.waitForTimeout(500)
-          await app.screenshot('41-environments-profile')
+          await app.screenshotEditor('41-environments-profile')
         }
       }
 

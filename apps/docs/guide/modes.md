@@ -8,7 +8,7 @@ import { editModeRows, modeColumns } from '../.vitepress/data/tables'
 
 # Read-only & edit modes
 
-Toggle **Edit mode** / **Read only** from the header button.
+Toggle **Edit mode** / **Read only** from the Header **Mode toggle**.
 
 ![Read-only mode](/screenshots/15-read-only-mode.png)
 

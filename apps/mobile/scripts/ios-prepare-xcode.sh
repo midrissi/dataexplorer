@@ -13,7 +13,20 @@ cd "$ROOT"
 export TMPDIR="${TAURI_IOS_TMPDIR:-/tmp/tauri-ios-build}"
 mkdir -p "$TMPDIR"
 export TAURI_IOS_TMPDIR="$TMPDIR"
-export PATH="${HOME}/.bun/bin:${HOME}/.cargo/bin:${PATH}"
+export PATH="${HOME}/.bun/bin:${HOME}/.cargo/bin:/opt/homebrew/bin:${PATH}"
+
+if ! command -v pod >/dev/null 2>&1; then
+  if ! command -v brew >/dev/null 2>&1; then
+    echo "error: CocoaPods (pod) is required. Install Xcode CLT, then: brew install cocoapods" >&2
+    exit 1
+  fi
+  echo "Installing CocoaPods with Homebrew (avoids gem + sudo)…"
+  brew install cocoapods
+fi
+if ! command -v pod >/dev/null 2>&1; then
+  echo "error: CocoaPods installed but pod is not on PATH" >&2
+  exit 1
+fi
 
 IDENTIFIER="$(
   node -e "console.log(JSON.parse(require('fs').readFileSync('src-tauri/tauri.conf.json','utf8')).identifier)"

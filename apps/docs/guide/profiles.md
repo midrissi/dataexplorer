@@ -9,7 +9,7 @@ Profiles store independent preferences: theme, shortcuts, sidebar width, panel s
 From **Settings → Profiles**:
 
 - Create, rename, duplicate, and delete profiles
-- Customize profile icon and color (footer quick switch when multiple profiles exist)
+- Customize profile icon and color (Status bar **Profile switcher** when multiple profiles exist)
 - **Export** all settings or selected profiles to JSON
 - **Import** settings from a file with per-profile overwrite control
 

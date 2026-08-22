@@ -8,20 +8,28 @@ export const areaColumns: DocTableColumn[] = [
 export const areaRows: DocTableRow[] = [
   {
     area: '**Header**',
-    purpose: 'Global search (opens [command palette](/guide/command-palette)), edit/read-only mode',
+    purpose: 'Search bar (opens [command palette](/guide/command-palette)), Mode toggle, Connection menu',
   },
   {
     area: '**Sidebar**',
-    purpose: 'Navigate dataclasses; collapse to icon-only mode',
+    purpose: 'Dataclass list; collapse to icon-only mode',
   },
   {
     area: '**Tab bar**',
-    purpose: 'Switch between Home, dataclass tabs, Structure, Settings, tools',
+    purpose: 'Switch between Home, Dataclass browser, Structure, Settings, tools',
   },
   {
-    area: '**Footer**',
+    area: '**Editor**',
+    purpose: 'Active tab body — see [Anatomy](/guide/parts)',
+  },
+  {
+    area: '**Console dock**',
+    purpose: 'Optional bottom panel for [Console](/guide/console) and [Terminal](/guide/terminal)',
+  },
+  {
+    area: '**Status bar**',
     purpose:
-      'Quick access to console, terminal, Flows, assistant, shortcuts, structure, tools, profiles, theme',
+      'Console, Terminal, Flows, Env switcher, Tools menu, Assistant, theme — see [Anatomy](/guide/parts#workspace)',
   },
 ]
 
@@ -31,48 +39,49 @@ export const footerColumns: DocTableColumn[] = [
 ]
 
 export const footerRows: DocTableRow[] = [
-  { control: 'Sidebar chevron', action: 'Collapse / expand sidebar' },
+  { control: 'Sidebar toggle', action: 'Collapse / expand Sidebar' },
   {
     control: 'Console',
-    action: 'Toggle the [console panel](/guide/console) (network + app logs)',
+    action: 'Toggle the [Console](/guide/console) in the Console dock (network + app logs)',
   },
   {
     control: 'Terminal',
-    action: 'Toggle the [ORDA terminal](/guide/terminal) (`ds.*` expressions)',
+    action: 'Toggle the [ORDA Terminal](/guide/terminal) in the Console dock (`ds.*` expressions)',
   },
   {
     control: 'Flows',
-    action: 'Open the [Flows](/guide/flows) canvas (request and data pipelines)',
+    action: 'Open the [Flows editor](/guide/flows) (request and data pipelines)',
   },
   {
     control: 'Chord buffer',
     action:
       'Shows the first key while waiting for a chord shortcut (see [Chord shortcuts](/guide/keyboard-shortcuts#chord-shortcuts))',
   },
-  { control: 'Version link', action: 'Open [release notes](/release-notes/)' },
-  { control: 'Sparkles', action: 'Toggle [AI assistant](/guide/assistant)' },
-  { control: 'Command icon', action: 'Open [command palette](/guide/command-palette)' },
-  { control: 'Keyboard', action: 'Open shortcuts reference modal' },
-  { control: 'Network', action: 'Open [structure graph](/guide/structure-graph)' },
+  { control: 'Version', action: 'Open [release notes](/release-notes/)' },
+  { control: 'Assistant', action: 'Toggle [AI assistant](/guide/assistant)' },
+  { control: 'Command palette', action: 'Open [command palette](/guide/command-palette)' },
+  { control: 'Shortcuts', action: 'Open the Shortcuts sheet' },
+  { control: 'Structure', action: 'Open [structure graph](/guide/structure-graph)' },
   {
-    control: 'Wrench',
-    action: '**Tools** menu (HTTP Client, REST Export, Schema Builder, Assistant Metadata)',
+    control: 'Tools menu',
+    action: 'HTTP Client, REST Export, Schema Builder, Metadata editor, Method Executor',
   },
   {
-    control: 'Environment',
+    control: 'Env switcher',
     action:
-      'Switch active profile/database environments; open the [environment editor](/guide/environments)',
+      'Switch active environments; open the [Environments editor](/guide/environments)',
   },
+  { control: 'Lists switcher', action: 'Open named `$lists` sources' },
   {
-    control: 'Trusted folders',
+    control: 'Files',
     action:
-      'Open the [trusted folders](/guide/trusted-folders) editor (desktop/mobile `$files` uploads)',
+      'Open the [Files editor](/guide/trusted-folders) (desktop/mobile `$files` uploads)',
   },
-  { control: 'Profile badge', action: 'Switch profile (when multiple profiles exist)' },
-  { control: 'Gear', action: 'Open **Settings**' },
-  { control: 'Languages', action: 'Change UI language' },
-  { control: 'Palette', action: 'Pick a color theme' },
-  { control: 'Sun / Moon', action: 'Toggle light / dark mode' },
+  { control: 'Profile switcher', action: 'Switch profile (when multiple profiles exist)' },
+  { control: 'Settings', action: 'Open **Settings**' },
+  { control: 'Language', action: 'Change UI language' },
+  { control: 'Theme picker', action: 'Pick a color theme' },
+  { control: 'Light/dark toggle', action: 'Toggle light / dark mode' },
 ]
 
 export const shortcutColumns: DocTableColumn[] = [

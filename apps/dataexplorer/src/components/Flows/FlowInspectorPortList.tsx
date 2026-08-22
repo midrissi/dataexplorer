@@ -2,6 +2,7 @@ import { Button, cn, Input } from '@4d/ui'
 import { Plus, Trash2 } from 'lucide-react'
 import { useTranslation } from '~/i18n'
 import type { FlowPort } from '~/lib/flows/types'
+import { isMobileShell } from '~/lib/platform'
 
 function nextPortName(ports: FlowPort[], kind: 'input' | 'output'): string {
   const inStyle =
@@ -58,6 +59,7 @@ export function FlowInspectorPortList({
   kind?: 'input' | 'output'
 }) {
   const { t } = useTranslation()
+  const mobile = isMobileShell()
 
   const addPort = () => {
     onChange([...ports, { name: nextPortName(ports, kind) }])
@@ -65,7 +67,7 @@ export function FlowInspectorPortList({
 
   return (
     <div className="space-y-1">
-      <div className="flex h-6 items-center gap-1.5">
+      <div className={cn('flex items-center gap-1.5', mobile ? 'min-h-9' : 'h-6')}>
         <span className="min-w-0 flex-1 font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
           {label}
         </span>
@@ -77,7 +79,10 @@ export function FlowInspectorPortList({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-5 gap-0.5 px-1 text-[10px] text-muted-foreground"
+            className={cn(
+              'gap-0.5 text-muted-foreground',
+              mobile ? 'min-h-8 px-2 text-xs' : 'h-5 px-1 text-[10px]'
+            )}
             onClick={addPort}
           >
             <Plus className="h-3 w-3" />
@@ -90,14 +95,17 @@ export function FlowInspectorPortList({
       ) : (
         <ul className="space-y-1">
           {ports.map((port, index) => (
-            <li key={port.name} className="flex items-center gap-1">
+            <li key={port.name} className={cn('flex items-center gap-1', mobile && 'min-h-11')}>
               <span className="w-3.5 shrink-0 text-center font-mono text-[10px] text-muted-foreground/70 tabular-nums">
                 {index}
               </span>
               {editable ? (
                 <>
                   <Input
-                    className="h-6 min-w-0 flex-1 font-mono text-[11px]"
+                    className={cn(
+                      'min-w-0 flex-1 font-mono',
+                      mobile ? 'min-h-9 text-sm' : 'h-6 text-[11px]'
+                    )}
                     value={port.name}
                     aria-label={t('flows.portName')}
                     onChange={(e) => {
@@ -110,8 +118,9 @@ export function FlowInspectorPortList({
                     variant="ghost"
                     size="icon"
                     className={cn(
-                      'h-6 w-6 shrink-0 text-muted-foreground',
-                      'hover:bg-destructive/10 hover:text-destructive'
+                      'shrink-0 text-muted-foreground',
+                      'hover:bg-destructive/10 hover:text-destructive',
+                      mobile ? 'h-9 w-9' : 'h-6 w-6'
                     )}
                     aria-label={t('flows.removePort')}
                     onClick={() => onChange(ports.filter((_, i) => i !== index))}

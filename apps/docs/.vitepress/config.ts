@@ -2,9 +2,6 @@ import { defineConfig } from 'vitepress'
 import { imageZoomPlugin } from './theme/markdown/image-zoom'
 import { vueMustachePlugin } from './theme/markdown/vue-mustache'
 
-const DATAEXPLORER_DOWNLOAD_URL =
-  'https://github.com/midrissi/4d-dataexplorer/releases/latest/download/DataExplorer.zip'
-
 const guideSidebar = [
   {
     text: 'Getting started',
@@ -21,6 +18,7 @@ const guideSidebar = [
     collapsed: true,
     items: [
       { text: 'Interface overview', link: '/guide/interface' },
+      { text: 'Anatomy', link: '/guide/parts' },
       { text: 'Home screen', link: '/guide/home' },
       { text: 'Sidebar & dataclasses', link: '/guide/sidebar' },
       { text: 'Tabs', link: '/guide/tabs' },
@@ -140,11 +138,8 @@ export default defineConfig({
   themeConfig: {
     logo: '/logo.svg',
     nav: [
-      { text: 'Guide', link: '/guide/getting-started', activeMatch: '/guide/' },
-      {
-        text: 'Download',
-        link: DATAEXPLORER_DOWNLOAD_URL,
-      },
+      { text: 'Guide', link: '/guide/getting-started', activeMatch: '/guide/(?!parts)' },
+      { text: 'Anatomy', link: '/guide/parts', activeMatch: '/guide/parts' },
       { text: 'Release notes', link: '/release-notes/', activeMatch: '/release-notes/' },
       {
         text: 'GitHub',

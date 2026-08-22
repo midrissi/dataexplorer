@@ -4,12 +4,12 @@ title: Mobile apps
 
 # Mobile apps
 
-Data Explorer is also available as native **iOS** and **Android** apps (Tauri). You connect to a 4D REST server from a connection screen; browsing, query, console, terminal, Flows, HTTP Client, and REST Export use the same core UI as the web app, adapted for touch.
+Data Explorer is also available as native **iOS** and **Android** apps (Tauri). You connect to a 4D REST server from the **Connection screen**; browsing, query, Console dock, Flows, HTTP Client, and REST Export use the same named parts as the web app, adapted for touch. See [Anatomy](/guide/parts#mobile-dock).
 
 ### Highlights
 
 - Connection profiles with optional TLS skip for local/dev servers
-- Safe-area aware chrome; bottom dock (Console / Terminal) as a full-screen overlay
+- Safe-area aware chrome; **Mobile dock** (Console / Terminal) as a full-screen overlay
 - Share / save downloads via the system share sheet (iOS) or Downloads (Android)
 - Touch-sized controls in the ORDA Terminal composer (REPL / Code, Run, snippet tabs)
 - **Sign in** on the connection URL copies a 4D browser session via `dataexplorer://copy-session`

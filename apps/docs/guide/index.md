@@ -17,7 +17,7 @@ import { introMetaRows, metaColumns } from '../.vitepress/data/tables'
 The sidebar is grouped by topic:
 
 - **Getting started** — unzip into WebFolder and open `/dataexplorer/index.html`, or [run with Docker](/guide/getting-started#run-with-docker); [macOS desktop first launch](/guide/macos-desktop); [mobile apps](/guide/mobile)
-- **Basics** — layout, home, sidebar, tabs, modes
+- **Basics** — layout, [named parts](/guide/parts), home, sidebar, tabs, modes
 - **Working with data** — browse, query, view, [selection tools](/guide/selection-tools), methods, structure graph
 - **AI** — chat assistant, [AI actions & tasks](/guide/ai-actions), metadata
 - **Tools** — command palette, [console](/guide/console), [ORDA terminal](/guide/terminal), [Flows](/guide/flows), HTTP Client, [REST Export](/guide/rest-export), schema builder

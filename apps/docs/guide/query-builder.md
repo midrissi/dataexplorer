@@ -8,7 +8,7 @@ import { queryColumns, queryRows } from '../.vitepress/data/tables'
 
 # Query builder
 
-Expand the **Query** panel to build REST queries visually.
+Expand the **Query bar** in the Dataclass browser to build REST queries visually. [Named parts](/guide/parts#dataclass-browser).
 
 ![Query builder](/screenshots/06-query-builder.png)
 

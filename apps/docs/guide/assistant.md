@@ -4,11 +4,11 @@ title: AI assistant
 
 # AI assistant
 
-The AI assistant panel helps you query data, navigate the UI, and run commands using natural language. For dataclass-scoped generate / ask workflows that run in the background, see [AI actions & tasks](/guide/ai-actions).
+The **Assistant** panel helps you query data, navigate the UI, and run commands using natural language. For dataclass-scoped generate / ask workflows that run in the background, see [AI actions & tasks](/guide/ai-actions). [Named parts](/guide/parts#assistant).
 
 ![Assistant panel](/screenshots/16-assistant-panel.png)
 
-Open with the footer sparkles icon or `⌘ ⇧ A`.
+Open with the Status bar **Assistant** control or `⌘ ⇧ A`.
 
 ## Capabilities
 

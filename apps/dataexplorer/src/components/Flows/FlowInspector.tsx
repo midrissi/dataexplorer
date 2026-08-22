@@ -3,6 +3,8 @@ import {
   cn,
   Input,
   ScrollArea,
+  SegmentedControl,
+  type SegmentedControlOption,
   Select,
   SelectContent,
   SelectItem,
@@ -44,6 +46,7 @@ import type {
   PurgeConfig,
   QueryConfig,
 } from '~/lib/flows/types'
+import { isMobileShell } from '~/lib/platform'
 import { useFlowRun } from '~/store/flows'
 import { useCodeEditorPrefs, useUpdateCodeEditorPrefs } from '~/store/settings'
 import { attachFlowBlockEditors } from './blocks/attach-editors'
@@ -53,10 +56,16 @@ import { FlowJsonObjectEditor } from './FlowCodeEditor'
 import { FlowHttpNodeEditor } from './FlowHttpNodeEditor'
 import { FlowInspectorEdge } from './FlowInspectorEdge'
 import { FlowInspectorPortList } from './FlowInspectorPortList'
-import { FlowInspectorField, FlowInspectorSection } from './FlowInspectorSection'
+import {
+  FlowInspectorField,
+  FlowInspectorSection,
+  inspectorControlClass,
+} from './FlowInspectorSection'
 import { FlowMethodNodeEditor } from './FlowMethodNodeEditor'
 
 attachFlowBlockEditors()
+
+type InspectorPane = 'block' | 'ports' | 'config'
 
 const EMPTY_ENTITY_FIELDS: Record<string, unknown> = {}
 
@@ -104,7 +113,7 @@ function EntityFieldsConfig({
       <DataclassField value={dataClass} onChange={(v) => patchConfig({ dataClass: v })} />
       {showKey ? (
         <Input
-          className="h-7 font-mono text-[11px]"
+          className={cn('font-mono', inspectorControlClass())}
           placeholder={t('flows.entityKey')}
           value={String(node.data.config.key ?? '')}
           onChange={(e) => patchConfig({ key: e.target.value })}
@@ -112,7 +121,7 @@ function EntityFieldsConfig({
       ) : null}
       {showCount ? (
         <Input
-          className="h-7 text-[11px]"
+          className={inspectorControlClass()}
           placeholder={t('flows.generateCount')}
           value={String(node.data.config.count ?? 1)}
           onChange={(e) => patchConfig({ count: e.target.value })}
@@ -139,7 +148,7 @@ function EntityFieldsConfig({
             type="button"
             variant="secondary"
             size="sm"
-            className="h-7 text-xs"
+            className={cn(isMobileShell() ? 'min-h-10 text-sm' : 'h-7 text-xs')}
             onClick={() => {
               const data = formRef.current?.getFormData()
               if (data) persistNodeFields(fields, data, patchConfig)
@@ -180,8 +189,12 @@ export function FlowInspector({
   const updatePrefs = useUpdateCodeEditorPrefs()
   const run = useFlowRun()
   const [idError, setIdError] = useState<string | null>(null)
+  const [pane, setPane] = useState<InspectorPane>('config')
+  const mobile = isMobileShell()
 
   const isDock = layout === 'dock'
+  const fillSections = isDock && !mobile
+  const hideSectionHeader = isDock && mobile
 
   if (edge && document && onDeleteEdge) {
     return (
@@ -278,13 +291,16 @@ export function FlowInspector({
     <FlowInspectorSection
       icon={Box}
       title={t('flows.block')}
-      fill={isDock}
-      bodyClassName={isDock ? 'gap-2 overflow-y-auto' : 'space-y-2'}
+      fill={fillSections}
+      hideHeader={hideSectionHeader}
+      bodyClassName={fillSections ? 'gap-2 overflow-y-auto' : 'space-y-2'}
       badge={
-        <span className="inline-flex items-center gap-1">
-          <TypeIcon className="h-2.5 w-2.5" aria-hidden />
-          {typeLabel}
-        </span>
+        hideSectionHeader ? undefined : (
+          <span className="inline-flex items-center gap-1">
+            <TypeIcon className="h-2.5 w-2.5" aria-hidden />
+            {typeLabel}
+          </span>
+        )
       }
     >
       <div className={cn('flex items-center gap-2 rounded px-2 py-1.5', typeAccent.chip)}>
@@ -303,7 +319,7 @@ export function FlowInspector({
         error={idErrorMessage}
       >
         <Input
-          className="h-7 font-mono text-[11px]"
+          className={cn('font-mono', inspectorControlClass())}
           defaultValue={node.id}
           key={node.id}
           onBlur={(e) => {
@@ -329,14 +345,14 @@ export function FlowInspector({
 
       <FlowInspectorField label={t('flows.name')}>
         <Input
-          className="h-7 text-[11px]"
+          className={inspectorControlClass()}
           value={node.data.name}
           onChange={(e) => patchData({ name: e.target.value })}
         />
       </FlowInspectorField>
 
-      <div className="grid grid-cols-2 gap-x-3 gap-y-1">
-        <div className="flex items-center justify-between gap-2 py-0.5">
+      <div className={cn('grid grid-cols-2 gap-x-3 gap-y-1', mobile && 'gap-y-2')}>
+        <div className={cn('flex items-center justify-between gap-2 py-0.5', mobile && 'min-h-11')}>
           <span className="text-[11px]" id={`flow-node-disabled-${node.id}`}>
             {t('flows.disabled')}
           </span>
@@ -346,7 +362,7 @@ export function FlowInspector({
             aria-labelledby={`flow-node-disabled-${node.id}`}
           />
         </div>
-        <div className="flex items-center justify-between gap-2 py-0.5">
+        <div className={cn('flex items-center justify-between gap-2 py-0.5', mobile && 'min-h-11')}>
           <span className="text-[11px]" id={`flow-node-breakpoint-${node.id}`}>
             {t('flows.breakpoint')}
           </span>
@@ -363,7 +379,10 @@ export function FlowInspector({
           type="button"
           variant="ghost"
           size="sm"
-          className="h-7 w-full justify-start px-1.5 text-[11px] text-destructive hover:bg-destructive/10"
+          className={cn(
+            'w-full justify-start text-destructive hover:bg-destructive/10',
+            mobile ? 'min-h-10 px-2 text-sm' : 'h-7 px-1.5 text-[11px]'
+          )}
           onClick={() => {
             void (async () => {
               const name = node.data.name?.trim() || typeLabel
@@ -394,9 +413,10 @@ export function FlowInspector({
       <FlowInspectorSection
         icon={Cable}
         title={t('flows.portsSection')}
-        fill={isDock}
-        badge={inputs.length + outputs.length}
-        bodyClassName={cn('space-y-2', isDock && 'overflow-y-auto')}
+        fill={fillSections}
+        hideHeader={hideSectionHeader}
+        badge={hideSectionHeader ? undefined : inputs.length + outputs.length}
+        bodyClassName={cn('space-y-2', fillSections && 'overflow-y-auto')}
       >
         <FlowInspectorPortList
           label={t('flows.inputs')}
@@ -428,21 +448,24 @@ export function FlowInspector({
   // Evaluate / note fill the dock pane with an internal editor scroll; form-style
   // ConfigEditors (csv, query, purge, …) must scroll on the section body or long lists clip.
   const configFillsEditor =
-    isDock && (node.type === 'evaluate' || node.type === 'note' || node.type === 'set')
+    fillSections && (node.type === 'evaluate' || node.type === 'note' || node.type === 'set')
   const config = (
     <FlowInspectorSection
       icon={SlidersHorizontal}
       title={t('flows.config')}
-      fill={isDock}
+      fill={fillSections}
+      hideHeader={hideSectionHeader}
       badge={
-        <span className="inline-flex items-center gap-1 normal-case">
-          <TypeIcon className="h-2.5 w-2.5" aria-hidden />
-          {typeLabel}
-        </span>
+        hideSectionHeader ? undefined : (
+          <span className="inline-flex items-center gap-1 normal-case">
+            <TypeIcon className="h-2.5 w-2.5" aria-hidden />
+            {typeLabel}
+          </span>
+        )
       }
       bodyClassName={cn(
         'space-y-2',
-        isDock &&
+        fillSections &&
           (configFillsEditor ? 'min-h-0 gap-2 overflow-hidden' : 'min-h-0 gap-2 overflow-y-auto')
       )}
     >
@@ -557,7 +580,7 @@ export function FlowInspector({
       {!ConfigEditor && node.type === 'if' ? (
         <FlowInspectorField label={t('flows.expression')}>
           <Input
-            className="h-7 font-mono text-[11px]"
+            className={cn('font-mono', inspectorControlClass())}
             value={String(node.data.config.expression ?? '')}
             onChange={(e) => patchConfig({ expression: e.target.value })}
             placeholder={t('flows.expression')}
@@ -567,7 +590,7 @@ export function FlowInspector({
       {!ConfigEditor && node.type === 'delay' ? (
         <FlowInspectorField label={t('flows.delayMs')}>
           <Input
-            className="h-7 text-[11px]"
+            className={inspectorControlClass()}
             value={String(node.data.config.ms ?? 0)}
             onChange={(e) => patchConfig({ ms: e.target.value })}
             placeholder={t('flows.delayMs')}
@@ -577,7 +600,7 @@ export function FlowInspector({
       {!ConfigEditor && node.type === 'for' ? (
         <FlowInspectorField label={t('flows.forSource')} hint={t('flows.forSourceHint')}>
           <Input
-            className="h-7 font-mono text-[11px]"
+            className={cn('font-mono', inspectorControlClass())}
             value={String(node.data.config.source ?? '')}
             onChange={(e) => patchConfig({ source: e.target.value })}
             placeholder="3 | [1,2] | {{…}}"
@@ -591,7 +614,7 @@ export function FlowInspector({
               value={String(node.data.config.level ?? 'info')}
               onValueChange={(v) => patchConfig({ level: v })}
             >
-              <SelectTrigger className="h-7 w-full text-[11px]">
+              <SelectTrigger className={cn('w-full', inspectorControlClass())}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -604,7 +627,7 @@ export function FlowInspector({
           </FlowInspectorField>
           <FlowInspectorField label={t('flows.logMessage')}>
             <Input
-              className="h-7 text-[11px]"
+              className={inspectorControlClass()}
               value={String(node.data.config.message ?? '')}
               onChange={(e) => patchConfig({ message: e.target.value })}
               placeholder={t('flows.logMessage')}
@@ -620,7 +643,7 @@ export function FlowInspector({
           />
           <FlowInspectorField label={t('flows.fileTemplate')}>
             <Input
-              className="h-7 text-[11px]"
+              className={inspectorControlClass()}
               placeholder="mode: text | json | csv | list | bytes"
               value={String(node.data.config.mode ?? 'text')}
               onChange={(e) => patchConfig({ mode: e.target.value })}
@@ -699,6 +722,60 @@ export function FlowInspector({
   )
 
   if (isDock) {
+    const activePane: InspectorPane = pane === 'ports' && !ports ? 'config' : pane
+    const paneOptions: SegmentedControlOption<InspectorPane>[] = [
+      { value: 'block', icon: Box, label: t('flows.block') },
+      ...(ports ? [{ value: 'ports' as const, icon: Cable, label: t('flows.portsSection') }] : []),
+      { value: 'config', icon: SlidersHorizontal, label: t('flows.config') },
+    ]
+    const paneClass = (id: InspectorPane) =>
+      cn('flex min-h-0 flex-1 flex-col overflow-hidden', activePane !== id && 'hidden')
+    const paneScroll =
+      'min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain p-2 [-webkit-overflow-scrolling:touch]'
+
+    if (mobile) {
+      return (
+        <>
+          <ConfirmDialog />
+          <div className="flex h-full min-h-0 flex-col overflow-hidden">
+            <div className="shrink-0 border-border/60 border-b px-2 py-1.5">
+              <SegmentedControl
+                value={activePane}
+                options={paneOptions}
+                onValueChange={setPane}
+                fullWidth
+                size="md"
+                aria-label={t('flows.inspector')}
+              />
+            </div>
+            <section
+              className={paneClass('block')}
+              hidden={activePane !== 'block'}
+              aria-label={t('flows.block')}
+            >
+              <div className={paneScroll}>{meta}</div>
+            </section>
+            {ports ? (
+              <section
+                className={paneClass('ports')}
+                hidden={activePane !== 'ports'}
+                aria-label={t('flows.portsSection')}
+              >
+                <div className={paneScroll}>{ports}</div>
+              </section>
+            ) : null}
+            <section
+              className={paneClass('config')}
+              hidden={activePane !== 'config'}
+              aria-label={t('flows.config')}
+            >
+              <div className={paneScroll}>{config}</div>
+            </section>
+          </div>
+        </>
+      )
+    }
+
     return (
       <>
         <ConfirmDialog />

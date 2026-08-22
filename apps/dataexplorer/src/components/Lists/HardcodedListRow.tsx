@@ -1,4 +1,4 @@
-import { Badge } from '@4d/ui'
+import { Badge, cn } from '@4d/ui'
 import type { MutableRefObject } from 'react'
 import { ListTagsInput, serializeListParamTags } from '~/components/RequestKeyValue/ListTagsInput'
 import { useTranslation } from '~/i18n'
@@ -8,6 +8,7 @@ import {
   type PickListScope,
   parseHardcodedListValues,
 } from '~/lib/env'
+import { isMobileShell } from '~/lib/platform'
 import { ListRowChrome } from './ListRowChrome'
 
 export function HardcodedListRow({
@@ -36,6 +37,7 @@ export function HardcodedListRow({
   onDuplicateTo: (scope: PickListScope) => void
 }) {
   const { t } = useTranslation()
+  const mobile = isMobileShell()
 
   return (
     <ListRowChrome
@@ -53,19 +55,30 @@ export function HardcodedListRow({
       trailing={
         <Badge
           variant="muted"
-          className="h-5 shrink-0 px-1.5 py-0 font-mono text-[9px] tabular-nums"
+          className={cn(
+            'shrink-0 font-mono tabular-nums',
+            mobile ? 'h-6 px-2 py-0 text-[11px]' : 'h-5 px-1.5 py-0 text-[9px]'
+          )}
         >
           {entry.values.length}
         </Badge>
       }
     >
-      <div className="min-w-0 rounded-md border border-border/50 bg-background/80">
-        <ListTagsInput
-          value={serializeListParamTags(entry.values)}
-          aria-label={t('lists.values')}
-          placeholder={t('lists.valuesPlaceholder')}
-          onChange={(raw) => onValuesChange(parseHardcodedListValues(raw))}
-        />
+      <div className={cn(mobile && 'space-y-1')}>
+        {mobile ? (
+          <span className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+            {t('lists.values')}
+          </span>
+        ) : null}
+        <div className="min-w-0 rounded-md border border-border/50 bg-background/80">
+          <ListTagsInput
+            value={serializeListParamTags(entry.values)}
+            aria-label={t('lists.values')}
+            placeholder={t('lists.valuesPlaceholder')}
+            className={mobile ? 'min-h-9 py-1.5 [&_input]:text-sm' : undefined}
+            onChange={(raw) => onValuesChange(parseHardcodedListValues(raw))}
+          />
+        </div>
       </div>
     </ListRowChrome>
   )

@@ -4,13 +4,13 @@ title: ORDA Terminal
 
 # ORDA Terminal
 
-The terminal is a bottom-dock tab (alongside the [Console](/guide/console)) for running short ORDA-style JavaScript against the connected 4D REST server. Results render as actionable cells — entities, selections, binaries — not only raw JSON.
+The **Terminal** is a Console dock tab (alongside the [Console](/guide/console)) for running short ORDA-style JavaScript against the connected 4D REST server. Results render as actionable cells — entities, selections, binaries — not only raw JSON. [Named parts](/guide/parts#console-dock).
 
 ![ORDA Terminal](/screenshots/37-terminal-panel.png)
 
 ## Open
 
-- Footer **Terminal** control, dock tab strip, or command palette (**Open Terminal**)
+- Status bar **Terminal** control, dock tab strip, or command palette (**Open Terminal**)
 - Shortcut: `⌘ J` / `Ctrl+J` (default preset)
 - Open state and the Console/Terminal tab are restored after reload
 

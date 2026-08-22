@@ -13,7 +13,7 @@ import {
 
 # Entity viewer
 
-Select an entity in the list to inspect it in the right panel.
+Select an entity in the list to inspect it in the right panel of the [Dataclass browser](/guide/parts#dataclass-browser).
 
 ![Entity viewer](/screenshots/05-entity-viewer.png)
 
@@ -53,6 +53,6 @@ Relations are loaded **on demand** to keep the viewer fast:
 
 <DocTable :columns="entityActionColumns" :rows="entityActionRows" variant="meta" />
 
-Use the viewer footer pagination to move between entities on the current page (`↑` / `↓` or page shortcuts).
+Use the **Viewer pagination** to move between entities on the current page (`↑` / `↓` or page shortcuts).
 
 ---

@@ -4,7 +4,7 @@ title: Selection tools
 
 # Selection tools
 
-Wherever you have an **entity set** (dataclass list after a query, Method Executor selection result, related selection, Home entity-set row, or tab context menu), open **Selection tools** to analyze, export, import, or anonymize that selection.
+Wherever you have an **entity set** (Entity list after a query, Method Executor selection result, related selection, Home entity-set row, or tab context menu), open **Selection tools** to analyze, export, import, or anonymize that selection. [Named parts](/guide/parts#dataclass-browser).
 
 Entry points include:
 

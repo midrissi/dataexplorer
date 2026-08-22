@@ -4,11 +4,11 @@ title: Sidebar & dataclasses
 
 # Sidebar & dataclasses
 
-The left sidebar lists every dataclass exposed by the REST API.
+The left **Sidebar** lists every dataclass exposed by the REST API. [Named parts](/guide/parts#sidebar).
 
 - **Sidebar search** — focus the search field with the chord `⌘ K` then `⌘ P` (search dataclasses), or click the field and type to filter by name
 - **View modes** — cards, table, or icon-only list (configurable in Settings → **Sidebar view**)
-- **Collapse** — use the footer chevron to shrink the sidebar to icons only
+- **Collapse** — use the Status bar **Sidebar toggle** to shrink the Sidebar to icons only
 
 ![Collapsed sidebar](/screenshots/14-sidebar-collapsed.png)
 

@@ -4,7 +4,7 @@ title: AI actions & tasks
 
 # AI actions & tasks
 
-Dataclass-scoped **AI actions** run in the background so you can keep browsing while the model works. Results appear in the **AI tasks** history in the footer.
+Dataclass-scoped **AI actions** run in the background so you can keep browsing while the model works. Results appear in **AI tasks** on the Status bar.
 
 These actions require a configured LLM (same settings as the [AI assistant](/guide/assistant)).
 
@@ -65,7 +65,7 @@ Destructive steps (for example deleting all records) prompt a **confirmation dia
 
 ## AI tasks history
 
-Open **AI tasks** from the app footer (next to Console).
+Open **AI tasks** from the Status bar (next to Console).
 
 ![AI tasks history](/screenshots/26-ai-tasks-history.png)
 

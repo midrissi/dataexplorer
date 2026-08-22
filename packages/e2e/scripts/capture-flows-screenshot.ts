@@ -46,7 +46,7 @@ async function main(): Promise<void> {
         await app.flows.openFromFooter()
         await app.flows.ensureOperatorsTour()
         await app.prepareForScreenshot()
-        await app.screenshot('43-flows')
+        await app.screenshotEditor('43-flows')
       }
     },
   })

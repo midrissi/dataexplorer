@@ -8,7 +8,7 @@ import { metadataFeatureColumns, metadataFeatureRows } from '../.vitepress/data/
 
 # Assistant Metadata Editor
 
-Document dataclasses, attributes, methods, and singletons so the AI assistant and [AI actions](/guide/ai-actions) understand your database.
+Document dataclasses, attributes, methods, and singletons so the AI assistant and [AI actions](/guide/ai-actions) understand your database. This is the **Metadata editor** ([named parts](/guide/parts#metadata-editor)).
 
 ![Assistant Metadata Editor](/screenshots/18-assistant-metadata-editor.png)
 

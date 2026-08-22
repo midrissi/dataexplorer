@@ -893,7 +893,10 @@ export function EntityList({ tabId }: { tabId: string }) {
             </TooltipProvider>
             {/* View mode toggle — mobile always browses in cards, so hide it */}
             {!mobile && (
-              <div className="flex h-6 items-center rounded-sm border bg-muted/40 p-px">
+              <div
+                className="flex h-6 items-center rounded-sm border bg-muted/40 p-px"
+                data-testid="entity-list-view-mode"
+              >
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>

@@ -2,6 +2,7 @@ import { Button, ClickToCopy, cn } from '@4d/ui'
 import { ArrowDown, Cable, Trash2 } from 'lucide-react'
 import { useTranslation } from '~/i18n'
 import type { FlowDocument, FlowEdge } from '~/lib/flows/types'
+import { isMobileShell } from '~/lib/platform'
 import { FlowInspectorEdgeEndpoint } from './FlowInspectorEdgeEndpoint'
 import { FlowInspectorField, FlowInspectorSection } from './FlowInspectorSection'
 import { flowEdgePortId } from './flow-inspector-edge'
@@ -32,6 +33,7 @@ export function FlowInspectorEdge({
 }) {
   const { t } = useTranslation()
   const isDock = layout === 'dock'
+  const mobile = isMobileShell()
   const source = document.nodes.find((n) => n.id === edge.source)
   const target = document.nodes.find((n) => n.id === edge.target)
   const sourcePort = translatedPort(t, edge.sourceHandle, 'stdout')
@@ -108,7 +110,17 @@ export function FlowInspectorEdge({
   )
 
   if (isDock) {
-    return <div className="p-2">{body}</div>
+    return (
+      <div
+        className={cn(
+          'p-2',
+          mobile &&
+            'h-full min-h-0 touch-pan-y overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]'
+        )}
+      >
+        {body}
+      </div>
+    )
   }
 
   return (

@@ -4,9 +4,9 @@ title: Trusted folders
 
 # Trusted folders
 
-Desktop and mobile only. Allowlist local folders so HTTP Client, entity image/blob fields, and Anonymize can feed 4D `$upload` with a **random** or **specific** file.
+Desktop and mobile only. Allowlist local folders so HTTP Client, entity image/blob fields, and Anonymize can feed 4D `$upload` with a **random** or **specific** file. This is the **Files editor** ([named parts](/guide/parts#files)).
 
-Open the editor from the footer **Trusted folders** button, the command palette (**Trusted folders**), or the mobile Tools menu.
+Open it from the Status bar **Files** control, the command palette (**Trusted folders**), or the mobile Tools menu.
 
 Folders are stored on this device (alias + absolute path). They are not part of profile export.
 

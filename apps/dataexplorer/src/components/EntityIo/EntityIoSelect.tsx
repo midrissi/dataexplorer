@@ -9,6 +9,12 @@ import {
 } from '@4d/ui'
 import { ChevronDown } from 'lucide-react'
 import type { ReactNode } from 'react'
+import {
+  mobileMenuCollisionProps,
+  mobileMenuContentClass,
+  mobileMenuItemClass,
+} from '~/lib/mobile-menu'
+import { isMobileShell } from '~/lib/platform'
 
 export type EntityIoSelectOption<T extends string> = {
   value: T
@@ -33,6 +39,7 @@ export function EntityIoSelect<T extends string>({
   className?: string
 }) {
   const selected = options.find((option) => option.value === value)
+  const mobile = isMobileShell()
 
   return (
     <DropdownMenu>
@@ -52,11 +59,20 @@ export function EntityIoSelect<T extends string>({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="start"
-        className="max-h-72 min-w-(--radix-dropdown-menu-trigger-width) overflow-y-auto"
+        className={
+          mobile
+            ? mobileMenuContentClass('min-w-(--radix-dropdown-menu-trigger-width)')
+            : 'max-h-72 min-w-(--radix-dropdown-menu-trigger-width) overflow-y-auto'
+        }
+        {...(mobile ? mobileMenuCollisionProps : {})}
       >
         <DropdownMenuRadioGroup value={value} onValueChange={(next) => onValueChange(next as T)}>
           {options.map((option) => (
-            <DropdownMenuRadioItem key={option.value} value={option.value}>
+            <DropdownMenuRadioItem
+              key={option.value}
+              value={option.value}
+              className={mobile ? mobileMenuItemClass() : undefined}
+            >
               {option.label}
             </DropdownMenuRadioItem>
           ))}

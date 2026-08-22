@@ -4,11 +4,11 @@ title: JSON Schema Builder
 
 # JSON Schema Builder
 
-Build and edit JSON schemas visually.
+Build and edit JSON schemas visually. [Named parts](/guide/parts#schema-builder).
 
 ![JSON Schema Builder](/screenshots/17-schema-builder.png)
 
-Open from **Tools** (footer wrench menu) or the command palette.
+Open from the **Tools menu** or the command palette.
 
 - Expand/collapse nested objects
 - Add properties with types, formats, and constraints

@@ -27,7 +27,8 @@
 }
 
 .VPDoc h1,
-.VPDoc h2 {
+.VPDoc h2,
+.docs-site.is-parts .vp-doc h1 {
   font-family: "Fraunces", Georgia, serif;
   letter-spacing: -0.01em;
 }

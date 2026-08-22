@@ -4,13 +4,13 @@ title: Flows
 
 # Flows
 
-**Flows** is a visual canvas for building and running data and request pipelines against the connected 4D REST server. Wire blocks together, debug with breakpoints, and optionally let **Flows AI** edit the graph with tools.
+**Flows** is a visual canvas for building and running data and request pipelines against the connected 4D REST server. Wire blocks together, debug with breakpoints, and optionally let **Flows AI** edit the graph with tools. See [named parts](/guide/parts#flows).
 
 ![Flows canvas](/screenshots/43-flows.png)
 
 Open from:
 
-- Footer **Flows** control
+- Status bar **Flows** control
 - Command palette (**Flows**)
 - Welcome screen **Operators tour** (loads a starter template)
 - Assistant navigation tools
@@ -71,7 +71,7 @@ The run toolbar:
 - **Step over**
 - Per-block **breakpoints**, with a global enable/disable (step over still pauses)
 - **Follow current step** pans the canvas to the running block
-- Footer **Flows** control expands with progress while a run is active
+- Status bar **Flows** control expands with progress while a run is active
 
 The **Log** dock shows run output. At a breakpoint, add **watches** and evaluate expressions (`inputs.in`, `vars`, `nodes…`) in the run console.
 

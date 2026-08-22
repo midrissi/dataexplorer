@@ -44,6 +44,54 @@ async function bootstrapAuthenticatedJob(
   await bootstrapDocCaptureSession(ctx, options)
 }
 
+const SAMPLE_GLOBAL_LISTS = [
+  {
+    id: 'list-doc-hardcoded-1',
+    name: 'countries',
+    type: 'hardcoded' as const,
+    values: ['FR', 'US', 'DE', 'ES'],
+  },
+  {
+    id: 'list-doc-dataclass-1',
+    name: 'brands',
+    type: 'dataclass' as const,
+    dataclass: 'Car',
+    attribute: 'brand',
+  },
+]
+
+async function seedGlobalLists(page: DocScreenshotContext['page']): Promise<void> {
+  await page.evaluate((lists) => {
+    localStorage.setItem('dataexplorer-lists-globals-v1', JSON.stringify(lists))
+  }, SAMPLE_GLOBAL_LISTS)
+}
+
+async function runCommandPaletteCommand(
+  ctx: DocScreenshotContext,
+  search: string
+): Promise<void> {
+  const { app, page } = ctx
+  await app.commandPalette.openFromHeader()
+  await app.commandPalette.search(search)
+  await app.commandPalette.commandInput.press('Enter')
+  await page.waitForTimeout(600)
+}
+
+async function openAccessKeyOrWait(ctx: DocScreenshotContext): Promise<void> {
+  const { app, page, accessKey } = ctx
+  await app.goto()
+  if (page.url().includes('login.html')) {
+    throw new Error(
+      `Navigated to 4D WebAdmin login (${page.url()}). ` +
+        'Capture docs against the Vite app: DATAEXPLORER_URL=http://localhost:3002'
+    )
+  }
+  if (await app.login.isAccessKeyScreenVisible()) {
+    await app.login.accessKeyInput.fill(accessKey)
+    await app.login.continueButton.click()
+  }
+}
+
 function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJob[] {
   const jobs: DocScreenshotJob[] = []
 
@@ -94,13 +142,13 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
           logDocScreenshotStep('🎨', 'Dataclass appearance panel')
           await app.settings.openDataclassAppearance()
           await app.settings.scrollDataclassAppearanceIntoView()
-          await app.screenshot('00-dataclass-appearance')
+          await app.screenshotEditor('00-dataclass-appearance')
         }
         if (selection.isSelected('10-settings-appearance')) {
           logDocScreenshotStep('🖌️', 'Appearance settings')
           await app.settings.collapseDataclassAppearance()
           await app.settings.scrollAppearanceIntoView()
-          await app.screenshot('10-settings-appearance')
+          await app.screenshotEditor('10-settings-appearance')
         }
       },
     })
@@ -116,7 +164,7 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
         logDocScreenshotStep('🏠', 'Welcome home screen')
         await app.tabs.goHome()
         await page.waitForTimeout(1000)
-        await app.screenshot('02-welcome-home')
+        await app.screenshotEditor('02-welcome-home')
       },
     })
   }
@@ -148,34 +196,34 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
       id: 'dataclass',
       label: 'Dataclass views',
       async capture(ctx) {
-        const { app } = ctx
+        const { app, page } = ctx
         await bootstrapAuthenticatedJob(ctx, { openFirstDataclass: false })
         if (!(await app.home.openFirstDataclass())) return
         if (selection.isSelected('04-dataclass-view')) {
-          logDocScreenshotStep('📊', 'Dataclass view')
-          await app.screenshot('04-dataclass-view')
+          logDocScreenshotStep('📊', 'Dataclass browser')
+          await app.screenshotEditor('04-dataclass-view')
         }
         if (selection.isSelected('07-table-view')) {
           logDocScreenshotStep('📋', 'Table view')
           if (await app.dataclassView.switchToTableView()) {
-            await app.screenshot('07-table-view')
+            await app.screenshotEditor('07-table-view')
           }
         }
         if (selection.isSelected('07-card-view')) {
           logDocScreenshotStep('🃏', 'Cards view')
           if (await app.dataclassView.switchToCardsView()) {
-            await app.screenshot('07-card-view')
+            await app.screenshotEditor('07-card-view')
           }
         }
         if (selection.isSelected('06-query-builder')) {
           logDocScreenshotStep('🔍', 'Query builder')
           await app.dataclassView.openQueryBuilder()
-          await app.screenshot('06-query-builder')
+          await app.screenshotEditor('06-query-builder')
         }
         if (selection.isSelected('05-entity-viewer')) {
           logDocScreenshotStep('👤', 'Entity viewer')
           if (await app.dataclassView.openFirstEntity()) {
-            await app.screenshot('05-entity-viewer')
+            await app.screenshotEditor('05-entity-viewer')
           }
         }
       },
@@ -194,7 +242,7 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
         await app.structureGraph.showSelectedOnly()
         await app.structureGraph.autoOrganizeGraph()
         await app.structureGraph.fitView()
-        await app.screenshot('08-structure-graph')
+        await app.screenshotEditor('08-structure-graph')
       },
     })
   }
@@ -208,7 +256,7 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
         await bootstrapAuthenticatedJob(ctx, { openFirstDataclass: false })
         logDocScreenshotStep('📝', 'Release notes')
         await app.headerFooter.openReleaseNotes()
-        await app.screenshot('13-release-notes')
+        await app.screenshotEditor('13-release-notes')
       },
     })
   }
@@ -270,7 +318,7 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
         await app.restExport.goToPreview()
         await app.restExport.expandAllFolders()
         await app.prepareForScreenshot()
-        await app.screenshot('39-rest-export')
+        await app.screenshotEditor('39-rest-export')
       },
     })
   }
@@ -286,7 +334,7 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
         await app.flows.openFromFooter()
         await app.flows.ensureOperatorsTour()
         await app.prepareForScreenshot()
-        await app.screenshot('43-flows')
+        await app.screenshotEditor('43-flows')
       },
     })
   }
@@ -392,13 +440,13 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
           if (selection.isSelected('40-environments-editor')) {
             await page.getByRole('button', { name: /^Globals$/i }).click()
             await page.waitForTimeout(400)
-            await app.screenshot('40-environments-editor')
+            await app.screenshotEditor('40-environments-editor')
           }
 
           if (selection.isSelected('41-environments-profile')) {
             await page.getByRole('button', { name: /^Profile$/i }).click()
             await page.waitForTimeout(500)
-            await app.screenshot('41-environments-profile')
+            await app.screenshotEditor('41-environments-profile')
           }
         }
 
@@ -424,7 +472,7 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
         await bootstrapAuthenticatedJob(ctx, { openFirstDataclass: false })
         logDocScreenshotStep('🧩', 'JSON Schema Builder')
         await app.headerFooter.openTool(/schema builder/i)
-        await app.screenshot('17-schema-builder')
+        await app.screenshotEditor('17-schema-builder')
       },
     })
   }
@@ -439,7 +487,7 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
         logDocScreenshotStep('📚', 'Assistant metadata editor')
         await app.headerFooter.openTool(/assistant metadata|metadata editor/i)
         await app.prepareForScreenshot()
-        await app.screenshot('18-assistant-metadata-editor')
+        await app.screenshotEditor('18-assistant-metadata-editor')
       },
     })
   }
@@ -463,9 +511,9 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
           logDocScreenshotStep('📦', 'Method Executor — ds.getEntitySel')
           await app.methodExecutor.selectScope('Datastore')
           await app.methodExecutor.chooseMethod('getEntitySel')
-          await app.methodExecutor.execute({ name: /Open all in new tab/i })
+          await app.methodExecutor.execute()
           await app.prepareForScreenshot()
-          await app.screenshot('19-method-executor-get-entity-sel')
+          await app.screenshotEditor('19-method-executor-get-entity-sel')
           hasSelectedMethod = true
         }
         if (selection.isSelected('20-method-executor-get-first-car')) {
@@ -475,7 +523,7 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
           await app.methodExecutor.chooseMethod('getFirstCar')
           await app.methodExecutor.execute({ text: /__KEY|Form|Tree|JSON/i })
           await app.prepareForScreenshot()
-          await app.screenshot('20-method-executor-get-first-car')
+          await app.screenshotEditor('20-method-executor-get-first-car')
           hasSelectedMethod = true
         }
         if (selection.isSelected('21-method-executor-say-hello')) {
@@ -487,7 +535,7 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
           await app.methodExecutor.setArgumentValue(1, 'DOE')
           await app.methodExecutor.execute({ text: /John|Hello|DOE/i })
           await app.prepareForScreenshot()
-          await app.screenshot('21-method-executor-say-hello')
+          await app.screenshotEditor('21-method-executor-say-hello')
         }
       },
     })
@@ -583,7 +631,7 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
         await page.waitForTimeout(200)
         if (selection.isSelected('09-settings-general')) {
           logDocScreenshotStep('⚙️', 'Settings — general')
-          await app.screenshot('09-settings-general')
+          await app.screenshotEditor('09-settings-general')
         }
         if (selection.isSelected('11-keyboard-shortcuts')) {
           logDocScreenshotStep('⌨️', 'Keyboard shortcuts')
@@ -605,6 +653,108 @@ function buildDocsCaptureJobs(selection: DocScreenshotSelection): DocScreenshotJ
         await app.prepareForScreenshot()
         await app.headerFooter.openThemeMenu()
         await app.screenshot('12-theme-selector')
+      },
+    })
+  }
+
+  if (selection.isSelected('44-lists-editor')) {
+    jobs.push({
+      id: '44-lists-editor',
+      label: 'Lists editor',
+      async capture(ctx) {
+        const { app, page } = ctx
+        await bootstrapAuthenticatedJob(ctx, { openFirstDataclass: false })
+        logDocScreenshotStep('📋', 'Lists editor')
+        await seedGlobalLists(page)
+        await page.reload({ waitUntil: 'domcontentloaded' })
+        await bootstrapAuthenticatedJob(ctx, { openFirstDataclass: false })
+        await page.getByRole('button', { name: /^Lists:/i }).click()
+        await page.getByRole('button', { name: /^Manage/i }).last().click()
+        await page.getByRole('button', { name: /^Global$/i }).click()
+        await page.waitForTimeout(800)
+        await app.prepareForScreenshot()
+        await app.screenshotEditor('44-lists-editor')
+      },
+    })
+  }
+
+  if (selection.isSelected('45-trusted-folders')) {
+    jobs.push({
+      id: '45-trusted-folders',
+      label: 'Trusted folders',
+      async capture(ctx) {
+        const { app, page } = ctx
+        await bootstrapAuthenticatedJob(ctx, { openFirstDataclass: false })
+        logDocScreenshotStep('📁', 'Trusted folders (Files editor)')
+        await runCommandPaletteCommand(ctx, 'Trusted folders')
+        await page.getByText('Desktop only').waitFor({ timeout: 10_000 })
+        await app.prepareForScreenshot()
+        await app.screenshotEditor('45-trusted-folders')
+      },
+    })
+  }
+
+  if (selection.isSelected('46-loading-screen')) {
+    jobs.push({
+      id: '46-loading-screen',
+      label: 'Loading screen',
+      async capture(ctx) {
+        const { app, page, theme, accessKey } = ctx
+        logDocScreenshotStep('⏳', 'Loading screen')
+        await app.goto()
+        if (page.url().includes('login.html')) {
+          throw new Error(
+            `Navigated to 4D WebAdmin login (${page.url()}). ` +
+              'Capture docs against the Vite app: DATAEXPLORER_URL=http://localhost:3002'
+          )
+        }
+        if (await app.login.isAccessKeyScreenVisible()) {
+          await app.login.accessKeyInput.fill(accessKey)
+          await page.route('**/rest/$catalog/$all**', async (route) => {
+            await new Promise((resolve) => setTimeout(resolve, 20_000))
+            await route.continue()
+          })
+          await app.login.continueButton.click()
+        } else {
+          await page.route('**/rest/$catalog/$all**', async (route) => {
+            await new Promise((resolve) => setTimeout(resolve, 20_000))
+            await route.continue()
+          })
+          await page.reload({ waitUntil: 'domcontentloaded' })
+        }
+        await page.getByText('Connecting to database').waitFor({ timeout: 15_000 })
+        await page.waitForTimeout(400)
+        await app.theme.setTheme(theme)
+        await page.waitForTimeout(200)
+        await app.screenshot('46-loading-screen')
+      },
+    })
+  }
+
+  if (selection.isSelected('47-empty-catalog')) {
+    jobs.push({
+      id: '47-empty-catalog',
+      label: 'Empty catalog',
+      async capture(ctx) {
+        const { app, page, theme } = ctx
+        logDocScreenshotStep('📭', 'Empty catalog')
+        await page.route('**/rest/$catalog/$all**', async (route) => {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              __UNIQID: 'doc-empty',
+              __BASEID: 'doc-empty',
+              __NAME: 'Empty',
+              dataClasses: [],
+            }),
+          })
+        })
+        await openAccessKeyOrWait(ctx)
+        await page.getByText('No Dataclasses Found').waitFor({ timeout: 15_000 })
+        await app.theme.setTheme(theme)
+        await page.waitForTimeout(200)
+        await app.screenshot('47-empty-catalog')
       },
     })
   }

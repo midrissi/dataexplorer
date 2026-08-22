@@ -1,10 +1,11 @@
-import { Button, SegmentedControl } from '@4d/ui'
+import { Button, cn, SegmentedControl } from '@4d/ui'
 import { Download, List, Upload } from 'lucide-react'
 import { useRef } from 'react'
 import { ListsEditor } from '~/components/Lists/ListsEditor'
 import { useTranslation } from '~/i18n'
 import { downloadBytes } from '~/lib/download-bytes'
 import { applyListsImport, type ListsExport, type PickListScope } from '~/lib/env'
+import { isMobileShell } from '~/lib/platform'
 import { getCurrentBaseId } from '~/lib/storage'
 import { useListsStore } from '~/store/lists'
 import { type ListsScope, useActiveListsTab, useTabsStore } from '~/store/tabs'
@@ -19,6 +20,7 @@ async function downloadJson(filename: string, data: unknown) {
 
 export function ListsPage() {
   const { t } = useTranslation()
+  const mobile = isMobileShell()
   const fileRef = useRef<HTMLInputElement>(null)
   const tab = useActiveListsTab()
   const setListsScope = useTabsStore((s) => s.setListsScope)
@@ -81,38 +83,50 @@ export function ListsPage() {
   ].filter((opt) => opt.value !== 'base' || hasBase)
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden p-3 md:p-4">
+    <div
+      className={cn('flex h-full min-h-0 flex-col overflow-hidden', mobile ? 'p-2' : 'p-3 md:p-4')}
+    >
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1">
+        <div
+          className={cn(
+            'flex shrink-0 items-center gap-2 border-border/60 border-b bg-muted/25 px-2',
+            mobile ? 'py-1.5' : 'flex-wrap py-1'
+          )}
+        >
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <List className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-            <p className="font-medium text-xs">{t('lists.title')}</p>
+            <List
+              className={cn('shrink-0 text-muted-foreground', mobile ? 'h-4 w-4' : 'h-3.5 w-3.5')}
+              aria-hidden
+            />
+            <p className={cn('font-medium', mobile ? 'text-sm' : 'text-xs')}>{t('lists.title')}</p>
             {count > 0 ? (
               <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
                 {count}
               </span>
             ) : null}
           </div>
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-0.5">
             <Button
               type="button"
               variant="ghost"
-              size="sm"
-              className="h-6 px-2 text-[11px] text-muted-foreground"
+              size={mobile ? 'icon' : 'sm'}
+              className={cn('text-muted-foreground', mobile ? 'h-9 w-9' : 'h-6 px-2 text-[11px]')}
               onClick={exportAll}
+              aria-label={t('lists.export')}
             >
-              <Upload className="mr-1 h-3.5 w-3.5" aria-hidden />
-              {t('lists.export')}
+              <Upload className={cn(mobile ? 'h-4 w-4' : 'mr-1 h-3.5 w-3.5')} aria-hidden />
+              {mobile ? null : t('lists.export')}
             </Button>
             <Button
               type="button"
               variant="ghost"
-              size="sm"
-              className="h-6 px-2 text-[11px] text-muted-foreground"
+              size={mobile ? 'icon' : 'sm'}
+              className={cn('text-muted-foreground', mobile ? 'h-9 w-9' : 'h-6 px-2 text-[11px]')}
               onClick={() => fileRef.current?.click()}
+              aria-label={t('lists.import')}
             >
-              <Download className="mr-1 h-3.5 w-3.5" aria-hidden />
-              {t('lists.import')}
+              <Download className={cn(mobile ? 'h-4 w-4' : 'mr-1 h-3.5 w-3.5')} aria-hidden />
+              {mobile ? null : t('lists.import')}
             </Button>
             <input
               ref={fileRef}
@@ -128,15 +142,28 @@ export function ListsPage() {
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-border/50 border-b px-2 py-1.5">
+        <div
+          className={cn(
+            'flex shrink-0 gap-1.5 border-border/50 border-b px-2',
+            mobile ? 'flex-col py-2' : 'flex-wrap items-center gap-2 py-1.5'
+          )}
+        >
           <SegmentedControl
             value={scope}
             options={scopeOptions}
             onValueChange={(value) => setScope(value as PickListScope)}
             aria-label={t('lists.title')}
-            size="sm"
+            size={mobile ? 'md' : 'sm'}
+            fullWidth={mobile}
           />
-          <p className="min-w-0 flex-1 truncate text-[10px] text-muted-foreground">{scopeHint}</p>
+          <p
+            className={cn(
+              'text-muted-foreground',
+              mobile ? 'text-[11px] leading-snug' : 'min-w-0 flex-1 truncate text-[10px]'
+            )}
+          >
+            {scopeHint}
+          </p>
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">

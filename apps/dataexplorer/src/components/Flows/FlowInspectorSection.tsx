@@ -1,6 +1,11 @@
 import { cn } from '@4d/ui'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { isMobileShell } from '~/lib/platform'
+
+export function inspectorControlClass(extra?: string) {
+  return cn(isMobileShell() ? 'min-h-9 text-sm' : 'h-7 text-[11px]', extra)
+}
 
 /**
  * Favourites / Method Executor–style panel chrome for the flow inspector.
@@ -15,6 +20,8 @@ export function FlowInspectorSection({
   bodyClassName,
   /** Stretch to parent height (dock layout); body scrolls or flexes inside. */
   fill = false,
+  /** Skip the titled chrome (mobile dock uses a segmented control instead). */
+  hideHeader = false,
 }: {
   icon: LucideIcon
   title: string
@@ -23,7 +30,18 @@ export function FlowInspectorSection({
   className?: string
   bodyClassName?: string
   fill?: boolean
+  hideHeader?: boolean
 }) {
+  if (hideHeader) {
+    return (
+      <div
+        className={cn('min-h-0', fill && 'flex h-full min-h-0 flex-col', className, bodyClassName)}
+      >
+        {children}
+      </div>
+    )
+  }
+
   return (
     <div
       className={cn(

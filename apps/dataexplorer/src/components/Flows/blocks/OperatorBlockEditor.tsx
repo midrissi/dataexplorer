@@ -1,7 +1,7 @@
-import { Input } from '@4d/ui'
+import { cn, Input } from '@4d/ui'
 import { useTranslation } from '~/i18n'
 import type { FlowBlockEditorProps } from '~/lib/flows/blocks/types'
-import { FlowInspectorField } from '../FlowInspectorSection'
+import { FlowInspectorField, inspectorControlClass } from '../FlowInspectorSection'
 
 /** Shared config editor for RxJS operator blocks. */
 export function OperatorBlockEditor({ config, onChange }: FlowBlockEditorProps) {
@@ -22,7 +22,7 @@ export function OperatorBlockEditor({ config, onChange }: FlowBlockEditorProps) 
       {hasExpression ? (
         <FlowInspectorField label={t('flows.opExpression')}>
           <Input
-            className="h-7 font-mono text-[11px]"
+            className={cn('font-mono', inspectorControlClass())}
             value={String(config.expression ?? '')}
             onChange={(e) => onChange({ ...config, expression: e.target.value })}
             placeholder="item"
@@ -32,7 +32,7 @@ export function OperatorBlockEditor({ config, onChange }: FlowBlockEditorProps) 
       {hasSeed ? (
         <FlowInspectorField label={t('flows.opSeed')}>
           <Input
-            className="h-7 font-mono text-[11px]"
+            className={cn('font-mono', inspectorControlClass())}
             value={String(config.seed ?? '')}
             onChange={(e) => onChange({ ...config, seed: e.target.value })}
             placeholder="0"
@@ -42,7 +42,7 @@ export function OperatorBlockEditor({ config, onChange }: FlowBlockEditorProps) 
       {hasCount ? (
         <FlowInspectorField label={t('flows.opCount')}>
           <Input
-            className="h-7 text-[11px]"
+            className={inspectorControlClass()}
             type="number"
             min={0}
             value={String(config.count ?? 1)}
@@ -53,7 +53,7 @@ export function OperatorBlockEditor({ config, onChange }: FlowBlockEditorProps) 
       {hasStartEvery ? (
         <FlowInspectorField label={t('flows.opStartEvery')}>
           <Input
-            className="h-7 text-[11px]"
+            className={inspectorControlClass()}
             type="number"
             min={0}
             value={String(config.startEvery ?? 0)}
@@ -64,7 +64,7 @@ export function OperatorBlockEditor({ config, onChange }: FlowBlockEditorProps) 
       {hasMs ? (
         <FlowInspectorField label={t('flows.opMs')}>
           <Input
-            className="h-7 text-[11px]"
+            className={inspectorControlClass()}
             type="number"
             min={0}
             value={String(config.ms ?? 300)}
@@ -75,7 +75,7 @@ export function OperatorBlockEditor({ config, onChange }: FlowBlockEditorProps) 
       {hasMessage ? (
         <FlowInspectorField label={t('flows.opMessage')}>
           <Input
-            className="h-7 font-mono text-[11px]"
+            className={cn('font-mono', inspectorControlClass())}
             value={String(config.message ?? '')}
             onChange={(e) => onChange({ ...config, message: e.target.value })}
             placeholder="{{item}}"

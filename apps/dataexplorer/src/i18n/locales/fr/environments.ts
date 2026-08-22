@@ -21,6 +21,7 @@ export const environments = {
       'Ajoutez une clé à utiliser comme {{variable}} dans les requêtes. Filtres : {{key | upper}}, {{$faker.person.firstName | female}}.',
     list: 'Environnements',
     add: 'Ajouter',
+    addEnvironment: 'Ajouter un environnement',
     addVariable: 'Ajouter une variable',
     removeVariable: 'Supprimer la variable',
     variable: 'Variable',

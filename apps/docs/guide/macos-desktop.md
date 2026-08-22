@@ -66,7 +66,7 @@ Each macOS desktop ZIP from CI includes:
 
 ## Copy a browser session
 
-On the connection screen, fill the **Server URL** then use **Sign in** on the right of the field. Data Explorer opens `/rest/$singleton/CopySession/copySession` in a browser (copy the link, or open it in Chrome / Firefox / Safari / Edge). Confirm on the 4D page to send the session cookies back to the app.
+On the **Connection screen**, fill the **Server URL** then use **Sign-in** on the right of the field. Data Explorer opens `/rest/$singleton/CopySession/copySession` in a browser (copy the link, or open it in Chrome / Firefox / Safari / Edge). Confirm on the 4D page to send the session cookies back to the app. [Named parts](/guide/parts#connection-screen).
 
 Install the `CopySession` shared singleton class in your 4D project (use **Download CopySession class** from the Sign in menu and drop `CopySession.4dm` into `Project/Sources/Classes/`). Edit the trusted URL list at the top of that class if the callback is not localhost.
 

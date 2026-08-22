@@ -8,10 +8,10 @@ import { paletteModeColumns, paletteModeRows } from '../.vitepress/data/tables'
 
 # Command palette
 
-The command palette is the primary navigation hub. Open it with:
+The **Command palette** is the primary navigation hub. [Named parts](/guide/parts#command-palette). Open it with:
 
-- Header search bar (click or focus)
-- Footer command icon
+- Header **Search bar** (click or focus)
+- Status bar **Command palette** control
 - `⌘ P` (Mac) / `Ctrl+P` (Windows/Linux)
 
 ![Command palette](/screenshots/03-command-palette.png)

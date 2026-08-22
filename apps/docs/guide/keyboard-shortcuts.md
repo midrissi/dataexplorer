@@ -15,7 +15,7 @@ import {
 
 # Keyboard shortcuts
 
-Default shortcuts (Mac; use **Ctrl** instead of **⌘** on Windows/Linux unless noted). Many commands also have `⌘ K` chord variants — see [Chord shortcuts](/guide/keyboard-shortcuts#chord-shortcuts).
+Default shortcuts (Mac; use **Ctrl** instead of **⌘** on Windows/Linux unless noted). Many commands also have `⌘ K` chord variants — see [Chord shortcuts](/guide/keyboard-shortcuts#chord-shortcuts). Open the **Shortcuts sheet** from the Status bar ([named parts](/guide/parts#shortcuts-sheet)).
 
 ### General
 
@@ -41,7 +41,7 @@ Shortcuts are per-profile and can be remapped in Settings. Presets change many b
 
 ### Chord shortcuts
 
-Some shortcuts use a **two-key chord** (like VS Code): press `⌘ K`, release, then press the second key. While the first key is held, the footer shows **waiting for second key**; press `Esc` to cancel.
+Some shortcuts use a **two-key chord** (like VS Code): press `⌘ K`, release, then press the second key. While waiting, the Status bar **Chord buffer** shows **waiting for second key**; press `Esc` to cancel.
 
 Examples: `⌘ K` `B` (toggle sidebar), `⌘ K` `,` (settings), `⌘ K` `H` (shortcuts help).
 

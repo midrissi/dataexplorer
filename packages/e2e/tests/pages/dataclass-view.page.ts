@@ -18,7 +18,7 @@ export class DataclassViewPage extends BasePage {
     .first()
 
   /** Cards / table toggle in the entity list toolbar (icon-only buttons). */
-  private readonly viewModeToggle = this.page.locator('main div.rounded-md.border.bg-muted\\/50')
+  private readonly viewModeToggle = this.page.getByTestId('entity-list-view-mode')
 
   private readonly cardsViewButton = this.viewModeToggle.locator('button').first()
 

@@ -8,7 +8,7 @@ import { shortcutColumns, tabsPageShortcuts } from '../.vitepress/data/tables'
 
 # Tabs
 
-Tabs behave like a modern browser:
+Tabs behave like a modern browser. They live in the **Tab bar** ([named parts](/guide/parts#tab-bar)):
 
 - **Click** — activate a tab
 - **Drag** — reorder tabs (pinned tabs stay in the pinned section)
