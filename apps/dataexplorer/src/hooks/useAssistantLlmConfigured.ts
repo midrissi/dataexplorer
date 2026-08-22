@@ -6,6 +6,8 @@ const LLM_SETTINGS_STORAGE_KEY = 'dataexplorer-llm-settings'
 let configuredSnapshot = isAssistantLlmConfigured()
 const listeners = new Set<() => void>()
 
+const savedListeners = new Set<() => void>()
+
 function emitChange() {
   configuredSnapshot = isAssistantLlmConfigured()
   for (const listener of listeners) listener()
@@ -18,13 +20,22 @@ export function subscribeAssistantLlmConfigured(listener: () => void): () => voi
   }
 }
 
+/** Chat stores subscribe here — not to the 2s configured poll. */
+export function subscribeAssistantLlmSettingsSaved(listener: () => void): () => void {
+  savedListeners.add(listener)
+  return () => {
+    savedListeners.delete(listener)
+  }
+}
+
 function getSnapshot(): boolean {
   return configuredSnapshot
 }
 
-/** Call after LLM settings are saved so footer/menus update without a reload. */
+/** Call after LLM settings are saved so footer/menus and chat update without a reload. */
 export function notifyAssistantLlmConfiguredChanged(): void {
   emitChange()
+  for (const listener of savedListeners) listener()
 }
 
 if (typeof window !== 'undefined') {

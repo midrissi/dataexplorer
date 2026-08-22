@@ -173,6 +173,7 @@ describe('store/tabs', () => {
       type: 'settings',
       isPinned: false,
       isClosable: true,
+      page: 'general',
       shortcutsExpanded: false,
       dataclassesExpanded: false,
       assistantToolsExpanded: false,
@@ -378,17 +379,16 @@ describe('store/tabs', () => {
       expect(useTabsStore.getState().activeTabId).toBe(settingsId ?? null)
     })
 
-    it('openSettingsTab({ section: "shortcuts" }) expands and marks shortcuts for scroll', () => {
+    it('openSettingsTab({ section: "shortcuts" }) opens the shortcuts page', () => {
       useTabsStore.getState().openSettingsTab({ section: 'shortcuts' })
       const tab = useTabsStore.getState().tabs.find(isSettingsTab) as SettingsTab
-      // Expand happens on the SettingsPage paint so the shell can render first.
-      expect(tab.shortcutsExpanded).toBe(false)
-      expect(tab.scrollToSection).toBe('shortcuts')
+      expect(tab.page).toBe('shortcuts')
+      expect(tab.shortcutsExpanded).toBe(true)
 
-      useTabsStore.getState().clearSettingsScrollToSection(tab.id)
+      useTabsStore.getState().openTab('Employee')
       useTabsStore.getState().openSettingsTab({ section: 'shortcuts' })
       const again = useTabsStore.getState().tabs.find(isSettingsTab) as SettingsTab
-      expect(again.scrollToSection).toBe('shortcuts')
+      expect(again.page).toBe('shortcuts')
     })
 
     it('openStaticTab creates static tab', () => {

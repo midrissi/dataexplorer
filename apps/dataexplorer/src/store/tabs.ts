@@ -6,6 +6,12 @@ import {
 } from '~/lib/entity-set-lifecycle'
 import { isMobileShell } from '~/lib/platform'
 import {
+  type SettingsPageId,
+  type SettingsSectionHint,
+  settingsPageFromSection,
+  settingsPageTabFields,
+} from '~/lib/settings-pages'
+import {
   columnPresetTableNames,
   getBaseSettings,
   getColumnPreset,
@@ -170,20 +176,20 @@ export type DataclassTab = BaseTab & {
  */
 export type SettingsTab = BaseTab & {
   type: 'settings'
+  page: SettingsPageId
   shortcutsExpanded: boolean
   dataclassesExpanded: boolean
   assistantToolsExpanded: boolean
   widgetsExpanded: boolean
   /**
-   * One-shot navigation hint. SettingsPage scrolls to the section when the tab
-   * becomes active, then clears this field.
+   * @deprecated Prefer `page`. Kept so persisted tabs rehydrate.
    */
-  scrollToSection?: 'shortcuts' | null
+  scrollToSection?: 'shortcuts' | 'ai' | null
 }
 
 export type OpenSettingsTabOptions = {
-  /** Expand and scroll to a settings section after opening the tab. */
-  section?: 'shortcuts'
+  /** Open a specific settings page. */
+  section?: SettingsSectionHint
 }
 
 /**
@@ -490,14 +496,11 @@ const createDataclassTab = (
 /**
  * Creates a new settings tab
  */
-const createSettingsTab = (): SettingsTab => ({
+const createSettingsTab = (page: SettingsPageId = 'general'): SettingsTab => ({
   id: generateTabId(),
   type: 'settings',
   isPinned: false,
-  shortcutsExpanded: false,
-  dataclassesExpanded: false,
-  assistantToolsExpanded: false,
-  widgetsExpanded: false,
+  ...settingsPageTabFields(page),
 })
 
 /**
@@ -663,6 +666,7 @@ type TabsState = {
   setSelectionCount: (tabId: string, count: number | null) => void
 
   // Settings tab content actions (only applicable to settings tabs)
+  setSettingsPage: (tabId: string, page: SettingsPageId) => void
   setSettingsShortcutsExpanded: (tabId: string, expanded: boolean) => void
   setSettingsDataclassesExpanded: (tabId: string, expanded: boolean) => void
   setSettingsAssistantToolsExpanded: (tabId: string, expanded: boolean) => void
@@ -919,30 +923,24 @@ export const useTabsStore = create<TabsState>()(
 
         /**
          * Opens the Settings tab. If a settings tab already exists, activates it.
-         * Pass `{ section: 'shortcuts' }` to expand Keyboard Shortcuts and scroll to it.
+         * Pass `{ section: 'shortcuts' | 'ai' }` to open that page.
          */
         openSettingsTab: (options) => {
           const { tabs } = get()
-          const focusShortcuts = options?.section === 'shortcuts'
+          const page = settingsPageFromSection(options?.section)
           const existingSettingsTab = tabs.find(isSettingsTab)
 
           if (existingSettingsTab) {
             set({
               activeTabId: existingSettingsTab.id,
-              tabs: focusShortcuts
-                ? updateSettingsTab(tabs, existingSettingsTab.id, {
-                    // Expand on the next SettingsPage paint so the shell can render first.
-                    scrollToSection: 'shortcuts',
-                  })
+              tabs: options?.section
+                ? updateSettingsTab(tabs, existingSettingsTab.id, settingsPageTabFields(page))
                 : tabs,
             })
             return
           }
 
-          const settingsTab: SettingsTab = {
-            ...createSettingsTab(),
-            ...(focusShortcuts ? { scrollToSection: 'shortcuts' as const } : {}),
-          }
+          const settingsTab = createSettingsTab(page)
 
           // Insert after pinned tabs
           const pinnedCount = tabs.filter((t) => t.isPinned).length
@@ -1522,6 +1520,10 @@ export const useTabsStore = create<TabsState>()(
         },
 
         // Settings tab content actions
+        setSettingsPage: (tabId, page) => {
+          set({ tabs: updateSettingsTab(get().tabs, tabId, settingsPageTabFields(page)) })
+        },
+
         setSettingsShortcutsExpanded: (tabId, expanded) => {
           set({ tabs: updateSettingsTab(get().tabs, tabId, { shortcutsExpanded: expanded }) })
         },

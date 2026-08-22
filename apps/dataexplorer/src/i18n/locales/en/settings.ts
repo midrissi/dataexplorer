@@ -198,6 +198,9 @@ export const settings = {
     searchWidgets: 'Search widgets…',
     noWidgetsMatch: 'No widgets match your search',
     widgetsEnabledCount: '{enabled} of {total} widgets enabled',
+    navGeneral: 'General',
+    navDatabase: 'Database',
+    navAi: 'AI',
   },
   language: {
     english: 'English',

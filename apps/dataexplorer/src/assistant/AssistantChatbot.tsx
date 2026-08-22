@@ -1,4 +1,4 @@
-import { Button, cn, useEscapeToDismiss } from '@4d/ui'
+import { cn, useEscapeToDismiss } from '@4d/ui'
 import { BookText, GripHorizontal, Maximize2, Minimize2, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from '~/i18n'
@@ -7,6 +7,7 @@ import { isMobileShell } from '~/lib/platform'
 import { useTabsStore } from '~/store/tabs'
 import './assistant-chatbot.css'
 import { DataExplorerAssistant } from './DataExplorerAssistant'
+import { ChatHeaderIconButton } from './ui/ChatHeaderIconButton'
 
 type AssistantChatbotProps = {
   open: boolean
@@ -265,50 +266,47 @@ export function AssistantChatbot({ open, onOpenChange, onLoadingChange }: Assist
           </button>
         ) : null}
         <div className="assistant-chatbot__accent" aria-hidden />
-        <div className="assistant-chatbot__actions">
-          {!mobile ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="assistant-chatbot__action"
-              onClick={(event) => openAssistantMetadataTab({ forceNew: isModClick(event) })}
-              aria-label={t('layout.assistantMetadataAria')}
-            >
-              <BookText className="h-3.5 w-3.5" />
-            </Button>
-          ) : null}
-          {!mobile ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="assistant-chatbot__action"
-              onClick={toggleFullscreen}
-              aria-label={
-                fullscreen ? t('assistant.exitFullscreen') : t('assistant.enterFullscreen')
-              }
-              aria-pressed={fullscreen}
-            >
-              {fullscreen ? (
-                <Minimize2 className="h-3.5 w-3.5" />
-              ) : (
-                <Maximize2 className="h-3.5 w-3.5" />
-              )}
-            </Button>
-          ) : null}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="assistant-chatbot__action"
-            onClick={handleClose}
-            aria-label={t('assistant.close')}
-          >
-            <X className="h-3.5 w-3.5" />
-          </Button>
-        </div>
-        <DataExplorerAssistant />
+        <DataExplorerAssistant
+          headerClassName={
+            mobile
+              ? 'pt-[max(0.375rem,var(--app-safe-top))] pr-[max(0.25rem,env(safe-area-inset-right,0px))]'
+              : undefined
+          }
+          headerActions={
+            <>
+              {!mobile ? (
+                <ChatHeaderIconButton
+                  label={t('layout.assistantMetadataAria')}
+                  onClick={(event) => openAssistantMetadataTab({ forceNew: isModClick(event) })}
+                >
+                  <BookText className="h-3.5 w-3.5" aria-hidden />
+                </ChatHeaderIconButton>
+              ) : null}
+              {!mobile ? (
+                <ChatHeaderIconButton
+                  label={
+                    fullscreen ? t('assistant.exitFullscreen') : t('assistant.enterFullscreen')
+                  }
+                  pressed={fullscreen}
+                  onClick={toggleFullscreen}
+                >
+                  {fullscreen ? (
+                    <Minimize2 className="h-3.5 w-3.5" aria-hidden />
+                  ) : (
+                    <Maximize2 className="h-3.5 w-3.5" aria-hidden />
+                  )}
+                </ChatHeaderIconButton>
+              ) : null}
+              <ChatHeaderIconButton
+                label={t('assistant.close')}
+                className={mobile ? 'h-11 w-11 [&_svg]:size-4' : undefined}
+                onClick={handleClose}
+              >
+                <X className="h-3.5 w-3.5" aria-hidden />
+              </ChatHeaderIconButton>
+            </>
+          }
+        />
       </div>
     </div>
   )

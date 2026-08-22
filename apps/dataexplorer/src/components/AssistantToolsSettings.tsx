@@ -90,11 +90,11 @@ function ToolRow({
   )
 }
 
-export function AssistantToolsSettings() {
+export function AssistantToolsSettings({ alwaysOpen = false }: { alwaysOpen?: boolean }) {
   const { t } = useTranslation()
   const settingsTab = useActiveSettingsTab()
   const { setSettingsAssistantToolsExpanded } = useTabsStore()
-  const expanded = settingsTab?.assistantToolsExpanded ?? false
+  const expanded = alwaysOpen || (settingsTab?.assistantToolsExpanded ?? false)
   const setExpanded = (next: boolean) => {
     if (settingsTab) {
       setSettingsAssistantToolsExpanded(settingsTab.id, next)
@@ -214,26 +214,32 @@ export function AssistantToolsSettings() {
   const totalCount = ASSISTANT_TOOL_CATALOG.length + dynamicMethodTools.length
 
   return (
-    <div className="mb-4 rounded-lg border bg-card p-4">
-      <Button
-        type="button"
-        variant="ghost"
-        onClick={() => setExpanded(!expanded)}
-        className="flex h-auto w-full items-center justify-between rounded-none px-0 py-0 hover:bg-transparent"
-      >
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-muted-foreground">
-            <Bot className="h-4 w-4" />
-          </div>
+    <div className={cn(!alwaysOpen && 'mb-4 rounded-lg border bg-card p-4')}>
+      {alwaysOpen ? (
+        <div className="mb-3">
           <h2 className="font-semibold text-sm">{t('settings.assistantTools')}</h2>
         </div>
-        <ChevronDown
-          className={cn(
-            'h-4 w-4 text-muted-foreground transition-transform',
-            expanded && 'rotate-180'
-          )}
-        />
-      </Button>
+      ) : (
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => setExpanded(!expanded)}
+          className="flex h-auto w-full items-center justify-between rounded-none px-0 py-0 hover:bg-transparent"
+        >
+          <div className="flex items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-muted-foreground">
+              <Bot className="h-4 w-4" />
+            </div>
+            <h2 className="font-semibold text-sm">{t('settings.assistantTools')}</h2>
+          </div>
+          <ChevronDown
+            className={cn(
+              'h-4 w-4 text-muted-foreground transition-transform',
+              expanded && 'rotate-180'
+            )}
+          />
+        </Button>
+      )}
 
       {expanded && (
         <div className="mt-3">
@@ -292,7 +298,7 @@ export function AssistantToolsSettings() {
             </div>
           ) : null}
 
-          <div ref={listRef} className="max-h-102.5 space-y-3 overflow-y-auto pr-1">
+          <div ref={listRef} className="space-y-3 pr-1">
             {visibleNamespaces.map((namespace) => {
               const namespaceTools = toolStates.filter((tool) => tool.namespace === namespace)
               const dynamicTools = dynamicMethodTools.filter((tool) => tool.namespace === namespace)
@@ -380,7 +386,7 @@ export function AssistantToolsSettings() {
         </div>
       )}
 
-      {!expanded && (
+      {!alwaysOpen && !expanded && (
         <p className="mt-2 text-muted-foreground text-xs">
           {t('settings.assistantToolsEnabledCount', {
             enabled: enabledCount,

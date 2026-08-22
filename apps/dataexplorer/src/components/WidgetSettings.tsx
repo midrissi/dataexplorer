@@ -15,11 +15,11 @@ function getCheckState(enabledFlags: boolean[]): boolean | 'indeterminate' {
   return 'indeterminate'
 }
 
-export function WidgetSettings() {
+export function WidgetSettings({ alwaysOpen = false }: { alwaysOpen?: boolean }) {
   const { t } = useTranslation()
   const settingsTab = useActiveSettingsTab()
   const { setSettingsWidgetsExpanded } = useTabsStore()
-  const expanded = settingsTab?.widgetsExpanded ?? false
+  const expanded = alwaysOpen || (settingsTab?.widgetsExpanded ?? false)
   const setExpanded = (next: boolean) => {
     if (settingsTab) {
       setSettingsWidgetsExpanded(settingsTab.id, next)
@@ -55,26 +55,32 @@ export function WidgetSettings() {
   }
 
   return (
-    <div className="mb-4 rounded-lg border bg-card p-4">
-      <Button
-        type="button"
-        variant="ghost"
-        onClick={() => setExpanded(!expanded)}
-        className="flex h-auto w-full items-center justify-between rounded-none px-0 py-0 hover:bg-transparent"
-      >
-        <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-sm bg-indigo-500/15 text-indigo-400">
-            <LayoutGrid className="h-3.5 w-3.5" />
-          </div>
+    <div className={cn(!alwaysOpen && 'mb-4 rounded-lg border bg-card p-4')}>
+      {alwaysOpen ? (
+        <div className="mb-3">
           <h2 className="font-semibold text-sm">{t('settings.widgets')}</h2>
         </div>
-        <ChevronDown
-          className={cn(
-            'h-4 w-4 text-muted-foreground transition-transform',
-            expanded && 'rotate-180'
-          )}
-        />
-      </Button>
+      ) : (
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => setExpanded(!expanded)}
+          className="flex h-auto w-full items-center justify-between rounded-none px-0 py-0 hover:bg-transparent"
+        >
+          <div className="flex items-center gap-2">
+            <div className="flex h-6 w-6 items-center justify-center rounded-sm bg-indigo-500/15 text-indigo-400">
+              <LayoutGrid className="h-3.5 w-3.5" />
+            </div>
+            <h2 className="font-semibold text-sm">{t('settings.widgets')}</h2>
+          </div>
+          <ChevronDown
+            className={cn(
+              'h-4 w-4 text-muted-foreground transition-transform',
+              expanded && 'rotate-180'
+            )}
+          />
+        </Button>
+      )}
 
       {expanded && (
         <div className="mt-3">
@@ -120,7 +126,7 @@ export function WidgetSettings() {
             />
           </div>
 
-          <div className="max-h-102.5 space-y-1 overflow-y-auto pr-1">
+          <div className="space-y-1 pr-1">
             {filtered.map((widget) => {
               const enabled = !disabledSet.has(widget.type)
               return (
@@ -164,7 +170,7 @@ export function WidgetSettings() {
         </div>
       )}
 
-      {!expanded && (
+      {!alwaysOpen && !expanded && (
         <p className="mt-2 text-muted-foreground text-xs">
           {t('settings.widgetsEnabledCount', {
             enabled: enabledCount,

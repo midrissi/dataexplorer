@@ -201,6 +201,9 @@ export const settings = {
     searchWidgets: 'Buscar widgets…',
     noWidgetsMatch: 'Ningún widget coincide con la búsqueda',
     widgetsEnabledCount: '{enabled} de {total} widgets activados',
+    navGeneral: 'General',
+    navDatabase: 'Base de datos',
+    navAi: 'IA',
   },
   language: {
     english: 'Inglés',
