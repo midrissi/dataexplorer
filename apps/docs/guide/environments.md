@@ -143,6 +143,8 @@ Call any Faker module method with <code>&#123;&#123;$faker.module.method&#125;&#
 
 Pipe filters (`female` / `male`, `min` / `max` / `between`, `after` / `before`) map onto Faker options when the method supports them.
 
+<code v-pre>{{$faker.company.logo}}</code> and <code v-pre>{{$faker.image.personPortrait}}</code> are **local SVG data URIs** (not CDN URLs). Pipe <code v-pre>female</code> / <code v-pre>male</code> on portraits. Use them on Generate / Create image fields so bulk `$upload` stays small and offline.
+
 ### Helper templates (lists & objects)
 
 Ergonomic keys for picking from lists, building arrays, and constructing JSON objects. Nested generators use **bare** <code>$faker…</code> paths in filter args (no nested <code>&#123;&#123;…&#125;&#125;</code>):

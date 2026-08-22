@@ -6,7 +6,7 @@
 
 ### Overview
 
-Version `1.5.x` adds **Flows** (visual canvas for data/request pipelines with run/debug, templates, library, import/export, and Flows AI); adds **AI actions & tasks** (dataclass Generate data / Ask dataclass with footer history); adds **query plan & path**, **Copy as**, desktop **Copy session**, **image zoom**, **Docker** hosting, environment **template playground**, and entity-form upgrades (boolean fields, upload field, empty-before-insert); and polishes anonymize limits/preview, catalog counts/reload, online status, relation-key handling, and mobile keyboard.
+Version `1.5.x` adds **Flows** (visual canvas for data/request pipelines with run/debug, templates, library, import/export, and Flows AI); **Generate zip** / **Repeat each** for fast parent–child seeds; local SVG logos and portraits; Flows AI that **builds and optimizes** graphs; adds **AI actions & tasks** (dataclass Generate data / Ask dataclass with footer history); adds **query plan & path**, **Copy as**, desktop **Copy session**, **image zoom**, **Docker** hosting, environment **template playground**, and entity-form upgrades (boolean fields, upload field, empty-before-insert); and polishes anonymize limits/preview, catalog counts/reload, online status, relation-key handling, and mobile keyboard.
 
 ### Features
 
@@ -17,11 +17,15 @@ Version `1.5.x` adds **Flows** (visual canvas for data/request pipelines with ru
 - **Templates** — Start from Operators tour, Operators · Combine / Accumulate / Slice, Evaluate & logic, Query data, HTTP · Ping `$info`, or Trusted files.
 - **Data & network blocks** — List (multi-dataclass), Create, Generate, Update, Purge (query / entity set / full dataclass), CSV import, HTTP, and Method (catalog / singleton / dataclass / entity).
 - **Input blocks** — Inject a payload (including `$faker` numbers), Interval ticks (`{ counter, timestamp }`), and Timestamp sources that fire when the run starts (no inbound wire).
-- **Code & logic** — Set variables, Evaluate (sandboxed TypeScript `main()`), If / For / Delay, Log, Timing timeline, Note (Markdown, skipped at run), and AI prompt blocks.
+- **Code & logic** — Set variables, Evaluate (sandboxed TypeScript `main()`), If / For / **Repeat each** / Delay, Log, Timing timeline, Note (Markdown, skipped at run), and AI prompt blocks.
 - **Stream operators** — RxJS-style Map, Filter, Take, Merge, ForkJoin, Buffer, Debounce, and related operators for pipeline composition.
 - **Run & debug** — Run, pause/resume, stop, step over; per-block breakpoints with global enable/disable; follow the current step on the canvas; run log, watches, and evaluate-at-breakpoint console.
 - **Run on server** — When the base exposes `FlowRunner` and the flow has no client-only nodes; trusted-folder flows still require desktop or mobile.
-- **Flows AI** — Dock chat to create and edit flows with tools (add blocks, wire CSV imports, refactor). Configure an LLM in Settings.
+- **Flows AI** — Dock chat to **create optimized flows** from a prompt and **refactor** the current graph (batched generate, zip FKs, repeatEach). Starter prompts include **Optimize for speed**. Configure an LLM in Settings.
+- **Generate zip** — Sequential FKs: row `i` copies `entities[i]` from a previous generate (`from` path such as `nodes.addr.stdout.entities`, `attr` default `ID`). Count follows the parent list. Prefer this over `$pick` when each parent must get a guaranteed number of children.
+- **Repeat each** — Logic block that repeats each inbound entity N times (literal or `{{$faker.number.int | between:10,50}}` per parent). Pair with Generate zip for “10–50 employees per company” without a `for` + create loop.
+- **Per-row faker on Generate** — `$faker` / `$pick` field templates stay unresolved until each entity is created, so names, addresses, and media differ across the batch (createMany).
+- **Local SVG logos and portraits** — `{{$faker.company.logo}}` and `{{$faker.image.personPortrait}}` resolve to compact SVG data URIs (optional `female` / `male` on portraits). No CDN fetch before `$upload`.
 - **CSV & relations** — dataInit-style CSV imports with `$rel_*` relation columns, dependency-ordered waves, and optional skip-when-not-empty.
 - **Catalog-aware AI fields** — Remap AI field keys onto real catalog attributes; fill related-entity foreign keys from `{{item.__KEY}}` when generating linked rows.
 
@@ -69,10 +73,12 @@ Version `1.5.x` adds **Flows** (visual canvas for data/request pipelines with ru
 
 ### Docs
 
-- Guide pages for [Flows](https://midrissi.github.io/4d-dataexplorer/guide/flows.html), [AI actions & tasks](https://midrissi.github.io/4d-dataexplorer/guide/ai-actions.html), [Docker](https://midrissi.github.io/4d-dataexplorer/guide/getting-started.html#run-with-docker), query plan (Query builder / HTTP Client / Method Executor), Copy as, and Copy session (macOS desktop).
+- Guide pages for [Flows](https://midrissi.github.io/4d-dataexplorer/guide/flows.html) (Generate zip, Repeat each, Flows AI optimize), [AI actions & tasks](https://midrissi.github.io/4d-dataexplorer/guide/ai-actions.html), [Docker](https://midrissi.github.io/4d-dataexplorer/guide/getting-started.html#run-with-docker), query plan (Query builder / HTTP Client / Method Executor), Copy as, and Copy session (macOS desktop).
 
 ### Fixes
 
+- **Generate uniqueness** — Generate no longer stamps one resolved faker value onto every cloned row.
+- **Portrait templates** — `$faker.image.personPortrait` no longer depends on a remote image URL.
 - **Mobile soft keyboard** — Editors stay above the on-screen keyboard so inputs remain visible while typing.
 
 ## 1.4.x

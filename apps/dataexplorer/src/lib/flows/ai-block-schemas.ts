@@ -70,7 +70,8 @@ export const FLOW_BLOCK_CONFIG_SCHEMAS: Record<string, FlowBlockConfigSchema> = 
     },
     notes: [
       'Field keys = catalog attribute names only (examples are placeholders).',
-      'Use create+for+{{item.__KEY}} ONLY when the user asks for one row per parent (“for each”).',
+      'Do not put create on for.item for bulk rows — use generate (and zip / repeatEach for N per parent).',
+      'for+create is only for rare per-row side effects the user explicitly wants (not seeding).',
       'For bulk random FK from another class, use generate + {{$pick|from:ds.<Parent>.<PkAttr>}} — no for.',
       'Use {{item.<attr>}} — never {{$item…}}.',
     ],
@@ -116,10 +117,12 @@ export const FLOW_BLOCK_CONFIG_SCHEMAS: Record<string, FlowBlockConfigSchema> = 
       length: 'source',
       size: 'source',
     },
-    ports: 'item / index / items during loop; done after. Wire item → create / log / opTake.',
+    ports:
+      'item / index / items during loop; done after. Wire item → log / HTTP / opTake — not create/generate for bulk rows.',
     notes: [
       'Never put create/log inside config.body.',
       'Count 1..N literally: source: "[1,2,…,N]" or log {{index}}+1 with source "N".',
+      'Do not use for to insert entities — use generate, or generate + zip / repeatEach for N children per parent.',
       'Do not use for just to randomize FKs — use {{$pick|from:ds.<Class>.<Attr>}} on generate.',
       'For “first N created”: for → opTake → log.',
     ],

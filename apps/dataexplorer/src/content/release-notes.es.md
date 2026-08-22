@@ -6,7 +6,7 @@
 
 ### Resumen
 
-La versión `1.5.x` añade **Flujos** (lienzo visual para pipelines de datos/peticiones con ejecución/depuración, plantillas, biblioteca, importación/exportación e IA de Flows); añade **acciones y tareas de IA** (Generar datos / Consultar dataclass con historial en el pie); añade **plan y ruta de consulta**, **Copiar como**, **Copiar sesión** en escritorio, **zoom de imagen**, alojamiento **Docker**, el **playground de plantillas** de entorno y mejoras de formularios de entidad (campos booleanos, campo de carga, vaciar antes de insertar); y pule los límites/vista previa de anonimización, los recuentos/recarga del catálogo, el estado en línea, el manejo de claves de relación y el teclado móvil.
+La versión `1.5.x` añade **Flujos** (lienzo visual para pipelines de datos/peticiones con ejecución/depuración, plantillas, biblioteca, importación/exportación e IA de Flows); **zip** en Generar / **Repetir cada** para semillas padre–hijo rápidas; logos y retratos SVG locales; IA de Flows que **construye y optimiza** grafos; añade **acciones y tareas de IA** (Generar datos / Consultar dataclass con historial en el pie); añade **plan y ruta de consulta**, **Copiar como**, **Copiar sesión** en escritorio, **zoom de imagen**, alojamiento **Docker**, el **playground de plantillas** de entorno y mejoras de formularios de entidad (campos booleanos, campo de carga, vaciar antes de insertar); y pule los límites/vista previa de anonimización, los recuentos/recarga del catálogo, el estado en línea, el manejo de claves de relación y el teclado móvil.
 
 ### Funciones
 
@@ -17,11 +17,15 @@ La versión `1.5.x` añade **Flujos** (lienzo visual para pipelines de datos/pet
 - **Plantillas** — Parta del Tour de operadores, Evaluate y lógica, Consultar datos, HTTP · Ping `$info`, o Archivos de confianza.
 - **Bloques de datos y red** — Listar (multi-dataclass), Crear, Generar, Actualizar, Purgar (consulta / conjunto de entidades / dataclass completa), Importar CSV, HTTP y Método (catálogo / singleton / dataclass / entidad).
 - **Bloques de entrada** — Inyectar una carga (incluidos números `$faker`), ticks de Intervalo (`{ counter, timestamp }`) y Marca de tiempo — fuentes que disparan al iniciar (sin cable de entrada).
-- **Código y lógica** — Asignar variables, Evaluar (TypeScript aislado `main()`), Si / Para / Retraso, Registro, Cronología, Nota (Markdown, omitida en ejecución) y bloques de instrucción IA.
+- **Código y lógica** — Asignar variables, Evaluar (TypeScript aislado `main()`), Si / Para / **Repetir cada** / Retraso, Registro, Cronología, Nota (Markdown, omitida en ejecución) y bloques de instrucción IA.
 - **Operadores de flujo** — Map, Filter, Take, Merge, ForkJoin, Buffer, Debounce y operadores relacionados al estilo RxJS para componer pipelines.
 - **Ejecución y depuración** — Ejecutar, pausa/reanudar, detener, paso a paso; puntos de interrupción por bloque con activación/desactivación global; seguir el paso actual en el lienzo; registro de ejecución, watches y consola de evaluación en el punto de interrupción.
 - **Ejecutar en el servidor** — Cuando la base expone `FlowRunner` y el flujo no tiene nodos solo de cliente; los flujos con carpetas de confianza siguen exigiendo escritorio o móvil.
-- **IA de Flows** — Chat acoplado para crear y editar flujos con herramientas (añadir bloques, cablear importaciones CSV, refactorizar). Configure un LLM en Ajustes.
+- **IA de Flows** — Chat acoplado para **crear flujos rápidos** desde una instrucción y **refactorizar** el grafo (generate por lotes, zip de FK, repeatEach). Sugerencias que incluyen **Optimizar velocidad**. Configure un LLM en Ajustes.
+- **Zip en Generar** — FK secuenciales: la fila `i` copia `entities[i]` de un generate anterior (ruta `from` como `nodes.addr.stdout.entities`, `attr` por defecto `ID`). El recuento sigue la lista padre. Prefiéralo a `$pick` cuando cada padre deba tener un número garantizado de hijos.
+- **Repetir cada** — Bloque lógico que repite cada entidad de entrada N veces (literal o `{{$faker.number.int | between:10,50}}` por padre). Úselo con zip para «10–50 empleados por empresa» sin un bucle Para + Crear.
+- **Faker por fila en Generar** — Las plantillas `$faker` / `$pick` siguen sin resolverse hasta crear cada entidad, así que nombres, direcciones y medios varían en el lote (createMany).
+- **Logos y retratos SVG locales** — `{{$faker.company.logo}}` y `{{$faker.image.personPortrait}}` producen data URI SVG compactas (`female` / `male` opcionales). Sin petición CDN antes de `$upload`.
 - **CSV y relaciones** — Importaciones CSV al estilo dataInit con columnas de relación `$rel_*`, oleadas ordenadas por dependencias y opción omitir-si-no-vacío.
 - **Campos de IA alineados con el catálogo** — Reasigne claves de campos de IA a atributos reales del catálogo; rellene claves foráneas de entidades relacionadas desde `{{item.__KEY}}` al generar filas vinculadas.
 
@@ -69,10 +73,12 @@ La versión `1.5.x` añade **Flujos** (lienzo visual para pipelines de datos/pet
 
 ### Documentación
 
-- Páginas de la guía [Flujos](https://midrissi.github.io/4d-dataexplorer/guide/flows.html), [Acciones y tareas de IA](https://midrissi.github.io/4d-dataexplorer/guide/ai-actions.html), [Docker](https://midrissi.github.io/4d-dataexplorer/guide/getting-started.html#run-with-docker), plan de consulta (Query Builder / Cliente HTTP / Ejecutor de métodos), Copiar como, y Copiar sesión (escritorio macOS).
+- Páginas de la guía [Flujos](https://midrissi.github.io/4d-dataexplorer/guide/flows.html) (zip en Generar, Repetir cada, optimizar IA de Flows), [Acciones y tareas de IA](https://midrissi.github.io/4d-dataexplorer/guide/ai-actions.html), [Docker](https://midrissi.github.io/4d-dataexplorer/guide/getting-started.html#run-with-docker), plan de consulta (Query Builder / Cliente HTTP / Ejecutor de métodos), Copiar como, y Copiar sesión (escritorio macOS).
 
 ### Correcciones
 
+- **Unicidad de Generar** — Generar ya no estampa un solo valor faker resuelto en todas las filas clonadas.
+- **Retratos** — `$faker.image.personPortrait` ya no depende de una URL de imagen remota.
 - **Teclado virtual móvil** — Los editores permanecen por encima del teclado en pantalla para que los campos sigan visibles al escribir.
 
 ## 1.4.x

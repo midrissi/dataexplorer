@@ -75,9 +75,9 @@ export const flows = {
     collapseDock: 'Réduire le panneau',
     expandDock: 'Afficher le panneau',
     aiTitle: 'IA Flows',
-    aiSubtitle: 'Créer et modifier des flows en langage naturel',
+    aiSubtitle: 'Créer, refactoriser et optimiser des flows en langage naturel',
     aiWelcomeConnected:
-      'Je peux créer et modifier des flows avec **{model}**. Demandez d’ajouter des blocs, d’importer un CSV, ou de refactoriser le graphe — j’utilise des outils plutôt que de coller du JSON.',
+      'Je peux **construire des flows rapides** et **refactoriser** le graphe actuel avec **{model}**. Demandez un seed de données, d’accélérer une boucle, d’importer un CSV, ou de simplifier le câblage — j’utilise des outils plutôt que de coller du JSON.',
     aiWelcomeDisconnected:
       'L’IA Flows nécessite un LLM. Ouvrez **Réglages LLM** pour connecter un fournisseur cloud ou un serveur local comme Ollama ou LM Studio.',
     aiEmptyTitle: 'IA Flows',
@@ -92,9 +92,13 @@ export const flows = {
     aiPromptCsvPrompt:
       'Crée un flow qui importe des entités depuis un CSV dans un dossier de confiance, puis remplit des champs photo avec des images aléatoires d’un autre alias. Demande-moi les alias et la dataclass si besoin.',
     aiPromptRefactorLabel: 'Simplifier le flow',
-    aiPromptRefactorHint: 'Refactoriser car le graphe est trop compliqué',
+    aiPromptRefactorHint: 'Moins de blocs, même comportement',
     aiPromptRefactorPrompt:
-      'Refactorise le flow actuel — il est trop compliqué. Garde le même comportement avec moins de blocs et un câblage plus clair.',
+      'Refactorise et optimise le flow actuel. Appelle optimize-hints, puis remplace les boucles for→create/generate lentes par generate par lots, zip pour les FK, et repeatEach pour N enfants par parent. Garde le même résultat avec moins d’allers-retours REST et un câblage plus clair.',
+    aiPromptOptimizeLabel: 'Optimiser la vitesse',
+    aiPromptOptimizeHint: 'Remplacer les créations par ligne par generate par lots',
+    aiPromptOptimizePrompt:
+      'Optimise le flow actuel pour la vitesse : inspecte optimize-hints et le graphe, puis réécris les insertions en masse en generate (createMany), les FK séquentielles avec zip, et N-par-parent avec repeatEach. Ne laisse pas create/generate dans for ou concatMap.',
     run: 'Exécuter',
     pause: 'Pause',
     resume: 'Reprendre',

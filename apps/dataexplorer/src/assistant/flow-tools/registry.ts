@@ -178,6 +178,32 @@ function buildFlowTools(): AssistantToolHandler[] {
     },
     {
       definition: {
+        name: '@flows/optimize-hints',
+        description:
+          'Scan the selected flow for slow or unoptimized patterns (for→create, create count>1, many purges, $pick vs zip). Call this when the user asks to optimize, speed up, refactor, or simplify — then rewrite with @flows/apply or @flows/replace.',
+        inputSchema: { type: 'object', properties: {} },
+      },
+      invoke: async () => {
+        const doc = selectedFlow()
+        if (!doc) {
+          return toolResultErr(
+            'No flow selected. Ask the user to select a flow, or call @flows/create only if they explicitly want a new flow.'
+          )
+        }
+        const { collectFlowOptimizeHints } = await import('~/lib/flows/ai-optimize-hints')
+        const hints = collectFlowOptimizeHints(doc)
+        return toolResultOk({
+          hintCount: hints.length,
+          hints,
+          next:
+            hints.length === 0
+              ? 'No static slow-path hints. Still prefer generate + zip/repeatEach for bulk data; inspect nodes with @flows/node if the graph looks busy.'
+              : 'Rewrite the current flow (apply/replace) using generate batches, zip FKs, and repeatEach. Do not leave for→create for bulk inserts.',
+        })
+      },
+    },
+    {
+      definition: {
         name: '@flows/node',
         description: 'One node’s config and ports.',
         inputSchema: {
@@ -254,7 +280,7 @@ function buildFlowTools(): AssistantToolHandler[] {
         })
         return toolResultOk({
           blocks,
-          hint: 'Prefer generate + {{$pick|from:ds.<Class>.<Attr>}} for random FKs (no for). Use for only for explicit one-per-row. Prefer RxJS operators for stream transforms. Follow configSchema.recipe / example.',
+          hint: 'Optimize for batched REST: generate (createMany) not for→create. N children per parent → repeatEach + generate zip. Random FKs only → {{$pick|from:ds.<Class>.<Attr>}}. Follow configSchema.recipe.',
         })
       },
     },
@@ -537,7 +563,7 @@ function buildFlowTools(): AssistantToolHandler[] {
       definition: {
         name: '@flows/replace',
         description:
-          'Replace the SELECTED flow’s document in place (same id). Full rebuild of the current flow — not a new library entry. Prefer @flows/apply for small edits.',
+          'Replace the SELECTED flow’s document in place (same id). Use for a full optimize/rebuild of the current graph after @flows/optimize-hints. Prefer @flows/apply for small edits.',
         inputSchema: {
           type: 'object',
           properties: {
