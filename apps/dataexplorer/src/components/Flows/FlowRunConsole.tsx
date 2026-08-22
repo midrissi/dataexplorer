@@ -474,7 +474,7 @@ export function FlowRunConsole() {
       const delta = (y - startY) * -1
       setExtraHeight(Math.min(maxExtra, Math.max(0, startExtra + delta)))
     }
-    const onMouseMove = (e: MouseEvent) => onMove(e.clientY)
+    const onMouseMove = (e: globalThis.MouseEvent) => onMove(e.clientY)
     const onUp = () => {
       window.removeEventListener('mousemove', onMouseMove)
       window.removeEventListener('mouseup', onUp)

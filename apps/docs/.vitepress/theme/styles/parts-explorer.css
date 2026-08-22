@@ -285,8 +285,7 @@
 
 .parts-explorer__thumb--blank {
   background:
-    linear-gradient(135deg, oklch(0.64 0.17 36 / 10%) 0%, transparent 55%),
-    var(--vp-c-bg-mute);
+    linear-gradient(135deg, oklch(0.64 0.17 36 / 10%) 0%, transparent 55%), var(--vp-c-bg-mute);
 }
 
 @media (max-width: 479px) {

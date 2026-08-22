@@ -58,6 +58,11 @@
 }
 
 @media (min-width: 960px) {
+  .VPNavBar .container > .title {
+    flex-shrink: 0;
+    padding-right: 24px;
+  }
+
   /* Title column: full-width bottom rule + vertical divider before search (doc pages only) */
   .VPNavBar.has-sidebar .container > .title {
     border-right: 1px solid var(--vp-c-divider);
@@ -92,11 +97,6 @@
     min-width: 280px;
     padding-left: 24px;
     padding-right: 8px;
-  }
-
-  .VPNavBar .container > .title {
-    flex-shrink: 0;
-    padding-right: 24px;
   }
 
   .VPNavBar .content {
