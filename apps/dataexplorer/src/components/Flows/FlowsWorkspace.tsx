@@ -89,7 +89,8 @@ export function FlowsWorkspace() {
       return
     }
     const saved = getFlowsUi().selectedNodeByFlowId[activeFlowId]
-    setSelectedNodeId(saved && active.nodes.some((n) => n.id === saved) ? saved : null)
+    const nextSelected = saved && active.nodes.some((n) => n.id === saved) ? saved : null
+    setSelectedNodeId(nextSelected)
     setSelectedEdgeId(null)
   }, [activeFlowId])
 

@@ -285,12 +285,13 @@ export async function handleDryRunIo(
           }
           const n = Number(item.count) || asEntitiesFromUnknown(item).length
           totals.csv += n
+          const preview = previewEntityRows(asEntitiesFromUnknown(item))
           log(
             `[dry-run] would import ${n} ${dc} from ${item.file ?? 'file'}`,
             dryRunLogData('import', {
               dataClass: dc,
               count: n,
-              ...previewEntityRows(asEntitiesFromUnknown(item)),
+              sample: preview.sample,
               file: item.file,
             })
           )
@@ -314,7 +315,6 @@ export async function handleDryRunIo(
         `[dry-run] would create ${entities.length} ${dataClass}`,
         dryRunLogData('create', {
           dataClass,
-          count: entities.length,
           ...previewEntityRows(entities),
         })
       )

@@ -78,7 +78,7 @@ export function TimingResultCell({
           <thead>
             <tr className="text-muted-foreground">
               <th className="w-4 px-0.5 py-0.5 font-normal" aria-hidden />
-              <th className="max-w-[14rem] px-1 py-0.5 text-left font-normal">
+              <th className="max-w-56 px-1 py-0.5 text-left font-normal">
                 {t('flows.timingColBlock')}
               </th>
               <th className="px-1 py-0.5 text-right font-normal">{t('flows.timingColDuration')}</th>
@@ -100,7 +100,7 @@ export function TimingResultCell({
                   <td className="px-0.5 py-0.5 align-middle">
                     <StatusIcon status={row.status} hot={hot} />
                   </td>
-                  <td className="max-w-[14rem] px-1 py-0.5 align-middle">
+                  <td className="max-w-56 px-1 py-0.5 align-middle">
                     {selectNode ? (
                       <button
                         type="button"
