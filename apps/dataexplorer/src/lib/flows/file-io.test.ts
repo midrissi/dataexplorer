@@ -2,7 +2,11 @@ import { afterEach, describe, expect, it } from 'bun:test'
 import { registerTrustedFolderFsAPI } from '~/lib/trusted-folders/fs-api'
 import type { TrustedFolder } from '~/lib/trusted-folders/types'
 import { createEmptyFlowDocument, serializeFlowDocument } from './document'
-import { hashFlowFileBytes, readFlowDocumentFromTrustedFile, writeFlowDocumentToTrustedFile } from './file-io'
+import {
+  hashFlowFileBytes,
+  readFlowDocumentFromTrustedFile,
+  writeFlowDocumentToTrustedFile,
+} from './file-io'
 
 const folders: TrustedFolder[] = [{ id: '1', alias: 'flows', path: '/tmp/flows', recursive: true }]
 

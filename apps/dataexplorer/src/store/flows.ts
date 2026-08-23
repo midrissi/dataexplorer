@@ -313,7 +313,11 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
           if (idx >= 0) resolved[idx] = withId
           nextStatus[id] = 'ok'
           const stat = await mtimeForSource(source)
-          rememberFileFingerprint(id, { hash: snap.hash, size: snap.size, mtime: stat?.mtime ?? null })
+          rememberFileFingerprint(id, {
+            hash: snap.hash,
+            size: snap.size,
+            mtime: stat?.mtime ?? null,
+          })
         } catch {
           nextStatus[id] = 'error'
           forgetFileFingerprint(id)

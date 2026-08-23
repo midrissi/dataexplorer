@@ -13,8 +13,8 @@ import type { FlowDocument } from './types'
 /** Cheap content fingerprint so disk watchers can ignore our own writes. */
 export function hashFlowFileBytes(bytes: Uint8Array): string {
   let hash = 2166136261
-  for (let i = 0; i < bytes.length; i++) {
-    hash ^= bytes[i]!
+  for (const byte of bytes) {
+    hash ^= byte
     hash = Math.imul(hash, 16777619)
   }
   return `${bytes.length}:${(hash >>> 0).toString(16)}`

@@ -57,11 +57,7 @@ function createCount(node: FlowNode): number | null {
   return null
 }
 
-function collectLoopMutations(
-  doc: FlowDocument,
-  loopId: string,
-  handles: Set<string>
-): FlowNode[] {
+function collectLoopMutations(doc: FlowDocument, loopId: string, handles: Set<string>): FlowNode[] {
   const found: FlowNode[] = []
   const seen = new Set<string>()
   const queue = outgoingTargets(doc, loopId, handles)
