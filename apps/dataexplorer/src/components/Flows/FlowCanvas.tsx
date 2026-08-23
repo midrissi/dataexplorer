@@ -8,6 +8,7 @@ import {
   ConnectionLineType,
   type Edge,
   type EdgeChange,
+  getViewportForBounds,
   MarkerType,
   MiniMap,
   type Node,
@@ -18,6 +19,7 @@ import {
   useEdgesState,
   useNodesState,
   useReactFlow,
+  useStoreApi,
   useUpdateNodeInternals,
   type Viewport,
 } from '@xyflow/react'
@@ -61,6 +63,7 @@ import {
   type FlowNodeType,
 } from '~/lib/flows/types'
 import { isMobileShell } from '~/lib/platform'
+import { getFlowsUi } from '~/lib/storage'
 import { useTheme } from '~/providers/ThemeProvider'
 import { useFlowRun, useFlowsStore } from '~/store/flows'
 import { FlowCanvasControls } from './FlowCanvasControls'
@@ -110,6 +113,27 @@ function isValidFlowViewport(value: unknown): value is Viewport {
 function viewportsEqual(a: Viewport | undefined, b: Viewport): boolean {
   if (!a) return false
   return a.x === b.x && a.y === b.y && a.zoom === b.zoom
+}
+
+function viewportToFitNode(
+  node: Pick<Node, 'position'> & {
+    measured?: { width?: number; height?: number }
+    width?: number
+    height?: number
+  },
+  paneWidth: number,
+  paneHeight: number
+): Viewport {
+  const width = node.measured?.width ?? node.width ?? 220
+  const height = node.measured?.height ?? node.height ?? 88
+  return getViewportForBounds(
+    { x: node.position.x, y: node.position.y, width, height },
+    paneWidth,
+    paneHeight,
+    0.35,
+    1.15,
+    0.45
+  )
 }
 
 const DEFAULT_EDGE_OPTIONS = {
@@ -319,10 +343,12 @@ function FlowCanvasInner({
   const { t } = useTranslation()
   const fileReloadSeq = useFlowsStore((s) => s.fileReloadSeq)
   const fileBacked = useFlowsStore((s) => Boolean(s.fileSources[document.id]))
+  const fileStatus = useFlowsStore((s) => s.fileStatus[document.id])
   const mobile = isMobileShell()
   const { confirm, ConfirmDialog } = useConfirm()
   const { theme } = useTheme()
   const { screenToFlowPosition, getNodes, fitView, getViewport, setViewport } = useReactFlow()
+  const storeApi = useStoreApi()
   const updateNodeInternals = useUpdateNodeInternals()
   const run = useFlowRun()
   const runStatus = run?.nodeStatus
@@ -441,39 +467,89 @@ function FlowCanvasInner({
     )
   }, [selectedEdgeId, setEdges])
 
-  // Restore persisted viewport when opening / switching flows.
-  useEffect(() => {
+  const restoreFocusNodeId = useMemo(() => {
+    const saved = getFlowsUi().selectedNodeByFlowId[document.id]
+    const id = selectedNodeId ?? saved
+    return id && document.nodes.some((n) => n.id === id) ? id : null
+  }, [document.id, document.nodes, selectedNodeId])
+
+  const applyViewportRestore = useCallback(() => {
+    if (fileBacked && fileStatus !== 'ok' && fileStatus !== 'error') {
+      return
+    }
     if (appliedViewportDocIdRef.current === document.id) return
-    appliedViewportDocIdRef.current = document.id
     programmaticViewportRef.current = true
 
     const finish = () => {
+      appliedViewportDocIdRef.current = document.id
       window.setTimeout(() => {
         programmaticViewportRef.current = false
       }, 50)
     }
 
     const viewport = document.viewport
+    const focusId = restoreFocusNodeId
+
+    if (focusId) {
+      const { width: paneW, height: paneH } = storeApi.getState()
+      const docNode = document.nodes.find((n) => n.id === focusId)
+      const pos = docNode?.position
+      if (!pos || paneW <= 0 || paneH <= 0) {
+        programmaticViewportRef.current = false
+        return
+      }
+      const rf = getNodes().find((n) => n.id === focusId)
+      const next = viewportToFitNode(
+        {
+          position: pos,
+          width: rf?.measured?.width ?? rf?.width ?? 220,
+          height: rf?.measured?.height ?? rf?.height ?? 88,
+        },
+        paneW,
+        paneH
+      )
+      void Promise.resolve(setViewport(next, { duration: 0 })).finally(finish)
+      return
+    }
+
     if (isValidFlowViewport(viewport)) {
       void Promise.resolve(setViewport(viewport, { duration: 0 })).finally(finish)
-    } else {
-      void Promise.resolve(fitView({ ...FIT_VIEW_OPTIONS, duration: 0 }))
-        .then(() => {
-          const fitted = getViewport()
-          if (isValidFlowViewport(fitted)) {
-            const prev = documentRef.current
-            if (prev.id === document.id && !viewportsEqual(prev.viewport, fitted)) {
-              onDocumentChange({
-                ...prev,
-                viewport: fitted,
-                updatedAt: new Date().toISOString(),
-              })
-            }
-          }
-        })
-        .finally(finish)
+      return
     }
-  }, [document.id, document.viewport, fitView, getViewport, onDocumentChange, setViewport])
+
+    void Promise.resolve(fitView({ ...FIT_VIEW_OPTIONS, duration: 0 }))
+      .then(() => {
+        const fitted = getViewport()
+        if (isValidFlowViewport(fitted)) {
+          const prev = documentRef.current
+          if (prev.id === document.id && !viewportsEqual(prev.viewport, fitted)) {
+            onDocumentChange({
+              ...prev,
+              viewport: fitted,
+              updatedAt: new Date().toISOString(),
+            })
+          }
+        }
+      })
+      .finally(finish)
+  }, [
+    document.id,
+    document.nodes,
+    document.viewport,
+    fileBacked,
+    fileStatus,
+    fitView,
+    getNodes,
+    getViewport,
+    onDocumentChange,
+    restoreFocusNodeId,
+    setViewport,
+    storeApi,
+  ])
+
+  useEffect(() => {
+    applyViewportRestore()
+  }, [applyViewportRestore])
 
   const persistViewport = useCallback(
     (viewport: Viewport) => {
@@ -1091,22 +1167,28 @@ function FlowCanvasInner({
   const focusNode = useCallback(
     (nodeId: string) => {
       const target = getNodes().find((n) => n.id === nodeId)
-      if (!target) return
+      const docNode = documentRef.current.nodes.find((n) => n.id === nodeId)
+      const pos = docNode?.position ?? target?.position
+      if (!pos) return
+      const { width: paneW, height: paneH } = storeApi.getState()
+      if (paneW <= 0 || paneH <= 0) return
+      const next = viewportToFitNode(
+        {
+          position: pos,
+          width: target?.measured?.width ?? target?.width ?? 220,
+          height: target?.measured?.height ?? target?.height ?? 88,
+        },
+        paneW,
+        paneH
+      )
       programmaticViewportRef.current = true
-      void fitView({
-        nodes: [{ id: nodeId }],
-        padding: 0.45,
-        duration: 280,
-        maxZoom: 1.15,
-        minZoom: 0.35,
-      }).then(() => {
-        // Do not persist this camera — selecting a node is a look-at, not a new saved view.
+      void Promise.resolve(setViewport(next, { duration: 280 })).then(() => {
         window.setTimeout(() => {
           programmaticViewportRef.current = false
         }, 50)
       })
     },
-    [fitView, getNodes]
+    [getNodes, setViewport, storeApi]
   )
 
   useEffect(() => {
@@ -1363,8 +1445,9 @@ function FlowCanvasInner({
             // so the inspector-selected node or edge is always the one removed.
             deleteKeyCode={null}
             colorMode={theme}
-            defaultViewport={savedViewport ?? undefined}
-            fitView={!savedViewport}
+            defaultViewport={restoreFocusNodeId ? undefined : (savedViewport ?? undefined)}
+            fitView={false}
+            onInit={() => applyViewportRestore()}
             fitViewOptions={FIT_VIEW_OPTIONS}
             minZoom={0.2}
             maxZoom={2}
