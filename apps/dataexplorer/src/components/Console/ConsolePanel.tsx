@@ -11,6 +11,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@4d/ui'
+import { useVirtualizer } from '@tanstack/react-virtual'
 import { Binary, Braces, ChevronsDownUp, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from '~/i18n'
@@ -46,6 +47,18 @@ export function ConsolePanel({
     filter === 'all' ? entries : entries.filter((entry) => entry.level === filter)
   const lastEntryId = filteredEntries[filteredEntries.length - 1]?.id
   const hasEntries = filteredEntries.length > 0
+  const estimatedRowSize = mobile ? 48 : 24
+
+  const rowVirtualizer = useVirtualizer({
+    count: filteredEntries.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => estimatedRowSize,
+    overscan: 10,
+    getItemKey: (index) => `${filteredEntries[index]?.id ?? index}:${viewEpoch}`,
+  })
+
+  const virtualRows = rowVirtualizer.getVirtualItems()
+  const totalSize = rowVirtualizer.getTotalSize()
 
   const decodeToggleLabel = showDecodedUrls
     ? t('console.showEncodedUrl')
@@ -56,11 +69,9 @@ export function ConsolePanel({
   }
 
   useEffect(() => {
-    if (lastEntryId && stickToBottomRef.current) {
-      const scrollElement = scrollRef.current
-      if (scrollElement) scrollElement.scrollTop = scrollElement.scrollHeight
-    }
-  }, [lastEntryId])
+    if (!lastEntryId || !stickToBottomRef.current || filteredEntries.length === 0) return
+    rowVirtualizer.scrollToIndex(filteredEntries.length - 1, { align: 'end' })
+  }, [filteredEntries.length, lastEntryId, rowVirtualizer])
 
   return (
     <section
@@ -202,18 +213,32 @@ export function ConsolePanel({
       <div
         ref={scrollRef}
         data-console-scroll=""
-        className="min-h-0 flex-1 overflow-auto"
+        className="min-h-0 flex-1 overflow-auto bg-background"
         onScroll={(event) => {
           const element = event.currentTarget
           stickToBottomRef.current =
-            element.scrollHeight - element.scrollTop - element.clientHeight < 24
+            element.scrollHeight - element.scrollTop - element.clientHeight < 48
         }}
         aria-live="polite"
       >
         {filteredEntries.length > 0 ? (
-          filteredEntries.map((entry) => (
-            <LogEntry key={`${entry.id}:${viewEpoch}`} entry={entry} />
-          ))
+          <div className="relative w-full" style={{ height: totalSize }}>
+            {virtualRows.map((virtualRow) => {
+              const entry = filteredEntries[virtualRow.index]
+              if (!entry) return null
+              return (
+                <div
+                  key={virtualRow.key}
+                  data-index={virtualRow.index}
+                  ref={rowVirtualizer.measureElement}
+                  className="absolute top-0 left-0 w-full"
+                  style={{ transform: `translateY(${virtualRow.start}px)` }}
+                >
+                  <LogEntry entry={entry} />
+                </div>
+              )
+            })}
+          </div>
         ) : (
           <ConsoleEmptyState
             hasEntries={entries.length > 0}
