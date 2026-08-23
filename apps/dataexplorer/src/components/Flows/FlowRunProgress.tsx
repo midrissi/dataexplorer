@@ -71,11 +71,11 @@ export function FlowRunProgress({
   return (
     <JobProgress
       className={cn(compact && '[&_.job-progress__content]:max-w-48', className)}
+      spinning={inFlight}
       icon={
         <Icon
           className={cn(
             'size-3.5',
-            inFlight && 'animate-spin',
             atBreakpoint && 'fill-red-500/80 text-red-600 dark:text-red-400'
           )}
           aria-hidden

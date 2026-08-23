@@ -79,6 +79,8 @@ export function getSettingsConfigurationSnapshot() {
     defaultEditMode: store.defaultEditMode,
     sidebarViewMode: store.sidebarViewMode,
     pageSize: store.pageSize,
+    createEntitiesBatchSize: store.createEntitiesBatchSize,
+    createEntitiesMediaChunk: store.createEntitiesMediaChunk,
     activeShortcutPreset: store.activeShortcutPreset,
     codeEditorPrefs: store.codeEditorPrefs,
     dataclassCustomizations: store.dataclassCustomizations,

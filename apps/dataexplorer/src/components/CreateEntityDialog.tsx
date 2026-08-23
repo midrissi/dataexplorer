@@ -27,8 +27,9 @@ import {
   MAX_CREATE_COUNT,
 } from '~/components/CreateEntityDialogOptions'
 import {
-  CreateEntityProgress,
-  type CreateEntityProgressState,
+  CreateEntityProgressLive,
+  createCreateEntityProgressStore,
+  useCreateEntityProgressPusher,
 } from '~/components/CreateEntityProgress'
 import { EntityForm, type EntityFormHandle } from '~/components/EntityForm'
 import { useEditorLabels, useTranslation } from '~/i18n'
@@ -100,8 +101,14 @@ export function CreateEntityDialog({
   const defaultEditMode = useDefaultEditMode()
   const formRef = useRef<EntityFormHandle>(null)
   const abortRef = useRef<AbortController | null>(null)
+  const progressStoreRef = useRef(createCreateEntityProgressStore())
+  const progressStore = progressStoreRef.current
+  const {
+    push: pushProgress,
+    flush: flushProgress,
+    clear: clearProgress,
+  } = useCreateEntityProgressPusher(progressStore)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [progress, setProgress] = useState<CreateEntityProgressState | null>(null)
   const [canSubmit, setCanSubmit] = useState(true)
   const [afterCreate, setAfterCreate] = useState<AfterCreateMode>('close')
   const [createCount, setCreateCount] = useState(1)
@@ -134,9 +141,9 @@ export function CreateEntityDialog({
     } else {
       abortRef.current?.abort()
       abortRef.current = null
-      setProgress(null)
+      clearProgress()
     }
-  }, [open, initialData, defaultEditMode, mobile])
+  }, [open, initialData, defaultEditMode, mobile, clearProgress])
 
   useEffect(() => {
     if (createSuccessShownAt === null) return
@@ -170,7 +177,7 @@ export function CreateEntityDialog({
       let created = 0
       const controller = new AbortController()
       abortRef.current = controller
-      setProgress(
+      progressStore.set(
         shouldEmpty
           ? { phase: 'emptying' }
           : { phase: times > 1 ? 'preparing' : 'creating', current: 0, total: times }
@@ -181,11 +188,12 @@ export function CreateEntityDialog({
           count: times,
           emptyBeforeInsert: shouldEmpty,
           signal: controller.signal,
-          onProgress: (current, total, phase) => setProgress({ phase, current, total }),
+          onProgress: (current, total, phase) => pushProgress({ phase, current, total }),
         })
         if (controller.signal.aborted) return
         created = times
-        setProgress({ phase: 'refreshing' })
+        flushProgress()
+        progressStore.set({ phase: 'refreshing' })
         await onRefresh?.()
         toast({
           title:
@@ -207,7 +215,7 @@ export function CreateEntityDialog({
         throw err
       } finally {
         if (abortRef.current === controller) abortRef.current = null
-        setProgress(null)
+        clearProgress()
       }
       setLastCreatedCount(created)
 
@@ -236,6 +244,10 @@ export function CreateEntityDialog({
       onClose,
       onRefresh,
       onSubmit,
+      progressStore,
+      pushProgress,
+      flushProgress,
+      clearProgress,
       t,
       toast,
     ]
@@ -564,13 +576,11 @@ export function CreateEntityDialog({
       />
       <div className={cn('flex w-full items-center gap-2', mobile && 'flex-col-reverse')}>
         <div className="min-w-0 flex-1">
-          {progress ? (
-            <CreateEntityProgress
-              progress={progress}
-              dataclassName={dataclassName}
-              onCancel={() => abortRef.current?.abort()}
-            />
-          ) : null}
+          <CreateEntityProgressLive
+            store={progressStore}
+            dataclassName={dataclassName}
+            onCancel={() => abortRef.current?.abort()}
+          />
         </div>
         <div className={cn('flex shrink-0 justify-end gap-2', mobile && 'w-full')}>
           <Button

@@ -180,6 +180,12 @@ export const settings = {
     consoleLimit: 'Limite de la console',
     consoleLimitHelp:
       'Conserver les N dernières entrées du panneau Console. Les plus anciennes sont abandonnées.',
+    createEntitiesBatchSize: 'Taille des lots de création',
+    createEntitiesBatchSizeHelp:
+      'Nombre d’enregistrements envoyés par appel REST de création sans champs image ou blob (1–2000).',
+    createEntitiesMediaChunk: 'Taille des lots médias',
+    createEntitiesMediaChunkHelp:
+      'Nombre d’enregistrements préparés et assignés ensemble lorsque des images ou blobs nécessitent $upload (1–2000). Plus grand = moins d’ensembles d’entités ; trop grand peut expirer.',
     save: 'Enregistrer',
     aiSetup: 'Configuration IA',
     aiSetupDescription:

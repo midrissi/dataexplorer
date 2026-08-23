@@ -35,7 +35,7 @@ export function buildSettingsTools(): AssistantToolHandler[] {
       definition: {
         name: '@settings/update',
         description:
-          'Update a settings preference by key: defaultViewMode, defaultEntityViewMode, defaultEditMode, sidebarViewMode, pageSize, language.',
+          'Update a settings preference by key: defaultViewMode, defaultEntityViewMode, defaultEditMode, sidebarViewMode, pageSize, createEntitiesBatchSize, createEntitiesMediaChunk, language.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -75,6 +75,12 @@ export function buildSettingsTools(): AssistantToolHandler[] {
             break
           case 'pageSize':
             store.setPageSize(Number(args.value))
+            break
+          case 'createEntitiesBatchSize':
+            store.setCreateEntitiesBatchSize(Number(args.value))
+            break
+          case 'createEntitiesMediaChunk':
+            store.setCreateEntitiesMediaChunk(Number(args.value))
             break
           case 'language':
             if (args.value !== 'en' && args.value !== 'fr' && args.value !== 'es') {

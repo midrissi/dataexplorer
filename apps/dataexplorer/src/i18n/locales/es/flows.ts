@@ -64,6 +64,7 @@ export const flows = {
     outlineSelectNode: 'Seleccionar {name}',
     outlineSelectedCount: '{count} seleccionados',
     outlineDeleteSelected: 'Eliminar',
+    outlineEnableAll: 'Activar todo',
     inspector: 'Inspector',
     block: 'Bloque',
     portsSection: 'Puertos',

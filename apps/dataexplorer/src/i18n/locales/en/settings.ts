@@ -175,6 +175,12 @@ export const settings = {
       'Keep the last N entries in the Flows Log tab across runs. Older entries are dropped.',
     consoleLimit: 'Console limit',
     consoleLimitHelp: 'Keep the last N entries in the Console panel. Older entries are dropped.',
+    createEntitiesBatchSize: 'Create batch size',
+    createEntitiesBatchSizeHelp:
+      'Records sent in each REST create call when the dataclass has no image or blob fields (1–2000).',
+    createEntitiesMediaChunk: 'Create media batch size',
+    createEntitiesMediaChunkHelp:
+      'Records prepared and assigned together when picture or blob fields need $upload (1–2000). Larger values mean fewer entity sets; too large can time out.',
     save: 'Save',
     aiSetup: 'AI setup',
     aiSetupDescription:

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { useAssistantLlmConfigured } from '~/hooks/useAssistantLlmConfigured'
 import { useTranslation } from '~/i18n'
 import { ensureFlowBoundaries } from '~/lib/flows/boundaries'
+import { enableFlowNodes, patchFlowNodeFlags } from '~/lib/flows/outline-node-flags'
 import type { FlowNode, FlowNodeType } from '~/lib/flows/types'
 import {
   clampFlowsDockHeight,
@@ -349,6 +350,12 @@ export function FlowsWorkspace() {
                   edges={doc.edges}
                   selectedNodeId={selectedNodeId}
                   onSelectNode={(id) => selectAndFocusNode(id, true)}
+                  onPatchNodeFlags={(nodeId, patch) => {
+                    updateSelectedFlow((d) => patchFlowNodeFlags(d, nodeId, patch))
+                  }}
+                  onEnableNodes={(nodeIds) => {
+                    updateSelectedFlow((d) => enableFlowNodes(d, nodeIds))
+                  }}
                   onDeleteNodes={(nodeIds) => {
                     const remove = new Set(
                       nodeIds.filter((id) => {

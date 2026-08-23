@@ -210,6 +210,15 @@ describe('store/settings', () => {
       expect(useSettingsStore.getState().flowLogsLimit).toBe(75)
     })
 
+    it('setCreateEntitiesBatchSize and setCreateEntitiesMediaChunk clamp chunk sizes', () => {
+      useSettingsStore.getState().setCreateEntitiesBatchSize(0)
+      expect(useSettingsStore.getState().createEntitiesBatchSize).toBe(1)
+      useSettingsStore.getState().setCreateEntitiesMediaChunk(5000)
+      expect(useSettingsStore.getState().createEntitiesMediaChunk).toBe(2000)
+      useSettingsStore.getState().setCreateEntitiesMediaChunk(100)
+      expect(useSettingsStore.getState().createEntitiesMediaChunk).toBe(100)
+    })
+
     it('setSidebarCollapsed updates state', () => {
       useSettingsStore.getState().setSidebarCollapsed(true)
       expect(useSettingsStore.getState().sidebarCollapsed).toBe(true)

@@ -42,7 +42,8 @@ export function EntityIoAnonymizeProgress({
   return (
     <JobProgress
       className={className}
-      icon={<Icon className={indeterminate ? 'size-3.5 animate-spin' : 'size-3.5'} />}
+      spinning={indeterminate}
+      icon={<Icon className="size-3.5" />}
       label={
         uploading ? (
           <>
