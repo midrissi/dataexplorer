@@ -96,7 +96,7 @@
         ],
         "config": {
           "dataClass": "Address",
-          "count": 10,
+          "count": 100,
           "zip": [],
           "fields": {
             "address_l1": "{{$faker.location.streetAddress}}",
@@ -385,10 +385,10 @@
     }
   ],
   "viewport": {
-    "x": -290,
-    "y": 192.5,
+    "x": -352,
+    "y": 123.5,
     "zoom": 1.15
   },
   "variables": [],
-  "updatedAt": "2026-08-23T18:29:00.428Z"
+  "updatedAt": "2026-08-23T18:34:20.322Z"
 }

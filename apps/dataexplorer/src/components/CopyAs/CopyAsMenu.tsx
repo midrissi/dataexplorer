@@ -5,6 +5,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   Tooltip,
   TooltipContent,
@@ -46,6 +47,14 @@ export function CopyAsMenu({
 
   const stopRowToggle = (event: ReactMouseEvent) => {
     event.stopPropagation()
+  }
+
+  const copyUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(getRequest().url)
+    } catch {
+      // Clipboard can throw in locked-down / non-secure contexts.
+    }
   }
 
   const copyFormat = async (format: CopyAsFormatId) => {
@@ -97,6 +106,16 @@ export function CopyAsMenu({
         <DropdownMenuLabel className="text-[10px] text-muted-foreground uppercase tracking-wide">
           {t('copyAs.menu')}
         </DropdownMenuLabel>
+        <DropdownMenuItem
+          className="gap-2"
+          onClick={(event) => {
+            event.stopPropagation()
+            void copyUrl()
+          }}
+        >
+          {t('copyAs.copyUrl')}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         {COPY_AS_FORMATS.map((format) => (
           <DropdownMenuItem
             key={format.id}

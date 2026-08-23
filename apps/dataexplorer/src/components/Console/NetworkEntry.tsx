@@ -26,6 +26,7 @@ import {
   isFailedNetwork,
   isPendingNetwork,
   networkMethodToneClass,
+  networkUrlTree,
   pathNeedsUrlDecode,
   splitNetworkUrl,
 } from '~/lib/console-format'
@@ -393,6 +394,12 @@ export function NetworkEntry({
               onToggle={toggleAllSections}
             />
           </div>
+          <ObjectTree
+            key={`${sectionsEpoch}-url`}
+            label={t('console.requestUrl')}
+            value={networkUrlTree(details.url)}
+            defaultOpen={sectionsExpanded}
+          />
           {queryParams ? (
             <ObjectTree
               key={`${sectionsEpoch}-query`}

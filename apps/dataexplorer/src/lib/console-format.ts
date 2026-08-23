@@ -27,6 +27,13 @@ export function splitNetworkUrl(url: string): { origin: string; pathWithQuery: s
   }
 }
 
+/** Object-tree payload for a request URL (`href` is always the full string). */
+export function networkUrlTree(url: string): Record<string, string> {
+  const { origin, pathWithQuery } = splitNetworkUrl(url)
+  if (!origin) return { href: url }
+  return { href: url, origin, path: pathWithQuery }
+}
+
 const PCT_ENCODED = /%[0-9A-Fa-f]{2}/
 
 /** True when the path+query still contains percent-encoded octets. */
