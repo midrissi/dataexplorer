@@ -1,4 +1,4 @@
-import { isExpressionCode } from '~/lib/terminal/execute-snippet'
+import { isExpressionCode } from '~/lib/is-expression-code'
 import { isNodeResult } from './ports'
 import type { FlowRunState } from './types'
 

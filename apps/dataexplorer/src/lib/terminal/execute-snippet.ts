@@ -2,7 +2,10 @@ import { formatThrownError } from '~/lib/api'
 import { consoleService } from '~/lib/console'
 import { getEnvFaker, resolveEnvTemplates } from '~/lib/env'
 import { getActiveEnvMap } from '~/lib/env/runtime'
+import { isExpressionCode } from '~/lib/is-expression-code'
 import { type AppApi, createAppApi } from './create-app'
+
+export { isExpressionCode }
 
 export type TerminalLogLevel = 'log' | 'info' | 'warn' | 'error'
 
@@ -25,24 +28,6 @@ export type ExecuteSnippetFailure = {
 }
 
 export type ExecuteSnippetResult = ExecuteSnippetSuccess | ExecuteSnippetFailure
-
-/**
- * True when `code` can be parsed as a single expression (safe to `return (code)`).
- */
-export function isExpressionCode(code: string): boolean {
-  const trimmed = code.trim()
-  if (!trimmed) return false
-  try {
-    // AsyncFunction so top-level `await` expressions parse.
-    const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor as new (
-      ...args: string[]
-    ) => unknown
-    new AsyncFunction(`"use strict"; return (${trimmed})`)
-    return true
-  } catch {
-    return false
-  }
-}
 
 function wrapSource(code: string): string {
   const trimmed = code.trim()

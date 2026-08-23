@@ -540,6 +540,55 @@ describe('runFlowDocument', () => {
     expect(logs.some((m) => m.includes('0') && m.includes('1') && m.includes('2'))).toBe(true)
   })
 
+  test('for loop collect:false emits iteration count on done', async () => {
+    const doc: FlowDocument = {
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id: 't-for-nocollect',
+      name: 'for-nocollect',
+      updatedAt: new Date().toISOString(),
+      nodes: [
+        {
+          id: 's',
+          type: 'manual',
+          position: { x: 0, y: 0 },
+          data: { name: 'Start', config: {} },
+        },
+        {
+          id: 'loop',
+          type: 'for',
+          position: { x: 0, y: 40 },
+          data: { name: 'for', config: { source: '[1,2,3]', collect: false } },
+        },
+        {
+          id: 'log',
+          type: 'log',
+          position: { x: 200, y: 40 },
+          data: { name: 'log', config: { message: '{{item}}' } },
+        },
+      ],
+      edges: [
+        { id: 'e1', source: 's', target: 'loop' },
+        { id: 'e2', source: 'loop', target: 'log', sourceHandle: 'item', targetHandle: 'in' },
+      ],
+    }
+    const outputs: Record<string, unknown> = {}
+    const result = await runFlowDocument(
+      doc,
+      {
+        invokeIo: async (req) => ({ id: req.id ?? '1', ok: true }),
+        onProgress: (p) => {
+          if (p.nodeOutputs) Object.assign(outputs, p.nodeOutputs)
+        },
+        onLog: () => {},
+        control: createRunnerControl(),
+      },
+      { runId: 'run-for-nc' }
+    )
+    expect(result.status).toBe('done')
+    const loopOut = outputs.loop as { done?: { iterations: number } }
+    expect(loopOut.done).toEqual({ iterations: 3 })
+  })
+
   test('for loop exposes index and source items during iteration', async () => {
     const doc: FlowDocument = {
       schemaVersion: FLOW_SCHEMA_VERSION,

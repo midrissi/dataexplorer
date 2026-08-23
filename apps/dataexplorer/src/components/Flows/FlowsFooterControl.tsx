@@ -243,7 +243,7 @@ export function FlowsFooterControl() {
               completed: run.completed,
               total: run.total,
             })}
-            labelKey={`${run.status}-${run.completed}-${run.total}`}
+            labelKey={run.status}
             ariaLabel={label}
             current={fillCurrent}
             total={run.total}

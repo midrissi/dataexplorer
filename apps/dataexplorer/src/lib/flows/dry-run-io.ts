@@ -23,6 +23,8 @@ export function isMutatingFlowIoKind(
 
 const SAMPLE_ROWS = 3
 const MAX_SCALAR_KEYS = 16
+/** Keep a bounded window in shadow so VeryBig dry-run does not retain every stub. */
+export const DRY_RUN_SHADOW_CAP = 5000
 
 export type DryRunTotals = {
   create: number
@@ -38,6 +40,7 @@ export type DryRunLogFn = (message: string, data?: unknown) => void
 /** Per-run in-memory dataclasses that were purged or created in this dry run. */
 export class DryRunShadow {
   private readonly classes = new Map<string, Record<string, unknown>[]>()
+  private readonly totals = new Map<string, number>()
 
   has(dataClass: string): boolean {
     return this.classes.has(dataClass.trim())
@@ -47,19 +50,38 @@ export class DryRunShadow {
     return this.classes.get(dataClass.trim()) ?? []
   }
 
+  count(dataClass: string): number {
+    const key = dataClass.trim()
+    return this.totals.get(key) ?? this.get(key).length
+  }
+
   set(dataClass: string, entities: Record<string, unknown>[]): void {
-    this.classes.set(dataClass.trim(), entities)
+    const key = dataClass.trim()
+    this.classes.set(key, entities)
+    this.totals.set(key, entities.length)
   }
 
   append(dataClass: string, entities: Record<string, unknown>[]): void {
     const key = dataClass.trim()
     const prev = this.classes.get(key) ?? []
-    this.classes.set(key, prev.concat(entities))
+    const nextTotal = (this.totals.get(key) ?? prev.length) + entities.length
+    this.totals.set(key, nextTotal)
+    if (prev.length >= DRY_RUN_SHADOW_CAP) return
+    const room = DRY_RUN_SHADOW_CAP - prev.length
+    for (let i = 0; i < entities.length && i < room; i++) {
+      prev.push(entities[i] as Record<string, unknown>)
+    }
+    this.classes.set(key, prev)
+  }
+
+  addToCount(dataClass: string, n: number): void {
+    const key = dataClass.trim()
+    this.totals.set(key, this.count(key) + n)
   }
 
   existingCounts(): Record<string, number> {
     const out: Record<string, number> = {}
-    for (const [name, rows] of this.classes) out[name] = rows.length
+    for (const [name, rows] of this.classes) out[name] = this.totals.get(name) ?? rows.length
     return out
   }
 
@@ -140,14 +162,16 @@ export function stubCreatedEntities(
 export function shadowQueryResult(
   dataClass: string,
   entities: Record<string, unknown>[],
-  payload: Record<string, unknown>
+  payload: Record<string, unknown>,
+  totalOverride?: number
 ): Record<string, unknown> {
   const top = Math.max(1, Number(payload.top) || 100)
   const page = Math.max(1, Number(payload.page) || 1)
   const pageSize = Number(payload.pageSize) || top
   const limitRaw = Number(payload.limit)
-  const limit = Number.isFinite(limitRaw) && limitRaw > 0 ? limitRaw : entities.length
-  const sliced = entities.slice(0, limit)
+  const total = totalOverride ?? entities.length
+  const limit = Number.isFinite(limitRaw) && limitRaw > 0 ? limitRaw : total
+  const sliced = entities.slice(0, Math.min(limit, entities.length))
   const start = (page - 1) * top
   const pageRows = sliced.slice(start, start + (payload.pageSize != null ? pageSize : top))
   const stamped = stampEntitiesWithDataclass(pageRows, dataClass)
@@ -158,9 +182,9 @@ export function shadowQueryResult(
     pagination: {
       page,
       limit: top,
-      total: sliced.length,
-      totalPages: sliced.length > 0 ? Math.ceil(sliced.length / top) : 0,
-      hasNext: start + pageRows.length < sliced.length,
+      total,
+      totalPages: total > 0 ? Math.ceil(total / top) : 0,
+      hasNext: start + pageRows.length < total && start + pageRows.length < entities.length,
       hasPrev: page > 1,
     },
     entitySetId: '',
@@ -172,17 +196,19 @@ export function shadowQueryResult(
 function createRowsFromPayload(payload: Record<string, unknown>): {
   dataClass: string
   rows: Record<string, unknown>[]
+  reportedCount: number
 } {
   const dataClass = String(payload.dataClass ?? '').trim()
   const entitiesRaw = payload.entities
   if (Array.isArray(entitiesRaw)) {
     const rows = entitiesRaw.filter(isPlainRecord)
-    return { dataClass, rows }
+    return { dataClass, rows, reportedCount: rows.length }
   }
   const fields = isPlainRecord(payload.fields) ? payload.fields : {}
   const count = Math.max(1, Number(payload.count) || 1)
-  const rows = Array.from({ length: count }, () => ({ ...fields }))
-  return { dataClass, rows }
+  const materialize = Math.min(count, DRY_RUN_SHADOW_CAP)
+  const rows = Array.from({ length: materialize }, () => ({ ...fields }))
+  return { dataClass, rows, reportedCount: count }
 }
 
 function asEntitiesFromUnknown(value: unknown): Record<string, unknown>[] {
@@ -229,7 +255,12 @@ export async function handleDryRunIo(
     if (kind === 'query' || kind === 'fetchAllEntities') {
       const dataClass = String(payload.dataClass ?? payload.dataclass ?? '').trim()
       if (dataClass && shadow.has(dataClass)) {
-        const result = shadowQueryResult(dataClass, shadow.get(dataClass), payload)
+        const result = shadowQueryResult(
+          dataClass,
+          shadow.get(dataClass),
+          payload,
+          shadow.count(dataClass)
+        )
         const count = Array.isArray(result.entities) ? result.entities.length : 0
         log(`[dry-run] would read ${count} ${dataClass} (shadow)`, {
           ...dryRunLogData('read', {
@@ -306,21 +337,33 @@ export async function handleDryRunIo(
     }
 
     if (kind === 'create') {
-      const { dataClass, rows } = createRowsFromPayload(payload)
+      const { dataClass, rows, reportedCount } = createRowsFromPayload(payload)
       const start = nextStubIndex(rows.length)
       const entities = stubCreatedEntities(dataClass, rows, start)
-      if (dataClass) shadow.append(dataClass, entities)
-      totals.create += entities.length
+      if (dataClass) {
+        shadow.append(dataClass, entities)
+        if (reportedCount > entities.length) {
+          shadow.addToCount(dataClass, reportedCount - entities.length)
+        }
+      }
+      totals.create += reportedCount
       log(
-        `[dry-run] would create ${entities.length} ${dataClass}`,
+        `[dry-run] would create ${reportedCount} ${dataClass}`,
         dryRunLogData('create', {
           dataClass,
           ...previewEntityRows(entities),
+          count: reportedCount,
         })
       )
       const result = {
         ...buildCreatedEntitySelectionPayload(dataClass, entities as { id: unknown }[]),
+        count: reportedCount,
         dryRun: true,
+      }
+      result.pagination = {
+        ...result.pagination,
+        total: reportedCount,
+        totalPages: reportedCount > 0 ? 1 : 0,
       }
       return { id, ok: true, result }
     }
@@ -375,7 +418,7 @@ export async function handleDryRunIo(
       for (const dataClass of dataClasses) {
         let count: number | null = null
         if (shadow.has(dataClass)) {
-          count = shadow.get(dataClass).length
+          count = shadow.count(dataClass)
         } else if (countEntities && mode !== 'entitySet') {
           count = await countEntities(dataClass, mode === 'query' ? filter : undefined)
         }
@@ -405,6 +448,15 @@ export async function handleDryRunIo(
           count: total,
           results,
         },
+      }
+    }
+
+    if (kind === 'llm') {
+      log('[dry-run] would call LLM (skipped)', dryRunLogData('method', { methodName: 'llm' }))
+      return {
+        id,
+        ok: true,
+        result: '',
       }
     }
 

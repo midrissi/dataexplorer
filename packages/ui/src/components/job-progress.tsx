@@ -13,6 +13,7 @@ export type JobProgressProps = {
   onCancel?: () => void
   cancelLabel?: string
   className?: string
+  /** When this changes, replay the label enter animation (phase changes only). */
   labelKey?: string | number
   ariaLabel?: string
 }
@@ -29,13 +30,14 @@ export function JobProgress({
   labelKey,
   ariaLabel,
 }: JobProgressProps) {
-  const percent = total > 0 ? Math.min((current / total) * 100, 100) : 0
-  const sweeping = indeterminate || total <= 0
+  const safeTotal = Number.isFinite(total) ? Math.max(0, total) : 0
+  const safeCurrent = Number.isFinite(current) ? Math.max(0, current) : 0
+  const percent = safeTotal > 0 ? Math.min((safeCurrent / safeTotal) * 100, 100) : 0
+  const sweeping = indeterminate || safeTotal <= 0
 
   return (
     <output
       className={cn('job-progress', className)}
-      aria-live="polite"
       aria-busy="true"
       aria-label={ariaLabel ?? (typeof label === 'string' ? label : undefined)}
     >
@@ -45,7 +47,12 @@ export function JobProgress({
         </span>
       ) : null}
       <span className="job-progress__content">
-        <span key={labelKey} className="job-progress__label">
+        <span
+          key={labelKey}
+          className="job-progress__label"
+          aria-live="polite"
+          aria-atomic="false"
+        >
           {label}
         </span>
         <span

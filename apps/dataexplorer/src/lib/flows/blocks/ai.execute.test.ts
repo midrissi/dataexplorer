@@ -42,7 +42,11 @@ describe('ai block execute', () => {
         resolveStr: (s) => s.replace('{{vars.name}}', 'Mohamed'),
         evaluateBindings: () => ({}),
         host: {
-          invokeIo: async () => ({ id: '1', ok: true, result: null }),
+          invokeIo: async (request) => {
+            expect(request.kind).toBe('llm')
+            expect(request.payload.userMessage).toBe('Hello Mohamed')
+            return { id: '1', ok: true, result: '{"ok":true}' }
+          },
           control: {
             waitIfPaused: async () => 'continue' as const,
             isStopRequested: () => false,

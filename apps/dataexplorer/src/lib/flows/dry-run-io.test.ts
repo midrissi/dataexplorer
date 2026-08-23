@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import { createEmptyFlowDocument } from './document'
 import {
+  DRY_RUN_SHADOW_CAP,
   DryRunShadow,
   emptyDryRunTotals,
   formatDryRunSummary,
@@ -246,5 +247,25 @@ describe('dry-run-io', () => {
     expect(logs.some((m) => m.includes('nothing will be written'))).toBe(true)
     expect(logs.some((m) => m.includes('would create 1 Car'))).toBe(true)
     expect(logs.some((m) => m.includes('[dry-run] summary:'))).toBe(true)
+  })
+
+  test('create with large count caps shadow but reports full count', async () => {
+    const shadow = new DryRunShadow()
+    const totals = emptyDryRunTotals()
+    const res = await handleDryRunIo(
+      req('create', { dataClass: 'Customer', fields: { n: 1 }, count: DRY_RUN_SHADOW_CAP + 50 }),
+      {
+        shadow,
+        totals,
+        log: () => {},
+        realIo: async (r) => ({ id: r.id, ok: true }),
+        nextStubIndex: () => 0,
+      }
+    )
+    expect(res.ok).toBe(true)
+    expect((res.result as { count: number }).count).toBe(DRY_RUN_SHADOW_CAP + 50)
+    expect(shadow.get('Customer').length).toBe(DRY_RUN_SHADOW_CAP)
+    expect(shadow.count('Customer')).toBe(DRY_RUN_SHADOW_CAP + 50)
+    expect(totals.create).toBe(DRY_RUN_SHADOW_CAP + 50)
   })
 })

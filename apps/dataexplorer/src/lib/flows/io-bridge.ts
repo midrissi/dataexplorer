@@ -153,15 +153,20 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
         if (rows.length === 0) {
           return { dataclass: dataClass, created: true, count: 0, entities: [] }
         }
-        return api.createManyEntities(dataClass, rows)
+        return api.createManyEntities(dataClass, rows, {
+          skipMedia: Boolean(payload.skipMedia),
+        })
       }
       const fields = (payload.fields as Record<string, unknown>) ?? {}
       const count = Math.max(1, Number(payload.count) || 1)
       if (count === 1) {
         return api.createEntity(dataClass, fields)
       }
-      const rows = Array.from({ length: count }, () => ({ ...fields }))
-      return api.createManyEntities(dataClass, rows)
+      return api.createManyEntities(dataClass, [], {
+        template: fields,
+        count,
+        skipMedia: Boolean(payload.skipMedia),
+      })
     }
     case 'update': {
       const dataClass = String(payload.dataClass ?? '')
@@ -556,6 +561,27 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
         out = out.replaceAll(`{{${k}}}`, v).replaceAll(`{{env.${k}}}`, v)
       }
       return out
+    }
+    case 'llm': {
+      const { LlmNotConfiguredError, requestLlmCompletion } = await import('@4djs/assistant/core')
+      const { CLOUD_LLM_OFFLINE_ERROR, isAssistantLlmConfigured, isCloudLlmOffline } =
+        await import('~/lib/assistant-llm-configured')
+      if (!isAssistantLlmConfigured()) {
+        throw new LlmNotConfiguredError('Configure an LLM provider in Settings to run AI blocks.')
+      }
+      if (isCloudLlmOffline()) {
+        throw new Error(CLOUD_LLM_OFFLINE_ERROR)
+      }
+      const userMessage = String(payload.userMessage ?? '').trim()
+      if (!userMessage) throw new Error('AI block prompt is empty')
+      const systemPrompt = String(payload.systemPrompt ?? '').trim()
+      const model = String(payload.model ?? '').trim() || undefined
+      const completion = await requestLlmCompletion({
+        messages: [{ role: 'user', content: userMessage }],
+        systemPrompt: systemPrompt || undefined,
+        model,
+      })
+      return (completion.content ?? '').trim()
     }
     default:
       throw new Error(`Unknown I/O kind: ${kind}`)

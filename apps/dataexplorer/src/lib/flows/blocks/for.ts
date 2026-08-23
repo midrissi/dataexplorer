@@ -164,6 +164,8 @@ export const forBlock: FlowBlockDefinition = {
             getTimingSnapshot: ctx.getTimingSnapshot,
           }
           const sourceItems = await resolveForItems(node, execCtx, inbound)
+          const cfg = asConfig<ForConfig>(node)
+          const collect = cfg.collect !== false
           const mapped: unknown[] = []
 
           ctx.emit('items', sourceItems)
@@ -179,16 +181,22 @@ export const forBlock: FlowBlockDefinition = {
 
             if (waiters) {
               const values = await waiters
-              mapped.push(values.length === 1 ? values[0] : values)
-            } else {
+              if (collect) mapped.push(values.length === 1 ? values[0] : values)
+            } else if (collect) {
               mapped.push(sourceItems[i])
             }
           }
 
           ctx.setItem(undefined)
           ctx.setIndex(0)
-          ctx.emit('items', mapped)
-          ctx.emit('done', mapped)
+          if (collect) {
+            ctx.emit('items', mapped)
+            ctx.emit('done', mapped)
+          } else {
+            const summary = { iterations: sourceItems.length }
+            ctx.emit('items', summary)
+            ctx.emit('done', summary)
+          }
         }),
         finalize(() => ctx.complete())
       )
