@@ -65,13 +65,14 @@ export async function listTrustedDir(
 
 export async function statTrustedPath(path: string): Promise<TrustedFolderStat> {
   const fs = getTrustedFolderFsAPI()
-  if (!fs?.statPath) {
+  const statPath = fs?.statPath
+  if (!statPath) {
     throw new TrustedFolderError('unavailable', 'Trusted folders require the desktop app')
   }
   return withTrustedFileIoLog(
     'STAT',
     path,
-    () => coalesceStatPath(path, (p) => fs.statPath?.(p)),
+    () => coalesceStatPath(path, statPath),
     (info) => ({
       sizeBytes: info.size,
     })
