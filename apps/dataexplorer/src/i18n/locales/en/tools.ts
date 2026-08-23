@@ -3,6 +3,7 @@
 export const tools = {
   copyAs: {
     menu: 'Copy as',
+    copyUrl: 'Full URL',
     formats: {
       fourDHttpRequest: '4D - HTTPRequest',
       fourDHttpRequestClassic: '4D - HTTP Request',
@@ -83,6 +84,7 @@ export const tools = {
     copyLine: 'Copy line',
     copied: 'Copied',
     requestHeaders: 'Request Headers',
+    requestUrl: 'URL',
     queryParams: 'Query Params',
     requestBody: 'Request Body',
     responseHeaders: 'Response Headers',

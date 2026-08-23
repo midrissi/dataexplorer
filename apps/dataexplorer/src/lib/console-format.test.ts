@@ -7,6 +7,7 @@ import {
   formatDecodedPathWithQuery,
   formatDecodedUrl,
   networkMethodToneClass,
+  networkUrlTree,
   pathNeedsUrlDecode,
   splitNetworkUrl,
 } from './console-format'
@@ -71,6 +72,20 @@ describe('splitNetworkUrl', () => {
       origin: '',
       pathWithQuery: '/rest/Person?$filter=1',
     })
+  })
+})
+
+describe('networkUrlTree', () => {
+  it('splits origin and path when the URL is absolute', () => {
+    expect(networkUrlTree('https://api.example.com/rest/Address?$top=50')).toEqual({
+      href: 'https://api.example.com/rest/Address?$top=50',
+      origin: 'https://api.example.com',
+      path: '/rest/Address?$top=50',
+    })
+  })
+
+  it('keeps href only when the URL has no origin', () => {
+    expect(networkUrlTree('/rest/Address')).toEqual({ href: '/rest/Address' })
   })
 })
 
