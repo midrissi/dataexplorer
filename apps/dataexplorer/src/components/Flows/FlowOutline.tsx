@@ -1,12 +1,14 @@
 import { Button, Checkbox, cn, Input, ScrollArea, useConfirm } from '@4d/ui'
-import { Search, Trash2 } from 'lucide-react'
+import { Power, Search, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from '~/i18n'
 import { isFlowBoundaryNode } from '~/lib/flows/boundaries'
-import { FLOW_NODE_ACCENT, flowNodeTypeLabelKey, getFlowNodeIcon } from '~/lib/flows/node-meta'
+import { flowNodeTypeLabelKey } from '~/lib/flows/node-meta'
+import type { FlowNodeFlagPatch } from '~/lib/flows/outline-node-flags'
 import { sortFlowNodesByLinkOrder } from '~/lib/flows/outline-order'
 import type { FlowEdge, FlowNode } from '~/lib/flows/types'
 import { isMobileShell } from '~/lib/platform'
+import { FlowOutlineRow } from './FlowOutlineRow'
 
 function nodeMatchesQuery(node: FlowNode, query: string, typeLabel: string): boolean {
   if (!query) return true
@@ -30,12 +32,16 @@ export function FlowOutline({
   selectedNodeId,
   onSelect,
   onDeleteNodes,
+  onPatchNodeFlags,
+  onEnableNodes,
 }: {
   nodes: FlowNode[]
   edges?: FlowEdge[]
   selectedNodeId: string | null
   onSelect: (nodeId: string) => void
   onDeleteNodes?: (nodeIds: string[]) => void
+  onPatchNodeFlags?: (nodeId: string, patch: FlowNodeFlagPatch) => void
+  onEnableNodes?: (nodeIds: string[]) => void
 }) {
   const { t } = useTranslation()
   const mobile = isMobileShell()
@@ -93,6 +99,12 @@ export function FlowOutline({
   const selectionActive = checkedRemovable.length > 0
   const showChecks = Boolean(onDeleteNodes) && (mobile || selectionActive || revealChecks)
 
+  const disabledFilteredIds = useMemo(
+    () => filtered.filter((n) => n.data.disabled).map((n) => n.id),
+    [filtered]
+  )
+  const canEnableAll = Boolean(onEnableNodes) && disabledFilteredIds.length > 0
+
   const toggleChecked = (nodeId: string, next: boolean) => {
     setCheckedIds((prev) => {
       const copy = new Set(prev)
@@ -137,6 +149,7 @@ export function FlowOutline({
     mobile ? 'h-8 w-8' : 'h-6 w-6'
   )
   const rowPadClass = 'px-1.5'
+  const showToolbar = Boolean(onDeleteNodes) && removableFiltered.length > 0
 
   const listBody =
     filtered.length === 0 ? (
@@ -151,87 +164,26 @@ export function FlowOutline({
           if (!selectionActive) setRevealChecks(false)
         }}
       >
-        {filtered.map((node) => {
-          const Icon = getFlowNodeIcon(node.type)
-          const accent = FLOW_NODE_ACCENT[node.type]
-          const typeLabel = t(flowNodeTypeLabelKey(node.type))
-          const selected = node.id === selectedNodeId
-          const title = node.data.name.trim() || node.id
-          const removable = isRemovableOutlineNode(node)
-          const checked = checkedIds.has(node.id)
-          const showCheckbox = showChecks && removable
-          return (
-            <li key={node.id}>
-              <div
-                className={cn(
-                  'group flex w-full items-center gap-2 rounded-sm text-left transition-colors',
-                  rowPadClass,
-                  mobile ? 'min-h-11 py-1.5' : 'py-1',
-                  selected
-                    ? 'bg-primary/12 text-foreground'
-                    : 'text-foreground/90 hover:bg-muted/55'
-                )}
-              >
-                {showCheckbox ? (
-                  <span className={leadingClass}>
-                    <Checkbox
-                      checked={checked}
-                      onCheckedChange={(v) => toggleChecked(node.id, v === true)}
-                      aria-label={t('flows.outlineSelectNode', { name: title })}
-                      onPointerEnter={() => setRevealChecks(true)}
-                    />
-                  </span>
-                ) : onDeleteNodes && removable ? (
-                  <button
-                    type="button"
-                    aria-label={t('flows.outlineSelectNode', { name: title })}
-                    className={cn(
-                      leadingClass,
-                      'rounded border text-muted-foreground',
-                      accent.chip,
-                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-                    )}
-                    onPointerEnter={() => setRevealChecks(true)}
-                    onFocus={() => setRevealChecks(true)}
-                    onClick={(e) => {
-                      e.preventDefault()
-                      setRevealChecks(true)
-                      toggleChecked(node.id, true)
-                    }}
-                  >
-                    <Icon className="h-3.5 w-3.5" aria-hidden />
-                  </button>
-                ) : (
-                  <span
-                    className={cn(
-                      leadingClass,
-                      'rounded border text-muted-foreground',
-                      accent.chip
-                    )}
-                    aria-hidden
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                  </span>
-                )}
-                <button
-                  type="button"
-                  aria-current={selected ? 'true' : undefined}
-                  className={cn(
-                    'flex min-w-0 flex-1 flex-col py-0.5 text-left',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-                  )}
-                  onClick={() => onSelect(node.id)}
-                >
-                  <span className="block truncate font-medium text-xs leading-4">{title}</span>
-                  <span className="block truncate font-mono text-[11px] text-muted-foreground leading-4">
-                    {node.id}
-                    <span className="text-muted-foreground/70"> · {typeLabel}</span>
-                  </span>
-                </button>
-              </div>
-            </li>
-          )
-        })}
+        {filtered.map((node) => (
+          <li key={node.id}>
+            <FlowOutlineRow
+              node={node}
+              selected={node.id === selectedNodeId}
+              removable={isRemovableOutlineNode(node)}
+              checked={checkedIds.has(node.id)}
+              showCheckbox={showChecks && isRemovableOutlineNode(node)}
+              canSelectForDelete={Boolean(onDeleteNodes)}
+              leadingClass={leadingClass}
+              rowPadClass={rowPadClass}
+              onSelect={() => onSelect(node.id)}
+              onToggleChecked={(next) => toggleChecked(node.id, next)}
+              onRevealChecks={() => setRevealChecks(true)}
+              onPatchFlags={
+                onPatchNodeFlags ? (patch) => onPatchNodeFlags(node.id, patch) : undefined
+              }
+            />
+          </li>
+        ))}
       </ul>
     )
 
@@ -252,8 +204,8 @@ export function FlowOutline({
             className={cn('pl-7 text-xs', mobile ? 'h-9' : 'h-8')}
           />
         </div>
-        {onDeleteNodes && removableFiltered.length > 0 ? (
-          <div className={cn('flex items-center gap-2', rowPadClass, mobile && 'min-h-9')}>
+        {showToolbar ? (
+          <div className={cn('flex items-center gap-1.5', rowPadClass, mobile && 'min-h-9')}>
             <span className={leadingClass}>
               <Checkbox
                 checked={selectAllState}
@@ -270,6 +222,17 @@ export function FlowOutline({
               type="button"
               variant="ghost"
               size="sm"
+              className={cn('shrink-0 gap-1 text-[11px]', mobile ? 'min-h-8 px-2' : 'h-7 px-1.5')}
+              disabled={!canEnableAll}
+              onClick={() => onEnableNodes?.(disabledFilteredIds)}
+            >
+              <Power className="h-3 w-3" aria-hidden />
+              {t('flows.outlineEnableAll')}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
               className={cn(
                 'shrink-0 gap-1 text-[11px] text-destructive hover:bg-destructive/10 hover:text-destructive',
                 mobile ? 'min-h-8 px-2' : 'h-7 px-1.5'
@@ -279,6 +242,20 @@ export function FlowOutline({
             >
               <Trash2 className="h-3 w-3" aria-hidden />
               {t('flows.outlineDeleteSelected')}
+            </Button>
+          </div>
+        ) : onEnableNodes && filtered.length > 0 ? (
+          <div className={cn('flex items-center justify-end', rowPadClass)}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className={cn('gap-1 text-[11px]', mobile ? 'min-h-8 px-2' : 'h-7 px-1.5')}
+              disabled={!canEnableAll}
+              onClick={() => onEnableNodes(disabledFilteredIds)}
+            >
+              <Power className="h-3 w-3" aria-hidden />
+              {t('flows.outlineEnableAll')}
             </Button>
           </div>
         ) : null}

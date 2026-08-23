@@ -86,6 +86,8 @@ On a Generate block, **Zip from parent lists** copies a sequential value onto ea
 
 When zip is set, **count** follows that list length. Two zip columns must be the same length (for example staff addresses and repeated companies).
 
+Wire **one** inbound edge into a Generate `in` port. Extra edges from an earlier parent (for example companies → staff addresses **and** Repeat each → staff addresses) overwrite the input: the last edge in the graph can run Generate **before** Repeat each finishes, so zip lists mismatch (often length 1 vs N).
+
 Use zip when each parent must get a **deterministic** number of children. Use <code v-pre>{{$pick\|from:ds.Parent.ID}}</code> only when a **random** FK from the pool is enough (counts per parent will be uneven).
 
 ### Repeat each

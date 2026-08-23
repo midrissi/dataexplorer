@@ -10,6 +10,11 @@ import {
   parseToolPattern,
 } from '~/assistant/tool-catalog'
 import {
+  CREATE_ENTITIES_BATCH_SIZE,
+  CREATE_ENTITIES_MEDIA_CHUNK,
+  clampCreateEntitiesChunk,
+} from '~/lib/api/constants'
+import {
   clampLogRetentionLimit,
   DEFAULT_LOG_RETENTION_LIMIT,
   setActiveConsoleLimit,
@@ -206,6 +211,7 @@ const createSettingsStorage = () =>
               (es.treatZeroRelationKeyAsNull as boolean) ??
               DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
             ...logTogglesFrom(es),
+            ...createEntitiesChunkFrom(es),
             flowLogsLimit: clampLogRetentionLimit(es.flowLogsLimit, DEFAULT_SETTINGS.flowLogsLimit),
             consoleLimit: clampLogRetentionLimit(es.consoleLimit, DEFAULT_SETTINGS.consoleLimit),
             sidebarCollapsed: (es.sidebarCollapsed as boolean) ?? DEFAULT_SETTINGS.sidebarCollapsed,
@@ -295,6 +301,7 @@ const createSettingsStorage = () =>
           treatZeroRelationKeyAsNull:
             state.treatZeroRelationKeyAsNull ?? DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
           ...logTogglesFrom(state),
+          ...createEntitiesChunkFrom(state),
           flowLogsLimit: clampLogRetentionLimit(
             state.flowLogsLimit,
             DEFAULT_SETTINGS.flowLogsLimit
@@ -747,6 +754,10 @@ export type ProfileSettings = {
   flowLogsLimit: number
   /** Keep at most this many Console panel entries. */
   consoleLimit: number
+  /** REST `$method=entityset` body size when bulk-creating without media. */
+  createEntitiesBatchSize: number
+  /** Prepare+assign this many entities at a time when image/blob fields need `$upload`. */
+  createEntitiesMediaChunk: number
   sidebarCollapsed: boolean
   assistantOpen: boolean
   consoleOpen: boolean
@@ -803,6 +814,8 @@ export type SettingsState = {
 
   /** Max retained Console panel entries. */
   consoleLimit: number
+  createEntitiesBatchSize: number
+  createEntitiesMediaChunk: number
 
   // Sidebar collapsed state
   sidebarCollapsed: boolean
@@ -871,6 +884,8 @@ export type SettingsState = {
   setLogConsole: (value: boolean) => void
   setFlowLogsLimit: (value: number) => void
   setConsoleLimit: (value: number) => void
+  setCreateEntitiesBatchSize: (value: number) => void
+  setCreateEntitiesMediaChunk: (value: number) => void
   setSidebarCollapsed: (collapsed: boolean) => void
   toggleSidebarCollapsed: () => void
   setAssistantOpen: (open: boolean) => void
@@ -2317,6 +2332,22 @@ function logTogglesFrom(source: {
   }
 }
 
+function createEntitiesChunkFrom(
+  source: object
+): Pick<ProfileSettings, 'createEntitiesBatchSize' | 'createEntitiesMediaChunk'> {
+  const rec = source as Record<string, unknown>
+  return {
+    createEntitiesBatchSize: clampCreateEntitiesChunk(
+      rec.createEntitiesBatchSize,
+      CREATE_ENTITIES_BATCH_SIZE
+    ),
+    createEntitiesMediaChunk: clampCreateEntitiesChunk(
+      rec.createEntitiesMediaChunk,
+      CREATE_ENTITIES_MEDIA_CHUNK
+    ),
+  }
+}
+
 const DEFAULT_SETTINGS: ProfileSettings = {
   version: DEFAULT_PROFILE_PREFS.version,
   theme: DEFAULT_PROFILE_PREFS.theme,
@@ -2332,6 +2363,8 @@ const DEFAULT_SETTINGS: ProfileSettings = {
   logConsole: true,
   flowLogsLimit: DEFAULT_LOG_RETENTION_LIMIT,
   consoleLimit: DEFAULT_LOG_RETENTION_LIMIT,
+  createEntitiesBatchSize: CREATE_ENTITIES_BATCH_SIZE,
+  createEntitiesMediaChunk: CREATE_ENTITIES_MEDIA_CHUNK,
   sidebarCollapsed: false,
   assistantOpen: false,
   consoleOpen: false,
@@ -2399,6 +2432,7 @@ function normalizeImportedProfile(
       treatZeroRelationKeyAsNull:
         (s.treatZeroRelationKeyAsNull as boolean) ?? DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
       ...logTogglesFrom(s),
+      ...createEntitiesChunkFrom(s),
       flowLogsLimit: clampLogRetentionLimit(s.flowLogsLimit, DEFAULT_SETTINGS.flowLogsLimit),
       consoleLimit: clampLogRetentionLimit(s.consoleLimit, DEFAULT_SETTINGS.consoleLimit),
       sidebarCollapsed: (s.sidebarCollapsed as boolean) ?? DEFAULT_SETTINGS.sidebarCollapsed,
@@ -2485,6 +2519,14 @@ export const useSettingsStore = create<SettingsState>()(
           set({ consoleLimit })
           void import('~/store/console').then((m) => m.trimConsoleEntries(consoleLimit))
         },
+        setCreateEntitiesBatchSize: (value) =>
+          set({
+            createEntitiesBatchSize: clampCreateEntitiesChunk(value, CREATE_ENTITIES_BATCH_SIZE),
+          }),
+        setCreateEntitiesMediaChunk: (value) =>
+          set({
+            createEntitiesMediaChunk: clampCreateEntitiesChunk(value, CREATE_ENTITIES_MEDIA_CHUNK),
+          }),
         setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
         toggleSidebarCollapsed: () => set({ sidebarCollapsed: !get().sidebarCollapsed }),
         setAssistantOpen: (open) => set({ assistantOpen: open }),
@@ -2807,6 +2849,8 @@ export const useSettingsStore = create<SettingsState>()(
             logConsole: state.logConsole,
             flowLogsLimit: state.flowLogsLimit,
             consoleLimit: state.consoleLimit,
+            createEntitiesBatchSize: state.createEntitiesBatchSize,
+            createEntitiesMediaChunk: state.createEntitiesMediaChunk,
             sidebarCollapsed: state.sidebarCollapsed,
             assistantOpen: state.assistantOpen,
             consoleOpen: state.consoleOpen,
@@ -2867,6 +2911,8 @@ export const useSettingsStore = create<SettingsState>()(
             logConsole,
             flowLogsLimit,
             consoleLimit,
+            createEntitiesBatchSize,
+            createEntitiesMediaChunk,
             sidebarCollapsed,
             assistantOpen,
             consoleOpen,
@@ -2898,6 +2944,8 @@ export const useSettingsStore = create<SettingsState>()(
                 logConsole,
                 flowLogsLimit,
                 consoleLimit,
+                createEntitiesBatchSize,
+                createEntitiesMediaChunk,
                 sidebarCollapsed,
                 assistantOpen,
                 consoleOpen,
@@ -2940,6 +2988,7 @@ export const useSettingsStore = create<SettingsState>()(
                 settings.consoleLimit,
                 DEFAULT_SETTINGS.consoleLimit
               ),
+              ...createEntitiesChunkFrom(settings),
               sidebarCollapsed: settings.sidebarCollapsed ?? DEFAULT_SETTINGS.sidebarCollapsed,
               assistantOpen: settings.assistantOpen ?? DEFAULT_SETTINGS.assistantOpen,
               consoleOpen: settings.consoleOpen ?? DEFAULT_SETTINGS.consoleOpen,
@@ -3231,6 +3280,7 @@ export const useSettingsStore = create<SettingsState>()(
               persisted.consoleLimit,
               DEFAULT_SETTINGS.consoleLimit
             ),
+            ...createEntitiesChunkFrom(persisted),
             // Restore dock open state (console vs terminal) after reload.
             consoleOpen:
               typeof persisted.consoleOpen === 'boolean'

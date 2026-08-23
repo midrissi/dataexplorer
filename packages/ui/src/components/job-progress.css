@@ -3,7 +3,6 @@
   min-width: 0;
   align-items: center;
   gap: 0.5rem;
-  animation: job-progress-enter 180ms ease-out;
 }
 
 .job-progress__icon {
@@ -17,6 +16,14 @@
   border-radius: 0.375rem;
   background: color-mix(in oklch, var(--primary) 10%, transparent);
   color: var(--primary);
+}
+
+.job-progress__icon--busy > svg {
+  animation: job-progress-spin 0.8s linear infinite;
+}
+
+.job-progress__cancel svg {
+  animation: none;
 }
 
 .job-progress__content {
@@ -37,6 +44,9 @@
   line-height: 1;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.job-progress__label--enter {
   animation: job-progress-label 180ms ease-out;
 }
 
@@ -68,14 +78,9 @@
   animation: job-progress-sweep 1.4s ease-in-out infinite;
 }
 
-@keyframes job-progress-enter {
-  from {
-    opacity: 0;
-    transform: translateY(0.25rem);
-  }
+@keyframes job-progress-spin {
   to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: rotate(360deg);
   }
 }
 
@@ -100,8 +105,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .job-progress,
-  .job-progress__label,
+  .job-progress__icon--busy > svg,
+  .job-progress__label--enter,
   .job-progress__fill {
     animation: none;
     transition: none;

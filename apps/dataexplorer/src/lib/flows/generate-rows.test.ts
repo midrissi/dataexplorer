@@ -42,7 +42,15 @@ describe('zip generate rows', () => {
     )
     expect(col.values).toEqual([10, 11, '12'])
     const rows = buildGenerateEntities({ name: '{{$faker.company.name}}' }, 3, [col])
-    expect(rows.map((row) => row.address)).toEqual([10, 11, '12'])
+    expect(rows.map((row) => row.address)).toEqual([{ __KEY: 10 }, { __KEY: 11 }, { __KEY: '12' }])
+  })
+
+  test('keeps scalar values on storage FK fields', () => {
+    const rows = buildGenerateEntities({}, 2, [
+      { field: 'address_id', values: [1, 2] },
+      { field: 'comp_id', values: [9, 9] },
+    ])
+    expect(rows[0]).toEqual({ address_id: 1, comp_id: 9 })
   })
 
   test('reads ID from __KEY when ID is missing', () => {

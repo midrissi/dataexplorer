@@ -138,6 +138,10 @@ export function SettingsPage() {
     setFlowLogsLimit,
     consoleLimit,
     setConsoleLimit,
+    createEntitiesBatchSize,
+    setCreateEntitiesBatchSize,
+    createEntitiesMediaChunk,
+    setCreateEntitiesMediaChunk,
     defaultViewMode,
     setDefaultViewMode,
     defaultEntityViewMode,
@@ -1798,6 +1802,36 @@ export function SettingsPage() {
                         onChange={(e) => setConsoleLimit(Number(e.target.value))}
                         className={cn(mobile ? 'h-11' : 'h-6')}
                         aria-label={t('settings.consoleLimit')}
+                      />
+                    </SettingsField>
+                    <SettingsField
+                      label={t('settings.createEntitiesBatchSize')}
+                      description={t('settings.createEntitiesBatchSizeHelp')}
+                    >
+                      <Input
+                        type="number"
+                        min={1}
+                        max={2000}
+                        step={1}
+                        value={createEntitiesBatchSize}
+                        onChange={(e) => setCreateEntitiesBatchSize(Number(e.target.value))}
+                        className={cn(mobile ? 'h-11' : 'h-6')}
+                        aria-label={t('settings.createEntitiesBatchSize')}
+                      />
+                    </SettingsField>
+                    <SettingsField
+                      label={t('settings.createEntitiesMediaChunk')}
+                      description={t('settings.createEntitiesMediaChunkHelp')}
+                    >
+                      <Input
+                        type="number"
+                        min={1}
+                        max={2000}
+                        step={1}
+                        value={createEntitiesMediaChunk}
+                        onChange={(e) => setCreateEntitiesMediaChunk(Number(e.target.value))}
+                        className={cn(mobile ? 'h-11' : 'h-6')}
+                        aria-label={t('settings.createEntitiesMediaChunk')}
                       />
                     </SettingsField>
                   </div>

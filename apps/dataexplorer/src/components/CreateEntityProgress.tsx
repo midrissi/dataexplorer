@@ -1,5 +1,6 @@
 import { JobProgress, JobProgressCount } from '@4d/ui'
 import { Loader2, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import { memo, useCallback, useRef, useSyncExternalStore } from 'react'
 import { useTranslation } from '~/i18n'
 
 export type CreateEntityProgressState = {
@@ -8,7 +9,48 @@ export type CreateEntityProgressState = {
   total?: number
 }
 
-export function CreateEntityProgress({
+export type CreateEntityProgressStore = {
+  getSnapshot: () => CreateEntityProgressState | null
+  subscribe: (listener: () => void) => () => void
+  set: (next: CreateEntityProgressState | null) => void
+}
+
+/** Store so bulk-create progress can update without re-rendering the dialog form. */
+export function createCreateEntityProgressStore(): CreateEntityProgressStore {
+  let value: CreateEntityProgressState | null = null
+  const listeners = new Set<() => void>()
+  return {
+    getSnapshot: () => value,
+    subscribe: (listener) => {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    },
+    set: (next) => {
+      value = next
+      for (const listener of listeners) listener()
+    },
+  }
+}
+
+export function CreateEntityProgressLive({
+  store,
+  dataclassName,
+  onCancel,
+}: {
+  store: CreateEntityProgressStore
+  dataclassName: string
+  onCancel?: () => void
+}) {
+  const progress = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
+  if (!progress) return null
+  return (
+    <CreateEntityProgress progress={progress} dataclassName={dataclassName} onCancel={onCancel} />
+  )
+}
+
+export const CreateEntityProgress = memo(function CreateEntityProgress({
   progress,
   dataclassName,
   className,
@@ -31,10 +73,6 @@ export function CreateEntityProgress({
         : progress.phase === 'creating'
           ? t('createEntity.progressCreating')
           : t('createEntity.progressRefreshing')
-  const ariaLabel =
-    indeterminate || total <= 0
-      ? shortLabel
-      : t('createEntity.progressWithCount', { label: shortLabel, current, total })
   const Icon =
     progress.phase === 'emptying'
       ? Trash2
@@ -43,17 +81,13 @@ export function CreateEntityProgress({
         : progress.phase === 'preparing'
           ? Loader2
           : Plus
+  const spinning = progress.phase === 'preparing' || progress.phase === 'refreshing'
 
   return (
     <JobProgress
       className={className}
-      icon={
-        <Icon
-          className={
-            indeterminate || progress.phase === 'preparing' ? 'size-3.5 animate-spin' : 'size-3.5'
-          }
-        />
-      }
+      spinning={spinning}
+      icon={<Icon className="size-3.5" />}
       label={
         indeterminate ? (
           shortLabel
@@ -67,7 +101,7 @@ export function CreateEntityProgress({
         )
       }
       labelKey={progress.phase}
-      ariaLabel={ariaLabel}
+      ariaLabel={shortLabel}
       current={current}
       total={total}
       indeterminate={indeterminate}
@@ -75,4 +109,45 @@ export function CreateEntityProgress({
       cancelLabel={t('createEntity.cancel')}
     />
   )
+})
+
+/** Coalesce bulk progress callbacks to one store write per animation frame. */
+export function useCreateEntityProgressPusher(store: CreateEntityProgressStore) {
+  const rafRef = useRef(0)
+  const pendingRef = useRef<CreateEntityProgressState | null>(null)
+
+  const flush = useCallback(() => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current)
+      rafRef.current = 0
+    }
+    const pending = pendingRef.current
+    pendingRef.current = null
+    if (pending) store.set(pending)
+  }, [store])
+
+  const clear = useCallback(() => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current)
+      rafRef.current = 0
+    }
+    pendingRef.current = null
+    store.set(null)
+  }, [store])
+
+  const push = useCallback(
+    (next: CreateEntityProgressState) => {
+      pendingRef.current = next
+      if (rafRef.current) return
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = 0
+        const queued = pendingRef.current
+        pendingRef.current = null
+        if (queued) store.set(queued)
+      })
+    },
+    [store]
+  )
+
+  return { push, flush, clear }
 }

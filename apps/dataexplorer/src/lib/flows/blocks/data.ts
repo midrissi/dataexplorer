@@ -1,5 +1,4 @@
 import { Eraser, List, type LucideIcon, Pencil, PlusCircle, Sparkles } from 'lucide-react'
-import { CREATE_ENTITIES_BATCH_SIZE } from '~/lib/api/constants'
 import { buildGenerateEntities, prepareGenerateFields, resolveZipValues } from '../generate-rows'
 import { wrapMultiOutput, wrapSingleOutput } from '../ports'
 import { resolvePurgeDataClasses, resolvePurgeMode } from '../purge-config'
@@ -141,7 +140,8 @@ function buildCreateManyEntities(
   if (zipCols.length > 0) {
     const len = zipCols[0]?.values.length ?? 0
     if (len === 0 || zipCols.some((col) => col.values.length !== len)) {
-      throw new Error('generate zip columns must be the same non-empty length')
+      const detail = zipCols.map((col) => `${col.field}: ${col.values.length}`).join(', ')
+      throw new Error(`generate zip columns must be the same non-empty length (${detail})`)
     }
     return buildGenerateEntities(fields, len, zipCols)
   }
@@ -149,43 +149,17 @@ function buildCreateManyEntities(
   return buildGenerateEntities(fields, count, [])
 }
 
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return value != null && typeof value === 'object' && !Array.isArray(value)
-}
-
 async function invokeCreateEntities(
   ctx: FlowBlockExecCtx,
   dataClass: string,
   entities: Record<string, unknown>[]
 ): Promise<unknown> {
-  const host = ctx.host
-  if (entities.length <= CREATE_ENTITIES_BATCH_SIZE) {
-    const res = await host.invokeIo({
-      kind: 'create',
-      payload: { dataClass, entities },
-    })
-    if (!res.ok) throw new Error(res.error ?? 'Create failed')
-    return res.result
-  }
-  const merged: Record<string, unknown>[] = []
-  let last: Record<string, unknown> | null = null
-  for (let offset = 0; offset < entities.length; offset += CREATE_ENTITIES_BATCH_SIZE) {
-    const slice = entities.slice(offset, offset + CREATE_ENTITIES_BATCH_SIZE)
-    const res = await host.invokeIo({
-      kind: 'create',
-      payload: { dataClass, entities: slice },
-    })
-    if (!res.ok) throw new Error(res.error ?? 'Create failed')
-    if (isPlainRecord(res.result)) {
-      last = res.result
-      const rows = Array.isArray(res.result.entities) ? res.result.entities : []
-      for (const row of rows) {
-        if (isPlainRecord(row)) merged.push(row)
-      }
-    }
-  }
-  if (!last) return { dataclass: dataClass, created: true, count: 0, entities: [] }
-  return { ...last, entities: merged, count: merged.length }
+  const res = await ctx.host.invokeIo({
+    kind: 'create',
+    payload: { dataClass, entities },
+  })
+  if (!res.ok) throw new Error(res.error ?? 'Create failed')
+  return res.result
 }
 
 async function executeCreateOrGenerate(

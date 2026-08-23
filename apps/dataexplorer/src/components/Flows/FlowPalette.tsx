@@ -2,6 +2,7 @@ import { cn, SegmentedControl, type SegmentedControlOption, TooltipProvider } fr
 import { ListTree, Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from '~/i18n'
+import type { FlowNodeFlagPatch } from '~/lib/flows/outline-node-flags'
 import type { FlowEdge, FlowNode, FlowNodeType } from '~/lib/flows/types'
 import { isMobileShell } from '~/lib/platform'
 import { FlowOutline } from './FlowOutline'
@@ -16,6 +17,8 @@ export function FlowPalette({
   selectedNodeId = null,
   onSelectNode,
   onDeleteNodes,
+  onPatchNodeFlags,
+  onEnableNodes,
 }: {
   onAdd: (type: FlowNodeType) => void
   nodes?: FlowNode[]
@@ -23,6 +26,8 @@ export function FlowPalette({
   selectedNodeId?: string | null
   onSelectNode?: (nodeId: string) => void
   onDeleteNodes?: (nodeIds: string[]) => void
+  onPatchNodeFlags?: (nodeId: string, patch: FlowNodeFlagPatch) => void
+  onEnableNodes?: (nodeIds: string[]) => void
 }) {
   const { t } = useTranslation()
   const mobile = isMobileShell()
@@ -59,6 +64,8 @@ export function FlowPalette({
       selectedNodeId={selectedNodeId}
       onSelect={(id) => onSelectNode?.(id)}
       onDeleteNodes={onDeleteNodes}
+      onPatchNodeFlags={onPatchNodeFlags}
+      onEnableNodes={onEnableNodes}
     />
   )
   const add = <FlowPaletteAdd onAdd={onAdd} />
@@ -101,7 +108,7 @@ export function FlowPalette({
       ) : (
         <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden sm:flex-row">
           <section
-            className="flex max-h-40 min-h-0 w-full shrink-0 flex-col overflow-hidden border-border/60 border-b sm:max-h-none sm:w-64 sm:border-r sm:border-b-0"
+            className="flex max-h-40 min-h-0 w-full shrink-0 flex-col overflow-hidden border-border/60 border-b sm:max-h-none sm:w-80 sm:border-r sm:border-b-0"
             aria-label={t('flows.outline')}
           >
             <div className="flex h-8 shrink-0 items-center gap-1.5 border-border/50 border-b px-2">

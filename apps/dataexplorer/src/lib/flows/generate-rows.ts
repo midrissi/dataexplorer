@@ -53,6 +53,15 @@ export function resolveZipValues(
   return { field, values: list.map((row) => entityAttr(row, attr)) }
 }
 
+/** 4D REST relatedEntity wants `{ __KEY }`; storage FKs (`address_id`, `ID_agency`) stay scalar. */
+export function wrapZipFkValue(field: string, value: unknown): unknown {
+  if (value == null || typeof value === 'object') return value
+  if (/_id$/i.test(field) || /^ID_/i.test(field) || field === 'ID' || field === '__KEY') {
+    return value
+  }
+  return { __KEY: value }
+}
+
 export function buildGenerateEntities(
   fields: Record<string, unknown>,
   count: number,
@@ -62,7 +71,7 @@ export function buildGenerateEntities(
   return Array.from({ length: n }, (_, i) => {
     const row: Record<string, unknown> = { ...fields }
     for (const col of zip) {
-      if (i < col.values.length) row[col.field] = col.values[i]
+      if (i < col.values.length) row[col.field] = wrapZipFkValue(col.field, col.values[i])
     }
     return row
   })

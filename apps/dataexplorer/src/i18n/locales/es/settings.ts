@@ -178,6 +178,12 @@ export const settings = {
     consoleLimit: 'Límite de la consola',
     consoleLimitHelp:
       'Conservar las últimas N entradas del panel Consola. Las más antiguas se descartan.',
+    createEntitiesBatchSize: 'Tamaño de lote al crear',
+    createEntitiesBatchSizeHelp:
+      'Registros enviados en cada llamada REST de creación cuando no hay campos de imagen o blob (1–2000).',
+    createEntitiesMediaChunk: 'Tamaño de lote de medios',
+    createEntitiesMediaChunkHelp:
+      'Registros preparados y asignados juntos cuando imagen o blob necesitan $upload (1–2000). Un valor mayor genera menos conjuntos de entidades; demasiado grande puede agotar el tiempo de espera.',
     save: 'Guardar',
     aiSetup: 'Configuración de IA',
     aiSetupDescription:

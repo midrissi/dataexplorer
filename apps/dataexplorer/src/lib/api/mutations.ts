@@ -11,6 +11,7 @@ import { coerceEntityDataBySchema } from '~/lib/env/coerce-entity-data'
 import { getActiveEnvMap } from '~/lib/env/runtime'
 import { buildEntityThis } from '~/lib/env/this-context-builders'
 import { prepareBulkEntities } from '~/lib/generate/bulk-generate'
+import { useSettingsStore } from '~/store/settings'
 
 import { getDataclassSchema } from './catalog'
 import { client } from './client'
@@ -20,6 +21,7 @@ import {
   CREATE_ENTITIES_PREPARE_YIELD,
   type CreatedEntityRow,
   type CreateManyEntitiesOptions,
+  clampCreateEntitiesChunk,
   type EntityQueryParams,
 } from './constants'
 import {
@@ -33,6 +35,14 @@ import { buildDataclassQuery } from './query'
 
 function throwIfAborted(signal?: AbortSignal) {
   if (signal?.aborted) throw new DOMException('Request cancelled', 'AbortError')
+}
+
+function resolveCreateEntitiesChunkSize(needsMedia: boolean): number {
+  const { createEntitiesBatchSize, createEntitiesMediaChunk } = useSettingsStore.getState()
+  return clampCreateEntitiesChunk(
+    needsMedia ? createEntitiesMediaChunk : createEntitiesBatchSize,
+    needsMedia ? CREATE_ENTITIES_MEDIA_CHUNK : CREATE_ENTITIES_BATCH_SIZE
+  )
 }
 
 function toCreatedRows(
@@ -301,7 +311,7 @@ export async function createManyEntities(
         attributes: schema.attributes ?? [],
       },
       {
-        chunkSize: needsMedia ? CREATE_ENTITIES_MEDIA_CHUNK : CREATE_ENTITIES_BATCH_SIZE,
+        chunkSize: resolveCreateEntitiesChunkSize(needsMedia),
         signal: options?.signal,
         onProgress: (current, progressTotal) =>
           options?.onProgress?.(current, progressTotal, 'preparing'),
@@ -382,9 +392,10 @@ export async function updateManyEntities(
 ) {
   const results = []
   const batchSets: Array<{ id: string; uri: string }> = []
+  const batchSize = resolveCreateEntitiesChunkSize(false)
   try {
-    for (let offset = 0; offset < entities.length; offset += CREATE_ENTITIES_BATCH_SIZE) {
-      const chunk = entities.slice(offset, offset + CREATE_ENTITIES_BATCH_SIZE)
+    for (let offset = 0; offset < entities.length; offset += batchSize) {
+      const chunk = entities.slice(offset, offset + batchSize)
       const updated = await client.dataclass(dataclassName).updateMany(chunk)
       results.push(...updated.entities)
       if (updated.entitySet.id) {

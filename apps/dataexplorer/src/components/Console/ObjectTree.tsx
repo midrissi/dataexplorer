@@ -3,12 +3,10 @@ import {
   Braces,
   Brackets,
   Calendar,
-  Check,
   ChevronRight,
   ChevronsDownUp,
   ChevronsUpDown,
   CircleDot,
-  Copy,
   FunctionSquare,
   Hash,
   Link2,
@@ -21,8 +19,14 @@ import { lazy, type ReactNode, Suspense, useMemo, useState } from 'react'
 import { isDecodedBinaryObject } from '~/components/DecodedBinary/types'
 import { TriStateIconButton } from '~/components/TriStateIconButton'
 import { useTranslation } from '~/i18n'
+import {
+  type JsonTreePathSegment,
+  jsonTreeChildSegment,
+  jsonTreePathFromRootLabel,
+} from '~/lib/json-tree-path'
 import { isObjectTreeTooLarge } from '~/lib/object-tree-size'
 import { isPrivateBinaryObject, PRIVATE_BINARY_OBJECT_KEY } from '~/lib/private-binary-object'
+import { ObjectTreeCopyMenu } from './ObjectTreeCopyMenu'
 
 const BinaryObjectViewer = lazy(() =>
   import('~/components/BinaryObjectViewer').then((m) => ({ default: m.BinaryObjectViewer }))
@@ -36,6 +40,7 @@ const DecodedBinaryPanel = lazy(() =>
 type ObjectTreeProps = {
   value: unknown
   label?: string
+  path?: readonly JsonTreePathSegment[]
   depth?: number
   ancestors?: ReadonlySet<object>
   defaultOpen?: boolean
@@ -186,37 +191,6 @@ function entriesFor(value: object): Array<[string, unknown]> {
   }
 }
 
-function copyText(value: unknown): string {
-  try {
-    return typeof value === 'string' ? value : (JSON.stringify(value, null, 2) ?? String(value))
-  } catch {
-    return String(value)
-  }
-}
-
-function CopyButton({ value }: { value: unknown }) {
-  const { t } = useTranslation()
-  const [copied, setCopied] = useState(false)
-
-  return (
-    <button
-      type="button"
-      className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover/row:opacity-100"
-      onClick={(event) => {
-        event.stopPropagation()
-        void navigator.clipboard.writeText(copyText(value)).then(() => {
-          setCopied(true)
-          window.setTimeout(() => setCopied(false), 1200)
-        })
-      }}
-      aria-label={copied ? t('console.copied') : t('console.copyValue')}
-      title={copied ? t('console.copied') : t('console.copyValue')}
-    >
-      {copied ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
-    </button>
-  )
-}
-
 function TreeRow({
   expandable,
   open,
@@ -225,6 +199,7 @@ function TreeRow({
   label,
   children,
   value,
+  path,
   gutter = true,
 }: {
   expandable?: boolean
@@ -234,6 +209,7 @@ function TreeRow({
   label?: string
   children: ReactNode
   value: unknown
+  path: readonly JsonTreePathSegment[]
   /** When false, skip the chevron column + kind icon (terminal scrollback alignment). */
   gutter?: boolean
 }) {
@@ -278,7 +254,7 @@ function TreeRow({
           <span className="min-w-0 truncate">{children}</span>
         </span>
       )}
-      <CopyButton value={value} />
+      <ObjectTreeCopyMenu value={value} path={expandable ? [] : path} />
     </div>
   )
 }
@@ -296,7 +272,7 @@ export function ConsoleValue({
   }
   const display = primitiveValue(value)
   return (
-    <TreeRow kind={kindOf(value)} value={value} gutter={gutter}>
+    <TreeRow kind={kindOf(value)} value={value} path={[]} gutter={gutter}>
       <span className={display.className}>{display.text}</span>
     </TreeRow>
   )
@@ -305,6 +281,7 @@ export function ConsoleValue({
 export function ObjectTree({
   value,
   label,
+  path,
   depth = 0,
   ancestors = new Set(),
   defaultOpen = false,
@@ -312,12 +289,13 @@ export function ObjectTree({
 }: ObjectTreeProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(defaultOpen)
+  const nodePath = path ?? jsonTreePathFromRootLabel(label)
 
   if (value === null || typeof value !== 'object') {
     const display = primitiveValue(value)
     return (
       <div className={cn(depth > 0 && 'ml-2 border-border/40 border-l pl-1.5')}>
-        <TreeRow kind={kindOf(value)} label={label} value={value} gutter={gutter}>
+        <TreeRow kind={kindOf(value)} label={label} value={value} path={nodePath} gutter={gutter}>
           <span className={display.className}>{display.text}</span>
         </TreeRow>
       </div>
@@ -335,7 +313,7 @@ export function ObjectTree({
             <span className="mr-0.5 shrink-0 font-medium text-sky-700 dark:text-sky-300">
               {label}
             </span>
-            <CopyButton value={value} />
+            <ObjectTreeCopyMenu value={value} path={nodePath} />
           </div>
         ) : null}
         <Suspense fallback={<div className="h-8 animate-pulse rounded bg-muted/40" />}>
@@ -363,7 +341,7 @@ export function ObjectTree({
             <span className="rounded bg-muted/80 px-1 py-px font-mono text-[10px] text-muted-foreground">
               {value.__class}
             </span>
-            <CopyButton value={value} />
+            <ObjectTreeCopyMenu value={value} path={nodePath} />
           </div>
         ) : null}
         <Suspense fallback={<div className="h-8 animate-pulse rounded bg-muted/40" />}>
@@ -376,7 +354,7 @@ export function ObjectTree({
   if (ancestors.has(value)) {
     return (
       <div className={cn(depth > 0 && 'ml-2 border-border/40 border-l pl-1.5')}>
-        <TreeRow kind="circular" label={label} value="[Circular]" gutter={gutter}>
+        <TreeRow kind="circular" label={label} value="[Circular]" path={nodePath} gutter={gutter}>
           <span className="text-muted-foreground italic">[Circular]</span>
         </TreeRow>
       </div>
@@ -400,6 +378,7 @@ export function ObjectTree({
         kind={kind}
         label={label}
         value={value}
+        path={nodePath}
         gutter={gutter}
       >
         <span className="inline-flex min-w-0 items-center gap-1">
@@ -423,9 +402,11 @@ export function ObjectTree({
                 key={key}
                 value={item}
                 label={key}
+                path={[...nodePath, jsonTreeChildSegment(value, key)]}
                 depth={depth + 1}
                 ancestors={childAncestors}
                 defaultOpen={childDefaultOpen}
+                gutter={gutter}
               />
             ))
           ) : (

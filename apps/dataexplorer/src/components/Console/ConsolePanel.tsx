@@ -20,6 +20,7 @@ import type { ConsoleFilter } from '~/store/console'
 import { useConsoleStore } from '~/store/console'
 import { useSettingsStore } from '~/store/settings'
 import { ConsoleEmptyState } from './ConsoleEmptyState'
+import { ConsoleLogSourcesMenu } from './ConsoleLogSourcesMenu'
 import { LogEntry } from './LogEntry'
 
 const FILTERS: ConsoleFilter[] = ['all', 'log', 'info', 'warn', 'error', 'network', 'file']
@@ -123,6 +124,8 @@ export function ConsolePanel({
               ))}
             </SelectContent>
           </Select>
+
+          <ConsoleLogSourcesMenu />
 
           <TooltipProvider>
             <Tooltip>

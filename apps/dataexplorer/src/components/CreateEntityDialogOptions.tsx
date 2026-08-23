@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from '@4d/ui'
 import { useTranslation } from '~/i18n'
+import { useSettingsStore } from '~/store/settings'
 
 export type CreateEntityAfterMode = 'close' | 'clear' | 'keep'
 
@@ -44,6 +45,8 @@ export function CreateEntityDialogOptions({
   onEmptyBeforeInsertChange,
 }: CreateEntityDialogOptionsProps) {
   const { t } = useTranslation()
+  const createEntitiesBatchSize = useSettingsStore((s) => s.createEntitiesBatchSize)
+  const createEntitiesMediaChunk = useSettingsStore((s) => s.createEntitiesMediaChunk)
   const isBulk = createCount > 1
 
   return (
@@ -119,7 +122,11 @@ export function CreateEntityDialogOptions({
         className="w-full text-muted-foreground text-xs leading-snug"
       >
         {isBulk
-          ? t('createEntity.createCountHintTemplates', { count: createCount })
+          ? t('createEntity.createCountHintTemplates', {
+              count: createCount,
+              batch: createEntitiesBatchSize,
+              media: createEntitiesMediaChunk,
+            })
           : t('createEntity.createCountHint')}
       </p>
 

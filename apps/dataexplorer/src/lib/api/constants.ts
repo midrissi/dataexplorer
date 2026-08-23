@@ -7,7 +7,16 @@ export const CREATE_ENTITIES_BATCH_SIZE = 100
  * chunk run with {@link MEDIA_UPLOAD_CONCURRENCY}; each entity still gets its
  * own upload ID (refs are single-use).
  */
-export const CREATE_ENTITIES_MEDIA_CHUNK = 24
+export const CREATE_ENTITIES_MEDIA_CHUNK = 100
+
+export const CREATE_ENTITIES_CHUNK_MIN = 1
+export const CREATE_ENTITIES_CHUNK_MAX = 2000
+
+export function clampCreateEntitiesChunk(value: unknown, fallback: number): number {
+  const n = typeof value === 'number' ? value : Number(value)
+  if (!Number.isFinite(n)) return fallback
+  return Math.max(CREATE_ENTITIES_CHUNK_MIN, Math.min(CREATE_ENTITIES_CHUNK_MAX, Math.floor(n)))
+}
 
 /** Yield to the UI this often while resolving create templates. */
 export const CREATE_ENTITIES_PREPARE_YIELD = 25
