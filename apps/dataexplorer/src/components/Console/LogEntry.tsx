@@ -1,5 +1,5 @@
 import { cn } from '@4d/ui'
-import { type MouseEvent as ReactMouseEvent, memo, useState } from 'react'
+import { memo, type MouseEvent as ReactMouseEvent, useState } from 'react'
 import { failedNetworkBackground, formatConsoleTimestamp } from '~/lib/console-format'
 import { isMobileShell } from '~/lib/platform'
 import { clipboardTextForConsoleEntry } from '~/lib/terminal'

@@ -7,7 +7,13 @@ import { flushConsoleLogQueue, resetConsoleLogQueueForTests } from './console-lo
 describe('consoleService', () => {
   beforeEach(() => {
     resetConsoleLogQueueForTests()
-    useConsoleStore.setState({ entries: [], filter: 'all', showDecodedUrls: false, errorCount: 0, warnCount: 0 })
+    useConsoleStore.setState({
+      entries: [],
+      filter: 'all',
+      showDecodedUrls: false,
+      errorCount: 0,
+      warnCount: 0,
+    })
   })
 
   it('keeps object messages and additional arguments structured', () => {

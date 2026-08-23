@@ -71,7 +71,7 @@ export async function statTrustedPath(path: string): Promise<TrustedFolderStat> 
   return withTrustedFileIoLog(
     'STAT',
     path,
-    () => coalesceStatPath(path, (p) => fs.statPath!(p)),
+    () => coalesceStatPath(path, (p) => fs.statPath?.(p)),
     (info) => ({
       sizeBytes: info.size,
     })
@@ -81,11 +81,7 @@ export async function statTrustedPath(path: string): Promise<TrustedFolderStat> 
 const listingCache = new Map<string, string[]>()
 const inflightListings = new Map<string, Promise<string[]>>()
 
-function listingCacheKey(
-  root: string,
-  recursive: boolean,
-  extensions: readonly string[]
-): string {
+function listingCacheKey(root: string, recursive: boolean, extensions: readonly string[]): string {
   return `${root}\0${recursive ? '1' : '0'}\0${extensions.join(',')}`
 }
 

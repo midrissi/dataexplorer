@@ -51,9 +51,9 @@ function slimValue(value: unknown, depth: number): unknown {
       created: value.created,
       dryRun: value.dryRun,
       entitySetId: value.entitySetId,
-      entities: value.entities.slice(0, SAMPLE).map((row) =>
-        isPlainRecord(row) ? slimRecord(row) : row
-      ),
+      entities: value.entities
+        .slice(0, SAMPLE)
+        .map((row) => (isPlainRecord(row) ? slimRecord(row) : row)),
       __truncated: value.entities.length > SAMPLE,
     }
   }
@@ -107,9 +107,7 @@ const PROGRESS_KEYS = [
 ] as const
 
 /** Fields posted from the flow worker for the status chip / canvas (no log, item, or env). */
-export function toWorkerProgressState(
-  partial: Record<string, unknown>
-): Record<string, unknown> {
+export function toWorkerProgressState(partial: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const key of PROGRESS_KEYS) {
     const value = partial[key]

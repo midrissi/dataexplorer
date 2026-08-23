@@ -1,10 +1,15 @@
 import { CREATE_ENTITIES_BATCH_SIZE } from '~/lib/api/constants'
 import {
+  type PrepareEnv,
+  prepareRowsChunk,
+  prepareTemplateChunk,
+  type SchemaAttr,
+} from './prepare-rows'
+import {
+  BULK_PREPARE_CHUNK_SIZE,
   type BulkPrepareRequest,
   type BulkPrepareResponse,
-  BULK_PREPARE_CHUNK_SIZE,
 } from './protocol'
-import { type PrepareEnv, type SchemaAttr, prepareRowsChunk, prepareTemplateChunk } from './prepare-rows'
 
 export { BULK_PREPARE_CHUNK_SIZE }
 
@@ -35,9 +40,7 @@ function listsForPost(lists: Record<string, readonly string[]>): Record<string, 
 
 function canUseWorker(): boolean {
   return (
-    typeof window !== 'undefined' &&
-    typeof Worker === 'function' &&
-    typeof document !== 'undefined'
+    typeof window !== 'undefined' && typeof Worker === 'function' && typeof document !== 'undefined'
   )
 }
 
@@ -118,7 +121,10 @@ export async function prepareBulkEntities(
     signal?: AbortSignal
     preferWorker?: boolean
     onProgress?: (current: number, total: number) => void
-    onChunk: (rows: Record<string, unknown>[], meta: { current: number; total: number }) => Promise<void>
+    onChunk: (
+      rows: Record<string, unknown>[],
+      meta: { current: number; total: number }
+    ) => Promise<void>
   }
 ): Promise<{ unresolved: string[] }> {
   const chunkSize = Math.max(1, options.chunkSize ?? CREATE_ENTITIES_BATCH_SIZE)

@@ -76,7 +76,13 @@ function TrustedFolderSidebarRow({
 
   return (
     <li>
+      {/* Nested rename/remove/switch cannot live inside a real <button>. */}
+      {/* biome-ignore lint/a11y/useSemanticElements: row selects the folder; inner controls stay buttons */}
       <div
+        role="button"
+        tabIndex={editing ? -1 : 0}
+        aria-pressed={selected}
+        aria-label={folder.alias}
         className={cn(
           'group cursor-pointer rounded-md border border-transparent px-2 py-1.5 hover:bg-muted/60',
           selected && 'border-border/70 bg-muted'
@@ -84,6 +90,21 @@ function TrustedFolderSidebarRow({
         onClick={() => {
           if (editing) return
           onSelect(folder.id)
+        }}
+        onDoubleClick={(e) => {
+          if (editing) return
+          if ((e.target as HTMLElement).closest('button, [role="switch"]')) return
+          e.preventDefault()
+          e.stopPropagation()
+          startEdit()
+        }}
+        onKeyDown={(e) => {
+          if (editing) return
+          if (e.target !== e.currentTarget) return
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            onSelect(folder.id)
+          }
         }}
       >
         <div className="flex w-full min-w-0 items-start gap-2">
@@ -129,11 +150,6 @@ function TrustedFolderSidebarRow({
                 <span
                   className="min-w-0 flex-1 truncate text-left font-mono text-xs leading-4"
                   title={folder.alias}
-                  onDoubleClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    startEdit()
-                  }}
                 >
                   {folder.alias}
                 </span>
@@ -178,18 +194,15 @@ function TrustedFolderSidebarRow({
           </Button>
         </div>
         <div className="mt-1 flex items-center justify-between gap-2 pl-5">
-          <label
-            className="flex cursor-pointer items-center gap-1.5 text-[10px] text-muted-foreground"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
             <Switch
               checked={folder.recursive}
               onCheckedChange={(checked) => onToggleRecursive(folder.id, checked === true)}
               className="scale-75"
               aria-label={t('trustedFolders.recursive')}
             />
-            <span>{t('trustedFolders.recursive')}</span>
-          </label>
+            <span aria-hidden="true">{t('trustedFolders.recursive')}</span>
+          </div>
           <Button
             type="button"
             variant="ghost"

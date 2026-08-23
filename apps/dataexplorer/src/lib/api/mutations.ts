@@ -7,10 +7,10 @@ import {
   omitUnresolvedMediaFields,
 } from '~/lib/entity-media-templates'
 import { loadListsForValues, resolveEnvTemplates, resolveEnvTemplatesDeepWithThis } from '~/lib/env'
-import { prepareBulkEntities } from '~/lib/generate/bulk-generate'
 import { coerceEntityDataBySchema } from '~/lib/env/coerce-entity-data'
 import { getActiveEnvMap } from '~/lib/env/runtime'
 import { buildEntityThis } from '~/lib/env/this-context-builders'
+import { prepareBulkEntities } from '~/lib/generate/bulk-generate'
 
 import { getDataclassSchema } from './catalog'
 import { client } from './client'
@@ -325,7 +325,11 @@ export async function createManyEntities(
               }
             },
           })
-          options?.onProgress?.(Math.min(createdCount + materialized.length, total), total, 'creating')
+          options?.onProgress?.(
+            Math.min(createdCount + materialized.length, total),
+            total,
+            'creating'
+          )
           await applyChunk(materialized, total)
         },
       }

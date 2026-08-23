@@ -82,10 +82,10 @@ export {
   findTrustedFolder,
   invalidateTrustedListingCache,
   listTrustedDir,
-  statTrustedPath,
   resolveFilesTemplateRef,
   resolveRandomFileFromFolder,
   resolveTrustedFile,
+  statTrustedPath,
 } from './resolve-file'
 export {
   absolutePathForFileRef,

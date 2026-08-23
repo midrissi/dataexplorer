@@ -47,12 +47,7 @@ export function JobProgress({
         </span>
       ) : null}
       <span className="job-progress__content">
-        <span
-          key={labelKey}
-          className="job-progress__label"
-          aria-live="polite"
-          aria-atomic="false"
-        >
+        <span key={labelKey} className="job-progress__label" aria-live="polite" aria-atomic="false">
           {label}
         </span>
         <span

@@ -1,7 +1,7 @@
 import { getActiveEnvMap } from '~/lib/env/runtime'
 import { countExecutableNodes } from './document'
-import { handleFlowIo } from './io-bridge'
 import type { FlowWorkerFromMain, FlowWorkerToMain } from './flow-worker-protocol'
+import { handleFlowIo } from './io-bridge'
 import { slimRunStatePartial } from './slim-run-state'
 import type { FlowDocument, FlowIoRequest, FlowRunLogEntry, FlowRunState } from './types'
 
@@ -23,9 +23,7 @@ export type FlowWorkerSession = {
 
 function canUseFlowWorker(): boolean {
   return (
-    typeof window !== 'undefined' &&
-    typeof document !== 'undefined' &&
-    typeof Worker === 'function'
+    typeof window !== 'undefined' && typeof document !== 'undefined' && typeof Worker === 'function'
   )
 }
 

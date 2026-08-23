@@ -162,7 +162,8 @@ export const settings = {
     treatZeroRelationKeyAsNullHelp:
       '4D often stores an empty related record as key 0. Show those relations as null instead of loading them.',
     logNetwork: 'Log network requests',
-    logNetworkHelp: 'Record HTTP requests in the Console. Turn off to keep the UI snappy under load.',
+    logNetworkHelp:
+      'Record HTTP requests in the Console. Turn off to keep the UI snappy under load.',
     logFilesystem: 'Log filesystem access',
     logFilesystemHelp:
       'Record trusted-folder file reads and writes in the Console. Turn off during bulk media generation.',

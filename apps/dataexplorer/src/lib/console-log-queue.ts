@@ -1,7 +1,7 @@
 import { getActiveConsoleLimit } from '~/lib/log-retention'
 import {
-  createEntryId,
   type ConsoleLogLevel,
+  createEntryId,
   type FileIoDetails,
   type NetworkDetails,
   useConsoleStore,
