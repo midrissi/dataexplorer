@@ -43,10 +43,8 @@ export const LogEntry = memo(function LogEntry({
         tabIndex={0}
         aria-expanded={networkOpen}
         className={cn(
-          'group/entry flex min-w-0 cursor-pointer items-start gap-1.5 border-b font-mono text-xs [content-visibility:auto]',
-          mobile
-            ? 'px-3 py-2.5 [contain-intrinsic-size:auto_52px]'
-            : 'px-2 py-0.5 [contain-intrinsic-size:auto_22px]',
+          'group/entry flex min-w-0 cursor-pointer items-start gap-1.5 border-b font-mono text-xs',
+          mobile ? 'px-3 py-2.5' : 'px-2 py-0.5',
           'transition-colors hover:bg-muted/50',
           failedNetworkBackground(entry)
         )}
@@ -94,10 +92,8 @@ export const LogEntry = memo(function LogEntry({
         tabIndex={0}
         aria-expanded={networkOpen}
         className={cn(
-          'group/entry flex min-w-0 cursor-pointer items-start gap-1.5 border-b font-mono text-xs [content-visibility:auto]',
-          mobile
-            ? 'px-3 py-2.5 [contain-intrinsic-size:auto_52px]'
-            : 'px-2 py-0.5 [contain-intrinsic-size:auto_22px]',
+          'group/entry flex min-w-0 cursor-pointer items-start gap-1.5 border-b font-mono text-xs',
+          mobile ? 'px-3 py-2.5' : 'px-2 py-0.5',
           'transition-colors hover:bg-muted/50',
           failedNetworkBackground(entry)
         )}
@@ -137,10 +133,8 @@ export const LogEntry = memo(function LogEntry({
   return (
     <div
       className={cn(
-        'group/entry flex min-w-0 items-start gap-1.5 border-b font-mono text-xs [content-visibility:auto]',
-        mobile
-          ? 'flex-col px-3 py-2.5 [contain-intrinsic-size:auto_44px]'
-          : 'items-center px-2 py-0.5 [contain-intrinsic-size:auto_22px]',
+        'group/entry flex min-w-0 items-start gap-1.5 border-b font-mono text-xs',
+        mobile ? 'flex-col px-3 py-2.5' : 'items-center px-2 py-0.5',
         'transition-colors hover:bg-muted/50',
         entry.level === 'error' && 'bg-destructive/5 hover:bg-destructive/10',
         entry.level === 'warn' && 'bg-amber-500/5 hover:bg-amber-500/10'
