@@ -1,5 +1,4 @@
 import type { AssistantConfig, AssistantMessage } from '@4djs/assistant'
-import { FileSpreadsheet, Sparkles, Timer, WandSparkles, Zap } from 'lucide-react'
 import { getAssistantLabelOverrides } from '~/i18n/assistant-ui'
 import type { Locale } from '~/i18n/labels'
 import { getMergedAssistantLlmSettings } from '~/lib/assistant-llm-configured'
@@ -46,53 +45,6 @@ export function createFlowsAssistantConfig(
     labels: {
       ...labelOverrides,
       'header.title': t('flows.aiTitle'),
-    },
-    header: {
-      title: t('flows.aiTitle'),
-      subtitle: t('flows.aiSubtitle'),
-      icon: Sparkles,
-      showClearButton: true,
-    },
-    emptyState: {
-      title: t('flows.aiEmptyTitle'),
-      description: t('flows.aiEmptyDescription'),
-      dynamicSuggestedPrompts: false,
-      suggestedPrompts: [
-        {
-          id: 'timing',
-          icon: Timer,
-          label: t('flows.aiPromptTimingLabel'),
-          hint: t('flows.aiPromptTimingHint'),
-          prompt: t('flows.aiPromptTimingPrompt'),
-        },
-        {
-          id: 'csv',
-          icon: FileSpreadsheet,
-          label: t('flows.aiPromptCsvLabel'),
-          hint: t('flows.aiPromptCsvHint'),
-          prompt: t('flows.aiPromptCsvPrompt'),
-        },
-        {
-          id: 'optimize',
-          icon: Zap,
-          label: t('flows.aiPromptOptimizeLabel'),
-          hint: t('flows.aiPromptOptimizeHint'),
-          prompt: t('flows.aiPromptOptimizePrompt'),
-        },
-        {
-          id: 'refactor',
-          icon: WandSparkles,
-          label: t('flows.aiPromptRefactorLabel'),
-          hint: t('flows.aiPromptRefactorHint'),
-          prompt: t('flows.aiPromptRefactorPrompt'),
-        },
-      ],
-    },
-    ui: {
-      showModelSelector: true,
-      showUsageStats: false,
-      maxWidth: '100%',
-      className: 'dataexplorer-assistant assistant-chatbot-panel flows-ai-chat',
     },
   }
 }

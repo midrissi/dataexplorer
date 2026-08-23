@@ -62,7 +62,7 @@ import {
 } from '~/lib/flows/types'
 import { isMobileShell } from '~/lib/platform'
 import { useTheme } from '~/providers/ThemeProvider'
-import { useFlowRun } from '~/store/flows'
+import { useFlowRun, useFlowsStore } from '~/store/flows'
 import { FlowCanvasControls } from './FlowCanvasControls'
 import { FlowCanvasEdge } from './FlowCanvasEdge'
 import { FlowCanvasEdgeHoverProvider, useFlowCanvasEdgeHover } from './FlowCanvasEdgeHover'
@@ -317,6 +317,8 @@ function FlowCanvasInner({
   readOnly?: boolean
 }) {
   const { t } = useTranslation()
+  const fileReloadSeq = useFlowsStore((s) => s.fileReloadSeq)
+  const fileBacked = useFlowsStore((s) => Boolean(s.fileSources[document.id]))
   const mobile = isMobileShell()
   const { confirm, ConfirmDialog } = useConfirm()
   const { theme } = useTheme()
@@ -361,9 +363,12 @@ function FlowCanvasInner({
   edgesRef.current = edges
 
   const lastSyncedDocId = useRef(document.id)
+  const lastFileReloadSeq = useRef(fileReloadSeq)
   useEffect(() => {
-    if (lastSyncedDocId.current !== document.id) {
+    const fromDisk = lastFileReloadSeq.current !== fileReloadSeq
+    if (lastSyncedDocId.current !== document.id || fromDisk) {
       lastSyncedDocId.current = document.id
+      lastFileReloadSeq.current = fileReloadSeq
       setNodes(toRfNodes(document, runStatus, selectedNodeIdRef.current))
       setEdges(toRfEdges(document, selectedEdgeIdRef.current))
       return
@@ -401,7 +406,7 @@ function FlowCanvasInner({
         selected: e.id === selectedEdgeIdRef.current,
       }))
     })
-  }, [document, runStatus, setNodes, setEdges])
+  }, [document, runStatus, setNodes, setEdges, fileReloadSeq])
 
   // Keep RF `selected` flags in sync with inspector selection.
   useEffect(() => {
@@ -854,7 +859,10 @@ function FlowCanvasInner({
             onSelectNodeId(null)
           }
         }
-      } else if (changes.some((c) => c.type === 'dimensions' && c.resizing === false)) {
+      } else if (
+        !fileBacked &&
+        changes.some((c) => c.type === 'dimensions' && c.resizing === false)
+      ) {
         commit(next, edgesRef.current)
       }
 
@@ -873,7 +881,7 @@ function FlowCanvasInner({
         }
       }
     },
-    [commit, onSelectEdgeId, onSelectNodeId, setEdges, setNodes]
+    [commit, onSelectEdgeId, onSelectNodeId, setEdges, setNodes, fileBacked]
   )
 
   const handleEdgesChange = useCallback(

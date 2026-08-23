@@ -1,0 +1,10 @@
+{
+  "version": "v1",
+  "packages": {
+    "@4djs/assistant": {
+      "signature": "a90d6b7c7a142d9fdd9e3ea2be0d45ae",
+      "file": true,
+      "replaced": "0.2.1"
+    }
+  }
+}

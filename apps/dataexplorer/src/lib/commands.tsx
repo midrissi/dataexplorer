@@ -142,7 +142,7 @@ export type CommandContext = {
   unpinAllTabs: () => void
 
   // Settings
-  openSettingsTab: (options?: { section?: 'shortcuts' }) => void
+  openSettingsTab: (options?: { section?: 'shortcuts' | 'ai' }) => void
   readonlyMode: boolean
   toggleReadonlyMode: () => void
   shortcuts: KeyboardShortcut[]

@@ -188,13 +188,19 @@ export function SidebarHeader({
                 className={controlSize}
                 onClick={fetchDataclasses}
                 disabled={dataclassesLoading}
+                aria-busy={dataclassesLoading}
+                aria-label={t('sidebar.refreshDataclasses')}
               >
-                <RefreshCw className={cn(iconSize, dataclassesLoading && 'animate-spin')} />
+                {dataclassesLoading && dataclasses.length > 0 ? (
+                  <Loader2 className={cn(iconSize, 'animate-spin')} aria-hidden />
+                ) : (
+                  <RefreshCw className={iconSize} />
+                )}
               </Button>
             </TooltipTrigger>
             <TooltipContent>{t('sidebar.refreshDataclasses')}</TooltipContent>
           </Tooltip>
-          {countsIncomplete ? (
+          {countsIncomplete && !dataclassesLoading && !countsLoadingAll ? (
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -202,14 +208,10 @@ export function SidebarHeader({
                   size="icon"
                   className={controlSize}
                   onClick={() => void fetchAllDataclassCounts()}
-                  disabled={countsLoadingAll || dataclassesLoading || dataclasses.length === 0}
+                  disabled={dataclasses.length === 0}
                   aria-label={t('sidebar.loadAllCounts')}
                 >
-                  {countsLoadingAll ? (
-                    <Loader2 className={cn(iconSize, 'animate-spin')} aria-hidden />
-                  ) : (
-                    <Hash className={iconSize} aria-hidden />
-                  )}
+                  <Hash className={iconSize} aria-hidden />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>{t('sidebar.loadAllCounts')}</TooltipContent>

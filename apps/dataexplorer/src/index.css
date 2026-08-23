@@ -6,7 +6,6 @@
 @import "@4d/ui/themes/vercel.css";
 @import "@4d/ui/themes/graphite.css";
 @import "@4d/ui/themes/aurora.css";
-@import "./styles/assistant-theme-bridge.css";
 @config "../tailwind.config.js";
 
 .structure-graph[data-graph-moving="true"] .dataclass-node-card,

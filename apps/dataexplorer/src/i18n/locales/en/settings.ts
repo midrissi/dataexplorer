@@ -177,6 +177,12 @@ export const settings = {
     aiShowApiKey: 'Show API key',
     aiHideApiKey: 'Hide API key',
     aiModel: 'Model',
+    aiSystemPrompt: 'System prompt',
+    aiSystemPromptHelp:
+      'Instructions sent with every assistant chat turn. Leave the default unless you need to customize them.',
+    aiSystemPromptDefault: 'Default',
+    aiSystemPromptReset: 'Reset to default',
+    aiSystemPromptPlaceholder: 'Optional — replaces the app default',
     aiTestConnection: 'Test connection',
     aiConnected: 'Connected · {model}',
     aiSaved: 'AI settings saved',
@@ -198,6 +204,9 @@ export const settings = {
     searchWidgets: 'Search widgets…',
     noWidgetsMatch: 'No widgets match your search',
     widgetsEnabledCount: '{enabled} of {total} widgets enabled',
+    navGeneral: 'General',
+    navDatabase: 'Database',
+    navAi: 'AI',
   },
   language: {
     english: 'English',

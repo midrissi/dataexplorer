@@ -45,9 +45,11 @@ describe('store/index', () => {
       mockCatalogClearCache.mockClear()
       await useDataExplorerStore.getState().fetchDataclasses()
       expect(mockCatalogClearCache).toHaveBeenCalled()
-      expect(useDataExplorerStore.getState().dataclasses).toHaveLength(2)
-      expect(useDataExplorerStore.getState().dataclassesLoading).toBe(false)
-      expect(useDataExplorerStore.getState().dataclassesError).toBeNull()
+      const state = useDataExplorerStore.getState()
+      expect(state.dataclasses).toHaveLength(2)
+      expect(state.dataclassesLoading).toBe(false)
+      expect(state.dataclassesError).toBeNull()
+      expect(state.dataclasses.every((dc) => dc.count !== null)).toBe(true)
     })
 
     it('sets error message when fetch fails', async () => {
