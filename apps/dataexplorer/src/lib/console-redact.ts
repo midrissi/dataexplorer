@@ -21,11 +21,7 @@ export function redactValue(value: unknown, seen = new WeakSet<object>()): unkno
   return result
 }
 
-export function parseLoggedBody(
-  text: string,
-  contentType: string,
-  truncated: boolean
-): unknown {
+export function parseLoggedBody(text: string, contentType: string, truncated: boolean): unknown {
   const suffix = truncated ? '\n… [truncated]' : ''
   if (!text) return undefined
 

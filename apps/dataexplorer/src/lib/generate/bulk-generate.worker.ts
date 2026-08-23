@@ -1,5 +1,9 @@
-import { prepareEnvFromRequest, type BulkPrepareRequest, type BulkPrepareResponse } from './protocol'
 import { prepareRowsChunk, prepareTemplateChunk } from './prepare-rows'
+import {
+  type BulkPrepareRequest,
+  type BulkPrepareResponse,
+  prepareEnvFromRequest,
+} from './protocol'
 
 self.onmessage = (event: MessageEvent<BulkPrepareRequest>) => {
   const req = event.data

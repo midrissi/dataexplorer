@@ -30,10 +30,7 @@ export function prepareEntityRow(
     (current) => buildEntityThis(current as Record<string, unknown>),
     { lists: ctx.lists }
   )
-  const value = coerceEntityDataBySchema(
-    resolved.value as Record<string, unknown>,
-    ctx.attributes
-  )
+  const value = coerceEntityDataBySchema(resolved.value as Record<string, unknown>, ctx.attributes)
   return { value, unresolved: resolved.unresolved }
 }
 

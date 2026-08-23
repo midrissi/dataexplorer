@@ -36,7 +36,9 @@ function post(msg: FlowWorkerToMain) {
   }
 }
 
-function invokeOnMain(request: Omit<FlowIoRequest, 'id'> & { id?: string }): Promise<FlowIoResponse> {
+function invokeOnMain(
+  request: Omit<FlowIoRequest, 'id'> & { id?: string }
+): Promise<FlowIoResponse> {
   const id = request.id ?? `io-${Date.now()}-${Math.random().toString(36).slice(2)}`
   const full = { ...request, id }
   return new Promise((resolve) => {

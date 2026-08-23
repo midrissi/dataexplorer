@@ -26,9 +26,7 @@ function getWorker(): Worker | null {
 
 function canUsePayloadWorker(): boolean {
   return (
-    typeof window !== 'undefined' &&
-    typeof document !== 'undefined' &&
-    typeof Worker === 'function'
+    typeof window !== 'undefined' && typeof document !== 'undefined' && typeof Worker === 'function'
   )
 }
 
@@ -65,4 +63,3 @@ export function summarizeLoggedBody(
     instance.postMessage({ text, contentType, truncated })
   })
 }
-

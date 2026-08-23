@@ -14,8 +14,9 @@ describe('slimNodeOutputs', () => {
         },
       },
     })
-    const stdout = (slim.gen as { stdout: { count: number; entities: unknown[]; __truncated: boolean } })
-      .stdout
+    const stdout = (
+      slim.gen as { stdout: { count: number; entities: unknown[]; __truncated: boolean } }
+    ).stdout
     expect(stdout.count).toBe(50)
     expect(stdout.entities).toHaveLength(20)
     expect(stdout.__truncated).toBe(true)

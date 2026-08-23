@@ -564,8 +564,9 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
     }
     case 'llm': {
       const { LlmNotConfiguredError, requestLlmCompletion } = await import('@4djs/assistant/core')
-      const { CLOUD_LLM_OFFLINE_ERROR, isAssistantLlmConfigured, isCloudLlmOffline } =
-        await import('~/lib/assistant-llm-configured')
+      const { CLOUD_LLM_OFFLINE_ERROR, isAssistantLlmConfigured, isCloudLlmOffline } = await import(
+        '~/lib/assistant-llm-configured'
+      )
       if (!isAssistantLlmConfigured()) {
         throw new LlmNotConfiguredError('Configure an LLM provider in Settings to run AI blocks.')
       }
