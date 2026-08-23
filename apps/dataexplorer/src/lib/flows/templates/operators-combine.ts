@@ -80,6 +80,7 @@ export function createOperatorsCombineFlow() {
         {
           name: 'ForkJoin',
           notes: 'Waits for every wired input to complete, then emits [lastLeft, lastRight].',
+          inputs: [{ name: 'in' }, { name: 'in2' }],
         }
       ),
       node(

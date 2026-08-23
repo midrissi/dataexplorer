@@ -99,6 +99,8 @@ export function createEvaluateLogicFlow() {
           name: 'Pass?',
           notes:
             'Expression is evaluated like a mini script. Wire **true** and **false** ports separately — both can continue the graph.',
+          inputs: [{ name: 'in' }],
+          outputs: [{ name: 'true' }, { name: 'false' }, { name: 'error' }],
           config: { expression: 'Boolean(item?.pass)' },
         }
       ),

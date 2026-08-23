@@ -5,7 +5,8 @@ import { eventBus } from './eventBus'
 import type { PersistedFlowEntry } from './flows/file-ref'
 import type { FlowsUiState } from './flows/ui-state'
 import { normalizeFlowsUi } from './flows/ui-state'
-import { normalizeTrustedFolders, type TrustedFolder } from './trusted-folders'
+import { normalizeTrustedFolders } from './trusted-folders/normalize'
+import type { TrustedFolder } from './trusted-folders/types'
 import { normalizeTrustedFoldersUi, type TrustedFoldersUiState } from './trusted-folders/ui-state'
 
 /**
