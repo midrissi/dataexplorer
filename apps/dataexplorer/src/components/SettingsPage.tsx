@@ -128,6 +128,12 @@ export function SettingsPage() {
     setConfirmDisconnect,
     treatZeroRelationKeyAsNull,
     setTreatZeroRelationKeyAsNull,
+    logNetwork,
+    setLogNetwork,
+    logFilesystem,
+    setLogFilesystem,
+    logConsole,
+    setLogConsole,
     flowLogsLimit,
     setFlowLogsLimit,
     consoleLimit,
@@ -1704,6 +1710,48 @@ export function SettingsPage() {
                         onCheckedChange={setTreatZeroRelationKeyAsNull}
                         className="shrink-0"
                         aria-label={t('settings.treatZeroRelationKeyAsNull')}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="font-medium text-sm">{t('settings.logNetwork')}</p>
+                        <p className="text-muted-foreground text-xs leading-relaxed">
+                          {t('settings.logNetworkHelp')}
+                        </p>
+                      </div>
+                      <Switch
+                        checked={logNetwork}
+                        onCheckedChange={setLogNetwork}
+                        className="shrink-0"
+                        aria-label={t('settings.logNetwork')}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="font-medium text-sm">{t('settings.logFilesystem')}</p>
+                        <p className="text-muted-foreground text-xs leading-relaxed">
+                          {t('settings.logFilesystemHelp')}
+                        </p>
+                      </div>
+                      <Switch
+                        checked={logFilesystem}
+                        onCheckedChange={setLogFilesystem}
+                        className="shrink-0"
+                        aria-label={t('settings.logFilesystem')}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="font-medium text-sm">{t('settings.logConsole')}</p>
+                        <p className="text-muted-foreground text-xs leading-relaxed">
+                          {t('settings.logConsoleHelp')}
+                        </p>
+                      </div>
+                      <Switch
+                        checked={logConsole}
+                        onCheckedChange={setLogConsole}
+                        className="shrink-0"
+                        aria-label={t('settings.logConsole')}
                       />
                     </div>
                     {isDesktop() ? (

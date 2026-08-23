@@ -23,7 +23,7 @@ export type NetworkDetails = {
   cancelled?: boolean
 }
 
-export type FileIoMethod = 'READ' | 'LIST' | 'WRITE' | 'DELETE'
+export type FileIoMethod = 'READ' | 'LIST' | 'STAT' | 'WRITE' | 'DELETE'
 
 export type FileIoDetails = {
   method: FileIoMethod
@@ -57,6 +57,10 @@ type NewConsoleEntry = Omit<ConsoleEntry, 'id' | 'timestamp'> &
 type ConsoleState = {
   entries: ConsoleEntry[]
   filter: ConsoleFilter
+  /** Running count of `error` rows (avoids scanning `entries` in the chrome). */
+  errorCount: number
+  /** Running count of `warn` rows. */
+  warnCount: number
   /** When true, network row paths show percent-decoded query strings. */
   showDecodedUrls: boolean
   append: (entry: NewConsoleEntry) => void
@@ -66,6 +70,16 @@ type ConsoleState = {
   clear: () => void
   setFilter: (filter: ConsoleFilter) => void
   setShowDecodedUrls: (showDecodedUrls: boolean) => void
+}
+
+function countsFromEntries(entries: ConsoleEntry[]): { errorCount: number; warnCount: number } {
+  let errorCount = 0
+  let warnCount = 0
+  for (const entry of entries) {
+    if (entry.level === 'error') errorCount += 1
+    else if (entry.level === 'warn') warnCount += 1
+  }
+  return { errorCount, warnCount }
 }
 
 /** @deprecated Prefer settings `consoleLimit` (default 50). Kept for tests/importers. */
@@ -83,9 +97,11 @@ export { createEntryId }
 /** Trim in-memory console entries after the retention setting changes. */
 export function trimConsoleEntries(limit: number): void {
   const max = clampLogRetentionLimit(limit)
-  useConsoleStore.setState((state) =>
-    state.entries.length <= max ? state : { entries: state.entries.slice(-max) }
-  )
+  useConsoleStore.setState((state) => {
+    if (state.entries.length <= max) return state
+    const entries = state.entries.slice(-max)
+    return { entries, ...countsFromEntries(entries) }
+  })
 }
 
 export const useConsoleStore = create<ConsoleState>()(
@@ -93,18 +109,21 @@ export const useConsoleStore = create<ConsoleState>()(
     (set) => ({
       entries: [],
       filter: 'all',
+      errorCount: 0,
+      warnCount: 0,
       showDecodedUrls: false,
       append: (entry) =>
-        set((state) => ({
-          entries: [
+        set((state) => {
+          const entries = [
             ...state.entries,
             {
               ...entry,
               id: entry.id ?? createEntryId(),
               timestamp: entry.timestamp ?? Date.now(),
             },
-          ].slice(-getActiveConsoleLimit()),
-        })),
+          ].slice(-getActiveConsoleLimit())
+          return { entries, ...countsFromEntries(entries) }
+        }),
       updateNetwork: (id, patch) =>
         set((state) => ({
           entries: state.entries.map((entry) => {
@@ -130,10 +149,11 @@ export const useConsoleStore = create<ConsoleState>()(
           }),
         })),
       remove: (id) =>
-        set((state) => ({
-          entries: state.entries.filter((entry) => entry.id !== id),
-        })),
-      clear: () => set({ entries: [] }),
+        set((state) => {
+          const entries = state.entries.filter((entry) => entry.id !== id)
+          return { entries, ...countsFromEntries(entries) }
+        }),
+      clear: () => set({ entries: [], errorCount: 0, warnCount: 0 }),
       setFilter: (filter) => set({ filter }),
       setShowDecodedUrls: (showDecodedUrls) => set({ showDecodedUrls }),
     }),

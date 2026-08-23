@@ -1,5 +1,5 @@
 import { cn } from '@4d/ui'
-import { type MouseEvent as ReactMouseEvent, useState } from 'react'
+import { type MouseEvent as ReactMouseEvent, memo, useState } from 'react'
 import { failedNetworkBackground, formatConsoleTimestamp } from '~/lib/console-format'
 import { isMobileShell } from '~/lib/platform'
 import { clipboardTextForConsoleEntry } from '~/lib/terminal'
@@ -12,7 +12,7 @@ import { InlineValue } from './InlineValue'
 import { LevelIcon } from './LevelIcon'
 import { NetworkEntry } from './NetworkEntry'
 
-export function LogEntry({
+export const LogEntry = memo(function LogEntry({
   entry,
   defaultExpanded = false,
 }: {
@@ -175,4 +175,4 @@ export function LogEntry({
       ) : null}
     </div>
   )
-}
+})

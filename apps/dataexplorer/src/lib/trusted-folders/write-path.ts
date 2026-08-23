@@ -2,6 +2,7 @@ import { getTrustedFolderFsAPI, type TrustedFolderFsAPI } from './fs-api'
 import { withTrustedFileIoLog } from './log-io'
 import { isPathInsideRoot, joinTrustedPath } from './path'
 import { invalidateTrustedFileReadCache } from './read-cache'
+import { invalidateTrustedListingCache } from './resolve-file'
 import type { TrustedFolder } from './types'
 import { TrustedFolderError } from './types'
 
@@ -88,6 +89,7 @@ export async function writeTrustedPath(
       try {
         await writeFile(absolutePath, bytes)
         invalidateTrustedFileReadCache(absolutePath)
+        invalidateTrustedListingCache()
       } catch (err) {
         await mapWriteError(err, absolutePath)
       }
@@ -106,6 +108,7 @@ export async function removeTrustedPath(
     try {
       await removeFile(absolutePath)
       invalidateTrustedFileReadCache(absolutePath)
+      invalidateTrustedListingCache()
     } catch (err) {
       if (err instanceof TrustedFolderError) throw err
       const message = err instanceof Error ? err.message : String(err)

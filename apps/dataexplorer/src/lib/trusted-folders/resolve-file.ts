@@ -1,3 +1,4 @@
+import { coalesceStatPath } from './dir-summary'
 import { bytesToFile, contentTypeFromFileName, fileExtension } from './file-meta'
 import { getTrustedFolderFsAPI } from './fs-api'
 import { isGlobPattern, matchGlob } from './glob'
@@ -11,7 +12,12 @@ import {
   splitSafeRelativePath,
 } from './path'
 import { readTrustedFileBytesCached } from './read-cache'
-import type { FilesTemplateRef, TrustedFolder, TrustedFolderDirEntry } from './types'
+import type {
+  FilesTemplateRef,
+  TrustedFolder,
+  TrustedFolderDirEntry,
+  TrustedFolderStat,
+} from './types'
 import { TrustedFolderError } from './types'
 
 const MAX_LISTED_FILES = 10_000
@@ -53,11 +59,43 @@ export async function listTrustedDir(
       throw err
     }
   }
-  if (!options?.log) return run()
+  if (options?.log === false) return run()
   return withTrustedFileIoLog('LIST', path, run, (entries) => ({ itemCount: entries.length }))
 }
 
-async function collectFiles(
+export async function statTrustedPath(path: string): Promise<TrustedFolderStat> {
+  const fs = getTrustedFolderFsAPI()
+  if (!fs?.statPath) {
+    throw new TrustedFolderError('unavailable', 'Trusted folders require the desktop app')
+  }
+  return withTrustedFileIoLog(
+    'STAT',
+    path,
+    () => coalesceStatPath(path, (p) => fs.statPath!(p)),
+    (info) => ({
+      sizeBytes: info.size,
+    })
+  )
+}
+
+const listingCache = new Map<string, string[]>()
+const inflightListings = new Map<string, Promise<string[]>>()
+
+function listingCacheKey(
+  root: string,
+  recursive: boolean,
+  extensions: readonly string[]
+): string {
+  return `${root}\0${recursive ? '1' : '0'}\0${extensions.join(',')}`
+}
+
+/** Drop cached glob/folder walks after a write/delete (or in tests). */
+export function invalidateTrustedListingCache(): void {
+  listingCache.clear()
+  inflightListings.clear()
+}
+
+async function collectFilesUncached(
   root: string,
   recursive: boolean,
   extensions: readonly string[]
@@ -69,7 +107,7 @@ async function collectFiles(
     if (!dir) break
     let entries: TrustedFolderDirEntry[]
     try {
-      entries = await listTrustedDir(dir)
+      entries = await listTrustedDir(dir, { log: false })
     } catch (err) {
       if (dir === root) throw err
       continue
@@ -87,6 +125,28 @@ async function collectFiles(
     }
   }
   return files
+}
+
+async function collectFiles(
+  root: string,
+  recursive: boolean,
+  extensions: readonly string[]
+): Promise<string[]> {
+  const key = listingCacheKey(root, recursive, extensions)
+  const cached = listingCache.get(key)
+  if (cached) return cached
+  const pending = inflightListings.get(key)
+  if (pending) return pending
+  const promise = collectFilesUncached(root, recursive, extensions).then((files) => {
+    listingCache.set(key, files)
+    return files
+  })
+  inflightListings.set(key, promise)
+  try {
+    return await promise
+  } finally {
+    if (inflightListings.get(key) === promise) inflightListings.delete(key)
+  }
 }
 
 async function readTrustedFile(absolutePath: string, root: string): Promise<File> {

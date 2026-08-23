@@ -168,6 +168,31 @@ describe('entity media templates', () => {
     expect(ids.every((id) => /^up-\d+$/.test(id))).toBe(true)
   })
 
+  it('resolves random $files globs once per entity (not once per generate chunk)', async () => {
+    let resolves = 0
+    const rows = await materializeEntitiesMediaFields(
+      [
+        { photo: '{{$files.dataInit/*faces/**.jpg}}' },
+        { photo: '{{$files.dataInit/*faces/**.jpg}}' },
+        { photo: '{{$files.photos}}' },
+      ],
+      [{ name: 'photo', type: 'image' }],
+      {
+        resolveFile: async () => {
+          resolves += 1
+          return new File([String(resolves)], `face-${resolves}.jpg`, { type: 'image/jpeg' })
+        },
+        uploadFile: async (file) => ({ ID: file.name }),
+      }
+    )
+    expect(resolves).toBe(3)
+    expect(rows.map((r) => (r.photo as { ID: string }).ID)).toEqual([
+      'face-1.jpg',
+      'face-2.jpg',
+      'face-3.jpg',
+    ])
+  })
+
   it('uploads distinct sources with bounded concurrency', async () => {
     let maxInFlight = 0
     let inFlight = 0

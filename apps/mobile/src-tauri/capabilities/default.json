@@ -11,6 +11,7 @@
     "save-bytes:default",
     "allow-list-http-jar-cookies",
     "allow-desktop-http-request",
+    "allow-trusted-list-dir",
     {
       "identifier": "fs:scope",
       "allow": [

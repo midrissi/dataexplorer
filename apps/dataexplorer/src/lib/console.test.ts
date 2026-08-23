@@ -2,10 +2,12 @@ import { beforeEach, describe, expect, it } from 'bun:test'
 import { MAX_CONSOLE_ENTRIES, useConsoleStore } from '~/store/console'
 import { useSettingsStore } from '~/store/settings'
 import { consoleService } from './console'
+import { flushConsoleLogQueue, resetConsoleLogQueueForTests } from './console-log-queue'
 
 describe('consoleService', () => {
   beforeEach(() => {
-    useConsoleStore.setState({ entries: [], filter: 'all', showDecodedUrls: false })
+    resetConsoleLogQueueForTests()
+    useConsoleStore.setState({ entries: [], filter: 'all', showDecodedUrls: false, errorCount: 0, warnCount: 0 })
   })
 
   it('keeps object messages and additional arguments structured', () => {
@@ -13,6 +15,7 @@ describe('consoleService', () => {
     const details = { source: 'catalog' }
 
     consoleService.info(message, details, 42)
+    flushConsoleLogQueue()
 
     const [entry] = useConsoleStore.getState().entries
     expect(entry.level).toBe('info')
@@ -22,6 +25,7 @@ describe('consoleService', () => {
 
   it('clears entries and updates the filter', () => {
     consoleService.warn('warning')
+    flushConsoleLogQueue()
     useConsoleStore.getState().setFilter('warn')
     expect(useConsoleStore.getState().filter).toBe('warn')
 
@@ -32,6 +36,7 @@ describe('consoleService', () => {
   it('removes a single entry by id', () => {
     consoleService.log('keep')
     consoleService.warn('drop')
+    flushConsoleLogQueue()
     const entries = useConsoleStore.getState().entries
     expect(entries).toHaveLength(2)
     const dropId = entries.find((entry) => entry.message === 'drop')?.id
@@ -45,6 +50,7 @@ describe('consoleService', () => {
     for (let index = 0; index <= MAX_CONSOLE_ENTRIES; index += 1) {
       consoleService.log(index)
     }
+    flushConsoleLogQueue()
 
     const entries = useConsoleStore.getState().entries
     expect(entries).toHaveLength(MAX_CONSOLE_ENTRIES)
@@ -59,6 +65,7 @@ describe('consoleService', () => {
       sizeBytes: 128,
       mime: 'text/csv',
     })
+    flushConsoleLogQueue()
 
     const [entry] = useConsoleStore.getState().entries
     expect(entry.level).toBe('file')

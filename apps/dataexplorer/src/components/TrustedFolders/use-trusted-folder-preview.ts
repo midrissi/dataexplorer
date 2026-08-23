@@ -3,6 +3,7 @@ import {
   attachFileStats,
   getTrustedFolderFsAPI,
   listTrustedDir,
+  statTrustedPath,
   type TrustedFolderDirEntry,
 } from '~/lib/trusted-folders'
 
@@ -36,13 +37,12 @@ export function useTrustedFolderPreview(selected: TrustedFolderDirEntry) {
       setStatPending(false)
       return
     }
-    const statPath = getTrustedFolderFsAPI()?.statPath
-    if (!statPath) {
+    if (!getTrustedFolderFsAPI()?.statPath) {
       setStatPending(false)
       return
     }
     let cancelled = false
-    void statPath(selectedPath)
+    void statTrustedPath(selectedPath)
       .then((info) => {
         if (cancelled) return
         setStat({ size: info.size, modifiedMs: info.modifiedMs ?? undefined })

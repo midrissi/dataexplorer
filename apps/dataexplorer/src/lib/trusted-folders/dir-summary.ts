@@ -2,6 +2,26 @@ import type { TrustedFolderDirEntry, TrustedFolderStat } from './types'
 
 const ENRICH_CONCURRENCY = 12
 
+const inflightStats = new Map<string, Promise<TrustedFolderStat>>()
+
+/** Share in-flight `stat` calls so explorer + preview + tree don't triple-hit the same path. */
+export function coalesceStatPath(
+  path: string,
+  statPath: (path: string) => Promise<TrustedFolderStat>
+): Promise<TrustedFolderStat> {
+  const existing = inflightStats.get(path)
+  if (existing) return existing
+  const pending = statPath(path).finally(() => {
+    if (inflightStats.get(path) === pending) inflightStats.delete(path)
+  })
+  inflightStats.set(path, pending)
+  return pending
+}
+
+export function resetStatCoalesceForTests(): void {
+  inflightStats.clear()
+}
+
 export type DirKindCounts = {
   folders: number
   files: number
@@ -107,7 +127,9 @@ export async function attachFileStats(
 
   const extras = await mapPool(needStat, ENRICH_CONCURRENCY, async (entry) => {
     try {
-      const info = await statPath(entry.path)
+      // Bulk listing metadata — keep it off the Console. Per-file STAT rows
+      // re-render the whole app and stall Tauri IPC (multi-second "STAT" times).
+      const info = await coalesceStatPath(entry.path, statPath)
       return {
         path: entry.path,
         size: info.size,

@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-trusted-list-dir"
+description = "Allow listing a trusted folder with file metadata in one IPC call"
+commands.allow = ["trusted_list_dir"]

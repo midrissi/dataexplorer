@@ -60,6 +60,33 @@ export const tauriTrustedFolderFs: TrustedFolderFsAPI = {
 
   async listDir(path) {
     try {
+      try {
+        const { invoke } = await import('@tauri-apps/api/core')
+        const rows = await invoke<
+          Array<{
+            name: string
+            path: string
+            isDir: boolean
+            size?: number | null
+            mtime?: number | null
+            ctime?: number | null
+            atime?: number | null
+            childCount?: number | null
+          }>
+        >('trusted_list_dir', { path })
+        return rows.map((row) => ({
+          name: row.name,
+          path: row.path,
+          kind: row.isDir ? ('directory' as const) : ('file' as const),
+          size: row.size ?? undefined,
+          modifiedMs: row.mtime ?? undefined,
+          createdMs: row.ctime ?? undefined,
+          accessedMs: row.atime ?? undefined,
+          childCount: row.childCount ?? undefined,
+        }))
+      } catch {
+        // Fall back to plugin-fs (N round-trips) if the native command is unavailable.
+      }
       const { readDir, stat } = await import('@tauri-apps/plugin-fs')
       const entries = await readDir(path)
       const mapped: TrustedFolderDirEntry[] = entries
