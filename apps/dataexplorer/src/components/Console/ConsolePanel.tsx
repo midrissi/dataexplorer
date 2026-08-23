@@ -21,7 +21,7 @@ import { useSettingsStore } from '~/store/settings'
 import { ConsoleEmptyState } from './ConsoleEmptyState'
 import { LogEntry } from './LogEntry'
 
-const FILTERS: ConsoleFilter[] = ['all', 'log', 'info', 'warn', 'error', 'network']
+const FILTERS: ConsoleFilter[] = ['all', 'log', 'info', 'warn', 'error', 'network', 'file']
 
 export function ConsolePanel({
   /** When true, omit title/close chrome (used inside the bottom dock tab strip). */

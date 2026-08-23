@@ -7,6 +7,7 @@ import type { ConsoleEntry } from '~/store/console'
 import { ArgumentValues } from './ArgumentValues'
 import { ConsoleEntryRemoveButton } from './ConsoleEntryRemoveButton'
 import { CopyLineButton } from './CopyLineButton'
+import { FileIoEntry } from './FileIoEntry'
 import { InlineValue } from './InlineValue'
 import { LevelIcon } from './LevelIcon'
 import { NetworkEntry } from './NetworkEntry'
@@ -20,10 +21,11 @@ export function LogEntry({
 }) {
   const mobile = isMobileShell()
   const [networkOpen, setNetworkOpen] = useState(defaultExpanded)
-  const toggleNetwork = (event: ReactMouseEvent) => {
+  const toggleExpand = (event: ReactMouseEvent) => {
     const target = event.target
     if (!(target instanceof Element)) return
     if (target.closest('[data-network-details]')) return
+    if (target.closest('[data-file-details]')) return
     if (target.closest('[data-network-send]')) return
     if (target.closest('[data-network-cancel]')) return
     if (target.closest('[data-console-remove]')) return
@@ -48,7 +50,7 @@ export function LogEntry({
           'transition-colors hover:bg-muted/50',
           failedNetworkBackground(entry)
         )}
-        onClick={toggleNetwork}
+        onClick={toggleExpand}
         onKeyDown={(event) => {
           if (event.target instanceof Element && event.target.closest('[data-console-remove]')) {
             return
@@ -70,6 +72,54 @@ export function LogEntry({
           details={entry.network}
           open={networkOpen}
           timestamp={mobile ? entry.timestamp : undefined}
+        />
+        {!mobile ? (
+          <time
+            dateTime={new Date(entry.timestamp).toISOString()}
+            className="mt-0.5 shrink-0 text-[10px] text-muted-foreground"
+          >
+            {formatConsoleTimestamp(entry.timestamp)}
+          </time>
+        ) : null}
+        <ConsoleEntryRemoveButton entryId={entry.id} />
+      </div>
+    )
+  }
+
+  if (entry.file) {
+    return (
+      // biome-ignore lint/a11y/useSemanticElements: row toggles expand
+      <div
+        role="button"
+        tabIndex={0}
+        aria-expanded={networkOpen}
+        className={cn(
+          'group/entry flex min-w-0 cursor-pointer items-start gap-1.5 border-b font-mono text-xs [content-visibility:auto]',
+          mobile
+            ? 'px-3 py-2.5 [contain-intrinsic-size:auto_52px]'
+            : 'px-2 py-0.5 [contain-intrinsic-size:auto_22px]',
+          'transition-colors hover:bg-muted/50',
+          failedNetworkBackground(entry)
+        )}
+        onClick={toggleExpand}
+        onKeyDown={(event) => {
+          if (event.target instanceof Element && event.target.closest('[data-console-remove]')) {
+            return
+          }
+          if (event.target instanceof Element && event.target.closest('[data-copy-line]')) {
+            return
+          }
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            setNetworkOpen((current) => !current)
+          }
+        }}
+      >
+        <FileIoEntry
+          details={entry.file}
+          open={networkOpen}
+          timestamp={mobile ? entry.timestamp : undefined}
+          copyText={clipboardTextForConsoleEntry(entry)}
         />
         {!mobile ? (
           <time

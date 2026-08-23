@@ -31,7 +31,11 @@ import {
 import type { FlowDocument, FlowRunLogEntry, FlowRunState } from '~/lib/flows/types'
 import { clampLogRetentionLimit, DEFAULT_LOG_RETENTION_LIMIT } from '~/lib/log-retention'
 import { getFlowsUi, getSavedFlows, saveFlowsUi, saveSavedFlows } from '~/lib/storage'
-import { absolutePathForFileRef, removeTrustedPath } from '~/lib/trusted-folders'
+import {
+  absolutePathForFileRef,
+  removeTrustedPath,
+  withoutTrustedFileIoLog,
+} from '~/lib/trusted-folders'
 import { getTrustedFolderFsAPI } from '~/lib/trusted-folders/fs-api'
 import { useSettingsStore } from '~/store/settings'
 import { useTrustedFoldersStore } from '~/store/trusted-folders'
@@ -45,6 +49,7 @@ export const FILE_RELOAD_IGNORE_AFTER_WRITE_MS = 800
 let fileWriteTimer: ReturnType<typeof setTimeout> | null = null
 const pendingFileWriteIds = new Set<string>()
 let visibilityFlushBound = false
+let hydrateInFlight: Promise<void> | null = null
 
 type FlowFileFingerprint = { hash: string; size: number; mtime: number | null }
 const fileFingerprints = new Map<string, FlowFileFingerprint>()
@@ -129,13 +134,23 @@ export async function flushPendingFlowFileWrites(): Promise<void> {
       }
       const prevFp = fileFingerprints.get(id)
       if (prevFp) {
-        try {
-          const disk = await readFlowFileSnapshot(source, folders)
-          if (disk.hash !== prevFp.hash) {
-            continue
+        const stat = await mtimeForSource(source)
+        if (
+          stat &&
+          prevFp.mtime != null &&
+          stat.mtime === prevFp.mtime &&
+          stat.size === prevFp.size
+        ) {
+          /* disk unchanged — still write our in-memory doc */
+        } else {
+          try {
+            const disk = await withoutTrustedFileIoLog(() => readFlowFileSnapshot(source, folders))
+            if (disk.hash !== prevFp.hash) {
+              continue
+            }
+          } catch {
+            /* missing/unreadable — existing error path below on write */
           }
-        } catch {
-          /* missing/unreadable — existing error path below on write */
         }
       }
       const written = await writeFlowDocumentToTrustedFile(doc, source, folders)
@@ -208,7 +223,7 @@ type FlowsState = {
   refreshFileStatuses: () => Promise<void>
   addTemplate: (kind: FlowTemplateKind) => Promise<string>
 
-  runSelected: (inputs?: Record<string, unknown>) => void
+  runSelected: (inputs?: Record<string, unknown>, options?: { dryRun?: boolean }) => void
   runSelectedOnServer: () => Promise<void>
   pauseRun: () => void
   resumeRun: () => void
@@ -279,52 +294,61 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
   serverRunnerAvailable: null,
 
   hydrate: async () => {
-    bindFileWriteFlush()
-    const { flows, fileSources } = loadLocalFlows()
-    const fileStatus: Record<string, FlowFileStatus> = {}
-    for (const id of Object.keys(fileSources)) fileStatus[id] = 'loading'
-    const ui = getFlowsUi()
-    const selectedFlowId =
-      ui.selectedFlowId && flows.some((f) => f.id === ui.selectedFlowId)
-        ? ui.selectedFlowId
-        : (flows[0]?.id ?? null)
-    if (selectedFlowId !== ui.selectedFlowId) {
-      saveFlowsUi({ selectedFlowId })
-    }
-    set({
-      flows,
-      fileSources,
-      fileStatus,
-      selectedFlowId,
-      dirty: false,
-      hydrated: true,
-      followCurrentStep: ui.followCurrentStep,
-      clearLogsBeforeRun: ui.clearLogsBeforeRun,
-    })
-    const folders = trustedFolders()
-    const resolved = [...flows]
-    const nextStatus = { ...fileStatus }
-    await Promise.all(
-      Object.entries(fileSources).map(async ([id, source]) => {
-        try {
-          const snap = await readFlowFileSnapshot(source, folders)
-          const idx = resolved.findIndex((flow) => flow.id === id)
-          const withId = snap.document.id === id ? snap.document : { ...snap.document, id }
-          if (idx >= 0) resolved[idx] = withId
-          nextStatus[id] = 'ok'
-          const stat = await mtimeForSource(source)
-          rememberFileFingerprint(id, {
-            hash: snap.hash,
-            size: snap.size,
-            mtime: stat?.mtime ?? null,
-          })
-        } catch {
-          nextStatus[id] = 'error'
-          forgetFileFingerprint(id)
-        }
+    if (hydrateInFlight) return hydrateInFlight
+    if (get().hydrated) return
+    hydrateInFlight = (async () => {
+      bindFileWriteFlush()
+      const { flows, fileSources } = loadLocalFlows()
+      const fileStatus: Record<string, FlowFileStatus> = {}
+      for (const id of Object.keys(fileSources)) fileStatus[id] = 'loading'
+      const ui = getFlowsUi()
+      const selectedFlowId =
+        ui.selectedFlowId && flows.some((f) => f.id === ui.selectedFlowId)
+          ? ui.selectedFlowId
+          : (flows[0]?.id ?? null)
+      if (selectedFlowId !== ui.selectedFlowId) {
+        saveFlowsUi({ selectedFlowId })
+      }
+      set({
+        flows,
+        fileSources,
+        fileStatus,
+        selectedFlowId,
+        dirty: false,
+        hydrated: true,
+        followCurrentStep: ui.followCurrentStep,
+        clearLogsBeforeRun: ui.clearLogsBeforeRun,
       })
-    )
-    set({ flows: resolved, fileStatus: nextStatus })
+      const folders = trustedFolders()
+      const resolved = [...flows]
+      const nextStatus = { ...fileStatus }
+      await Promise.all(
+        Object.entries(fileSources).map(async ([id, source]) => {
+          try {
+            const snap = await withoutTrustedFileIoLog(() => readFlowFileSnapshot(source, folders))
+            const idx = resolved.findIndex((flow) => flow.id === id)
+            const withId = snap.document.id === id ? snap.document : { ...snap.document, id }
+            if (idx >= 0) resolved[idx] = withId
+            nextStatus[id] = 'ok'
+            const stat = await mtimeForSource(source)
+            rememberFileFingerprint(id, {
+              hash: snap.hash,
+              size: snap.size,
+              mtime: stat?.mtime ?? null,
+            })
+          } catch {
+            nextStatus[id] = 'error'
+            forgetFileFingerprint(id)
+          }
+        })
+      )
+      set({ flows: resolved, fileStatus: nextStatus })
+    })()
+    try {
+      await hydrateInFlight
+    } finally {
+      hydrateInFlight = null
+    }
   },
 
   persist: () => {
@@ -577,7 +601,17 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
           }
           const stat = await mtimeForSource(source)
           const prev = fileFingerprints.get(id)
-          const snap = await readFlowFileSnapshot(source, folders)
+          if (
+            prev &&
+            stat &&
+            prev.mtime != null &&
+            stat.mtime === prev.mtime &&
+            stat.size === prev.size
+          ) {
+            nextStatus[id] = 'ok'
+            return
+          }
+          const snap = await withoutTrustedFileIoLog(() => readFlowFileSnapshot(source, folders))
           if (prev?.hash === snap.hash) {
             rememberFileFingerprint(id, {
               hash: snap.hash,
@@ -637,7 +671,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
     return withId.id
   },
 
-  runSelected: (inputs) => {
+  runSelected: (inputs, options) => {
     const doc = get().flows.find((f) => f.id === get().selectedFlowId)
     if (!doc) return
     if (getFlowLocalRunBlockReason(doc)) return
@@ -655,7 +689,13 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
           /* log is already in run.log via session */
         },
       },
-      { inputs, breakpointsActive: get().breakpointsActive, seedLog, logLimit }
+      {
+        inputs,
+        breakpointsActive: get().breakpointsActive,
+        seedLog,
+        logLimit,
+        dryRun: Boolean(options?.dryRun),
+      }
     )
     set({
       _session: session,

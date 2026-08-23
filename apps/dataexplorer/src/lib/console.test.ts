@@ -50,4 +50,21 @@ describe('consoleService', () => {
     expect(entries).toHaveLength(MAX_CONSOLE_ENTRIES)
     expect(entries[0]?.message).toBe(1)
   })
+
+  it('records trusted-file I/O start and settle', () => {
+    const id = consoleService.fileStart({ method: 'READ', path: '/tmp/photos/a.csv' })
+    consoleService.fileUpdate(id, {
+      pending: false,
+      durationMs: 8,
+      sizeBytes: 128,
+      mime: 'text/csv',
+    })
+
+    const [entry] = useConsoleStore.getState().entries
+    expect(entry.level).toBe('file')
+    expect(entry.file?.method).toBe('READ')
+    expect(entry.file?.pending).toBe(false)
+    expect(entry.file?.sizeBytes).toBe(128)
+    expect(entry.message).toBe('READ /tmp/photos/a.csv')
+  })
 })

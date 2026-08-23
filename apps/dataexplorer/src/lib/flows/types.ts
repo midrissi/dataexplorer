@@ -208,6 +208,8 @@ export type FlowRunState = {
   vars?: Record<string, unknown>
   /** Active env map at run start (and updates). */
   env?: Record<string, string>
+  /** Preview pass: no datastore writes; log shows what a live run would do. */
+  dryRun?: boolean
   /** Current for-loop item when inside a loop body. */
   item?: unknown
   /** Current for-loop index when inside a loop body. */

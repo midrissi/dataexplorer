@@ -9,6 +9,7 @@ import {
   fileExtensionTone,
   getTrustedFolderFsAPI,
   isTooLargeForTextPreview,
+  readTrustedFileBytesCached,
   TEXT_PREVIEW_MAX_FILE_BYTES,
   textPreviewFromBytes,
 } from '~/lib/trusted-folders'
@@ -75,7 +76,7 @@ function TrustedFolderTextPreviewComponent({
             return
           }
         }
-        const file = await fs.readFile(path)
+        const file = await readTrustedFileBytesCached(path)
         if (cancelled) return
         if (isTooLargeForTextPreview(file.bytes.byteLength)) {
           setState({ status: 'too-large', size: file.bytes.byteLength })

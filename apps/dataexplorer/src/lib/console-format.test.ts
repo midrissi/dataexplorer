@@ -116,6 +116,8 @@ describe('networkMethodToneClass', () => {
     const unknownClass = networkMethodToneClass('TRACE')
 
     expect(getClass).toContain('emerald')
+    expect(networkMethodToneClass('READ')).toContain('emerald')
+    expect(networkMethodToneClass('WRITE')).toContain('amber')
     expect(postClass).toContain('sky')
     expect(deleteClass).toContain('rose')
     expect(unknownClass).toContain('text-foreground')

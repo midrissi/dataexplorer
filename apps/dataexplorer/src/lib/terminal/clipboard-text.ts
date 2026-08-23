@@ -52,12 +52,12 @@ export type ClipboardOutputCell = {
   labelPrefix?: string
 }
 
-/** Full log / terminal line text for clipboard (optional timestamp). */
+/** Full log / terminal line text for clipboard. Per-line copy omits the timestamp. */
 export function clipboardTextForOutputCell(
   cell: ClipboardOutputCell,
   options?: { includeTimestamp?: boolean }
 ): string {
-  const includeTimestamp = options?.includeTimestamp !== false
+  const includeTimestamp = options?.includeTimestamp === true
   const ts = includeTimestamp ? `${new Date(cell.timestamp).toISOString().slice(11, 23)} ` : ''
 
   if (cell.kind === 'input' && cell.source != null) {
@@ -84,12 +84,11 @@ export function clipboardTextForConsoleEntry(entry: {
   message: unknown
   args?: unknown[]
 }): string {
-  const ts = new Date(entry.timestamp).toISOString().slice(11, 23)
   const parts = [stringifyValue(entry.message)]
   if (entry.args?.length) {
     for (const arg of entry.args) {
       parts.push(stringifyValue(arg))
     }
   }
-  return `${ts} ${parts.join(' ')}`
+  return parts.join(' ')
 }

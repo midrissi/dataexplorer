@@ -94,10 +94,13 @@ export function formatDecodedUrl(url: string): string {
 export function networkMethodToneClass(method: string): string {
   switch (method.toUpperCase()) {
     case 'GET':
+    case 'READ':
       return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
     case 'POST':
+    case 'LIST':
       return 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
     case 'PUT':
+    case 'WRITE':
       return 'bg-amber-500/15 text-amber-800 dark:text-amber-300'
     case 'PATCH':
       return 'bg-violet-500/15 text-violet-700 dark:text-violet-300'
@@ -127,7 +130,13 @@ export function isPendingNetwork(details: Pick<NetworkDetails, 'pending'>): bool
 }
 
 export function failedNetworkBackground(entry: ConsoleEntry): string | false {
-  const details = entry.network
-  if (!details) return false
-  return isFailedNetwork(details) && 'bg-destructive/[0.03] hover:bg-destructive/10'
+  const network = entry.network
+  if (network) {
+    return isFailedNetwork(network) && 'bg-destructive/[0.03] hover:bg-destructive/10'
+  }
+  const file = entry.file
+  if (file && !file.pending && file.error !== undefined) {
+    return 'bg-destructive/[0.03] hover:bg-destructive/10'
+  }
+  return false
 }

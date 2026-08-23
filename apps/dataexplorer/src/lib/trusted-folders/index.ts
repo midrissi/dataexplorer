@@ -44,6 +44,7 @@ export {
   type TrustedFolderFsAPI,
 } from './fs-api'
 export { isGlobPattern, matchGlob, posixDirname } from './glob'
+export { withoutTrustedFileIoLog, withTrustedFileIoLog } from './log-io'
 export {
   createTrustedFolder,
   nextUniqueAlias,
@@ -76,6 +77,7 @@ export {
   isUsableImageSize,
   type PreviewFact,
 } from './preview-facts'
+export { readTrustedFileBytesCached } from './read-cache'
 export {
   findTrustedFolder,
   listTrustedDir,

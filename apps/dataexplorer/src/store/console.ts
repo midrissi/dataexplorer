@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { clampLogRetentionLimit, getActiveConsoleLimit } from '~/lib/log-retention'
 
-export type ConsoleLogLevel = 'log' | 'info' | 'warn' | 'error' | 'network'
+export type ConsoleLogLevel = 'log' | 'info' | 'warn' | 'error' | 'network' | 'file'
 export type ConsoleFilter = 'all' | ConsoleLogLevel
 
 export type NetworkDetails = {
@@ -23,6 +23,24 @@ export type NetworkDetails = {
   cancelled?: boolean
 }
 
+export type FileIoMethod = 'READ' | 'LIST' | 'WRITE' | 'DELETE'
+
+export type FileIoDetails = {
+  method: FileIoMethod
+  /** Relative path inside the trusted folder (`/filters/a.json`), or absolute if unmatched. */
+  path: string
+  /** Trusted-folder alias, shown like a network host. */
+  folder?: string
+  absolutePath?: string
+  durationMs: number
+  sizeBytes?: number
+  itemCount?: number
+  mime?: string
+  error?: unknown
+  /** True while the filesystem call is in flight. */
+  pending?: boolean
+}
+
 export type ConsoleEntry = {
   id: string
   timestamp: number
@@ -30,6 +48,7 @@ export type ConsoleEntry = {
   message: unknown
   args?: unknown[]
   network?: NetworkDetails
+  file?: FileIoDetails
 }
 
 type NewConsoleEntry = Omit<ConsoleEntry, 'id' | 'timestamp'> &
@@ -42,6 +61,7 @@ type ConsoleState = {
   showDecodedUrls: boolean
   append: (entry: NewConsoleEntry) => void
   updateNetwork: (id: string, patch: Partial<NetworkDetails>) => void
+  updateFile: (id: string, patch: Partial<FileIoDetails>) => void
   remove: (id: string) => void
   clear: () => void
   setFilter: (filter: ConsoleFilter) => void
@@ -94,6 +114,18 @@ export const useConsoleStore = create<ConsoleState>()(
               ...entry,
               network,
               message: `${network.method} ${network.url}`,
+            }
+          }),
+        })),
+      updateFile: (id, patch) =>
+        set((state) => ({
+          entries: state.entries.map((entry) => {
+            if (entry.id !== id || !entry.file) return entry
+            const file = { ...entry.file, ...patch }
+            return {
+              ...entry,
+              file,
+              message: `${file.method} ${file.path}`,
             }
           }),
         })),

@@ -1,6 +1,7 @@
 import { bytesToFile, contentTypeFromFileName, fileExtension } from './file-meta'
 import { getTrustedFolderFsAPI } from './fs-api'
 import { isGlobPattern, matchGlob } from './glob'
+import { withTrustedFileIoLog } from './log-io'
 import { parseStandaloneFilesTemplate } from './parse'
 import {
   isPathInsideRoot,
@@ -9,6 +10,7 @@ import {
   sortTrustedDirEntries,
   splitSafeRelativePath,
 } from './path'
+import { readTrustedFileBytesCached } from './read-cache'
 import type { FilesTemplateRef, TrustedFolder, TrustedFolderDirEntry } from './types'
 import { TrustedFolderError } from './types'
 
@@ -29,23 +31,30 @@ function matchesExt(fileName: string, extensions: readonly string[]): boolean {
   return extensions.includes(fileExtension(fileName))
 }
 
-export async function listTrustedDir(path: string): Promise<TrustedFolderDirEntry[]> {
-  const fs = getTrustedFolderFsAPI()
-  if (!fs) {
-    throw new TrustedFolderError('unavailable', 'Trusted folders require the desktop app')
-  }
-  try {
-    return await fs.listDir(path)
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err)
-    if (/scope|forbidden|not allowed|denied/i.test(message)) {
-      throw new TrustedFolderError(
-        'outside-scope',
-        'Folder is outside the allowed filesystem (Home, Desktop, Documents, Downloads)'
-      )
+export async function listTrustedDir(
+  path: string,
+  options?: { log?: boolean }
+): Promise<TrustedFolderDirEntry[]> {
+  const run = async () => {
+    const fs = getTrustedFolderFsAPI()
+    if (!fs) {
+      throw new TrustedFolderError('unavailable', 'Trusted folders require the desktop app')
     }
-    throw err
+    try {
+      return await fs.listDir(path)
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      if (/scope|forbidden|not allowed|denied/i.test(message)) {
+        throw new TrustedFolderError(
+          'outside-scope',
+          'Folder is outside the allowed filesystem (Home, Desktop, Documents, Downloads)'
+        )
+      }
+      throw err
+    }
   }
+  if (!options?.log) return run()
+  return withTrustedFileIoLog('LIST', path, run, (entries) => ({ itemCount: entries.length }))
 }
 
 async function collectFiles(
@@ -84,12 +93,8 @@ async function readTrustedFile(absolutePath: string, root: string): Promise<File
   if (!isPathInsideRoot(root, absolutePath)) {
     throw new TrustedFolderError('invalid-path', 'Path must stay inside the trusted folder')
   }
-  const fs = getTrustedFolderFsAPI()
-  if (!fs) {
-    throw new TrustedFolderError('unavailable', 'Trusted folders require the desktop app')
-  }
   try {
-    const result = await fs.readFile(absolutePath)
+    const result = await readTrustedFileBytesCached(absolutePath)
     const name = result.name || absolutePath.split(/[\\/]/).pop() || 'file'
     return bytesToFile(name, result.bytes, result.mime || contentTypeFromFileName(name))
   } catch (err) {

@@ -1,5 +1,8 @@
+import { api } from '~/lib/api'
 import { getActiveEnvMap } from '~/lib/env/runtime'
 import { countExecutableNodes } from './document'
+import { DryRunShadow, emptyDryRunTotals, formatDryRunSummary, handleDryRunIo } from './dry-run-io'
+import { dryRunLogData } from './dry-run-log'
 import { handleFlowIo } from './io-bridge'
 import { createRunnerControl, type RunnerHost, runFlowDocument } from './runner'
 import type { FlowDocument, FlowIoRequest, FlowRunLogEntry, FlowRunState } from './types'
@@ -23,6 +26,8 @@ export function startFlowSession(
     seedLog?: FlowRunLogEntry[]
     /** Max log entries retained (seed + this run). */
     logLimit?: number
+    /** Preview run: log planned writes, do not mutate the datastore. */
+    dryRun?: boolean
   }
 ): {
   pause: () => void
@@ -61,6 +66,7 @@ export function startFlowSession(
     startedAt,
     log: seedLog.slice(-logLimit),
     nodeOutputs: {},
+    dryRun: Boolean(options?.dryRun),
   }
 
   let logBuffer: FlowRunLogEntry[] = []
@@ -84,10 +90,49 @@ export function startFlowSession(
     callbacks.onState(state)
   }
 
+  const dryRun = Boolean(options?.dryRun)
+  const dryShadow = dryRun ? new DryRunShadow() : null
+  const dryTotals = dryRun ? emptyDryRunTotals() : null
+  let stubSeq = 0
+
   const host: RunnerHost = {
     invokeIo: async (request) => {
       const id = request.id ?? `io-${Date.now()}`
-      return handleFlowIo({ ...(request as FlowIoRequest), id })
+      const full = { ...(request as FlowIoRequest), id }
+      if (!dryRun || !dryShadow || !dryTotals) {
+        return handleFlowIo(full)
+      }
+      return handleDryRunIo(full, {
+        shadow: dryShadow,
+        totals: dryTotals,
+        log: (message, data) => {
+          host.onLog({
+            nodeId: state.currentNodeId,
+            level: 'info',
+            message,
+            data,
+          })
+        },
+        realIo: handleFlowIo,
+        nextStubIndex: (count) => {
+          const start = stubSeq
+          stubSeq += count
+          return start
+        },
+        countEntities: async (dataClass, filter) => {
+          try {
+            const page = await api.getEntities(dataClass, {
+              top: 1,
+              createEntitySet: false,
+              filter: filter || undefined,
+            })
+            const total = Number(page.pagination?.total)
+            return Number.isFinite(total) ? total : null
+          } catch {
+            return null
+          }
+        },
+      })
     },
     onProgress: (partial) => {
       pushState({
@@ -126,11 +171,28 @@ export function startFlowSession(
 
   const env = Object.fromEntries(getActiveEnvMap())
 
+  if (dryRun) {
+    host.onLog({
+      nodeId: null,
+      level: 'info',
+      message: '[dry-run] nothing will be written',
+      data: dryRunLogData('banner'),
+    })
+  }
+
   const done = runFlowDocument(doc, host, {
     runId,
     env,
     inputs: options?.inputs,
   }).then((result) => {
+    if (dryRun && dryTotals) {
+      host.onLog({
+        nodeId: null,
+        level: 'info',
+        message: formatDryRunSummary(dryTotals),
+        data: dryRunLogData('summary', { ...dryTotals }),
+      })
+    }
     flushLogs()
     pushState({
       status: result.status,
