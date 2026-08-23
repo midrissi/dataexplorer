@@ -1,4 +1,11 @@
 import {
+  enqueueConsoleMessage,
+  enqueueFileStart,
+  enqueueFileUpdate,
+  enqueueNetworkStart,
+  enqueueNetworkUpdate,
+} from '~/lib/console-log-queue'
+import {
   type ConsoleLogLevel,
   createEntryId,
   type FileIoDetails,
@@ -6,27 +13,30 @@ import {
   useConsoleStore,
 } from '~/store/console'
 
-function append(level: ConsoleLogLevel, values: unknown[]): void {
-  const [message, ...args] = values
-  useConsoleStore.getState().append({
-    level,
-    message,
-    args: args.length > 0 ? args : undefined,
-  })
-}
-
 export const consoleService = {
-  log: (...values: unknown[]) => append('log', values),
-  info: (...values: unknown[]) => append('info', values),
-  warn: (...values: unknown[]) => append('warn', values),
-  error: (...values: unknown[]) => append('error', values),
+  log: (...values: unknown[]) => {
+    const [message, ...args] = values
+    enqueueConsoleMessage('log', message, args.length > 0 ? args : undefined)
+  },
+  info: (...values: unknown[]) => {
+    const [message, ...args] = values
+    enqueueConsoleMessage('info', message, args.length > 0 ? args : undefined)
+  },
+  warn: (...values: unknown[]) => {
+    const [message, ...args] = values
+    enqueueConsoleMessage('warn', message, args.length > 0 ? args : undefined)
+  },
+  error: (...values: unknown[]) => {
+    const [message, ...args] = values
+    enqueueConsoleMessage('error', message, args.length > 0 ? args : undefined)
+  },
   /** Append a completed (or failed) network entry. Prefer start/update for in-flight logging. */
-  network: (details: NetworkDetails) =>
-    useConsoleStore.getState().append({
-      level: 'network',
-      message: `${details.method} ${details.url}`,
-      network: details,
-    }),
+  network: (details: NetworkDetails) => {
+    const id = createEntryId()
+    enqueueNetworkStart(id, details)
+    enqueueNetworkUpdate(id, { pending: details.pending ?? false, cancelled: details.cancelled })
+    return id
+  },
   /** Create a pending network row as soon as the request is sent. Returns the entry id. */
   networkStart: (
     details: Omit<NetworkDetails, 'pending' | 'cancelled' | 'durationMs'> & {
@@ -34,45 +44,26 @@ export const consoleService = {
     }
   ): string => {
     const id = createEntryId()
-    useConsoleStore.getState().append({
-      id,
-      level: 'network',
-      message: `${details.method} ${details.url}`,
-      network: {
-        ...details,
-        durationMs: details.durationMs ?? 0,
-        pending: true,
-        cancelled: false,
-      },
-    })
+    enqueueNetworkStart(id, details)
     return id
   },
-  networkUpdate: (id: string, patch: Partial<NetworkDetails>) =>
-    useConsoleStore.getState().updateNetwork(id, patch),
+  networkUpdate: (id: string, patch: Partial<NetworkDetails>) => enqueueNetworkUpdate(id, patch),
   /** Append a completed (or failed) trusted-file I/O entry. Prefer start/update for in-flight logging. */
-  file: (details: FileIoDetails) =>
-    useConsoleStore.getState().append({
-      level: 'file',
-      message: `${details.method} ${details.path}`,
-      file: details,
-    }),
+  file: (details: FileIoDetails) => {
+    const id = createEntryId()
+    enqueueFileStart(id, details)
+    enqueueFileUpdate(id, { pending: details.pending ?? false })
+    return id
+  },
   fileStart: (
     details: Omit<FileIoDetails, 'pending' | 'durationMs'> & { durationMs?: number }
   ): string => {
     const id = createEntryId()
-    useConsoleStore.getState().append({
-      id,
-      level: 'file',
-      message: `${details.method} ${details.path}`,
-      file: {
-        ...details,
-        durationMs: details.durationMs ?? 0,
-        pending: true,
-      },
-    })
+    enqueueFileStart(id, details)
     return id
   },
-  fileUpdate: (id: string, patch: Partial<FileIoDetails>) =>
-    useConsoleStore.getState().updateFile(id, patch),
+  fileUpdate: (id: string, patch: Partial<FileIoDetails>) => enqueueFileUpdate(id, patch),
   clear: () => useConsoleStore.getState().clear(),
 }
+
+export type { ConsoleLogLevel }

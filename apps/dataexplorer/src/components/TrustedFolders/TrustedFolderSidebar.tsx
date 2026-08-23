@@ -78,19 +78,16 @@ function TrustedFolderSidebarRow({
     <li>
       <div
         className={cn(
-          'group rounded-md border border-transparent px-2 py-1.5 hover:bg-muted/60',
+          'group cursor-pointer rounded-md border border-transparent px-2 py-1.5 hover:bg-muted/60',
           selected && 'border-border/70 bg-muted'
         )}
+        onClick={() => {
+          if (editing) return
+          onSelect(folder.id)
+        }}
       >
         <div className="flex w-full min-w-0 items-start gap-2">
-          <button
-            type="button"
-            className="mt-0.5 shrink-0 text-left"
-            onClick={() => onSelect(folder.id)}
-            aria-label={t('trustedFolders.selectFolder', { alias: folder.alias })}
-          >
-            <Folder className="h-3.5 w-3.5 text-primary" aria-hidden />
-          </button>
+          <Folder className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
           <div className="min-w-0 flex-1">
             <div className="flex h-4 min-w-0 items-center">
               {editing ? (
@@ -105,6 +102,7 @@ function TrustedFolderSidebarRow({
                   value={draft}
                   aria-label={t('trustedFolders.renameAlias')}
                   aria-invalid={error != null}
+                  onClick={(e) => e.stopPropagation()}
                   onChange={(e) => {
                     setDraft(e.target.value)
                     setError(null)
@@ -128,11 +126,9 @@ function TrustedFolderSidebarRow({
                   }}
                 />
               ) : (
-                <button
-                  type="button"
+                <span
                   className="min-w-0 flex-1 truncate text-left font-mono text-xs leading-4"
                   title={folder.alias}
-                  onClick={() => onSelect(folder.id)}
                   onDoubleClick={(e) => {
                     e.preventDefault()
                     e.stopPropagation()
@@ -140,7 +136,7 @@ function TrustedFolderSidebarRow({
                   }}
                 >
                   {folder.alias}
-                </button>
+                </span>
               )}
             </div>
             <span
@@ -182,7 +178,10 @@ function TrustedFolderSidebarRow({
           </Button>
         </div>
         <div className="mt-1 flex items-center justify-between gap-2 pl-5">
-          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+          <label
+            className="flex cursor-pointer items-center gap-1.5 text-[10px] text-muted-foreground"
+            onClick={(e) => e.stopPropagation()}
+          >
             <Switch
               checked={folder.recursive}
               onCheckedChange={(checked) => onToggleRecursive(folder.id, checked === true)}
@@ -190,13 +189,16 @@ function TrustedFolderSidebarRow({
               aria-label={t('trustedFolders.recursive')}
             />
             <span>{t('trustedFolders.recursive')}</span>
-          </div>
+          </label>
           <Button
             type="button"
             variant="ghost"
             size="icon"
             className="h-6 w-6 text-muted-foreground opacity-0 hover:text-destructive group-hover:opacity-100"
-            onClick={() => onRemove(folder.id)}
+            onClick={(e) => {
+              e.stopPropagation()
+              onRemove(folder.id)
+            }}
             aria-label={t('trustedFolders.remove')}
           >
             <Trash2 className="h-3.5 w-3.5" />

@@ -10,6 +10,7 @@ import {
   getTrustedFolderFsAPI,
   isTooLargeForTextPreview,
   readTrustedFileBytesCached,
+  statTrustedPath,
   TEXT_PREVIEW_MAX_FILE_BYTES,
   textPreviewFromBytes,
 } from '~/lib/trusted-folders'
@@ -69,7 +70,7 @@ function TrustedFolderTextPreviewComponent({
         const fs = getTrustedFolderFsAPI()
         if (!fs) throw new Error('no-fs')
         if (size == null && fs.statPath) {
-          const info = await fs.statPath(path)
+          const info = await statTrustedPath(path)
           if (cancelled) return
           if (isTooLargeForTextPreview(info.size)) {
             setState({ status: 'too-large', size: info.size })

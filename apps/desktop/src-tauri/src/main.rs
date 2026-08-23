@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod copy_session;
+mod trusted_list_dir;
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
@@ -397,7 +398,8 @@ fn main() {
             desktop_http_cancel,
             check_desktop_update_for_tag,
             copy_session::start_copy_session_listener,
-            copy_session::cancel_copy_session_listener
+            copy_session::cancel_copy_session_listener,
+            trusted_list_dir::trusted_list_dir
         ])
         .setup(|app| {
             // Register desktop-only plugins used by the auto-updater. These are

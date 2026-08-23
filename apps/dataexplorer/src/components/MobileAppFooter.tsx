@@ -50,12 +50,8 @@ export function MobileAppFooter() {
   const bottomPanelTab = useSettingsStore((s) => s.bottomPanelTab)
   const toggleConsoleOpen = useSettingsStore((s) => s.toggleConsoleOpen)
   const toggleTerminalOpen = useSettingsStore((s) => s.toggleTerminalOpen)
-  const consoleErrorCount = useConsoleStore(
-    (state) => state.entries.filter((entry) => entry.level === 'error').length
-  )
-  const consoleWarnCount = useConsoleStore(
-    (state) => state.entries.filter((entry) => entry.level === 'warn').length
-  )
+  const consoleErrorCount = useConsoleStore((state) => state.errorCount)
+  const consoleWarnCount = useConsoleStore((state) => state.warnCount)
   const openMethodExecutorTab = useTabsStore((state) => state.openMethodExecutorTab)
   const openHttpClientTab = useTabsStore((state) => state.openHttpClientTab)
   const openFlowsTab = useTabsStore((state) => state.openFlowsTab)

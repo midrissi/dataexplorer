@@ -1,4 +1,6 @@
 import { consoleService } from '~/lib/console'
+import { isLogNetworkEnabled } from '~/lib/console-log-queue'
+import { summarizeLoggedBody } from '~/lib/console-payload'
 import { registerNetworkAbort, unregisterNetworkAbort } from '~/lib/network-abort'
 import type { PlatformFetchInit } from '~/lib/platform'
 import type { NetworkDetails } from '~/store/console'
@@ -36,20 +38,6 @@ function redactValue(value: unknown, seen = new WeakSet<object>()): unknown {
     result[key] = SENSITIVE_KEYS.test(key) ? REDACTED : redactValue(item, seen)
   }
   return result
-}
-
-function parseBody(text: string, contentType: string, truncated: boolean): unknown {
-  const suffix = truncated ? '\n… [truncated]' : ''
-  if (!text) return undefined
-
-  if (!truncated && contentType.includes('json')) {
-    try {
-      return redactValue(JSON.parse(text))
-    } catch {
-      // Preserve invalid JSON as text.
-    }
-  }
-  return `${text}${suffix}`
 }
 
 /** True for bodies that must not be cloned/tee'd (unread tee side stalls Tauri streams). */
@@ -106,7 +94,7 @@ async function readBody(
     }
     text += decoder.decode()
     return {
-      body: parseBody(text, contentType, truncated),
+      body: await summarizeLoggedBody(text, contentType, truncated),
       sizeBytes: truncated ? undefined : bytes,
     }
   } catch {
@@ -191,6 +179,25 @@ export function createLoggingFetch(inner: typeof fetch): typeof fetch {
   if (existing) return existing
 
   const loggingFetch = (async (input, init) => {
+    if (!isLogNetworkEnabled()) {
+      const response = await inner(input, init)
+      if (response.status === 401) {
+        const contentType = response.headers.get('content-type') ?? ''
+        if (!shouldSkipBodyLogging(contentType) && !contentType.includes('multipart/form-data')) {
+          try {
+            const clone = response.clone()
+            const { body } = await readBody(clone, contentType)
+            dispatchUnauthorizedResponse(unauthorizedMessage(body, response.statusText))
+          } catch {
+            dispatchUnauthorizedResponse(unauthorizedMessage(undefined, response.statusText))
+          }
+        } else {
+          dispatchUnauthorizedResponse(unauthorizedMessage(undefined, response.statusText))
+        }
+      }
+      return response
+    }
+
     const startedAt = performance.now()
     const externalSignal = resolveExternalSignal(input, init)
     const controller = new AbortController()

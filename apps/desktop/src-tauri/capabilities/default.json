@@ -17,6 +17,7 @@
     "allow-desktop-http-request",
     "allow-check-desktop-update-for-tag",
     "allow-copy-session-listener",
+    "allow-trusted-list-dir",
     {
       "identifier": "fs:scope",
       "allow": [

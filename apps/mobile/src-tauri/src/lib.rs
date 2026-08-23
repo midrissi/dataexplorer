@@ -1,3 +1,4 @@
+mod trusted_list_dir;
 use std::collections::HashMap;
 use std::time::Duration;
 use tauri::Manager;
@@ -216,7 +217,8 @@ pub fn run() {
         .plugin(tauri_plugin_save_bytes::init())
         .invoke_handler(tauri::generate_handler![
             list_http_jar_cookies,
-            desktop_http_request
+            desktop_http_request,
+            trusted_list_dir::trusted_list_dir
         ])
         .run(tauri::generate_context!())
         .expect("error while running Data Explorer mobile");

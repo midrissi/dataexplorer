@@ -1,6 +1,10 @@
 import { mapWithConcurrency } from '~/lib/dataclass-counts'
 import { getTrustedFolders } from '~/lib/storage'
-import { parseStandaloneFilesTemplate, resolveTrustedFile } from '~/lib/trusted-folders'
+import {
+  isGlobPattern,
+  parseStandaloneFilesTemplate,
+  resolveTrustedFile,
+} from '~/lib/trusted-folders'
 
 /** Bounded in-flight `$upload` / trusted-file reads (I/O bound — not worker-CPU). */
 export const MEDIA_UPLOAD_CONCURRENCY = 12
@@ -97,8 +101,20 @@ export function shouldMaterializeMediaValue(value: unknown): boolean {
 /**
  * Shared file/URL resolve cache for a batch. Do **not** cache `$upload` IDs —
  * 4D picture refs are single-use per entity assignment.
+ * Random `$files` globs / folder picks are not cached (each entity needs a new file).
  */
 export type MediaFileCache = Map<string, Promise<File | null>>
+
+/** Cache stable paths/URLs only — not `{{$files.alias}}` or glob picks. */
+export function mediaResolveCacheKey(source: string): string | null {
+  try {
+    const ref = parseStandaloneFilesTemplate(source)
+    if (!ref.relativePath || isGlobPattern(ref.relativePath)) return null
+  } catch {
+    // HTTP / data URI / rewritten path
+  }
+  return source
+}
 
 export type MaterializeEntityMediaOptions = {
   uploadFile: (file: File, isImage: boolean) => Promise<{ ID: string }>
@@ -157,22 +173,25 @@ async function resolveMediaFile(
     isHttpUrl(text) || isFilesTemplateString(text) || isDataImageUri(text) || filesTemplate != null
   if (!canUpload) return null
 
-  const cacheKey = filesTemplate ?? text
+  const resolvedSource = filesTemplate ?? text
+  const cacheKey = mediaResolveCacheKey(resolvedSource)
   const cache = options.fileCache
-  const existing = cache?.get(cacheKey)
-  if (existing) return existing
+  if (cacheKey) {
+    const existing = cache?.get(cacheKey)
+    if (existing) return existing
+  }
 
   const pending = (async (): Promise<File | null> => {
     try {
       if (isDataImageUri(text)) return fileFromDataImageUri(text)
       return isHttpUrl(text)
         ? await fileFromUrl(text, options.fetchUrl)
-        : await options.resolveFile(filesTemplate ?? text)
+        : await options.resolveFile(resolvedSource)
     } catch {
       return null
     }
   })()
-  cache?.set(cacheKey, pending)
+  if (cache && cacheKey) cache.set(cacheKey, pending)
   return pending
 }
 
@@ -250,9 +269,10 @@ export async function materializeEntityMediaFields(
 
 /**
  * Materialize media for many entities with bounded concurrency.
- * Shared `fileCache` avoids re-reading the same path; each entity still gets
- * its own `$upload` ID (4D picture refs are single-use). Prefer chunked
- * upload→assign (`CREATE_ENTITIES_MEDIA_CHUNK`) so refs stay within timeout.
+ * Shared `fileCache` avoids re-reading the same concrete path; random `$files`
+ * templates still resolve per entity. Each entity gets its own `$upload` ID.
+ * Prefer chunked upload→assign (`CREATE_ENTITIES_MEDIA_CHUNK`) so refs stay
+ * within timeout.
  */
 export async function materializeEntitiesMediaFields(
   entities: Record<string, unknown>[],

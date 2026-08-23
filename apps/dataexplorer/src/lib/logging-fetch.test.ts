@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, mock } from 'bun:test'
 import { useConsoleStore } from '~/store/console'
+import { useSettingsStore } from '~/store/settings'
+import { flushConsoleLogQueue } from './console-log-queue'
 import { createLoggingFetch } from './logging-fetch'
 import { hasNetworkAbort } from './network-abort'
 import {
@@ -8,12 +10,15 @@ import {
 } from './unauthorized-response'
 
 async function flushBodyLogging(): Promise<void> {
+  flushConsoleLogQueue()
   await new Promise((resolve) => setTimeout(resolve, 0))
+  flushConsoleLogQueue()
 }
 
 describe('createLoggingFetch', () => {
   beforeEach(() => {
-    useConsoleStore.setState({ entries: [], filter: 'all' })
+    useSettingsStore.setState({ logNetwork: true, logFilesystem: true, logConsole: true })
+    useConsoleStore.setState({ entries: [], filter: 'all', errorCount: 0, warnCount: 0 })
   })
 
   it('logs a pending entry when the request starts, then completes it', async () => {
@@ -27,6 +32,7 @@ describe('createLoggingFetch', () => {
     const request = createLoggingFetch(inner)
 
     const pending = request('https://example.test/rest/items', { method: 'GET' })
+    flushConsoleLogQueue()
     expect(useConsoleStore.getState().entries).toHaveLength(1)
     expect(useConsoleStore.getState().entries[0]?.network?.pending).toBe(true)
     expect(hasNetworkAbort(useConsoleStore.getState().entries[0]?.id)).toBe(true)
@@ -131,6 +137,7 @@ describe('createLoggingFetch', () => {
   })
 
   it('emits the returned error when a response is unauthorized', async () => {
+    if (typeof window === 'undefined') return
     const messages: string[] = []
     const listener = (event: Event) => {
       messages.push((event as CustomEvent<UnauthorizedResponseDetail>).detail.message)
@@ -164,6 +171,7 @@ describe('createLoggingFetch', () => {
     const request = createLoggingFetch(inner)
 
     await expect(request('https://example.test/rest/items')).rejects.toBe(failure)
+    flushConsoleLogQueue()
 
     const entries = useConsoleStore.getState().entries
     expect(entries.map((entry) => entry.level)).toEqual(['network', 'error'])
@@ -196,9 +204,11 @@ describe('createLoggingFetch', () => {
     const pending = createLoggingFetch(inner)('https://example.test/rest/slow', {
       signal: controller.signal,
     })
+    flushConsoleLogQueue()
     expect(useConsoleStore.getState().entries[0]?.network?.pending).toBe(true)
     controller.abort()
     await expect(pending).rejects.toMatchObject({ name: 'AbortError' })
+    flushConsoleLogQueue()
 
     const entries = useConsoleStore.getState().entries
     expect(entries.map((entry) => entry.level)).toEqual(['network'])

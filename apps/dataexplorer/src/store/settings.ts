@@ -205,6 +205,7 @@ const createSettingsStorage = () =>
             treatZeroRelationKeyAsNull:
               (es.treatZeroRelationKeyAsNull as boolean) ??
               DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
+            ...logTogglesFrom(es),
             flowLogsLimit: clampLogRetentionLimit(es.flowLogsLimit, DEFAULT_SETTINGS.flowLogsLimit),
             consoleLimit: clampLogRetentionLimit(es.consoleLimit, DEFAULT_SETTINGS.consoleLimit),
             sidebarCollapsed: (es.sidebarCollapsed as boolean) ?? DEFAULT_SETTINGS.sidebarCollapsed,
@@ -293,6 +294,7 @@ const createSettingsStorage = () =>
           confirmDisconnect: state.confirmDisconnect ?? DEFAULT_SETTINGS.confirmDisconnect,
           treatZeroRelationKeyAsNull:
             state.treatZeroRelationKeyAsNull ?? DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
+          ...logTogglesFrom(state),
           flowLogsLimit: clampLogRetentionLimit(
             state.flowLogsLimit,
             DEFAULT_SETTINGS.flowLogsLimit
@@ -735,6 +737,12 @@ export type ProfileSettings = {
   confirmDisconnect: boolean
   /** When true, a related-entity key of `0` is shown as an empty relation. */
   treatZeroRelationKeyAsNull: boolean
+  /** When true, HTTP requests are recorded in the Console. */
+  logNetwork: boolean
+  /** When true, trusted-folder filesystem I/O is recorded in the Console. */
+  logFilesystem: boolean
+  /** When true, log/info/warn/error messages are recorded in the Console. */
+  logConsole: boolean
   /** Keep at most this many flow Log tab entries across runs. */
   flowLogsLimit: number
   /** Keep at most this many Console panel entries. */
@@ -786,6 +794,9 @@ export type SettingsState = {
 
   /** Treat related-entity key `0` as null (4D empty FK). */
   treatZeroRelationKeyAsNull: boolean
+  logNetwork: boolean
+  logFilesystem: boolean
+  logConsole: boolean
 
   /** Max retained flow Log entries (across runs). */
   flowLogsLimit: number
@@ -855,6 +866,9 @@ export type SettingsState = {
   toggleReadonlyMode: () => void
   setConfirmDisconnect: (confirm: boolean) => void
   setTreatZeroRelationKeyAsNull: (value: boolean) => void
+  setLogNetwork: (value: boolean) => void
+  setLogFilesystem: (value: boolean) => void
+  setLogConsole: (value: boolean) => void
   setFlowLogsLimit: (value: number) => void
   setConsoleLimit: (value: number) => void
   setSidebarCollapsed: (collapsed: boolean) => void
@@ -2291,6 +2305,18 @@ export function getShortcutById(
   return shortcuts.find((s) => s.id === id)
 }
 
+function logTogglesFrom(source: {
+  logNetwork?: unknown
+  logFilesystem?: unknown
+  logConsole?: unknown
+}): Pick<ProfileSettings, 'logNetwork' | 'logFilesystem' | 'logConsole'> {
+  return {
+    logNetwork: typeof source.logNetwork === 'boolean' ? source.logNetwork : true,
+    logFilesystem: typeof source.logFilesystem === 'boolean' ? source.logFilesystem : true,
+    logConsole: typeof source.logConsole === 'boolean' ? source.logConsole : true,
+  }
+}
+
 const DEFAULT_SETTINGS: ProfileSettings = {
   version: DEFAULT_PROFILE_PREFS.version,
   theme: DEFAULT_PROFILE_PREFS.theme,
@@ -2301,6 +2327,9 @@ const DEFAULT_SETTINGS: ProfileSettings = {
   readonlyMode: false,
   confirmDisconnect: true,
   treatZeroRelationKeyAsNull: true,
+  logNetwork: true,
+  logFilesystem: true,
+  logConsole: true,
   flowLogsLimit: DEFAULT_LOG_RETENTION_LIMIT,
   consoleLimit: DEFAULT_LOG_RETENTION_LIMIT,
   sidebarCollapsed: false,
@@ -2369,6 +2398,7 @@ function normalizeImportedProfile(
       confirmDisconnect: (s.confirmDisconnect as boolean) ?? DEFAULT_SETTINGS.confirmDisconnect,
       treatZeroRelationKeyAsNull:
         (s.treatZeroRelationKeyAsNull as boolean) ?? DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
+      ...logTogglesFrom(s),
       flowLogsLimit: clampLogRetentionLimit(s.flowLogsLimit, DEFAULT_SETTINGS.flowLogsLimit),
       consoleLimit: clampLogRetentionLimit(s.consoleLimit, DEFAULT_SETTINGS.consoleLimit),
       sidebarCollapsed: (s.sidebarCollapsed as boolean) ?? DEFAULT_SETTINGS.sidebarCollapsed,
@@ -2435,6 +2465,9 @@ export const useSettingsStore = create<SettingsState>()(
         toggleReadonlyMode: () => set({ readonlyMode: !get().readonlyMode }),
         setConfirmDisconnect: (confirm) => set({ confirmDisconnect: confirm }),
         setTreatZeroRelationKeyAsNull: (value) => set({ treatZeroRelationKeyAsNull: value }),
+        setLogNetwork: (value) => set({ logNetwork: value }),
+        setLogFilesystem: (value) => set({ logFilesystem: value }),
+        setLogConsole: (value) => set({ logConsole: value }),
         setFlowLogsLimit: (value) => {
           const flowLogsLimit = clampLogRetentionLimit(value)
           set({ flowLogsLimit })
@@ -2769,6 +2802,9 @@ export const useSettingsStore = create<SettingsState>()(
             readonlyMode: state.readonlyMode,
             confirmDisconnect: state.confirmDisconnect,
             treatZeroRelationKeyAsNull: state.treatZeroRelationKeyAsNull,
+            logNetwork: state.logNetwork,
+            logFilesystem: state.logFilesystem,
+            logConsole: state.logConsole,
             flowLogsLimit: state.flowLogsLimit,
             consoleLimit: state.consoleLimit,
             sidebarCollapsed: state.sidebarCollapsed,
@@ -2826,6 +2862,9 @@ export const useSettingsStore = create<SettingsState>()(
             readonlyMode,
             confirmDisconnect,
             treatZeroRelationKeyAsNull,
+            logNetwork,
+            logFilesystem,
+            logConsole,
             flowLogsLimit,
             consoleLimit,
             sidebarCollapsed,
@@ -2854,6 +2893,9 @@ export const useSettingsStore = create<SettingsState>()(
                 readonlyMode,
                 confirmDisconnect,
                 treatZeroRelationKeyAsNull,
+                logNetwork,
+                logFilesystem,
+                logConsole,
                 flowLogsLimit,
                 consoleLimit,
                 sidebarCollapsed,
@@ -2889,6 +2931,7 @@ export const useSettingsStore = create<SettingsState>()(
               confirmDisconnect: settings.confirmDisconnect ?? DEFAULT_SETTINGS.confirmDisconnect,
               treatZeroRelationKeyAsNull:
                 settings.treatZeroRelationKeyAsNull ?? DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
+              ...logTogglesFrom(settings),
               flowLogsLimit: clampLogRetentionLimit(
                 settings.flowLogsLimit,
                 DEFAULT_SETTINGS.flowLogsLimit
@@ -3179,6 +3222,7 @@ export const useSettingsStore = create<SettingsState>()(
               persisted.disabledWidgetTypes ?? DEFAULT_SETTINGS.disabledWidgetTypes,
             treatZeroRelationKeyAsNull:
               persisted.treatZeroRelationKeyAsNull ?? DEFAULT_SETTINGS.treatZeroRelationKeyAsNull,
+            ...logTogglesFrom(persisted),
             flowLogsLimit: clampLogRetentionLimit(
               persisted.flowLogsLimit,
               DEFAULT_SETTINGS.flowLogsLimit

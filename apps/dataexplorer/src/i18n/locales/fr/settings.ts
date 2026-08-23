@@ -165,6 +165,14 @@ export const settings = {
     treatZeroRelationKeyAsNull: 'Traiter la clé de relation 0 comme vide',
     treatZeroRelationKeyAsNullHelp:
       '4D stocke souvent un enregistrement lié vide avec la clé 0. Afficher ces relations comme nulles au lieu de les charger.',
+    logNetwork: 'Journaliser les requêtes réseau',
+    logNetworkHelp:
+      'Enregistrer les requêtes HTTP dans la Console. Désactivez pour garder l’interface fluide sous charge.',
+    logFilesystem: 'Journaliser l’accès aux fichiers',
+    logFilesystemHelp:
+      'Enregistrer les lectures et écritures des dossiers de confiance dans la Console. Désactivez pendant la génération de médias en masse.',
+    logConsole: 'Journaliser les messages de console',
+    logConsoleHelp: 'Enregistrer les messages log, info, warn et error dans le panneau Console.',
     misc: 'Divers',
     flowLogsLimit: 'Limite des logs de flux',
     flowLogsLimitHelp:

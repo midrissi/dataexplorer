@@ -1,4 +1,5 @@
 import { consoleService } from '~/lib/console'
+import { isLogFilesystemEnabled } from '~/lib/console-log-queue'
 import type { FileIoDetails, FileIoMethod } from '~/store/console'
 import { splitTrustedIoDisplay } from './io-display'
 
@@ -30,6 +31,7 @@ export async function withTrustedFileIoLog<T>(
   summarize?: (value: T) => Pick<FileIoDetails, 'sizeBytes' | 'itemCount' | 'mime'>
 ): Promise<T> {
   if (suppressFileIoLog > 0) return run()
+  if (!isLogFilesystemEnabled()) return run()
   const display = splitTrustedIoDisplay(path)
   const started =
     typeof performance !== 'undefined' && typeof performance.now === 'function'

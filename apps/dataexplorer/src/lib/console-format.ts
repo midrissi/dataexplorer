@@ -108,6 +108,7 @@ export function networkMethodToneClass(method: string): string {
       return 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
     case 'HEAD':
     case 'OPTIONS':
+    case 'STAT':
       return 'bg-muted text-muted-foreground'
     default:
       return 'bg-muted text-foreground'

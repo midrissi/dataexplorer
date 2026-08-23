@@ -1,10 +1,12 @@
-import { describe, expect, it } from 'bun:test'
+import { afterEach, describe, expect, it } from 'bun:test'
+import { useConsoleStore } from '~/store/console'
 import {
   attachFileStats,
   countDirKinds,
   formatDirListingSummary,
   formatEntryMeta,
   mapPool,
+  resetStatCoalesceForTests,
   sumKnownFileSizes,
 } from './dir-summary'
 import type { TrustedFolderDirEntry } from './types'
@@ -23,6 +25,11 @@ function file(name: string, extra?: Partial<TrustedFolderDirEntry>): TrustedFold
 function dir(name: string, extra?: Partial<TrustedFolderDirEntry>): TrustedFolderDirEntry {
   return { name, path: `/tmp/${name}`, kind: 'directory', ...extra }
 }
+
+afterEach(() => {
+  resetStatCoalesceForTests()
+  useConsoleStore.setState({ entries: [] })
+})
 
 describe('dir-summary', () => {
   it('counts folders and files', () => {
@@ -80,5 +87,58 @@ describe('dir-summary', () => {
   it('maps a pool in order', async () => {
     const values = await mapPool([1, 2, 3, 4], 2, async (n) => n * 10)
     expect(values).toEqual([10, 20, 30, 40])
+  })
+
+  it('skips stats when file size is already present', async () => {
+    let calls = 0
+    const listed = [file('car.png', { size: 2048, modifiedMs: 9 })]
+    const next = await attachFileStats(listed, async () => {
+      calls += 1
+      return {
+        size: 1,
+        modifiedMs: 1,
+        createdMs: 1,
+        accessedMs: 1,
+        isDirectory: false,
+      }
+    })
+    expect(calls).toBe(0)
+    expect(next[0]?.size).toBe(2048)
+    expect(next[0]?.modifiedMs).toBe(9)
+  })
+
+  it('does not log bulk stats to the console', async () => {
+    await attachFileStats([file('a.png'), file('b.png')], async () => ({
+      size: 1,
+      modifiedMs: 1,
+      createdMs: 1,
+      accessedMs: 1,
+      isDirectory: false,
+    }))
+    expect(useConsoleStore.getState().entries.filter((e) => e.level === 'file')).toHaveLength(0)
+  })
+
+  it('coalesces in-flight stats for the same path', async () => {
+    let calls = 0
+    let release!: () => void
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const statPath = async () => {
+      calls += 1
+      await gate
+      return {
+        size: 4,
+        modifiedMs: 1,
+        createdMs: 1,
+        accessedMs: 1,
+        isDirectory: false,
+      }
+    }
+    const first = attachFileStats([file('a.png')], statPath)
+    const second = attachFileStats([file('a.png')], statPath)
+    release()
+    await Promise.all([first, second])
+    expect(calls).toBe(1)
   })
 })

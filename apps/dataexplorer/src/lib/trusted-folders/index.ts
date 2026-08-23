@@ -80,7 +80,9 @@ export {
 export { readTrustedFileBytesCached } from './read-cache'
 export {
   findTrustedFolder,
+  invalidateTrustedListingCache,
   listTrustedDir,
+  statTrustedPath,
   resolveFilesTemplateRef,
   resolveRandomFileFromFolder,
   resolveTrustedFile,

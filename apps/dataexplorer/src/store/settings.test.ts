@@ -189,6 +189,18 @@ describe('store/settings', () => {
       expect(useSettingsStore.getState().treatZeroRelationKeyAsNull).toBe(false)
     })
 
+    it('logNetwork, logFilesystem, and logConsole default to true', () => {
+      expect(useSettingsStore.getState().logNetwork).toBe(true)
+      expect(useSettingsStore.getState().logFilesystem).toBe(true)
+      expect(useSettingsStore.getState().logConsole).toBe(true)
+      useSettingsStore.getState().setLogNetwork(false)
+      useSettingsStore.getState().setLogFilesystem(false)
+      useSettingsStore.getState().setLogConsole(false)
+      expect(useSettingsStore.getState().logNetwork).toBe(false)
+      expect(useSettingsStore.getState().logFilesystem).toBe(false)
+      expect(useSettingsStore.getState().logConsole).toBe(false)
+    })
+
     it('setFlowLogsLimit and setConsoleLimit clamp retention', () => {
       useSettingsStore.getState().setFlowLogsLimit(5)
       expect(useSettingsStore.getState().flowLogsLimit).toBe(10)
