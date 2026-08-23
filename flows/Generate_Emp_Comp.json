@@ -135,10 +135,11 @@
         ],
         "config": {
           "dataClass": "Company",
-          "count": 100,
+          "count": 10,
           "fields": {
             "name": "{{$faker.company.name}}",
-            "logo": "{{$faker.company.logo}}"
+            "logo": "{{$faker.company.logo}}",
+            "address": "{{$faker.location.streetAddress}}"
           },
           "zip": [
             {
@@ -261,7 +262,8 @@
               "from": "nodes.staff_slots.stdout",
               "attr": "ID"
             }
-          ]
+          ],
+          "count": "{{nodes.staff_slots.stdout.length}}"
         }
       }
     },
@@ -269,7 +271,7 @@
       "id": "end",
       "type": "end",
       "position": {
-        "x": 1960,
+        "x": 2240,
         "y": 0
       },
       "data": {
@@ -283,6 +285,36 @@
         ],
         "outputs": [],
         "config": {}
+      }
+    },
+    {
+      "id": "timing_1787506689765",
+      "type": "timing",
+      "position": {
+        "x": 1960,
+        "y": 0
+      },
+      "data": {
+        "name": "timing",
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {
+          "title": "Timeline",
+          "level": "info",
+          "sort": "order",
+          "includePending": false
+        }
       }
     }
   ],
@@ -330,25 +362,39 @@
       "targetHandle": "in"
     },
     {
-      "id": "e-employees-end",
-      "source": "employees",
-      "target": "end",
-      "sourceHandle": "stdout",
-      "targetHandle": "in"
-    },
-    {
       "id": "xy-edge__purgeEmployee-addr_hqin",
       "source": "purge",
       "target": "addr_hq",
       "sourceHandle": "Employee",
       "targetHandle": "in"
+    },
+    {
+      "id": "e9",
+      "source": "companies",
+      "target": "addr_staff",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e-employees-end_a",
+      "source": "employees",
+      "target": "timing_1787506689765",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e-employees-end_b",
+      "source": "timing_1787506689765",
+      "target": "end",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
     }
   ],
   "viewport": {
-    "x": -621,
-    "y": 268,
-    "zoom": 1.15
+    "x": 113,
+    "y": 147.0772357723577,
+    "zoom": 0.45934959349593496
   },
   "variables": [],
-  "updatedAt": "2026-08-22T20:44:16.705Z"
+  "updatedAt": "2026-08-23T17:39:48.501Z"
 }
