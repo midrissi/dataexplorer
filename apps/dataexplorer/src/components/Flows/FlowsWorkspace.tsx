@@ -15,6 +15,7 @@ import { FlowCanvas } from './FlowCanvas'
 import { FlowFileSourcePopover } from './FlowFileSourcePopover'
 import { FlowInspector } from './FlowInspector'
 import { FlowLibrary } from './FlowLibrary'
+import { FlowLogSelectNodeContext } from './FlowLogSelectNodeContext'
 import { FlowPalette } from './FlowPalette'
 import { FlowRunLog } from './FlowRunLog'
 import { FlowsAiChat } from './FlowsAiChat'
@@ -302,86 +303,90 @@ export function FlowsWorkspace() {
   ) : null
 
   return (
-    <div className="flex h-full min-h-0 min-w-0 flex-col">
-      {doc ? (
-        <>
-          <div className="relative min-h-0 min-w-0 flex-1">
-            <FlowCanvas
-              document={doc}
-              selectedNodeId={selectedNodeId}
-              selectedEdgeId={selectedEdgeId}
-              readOnly={readOnly}
-              onSelectNodeId={selectNodeId}
-              onSelectEdgeId={selectEdgeId}
-              onDocumentChange={(next) => {
-                updateSelectedFlow(() => next)
-              }}
-              onAddNodeType={(add) => {
-                addNodeRef.current = add
-              }}
-              onFocusNode={(focus) => {
-                focusNodeRef.current = focus
-              }}
-            />
-            {fileSource ? (
-              <div className="pointer-events-none absolute top-2 right-2 z-20">
-                <div className="pointer-events-auto">
-                  <FlowFileSourcePopover flowId={doc.id} size="md" />
-                </div>
-              </div>
-            ) : null}
-          </div>
-          <FlowsEditorDock
-            collapsed={ui.dockCollapsed}
-            height={ui.dockHeight}
-            tab={ui.dockTab}
-            onTabChange={setDockTab}
-            onToggleCollapsed={() => patchUi({ dockCollapsed: !ui.dockCollapsed })}
-            onResize={onDockResize}
-            onResetHeight={() => patchUi({ dockHeight: DEFAULT_FLOWS_UI.dockHeight })}
-            library={<FlowLibrary />}
-            nodes={
-              <FlowPalette
-                nodes={doc.nodes}
-                edges={doc.edges}
+    <FlowLogSelectNodeContext.Provider value={selectAndFocusNode}>
+      <div className="flex h-full min-h-0 min-w-0 flex-col">
+        {doc ? (
+          <>
+            <div className="relative min-h-0 min-w-0 flex-1">
+              <FlowCanvas
+                document={doc}
                 selectedNodeId={selectedNodeId}
-                onSelectNode={(id) => selectAndFocusNode(id, true)}
-                onDeleteNodes={(nodeIds) => {
-                  const remove = new Set(
-                    nodeIds.filter((id) => {
-                      const n = doc.nodes.find((node) => node.id === id)
-                      return n && n.type !== 'manual' && n.type !== 'end'
-                    })
-                  )
-                  if (remove.size === 0) return
-                  if (selectedNodeId && remove.has(selectedNodeId)) setSelectedNodeId(null)
-                  updateSelectedFlow((d) =>
-                    ensureFlowBoundaries({
-                      ...d,
-                      nodes: d.nodes.filter((n) => !remove.has(n.id)),
-                      edges: d.edges.filter((e) => !remove.has(e.source) && !remove.has(e.target)),
-                      updatedAt: new Date().toISOString(),
-                    })
-                  )
+                selectedEdgeId={selectedEdgeId}
+                readOnly={readOnly}
+                onSelectNodeId={selectNodeId}
+                onSelectEdgeId={selectEdgeId}
+                onDocumentChange={(next) => {
+                  updateSelectedFlow(() => next)
                 }}
-                onAdd={(type) => {
-                  addNodeRef.current?.(type)
+                onAddNodeType={(add) => {
+                  addNodeRef.current = add
+                }}
+                onFocusNode={(focus) => {
+                  focusNodeRef.current = focus
                 }}
               />
-            }
-            inspector={inspector}
-            log={<FlowRunLog embedded />}
-            showAiTab={llmConfigured}
-            ai={llmConfigured ? <FlowsAiChat /> : null}
-          />
-        </>
-      ) : (
-        <div className="flex flex-1 items-center justify-center p-6">
-          <p className="max-w-xs text-center text-muted-foreground text-sm leading-relaxed">
-            {t('flows.noFlowSelected')}
-          </p>
-        </div>
-      )}
-    </div>
+              {fileSource ? (
+                <div className="pointer-events-none absolute top-2 right-2 z-20">
+                  <div className="pointer-events-auto">
+                    <FlowFileSourcePopover flowId={doc.id} size="md" />
+                  </div>
+                </div>
+              ) : null}
+            </div>
+            <FlowsEditorDock
+              collapsed={ui.dockCollapsed}
+              height={ui.dockHeight}
+              tab={ui.dockTab}
+              onTabChange={setDockTab}
+              onToggleCollapsed={() => patchUi({ dockCollapsed: !ui.dockCollapsed })}
+              onResize={onDockResize}
+              onResetHeight={() => patchUi({ dockHeight: DEFAULT_FLOWS_UI.dockHeight })}
+              library={<FlowLibrary />}
+              nodes={
+                <FlowPalette
+                  nodes={doc.nodes}
+                  edges={doc.edges}
+                  selectedNodeId={selectedNodeId}
+                  onSelectNode={(id) => selectAndFocusNode(id, true)}
+                  onDeleteNodes={(nodeIds) => {
+                    const remove = new Set(
+                      nodeIds.filter((id) => {
+                        const n = doc.nodes.find((node) => node.id === id)
+                        return n && n.type !== 'manual' && n.type !== 'end'
+                      })
+                    )
+                    if (remove.size === 0) return
+                    if (selectedNodeId && remove.has(selectedNodeId)) setSelectedNodeId(null)
+                    updateSelectedFlow((d) =>
+                      ensureFlowBoundaries({
+                        ...d,
+                        nodes: d.nodes.filter((n) => !remove.has(n.id)),
+                        edges: d.edges.filter(
+                          (e) => !remove.has(e.source) && !remove.has(e.target)
+                        ),
+                        updatedAt: new Date().toISOString(),
+                      })
+                    )
+                  }}
+                  onAdd={(type) => {
+                    addNodeRef.current?.(type)
+                  }}
+                />
+              }
+              inspector={inspector}
+              log={<FlowRunLog embedded />}
+              showAiTab={llmConfigured}
+              ai={llmConfigured ? <FlowsAiChat /> : null}
+            />
+          </>
+        ) : (
+          <div className="flex flex-1 items-center justify-center p-6">
+            <p className="max-w-xs text-center text-muted-foreground text-sm leading-relaxed">
+              {t('flows.noFlowSelected')}
+            </p>
+          </div>
+        )}
+      </div>
+    </FlowLogSelectNodeContext.Provider>
   )
 }

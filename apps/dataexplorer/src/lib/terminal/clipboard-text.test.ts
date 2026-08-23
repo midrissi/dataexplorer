@@ -34,7 +34,7 @@ describe('clipboardTextForFormatted', () => {
 })
 
 describe('clipboardTextForOutputCell', () => {
-  test('includes timestamp and body', () => {
+  test('copies body without timestamp by default', () => {
     const text = clipboardTextForOutputCell({
       timestamp: Date.parse('2026-08-21T22:08:24.435Z'),
       kind: 'log',
@@ -44,6 +44,22 @@ describe('clipboardTextForOutputCell', () => {
         value: 'hello',
       },
     })
+    expect(text).toBe('hello')
+  })
+
+  test('includes timestamp when requested', () => {
+    const text = clipboardTextForOutputCell(
+      {
+        timestamp: Date.parse('2026-08-21T22:08:24.435Z'),
+        kind: 'log',
+        formatted: {
+          kind: 'other',
+          label: 'hi',
+          value: 'hello',
+        },
+      },
+      { includeTimestamp: true }
+    )
     expect(text).toMatch(/^\d{2}:\d{2}:\d{2}\.\d{3} hello$/)
   })
 })
@@ -55,6 +71,7 @@ describe('clipboardTextForConsoleEntry', () => {
       message: 'done',
       args: [{ ok: true }],
     })
+    expect(text).not.toMatch(/^\d{2}:\d{2}:\d{2}/)
     expect(text).toContain('done')
     expect(text).toContain('"ok": true')
   })

@@ -3,7 +3,7 @@ import { File } from 'lucide-react'
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ImageZoomDialog } from '~/components/ImageZoomDialog'
 import { useTranslation } from '~/i18n'
-import { bytesToFile, getTrustedFolderFsAPI } from '~/lib/trusted-folders'
+import { bytesToFile, readTrustedFileBytesCached } from '~/lib/trusted-folders'
 import {
   loadPreviewObjectUrl,
   peekPreviewObjectUrl,
@@ -14,9 +14,7 @@ import {
 type PreviewFrame = { path: string; url: string }
 
 async function readTrustedFolderBlob(path: string): Promise<Blob> {
-  const fs = getTrustedFolderFsAPI()
-  if (!fs) throw new Error('no-fs')
-  const file = await fs.readFile(path)
+  const file = await readTrustedFileBytesCached(path)
   return bytesToFile(file.name, file.bytes, file.mime)
 }
 

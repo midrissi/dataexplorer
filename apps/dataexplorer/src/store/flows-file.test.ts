@@ -3,6 +3,7 @@ import { createEmptyFlowDocument, serializeFlowDocument } from '~/lib/flows'
 import { isFlowFileRef } from '~/lib/flows/file-ref'
 import { getSavedFlows, saveSavedFlows, setCurrentBaseId } from '~/lib/storage'
 import { registerTrustedFolderFsAPI } from '~/lib/trusted-folders/fs-api'
+import { resetTrustedFileReadCacheForTests } from '~/lib/trusted-folders/read-cache'
 import { useTrustedFoldersStore } from '~/store/trusted-folders'
 import { flushPendingFlowFileWrites, useFlowsStore } from './flows'
 
@@ -20,6 +21,7 @@ function resetStore() {
 
 afterEach(() => {
   registerTrustedFolderFsAPI(null)
+  resetTrustedFileReadCacheForTests()
   useFlowsStore.getState().clearFlows()
   resetStore()
   setCurrentBaseId('')
@@ -121,6 +123,35 @@ describe('file-backed flows store', () => {
     const loaded = useFlowsStore.getState().flows[0]
     expect(loaded?.name).toBe('From file')
     expect(useFlowsStore.getState().fileStatus.hydrated).toBe('ok')
+  })
+
+  it('hydrates a file-backed stub only once when called concurrently', async () => {
+    setCurrentBaseId('base-flows-hydrate-once')
+    useTrustedFoldersStore.getState().setFolders([folder])
+    const doc = createEmptyFlowDocument({ id: 'once', name: 'Once' })
+    const json = serializeFlowDocument(doc)
+    let reads = 0
+    registerTrustedFolderFsAPI({
+      pickDirectory: async () => null,
+      listDir: async () => [],
+      readFile: async () => {
+        reads += 1
+        return { name: 'h.json', bytes: new TextEncoder().encode(json) }
+      },
+    })
+    saveSavedFlows([
+      {
+        kind: 'file',
+        id: 'once',
+        name: 'Stub',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+        fileRef: '{{$files.flows/h.json}}',
+      },
+    ])
+    await Promise.all([useFlowsStore.getState().hydrate(), useFlowsStore.getState().hydrate()])
+    expect(reads).toBe(1)
+    await useFlowsStore.getState().hydrate()
+    expect(reads).toBe(1)
   })
 
   it('marks file-backed flows as error when the JSON is gone from disk', async () => {

@@ -20,6 +20,10 @@ function folders() {
   return useTrustedFoldersStore.getState().getFolders()
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return value != null && typeof value === 'object' && !Array.isArray(value)
+}
+
 async function fileToPayload(
   file: File,
   mode: 'file' | 'text' | 'json' | 'bytes'
@@ -292,6 +296,13 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
       }
 
       const skipMedia = payload.skipMedia !== false
+      const persist = payload.persist !== false
+      const existingCounts = isPlainObject(payload.existingCounts)
+        ? (payload.existingCounts as Record<string, number>)
+        : undefined
+      const parentEntities = isPlainObject(payload.parentEntities)
+        ? (payload.parentEntities as Record<string, unknown[]>)
+        : undefined
       const fromList = Array.isArray(payload.imports) ? payload.imports : null
       const specs: CsvImportSpec[] = fromList
         ? fromList.map((raw, index) => {
@@ -361,6 +372,30 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
       const parentIndexCache = new Map<string, DataInitRelIndex>()
       const valuesByPort: Record<string, unknown> = {}
 
+      const indexFromEntities = (entities: unknown[], attribute: string): DataInitRelIndex => {
+        const index: DataInitRelIndex = new Map()
+        for (const row of entities) {
+          if (!isPlainObject(row)) continue
+          const raw = row[attribute]
+          if (raw == null) continue
+          const entityKey = String(row.__KEY ?? row.ID ?? row.id ?? '')
+          if (!entityKey) continue
+          index.set(String(raw), entityKey)
+        }
+        return index
+      }
+
+      const seedIndexesFromEntities = (dataClass: string, entities: unknown[]) => {
+        for (const entry of prepared) {
+          for (const parent of entry.parents) {
+            if (parent.dataClass !== dataClass) continue
+            const cacheKey = relParentIndexKey(parent.dataClass, parent.attribute)
+            if (parentIndexCache.has(cacheKey)) continue
+            parentIndexCache.set(cacheKey, indexFromEntities(entities, parent.attribute))
+          }
+        }
+      }
+
       const loadParentIndex = async (
         dataClass: string,
         attribute: string
@@ -368,19 +403,18 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
         const cacheKey = relParentIndexKey(dataClass, attribute)
         const hit = parentIndexCache.get(cacheKey)
         if (hit) return hit
+        const shadowed = parentEntities?.[dataClass]
+        if (Array.isArray(shadowed)) {
+          const index = indexFromEntities(shadowed, attribute)
+          parentIndexCache.set(cacheKey, index)
+          return index
+        }
         const page = await api.fetchAllEntities({
           dataclass: dataClass,
           pageSize: 500,
           attributes: [attribute],
         })
-        const index: DataInitRelIndex = new Map()
-        for (const entity of page.entities) {
-          const raw = entity[attribute]
-          if (raw == null) continue
-          const entityKey = String(entity.__KEY ?? entity.id ?? '')
-          if (!entityKey) continue
-          index.set(String(raw), entityKey)
-        }
+        const index = indexFromEntities(page.entities, attribute)
         parentIndexCache.set(cacheKey, index)
         return index
       }
@@ -388,17 +422,23 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
       const importOne = async (entry: (typeof prepared)[number]) => {
         const { spec, rows, fileName, parents } = entry
         if (spec.skipIfNotEmpty) {
-          const existing = await api.getEntities(spec.dataClass, {
-            top: 1,
-            createEntitySet: false,
-          })
-          if (existing.pagination.total > 0) {
+          let existingCount: number
+          if (existingCounts && spec.dataClass in existingCounts) {
+            existingCount = Number(existingCounts[spec.dataClass]) || 0
+          } else {
+            const existing = await api.getEntities(spec.dataClass, {
+              top: 1,
+              createEntitySet: false,
+            })
+            existingCount = existing.pagination.total
+          }
+          if (existingCount > 0) {
             return {
               dataclass: spec.dataClass,
               skipped: true,
               reason: 'notEmpty',
               count: 0,
-              existingCount: existing.pagination.total,
+              existingCount,
               file: fileName,
             }
           }
@@ -417,8 +457,30 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
           return {
             dataclass: spec.dataClass,
             created: true,
+            ...(persist ? {} : { dryRun: true }),
             count: 0,
             entities: [],
+            file: fileName,
+          }
+        }
+        if (!persist) {
+          const stubbed = entities.map((row, i) => {
+            const key = `dry-csv-${spec.dataClass}-${i + 1}`
+            return {
+              ...row,
+              __KEY: key,
+              __DATACLASS: spec.dataClass,
+              ID: row.ID ?? key,
+              id: row.id ?? key,
+            }
+          })
+          seedIndexesFromEntities(spec.dataClass, stubbed)
+          return {
+            dataclass: spec.dataClass,
+            created: true,
+            dryRun: true,
+            count: stubbed.length,
+            entities: stubbed,
             file: fileName,
           }
         }
@@ -478,7 +540,7 @@ async function dispatch(kind: FlowIoKind, payload: Record<string, unknown>): Pro
       if (!folder) throw new Error(`Unknown trusted folder alias "${alias}"`)
       const rel = (match[2] ?? '').trim()
       const dirPath = rel ? `${folder.path.replace(/\/$/, '')}/${rel}` : folder.path
-      const entries = await listTrustedDir(dirPath)
+      const entries = await listTrustedDir(dirPath, { log: true })
       return entries.map((e) => ({
         name: e.name,
         path: e.path,

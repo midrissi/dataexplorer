@@ -1,6 +1,7 @@
 import {
   type ConsoleLogLevel,
   createEntryId,
+  type FileIoDetails,
   type NetworkDetails,
   useConsoleStore,
 } from '~/store/console'
@@ -48,5 +49,30 @@ export const consoleService = {
   },
   networkUpdate: (id: string, patch: Partial<NetworkDetails>) =>
     useConsoleStore.getState().updateNetwork(id, patch),
+  /** Append a completed (or failed) trusted-file I/O entry. Prefer start/update for in-flight logging. */
+  file: (details: FileIoDetails) =>
+    useConsoleStore.getState().append({
+      level: 'file',
+      message: `${details.method} ${details.path}`,
+      file: details,
+    }),
+  fileStart: (
+    details: Omit<FileIoDetails, 'pending' | 'durationMs'> & { durationMs?: number }
+  ): string => {
+    const id = createEntryId()
+    useConsoleStore.getState().append({
+      id,
+      level: 'file',
+      message: `${details.method} ${details.path}`,
+      file: {
+        ...details,
+        durationMs: details.durationMs ?? 0,
+        pending: true,
+      },
+    })
+    return id
+  },
+  fileUpdate: (id: string, patch: Partial<FileIoDetails>) =>
+    useConsoleStore.getState().updateFile(id, patch),
   clear: () => useConsoleStore.getState().clear(),
 }

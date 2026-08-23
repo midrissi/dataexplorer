@@ -1,5 +1,7 @@
 import { getTrustedFolderFsAPI, type TrustedFolderFsAPI } from './fs-api'
+import { withTrustedFileIoLog } from './log-io'
 import { isPathInsideRoot, joinTrustedPath } from './path'
+import { invalidateTrustedFileReadCache } from './read-cache'
 import type { TrustedFolder } from './types'
 import { TrustedFolderError } from './types'
 
@@ -78,12 +80,20 @@ export async function writeTrustedPath(
   folders: readonly TrustedFolder[]
 ): Promise<void> {
   assertInsideTrustedFolder(folders, absolutePath)
-  const writeFile = requireWriteFn()
-  try {
-    await writeFile(absolutePath, bytes)
-  } catch (err) {
-    await mapWriteError(err, absolutePath)
-  }
+  await withTrustedFileIoLog(
+    'WRITE',
+    absolutePath,
+    async () => {
+      const writeFile = requireWriteFn()
+      try {
+        await writeFile(absolutePath, bytes)
+        invalidateTrustedFileReadCache(absolutePath)
+      } catch (err) {
+        await mapWriteError(err, absolutePath)
+      }
+    },
+    () => ({ sizeBytes: bytes.byteLength })
+  )
 }
 
 export async function removeTrustedPath(
@@ -91,20 +101,23 @@ export async function removeTrustedPath(
   folders: readonly TrustedFolder[]
 ): Promise<void> {
   assertInsideTrustedFolder(folders, absolutePath)
-  const removeFile = requireRemoveFn()
-  try {
-    await removeFile(absolutePath)
-  } catch (err) {
-    if (err instanceof TrustedFolderError) throw err
-    const message = err instanceof Error ? err.message : String(err)
-    if (/scope|forbidden|not allowed|denied|path not allowed/i.test(message)) {
-      throw new TrustedFolderError(
-        'outside-scope',
-        'Folder is outside the allowed filesystem (Home, Desktop, Documents, Downloads)'
-      )
+  await withTrustedFileIoLog('DELETE', absolutePath, async () => {
+    const removeFile = requireRemoveFn()
+    try {
+      await removeFile(absolutePath)
+      invalidateTrustedFileReadCache(absolutePath)
+    } catch (err) {
+      if (err instanceof TrustedFolderError) throw err
+      const message = err instanceof Error ? err.message : String(err)
+      if (/scope|forbidden|not allowed|denied|path not allowed/i.test(message)) {
+        throw new TrustedFolderError(
+          'outside-scope',
+          'Folder is outside the allowed filesystem (Home, Desktop, Documents, Downloads)'
+        )
+      }
+      throw new TrustedFolderError('missing-file', `Could not delete file: ${absolutePath}`)
     }
-    throw new TrustedFolderError('missing-file', `Could not delete file: ${absolutePath}`)
-  }
+  })
 }
 
 export async function trustedPathExists(

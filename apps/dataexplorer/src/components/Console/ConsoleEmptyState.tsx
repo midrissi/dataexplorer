@@ -1,5 +1,5 @@
 import { Button } from '@4d/ui'
-import { Filter, Globe2, ListTree, Radio, Terminal } from 'lucide-react'
+import { Filter, FolderOpen, Globe2, ListTree, Radio, Terminal } from 'lucide-react'
 import { useTranslation } from '~/i18n'
 import type { ConsoleFilter } from '~/store/console'
 
@@ -62,6 +62,10 @@ export function ConsoleEmptyState({
             <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/70 px-2 py-0.5 text-[10px] text-muted-foreground">
               <Globe2 className="h-3 w-3 text-cyan-600" />
               {t('console.hintNetwork')}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/70 px-2 py-0.5 text-[10px] text-muted-foreground">
+              <FolderOpen className="h-3 w-3 text-teal-600" />
+              {t('console.hintFile')}
             </span>
             <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/70 px-2 py-0.5 text-[10px] text-muted-foreground">
               <ListTree className="h-3 w-3 text-sky-500" />

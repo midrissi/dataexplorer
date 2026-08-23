@@ -32,8 +32,8 @@ export async function readFlowFileSnapshot(
 ): Promise<FlowFileSnapshot> {
   const token = `{{$files.${source.alias}/${source.relativePath}}}`
   const file = await resolveTrustedFile(token, folders)
-  const text = await file.text()
-  const bytes = new TextEncoder().encode(text)
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  const text = new TextDecoder().decode(bytes)
   let json: unknown
   try {
     json = JSON.parse(text)

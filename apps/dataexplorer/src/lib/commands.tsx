@@ -323,7 +323,7 @@ function buildViewCommands(ctx: CommandContext): Command[] {
           : ctx.t('command.openConsole'),
       description: ctx.t('commandDesc.toggleConsole'),
       shortcut: getShortcutDisplay(ctx, 'toggle-console'),
-      keywords: ['console', 'logs', 'network', 'requests', 'panel'],
+      keywords: ['console', 'logs', 'network', 'requests', 'files', 'panel'],
       icon: <PanelBottom className="h-4 w-4" />,
       category: 'View',
       action: () => {

@@ -1100,13 +1100,13 @@ function FlowCanvasInner({
         maxZoom: 1.15,
         minZoom: 0.35,
       }).then(() => {
-        persistViewport(getViewport())
+        // Do not persist this camera — selecting a node is a look-at, not a new saved view.
         window.setTimeout(() => {
           programmaticViewportRef.current = false
         }, 50)
       })
     },
-    [fitView, getNodes, getViewport, persistViewport]
+    [fitView, getNodes]
   )
 
   useEffect(() => {

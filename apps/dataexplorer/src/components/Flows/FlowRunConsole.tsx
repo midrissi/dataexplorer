@@ -42,6 +42,7 @@ import {
   EVALUATE_EXTRALIB,
   runEvaluateCode,
 } from '~/lib/flows'
+import { type DryRunLogPayload, isDryRunLogPayload } from '~/lib/flows/dry-run-log'
 import { resolveFlowLogDisplay } from '~/lib/flows/log-display'
 import type { FlowRunLogEntry, FlowRunState } from '~/lib/flows/types'
 import type { FlowWatchExpression } from '~/lib/flows/ui-state'
@@ -53,6 +54,7 @@ import { useActiveFlow, useFlowIsRunning, useFlowRun, useFlowsStore } from '~/st
 import { useCodeEditorPrefs, useFlowLogsLimit, useUpdateCodeEditorPrefs } from '~/store/settings'
 import type { TerminalOutputCell } from '~/store/terminal'
 import { FlowDebugStatus } from './FlowDebugToolbar'
+import { FlowDryRunLogMessage } from './FlowDryRunLogMessage'
 import { FlowWatchRow, type FlowWatchValue } from './FlowWatchRow'
 
 const LINE_PX = 18
@@ -94,10 +96,23 @@ function toTerminalLogLevel(level: FlowRunLogEntry['level']): TerminalLogLevel {
 type FeedCell = TerminalOutputCell & {
   /** Optional label shown before a JSON tree (e.g. "Info status:"). */
   labelPrefix?: string
+  nodeId?: string | null
+  dryRun?: DryRunLogPayload
 }
 
 function flowLogToCell(entry: FlowRunLogEntry): FeedCell {
   const logLevel = toTerminalLogLevel(entry.level)
+  if (isDryRunLogPayload(entry.data)) {
+    return {
+      id: entry.id,
+      timestamp: entry.at,
+      kind: 'log',
+      logLevel,
+      nodeId: entry.nodeId,
+      dryRun: entry.data,
+      formatted: formatTerminalResult(entry.data),
+    }
+  }
   const display = resolveFlowLogDisplay(entry)
   const labelPrefix = [entry.nodeId ? `[${entry.nodeId}]` : null, display.prefix || null]
     .filter(Boolean)
@@ -133,6 +148,44 @@ function formatFeedTimestamp(timestamp: number): string {
 
 function FeedRow({ cell, isFirstOfRun }: { cell: FeedCell; isFirstOfRun?: boolean }) {
   const mobile = isMobileShell()
+  const rowChrome = cn(
+    'group flex min-h-6 items-start gap-1.5 px-1.5 py-0.5',
+    mobile && 'min-h-9 py-1',
+    isFirstOfRun && 'mt-1.5 border-border/40 border-t border-dashed first:mt-0 first:border-t-0',
+    cell.logLevel === 'error' && 'bg-destructive/5'
+  )
+  const timeEl = (
+    <time
+      dateTime={new Date(cell.timestamp).toISOString()}
+      className="shrink-0 pt-0.5 font-mono text-[10px] text-muted-foreground/55 tabular-nums leading-4"
+    >
+      {formatFeedTimestamp(cell.timestamp)}
+    </time>
+  )
+
+  if (cell.dryRun) {
+    const inspectable = cell.dryRun.action !== 'banner' && cell.dryRun.action !== 'summary'
+    return (
+      <li className={rowChrome}>
+        {timeEl}
+        <div
+          className={cn(
+            'flex min-w-0 flex-1 select-text',
+            mobile ? 'flex-col gap-0.5' : 'items-start gap-1.5'
+          )}
+        >
+          <FlowDryRunLogMessage nodeId={cell.nodeId ?? null} payload={cell.dryRun} />
+          {inspectable && cell.formatted ? (
+            <div className="min-w-0 flex-1 overflow-x-auto">
+              <TerminalResultCell formatted={cell.formatted} />
+            </div>
+          ) : null}
+        </div>
+        <CopyLineButton text={clipboardTextForOutputCell(cell)} />
+      </li>
+    )
+  }
+
   if (cell.labelPrefix && cell.formatted) {
     return (
       <li

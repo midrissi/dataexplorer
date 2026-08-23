@@ -12,9 +12,11 @@ import {
   TooltipTrigger,
 } from '@4d/ui'
 import {
+  ChevronDown,
   CircleDot,
   CircleOff,
   Eraser,
+  FlaskConical,
   ListX,
   LocateFixed,
   MoreHorizontal,
@@ -74,13 +76,17 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
     <Button
       type="button"
       size="xs"
-      variant="default"
-      className={ICON_BTN}
+      variant="outline"
+      className={cn(
+        ICON_BTN,
+        !mobile && 'rounded-r-none',
+        'border-border bg-transparent text-primary shadow-none hover:bg-transparent hover:text-primary'
+      )}
       disabled={!canRunLocal}
       aria-label={canRunLocal ? t('flows.run') : t(localRunBlockReason)}
       onClick={() => runSelected()}
     >
-      <Play />
+      <Play className="fill-none" />
     </Button>
   ) : paused ? (
     <Button
@@ -91,7 +97,7 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
       aria-label={t('flows.resume')}
       onClick={resumeRun}
     >
-      <Play />
+      <Play className="fill-none" />
     </Button>
   ) : (
     <Button
@@ -135,6 +141,56 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
     </Button>
   )
 
+  const dryRunMenuItem = (
+    <DropdownMenuItem
+      className={mobile ? mobileMenuItemClass() : undefined}
+      disabled={!canRunLocal}
+      onSelect={() => runSelected(undefined, { dryRun: true })}
+    >
+      <FlaskConical className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+      {t('flows.dryRun')}
+    </DropdownMenuItem>
+  )
+
+  const startSplit =
+    canStart && !mobile ? (
+      <div className="inline-flex">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex">{primaryControl}</span>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            {canRunLocal ? t('flows.run') : t(localRunBlockReason)}
+          </TooltipContent>
+        </Tooltip>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              size="xs"
+              variant="outline"
+              className={cn(
+                ICON_BTN,
+                '-ml-px rounded-l-none border-border bg-transparent text-muted-foreground shadow-none',
+                'hover:bg-transparent hover:text-foreground',
+                'data-[state=open]:bg-transparent data-[state=open]:text-foreground'
+              )}
+              disabled={!canRunLocal}
+              aria-label={t('flows.dryRun')}
+              title={t('flows.dryRunHint')}
+            >
+              <ChevronDown className="h-3 w-3" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" side="bottom">
+            {dryRunMenuItem}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    ) : (
+      primaryControl
+    )
+
   if (mobile) {
     return (
       <div className="flex shrink-0 items-center gap-0.5">
@@ -159,6 +215,7 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
             className={mobileMenuContentClass()}
             {...mobileMenuCollisionProps}
           >
+            {canStart ? dryRunMenuItem : null}
             {canStart ? (
               <DropdownMenuItem className={mobileMenuItemClass()} disabled>
                 <Server className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
@@ -210,20 +267,18 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
   return (
     <TooltipProvider delayDuration={300}>
       <div className="ml-auto flex shrink-0 items-center gap-0.5">
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span className="inline-flex">{primaryControl}</span>
-          </TooltipTrigger>
-          <TooltipContent side="bottom">
-            {canStart
-              ? canRunLocal
-                ? t('flows.run')
-                : t(localRunBlockReason)
-              : paused
-                ? t('flows.resume')
-                : t('flows.pause')}
-          </TooltipContent>
-        </Tooltip>
+        {canStart ? (
+          startSplit
+        ) : (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="inline-flex">{primaryControl}</span>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">
+              {paused ? t('flows.resume') : t('flows.pause')}
+            </TooltipContent>
+          </Tooltip>
+        )}
         <Tooltip>
           <TooltipTrigger asChild>
             <span className="inline-flex">{stepControl}</span>
