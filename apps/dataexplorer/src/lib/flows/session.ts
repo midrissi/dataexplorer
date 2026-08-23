@@ -3,8 +3,10 @@ import { getActiveEnvMap } from '~/lib/env/runtime'
 import { countExecutableNodes } from './document'
 import { DryRunShadow, emptyDryRunTotals, formatDryRunSummary, handleDryRunIo } from './dry-run-io'
 import { dryRunLogData } from './dry-run-log'
+import { startFlowSessionOnWorker } from './flow-worker-client'
 import { handleFlowIo } from './io-bridge'
 import { createRunnerControl, type RunnerHost, runFlowDocument } from './runner'
+import { slimRunStatePartial } from './slim-run-state'
 import type { FlowDocument, FlowIoRequest, FlowRunLogEntry, FlowRunState } from './types'
 
 export type FlowSessionCallbacks = {
@@ -13,10 +15,68 @@ export type FlowSessionCallbacks = {
 }
 
 /**
- * Host a flow run on the main thread (async + yield between nodes).
- * Prefer this until Worker packaging is fully wired; same control API.
+ * Host a flow run (Web Worker when available, else main thread).
  */
 export function startFlowSession(
+  doc: FlowDocument,
+  callbacks: FlowSessionCallbacks,
+  options?: {
+    inputs?: Record<string, unknown>
+    breakpointsActive?: boolean
+    seedLog?: FlowRunLogEntry[]
+    logLimit?: number
+    dryRun?: boolean
+  }
+): {
+  pause: () => void
+  resume: () => void
+  stop: () => void
+  step: () => void
+  setBreakpointsActive: (active: boolean) => void
+  areBreakpointsActive: () => boolean
+  runId: string
+  done: Promise<void>
+} {
+  type Session = ReturnType<typeof startMainThreadFlowSession>
+  let impl: Session
+  let fellBack = false
+  let resolveDone: () => void = () => {}
+  const done = new Promise<void>((resolve) => {
+    resolveDone = resolve
+  })
+
+  const workerSession = startFlowSessionOnWorker(doc, callbacks, {
+    ...options,
+    onLoadError: () => {
+      fellBack = true
+      impl = startMainThreadFlowSession(doc, callbacks, options)
+      void impl.done.then(() => resolveDone())
+    },
+  })
+  impl = workerSession ?? startMainThreadFlowSession(doc, callbacks, options)
+  if (workerSession) {
+    void workerSession.done.then(() => {
+      if (!fellBack) resolveDone()
+    })
+  } else {
+    void impl.done.then(() => resolveDone())
+  }
+
+  return {
+    get runId() {
+      return impl.runId
+    },
+    pause: () => impl.pause(),
+    resume: () => impl.resume(),
+    stop: () => impl.stop(),
+    step: () => impl.step(),
+    setBreakpointsActive: (active) => impl.setBreakpointsActive(active),
+    areBreakpointsActive: () => impl.areBreakpointsActive(),
+    done,
+  }
+}
+
+function startMainThreadFlowSession(
   doc: FlowDocument,
   callbacks: FlowSessionCallbacks,
   options?: {
@@ -74,7 +134,7 @@ export function startFlowSession(
 
   const pushState = (partial: Partial<FlowRunState>) => {
     state = { ...state, ...partial, nodeStatus: partial.nodeStatus ?? state.nodeStatus }
-    callbacks.onState(state)
+    callbacks.onState(slimRunStatePartial(state))
   }
 
   const flushLogs = () => {
@@ -87,7 +147,7 @@ export function startFlowSession(
     logBuffer = []
     state = { ...state, log: state.log.concat(batch).slice(-logLimit) }
     for (const entry of batch) callbacks.onLog(entry)
-    callbacks.onState(state)
+    callbacks.onState(slimRunStatePartial(state))
   }
 
   const dryRun = Boolean(options?.dryRun)

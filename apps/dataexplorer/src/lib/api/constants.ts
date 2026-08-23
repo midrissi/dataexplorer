@@ -25,6 +25,9 @@ export type CreateManyEntitiesOptions = {
    * Used by catalog CSV seed where `/RESOURCES/…` photos are optional / slow.
    */
   skipMedia?: boolean
+  /** Expand this template `count` times instead of cloning `entities` on the caller. */
+  template?: Record<string, unknown>
+  count?: number
 }
 
 export type EntityQueryParams = {

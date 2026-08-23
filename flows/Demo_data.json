@@ -18,7 +18,7 @@
       "type": "manual",
       "position": {
         "x": 32,
-        "y": 1717
+        "y": 1678
       },
       "data": {
         "name": "Start",
@@ -47,13 +47,13 @@
       "height": 304,
       "data": {
         "name": "Setup",
-        "notes": "REST seed mirroring `dataInitSingleton.generate` / `generateData` **without** the singleton.\n\n### Trusted folder\n1. Alias **`dataInit`** (var `seedFolder`) → CSVs from `apps/base/Resources/dataInit`.\n2. Relation columns: `$rel_DataClass_attr_relation`. `CategoryOption.csv` → **OptionCategory**; `Colors.csv` → **Color**.\n\n### Graph (same steps as singleton)\nPurge → CSV catalog → people → option/color photos → agency managers → employee photos/agencies → cars → **bookings per car** (paged, batched) → options / inventories / defects.\n\nSized by **`datasetSize`** with the **exact** `generate` presets (`Tiny`…`VeryBig`). Desktop/mobile (trusted folders).",
+        "notes": "REST seed mirroring `dataInitSingleton.generate` / `generateData` **without** the singleton.\n\n### Trusted folder\n1. Alias **`dataInit`** (var `seedFolder`) → CSVs from `apps/base/Resources/dataInit`.\n2. Relation columns: `$rel_DataClass_attr_relation`. `CategoryOption.csv` → **OptionCategory**; `Colors.csv` → **Color**.\n\n### Graph (same steps as singleton)\nPurge → CSV catalog → people → option/color photos → agency managers → employee photos/agencies → cars → **bookings per car** (paged, batched) → options / inventories / defects.\n\nSized by **`datasetSize`** with the **exact** `generate` presets (`Tiny`…`VeryBig`). Bookings run in **pages of 100 cars**. Desktop/mobile (trusted folders).",
         "disabled": false,
         "breakpoint": false,
         "inputs": [],
         "outputs": [],
         "config": {
-          "text": "REST seed mirroring `dataInitSingleton.generate` / `generateData` **without** the singleton.\n\n### Trusted folder\n1. Alias **`dataInit`** (var `seedFolder`) → CSVs from `apps/base/Resources/dataInit`.\n2. Relation columns: `$rel_DataClass_attr_relation`. `CategoryOption.csv` → **OptionCategory**; `Colors.csv` → **Color**.\n\n### Graph (same steps as singleton)\nPurge → CSV catalog → people → option/color photos → agency managers → employee photos/agencies → cars → **bookings per car** (paged, batched) → options / inventories / defects.\n\nSized by **`datasetSize`** with the **exact** `generate` presets (`Tiny`…`VeryBig`). Desktop/mobile (trusted folders)."
+          "text": "REST seed mirroring `dataInitSingleton.generate` / `generateData` **without** the singleton.\n\n### Trusted folder\n1. Alias **`dataInit`** (var `seedFolder`) → CSVs from `apps/base/Resources/dataInit`.\n2. Relation columns: `$rel_DataClass_attr_relation`. `CategoryOption.csv` → **OptionCategory**; `Colors.csv` → **Color**.\n\n### Graph (same steps as singleton)\nPurge → CSV catalog → people → option/color photos → agency managers → employee photos/agencies → cars → **bookings per car** (paged, batched) → options / inventories / defects.\n\nSized by **`datasetSize`** with the **exact** `generate` presets (`Tiny`…`VeryBig`). Bookings run in **pages of 100 cars**. Desktop/mobile (trusted folders)."
         }
       }
     },
@@ -62,7 +62,7 @@
       "type": "evaluate",
       "position": {
         "x": 372,
-        "y": 1717
+        "y": 1678
       },
       "data": {
         "name": "Resolve size",
@@ -92,7 +92,7 @@
       "type": "set",
       "position": {
         "x": 712,
-        "y": 1717
+        "y": 1678
       },
       "data": {
         "name": "Counts",
@@ -150,7 +150,7 @@
       "type": "purge",
       "position": {
         "x": 1052,
-        "y": 1384
+        "y": 1345
       },
       "data": {
         "name": "Purge all",
@@ -277,7 +277,7 @@
       "type": "csv",
       "position": {
         "x": 1392,
-        "y": 1182
+        "y": 1143
       },
       "data": {
         "name": "Import catalog CSVs",
@@ -425,7 +425,7 @@
       "type": "opForkJoin",
       "position": {
         "x": 1842,
-        "y": 1213
+        "y": 1174
       },
       "data": {
         "name": "Join catalog imports",
@@ -486,7 +486,7 @@
       "type": "generate",
       "position": {
         "x": 2182,
-        "y": 1488
+        "y": 1449
       },
       "data": {
         "name": "Generate customers",
@@ -524,7 +524,7 @@
       "type": "generate",
       "position": {
         "x": 2182,
-        "y": 1280
+        "y": 1241
       },
       "data": {
         "name": "Generate employees",
@@ -563,7 +563,7 @@
       "type": "opForkJoin",
       "position": {
         "x": 2522,
-        "y": 1280
+        "y": 1241
       },
       "data": {
         "name": "Join people",
@@ -594,7 +594,7 @@
       "type": "query",
       "position": {
         "x": 2862,
-        "y": 1280
+        "y": 1241
       },
       "data": {
         "name": "List photo targets",
@@ -642,7 +642,7 @@
       "type": "opForkJoin",
       "position": {
         "x": 3202,
-        "y": 1179
+        "y": 1140
       },
       "data": {
         "name": "Join photo targets",
@@ -672,7 +672,7 @@
       "type": "evaluate",
       "position": {
         "x": 3542,
-        "y": 1179
+        "y": 1140
       },
       "data": {
         "name": "Build catalog photos",
@@ -702,7 +702,7 @@
       "type": "create",
       "position": {
         "x": 3882,
-        "y": 1333
+        "y": 1294
       },
       "data": {
         "name": "Load color photos",
@@ -734,7 +734,7 @@
       "type": "create",
       "position": {
         "x": 3882,
-        "y": 1125
+        "y": 1086
       },
       "data": {
         "name": "Load option photos",
@@ -766,7 +766,7 @@
       "type": "opForkJoin",
       "position": {
         "x": 4222,
-        "y": 1125
+        "y": 1086
       },
       "data": {
         "name": "Join photo loads",
@@ -796,7 +796,7 @@
       "type": "query",
       "position": {
         "x": 4562,
-        "y": 1125
+        "y": 1086
       },
       "data": {
         "name": "List agencies + employees",
@@ -844,7 +844,7 @@
       "type": "opForkJoin",
       "position": {
         "x": 4902,
-        "y": 1024
+        "y": 985
       },
       "data": {
         "name": "Join agency deps",
@@ -874,7 +874,7 @@
       "type": "evaluate",
       "position": {
         "x": 5242,
-        "y": 1024
+        "y": 985
       },
       "data": {
         "name": "Build agency managers",
@@ -903,7 +903,7 @@
       "type": "create",
       "position": {
         "x": 5582,
-        "y": 1024
+        "y": 985
       },
       "data": {
         "name": "Update agencies",
@@ -935,7 +935,7 @@
       "type": "query",
       "position": {
         "x": 5922,
-        "y": 1024
+        "y": 985
       },
       "data": {
         "name": "List emp info deps",
@@ -983,7 +983,7 @@
       "type": "opForkJoin",
       "position": {
         "x": 6262,
-        "y": 869
+        "y": 830
       },
       "data": {
         "name": "Join emp info deps",
@@ -1013,7 +1013,7 @@
       "type": "evaluate",
       "position": {
         "x": 6602,
-        "y": 869
+        "y": 830
       },
       "data": {
         "name": "Build employee infos",
@@ -1043,7 +1043,7 @@
       "type": "create",
       "position": {
         "x": 6942,
-        "y": 869
+        "y": 830
       },
       "data": {
         "name": "Update employees",
@@ -1075,7 +1075,7 @@
       "type": "query",
       "position": {
         "x": 7282,
-        "y": 760
+        "y": 721
       },
       "data": {
         "name": "List car deps",
@@ -1132,7 +1132,7 @@
       "type": "opForkJoin",
       "position": {
         "x": 7642,
-        "y": 752
+        "y": 713
       },
       "data": {
         "name": "Join car deps",
@@ -1166,7 +1166,7 @@
       "type": "evaluate",
       "position": {
         "x": 7982,
-        "y": 752
+        "y": 713
       },
       "data": {
         "name": "Build cars",
@@ -1196,7 +1196,7 @@
       "type": "create",
       "position": {
         "x": 8322,
-        "y": 752
+        "y": 713
       },
       "data": {
         "name": "Create cars",
@@ -1228,7 +1228,7 @@
       "type": "query",
       "position": {
         "x": 8662,
-        "y": 597
+        "y": 558
       },
       "data": {
         "name": "List booking deps",
@@ -1326,7 +1326,7 @@
       "type": "opForkJoin",
       "position": {
         "x": 9062,
-        "y": 593
+        "y": 554
       },
       "data": {
         "name": "Join booking deps",
@@ -1372,11 +1372,11 @@
       "type": "evaluate",
       "position": {
         "x": 9402,
-        "y": 704
+        "y": 736
       },
       "data": {
         "name": "Cars to book",
-        "notes": "After catalogs are ready, pass the created Car selection into booking build (no per-car for-loop).",
+        "notes": "After catalogs are ready, split created cars into pages of 100 for the booking loop.",
         "disabled": false,
         "breakpoint": false,
         "inputs": [
@@ -1393,7 +1393,47 @@
           }
         ],
         "config": {
-          "code": "async function main() {\n  const created = nodes.createCars?.stdout ?? nodes.createCars?.output?.[0]\n  if (!created) throw new Error('Create cars produced no selection to book')\n  return created\n}"
+          "code": "async function main() {\n  const created = nodes.createCars?.stdout ?? nodes.createCars?.output?.[0]\n  if (!created) throw new Error('Create cars produced no selection to book')\n  const cars = created.entities ?? []\n  const size = 100\n  const pages = []\n  for (let i = 0; i < cars.length; i += size) {\n    const slice = cars.slice(i, i + size)\n    pages.push({ ...created, entities: slice, count: slice.length })\n  }\n  return pages.length ? pages : [{ ...created, entities: [], count: 0 }]\n}"
+        }
+      }
+    },
+    {
+      "id": "forCars",
+      "type": "for",
+      "position": {
+        "x": 9742,
+        "y": 736
+      },
+      "data": {
+        "name": "For car pages",
+        "notes": "Iterate car pages of 100. collect:false so done does not accumulate reservations.",
+        "disabled": false,
+        "breakpoint": false,
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "item"
+          },
+          {
+            "name": "index"
+          },
+          {
+            "name": "items"
+          },
+          {
+            "name": "done"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {
+          "source": "",
+          "collect": false
         }
       }
     },
@@ -1401,12 +1441,12 @@
       "id": "pairBatch",
       "type": "opWithLatestFrom",
       "position": {
-        "x": 9742,
-        "y": 640
+        "x": 10082,
+        "y": 601
       },
       "data": {
         "name": "Pair cars + catalogs",
-        "notes": "withLatestFrom: created cars + booking catalogs (one batch).",
+        "notes": "withLatestFrom: one car page + booking catalogs.",
         "disabled": false,
         "breakpoint": false,
         "inputs": [
@@ -1432,8 +1472,8 @@
       "id": "buildBookings",
       "type": "evaluate",
       "position": {
-        "x": 10082,
-        "y": 640
+        "x": 10422,
+        "y": 601
       },
       "data": {
         "name": "Build bookings",
@@ -1462,8 +1502,8 @@
       "id": "createReservations",
       "type": "create",
       "position": {
-        "x": 10422,
-        "y": 640
+        "x": 10762,
+        "y": 601
       },
       "data": {
         "name": "Create reservations",
@@ -1494,8 +1534,8 @@
       "id": "linkCreated",
       "type": "opWithLatestFrom",
       "position": {
-        "x": 10762,
-        "y": 613
+        "x": 11102,
+        "y": 542
       },
       "data": {
         "name": "Pair plan + created",
@@ -1525,8 +1565,8 @@
       "id": "linkOptions",
       "type": "evaluate",
       "position": {
-        "x": 11102,
-        "y": 613
+        "x": 11442,
+        "y": 542
       },
       "data": {
         "name": "Link options + inventories",
@@ -1554,8 +1594,8 @@
       "id": "createChosenOptions",
       "type": "create",
       "position": {
-        "x": 11442,
-        "y": 858
+        "x": 11782,
+        "y": 696
       },
       "data": {
         "name": "Create chosen options",
@@ -1586,8 +1626,8 @@
       "id": "createInventories",
       "type": "create",
       "position": {
-        "x": 11442,
-        "y": 650
+        "x": 11782,
+        "y": 488
       },
       "data": {
         "name": "Create inventories",
@@ -1618,8 +1658,8 @@
       "id": "joinCreates",
       "type": "opForkJoin",
       "position": {
-        "x": 11782,
-        "y": 650
+        "x": 12122,
+        "y": 642
       },
       "data": {
         "name": "Join option/inventory creates",
@@ -1648,8 +1688,8 @@
       "id": "pairDefects",
       "type": "opWithLatestFrom",
       "position": {
-        "x": 12122,
-        "y": 586
+        "x": 12462,
+        "y": 588
       },
       "data": {
         "name": "Pair creates + plan",
@@ -1679,8 +1719,8 @@
       "id": "buildDefects",
       "type": "evaluate",
       "position": {
-        "x": 12462,
-        "y": 586
+        "x": 12802,
+        "y": 588
       },
       "data": {
         "name": "Build defects",
@@ -1709,8 +1749,8 @@
       "id": "createDefects",
       "type": "create",
       "position": {
-        "x": 12802,
-        "y": 586
+        "x": 13142,
+        "y": 588
       },
       "data": {
         "name": "Create defects",
@@ -1738,11 +1778,87 @@
       }
     },
     {
+      "id": "tallySeed",
+      "type": "evaluate",
+      "position": {
+        "x": 13482,
+        "y": 588
+      },
+      "data": {
+        "name": "Tally page",
+        "notes": "Accumulate booking counts across car pages.",
+        "disabled": false,
+        "breakpoint": false,
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {
+          "code": "async function main() {\n  const add = (id) => {\n    const r = nodes[id]?.stdout ?? nodes[id]?.output?.[0]\n    return Number(r?.count ?? r?.entities?.length ?? 0)\n  }\n  const prev = (k) => Number(vars[k] || 0)\n  return {\n    reservations: prev('reservations') + add('createReservations'),\n    chosenOptions: prev('chosenOptions') + add('createChosenOptions'),\n    inventories: prev('inventories') + add('createInventories'),\n    defects: prev('defects') + add('createDefects'),\n  }\n}"
+        }
+      }
+    },
+    {
+      "id": "setTally",
+      "type": "set",
+      "position": {
+        "x": 13822,
+        "y": 480
+      },
+      "data": {
+        "name": "Store tally",
+        "disabled": false,
+        "breakpoint": false,
+        "inputs": [
+          {
+            "name": "in"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "stdout"
+          },
+          {
+            "name": "error"
+          }
+        ],
+        "config": {
+          "assignments": [
+            {
+              "key": "reservations",
+              "value": "{{inputs.in.reservations}}"
+            },
+            {
+              "key": "chosenOptions",
+              "value": "{{inputs.in.chosenOptions}}"
+            },
+            {
+              "key": "inventories",
+              "value": "{{inputs.in.inventories}}"
+            },
+            {
+              "key": "defects",
+              "value": "{{inputs.in.defects}}"
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "summary",
       "type": "evaluate",
       "position": {
-        "x": 13142,
-        "y": 586
+        "x": 10422,
+        "y": 796
       },
       "data": {
         "name": "Summary",
@@ -1762,7 +1878,7 @@
           }
         ],
         "config": {
-          "code": "async function main() {\n  const countOf = (id) => {\n    const r = nodes[id]?.stdout ?? nodes[id]?.output?.[0]\n    return r?.count ?? r?.entities?.length ?? 0\n  }\n  const purgeNode = nodes.purgeAll\n  const purgedCount = (() => {\n    if (!purgeNode) return 0\n    if (typeof purgeNode.stdout?.count === 'number') return purgeNode.stdout.count\n    const outs = Array.isArray(purgeNode.output) ? purgeNode.output : []\n    return outs.reduce((sum, row) => sum + (Number(row?.count) || 0), 0)\n  })()\n  return {\n    datasetSize: vars.datasetSize,\n    purgedCount,\n    customers: countOf('genCustomers'),\n    employees: countOf('genEmployees'),\n    cars: countOf('createCars'),\n    reservations: countOf('createReservations'),\n    chosenOptions: countOf('createChosenOptions'),\n    inventories: countOf('createInventories'),\n    defects: countOf('createDefects'),\n  }\n}"
+          "code": "async function main() {\n  const countOf = (id) => {\n    const r = nodes[id]?.stdout ?? nodes[id]?.output?.[0]\n    return r?.count ?? r?.entities?.length ?? 0\n  }\n  const purgeNode = nodes.purgeAll\n  const purgedCount = (() => {\n    if (!purgeNode) return 0\n    if (typeof purgeNode.stdout?.count === 'number') return purgeNode.stdout.count\n    const outs = Array.isArray(purgeNode.output) ? purgeNode.output : []\n    return outs.reduce((sum, row) => sum + (Number(row?.count) || 0), 0)\n  })()\n  return {\n    datasetSize: vars.datasetSize,\n    purgedCount,\n    customers: countOf('genCustomers'),\n    employees: countOf('genEmployees'),\n    cars: countOf('createCars'),\n    reservations: Number(vars.reservations || 0),\n    chosenOptions: Number(vars.chosenOptions || 0),\n    inventories: Number(vars.inventories || 0),\n    defects: Number(vars.defects || 0),\n  }\n}"
         }
       }
     },
@@ -1770,8 +1886,8 @@
       "id": "timing",
       "type": "timing",
       "position": {
-        "x": 13482,
-        "y": 478
+        "x": 14162,
+        "y": 453
       },
       "data": {
         "name": "Timeline",
@@ -1802,8 +1918,8 @@
       "id": "done",
       "type": "log",
       "position": {
-        "x": 13822,
-        "y": 478
+        "x": 10782,
+        "y": 796
       },
       "data": {
         "name": "Done",
@@ -1832,8 +1948,8 @@
       "id": "end",
       "type": "end",
       "position": {
-        "x": 14122,
-        "y": 478
+        "x": 14502,
+        "y": 453
       },
       "data": {
         "name": "End",
@@ -2308,29 +2424,22 @@
     {
       "id": "e22",
       "source": "createDefects",
+      "target": "tallySeed",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e22b",
+      "source": "tallySeed",
+      "target": "setTally",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e22c",
+      "source": "forCars",
       "target": "summary",
-      "sourceHandle": "stdout",
-      "targetHandle": "in"
-    },
-    {
-      "id": "e23",
-      "source": "summary",
-      "target": "timing",
-      "sourceHandle": "stdout",
-      "targetHandle": "in"
-    },
-    {
-      "id": "e24",
-      "source": "timing",
-      "target": "done",
-      "sourceHandle": "stdout",
-      "targetHandle": "in"
-    },
-    {
-      "id": "e69",
-      "source": "done",
-      "target": "end",
-      "sourceHandle": "stdout",
+      "sourceHandle": "done",
       "targetHandle": "in"
     },
     {
@@ -2349,15 +2458,50 @@
     },
     {
       "id": "e13c",
-      "source": "emitCars",
+      "source": "forCars",
       "target": "pairBatch",
+      "sourceHandle": "item",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e13p",
+      "source": "emitCars",
+      "target": "forCars",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "summary->done",
+      "source": "summary",
+      "target": "done",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e69_a",
+      "source": "done",
+      "target": "timing",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "e69_b",
+      "source": "timing",
+      "target": "end",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
+    },
+    {
+      "id": "xy-edge__setTallystdout-timingin",
+      "source": "setTally",
+      "target": "timing",
       "sourceHandle": "stdout",
       "targetHandle": "in"
     }
   ],
   "viewport": {
-    "x": -14561.3,
-    "y": -371.29999999999995,
+    "x": -14024.3,
+    "y": -409.44999999999993,
     "zoom": 1.15
   },
   "variables": [
@@ -2372,5 +2516,5 @@
       "secret": false
     }
   ],
-  "updatedAt": "2026-08-23T14:43:24.830Z"
+  "updatedAt": "2026-08-23T15:32:39.313Z"
 }

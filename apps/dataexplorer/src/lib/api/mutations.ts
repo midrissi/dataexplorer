@@ -7,6 +7,7 @@ import {
   omitUnresolvedMediaFields,
 } from '~/lib/entity-media-templates'
 import { loadListsForValues, resolveEnvTemplates, resolveEnvTemplatesDeepWithThis } from '~/lib/env'
+import { prepareBulkEntities } from '~/lib/generate/bulk-generate'
 import { coerceEntityDataBySchema } from '~/lib/env/coerce-entity-data'
 import { getActiveEnvMap } from '~/lib/env/runtime'
 import { buildEntityThis } from '~/lib/env/this-context-builders'
@@ -249,31 +250,25 @@ export async function createManyEntities(
   entities: Record<string, unknown>[],
   options?: CreateManyEntitiesOptions
 ) {
-  if (entities.length === 0) {
+  const template = options?.template
+  const templateCount =
+    template && typeof options?.count === 'number' && Number.isFinite(options.count)
+      ? Math.max(0, Math.floor(options.count))
+      : 0
+  const sourceRows = templateCount > 0 ? null : entities
+  const total = templateCount > 0 ? templateCount : entities.length
+  if (total === 0) {
     return emptyCreatedEntitySelection(dataclassName)
   }
 
   throwIfAborted(options?.signal)
+  const listSeed = templateCount > 0 && template ? [template] : entities
   const [schema, lists] = await Promise.all([
     getDataclassSchema(dataclassName),
-    loadListsForValues(entities),
+    loadListsForValues(listSeed),
   ])
-  const unresolved: string[] = []
-  const total = entities.length
+  const env = Object.fromEntries(getActiveEnvMap())
   options?.onProgress?.(0, total, 'preparing')
-
-  const coerced = entities.map((entity) => {
-    throwIfAborted(options?.signal)
-    const resolved = resolveEntityEnvTemplates(entity, lists)
-    for (const key of resolved.unresolved) {
-      if (!unresolved.includes(key)) unresolved.push(key)
-    }
-    return coerceEntityDataBySchema(resolved.value as Record<string, unknown>, schema.attributes)
-  })
-
-  if (unresolved.length > 0) {
-    consoleService.warn(`Unresolved environment variables: ${unresolved.join(', ')}`)
-  }
 
   const needsMedia =
     !options?.skipMedia && schema.attributes.some((attr) => isEntityMediaAttrType(attr.type))
@@ -296,37 +291,47 @@ export async function createManyEntities(
   }
 
   try {
-    if (!needsMedia) {
-      const prepared = options?.skipMedia
-        ? coerced.map((row) => omitUnresolvedMediaFields(row, schema.attributes))
-        : coerced
-      options?.onProgress?.(total, total, 'preparing')
-      options?.onProgress?.(0, prepared.length, 'creating')
-      for (let offset = 0; offset < prepared.length; offset += CREATE_ENTITIES_BATCH_SIZE) {
-        await applyChunk(
-          prepared.slice(offset, offset + CREATE_ENTITIES_BATCH_SIZE),
-          prepared.length
-        )
+    const prepared = await prepareBulkEntities(
+      {
+        template: templateCount > 0 ? template : undefined,
+        count: templateCount > 0 ? templateCount : undefined,
+        entities: sourceRows ?? undefined,
+        env,
+        lists,
+        attributes: schema.attributes ?? [],
+      },
+      {
+        chunkSize: needsMedia ? CREATE_ENTITIES_MEDIA_CHUNK : CREATE_ENTITIES_BATCH_SIZE,
+        signal: options?.signal,
+        onProgress: (current, progressTotal) =>
+          options?.onProgress?.(current, progressTotal, 'preparing'),
+        onChunk: async (rows) => {
+          const forRest = options?.skipMedia
+            ? rows.map((row) => omitUnresolvedMediaFields(row, schema.attributes))
+            : rows
+          if (!needsMedia) {
+            options?.onProgress?.(createdCount, total, 'creating')
+            await applyChunk(forRest, total)
+            return
+          }
+          const materialized = await materializeEntitiesMediaFields(forRest, schema.attributes, {
+            uploadFile: (file, isImage) => uploadFile(file, isImage, options?.signal),
+            concurrency: MEDIA_UPLOAD_CONCURRENCY,
+            onPrepared: (done) => {
+              throwIfAborted(options?.signal)
+              const overall = createdCount + done
+              if (overall === total || overall % CREATE_ENTITIES_PREPARE_YIELD === 0) {
+                options?.onProgress?.(overall, total, 'preparing')
+              }
+            },
+          })
+          options?.onProgress?.(Math.min(createdCount + materialized.length, total), total, 'creating')
+          await applyChunk(materialized, total)
+        },
       }
-    } else {
-      // Upload then assign in a tight window so picture refs stay valid.
-      for (let offset = 0; offset < coerced.length; offset += CREATE_ENTITIES_MEDIA_CHUNK) {
-        throwIfAborted(options?.signal)
-        const slice = coerced.slice(offset, offset + CREATE_ENTITIES_MEDIA_CHUNK)
-        const prepared = await materializeEntitiesMediaFields(slice, schema.attributes, {
-          uploadFile: (file, isImage) => uploadFile(file, isImage, options?.signal),
-          concurrency: MEDIA_UPLOAD_CONCURRENCY,
-          onPrepared: (done) => {
-            throwIfAborted(options?.signal)
-            const overall = offset + done
-            if (overall === total || overall % CREATE_ENTITIES_PREPARE_YIELD === 0) {
-              options?.onProgress?.(overall, total, 'preparing')
-            }
-          },
-        })
-        options?.onProgress?.(Math.min(offset + slice.length, total), total, 'creating')
-        await applyChunk(prepared, total)
-      }
+    )
+    if (prepared.unresolved.length > 0) {
+      consoleService.warn(`Unresolved environment variables: ${prepared.unresolved.join(', ')}`)
     }
 
     keptSet = await unionEntitySets(dataclassName, batchSets)

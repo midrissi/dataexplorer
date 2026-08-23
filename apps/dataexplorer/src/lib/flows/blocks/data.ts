@@ -1,3 +1,4 @@
+import { CREATE_ENTITIES_BATCH_SIZE } from '~/lib/api/constants'
 import { Eraser, List, type LucideIcon, Pencil, PlusCircle, Sparkles } from 'lucide-react'
 import { buildGenerateEntities, prepareGenerateFields, resolveZipValues } from '../generate-rows'
 import { wrapMultiOutput, wrapSingleOutput } from '../ports'
@@ -13,7 +14,7 @@ import type {
 } from '../types'
 import { asConfig, asString, resolveRepeatCount, truncateSummary, tryParseJson } from './helpers'
 import { standardInOutPorts } from './registry'
-import type { FlowBlockAccent, FlowBlockDefinition } from './types'
+import type { FlowBlockAccent, FlowBlockDefinition, FlowBlockExecCtx } from './types'
 
 const dataAccent: FlowBlockAccent = {
   bar: 'bg-emerald-500',
@@ -148,36 +149,80 @@ function buildCreateManyEntities(
   return buildGenerateEntities(fields, count, [])
 }
 
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return value != null && typeof value === 'object' && !Array.isArray(value)
+}
+
+async function invokeCreateEntities(
+  ctx: FlowBlockExecCtx,
+  dataClass: string,
+  entities: Record<string, unknown>[]
+): Promise<unknown> {
+  const host = ctx.host
+  if (entities.length <= CREATE_ENTITIES_BATCH_SIZE) {
+    const res = await host.invokeIo({
+      kind: 'create',
+      payload: { dataClass, entities },
+    })
+    if (!res.ok) throw new Error(res.error ?? 'Create failed')
+    return res.result
+  }
+  const merged: Record<string, unknown>[] = []
+  let last: Record<string, unknown> | null = null
+  for (let offset = 0; offset < entities.length; offset += CREATE_ENTITIES_BATCH_SIZE) {
+    const slice = entities.slice(offset, offset + CREATE_ENTITIES_BATCH_SIZE)
+    const res = await host.invokeIo({
+      kind: 'create',
+      payload: { dataClass, entities: slice },
+    })
+    if (!res.ok) throw new Error(res.error ?? 'Create failed')
+    if (isPlainRecord(res.result)) {
+      last = res.result
+      const rows = Array.isArray(res.result.entities) ? res.result.entities : []
+      for (const row of rows) {
+        if (isPlainRecord(row)) merged.push(row)
+      }
+    }
+  }
+  if (!last) return { dataclass: dataClass, created: true, count: 0, entities: [] }
+  return { ...last, entities: merged, count: merged.length }
+}
+
+async function executeCreateOrGenerate(
+  node: Parameters<NonNullable<FlowBlockDefinition['execute']>>[0],
+  ctx: FlowBlockExecCtx,
+  defaultCount: number
+) {
+  const cfg = asConfig<CreateConfig>(node)
+  const explicit = resolveCreateEntities(cfg, ctx)
+  const zipCols = zipSpecsFromConfig(cfg)
+  if (explicit || zipCols.length > 0) {
+    const entities = buildCreateManyEntities(cfg, ctx, defaultCount)
+    const result = await invokeCreateEntities(ctx, cfg.dataClass, entities)
+    return { kind: 'output' as const, result: wrapSingleOutput(node, result, ctx.ports) }
+  }
+  const fields = prepareGenerateFields(cfg.fields, ctx.resolveStr)
+  const count = resolveRepeatCount(cfg.count, ctx.resolveStr, defaultCount)
+  const res = await ctx.host.invokeIo({
+    kind: 'create',
+    payload: { dataClass: cfg.dataClass, fields, count },
+  })
+  if (!res.ok) throw new Error(res.error ?? 'Create failed')
+  return { kind: 'output' as const, result: wrapSingleOutput(node, res.result, ctx.ports) }
+}
+
 export const createBlock = makeDataBlock({
   type: 'create',
   icon: PlusCircle,
   defaultConfig: () => ({ dataClass: '', fields: {}, count: 1 }),
-  execute: async (node, ctx) => {
-    const cfg = asConfig<CreateConfig>(node)
-    const entities = buildCreateManyEntities(cfg, ctx, 1)
-    const res = await ctx.host.invokeIo({
-      kind: 'create',
-      payload: { dataClass: cfg.dataClass, entities },
-    })
-    if (!res.ok) throw new Error(res.error ?? 'Create failed')
-    return { kind: 'output', result: wrapSingleOutput(node, res.result, ctx.ports) }
-  },
+  execute: async (node, ctx) => executeCreateOrGenerate(node, ctx, 1),
 })
 
 export const generateBlock = makeDataBlock({
   type: 'generate',
   icon: Sparkles,
   defaultConfig: () => ({ dataClass: '', fields: {}, count: 10, zip: [] }),
-  execute: async (node, ctx) => {
-    const cfg = asConfig<CreateConfig>(node)
-    const entities = buildCreateManyEntities(cfg, ctx, 10)
-    const res = await ctx.host.invokeIo({
-      kind: 'create',
-      payload: { dataClass: cfg.dataClass, entities },
-    })
-    if (!res.ok) throw new Error(res.error ?? 'Create failed')
-    return { kind: 'output', result: wrapSingleOutput(node, res.result, ctx.ports) }
-  },
+  execute: async (node, ctx) => executeCreateOrGenerate(node, ctx, 10),
 })
 
 export const updateBlock = makeDataBlock({

@@ -1,5 +1,6 @@
 import { getActiveConsoleLimit } from '~/lib/log-retention'
 import {
+  createEntryId,
   type ConsoleLogLevel,
   type FileIoDetails,
   type NetworkDetails,
@@ -167,41 +168,118 @@ export function flushConsoleLogQueue(): void {
   }
   scheduled = false
 
-  const store = useConsoleStore.getState()
-
-  for (const item of pending.values()) {
-    if (item.kind === 'file') {
-      store.append({
-        id: item.id,
-        timestamp: item.timestamp,
-        level: 'file',
-        message: `${item.details.method} ${item.details.path}`,
-        file: item.details,
-      })
-    } else {
-      store.append({
-        id: item.id,
-        timestamp: item.timestamp,
-        level: 'network',
-        message: `${item.details.method} ${item.details.url}`,
-        network: item.details,
-      })
-    }
-  }
+  const pendingItems = [...pending.values()]
   pending.clear()
+  const patches = leftoverPatches.splice(0)
+  const messageItems = messages.splice(0)
 
-  for (const patch of leftoverPatches.splice(0)) {
-    if (patch.kind === 'file-patch') store.updateFile(patch.id, patch.patch)
-    else store.updateNetwork(patch.id, patch.patch)
-  }
+  if (pendingItems.length === 0 && patches.length === 0 && messageItems.length === 0) return
 
-  for (const message of messages.splice(0)) {
-    store.append({
-      level: message.level,
-      message: message.message,
-      args: message.args,
-    })
-  }
+  const limit = getActiveConsoleLimit()
+
+  useConsoleStore.setState((state) => {
+    let entries = state.entries
+    let mutated = false
+
+    if (pendingItems.length > 0) {
+      mutated = true
+      const next = entries.slice()
+      for (const item of pendingItems) {
+        if (item.kind === 'file') {
+          next.push({
+            id: item.id,
+            timestamp: item.timestamp,
+            level: 'file',
+            message: `${item.details.method} ${item.details.path}`,
+            file: item.details,
+          })
+        } else {
+          next.push({
+            id: item.id,
+            timestamp: item.timestamp,
+            level: 'network',
+            message: `${item.details.method} ${item.details.url}`,
+            network: item.details,
+          })
+        }
+      }
+      entries = next.length > limit ? next.slice(-limit) : next
+    }
+
+    if (patches.length > 0) {
+      const patchById = new Map<string, FilePatchOp | NetworkPatchOp>()
+      for (const patch of patches) {
+        const prev = patchById.get(patch.id)
+        if (!prev) {
+          patchById.set(patch.id, patch)
+          continue
+        }
+        // Same id can appear twice (start coalesced elsewhere; leftover patches merge).
+        if (prev.kind === patch.kind) {
+          patchById.set(patch.id, {
+            ...patch,
+            patch: { ...prev.patch, ...patch.patch },
+          } as FilePatchOp | NetworkPatchOp)
+        } else {
+          patchById.set(patch.id, patch)
+        }
+      }
+
+      let mapped = false
+      const next = entries.map((entry) => {
+        const patch = patchById.get(entry.id)
+        if (!patch) return entry
+        if (patch.kind === 'file-patch' && entry.file) {
+          mapped = true
+          const file = { ...entry.file, ...patch.patch }
+          return {
+            ...entry,
+            file,
+            message: `${file.method} ${file.path}`,
+          }
+        }
+        if (patch.kind === 'network-patch' && entry.network) {
+          mapped = true
+          const network = { ...entry.network, ...patch.patch }
+          return {
+            ...entry,
+            network,
+            message: `${network.method} ${network.url}`,
+          }
+        }
+        return entry
+      })
+      if (mapped) {
+        mutated = true
+        entries = next
+      }
+    }
+
+    if (messageItems.length > 0) {
+      mutated = true
+      const next = entries.slice()
+      for (const message of messageItems) {
+        next.push({
+          id: createEntryId(),
+          timestamp: Date.now(),
+          level: message.level,
+          message: message.message,
+          args: message.args,
+        })
+      }
+      entries = next.length > limit ? next.slice(-limit) : next
+    }
+
+    if (!mutated) return state
+
+    let errorCount = 0
+    let warnCount = 0
+    for (const entry of entries) {
+      if (entry.level === 'error') errorCount += 1
+      else if (entry.level === 'warn') warnCount += 1
+    }
+    return { entries, errorCount, warnCount }
+  })
 }
 
 export function resetConsoleLogQueueForTests(): void {

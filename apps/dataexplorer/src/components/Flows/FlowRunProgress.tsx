@@ -36,7 +36,10 @@ export function FlowRunProgress({
   compact?: boolean
 }) {
   const { t } = useTranslation()
-  const { status, completed, total, currentNodeName, flowName, pauseReason } = run
+  const { status, currentNodeName, flowName, pauseReason } = run
+  const total = typeof run.total === 'number' && Number.isFinite(run.total) ? run.total : 0
+  const completed =
+    typeof run.completed === 'number' && Number.isFinite(run.completed) ? run.completed : 0
   const inFlight = status === 'running' || status === 'pausing'
   const atBreakpoint = status === 'paused' && pauseReason === 'breakpoint'
   const statusText = t(flowRunStatusLabelKey(run))
@@ -88,7 +91,7 @@ export function FlowRunProgress({
           <JobProgressCount>{countLabel}</JobProgressCount>
         </>
       }
-      labelKey={`${status}-${pauseReason ?? ''}-${completed}-${currentNodeName ?? ''}`}
+      labelKey={`${status}-${pauseReason ?? ''}`}
       ariaLabel={ariaLabel}
       current={fillCurrent}
       total={total}

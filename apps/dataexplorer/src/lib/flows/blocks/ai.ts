@@ -1,10 +1,4 @@
-import { LlmNotConfiguredError, requestLlmCompletion } from '@4djs/assistant/core'
 import { Bot } from 'lucide-react'
-import {
-  CLOUD_LLM_OFFLINE_ERROR,
-  isAssistantLlmConfigured,
-  isCloudLlmOffline,
-} from '~/lib/assistant-llm-configured'
 import { wrapSingleOutput } from '../ports'
 import type { AiConfig } from '../types'
 import { asConfig, asString, truncateSummary, tryParseJson } from './helpers'
@@ -39,13 +33,6 @@ export const aiBlock: FlowBlockDefinition = {
     return entries
   },
   execute: async (node, ctx) => {
-    if (!isAssistantLlmConfigured()) {
-      throw new LlmNotConfiguredError('Configure an LLM provider in Settings to run AI blocks.')
-    }
-    if (isCloudLlmOffline()) {
-      throw new Error(CLOUD_LLM_OFFLINE_ERROR)
-    }
-
     const cfg = asConfig<AiConfig>(node)
     const systemPrompt = ctx.resolveStr(cfg.systemPrompt ?? '').trim()
     let userMessage = ctx.resolveStr(cfg.prompt ?? '').trim()
@@ -60,13 +47,12 @@ export const aiBlock: FlowBlockDefinition = {
     }
 
     const model = cfg.model?.trim() || undefined
-    const completion = await requestLlmCompletion({
-      messages: [{ role: 'user', content: userMessage }],
-      systemPrompt: systemPrompt || undefined,
-      model,
+    const res = await ctx.host.invokeIo({
+      kind: 'llm',
+      payload: { userMessage, systemPrompt, model },
     })
-
-    const text = (completion.content ?? '').trim()
+    if (!res.ok) throw new Error(res.error ?? 'AI block failed')
+    const text = String(res.result ?? '').trim()
     const value = tryParseJson(text)
     return {
       kind: 'output',

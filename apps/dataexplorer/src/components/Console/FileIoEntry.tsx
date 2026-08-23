@@ -1,6 +1,5 @@
 import { cn } from '@4d/ui'
 import { ChevronRight, Loader2 } from 'lucide-react'
-import { useLayoutEffect, useRef } from 'react'
 import { useTranslation } from '~/i18n'
 import {
   formatByteSize,
@@ -55,30 +54,8 @@ export function FileIoEntry({
 }) {
   const { t } = useTranslation()
   const mobile = isMobileShell()
-  const rootRef = useRef<HTMLDivElement>(null)
   const pending = isPendingFile(details)
   const failed = isFailedFile(details)
-
-  useLayoutEffect(() => {
-    if (!open) return
-    const el = rootRef.current
-    if (!el) return
-
-    const container = el.closest<HTMLElement>('[data-console-scroll]')
-    if (!container) {
-      el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-      return
-    }
-
-    const elRect = el.getBoundingClientRect()
-    const containerRect = container.getBoundingClientRect()
-    const overflowsBottom = elRect.bottom > containerRect.bottom - 4
-    const overflowsTop = elRect.top < containerRect.top + 4
-    if (!overflowsBottom && !overflowsTop) return
-
-    const nextTop = container.scrollTop + (elRect.top - containerRect.top) - 4
-    container.scrollTo({ top: Math.max(0, nextTop), behavior: 'smooth' })
-  }, [open])
 
   const statusBadge = pending ? (
     <span className="inline-flex shrink-0 items-center gap-1 rounded bg-sky-500/15 px-1.5 py-px font-semibold text-[10px] text-sky-700 dark:text-sky-300">
@@ -127,7 +104,7 @@ export function FileIoEntry({
   )
 
   return (
-    <div ref={rootRef} className="group/file min-w-0 flex-1">
+    <div className="group/file min-w-0 flex-1">
       {mobile ? (
         <div className="flex w-full min-w-0 gap-2">
           <div

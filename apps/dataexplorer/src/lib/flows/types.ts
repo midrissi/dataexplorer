@@ -230,6 +230,7 @@ export type FlowIoKind =
   | 'filesRead'
   | 'filesList'
   | 'resolveTemplates'
+  | 'llm'
 
 export type FlowIoRequest = {
   id: string
@@ -431,6 +432,8 @@ export type TimestampConfig = {
 export type ForConfig = {
   /** Expression or path resolving to a number (count) or array. */
   source: string
+  /** When false, `done`/`items` emit `{ iterations }` instead of accumulated body results. */
+  collect?: boolean
 }
 
 export type EvaluateConfig = {
