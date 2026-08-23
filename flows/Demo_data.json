@@ -3,7 +3,15 @@
   "id": "44f2cd18-1801-45e2-8a61-c4da9161f69d",
   "name": "Demo data",
   "description": "Purge, import catalog CSVs from trusted folder dataInit, then mirror dataInitSingleton.generate (people, photos, agencies, cars, bookings) via REST.",
-  "tags": ["template", "seed", "demo", "rest", "csv", "trusted-folders", "operators"],
+  "tags": [
+    "template",
+    "seed",
+    "demo",
+    "rest",
+    "csv",
+    "trusted-folders",
+    "operators"
+  ],
   "nodes": [
     {
       "id": "start",
@@ -478,7 +486,7 @@
       "type": "generate",
       "position": {
         "x": 2182,
-        "y": 1213
+        "y": 1488
       },
       "data": {
         "name": "Generate customers",
@@ -516,7 +524,7 @@
       "type": "generate",
       "position": {
         "x": 2182,
-        "y": 1488
+        "y": 1280
       },
       "data": {
         "name": "Generate employees",
@@ -694,7 +702,7 @@
       "type": "create",
       "position": {
         "x": 3882,
-        "y": 1179
+        "y": 1333
       },
       "data": {
         "name": "Load color photos",
@@ -726,7 +734,7 @@
       "type": "create",
       "position": {
         "x": 3882,
-        "y": 1333
+        "y": 1125
       },
       "data": {
         "name": "Load option photos",
@@ -1224,7 +1232,7 @@
       },
       "data": {
         "name": "List booking deps",
-        "notes": "Catalogs + customer/employee samples only — cars are iterated from the create selection (createBookings).",
+        "notes": "Catalogs + customer/employee samples; cars come from createCars stdout.",
         "disabled": false,
         "breakpoint": false,
         "inputs": [
@@ -1364,11 +1372,11 @@
       "type": "evaluate",
       "position": {
         "x": 9402,
-        "y": 593
+        "y": 704
       },
       "data": {
         "name": "Cars to book",
-        "notes": "Pass the created Car selection into For (pages the entity set when the first response is truncated).",
+        "notes": "After catalogs are ready, pass the created Car selection into booking build (no per-car for-loop).",
         "disabled": false,
         "breakpoint": false,
         "inputs": [
@@ -1390,115 +1398,15 @@
       }
     },
     {
-      "id": "forCars",
-      "type": "for",
-      "position": {
-        "x": 9742,
-        "y": 593
-      },
-      "data": {
-        "name": "For each car",
-        "notes": "Same as createBookings: loop every car (fetch all pages of the created selection).",
-        "disabled": false,
-        "breakpoint": false,
-        "inputs": [
-          {
-            "name": "in"
-          }
-        ],
-        "outputs": [
-          {
-            "name": "item"
-          },
-          {
-            "name": "index"
-          },
-          {
-            "name": "items"
-          },
-          {
-            "name": "done"
-          },
-          {
-            "name": "error"
-          }
-        ],
-        "config": {
-          "source": ""
-        }
-      }
-    },
-    {
-      "id": "passCar",
-      "type": "evaluate",
-      "position": {
-        "x": 10082,
-        "y": 593
-      },
-      "data": {
-        "name": "Pass car",
-        "notes": "Identity so For does not wait on bufferCount (would deadlock).",
-        "disabled": false,
-        "breakpoint": false,
-        "inputs": [
-          {
-            "name": "in"
-          }
-        ],
-        "outputs": [
-          {
-            "name": "stdout"
-          },
-          {
-            "name": "error"
-          }
-        ],
-        "config": {
-          "code": "async function main() {\n  return item ?? inputs.in\n}"
-        }
-      }
-    },
-    {
-      "id": "bufferCars",
-      "type": "opBufferCount",
-      "position": {
-        "x": 10422,
-        "y": 593
-      },
-      "data": {
-        "name": "Buffer 25 cars",
-        "notes": "Batch ~25 cars so Medium (10k cars) creates reservations in bounded REST payloads.",
-        "disabled": false,
-        "breakpoint": false,
-        "inputs": [
-          {
-            "name": "in"
-          }
-        ],
-        "outputs": [
-          {
-            "name": "stdout"
-          },
-          {
-            "name": "error"
-          }
-        ],
-        "config": {
-          "count": 25,
-          "startEvery": 0
-        }
-      }
-    },
-    {
       "id": "pairBatch",
       "type": "opWithLatestFrom",
       "position": {
-        "x": 10762,
-        "y": 593
+        "x": 9742,
+        "y": 640
       },
       "data": {
         "name": "Pair cars + catalogs",
-        "notes": "withLatestFrom: car batch + booking catalogs.",
+        "notes": "withLatestFrom: created cars + booking catalogs (one batch).",
         "disabled": false,
         "breakpoint": false,
         "inputs": [
@@ -1524,12 +1432,12 @@
       "id": "buildBookings",
       "type": "evaluate",
       "position": {
-        "x": 11102,
-        "y": 593
+        "x": 10082,
+        "y": 640
       },
       "data": {
         "name": "Build bookings",
-        "notes": "item = [carBatch, catalogs]. Same loop as createBookings (buyingDate+1 → today+futureDays).",
+        "notes": "item = [carPageOrList, catalogs]. Same occupancy loop as createBookings, over the full car selection.",
         "disabled": false,
         "breakpoint": false,
         "inputs": [
@@ -1546,7 +1454,7 @@
           }
         ],
         "config": {
-          "code": "async function main() {\n  const ent = (p) => p?.entities ?? []\n  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]\n  const keyOf = (row) => String(row?.__KEY ?? row?.id ?? row?.ID ?? '')\n  const asPages = (v) => (Array.isArray(v) ? v : [v])\n  const fromWire = () => inputs?.in ?? item\n\n  const parseDay = (value) => {\n    if (value instanceof Date && !Number.isNaN(value.getTime())) {\n      const d = new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()))\n      return d\n    }\n    const s = String(value ?? '').trim()\n    const iso = s.match(/^!(\\d{4}-\\d{2}-\\d{2})!/)?.[1] || s.match(/(\\d{4}-\\d{2}-\\d{2})/)?.[1]\n    if (iso) {\n      const d = new Date(iso + 'T00:00:00Z')\n      return Number.isNaN(d.getTime()) ? null : d\n    }\n    const ms = s.match(/\\/Date\\((-?\\d+)\\)\\//)\n    if (ms) {\n      const d = new Date(Number(ms[1]))\n      if (Number.isNaN(d.getTime())) return null\n      return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()))\n    }\n    const d = new Date(s)\n    if (Number.isNaN(d.getTime())) return null\n    return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()))\n  }\n\n  // withLatestFrom: [carBatch, forkJoin catalogs]\n  const [batch, catalogs] = asPages(fromWire())\n  const cars = (Array.isArray(batch) ? batch : [batch]).filter(\n    (row) => row && typeof row === 'object' && !Array.isArray(row)\n  )\n  const pages = Array.isArray(catalogs) ? catalogs : []\n  const models = ent(pages[0])\n  const agencies = ent(pages[1])\n  const statuses = ent(pages[2])\n  const options = ent(pages[3])\n  const elements = ent(pages[4])\n  const customers = ent(pages[5])\n  const employees = ent(pages[6])\n  const modelByKey = new Map(models.map((m) => [keyOf(m), m]))\n  const validated = statuses.find((s) => s.label === 'Validated') ?? statuses[0]\n  const abandon = options.find((o) => o.label === 'Car abandonment') ?? null\n  if (!cars.length) return { reservations: [], chosenOptions: [], pendingInventories: [], defectsMeta: { elements, remarks: [] } }\n  if (!customers.length || !validated) {\n    throw new Error('Need customers and Status before bookings')\n  }\n  if (!employees.length) throw new Error('Need employees before bookings (reservation.employee)')\n\n  const futureDays = Math.max(1, Number(vars.futureDays) || 30)\n  const hours = [\n    '10:00:00','10:30:00','11:00:00','11:30:00','12:00:00',\n    '14:00:00','14:30:00','15:00:00','15:30:00','16:00:00','16:30:00',\n    '17:00:00','17:30:00','18:00:00','18:30:00','19:00:00',\n  ]\n  const remarks = [\n    'The defect is very slight. There’s not a lot of damage to the part, but it has to be reported.',\n    'The defect is light, but there is a small difference compared to the original condition of the part.',\n    'The defect is fairly visible in relation to the normal condition of the vehicle. It should be notified and repaired.',\n    'The defect is rather annoying, one notices it visually and can cause discomfort.',\n    'An average defect. It is not essential to have it repaired, but it is starting to be desirable.',\n    'This is a defect that is quite visible, we can call it slightly above average, but it is quite repairable.',\n    'A defect that begins to be disabling, the defective element should be repaired or replaced as soon as possible.',\n    'The defect is of an advanced gravity level. The part must be repaired or replaced as soon as possible.',\n    'The defect is at the level of almost maximum severity, the repairers must act on the vehicle as soon as possible before its next booking.',\n    'The defect is at the maximum severity level, you must make an appointment with a mechanic to repair it as soon as possible.',\n  ]\n  const today = new Date()\n  today.setUTCHours(0, 0, 0, 0)\n  const end = new Date(today)\n  end.setUTCDate(end.getUTCDate() + futureDays)\n  const horizon = new Date(today.getTime() + 15 * 86400000)\n  const reservations = []\n  const chosenOptions = []\n  const pendingInventories = []\n\n  for (const car of cars) {\n    const model = modelByKey.get(String(car.ID_model ?? car.model?.__KEY ?? car.model?.ID ?? '')) ?? car.model ?? {}\n    const agencyKey = String(car.ID_agency ?? car.agency?.__KEY ?? (agencies.length ? keyOf(pick(agencies)) : ''))\n    const categoryKey = model.ID_category_car ?? model.category?.__KEY ?? car.model?.ID_category_car ?? car.model?.category?.__KEY ?? null\n    let bookingDate = parseDay(car.buyingDate) ?? new Date(today)\n    bookingDate = new Date(bookingDate)\n    bookingDate.setUTCDate(bookingDate.getUTCDate() + 1)\n    while (bookingDate < end) {\n      const days = 2 + Math.floor(Math.random() * 9)\n      const departure = new Date(bookingDate)\n      const arrival = new Date(bookingDate)\n      arrival.setUTCDate(arrival.getUTCDate() + days)\n      const customer = pick(customers)\n      const employee = pick(employees)\n      const depAgency = { __KEY: agencyKey }\n      let arrAgency = depAgency\n      let forceAbandon = false\n      if (Math.random() * 100 > 98 && agencies.length) {\n        arrAgency = { __KEY: keyOf(pick(agencies)) }\n        forceAbandon = Boolean(abandon)\n      }\n      const isPast = arrival < today\n      const isOngoing = departure <= today && arrival >= today\n      const reservationIndex = reservations.length\n      const row = {\n        car: { __KEY: keyOf(car) },\n        customer: { __KEY: keyOf(customer) },\n        employee: { __KEY: keyOf(employee) },\n        departureAgency: depAgency,\n        arrivalAgency: arrAgency,\n        status: { __KEY: keyOf(validated) },\n        departureDate: departure.toISOString().slice(0, 10),\n        arrivalDate: arrival.toISOString().slice(0, 10),\n        departureTime: pick(hours),\n        arrivalTime: pick(hours),\n        price: Number(model.dailyRentalPrice ?? car.model?.dailyRentalPrice ?? 50) * days,\n        kilometersConsumed: isPast ? days * 31 : 0,\n      }\n      if (categoryKey) row.categoryCar = { __KEY: String(categoryKey) }\n      reservations.push(row)\n      if (forceAbandon && abandon) {\n        chosenOptions.push({ reservationIndex, optionChosen: { __KEY: keyOf(abandon) } })\n      } else if (options.length && Math.random() * 10 < 8) {\n        const nOpt = 1 + Math.floor(Math.random() * 3)\n        for (let o = 0; o < nOpt; o++) {\n          chosenOptions.push({ reservationIndex, optionChosen: { __KEY: keyOf(pick(options)) } })\n        }\n      }\n      if (isPast || isOngoing) {\n        pendingInventories.push({\n          reservationIndex,\n          date: departure.toISOString().slice(0, 10),\n          time: pick(hours),\n          carKey: keyOf(car),\n          employeeKey: keyOf(employee),\n          kind: 'departure',\n        })\n      }\n      if (isPast) {\n        pendingInventories.push({\n          reservationIndex,\n          date: arrival.toISOString().slice(0, 10),\n          time: pick(hours),\n          carKey: keyOf(car),\n          employeeKey: keyOf(employee),\n          kind: 'arrival',\n        })\n      }\n      const gap = departure >= horizon ? 5 + Math.floor(Math.random() * 11) : 1 + Math.floor(Math.random() * 7)\n      bookingDate = new Date(arrival)\n      bookingDate.setUTCDate(bookingDate.getUTCDate() + gap)\n    }\n  }\n\n  return { reservations, chosenOptions, pendingInventories, defectsMeta: { elements, remarks } }\n}"
+          "code": "async function main() {\n  const ent = (p) => p?.entities ?? []\n  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]\n  const keyOf = (row) => String(row?.__KEY ?? row?.id ?? row?.ID ?? '')\n  const asPages = (v) => (Array.isArray(v) ? v : [v])\n  const fromWire = () => inputs?.in ?? item\n\n  const parseDay = (value) => {\n    if (value instanceof Date && !Number.isNaN(value.getTime())) {\n      const d = new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()))\n      return d\n    }\n    const s = String(value ?? '').trim()\n    const iso = s.match(/^!(\\d{4}-\\d{2}-\\d{2})!/)?.[1] || s.match(/(\\d{4}-\\d{2}-\\d{2})/)?.[1]\n    if (iso) {\n      const d = new Date(iso + 'T00:00:00Z')\n      return Number.isNaN(d.getTime()) ? null : d\n    }\n    const ms = s.match(/\\/Date\\((-?\\d+)\\)\\//)\n    if (ms) {\n      const d = new Date(Number(ms[1]))\n      if (Number.isNaN(d.getTime())) return null\n      return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()))\n    }\n    const d = new Date(s)\n    if (Number.isNaN(d.getTime())) return null\n    return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()))\n  }\n\n  // withLatestFrom: [carBatch, forkJoin catalogs]\n  const [batch, catalogs] = asPages(fromWire())\n  const carsFromPages = (Array.isArray(batch) ? batch : [batch]).flatMap((p) => ent(p))\n  const cars = carsFromPages.length\n    ? carsFromPages\n    : (Array.isArray(batch) ? batch : [batch]).filter(\n        (row) => row && typeof row === 'object' && !Array.isArray(row)\n      )\n  const pages = Array.isArray(catalogs) ? catalogs : []\n  const models = ent(pages[0])\n  const agencies = ent(pages[1])\n  const statuses = ent(pages[2])\n  const options = ent(pages[3])\n  const elements = ent(pages[4])\n  const customers = ent(pages[5])\n  const employees = ent(pages[6])\n  const modelByKey = new Map(models.map((m) => [keyOf(m), m]))\n  const validated = statuses.find((s) => s.label === 'Validated') ?? statuses[0]\n  const abandon = options.find((o) => o.label === 'Car abandonment') ?? null\n  if (!cars.length) return { reservations: [], chosenOptions: [], pendingInventories: [], defectsMeta: { elements, remarks: [] } }\n  if (!customers.length || !validated) {\n    throw new Error('Need customers and Status before bookings')\n  }\n  if (!employees.length) throw new Error('Need employees before bookings (reservation.employee)')\n\n  const futureDays = Math.max(1, Number(vars.futureDays) || 30)\n  const hours = [\n    '10:00:00','10:30:00','11:00:00','11:30:00','12:00:00',\n    '14:00:00','14:30:00','15:00:00','15:30:00','16:00:00','16:30:00',\n    '17:00:00','17:30:00','18:00:00','18:30:00','19:00:00',\n  ]\n  const remarks = [\n    'The defect is very slight. There’s not a lot of damage to the part, but it has to be reported.',\n    'The defect is light, but there is a small difference compared to the original condition of the part.',\n    'The defect is fairly visible in relation to the normal condition of the vehicle. It should be notified and repaired.',\n    'The defect is rather annoying, one notices it visually and can cause discomfort.',\n    'An average defect. It is not essential to have it repaired, but it is starting to be desirable.',\n    'This is a defect that is quite visible, we can call it slightly above average, but it is quite repairable.',\n    'A defect that begins to be disabling, the defective element should be repaired or replaced as soon as possible.',\n    'The defect is of an advanced gravity level. The part must be repaired or replaced as soon as possible.',\n    'The defect is at the level of almost maximum severity, the repairers must act on the vehicle as soon as possible before its next booking.',\n    'The defect is at the maximum severity level, you must make an appointment with a mechanic to repair it as soon as possible.',\n  ]\n  const today = new Date()\n  today.setUTCHours(0, 0, 0, 0)\n  const end = new Date(today)\n  end.setUTCDate(end.getUTCDate() + futureDays)\n  const horizon = new Date(today.getTime() + 15 * 86400000)\n  const reservations = []\n  const chosenOptions = []\n  const pendingInventories = []\n\n  for (const car of cars) {\n    const model = modelByKey.get(String(car.ID_model ?? car.model?.__KEY ?? car.model?.ID ?? '')) ?? car.model ?? {}\n    const agencyKey = String(car.ID_agency ?? car.agency?.__KEY ?? (agencies.length ? keyOf(pick(agencies)) : ''))\n    const categoryKey = model.ID_category_car ?? model.category?.__KEY ?? car.model?.ID_category_car ?? car.model?.category?.__KEY ?? null\n    let bookingDate = parseDay(car.buyingDate) ?? new Date(today)\n    bookingDate = new Date(bookingDate)\n    bookingDate.setUTCDate(bookingDate.getUTCDate() + 1)\n    while (bookingDate < end) {\n      const days = 2 + Math.floor(Math.random() * 9)\n      const departure = new Date(bookingDate)\n      const arrival = new Date(bookingDate)\n      arrival.setUTCDate(arrival.getUTCDate() + days)\n      const customer = pick(customers)\n      const employee = pick(employees)\n      const depAgency = { __KEY: agencyKey }\n      let arrAgency = depAgency\n      let forceAbandon = false\n      if (Math.random() * 100 > 98 && agencies.length) {\n        arrAgency = { __KEY: keyOf(pick(agencies)) }\n        forceAbandon = Boolean(abandon)\n      }\n      const isPast = arrival < today\n      const isOngoing = departure <= today && arrival >= today\n      const reservationIndex = reservations.length\n      const row = {\n        car: { __KEY: keyOf(car) },\n        customer: { __KEY: keyOf(customer) },\n        employee: { __KEY: keyOf(employee) },\n        departureAgency: depAgency,\n        arrivalAgency: arrAgency,\n        status: { __KEY: keyOf(validated) },\n        departureDate: departure.toISOString().slice(0, 10),\n        arrivalDate: arrival.toISOString().slice(0, 10),\n        departureTime: pick(hours),\n        arrivalTime: pick(hours),\n        price: Number(model.dailyRentalPrice ?? car.model?.dailyRentalPrice ?? 50) * days,\n        kilometersConsumed: isPast ? days * 31 : 0,\n      }\n      if (categoryKey) row.categoryCar = { __KEY: String(categoryKey) }\n      reservations.push(row)\n      if (forceAbandon && abandon) {\n        chosenOptions.push({ reservationIndex, optionChosen: { __KEY: keyOf(abandon) } })\n      } else if (options.length && Math.random() * 10 < 8) {\n        const nOpt = 1 + Math.floor(Math.random() * 3)\n        for (let o = 0; o < nOpt; o++) {\n          chosenOptions.push({ reservationIndex, optionChosen: { __KEY: keyOf(pick(options)) } })\n        }\n      }\n      if (isPast || isOngoing) {\n        pendingInventories.push({\n          reservationIndex,\n          date: departure.toISOString().slice(0, 10),\n          time: pick(hours),\n          carKey: keyOf(car),\n          employeeKey: keyOf(employee),\n          kind: 'departure',\n        })\n      }\n      if (isPast) {\n        pendingInventories.push({\n          reservationIndex,\n          date: arrival.toISOString().slice(0, 10),\n          time: pick(hours),\n          carKey: keyOf(car),\n          employeeKey: keyOf(employee),\n          kind: 'arrival',\n        })\n      }\n      const gap = departure >= horizon ? 5 + Math.floor(Math.random() * 11) : 1 + Math.floor(Math.random() * 7)\n      bookingDate = new Date(arrival)\n      bookingDate.setUTCDate(bookingDate.getUTCDate() + gap)\n    }\n  }\n\n  return { reservations, chosenOptions, pendingInventories, defectsMeta: { elements, remarks } }\n}"
         }
       }
     },
@@ -1554,8 +1462,8 @@
       "id": "createReservations",
       "type": "create",
       "position": {
-        "x": 11442,
-        "y": 593
+        "x": 10422,
+        "y": 640
       },
       "data": {
         "name": "Create reservations",
@@ -1586,8 +1494,8 @@
       "id": "linkCreated",
       "type": "opWithLatestFrom",
       "position": {
-        "x": 11782,
-        "y": 677
+        "x": 10762,
+        "y": 613
       },
       "data": {
         "name": "Pair plan + created",
@@ -1617,8 +1525,8 @@
       "id": "linkOptions",
       "type": "evaluate",
       "position": {
-        "x": 12122,
-        "y": 677
+        "x": 11102,
+        "y": 613
       },
       "data": {
         "name": "Link options + inventories",
@@ -1646,8 +1554,8 @@
       "id": "createChosenOptions",
       "type": "create",
       "position": {
-        "x": 12462,
-        "y": 677
+        "x": 11442,
+        "y": 858
       },
       "data": {
         "name": "Create chosen options",
@@ -1678,8 +1586,8 @@
       "id": "createInventories",
       "type": "create",
       "position": {
-        "x": 12462,
-        "y": 677
+        "x": 11442,
+        "y": 650
       },
       "data": {
         "name": "Create inventories",
@@ -1710,7 +1618,7 @@
       "id": "joinCreates",
       "type": "opForkJoin",
       "position": {
-        "x": 12802,
+        "x": 11782,
         "y": 650
       },
       "data": {
@@ -1740,8 +1648,8 @@
       "id": "pairDefects",
       "type": "opWithLatestFrom",
       "position": {
-        "x": 13142,
-        "y": 858
+        "x": 12122,
+        "y": 586
       },
       "data": {
         "name": "Pair creates + plan",
@@ -1771,8 +1679,8 @@
       "id": "buildDefects",
       "type": "evaluate",
       "position": {
-        "x": 13482,
-        "y": 559
+        "x": 12462,
+        "y": 586
       },
       "data": {
         "name": "Build defects",
@@ -1801,8 +1709,8 @@
       "id": "createDefects",
       "type": "create",
       "position": {
-        "x": 13822,
-        "y": 559
+        "x": 12802,
+        "y": 586
       },
       "data": {
         "name": "Create defects",
@@ -1833,8 +1741,8 @@
       "id": "summary",
       "type": "evaluate",
       "position": {
-        "x": 14162,
-        "y": 559
+        "x": 13142,
+        "y": 586
       },
       "data": {
         "name": "Summary",
@@ -1862,8 +1770,8 @@
       "id": "timing",
       "type": "timing",
       "position": {
-        "x": 14502,
-        "y": 559
+        "x": 13482,
+        "y": 478
       },
       "data": {
         "name": "Timeline",
@@ -1894,8 +1802,8 @@
       "id": "done",
       "type": "log",
       "position": {
-        "x": 14842,
-        "y": 457
+        "x": 13822,
+        "y": 478
       },
       "data": {
         "name": "Done",
@@ -1924,8 +1832,8 @@
       "id": "end",
       "type": "end",
       "position": {
-        "x": 15142,
-        "y": 457
+        "x": 14122,
+        "y": 478
       },
       "data": {
         "name": "End",
@@ -2426,34 +2334,6 @@
       "targetHandle": "in"
     },
     {
-      "id": "e13b",
-      "source": "emitCars",
-      "target": "forCars",
-      "sourceHandle": "stdout",
-      "targetHandle": "in"
-    },
-    {
-      "id": "e13c",
-      "source": "forCars",
-      "target": "passCar",
-      "sourceHandle": "item",
-      "targetHandle": "in"
-    },
-    {
-      "id": "e13d",
-      "source": "passCar",
-      "target": "bufferCars",
-      "sourceHandle": "stdout",
-      "targetHandle": "in"
-    },
-    {
-      "id": "e13e",
-      "source": "bufferCars",
-      "target": "pairBatch",
-      "sourceHandle": "stdout",
-      "targetHandle": "in"
-    },
-    {
       "id": "e13f",
       "source": "joinBookingDeps",
       "target": "pairBatch",
@@ -2466,12 +2346,19 @@
       "target": "buildBookings",
       "sourceHandle": "stdout",
       "targetHandle": "in"
+    },
+    {
+      "id": "e13c",
+      "source": "emitCars",
+      "target": "pairBatch",
+      "sourceHandle": "stdout",
+      "targetHandle": "in"
     }
   ],
   "viewport": {
-    "x": 94.53851995540037,
-    "y": 364.3424112299162,
-    "zoom": 0.9447470409972057
+    "x": -321.25786171594837,
+    "y": 163.30736820778304,
+    "zoom": 0.403340981957838
   },
   "variables": [
     {
@@ -2485,5 +2372,5 @@
       "secret": false
     }
   ],
-  "updatedAt": "2026-08-21T23:41:02.495Z"
+  "updatedAt": "2026-08-23T00:23:24.153Z"
 }

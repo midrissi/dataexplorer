@@ -12,6 +12,21 @@ const LOOP_TYPES = new Set(['for', 'opConcatMap', 'opMergeMap', 'opSwitchMap', '
 
 const BULK_MUTATION_TYPES = new Set(['create', 'generate', 'update', 'purge', 'csv'])
 
+/** CPU / stream adapters between a loop and the REST mutation (Demo data: for → evaluate → buffer → create). */
+const LOOP_PASSTHROUGH_TYPES = new Set([
+  'evaluate',
+  'log',
+  'set',
+  'delay',
+  'opBufferCount',
+  'opWithLatestFrom',
+  'opMap',
+  'opFilter',
+  'opTake',
+  'opTap',
+  'opForkJoin',
+])
+
 function nodeName(node: FlowNode): string {
   return node.data.name?.trim() || node.id
 }
@@ -42,6 +57,28 @@ function createCount(node: FlowNode): number | null {
   return null
 }
 
+function collectLoopMutations(
+  doc: FlowDocument,
+  loopId: string,
+  handles: Set<string>
+): FlowNode[] {
+  const found: FlowNode[] = []
+  const seen = new Set<string>()
+  const queue = outgoingTargets(doc, loopId, handles)
+  while (queue.length > 0) {
+    const target = queue.shift()
+    if (!target || seen.has(target.id)) continue
+    seen.add(target.id)
+    if (BULK_MUTATION_TYPES.has(target.type)) {
+      found.push(target)
+      continue
+    }
+    if (!LOOP_PASSTHROUGH_TYPES.has(target.type)) continue
+    queue.push(...outgoingTargets(doc, target.id))
+  }
+  return found
+}
+
 /** Static hints so Flows AI can rewrite slow per-row graphs into bulk generate/zip. */
 export function collectFlowOptimizeHints(doc: FlowDocument): FlowOptimizeHint[] {
   const hints: FlowOptimizeHint[] = []
@@ -50,9 +87,7 @@ export function collectFlowOptimizeHints(doc: FlowDocument): FlowOptimizeHint[] 
     if (!LOOP_TYPES.has(node.type)) continue
     const handles =
       node.type === 'for' ? new Set(['item', 'stdout', 'default']) : new Set(['stdout', 'default'])
-    const mutations = outgoingTargets(doc, node.id, handles).filter((t) =>
-      BULK_MUTATION_TYPES.has(t.type)
-    )
+    const mutations = collectLoopMutations(doc, node.id, handles)
     if (mutations.length === 0) continue
     const mutIds = mutations.map((m) => m.id)
     hints.push({
@@ -99,7 +134,7 @@ export function collectFlowOptimizeHints(doc: FlowDocument): FlowOptimizeHint[] 
       severity: 'shape',
       nodeIds: [node.id],
       message: `${nodeName(node)} uses $pick for FKs (random, uneven).`,
-      fix: 'If the user wants a guaranteed N children per parent, use repeatEach + zip from nodes.<parent>.stdout.entities (attr ID). Keep $pick only for random FKs.',
+      fix: 'Keep $pick when random parent FKs are intended (e.g. employees → Agency). Only if the user wants a guaranteed N children per parent, use repeatEach + zip from nodes.<parent>.stdout.entities (attr ID). Do not invent child generate nodes for $pick-only generates.',
     })
   }
 

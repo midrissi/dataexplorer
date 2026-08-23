@@ -106,10 +106,13 @@ export {
 } from './create-node'
 export { duplicateFlowNode } from './duplicate-node'
 export {
+  hashFlowFileBytes,
   readFlowDocumentFromTrustedFile,
+  readFlowFileSnapshot,
   trustedFlowFileExists,
   writeFlowDocumentToTrustedFile,
 } from './file-io'
+export type { FlowFileSnapshot } from './file-io'
 export type { FlowFileRef, FlowFileSource, FlowFileStatus, PersistedFlowEntry } from './file-ref'
 export {
   findFlowIdByFileSource,

@@ -192,13 +192,19 @@ function buildFlowTools(): AssistantToolHandler[] {
         }
         const { collectFlowOptimizeHints } = await import('~/lib/flows/ai-optimize-hints')
         const hints = collectFlowOptimizeHints(doc)
+        const hasLoop = hints.some((h) => h.id.startsWith('loop-mutation:'))
+        const onlyPick = hints.length > 0 && hints.every((h) => h.id.startsWith('pick-vs-zip:'))
         return toolResultOk({
           hintCount: hints.length,
           hints,
           next:
             hints.length === 0
               ? 'No static slow-path hints. Still prefer generate + zip/repeatEach for bulk data; inspect nodes with @flows/node if the graph looks busy.'
-              : 'Rewrite the current flow (apply/replace) using generate batches, zip FKs, and repeatEach. Do not leave for→create for bulk inserts.',
+              : onlyPick
+                ? 'These $pick generates are random FKs. Keep them unless the user asked for N children per parent (then repeatEach + zip). Do not invent extra generate nodes. If apply fails, do not say Done — fix connect ids and retry.'
+                : hasLoop
+                  ? 'Remove for/concatMap around create/generate. Keep occupancy logic in one evaluate that emits the full array, then one create/generate. Keep $pick for random FKs. If apply fails, retry — never claim Done after an error.'
+                  : 'Rewrite the current flow (apply/replace) using generate batches, zip FKs, and repeatEach. Do not leave for→create for bulk inserts. If a write tool fails, retry; never claim Done.',
         })
       },
     },
