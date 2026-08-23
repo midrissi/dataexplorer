@@ -20,6 +20,7 @@ import {
 import { Eye, EyeOff, Loader2, Sparkles } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { createDataExplorerLlmSettings } from '~/assistant/llm-config'
+import { AssistantSystemPromptField } from '~/components/AssistantSystemPromptField'
 import { notifyAssistantLlmConfiguredChanged } from '~/hooks/useAssistantLlmConfigured'
 import { useOnlineStatus } from '~/hooks/useOnlineStatus'
 import { useTranslation } from '~/i18n'
@@ -111,7 +112,12 @@ export function AssistantLlmSettingsPanel() {
     try {
       const storage = createLlmSettingsStorage(LLM_SETTINGS_STORAGE_KEY)
       const existingKey = form.resolvedApiKey
-      storage.save(toStoredSettings(form, existingKey))
+      const defaultPrompt = form.defaultSystemPrompt.trim()
+      const systemPrompt =
+        form.systemPrompt.trim() === defaultPrompt || !form.systemPrompt.trim()
+          ? ''
+          : form.systemPrompt
+      storage.save(toStoredSettings({ ...form, systemPrompt }, existingKey))
       notifyAssistantLlmConfiguredChanged()
       setForm(loadFormState())
       setShowKey(false)
@@ -246,6 +252,13 @@ export function AssistantLlmSettingsPanel() {
               </datalist>
             ) : null}
           </div>
+
+          <AssistantSystemPromptField
+            value={form.systemPrompt}
+            defaultPrompt={form.defaultSystemPrompt}
+            onChange={(value) => updateField('systemPrompt', value)}
+            disabled={saving}
+          />
 
           {status ? (
             <p

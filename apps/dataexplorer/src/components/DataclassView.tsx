@@ -488,7 +488,7 @@ export function DataclassView() {
           </div>
         )
       })}
-      {overlay}
+      {overlay ? <div className="h-full min-h-0">{overlay}</div> : null}
     </div>
   )
 }

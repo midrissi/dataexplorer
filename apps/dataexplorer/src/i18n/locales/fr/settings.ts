@@ -182,6 +182,12 @@ export const settings = {
     aiShowApiKey: 'Afficher la clé API',
     aiHideApiKey: 'Masquer la clé API',
     aiModel: 'Modèle',
+    aiSystemPrompt: 'Invite système',
+    aiSystemPromptHelp:
+      'Instructions envoyées à chaque tour de chat de l’assistant. Conservez la valeur par défaut sauf besoin de personnalisation.',
+    aiSystemPromptDefault: 'Par défaut',
+    aiSystemPromptReset: 'Réinitialiser par défaut',
+    aiSystemPromptPlaceholder: 'Optionnel — remplace la valeur par défaut de l’application',
     aiTestConnection: 'Tester la connexion',
     aiConnected: 'Connecté · {model}',
     aiSaved: 'Paramètres IA enregistrés',
@@ -203,6 +209,9 @@ export const settings = {
     searchWidgets: 'Rechercher des widgets…',
     noWidgetsMatch: 'Aucun widget ne correspond à votre recherche',
     widgetsEnabledCount: '{enabled} sur {total} widgets activés',
+    navGeneral: 'Général',
+    navDatabase: 'Base de données',
+    navAi: 'IA',
   },
   language: {
     english: 'Anglais',

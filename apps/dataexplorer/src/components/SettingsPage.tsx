@@ -28,7 +28,6 @@ import {
   AlertTriangle,
   Braces,
   Check,
-  ChevronDown,
   ChevronDown as ChevronDownIcon,
   Copy,
   Database,
@@ -66,6 +65,7 @@ import {
   mobileMenuItemClass,
 } from '~/lib/mobile-menu'
 import { isDesktop, isMobileShell } from '~/lib/platform'
+import type { SettingsPageId } from '~/lib/settings-pages'
 import { shortcutMatchesRecordedCombo, shortcutMatchesText } from '~/lib/shortcut-search'
 import { useTheme, useThemeName } from '~/providers/ThemeProvider'
 import { useDataExplorerStore } from '~/store'
@@ -104,6 +104,7 @@ import { ServerConnectionSettings } from './ServerConnectionSettings'
 import { SettingsCard } from './SettingsCard'
 import { SettingsCardHeader } from './SettingsCardHeader'
 import { SettingsField } from './SettingsField'
+import { SettingsNav } from './SettingsNav'
 import { SettingsSegmentedField } from './SettingsSegmentedField'
 import { ShortcutFinder } from './ShortcutFinder'
 import { ShortcutRecordModal } from './ShortcutRecordModal'
@@ -178,28 +179,9 @@ export function SettingsPage() {
 
   // Get settings tab state from tabs store
   const settingsTab = useActiveSettingsTab()
-  const {
-    setSettingsShortcutsExpanded,
-    setSettingsDataclassesExpanded,
-    clearSettingsScrollToSection,
-  } = useTabsStore()
-
-  // Use tab state for expanded sections (with fallback for safety)
-  const shortcutsExpanded = settingsTab?.shortcutsExpanded ?? false
-  const dataclassesExpanded = settingsTab?.dataclassesExpanded ?? false
-  const shortcutsSectionRef = useRef<HTMLDivElement>(null)
-
-  const setShortcutsExpanded = (expanded: boolean) => {
-    if (settingsTab) {
-      setSettingsShortcutsExpanded(settingsTab.id, expanded)
-    }
-  }
-
-  const setDataclassesExpanded = (expanded: boolean) => {
-    if (settingsTab) {
-      setSettingsDataclassesExpanded(settingsTab.id, expanded)
-    }
-  }
+  const { setSettingsPage } = useTabsStore()
+  const page: SettingsPageId = settingsTab?.page ?? 'general'
+  const shortcutsExpanded = page === 'shortcuts'
 
   // Randomly assign icons/colors to dataclasses without customization
   const randomizeUncustomizedDataclasses = useCallback(() => {
@@ -271,7 +253,6 @@ export function SettingsPage() {
   const [renamingName, setRenamingName] = useState('')
   const [exportSelectOpen, setExportSelectOpen] = useState(false)
   const [exportSelectedIds, setExportSelectedIds] = useState<Set<string>>(new Set())
-  const [profilesListExpanded, setProfilesListExpanded] = useState(false)
 
   const { confirm, ConfirmDialog } = useConfirm()
 
@@ -331,32 +312,9 @@ export function SettingsPage() {
     syncShortcutsWithDefaults()
   }, [syncShortcutsWithDefaults])
 
-  // Deep-link from Keyboard Shortcuts modal: expand section and scroll into view.
-  const settingsScrollToSection = settingsTab?.scrollToSection
-  const settingsTabId = settingsTab?.id
-  useEffect(() => {
-    if (settingsScrollToSection !== 'shortcuts' || !settingsTabId) return
-
-    if (!shortcutsExpanded) {
-      setSettingsShortcutsExpanded(settingsTabId, true)
-      return
-    }
-
-    const section = shortcutsSectionRef.current
-    if (!section) return
-
-    const frame = window.requestAnimationFrame(() => {
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      clearSettingsScrollToSection(settingsTabId)
-    })
-    return () => window.cancelAnimationFrame(frame)
-  }, [
-    settingsScrollToSection,
-    settingsTabId,
-    shortcutsExpanded,
-    setSettingsShortcutsExpanded,
-    clearSettingsScrollToSection,
-  ])
+  const handlePageChange = (next: SettingsPageId) => {
+    if (settingsTab) setSettingsPage(settingsTab.id, next)
+  }
 
   useEffect(() => {
     if (!shortcutsExpanded || visibleShortcutCategories.length === 0) return
@@ -647,7 +605,7 @@ export function SettingsPage() {
     : null
 
   return (
-    <ScrollArea className="h-full">
+    <div className="flex h-full min-h-0 flex-col bg-background">
       <ConfirmDialog />
       <ShortcutRecordModal
         open={!!recordingShortcutId}
@@ -729,1095 +687,1077 @@ export function SettingsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <div className={cn('mx-auto max-w-7xl', mobile ? 'flex flex-col gap-3 p-4 pb-6' : 'p-3')}>
-        {/* Compact Header */}
-        <div className={cn('flex items-center justify-between gap-3', !mobile && 'mb-3')}>
-          <h1 className={cn('font-bold', mobile ? 'text-xl tracking-tight' : 'text-lg')}>
-            {t('settings.title')}
-          </h1>
-          {mobile ? (
+      <header
+        className={cn(
+          'flex shrink-0 items-center justify-between gap-3 border-border border-b',
+          mobile ? 'px-4 py-3' : 'px-4 py-2'
+        )}
+      >
+        <h1 className={cn('font-bold', mobile ? 'text-xl tracking-tight' : 'text-lg')}>
+          {t('settings.title')}
+        </h1>
+        {mobile ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="outline"
+                className="h-11 gap-2 px-3.5 text-sm"
+                aria-label={t('settings.manage')}
+                aria-haspopup="menu"
+              >
+                <MoreHorizontal className="h-4 w-4" aria-hidden />
+                {t('settings.manage')}
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              side="bottom"
+              className={mobileMenuContentClass('min-w-[min(calc(100vw-2rem),18rem)]')}
+              {...mobileMenuCollisionProps}
+            >
+              <DropdownMenuLabel className={mobileMenuHeaderClass('text-sm')}>
+                {t('settings.exportProfiles')}
+              </DropdownMenuLabel>
+              <DropdownMenuItem className={mobileMenuItemClass()} onClick={handleExportCurrent}>
+                <Download className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                {t('settings.currentProfile')}
+              </DropdownMenuItem>
+              <DropdownMenuItem className={mobileMenuItemClass()} onClick={handleExportAll}>
+                <Download className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                {t('settings.allProfiles')}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className={mobileMenuItemClass()}
+                onClick={() => setExportSelectOpen(true)}
+              >
+                <UserCircle className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                {t('settings.selectProfiles')}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className={mobileMenuItemClass()}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Upload className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                {t('settings.import')}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className={mobileMenuItemClass(
+                  'text-destructive focus:bg-destructive/10 focus:text-destructive'
+                )}
+                onClick={() => void handleResetAllSettings()}
+              >
+                <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
+                {t('settings.resetAllTitle')}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : (
+          <div className="flex flex-nowrap items-center gap-1.5">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="h-11 gap-2 px-3.5 text-sm"
-                  aria-label={t('settings.manage')}
-                  aria-haspopup="menu"
-                >
-                  <MoreHorizontal className="h-4 w-4" aria-hidden />
-                  {t('settings.manage')}
+                <Button variant="outline" size="xs" className="h-6 gap-1 px-2 text-xs">
+                  <Download className="h-3.5 w-3.5 shrink-0" />
+                  {t('settings.export')}
+                  <ChevronDownIcon className="h-3.5 w-3.5 shrink-0" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="end"
-                side="bottom"
-                className={mobileMenuContentClass('min-w-[min(calc(100vw-2rem),18rem)]')}
-                {...mobileMenuCollisionProps}
-              >
-                <DropdownMenuLabel className={mobileMenuHeaderClass('text-sm')}>
-                  {t('settings.exportProfiles')}
-                </DropdownMenuLabel>
-                <DropdownMenuItem className={mobileMenuItemClass()} onClick={handleExportCurrent}>
-                  <Download className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={handleExportCurrent}>
                   {t('settings.currentProfile')}
                 </DropdownMenuItem>
-                <DropdownMenuItem className={mobileMenuItemClass()} onClick={handleExportAll}>
-                  <Download className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <DropdownMenuItem onClick={handleExportAll}>
                   {t('settings.allProfiles')}
                 </DropdownMenuItem>
-                <DropdownMenuItem
-                  className={mobileMenuItemClass()}
-                  onClick={() => setExportSelectOpen(true)}
-                >
-                  <UserCircle className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <DropdownMenuItem onClick={() => setExportSelectOpen(true)}>
                   {t('settings.selectProfiles')}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  className={mobileMenuItemClass()}
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <Upload className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-                  {t('settings.import')}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  className={mobileMenuItemClass(
-                    'text-destructive focus:bg-destructive/10 focus:text-destructive'
-                  )}
-                  onClick={() => void handleResetAllSettings()}
-                >
-                  <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
-                  {t('settings.resetAllTitle')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          ) : (
-            <div className="flex flex-nowrap items-center gap-1.5">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="xs" className="h-6 gap-1 px-2 text-xs">
-                    <Download className="h-3.5 w-3.5 shrink-0" />
-                    {t('settings.export')}
-                    <ChevronDownIcon className="h-3.5 w-3.5 shrink-0" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={handleExportCurrent}>
-                    {t('settings.currentProfile')}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={handleExportAll}>
-                    {t('settings.allProfiles')}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setExportSelectOpen(true)}>
-                    {t('settings.selectProfiles')}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-              <Button
-                variant="outline"
-                size="xs"
-                onClick={() => fileInputRef.current?.click()}
-                className="h-6 gap-1 px-2 text-xs"
-              >
-                <Upload className="h-3.5 w-3.5 shrink-0" />
-                {t('settings.import')}
-              </Button>
-              <Button
-                variant="outline"
-                size="xs"
-                onClick={handleResetAllSettings}
-                className="h-6 gap-1 border-destructive px-2 text-destructive text-xs hover:bg-destructive/10 hover:text-destructive"
-              >
-                {t('settings.resetAllTitle')}
-              </Button>
-            </div>
-          )}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json"
-            onChange={handleImport}
-            className="hidden"
-          />
-        </div>
-        {(importSuccess || importError) && (
-          <p
-            className={cn(
-              'text-xs',
-              importSuccess ? 'text-success' : 'text-destructive',
-              mobile && 'text-sm'
-            )}
-            role={importError ? 'alert' : undefined}
-          >
-            {importSuccess ? t('settings.imported') : importError}
-          </p>
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={() => fileInputRef.current?.click()}
+              className="h-6 gap-1 px-2 text-xs"
+            >
+              <Upload className="h-3.5 w-3.5 shrink-0" />
+              {t('settings.import')}
+            </Button>
+            <Button
+              variant="outline"
+              size="xs"
+              onClick={handleResetAllSettings}
+              className="h-6 gap-1 border-destructive px-2 text-destructive text-xs hover:bg-destructive/10 hover:text-destructive"
+            >
+              {t('settings.resetAllTitle')}
+            </Button>
+          </div>
         )}
-
-        {/* Top row: Profiles | Dataclass Appearance */}
-        <div className={cn('mb-3 grid items-start gap-3 lg:grid-cols-2', mobile && 'order-3 mb-0')}>
-          <SettingsCard className="mb-0">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setProfilesListExpanded(!profilesListExpanded)}
-              className={cn(
-                'flex h-auto w-full items-center justify-between rounded-none px-0 py-0 hover:bg-transparent',
-                mobile && 'min-h-11'
-              )}
-            >
-              <SettingsCardHeader
-                icon={<UserCircle className="h-4 w-4" />}
-                title={t('settings.profiles')}
-              />
-              <ChevronDown
-                className={cn(
-                  'h-4 w-4 text-muted-foreground transition-transform',
-                  profilesListExpanded && 'rotate-180'
-                )}
-              />
-            </Button>
-            {profilesListExpanded && (
-              <div className="mt-3 space-y-3">
-                <p className="text-muted-foreground text-xs">{t('settings.profilesHelpFull')}</p>
-                <div
-                  className={cn(
-                    'flex flex-wrap items-center gap-2',
-                    mobile && 'flex-col items-stretch'
-                  )}
-                >
-                  <Input
-                    placeholder={t('settings.newProfileName')}
-                    value={newProfileName}
-                    onChange={(e) => setNewProfileName(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleAddProfile()
-                    }}
-                    className={cn(mobile ? 'h-11 w-full text-sm' : 'h-6 w-52 text-xs')}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json"
+          onChange={handleImport}
+          className="hidden"
+        />
+      </header>
+      {(importSuccess || importError) && (
+        <p
+          className={cn(
+            'shrink-0 px-4 py-1.5 text-xs',
+            importSuccess ? 'text-success' : 'text-destructive',
+            mobile && 'text-sm'
+          )}
+          role={importError ? 'alert' : undefined}
+        >
+          {importSuccess ? t('settings.imported') : importError}
+        </p>
+      )}
+      <div className={cn('flex min-h-0 flex-1', mobile && 'flex-col')}>
+        {mobile ? (
+          <div className="shrink-0 border-border border-b px-4 py-2">
+            <SettingsNav page={page} onPageChange={handlePageChange} />
+          </div>
+        ) : (
+          <SettingsNav page={page} onPageChange={handlePageChange} />
+        )}
+        <ScrollArea className="min-h-0 flex-1">
+          <div className={cn(mobile ? 'p-4 pb-8' : 'p-4')}>
+            {/* Profiles */}
+            {page === 'profiles' ? (
+              <div className="mb-3">
+                <SettingsCard className="mb-0">
+                  <SettingsCardHeader
+                    icon={<UserCircle className="h-4 w-4" />}
+                    title={t('settings.profiles')}
                   />
-                  <Button
-                    variant="outline"
-                    size="xs"
-                    className={cn(mobile ? 'h-11 w-full gap-1.5 px-3 text-sm' : 'h-6 gap-1 px-2')}
-                    onClick={handleAddProfile}
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    {t('settings.add')}
-                  </Button>
-                </div>
-                <div className="max-h-40 space-y-1 overflow-y-auto rounded-md border bg-muted/30 p-2">
-                  {profiles.map((p) => (
-                    <div
-                      key={p.id}
-                      className="flex items-center justify-between gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted/50"
-                    >
-                      {renamingId === p.id ? (
-                        <div className="flex min-w-0 flex-1 items-center gap-1">
-                          <Input
-                            value={renamingName}
-                            onChange={(e) => setRenamingName(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter') handleRenameProfile(p.id)
-                              if (e.key === 'Escape') {
-                                setRenamingId(null)
-                                setRenamingName('')
-                              }
-                            }}
-                            className="h-6 flex-1 text-xs"
-                            autoFocus
-                          />
-                          <Button
-                            variant="ghost"
-                            size="xs"
-                            className="h-6 px-1.5 text-xs"
-                            onClick={() => handleRenameProfile(p.id)}
-                          >
-                            {t('settings.save')}
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="xs"
-                            className="h-6 px-1.5 text-xs"
-                            onClick={() => {
-                              setRenamingId(null)
-                              setRenamingName('')
-                            }}
-                          >
-                            {t('settings.cancel')}
-                          </Button>
-                        </div>
-                      ) : (
-                        <>
-                          <ProfileBadge profile={p} />
-                          <button
-                            type="button"
-                            className="min-w-0 flex-1 cursor-pointer select-text truncate rounded text-left font-medium text-xs hover:underline focus:outline-none focus:ring-1 focus:ring-ring"
-                            onDoubleClick={() => {
-                              setRenamingId(p.id)
-                              setRenamingName(p.name)
-                            }}
-                            title={t('settings.doubleClickToRename')}
-                          >
-                            {p.id === DEFAULT_PROFILE_ID ? t(DEFAULT_PROFILE_NAME_KEY) : p.name}
-                            {p.id === DEFAULT_PROFILE_ID && (
-                              <span className="ml-1 text-muted-foreground">
-                                {t('settings.default')}
-                              </span>
-                            )}
-                            {p.id === currentProfileId && (
-                              <span className="ml-1 font-semibold text-primary">
-                                {t('settings.current')}
-                              </span>
-                            )}
-                          </button>
-                          <div className="flex shrink-0 items-center gap-0.5">
-                            <ProfileAppearancePopover
-                              profile={p}
-                              open={appearancePopoverId === p.id}
-                              onOpenChange={(open) => setAppearancePopoverId(open ? p.id : null)}
-                              onUpdateAppearance={(updates) =>
-                                updateProfileAppearance(p.id, updates)
-                              }
-                            />
-                            {p.id === currentProfileId ? (
-                              <span className="text-[10px] text-muted-foreground">
-                                {t('settings.current')}
-                              </span>
-                            ) : (
-                              <Button
-                                variant="outline"
-                                size="xs"
-                                className="h-6 px-1.5 text-[10px]"
-                                onClick={() => switchProfile(p.id)}
-                                title={t('settings.useProfile')}
-                              >
-                                {t('settings.useButton')}
-                              </Button>
-                            )}
-                            <Button
-                              variant="ghost"
-                              size="xs"
-                              className="h-6 w-6 p-0 text-muted-foreground"
-                              onClick={() => {
-                                setRenamingId(p.id)
-                                setRenamingName(p.name)
-                              }}
-                              title={t('settings.rename')}
-                            >
-                              <Pencil className="h-3 w-3" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="xs"
-                              className="h-6 w-6 p-0 text-muted-foreground"
-                              onClick={() => duplicateProfile(p.id)}
-                              title={t('settings.duplicateProfile')}
-                            >
-                              <Copy className="h-3 w-3" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="xs"
-                              className="h-6 w-6 p-0 text-muted-foreground"
-                              disabled={p.id === DEFAULT_PROFILE_ID || p.id === currentProfileId}
-                              onClick={() => handleRemoveProfile(p.id, p.name)}
-                              title={
-                                p.id === DEFAULT_PROFILE_ID
-                                  ? t('settings.defaultProfileCannotRemove')
-                                  : p.id === currentProfileId
-                                    ? t('settings.currentProfileCannotRemove')
-                                    : t('settings.removeProfile')
-                              }
-                            >
-                              <Trash2 className="h-3 w-3" />
-                            </Button>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-            {!profilesListExpanded && (
-              <p className="mt-2 text-muted-foreground text-xs">
-                {profiles.length === 1
-                  ? t('settings.profileCount', { count: profiles.length })
-                  : t('settings.profilesCount', { count: profiles.length })}
-              </p>
-            )}
-          </SettingsCard>
-
-          {/* Dataclass Appearance Card */}
-          <SettingsCard className="mb-0">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setDataclassesExpanded(!dataclassesExpanded)}
-              className={cn(
-                'flex h-auto w-full items-center justify-between rounded-none px-0 py-0 hover:bg-transparent',
-                mobile && 'min-h-11'
-              )}
-            >
-              <SettingsCardHeader
-                icon={<Database className="h-4 w-4" />}
-                title={t('settings.dataclassAppearance')}
-              />
-              <ChevronDown
-                className={cn(
-                  'h-4 w-4 text-muted-foreground transition-transform',
-                  dataclassesExpanded && 'rotate-180'
-                )}
-              />
-            </Button>
-            {dataclassesExpanded && dataclasses.length > 0 && (
-              <div className="mt-3 max-h-64 space-y-1 overflow-y-auto">
-                {dataclasses.map((dataclass) => {
-                  const customization = dataclassCustomizations[dataclass.name]
-                  const colorClasses = getDataclassColorClasses(customization)
-                  const hasCustomization = !!customization
-
-                  return (
-                    <div
-                      key={dataclass.name}
-                      style={colorClasses.style}
-                      className={cn(
-                        'group flex items-center justify-between rounded-md px-2 hover:bg-muted/50',
-                        mobile ? 'min-h-12 py-2' : 'py-1.5'
-                      )}
-                    >
-                      <div className="flex items-center gap-2">
-                        <div
-                          className={cn(
-                            'flex h-6 w-6 items-center justify-center rounded',
-                            hasCustomization ? colorClasses.bg : 'bg-muted'
-                          )}
-                        >
-                          <DataclassIcon
-                            customization={customization}
-                            className={cn(
-                              'h-3.5 w-3.5',
-                              hasCustomization ? 'text-white' : colorClasses.text
-                            )}
-                          />
-                        </div>
-                        <span className="text-xs">{dataclass.name}</span>
-                      </div>
-                      <div
-                        className={cn(
-                          'flex items-center gap-1 transition-opacity',
-                          mobile ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-                        )}
-                      >
-                        <Button
-                          variant="ghost"
-                          size="xs"
-                          className="h-6 px-2 text-xs"
-                          onClick={() => {
-                            setCustomizeDataclass(dataclass.name)
-                            setCustomizeModalOpen(true)
-                          }}
-                        >
-                          {t('settings.edit')}
-                        </Button>
-                        {hasCustomization && (
-                          <Button
-                            variant="ghost"
-                            size="iconXs"
-                            className="h-6 w-6 text-muted-foreground"
-                            onClick={() => removeDataclassCustomization(dataclass.name)}
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-            {dataclassesExpanded && dataclasses.length > 0 && (
-              <div className="mt-2 flex justify-end gap-2 border-t pt-2">
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  onClick={randomizeUncustomizedDataclasses}
-                  className="h-6 gap-1 text-xs"
-                  disabled={uncustomizedCount === 0}
-                >
-                  <Dices className="h-3 w-3" />
-                  {t('settings.randomize')} ({uncustomizedCount})
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="xs"
-                  onClick={resetDataclassCustomizations}
-                  className="h-6 gap-1 text-xs"
-                  disabled={Object.keys(dataclassCustomizations).length === 0}
-                >
-                  <RefreshCw className="h-3 w-3" />
-                  {t('settings.resetAll')}
-                </Button>
-              </div>
-            )}
-            {dataclassesExpanded && dataclasses.length === 0 && (
-              <p className="mt-2 text-muted-foreground text-xs">
-                {t('settings.noDataclassesLoaded')}
-              </p>
-            )}
-            {!dataclassesExpanded && (
-              <p className="mt-2 text-muted-foreground text-xs">
-                {t('settings.customized', { count: Object.keys(dataclassCustomizations).length })}
-              </p>
-            )}
-          </SettingsCard>
-        </div>
-
-        {/* Export Select Profiles Dialog */}
-        <Dialog open={exportSelectOpen} onOpenChange={setExportSelectOpen}>
-          <DialogContent
-            className={cn(
-              mobile ? mobileFullscreenDialogClass('gap-0 bg-background p-0') : 'sm:max-w-md'
-            )}
-          >
-            <DialogHeader className={cn(mobile && 'shrink-0 border-b px-4 py-3')}>
-              <DialogTitle className={cn(mobile && 'text-base')}>
-                {t('settings.exportProfilesTitle')}
-              </DialogTitle>
-            </DialogHeader>
-            <div
-              className={cn(
-                'space-y-1 py-2',
-                mobile && 'min-h-0 flex-1 overflow-y-auto overscroll-contain px-2'
-              )}
-            >
-              {profiles.map((p) => (
-                <label
-                  key={p.id}
-                  htmlFor={`export-profile-${p.id}`}
-                  className={cn(
-                    'flex cursor-pointer items-center gap-2 rounded-md px-2 hover:bg-muted/50',
-                    mobile ? 'min-h-12 gap-3 px-3 py-3' : 'py-1.5'
-                  )}
-                >
-                  <Checkbox
-                    id={`export-profile-${p.id}`}
-                    checked={exportSelectedIds.has(p.id)}
-                    onCheckedChange={(checked) => {
-                      setExportSelectedIds((prev) => {
-                        const next = new Set(prev)
-                        if (checked) next.add(p.id)
-                        else next.delete(p.id)
-                        return next
-                      })
-                    }}
-                  />
-                  <span className={cn(mobile ? 'text-sm' : 'text-sm')}>
-                    {p.id === DEFAULT_PROFILE_ID ? t(DEFAULT_PROFILE_NAME_KEY) : p.name}
-                  </span>
-                </label>
-              ))}
-            </div>
-            <DialogFooter className={cn(mobile && 'shrink-0 gap-2 border-t px-4 py-3 sm:flex-col')}>
-              <Button
-                variant="outline"
-                className={cn(mobile && 'h-11 w-full')}
-                onClick={() => {
-                  setExportSelectOpen(false)
-                  setExportSelectedIds(new Set())
-                }}
-              >
-                {t('settings.cancel')}
-              </Button>
-              <Button
-                className={cn(mobile && 'h-11 w-full')}
-                onClick={handleExportSelected}
-                disabled={exportSelectedIds.size === 0}
-              >
-                {t('settings.export')}{' '}
-                {exportSelectedIds.size > 0 ? `(${exportSelectedIds.size})` : ''}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
-        {/* Keyboard shortcuts - full width (desktop only; recording shortcuts needs a physical keyboard) */}
-        {!mobile && (
-          <SettingsCard
-            ref={shortcutsSectionRef}
-            id="settings-keyboard-shortcuts"
-            className="mb-3 scroll-mt-3"
-          >
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setShortcutsExpanded(!shortcutsExpanded)}
-              className="flex h-auto w-full items-center justify-between rounded-none px-0 py-0 hover:bg-transparent"
-            >
-              <SettingsCardHeader
-                icon={<Keyboard className="h-4 w-4" />}
-                title={t('settings.keyboardShortcuts')}
-              />
-              <ChevronDown
-                className={cn(
-                  'h-4 w-4 text-muted-foreground transition-transform',
-                  shortcutsExpanded && 'rotate-180'
-                )}
-              />
-            </Button>
-            {shortcutsExpanded && (
-              <div className="mt-3">
-                {/* Preset Selector */}
-                <div className="mb-3 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="pl-1 font-medium text-sm">{t('settings.preset')}</span>
-                    <Select
-                      value={activeShortcutPreset}
-                      onValueChange={(value) => {
-                        if (value !== 'custom') {
-                          applyShortcutPreset(value as ShortcutPresetId)
-                        }
-                      }}
-                    >
-                      <SelectTrigger className="h-6 w-35">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {SHORTCUT_PRESETS.map((preset) => (
-                          <SelectItem key={preset.id} value={preset.id}>
-                            {t(preset.nameKey)}
-                          </SelectItem>
-                        ))}
-                        {activeShortcutPreset === 'custom' && (
-                          <SelectItem value="custom" disabled>
-                            {t('preset.custom')}
-                          </SelectItem>
-                        )}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <p className="pl-1 text-[10px] text-muted-foreground">
-                    {activeShortcutPreset === 'custom'
-                      ? t('settings.usingCustomShortcuts')
-                      : t(
-                          SHORTCUT_PRESETS.find((p) => p.id === activeShortcutPreset)
-                            ?.descriptionKey ?? 'preset.defaultDescription'
-                        )}
-                  </p>
-                </div>
-
-                {/* Master toggle */}
-                <div className="mb-3 flex items-center justify-between rounded-md bg-muted/50 px-2 py-2">
-                  <span className="pl-1 font-medium text-sm">
-                    {t('settings.enableAllShortcuts')}
-                  </span>
-                  <div className="mr-3 flex min-w-17.5 justify-end">
-                    <Checkbox
-                      checked={getShortcutsCheckState(shortcuts)}
-                      onCheckedChange={() => {
-                        const state = getShortcutsCheckState(shortcuts)
-                        setAllShortcutsEnabled(state !== true)
-                      }}
-                    />
-                  </div>
-                </div>
-
-                <ShortcutFinder
-                  query={shortcutSearchQuery}
-                  recordedCombo={shortcutSearchCombo}
-                  resultCount={filteredShortcuts.length}
-                  totalCount={shortcuts.length}
-                  onTextChange={handleShortcutSearchTextChange}
-                  onRecord={handleShortcutSearchRecord}
-                  onClear={clearShortcutSearch}
-                />
-
-                {visibleShortcutCategories.length > 1 ? (
-                  <div className="mb-3">
-                    <p className="mb-1.5 pl-1 text-muted-foreground text-xs">
-                      {t('settings.jumpToSection')}
+                  <div className="mt-3 space-y-3">
+                    <p className="text-muted-foreground text-xs">
+                      {t('settings.profilesHelpFull')}
                     </p>
-                    <nav
-                      className="flex gap-1.5 overflow-x-auto pb-1"
-                      aria-label={t('settings.jumpToSection')}
+                    <div
+                      className={cn(
+                        'flex flex-wrap items-center gap-2',
+                        mobile && 'flex-col items-stretch'
+                      )}
                     >
-                      {visibleShortcutCategories.map((category) => {
-                        const config = CATEGORY_CONFIG[category]
-                        const Icon = config.icon
-                        const active = activeShortcutCategory === category
-                        return (
-                          <Button
-                            key={category}
-                            type="button"
-                            variant={active ? 'secondary' : 'ghost'}
-                            size="xs"
-                            className={cn('h-6 shrink-0 gap-1 px-2 text-xs', active && 'bg-muted')}
-                            onClick={() => scrollToShortcutCategory(category)}
-                            aria-current={active ? 'true' : undefined}
-                          >
-                            <Icon className={cn('h-3 w-3', config.iconColor)} />
-                            {t(`category.${category}`)}
-                          </Button>
-                        )
-                      })}
-                    </nav>
-                  </div>
-                ) : null}
-
-                {/* Shortcuts by category (same layout as Keyboard Shortcuts modal) */}
-                <div ref={shortcutsListRef} className="max-h-102.5 space-y-3 overflow-y-auto pr-1">
-                  {CATEGORY_ORDER.map((category) => {
-                    const groupShortcuts = filteredShortcuts.filter(
-                      (shortcut) => shortcut.category === category
-                    )
-                    if (groupShortcuts.length === 0) return null
-
-                    const config = CATEGORY_CONFIG[category]
-                    const Icon = config.icon
-
-                    return (
-                      <div
-                        key={category}
-                        ref={(node) => setShortcutSectionRef(category, node)}
-                        data-shortcut-category={category}
-                        className="rounded-md border border-border bg-card/30"
+                      <Input
+                        placeholder={t('settings.newProfileName')}
+                        value={newProfileName}
+                        onChange={(e) => setNewProfileName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') handleAddProfile()
+                        }}
+                        className={cn(mobile ? 'h-11 w-full text-sm' : 'h-6 w-52 text-xs')}
+                      />
+                      <Button
+                        variant="outline"
+                        size="xs"
+                        className={cn(
+                          mobile ? 'h-11 w-full gap-1.5 px-3 text-sm' : 'h-6 gap-1 px-2'
+                        )}
+                        onClick={handleAddProfile}
                       >
-                        {/* Category Header */}
-                        <div className="flex items-center gap-2 border-border/50 border-b px-3 py-2">
-                          <div
-                            className={cn(
-                              'flex h-6 w-6 shrink-0 items-center justify-center rounded-sm',
-                              config.bgColor
-                            )}
-                          >
-                            <Icon className={cn('h-3.5 w-3.5', config.iconColor)} />
-                          </div>
-                          <div className="min-w-0 flex-1">
-                            <h3 className="font-medium text-sm">{t(`category.${category}`)}</h3>
-                            <p className="text-muted-foreground text-xs">
-                              {t(`categoryDesc.${category}`)}
-                            </p>
-                          </div>
-                          <div className="shrink-0">
-                            <Checkbox
-                              checked={getShortcutsCheckState(groupShortcuts)}
-                              onCheckedChange={() => {
-                                const state = getShortcutsCheckState(groupShortcuts)
-                                setCategoryShortcutsEnabled(category, state !== true)
-                              }}
-                            />
-                          </div>
-                        </div>
-
-                        {/* Shortcuts List */}
-                        <div className="grid grid-cols-2 gap-x-2 p-2">
-                          {groupShortcuts.map((shortcut) => {
-                            const isModalOpen = recordingShortcutId === shortcut.id
-                            return (
-                              <div
-                                key={shortcut.id}
-                                className={cn(
-                                  'flex items-center justify-between gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-muted/50',
-                                  isModalOpen && 'bg-primary/10 ring-1 ring-primary'
-                                )}
+                        <Plus className="h-3.5 w-3.5" />
+                        {t('settings.add')}
+                      </Button>
+                    </div>
+                    <div className="min-h-48 space-y-1 overflow-y-auto rounded-md border bg-muted/30 p-2">
+                      {profiles.map((p) => (
+                        <div
+                          key={p.id}
+                          className="flex items-center justify-between gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted/50"
+                        >
+                          {renamingId === p.id ? (
+                            <div className="flex min-w-0 flex-1 items-center gap-1">
+                              <Input
+                                value={renamingName}
+                                onChange={(e) => setRenamingName(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter') handleRenameProfile(p.id)
+                                  if (e.key === 'Escape') {
+                                    setRenamingId(null)
+                                    setRenamingName('')
+                                  }
+                                }}
+                                className="h-6 flex-1 text-xs"
+                                autoFocus
+                              />
+                              <Button
+                                variant="ghost"
+                                size="xs"
+                                className="h-6 px-1.5 text-xs"
+                                onClick={() => handleRenameProfile(p.id)}
                               >
-                                <div className="flex min-w-0 flex-1 items-center gap-2">
-                                  <Switch
-                                    checked={shortcut.enabled}
-                                    onCheckedChange={(enabled) =>
-                                      updateShortcut(shortcut.id, { enabled })
-                                    }
-                                    className="shrink-0"
-                                    disabled={isModalOpen}
-                                  />
-                                  <span
-                                    className={cn(
-                                      'min-w-0 truncate text-sm',
-                                      !shortcut.enabled && 'text-muted-foreground'
-                                    )}
-                                  >
-                                    {t(`shortcut.${shortcut.id}`) || shortcut.label}
-                                    {shortcut.chord && shortcut.chord.length === 2 && (
-                                      <span className="ml-1.5 text-muted-foreground/70 text-xs">
-                                        {t('settings.twoStep')}
-                                      </span>
-                                    )}
+                                {t('settings.save')}
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="xs"
+                                className="h-6 px-1.5 text-xs"
+                                onClick={() => {
+                                  setRenamingId(null)
+                                  setRenamingName('')
+                                }}
+                              >
+                                {t('settings.cancel')}
+                              </Button>
+                            </div>
+                          ) : (
+                            <>
+                              <ProfileBadge profile={p} />
+                              <button
+                                type="button"
+                                className="min-w-0 flex-1 cursor-pointer select-text truncate rounded text-left font-medium text-xs hover:underline focus:outline-none focus:ring-1 focus:ring-ring"
+                                onDoubleClick={() => {
+                                  setRenamingId(p.id)
+                                  setRenamingName(p.name)
+                                }}
+                                title={t('settings.doubleClickToRename')}
+                              >
+                                {p.id === DEFAULT_PROFILE_ID ? t(DEFAULT_PROFILE_NAME_KEY) : p.name}
+                                {p.id === DEFAULT_PROFILE_ID && (
+                                  <span className="ml-1 text-muted-foreground">
+                                    {t('settings.default')}
                                   </span>
-                                </div>
+                                )}
+                                {p.id === currentProfileId && (
+                                  <span className="ml-1 font-semibold text-primary">
+                                    {t('settings.current')}
+                                  </span>
+                                )}
+                              </button>
+                              <div className="flex shrink-0 items-center gap-0.5">
+                                <ProfileAppearancePopover
+                                  profile={p}
+                                  open={appearancePopoverId === p.id}
+                                  onOpenChange={(open) =>
+                                    setAppearancePopoverId(open ? p.id : null)
+                                  }
+                                  onUpdateAppearance={(updates) =>
+                                    updateProfileAppearance(p.id, updates)
+                                  }
+                                />
+                                {p.id === currentProfileId ? (
+                                  <span className="text-[10px] text-muted-foreground">
+                                    {t('settings.current')}
+                                  </span>
+                                ) : (
+                                  <Button
+                                    variant="outline"
+                                    size="xs"
+                                    className="h-6 px-1.5 text-[10px]"
+                                    onClick={() => switchProfile(p.id)}
+                                    title={t('settings.useProfile')}
+                                  >
+                                    {t('settings.useButton')}
+                                  </Button>
+                                )}
                                 <Button
-                                  type="button"
                                   variant="ghost"
                                   size="xs"
+                                  className="h-6 w-6 p-0 text-muted-foreground"
                                   onClick={() => {
-                                    setRecordingShortcutId(shortcut.id)
-                                    setRecordingConflict(null)
+                                    setRenamingId(p.id)
+                                    setRenamingName(p.name)
                                   }}
-                                  className={cn(
-                                    'h-auto min-h-6 shrink-0 px-2 py-1 text-end font-mono text-xs transition-all',
-                                    isModalOpen && 'animate-pulse ring-2 ring-primary ring-inset',
-                                    !shortcut.enabled && 'opacity-70'
-                                  )}
-                                  title={t('settings.clickToChangeShortcut')}
+                                  title={t('settings.rename')}
                                 >
-                                  {shortcut.chord && shortcut.chord.length === 2 ? (
-                                    <span className="inline-flex items-center gap-1.5">
-                                      <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-[11px]">
-                                        {formatKeyCombo(shortcut.chord[0])}
-                                      </kbd>
-                                      <span className="text-[10px] text-muted-foreground/80">
-                                        {t('settings.shortcutThen')}
-                                      </span>
-                                      <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-[11px]">
-                                        {formatKeyCombo(shortcut.chord[1])}
-                                      </kbd>
-                                    </span>
-                                  ) : (
-                                    formatShortcut(shortcut)
-                                  )}
+                                  <Pencil className="h-3 w-3" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="xs"
+                                  className="h-6 w-6 p-0 text-muted-foreground"
+                                  onClick={() => duplicateProfile(p.id)}
+                                  title={t('settings.duplicateProfile')}
+                                >
+                                  <Copy className="h-3 w-3" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="xs"
+                                  className="h-6 w-6 p-0 text-muted-foreground"
+                                  disabled={
+                                    p.id === DEFAULT_PROFILE_ID || p.id === currentProfileId
+                                  }
+                                  onClick={() => handleRemoveProfile(p.id, p.name)}
+                                  title={
+                                    p.id === DEFAULT_PROFILE_ID
+                                      ? t('settings.defaultProfileCannotRemove')
+                                      : p.id === currentProfileId
+                                        ? t('settings.currentProfileCannotRemove')
+                                        : t('settings.removeProfile')
+                                  }
+                                >
+                                  <Trash2 className="h-3 w-3" />
                                 </Button>
                               </div>
-                            )
-                          })}
+                            </>
+                          )}
                         </div>
-                      </div>
-                    )
-                  })}
-                  {filteredShortcuts.length === 0 ? (
-                    <div className="flex min-h-36 flex-col items-center justify-center rounded-lg border border-border border-dashed bg-muted/10 px-6 text-center">
-                      <Keyboard className="mb-2 h-6 w-6 text-muted-foreground/70" aria-hidden />
-                      <p className="font-medium text-sm">{t('settings.shortcutFinderNoResults')}</p>
-                      <p className="mt-1 max-w-sm text-muted-foreground text-xs">
-                        {t('settings.shortcutFinderNoResultsHint')}
-                      </p>
+                      ))}
+                    </div>
+                  </div>
+                </SettingsCard>
+              </div>
+            ) : null}
+
+            {page === 'dataclasses' ? (
+              <div className="mb-3">
+                <SettingsCard className="mb-0">
+                  <SettingsCardHeader
+                    icon={<Database className="h-4 w-4" />}
+                    title={t('settings.dataclassAppearance')}
+                  />
+                  {dataclasses.length > 0 ? (
+                    <div className="mt-3 space-y-1">
+                      {dataclasses.map((dataclass) => {
+                        const customization = dataclassCustomizations[dataclass.name]
+                        const colorClasses = getDataclassColorClasses(customization)
+                        const hasCustomization = !!customization
+
+                        return (
+                          <div
+                            key={dataclass.name}
+                            style={colorClasses.style}
+                            className={cn(
+                              'group flex items-center justify-between rounded-md px-2 hover:bg-muted/50',
+                              mobile ? 'min-h-12 py-2' : 'py-1.5'
+                            )}
+                          >
+                            <div className="flex items-center gap-2">
+                              <div
+                                className={cn(
+                                  'flex h-6 w-6 items-center justify-center rounded',
+                                  hasCustomization ? colorClasses.bg : 'bg-muted'
+                                )}
+                              >
+                                <DataclassIcon
+                                  customization={customization}
+                                  className={cn(
+                                    'h-3.5 w-3.5',
+                                    hasCustomization ? 'text-white' : colorClasses.text
+                                  )}
+                                />
+                              </div>
+                              <span className="text-xs">{dataclass.name}</span>
+                            </div>
+                            <div
+                              className={cn(
+                                'flex items-center gap-1 transition-opacity',
+                                mobile ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                              )}
+                            >
+                              <Button
+                                variant="ghost"
+                                size="xs"
+                                className="h-6 px-2 text-xs"
+                                onClick={() => {
+                                  setCustomizeDataclass(dataclass.name)
+                                  setCustomizeModalOpen(true)
+                                }}
+                              >
+                                {t('settings.edit')}
+                              </Button>
+                              {hasCustomization && (
+                                <Button
+                                  variant="ghost"
+                                  size="iconXs"
+                                  className="h-6 w-6 text-muted-foreground"
+                                  onClick={() => removeDataclassCustomization(dataclass.name)}
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  ) : null}
+                  {dataclasses.length > 0 ? (
+                    <div className="mt-2 flex justify-end gap-2 border-t pt-2">
                       <Button
-                        type="button"
                         variant="ghost"
                         size="xs"
-                        className="mt-2"
-                        onClick={clearShortcutSearch}
+                        onClick={randomizeUncustomizedDataclasses}
+                        className="h-6 gap-1 text-xs"
+                        disabled={uncustomizedCount === 0}
                       >
-                        {t('settings.shortcutFinderClear')}
+                        <Dices className="h-3 w-3" />
+                        {t('settings.randomize')} ({uncustomizedCount})
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="xs"
+                        onClick={resetDataclassCustomizations}
+                        className="h-6 gap-1 text-xs"
+                        disabled={Object.keys(dataclassCustomizations).length === 0}
+                      >
+                        <RefreshCw className="h-3 w-3" />
+                        {t('settings.resetAll')}
                       </Button>
                     </div>
                   ) : null}
-                </div>
-
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t pt-2">
-                  <p className="text-[10px] text-muted-foreground">
-                    {t('settings.clickShortcutToChange')}
-                  </p>
-                  <Button
-                    variant="ghost"
-                    size="xs"
-                    onClick={resetShortcuts}
-                    className="h-6 gap-1 text-xs"
-                  >
-                    <RefreshCw className="h-3 w-3" />
-                    {t('settings.reset')}
-                  </Button>
-                </div>
+                  {dataclasses.length === 0 ? (
+                    <p className="mt-2 text-muted-foreground text-xs">
+                      {t('settings.noDataclassesLoaded')}
+                    </p>
+                  ) : null}
+                </SettingsCard>
               </div>
-            )}
-            {!shortcutsExpanded && (
-              <p className="mt-2 text-muted-foreground text-xs">
-                {t('settings.shortcutsEnabledCount', {
-                  enabled: shortcuts.filter((s) => s.enabled).length,
-                  total: shortcuts.length,
-                })}
-              </p>
-            )}
-          </SettingsCard>
-        )}
+            ) : null}
 
-        {mobile ? (
-          <div className="order-2">
-            <AssistantLlmSettingsPanel />
-          </div>
-        ) : null}
-
-        {!mobile && <AssistantToolsSettings />}
-
-        {!mobile && <WidgetSettings />}
-
-        {/* Appearance | Default Views — first on mobile for quick prefs */}
-        <div
-          className={cn(
-            'mb-3 grid items-start gap-3 lg:grid-cols-2',
-            mobile && 'order-1 mb-0 gap-3'
-          )}
-        >
-          {/* Appearance Card */}
-          <SettingsCard>
-            <SettingsCardHeader
-              icon={<Palette className="h-4 w-4" />}
-              title={t('settings.appearance')}
-            />
-            <div className={cn('space-y-3', mobile && 'mt-3 space-y-4')}>
-              <SettingsSegmentedField
-                label={t('settings.mode')}
-                value={theme}
-                onValueChange={setTheme}
-                options={[
-                  { value: 'light', label: t('settings.light'), icon: Sun },
-                  { value: 'dark', label: t('settings.dark'), icon: Moon },
-                ]}
-              />
-
-              {/* Color Theme */}
-              <SettingsField label={t('settings.colorTheme')}>
-                <div className={cn('grid gap-1.5', mobile ? 'grid-cols-3' : 'grid-cols-4')}>
-                  {Object.entries(availableThemes).map(([key, themeOption]) => (
-                    <Button
-                      type="button"
-                      key={key}
-                      variant="outline"
-                      size="xs"
-                      onClick={() => setThemeName(key as typeof themeName)}
-                      className={cn(
-                        'relative h-auto flex-col gap-1 rounded-md border transition-all',
-                        mobile ? 'min-h-16 gap-1.5 p-2.5' : 'p-1.5',
-                        themeName === key
-                          ? 'border-primary bg-primary/5 ring-1 ring-primary'
-                          : 'border-border'
-                      )}
-                    >
-                      <div
-                        className={cn('rounded-full shadow-inner', mobile ? 'h-7 w-7' : 'h-6 w-6')}
-                        style={{
-                          background:
-                            key === 'slate'
-                              ? '#334155'
-                              : key === 'tangerine'
-                                ? '#ea580c'
-                                : key === 'violet-bloom'
-                                  ? '#7c3aed'
-                                  : key === 'aurora'
-                                    ? '#06b6d4'
-                                    : key === 'graphite'
-                                      ? '#3f3f46'
-                                      : '#171717',
-                        }}
-                        aria-hidden
-                      />
-                      <span className={cn(mobile ? 'text-xs' : 'text-xs')}>{themeOption.name}</span>
-                      {themeName === key && (
-                        <Check className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full bg-primary p-0.5 text-primary-foreground" />
-                      )}
-                    </Button>
-                  ))}
-                </div>
-              </SettingsField>
-
-              {/* Code editor — live preview with JSON example; toolbar controls persist to profile */}
-              <div className="border-border border-t pt-3">
-                <span className={cn('font-medium', mobile ? 'text-sm' : 'text-sm')}>
-                  {t('settings.codeEditor')}
-                </span>
-                <p className="mt-0.5 text-muted-foreground text-xs">
-                  {t('settings.codeEditorPreviewHint')}
-                </p>
-                <div className="mt-2 overflow-hidden rounded-md border border-border bg-background">
-                  <CodeEditor
-                    defaultValue={CODE_EDITOR_PREVIEW_JSON}
-                    language="json"
-                    toolbar
-                    height={mobile ? 128 : 160}
-                    readOnly
-                    showLineNumbers
-                    editorPrefs={codeEditorPrefs}
-                    onEditorPrefsChange={updateCodeEditorPrefs}
-                    labels={editorLabels}
-                  />
-                </div>
-              </div>
-            </div>
-          </SettingsCard>
-
-          {/* Default Views Card */}
-          <SettingsCard>
-            <SettingsCardHeader
-              icon={<LayoutGrid className="h-4 w-4" />}
-              title={t('settings.defaultViews')}
-            />
-            <div className={cn('grid gap-2.5', mobile ? 'mt-3 grid-cols-1 gap-4' : 'grid-cols-2')}>
-              <SettingsSegmentedField
-                label={t('settings.listView')}
-                value={defaultViewMode}
-                onValueChange={setDefaultViewMode}
-                options={[
-                  { value: 'cards', label: t('settings.cards'), icon: LayoutGrid },
-                  { value: 'table', label: t('settings.table'), icon: Table2 },
-                ]}
-              />
-
-              <SettingsSegmentedField
-                label={t('settings.entityView')}
-                value={defaultEntityViewMode}
-                onValueChange={setDefaultEntityViewMode}
-                options={[
-                  { value: 'tree', label: t('settings.tree'), icon: TreeDeciduous },
-                  { value: 'form', label: t('settings.form'), icon: FileText },
-                  { value: 'json', label: t('createEntity.json'), icon: Braces },
-                ]}
-              />
-
-              <SettingsSegmentedField
-                label={t('settings.defaultEditMode')}
-                value={defaultEditMode}
-                onValueChange={setDefaultEditMode}
-                options={[
-                  { value: 'form', label: t('settings.form'), icon: FileText },
-                  { value: 'json', label: t('createEntity.json'), icon: Braces },
-                ]}
-              />
-
-              <SettingsSegmentedField
-                label={t('settings.defaultSidebarView')}
-                description={t('settings.defaultSidebarViewHelp')}
-                value={sidebarViewMode}
-                onValueChange={setSidebarViewMode}
-                options={[
-                  { value: 'cards', label: t('settings.cards'), icon: LayoutGrid },
-                  { value: 'tables', label: t('settings.tables'), icon: Table2 },
-                  { value: 'icons', label: t('settings.icons'), icon: LayoutTemplate },
-                ]}
-              />
-
-              <SettingsField label={t('settings.pageSize')}>
-                <Select value={String(pageSize)} onValueChange={(v) => setPageSize(Number(v))}>
-                  <SelectTrigger className={cn(mobile ? 'h-11' : 'h-6')}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="10">10</SelectItem>
-                    <SelectItem value="20">20</SelectItem>
-                    <SelectItem value="50">50</SelectItem>
-                    <SelectItem value="100">100</SelectItem>
-                  </SelectContent>
-                </Select>
-              </SettingsField>
-
-              <SettingsField
-                label={t('settings.defaultQueryRunMode')}
-                description={t('settings.defaultQueryRunModeHelp')}
+            {/* Export Select Profiles Dialog */}
+            <Dialog open={exportSelectOpen} onOpenChange={setExportSelectOpen}>
+              <DialogContent
+                className={cn(
+                  mobile ? mobileFullscreenDialogClass('gap-0 bg-background p-0') : 'sm:max-w-md'
+                )}
               >
-                <Select
-                  value={defaultQueryRunMode}
-                  onValueChange={(v) => setDefaultQueryRunMode(v as 'run' | 'runAsSelection')}
-                >
-                  <SelectTrigger className={cn(mobile ? 'h-11' : 'h-6')}>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="run">{t('query.run')}</SelectItem>
-                    <SelectItem value="runAsSelection">{t('query.runAsSelection')}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </SettingsField>
-
-              {/* Read-Only Mode */}
-              <SettingsField label={t('settings.editMode')}>
+                <DialogHeader className={cn(mobile && 'shrink-0 border-b px-4 py-3')}>
+                  <DialogTitle className={cn(mobile && 'text-base')}>
+                    {t('settings.exportProfilesTitle')}
+                  </DialogTitle>
+                </DialogHeader>
                 <div
                   className={cn(
-                    'flex items-center justify-between rounded-md border border-border px-3',
-                    mobile ? 'min-h-11' : 'h-6 px-2',
-                    readonlyMode && 'border-amber-500/50 bg-amber-500/10'
+                    'space-y-1 py-2',
+                    mobile && 'min-h-0 flex-1 overflow-y-auto overscroll-contain px-2'
                   )}
                 >
-                  <div className="flex items-center gap-1.5">
-                    {readonlyMode ? (
-                      <Eye className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" aria-hidden />
-                    ) : (
-                      <Pencil className="h-3.5 w-3.5" aria-hidden />
-                    )}
-                    <span className={cn(mobile ? 'text-sm' : 'text-xs')}>
-                      {readonlyMode ? t('settings.readOnly') : t('settings.edit')}
-                    </span>
-                  </div>
-                  <Switch
-                    checked={readonlyMode}
-                    onCheckedChange={setReadonlyMode}
-                    aria-label={t('settings.editMode')}
-                  />
+                  {profiles.map((p) => (
+                    <label
+                      key={p.id}
+                      htmlFor={`export-profile-${p.id}`}
+                      className={cn(
+                        'flex cursor-pointer items-center gap-2 rounded-md px-2 hover:bg-muted/50',
+                        mobile ? 'min-h-12 gap-3 px-3 py-3' : 'py-1.5'
+                      )}
+                    >
+                      <Checkbox
+                        id={`export-profile-${p.id}`}
+                        checked={exportSelectedIds.has(p.id)}
+                        onCheckedChange={(checked) => {
+                          setExportSelectedIds((prev) => {
+                            const next = new Set(prev)
+                            if (checked) next.add(p.id)
+                            else next.delete(p.id)
+                            return next
+                          })
+                        }}
+                      />
+                      <span className={cn(mobile ? 'text-sm' : 'text-sm')}>
+                        {p.id === DEFAULT_PROFILE_ID ? t(DEFAULT_PROFILE_NAME_KEY) : p.name}
+                      </span>
+                    </label>
+                  ))}
                 </div>
-              </SettingsField>
-            </div>
-          </SettingsCard>
-        </div>
+                <DialogFooter
+                  className={cn(mobile && 'shrink-0 gap-2 border-t px-4 py-3 sm:flex-col')}
+                >
+                  <Button
+                    variant="outline"
+                    className={cn(mobile && 'h-11 w-full')}
+                    onClick={() => {
+                      setExportSelectOpen(false)
+                      setExportSelectedIds(new Set())
+                    }}
+                  >
+                    {t('settings.cancel')}
+                  </Button>
+                  <Button
+                    className={cn(mobile && 'h-11 w-full')}
+                    onClick={handleExportSelected}
+                    disabled={exportSelectedIds.size === 0}
+                  >
+                    {t('settings.export')}{' '}
+                    {exportSelectedIds.size > 0 ? `(${exportSelectedIds.size})` : ''}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
 
-        {/* Database identity + Server Connection */}
-        <div className={cn('space-y-3', mobile && 'order-4')}>
-          <DatabaseIdentityPanel className="rounded-md" />
-          <ServerConnectionSettings />
-          <SettingsCard>
-            <SettingsCardHeader
-              icon={<Settings2 className="h-4 w-4" />}
-              title={t('settings.misc')}
-            />
-            <div className={cn('space-y-3', mobile && 'mt-3 space-y-4')}>
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0 space-y-0.5">
-                  <p className="font-medium text-sm">{t('settings.treatZeroRelationKeyAsNull')}</p>
-                  <p className="text-muted-foreground text-xs leading-relaxed">
-                    {t('settings.treatZeroRelationKeyAsNullHelp')}
-                  </p>
-                </div>
-                <Switch
-                  checked={treatZeroRelationKeyAsNull}
-                  onCheckedChange={setTreatZeroRelationKeyAsNull}
-                  className="shrink-0"
-                  aria-label={t('settings.treatZeroRelationKeyAsNull')}
+            {/* Keyboard shortcuts - full width (desktop only; recording shortcuts needs a physical keyboard) */}
+            {!mobile && page === 'shortcuts' ? (
+              <SettingsCard id="settings-keyboard-shortcuts" className="mb-3 scroll-mt-3">
+                <SettingsCardHeader
+                  icon={<Keyboard className="h-4 w-4" />}
+                  title={t('settings.keyboardShortcuts')}
                 />
-              </div>
-              {isDesktop() ? (
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0 space-y-0.5">
-                    <p className="font-medium text-sm">{t('settings.confirmDisconnect')}</p>
-                    <p className="text-muted-foreground text-xs leading-relaxed">
-                      {t('settings.confirmDisconnectHelp')}
+                <div className="mt-3">
+                  {/* Preset Selector */}
+                  <div className="mb-3 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="pl-1 font-medium text-sm">{t('settings.preset')}</span>
+                      <Select
+                        value={activeShortcutPreset}
+                        onValueChange={(value) => {
+                          if (value !== 'custom') {
+                            applyShortcutPreset(value as ShortcutPresetId)
+                          }
+                        }}
+                      >
+                        <SelectTrigger className="h-6 w-35">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {SHORTCUT_PRESETS.map((preset) => (
+                            <SelectItem key={preset.id} value={preset.id}>
+                              {t(preset.nameKey)}
+                            </SelectItem>
+                          ))}
+                          {activeShortcutPreset === 'custom' && (
+                            <SelectItem value="custom" disabled>
+                              {t('preset.custom')}
+                            </SelectItem>
+                          )}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <p className="pl-1 text-[10px] text-muted-foreground">
+                      {activeShortcutPreset === 'custom'
+                        ? t('settings.usingCustomShortcuts')
+                        : t(
+                            SHORTCUT_PRESETS.find((p) => p.id === activeShortcutPreset)
+                              ?.descriptionKey ?? 'preset.defaultDescription'
+                          )}
                     </p>
                   </div>
-                  <Switch
-                    checked={confirmDisconnect}
-                    onCheckedChange={setConfirmDisconnect}
-                    className="shrink-0"
-                    aria-label={t('settings.confirmDisconnect')}
+
+                  {/* Master toggle */}
+                  <div className="mb-3 flex items-center justify-between rounded-md bg-muted/50 px-2 py-2">
+                    <span className="pl-1 font-medium text-sm">
+                      {t('settings.enableAllShortcuts')}
+                    </span>
+                    <div className="mr-3 flex min-w-17.5 justify-end">
+                      <Checkbox
+                        checked={getShortcutsCheckState(shortcuts)}
+                        onCheckedChange={() => {
+                          const state = getShortcutsCheckState(shortcuts)
+                          setAllShortcutsEnabled(state !== true)
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <ShortcutFinder
+                    query={shortcutSearchQuery}
+                    recordedCombo={shortcutSearchCombo}
+                    resultCount={filteredShortcuts.length}
+                    totalCount={shortcuts.length}
+                    onTextChange={handleShortcutSearchTextChange}
+                    onRecord={handleShortcutSearchRecord}
+                    onClear={clearShortcutSearch}
                   />
+
+                  {visibleShortcutCategories.length > 1 ? (
+                    <div className="mb-3">
+                      <p className="mb-1.5 pl-1 text-muted-foreground text-xs">
+                        {t('settings.jumpToSection')}
+                      </p>
+                      <nav
+                        className="flex gap-1.5 overflow-x-auto pb-1"
+                        aria-label={t('settings.jumpToSection')}
+                      >
+                        {visibleShortcutCategories.map((category) => {
+                          const config = CATEGORY_CONFIG[category]
+                          const Icon = config.icon
+                          const active = activeShortcutCategory === category
+                          return (
+                            <Button
+                              key={category}
+                              type="button"
+                              variant={active ? 'secondary' : 'ghost'}
+                              size="xs"
+                              className={cn(
+                                'h-6 shrink-0 gap-1 px-2 text-xs',
+                                active && 'bg-muted'
+                              )}
+                              onClick={() => scrollToShortcutCategory(category)}
+                              aria-current={active ? 'true' : undefined}
+                            >
+                              <Icon className={cn('h-3 w-3', config.iconColor)} />
+                              {t(`category.${category}`)}
+                            </Button>
+                          )
+                        })}
+                      </nav>
+                    </div>
+                  ) : null}
+
+                  {/* Shortcuts by category (same layout as Keyboard Shortcuts modal) */}
+                  <div ref={shortcutsListRef} className="space-y-3 pr-1">
+                    {CATEGORY_ORDER.map((category) => {
+                      const groupShortcuts = filteredShortcuts.filter(
+                        (shortcut) => shortcut.category === category
+                      )
+                      if (groupShortcuts.length === 0) return null
+
+                      const config = CATEGORY_CONFIG[category]
+                      const Icon = config.icon
+
+                      return (
+                        <div
+                          key={category}
+                          ref={(node) => setShortcutSectionRef(category, node)}
+                          data-shortcut-category={category}
+                          className="rounded-md border border-border bg-card/30"
+                        >
+                          {/* Category Header */}
+                          <div className="flex items-center gap-2 border-border/50 border-b px-3 py-2">
+                            <div
+                              className={cn(
+                                'flex h-6 w-6 shrink-0 items-center justify-center rounded-sm',
+                                config.bgColor
+                              )}
+                            >
+                              <Icon className={cn('h-3.5 w-3.5', config.iconColor)} />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <h3 className="font-medium text-sm">{t(`category.${category}`)}</h3>
+                              <p className="text-muted-foreground text-xs">
+                                {t(`categoryDesc.${category}`)}
+                              </p>
+                            </div>
+                            <div className="shrink-0">
+                              <Checkbox
+                                checked={getShortcutsCheckState(groupShortcuts)}
+                                onCheckedChange={() => {
+                                  const state = getShortcutsCheckState(groupShortcuts)
+                                  setCategoryShortcutsEnabled(category, state !== true)
+                                }}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Shortcuts List */}
+                          <div className="grid grid-cols-2 gap-x-2 p-2">
+                            {groupShortcuts.map((shortcut) => {
+                              const isModalOpen = recordingShortcutId === shortcut.id
+                              return (
+                                <div
+                                  key={shortcut.id}
+                                  className={cn(
+                                    'flex items-center justify-between gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-muted/50',
+                                    isModalOpen && 'bg-primary/10 ring-1 ring-primary'
+                                  )}
+                                >
+                                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                                    <Switch
+                                      checked={shortcut.enabled}
+                                      onCheckedChange={(enabled) =>
+                                        updateShortcut(shortcut.id, { enabled })
+                                      }
+                                      className="shrink-0"
+                                      disabled={isModalOpen}
+                                    />
+                                    <span
+                                      className={cn(
+                                        'min-w-0 truncate text-sm',
+                                        !shortcut.enabled && 'text-muted-foreground'
+                                      )}
+                                    >
+                                      {t(`shortcut.${shortcut.id}`) || shortcut.label}
+                                      {shortcut.chord && shortcut.chord.length === 2 && (
+                                        <span className="ml-1.5 text-muted-foreground/70 text-xs">
+                                          {t('settings.twoStep')}
+                                        </span>
+                                      )}
+                                    </span>
+                                  </div>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="xs"
+                                    onClick={() => {
+                                      setRecordingShortcutId(shortcut.id)
+                                      setRecordingConflict(null)
+                                    }}
+                                    className={cn(
+                                      'h-auto min-h-6 shrink-0 px-2 py-1 text-end font-mono text-xs transition-all',
+                                      isModalOpen && 'animate-pulse ring-2 ring-primary ring-inset',
+                                      !shortcut.enabled && 'opacity-70'
+                                    )}
+                                    title={t('settings.clickToChangeShortcut')}
+                                  >
+                                    {shortcut.chord && shortcut.chord.length === 2 ? (
+                                      <span className="inline-flex items-center gap-1.5">
+                                        <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-[11px]">
+                                          {formatKeyCombo(shortcut.chord[0])}
+                                        </kbd>
+                                        <span className="text-[10px] text-muted-foreground/80">
+                                          {t('settings.shortcutThen')}
+                                        </span>
+                                        <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-[11px]">
+                                          {formatKeyCombo(shortcut.chord[1])}
+                                        </kbd>
+                                      </span>
+                                    ) : (
+                                      formatShortcut(shortcut)
+                                    )}
+                                  </Button>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      )
+                    })}
+                    {filteredShortcuts.length === 0 ? (
+                      <div className="flex min-h-36 flex-col items-center justify-center rounded-lg border border-border border-dashed bg-muted/10 px-6 text-center">
+                        <Keyboard className="mb-2 h-6 w-6 text-muted-foreground/70" aria-hidden />
+                        <p className="font-medium text-sm">
+                          {t('settings.shortcutFinderNoResults')}
+                        </p>
+                        <p className="mt-1 max-w-sm text-muted-foreground text-xs">
+                          {t('settings.shortcutFinderNoResultsHint')}
+                        </p>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="xs"
+                          className="mt-2"
+                          onClick={clearShortcutSearch}
+                        >
+                          {t('settings.shortcutFinderClear')}
+                        </Button>
+                      </div>
+                    ) : null}
+                  </div>
+
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t pt-2">
+                    <p className="text-[10px] text-muted-foreground">
+                      {t('settings.clickShortcutToChange')}
+                    </p>
+                    <Button
+                      variant="ghost"
+                      size="xs"
+                      onClick={resetShortcuts}
+                      className="h-6 gap-1 text-xs"
+                    >
+                      <RefreshCw className="h-3 w-3" />
+                      {t('settings.reset')}
+                    </Button>
+                  </div>
                 </div>
-              ) : null}
-              <SettingsField
-                label={t('settings.flowLogsLimit')}
-                description={t('settings.flowLogsLimitHelp')}
-              >
-                <Input
-                  type="number"
-                  min={10}
-                  max={2000}
-                  step={1}
-                  value={flowLogsLimit}
-                  onChange={(e) => setFlowLogsLimit(Number(e.target.value))}
-                  className={cn(mobile ? 'h-11' : 'h-6')}
-                  aria-label={t('settings.flowLogsLimit')}
-                />
-              </SettingsField>
-              <SettingsField
-                label={t('settings.consoleLimit')}
-                description={t('settings.consoleLimitHelp')}
-              >
-                <Input
-                  type="number"
-                  min={10}
-                  max={2000}
-                  step={1}
-                  value={consoleLimit}
-                  onChange={(e) => setConsoleLimit(Number(e.target.value))}
-                  className={cn(mobile ? 'h-11' : 'h-6')}
-                  aria-label={t('settings.consoleLimit')}
-                />
-              </SettingsField>
-            </div>
-          </SettingsCard>
-        </div>
+              </SettingsCard>
+            ) : null}
+
+            {page === 'ai' ? (
+              <div className="mb-3 space-y-3">
+                <AssistantLlmSettingsPanel />
+                {!mobile ? <AssistantToolsSettings alwaysOpen /> : null}
+              </div>
+            ) : null}
+
+            {!mobile && page === 'widgets' ? <WidgetSettings alwaysOpen /> : null}
+
+            {page === 'general' ? (
+              <div className={cn('mb-3 grid items-start gap-3 lg:grid-cols-2')}>
+                {/* Appearance Card */}
+                <SettingsCard>
+                  <SettingsCardHeader
+                    icon={<Palette className="h-4 w-4" />}
+                    title={t('settings.appearance')}
+                  />
+                  <div className={cn('space-y-3', mobile && 'mt-3 space-y-4')}>
+                    <SettingsSegmentedField
+                      label={t('settings.mode')}
+                      value={theme}
+                      onValueChange={setTheme}
+                      options={[
+                        { value: 'light', label: t('settings.light'), icon: Sun },
+                        { value: 'dark', label: t('settings.dark'), icon: Moon },
+                      ]}
+                    />
+
+                    {/* Color Theme */}
+                    <SettingsField label={t('settings.colorTheme')}>
+                      <div className={cn('grid gap-1.5', mobile ? 'grid-cols-3' : 'grid-cols-4')}>
+                        {Object.entries(availableThemes).map(([key, themeOption]) => (
+                          <Button
+                            type="button"
+                            key={key}
+                            variant="outline"
+                            size="xs"
+                            onClick={() => setThemeName(key as typeof themeName)}
+                            className={cn(
+                              'relative h-auto flex-col gap-1 rounded-md border transition-all',
+                              mobile ? 'min-h-16 gap-1.5 p-2.5' : 'p-1.5',
+                              themeName === key
+                                ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                                : 'border-border'
+                            )}
+                          >
+                            <div
+                              className={cn(
+                                'rounded-full shadow-inner',
+                                mobile ? 'h-7 w-7' : 'h-6 w-6'
+                              )}
+                              style={{
+                                background:
+                                  key === 'slate'
+                                    ? '#334155'
+                                    : key === 'tangerine'
+                                      ? '#ea580c'
+                                      : key === 'violet-bloom'
+                                        ? '#7c3aed'
+                                        : key === 'aurora'
+                                          ? '#06b6d4'
+                                          : key === 'graphite'
+                                            ? '#3f3f46'
+                                            : '#171717',
+                              }}
+                              aria-hidden
+                            />
+                            <span className={cn(mobile ? 'text-xs' : 'text-xs')}>
+                              {themeOption.name}
+                            </span>
+                            {themeName === key && (
+                              <Check className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full bg-primary p-0.5 text-primary-foreground" />
+                            )}
+                          </Button>
+                        ))}
+                      </div>
+                    </SettingsField>
+
+                    {/* Code editor — live preview with JSON example; toolbar controls persist to profile */}
+                    <div className="border-border border-t pt-3">
+                      <span className={cn('font-medium', mobile ? 'text-sm' : 'text-sm')}>
+                        {t('settings.codeEditor')}
+                      </span>
+                      <p className="mt-0.5 text-muted-foreground text-xs">
+                        {t('settings.codeEditorPreviewHint')}
+                      </p>
+                      <div className="mt-2 overflow-hidden rounded-md border border-border bg-background">
+                        <CodeEditor
+                          defaultValue={CODE_EDITOR_PREVIEW_JSON}
+                          language="json"
+                          toolbar
+                          height={mobile ? 128 : 160}
+                          readOnly
+                          showLineNumbers
+                          editorPrefs={codeEditorPrefs}
+                          onEditorPrefsChange={updateCodeEditorPrefs}
+                          labels={editorLabels}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </SettingsCard>
+
+                {/* Default Views Card */}
+                <SettingsCard>
+                  <SettingsCardHeader
+                    icon={<LayoutGrid className="h-4 w-4" />}
+                    title={t('settings.defaultViews')}
+                  />
+                  <div
+                    className={cn(
+                      'grid gap-2.5',
+                      mobile ? 'mt-3 grid-cols-1 gap-4' : 'grid-cols-2'
+                    )}
+                  >
+                    <SettingsSegmentedField
+                      label={t('settings.listView')}
+                      value={defaultViewMode}
+                      onValueChange={setDefaultViewMode}
+                      options={[
+                        { value: 'cards', label: t('settings.cards'), icon: LayoutGrid },
+                        { value: 'table', label: t('settings.table'), icon: Table2 },
+                      ]}
+                    />
+
+                    <SettingsSegmentedField
+                      label={t('settings.entityView')}
+                      value={defaultEntityViewMode}
+                      onValueChange={setDefaultEntityViewMode}
+                      options={[
+                        { value: 'tree', label: t('settings.tree'), icon: TreeDeciduous },
+                        { value: 'form', label: t('settings.form'), icon: FileText },
+                        { value: 'json', label: t('createEntity.json'), icon: Braces },
+                      ]}
+                    />
+
+                    <SettingsSegmentedField
+                      label={t('settings.defaultEditMode')}
+                      value={defaultEditMode}
+                      onValueChange={setDefaultEditMode}
+                      options={[
+                        { value: 'form', label: t('settings.form'), icon: FileText },
+                        { value: 'json', label: t('createEntity.json'), icon: Braces },
+                      ]}
+                    />
+
+                    <SettingsSegmentedField
+                      label={t('settings.defaultSidebarView')}
+                      description={t('settings.defaultSidebarViewHelp')}
+                      value={sidebarViewMode}
+                      onValueChange={setSidebarViewMode}
+                      options={[
+                        { value: 'cards', label: t('settings.cards'), icon: LayoutGrid },
+                        { value: 'tables', label: t('settings.tables'), icon: Table2 },
+                        { value: 'icons', label: t('settings.icons'), icon: LayoutTemplate },
+                      ]}
+                    />
+
+                    <SettingsField label={t('settings.pageSize')}>
+                      <Select
+                        value={String(pageSize)}
+                        onValueChange={(v) => setPageSize(Number(v))}
+                      >
+                        <SelectTrigger className={cn(mobile ? 'h-11' : 'h-6')}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="10">10</SelectItem>
+                          <SelectItem value="20">20</SelectItem>
+                          <SelectItem value="50">50</SelectItem>
+                          <SelectItem value="100">100</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </SettingsField>
+
+                    <SettingsField
+                      label={t('settings.defaultQueryRunMode')}
+                      description={t('settings.defaultQueryRunModeHelp')}
+                    >
+                      <Select
+                        value={defaultQueryRunMode}
+                        onValueChange={(v) => setDefaultQueryRunMode(v as 'run' | 'runAsSelection')}
+                      >
+                        <SelectTrigger className={cn(mobile ? 'h-11' : 'h-6')}>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="run">{t('query.run')}</SelectItem>
+                          <SelectItem value="runAsSelection">
+                            {t('query.runAsSelection')}
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </SettingsField>
+
+                    {/* Read-Only Mode */}
+                    <SettingsField label={t('settings.editMode')}>
+                      <div
+                        className={cn(
+                          'flex items-center justify-between rounded-md border border-border px-3',
+                          mobile ? 'min-h-11' : 'h-6 px-2',
+                          readonlyMode && 'border-amber-500/50 bg-amber-500/10'
+                        )}
+                      >
+                        <div className="flex items-center gap-1.5">
+                          {readonlyMode ? (
+                            <Eye
+                              className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400"
+                              aria-hidden
+                            />
+                          ) : (
+                            <Pencil className="h-3.5 w-3.5" aria-hidden />
+                          )}
+                          <span className={cn(mobile ? 'text-sm' : 'text-xs')}>
+                            {readonlyMode ? t('settings.readOnly') : t('settings.edit')}
+                          </span>
+                        </div>
+                        <Switch
+                          checked={readonlyMode}
+                          onCheckedChange={setReadonlyMode}
+                          aria-label={t('settings.editMode')}
+                        />
+                      </div>
+                    </SettingsField>
+                  </div>
+                </SettingsCard>
+              </div>
+            ) : null}
+
+            {page === 'database' ? (
+              <div className="space-y-3">
+                <DatabaseIdentityPanel className="rounded-md" />
+                <ServerConnectionSettings />
+              </div>
+            ) : null}
+
+            {page === 'misc' ? (
+              <div>
+                <SettingsCard>
+                  <SettingsCardHeader
+                    icon={<Settings2 className="h-4 w-4" />}
+                    title={t('settings.misc')}
+                  />
+                  <div className={cn('space-y-3', mobile && 'mt-3 space-y-4')}>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="font-medium text-sm">
+                          {t('settings.treatZeroRelationKeyAsNull')}
+                        </p>
+                        <p className="text-muted-foreground text-xs leading-relaxed">
+                          {t('settings.treatZeroRelationKeyAsNullHelp')}
+                        </p>
+                      </div>
+                      <Switch
+                        checked={treatZeroRelationKeyAsNull}
+                        onCheckedChange={setTreatZeroRelationKeyAsNull}
+                        className="shrink-0"
+                        aria-label={t('settings.treatZeroRelationKeyAsNull')}
+                      />
+                    </div>
+                    {isDesktop() ? (
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0 space-y-0.5">
+                          <p className="font-medium text-sm">{t('settings.confirmDisconnect')}</p>
+                          <p className="text-muted-foreground text-xs leading-relaxed">
+                            {t('settings.confirmDisconnectHelp')}
+                          </p>
+                        </div>
+                        <Switch
+                          checked={confirmDisconnect}
+                          onCheckedChange={setConfirmDisconnect}
+                          className="shrink-0"
+                          aria-label={t('settings.confirmDisconnect')}
+                        />
+                      </div>
+                    ) : null}
+                    <SettingsField
+                      label={t('settings.flowLogsLimit')}
+                      description={t('settings.flowLogsLimitHelp')}
+                    >
+                      <Input
+                        type="number"
+                        min={10}
+                        max={2000}
+                        step={1}
+                        value={flowLogsLimit}
+                        onChange={(e) => setFlowLogsLimit(Number(e.target.value))}
+                        className={cn(mobile ? 'h-11' : 'h-6')}
+                        aria-label={t('settings.flowLogsLimit')}
+                      />
+                    </SettingsField>
+                    <SettingsField
+                      label={t('settings.consoleLimit')}
+                      description={t('settings.consoleLimitHelp')}
+                    >
+                      <Input
+                        type="number"
+                        min={10}
+                        max={2000}
+                        step={1}
+                        value={consoleLimit}
+                        onChange={(e) => setConsoleLimit(Number(e.target.value))}
+                        className={cn(mobile ? 'h-11' : 'h-6')}
+                        aria-label={t('settings.consoleLimit')}
+                      />
+                    </SettingsField>
+                  </div>
+                </SettingsCard>
+              </div>
+            ) : null}
+          </div>
+        </ScrollArea>
       </div>
       {customizeDataclass && (
         <DataclassCustomizeModal
@@ -1827,6 +1767,6 @@ export function SettingsPage() {
           currentCustomization={dataclassCustomizations[customizeDataclass]}
         />
       )}
-    </ScrollArea>
+    </div>
   )
 }

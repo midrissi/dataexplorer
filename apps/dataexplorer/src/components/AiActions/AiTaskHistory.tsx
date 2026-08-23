@@ -1,6 +1,5 @@
 import { Button, ClickToCopy, cn, ScrollArea, useConfirm, useEscapeToDismiss } from '@4d/ui'
 import { getWidgetRenderPropsFromResult, type WidgetMode, WidgetRenderer } from '@4djs/ai-widgets'
-import { AssistantProvider, ChatActivity } from '@4djs/assistant'
 import type { ChatActivityStep } from '@4djs/assistant/core'
 import {
   ArrowLeft,
@@ -17,12 +16,11 @@ import {
   Trash2,
   XCircle,
 } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { dataExplorerToolRegistry } from '~/assistant/tool-registry'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ChatActivityTimeline } from '~/assistant/ui/ChatActivityTimeline'
 import { ObjectTree } from '~/components/Console/ObjectTree'
 import { EmptyPanel } from '~/components/EmptyPanel'
 import { useTranslation } from '~/i18n'
-import { getAssistantLabelOverrides } from '~/i18n/assistant-ui'
 import { cancelAiTask, cancelAllAiTasks, resolveAiTaskResultValue } from '~/lib/ai-task-runner'
 import { isMobileShell } from '~/lib/platform'
 import {
@@ -174,33 +172,8 @@ function AiTaskChatActivity({
   steps: ChatActivityStep[]
   streaming?: boolean
 }) {
-  const { language } = useTranslation()
-  const config = useMemo(
-    () => ({
-      toolRegistry: dataExplorerToolRegistry,
-      storageKeys: {
-        history: 'dataexplorer-ai-task-activity-ui',
-        llmSettings: 'dataexplorer-llm-settings',
-      },
-      labels: getAssistantLabelOverrides(language),
-      autoLoadLlmStatus: false as const,
-      welcomeMessage: () => ({
-        id: 'ai-task-activity',
-        role: 'assistant' as const,
-        content: '',
-        timestamp: Date.now(),
-      }),
-    }),
-    [language]
-  )
-
   if (steps.length === 0) return null
-
-  return (
-    <AssistantProvider config={config}>
-      <ChatActivity steps={steps} streaming={streaming} />
-    </AssistantProvider>
-  )
+  return <ChatActivityTimeline steps={steps} streaming={streaming} interactive={false} />
 }
 
 function AiTaskWidgets({ steps }: { steps: ChatActivityStep[] }) {

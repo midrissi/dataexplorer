@@ -29,6 +29,35 @@ describe('collectFlowOptimizeHints', () => {
     expect(hints[0]?.fix).toContain('repeatEach')
   })
 
+  test('flags for → evaluate → buffer → create as a slow mutation', () => {
+    const doc = {
+      ...createEmptyFlowDocument({ id: 'f', name: 'indirect' }),
+      nodes: [
+        node('start', 'manual', { x: 0, y: 0 }, { name: 'Start' }),
+        node('loop', 'for', { x: 1, y: 0 }, { name: 'Each car', config: { source: '' } }),
+        node('pass', 'evaluate', { x: 2, y: 0 }, { name: 'Pass', config: { code: '' } }),
+        node('buf', 'opBufferCount', { x: 3, y: 0 }, { name: 'Buffer', config: { count: 25 } }),
+        node(
+          'row',
+          'create',
+          { x: 4, y: 0 },
+          { name: 'Reservations', config: { dataClass: 'Reservation' } }
+        ),
+        node('end', 'end', { x: 5, y: 0 }, { name: 'End' }),
+      ],
+      edges: [
+        edge('e1', 'start', 'loop'),
+        { id: 'e2', source: 'loop', target: 'pass', sourceHandle: 'item', targetHandle: 'in' },
+        edge('e3', 'pass', 'buf'),
+        edge('e4', 'buf', 'row'),
+        edge('e5', 'row', 'end'),
+      ],
+    }
+    const hints = collectFlowOptimizeHints(doc)
+    expect(hints.some((h) => h.id === 'loop-mutation:loop')).toBe(true)
+    expect(hints.find((h) => h.id === 'loop-mutation:loop')?.nodeIds).toContain('row')
+  })
+
   test('flags create with count greater than 1', () => {
     const doc = {
       ...createEmptyFlowDocument({ id: 'f', name: 'c' }),

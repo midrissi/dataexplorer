@@ -26,6 +26,12 @@ export class SettingsPage extends BasePage {
   }
 
   async openDataclassAppearance(): Promise<void> {
+    const nav = this.page.getByRole('button', { name: 'Dataclass Appearance', exact: true })
+    if (await this.isVisible(nav, 2000)) {
+      await nav.click()
+      await this.pause(500)
+      return
+    }
     if (await this.isVisible(this.dataclassAppearanceButton, 2000)) {
       await this.dataclassAppearanceButton.click()
       await this.pause(500)
@@ -33,10 +39,9 @@ export class SettingsPage extends BasePage {
   }
 
   async collapseDataclassAppearance(): Promise<void> {
-    // Expanded panel exposes Randomize; click the section header to collapse it.
-    const randomize = this.page.getByRole('button', { name: /^Randomize$/i })
-    if (await this.isVisible(randomize, 500)) {
-      await this.dataclassAppearanceButton.click()
+    const general = this.page.getByRole('button', { name: 'General', exact: true })
+    if (await this.isVisible(general, 500)) {
+      await general.click()
       await this.pause(300)
     }
   }
@@ -54,7 +59,7 @@ export class SettingsPage extends BasePage {
   }
 
   async openKeyboardShortcuts(): Promise<void> {
-    await this.keyboardShortcutsButton.click()
+    await this.page.getByRole('button', { name: /keyboard shortcuts/i }).click()
     await this.pause(800)
   }
 

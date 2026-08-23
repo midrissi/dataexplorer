@@ -203,10 +203,11 @@ export type MarkdownProps = {
   className?: string
   /**
    * `default` — docs-style preview.
+   * `chat` — assistant messages; ~13px body, headings stay close to body.
    * `compact` — dense UI (terminal, side panels); 11px body, smaller headings.
    * `dense` — canvas notes; 10px body so more content fits.
    */
-  density?: 'default' | 'compact' | 'dense'
+  density?: 'default' | 'chat' | 'compact' | 'dense'
 }
 
 /**
@@ -222,6 +223,7 @@ export function Markdown({ children, className, density = 'default' }: MarkdownP
     <div
       className={cn(
         'md-preview',
+        density === 'chat' && 'md-preview-chat',
         density === 'compact' && 'md-preview-compact',
         density === 'dense' && 'md-preview-compact md-preview-dense',
         className

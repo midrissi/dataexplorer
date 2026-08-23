@@ -20,6 +20,7 @@ function resetStore() {
 
 afterEach(() => {
   registerTrustedFolderFsAPI(null)
+  useFlowsStore.getState().clearFlows()
   resetStore()
   setCurrentBaseId('')
 })
@@ -154,5 +155,59 @@ describe('file-backed flows store', () => {
     disk.delete('/tmp/flows/demo.json')
     await useFlowsStore.getState().refreshFileStatuses()
     expect(useFlowsStore.getState().fileStatus[opened.id]).toBe('error')
+  })
+
+  it('reloads when the file bytes change and does not rewrite after its own save', async () => {
+    setCurrentBaseId('base-flows-watch')
+    useTrustedFoldersStore.getState().setFolders([folder])
+    const doc = createEmptyFlowDocument({ id: 'flow-watch', name: 'On disk' })
+    const disk = new Map<string, Uint8Array>([
+      ['/tmp/flows/demo.json', new TextEncoder().encode(serializeFlowDocument(doc))],
+    ])
+    let writes = 0
+    let mtime = 1000
+    registerTrustedFolderFsAPI({
+      pickDirectory: async () => null,
+      listDir: async () => [],
+      readFile: async (path) => {
+        const bytes = disk.get(path)
+        if (!bytes) throw new Error('missing')
+        return { name: 'demo.json', bytes }
+      },
+      writeFile: async (path, bytes) => {
+        writes += 1
+        mtime += 1
+        disk.set(path, bytes)
+      },
+      statPath: async (path) => {
+        const bytes = disk.get(path)
+        if (!bytes) throw new Error('ENOENT')
+        return { size: bytes.length, modifiedMs: mtime, isDirectory: false }
+      },
+    })
+    const opened = await useFlowsStore
+      .getState()
+      .openFlowFromTrustedFile({ alias: 'flows', relativePath: 'demo.json' })
+    expect(opened.ok).toBe(true)
+    if (!opened.ok) return
+
+    const before = useFlowsStore.getState().flows[0]
+    await useFlowsStore.getState().refreshFileStatuses()
+    expect(useFlowsStore.getState().flows[0]).toBe(before)
+
+    const edited = { ...doc, name: 'From editor' }
+    mtime += 1
+    disk.set('/tmp/flows/demo.json', new TextEncoder().encode(serializeFlowDocument(edited)))
+    await useFlowsStore.getState().refreshFileStatuses()
+    expect(useFlowsStore.getState().flows[0]?.name).toBe('From editor')
+    expect(writes).toBe(0)
+
+    useFlowsStore.getState().updateFlowMeta(opened.id, { name: 'From app' })
+    await flushPendingFlowFileWrites()
+    expect(writes).toBe(1)
+    await useFlowsStore.getState().refreshFileStatuses()
+    await useFlowsStore.getState().refreshFileStatuses()
+    expect(writes).toBe(1)
+    expect(useFlowsStore.getState().flows[0]?.name).toBe('From app')
   })
 })

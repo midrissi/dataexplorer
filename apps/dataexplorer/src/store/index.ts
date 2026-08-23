@@ -225,11 +225,12 @@ export const useDataExplorerStore = create<DataExplorerState>()(
             // Drop cached /$catalog/$all so schema/dataclass changes appear on web reload.
             api.clearCatalogCache()
             const dataclasses = await api.getDataclassList()
-            set({ dataclasses, dataclassesLoading: false })
+            set({ dataclasses })
             eventBus.emit('catalog-reloaded')
             if (dataclasses.length > 0 && dataclasses.length < AUTO_COUNT_THRESHOLD) {
-              void get().fetchAllDataclassCounts()
+              await get().fetchAllDataclassCounts()
             }
+            set({ dataclassesLoading: false })
           } catch (error) {
             set({
               dataclassesError:

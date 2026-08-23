@@ -105,8 +105,11 @@ export {
   startFlowPalettePointerDrag,
 } from './create-node'
 export { duplicateFlowNode } from './duplicate-node'
+export type { FlowFileSnapshot } from './file-io'
 export {
+  hashFlowFileBytes,
   readFlowDocumentFromTrustedFile,
+  readFlowFileSnapshot,
   trustedFlowFileExists,
   writeFlowDocumentToTrustedFile,
 } from './file-io'

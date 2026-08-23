@@ -21,7 +21,7 @@
     "@4d/rest": "workspace:*",
     "@4d/ui": "workspace:*",
     "@4djs/ai-widgets": "0.1.1",
-    "@4djs/assistant": "0.2.1",
+    "@4djs/assistant": "^0.4.0",
     "@dnd-kit/core": "6.3.1",
     "@dnd-kit/sortable": "10.0.0",
     "@dnd-kit/utilities": "3.2.2",
