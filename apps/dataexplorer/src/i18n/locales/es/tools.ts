@@ -56,6 +56,8 @@ export const tools = {
     expandSome: 'Parcialmente expandido',
     filter: 'Filtrar registros',
     filterAll: 'Todos los registros',
+    filterNone: 'Ningún nivel',
+    filterSome: '{count} niveles',
     filterLog: 'Registros',
     filterInfo: 'Información',
     filterWarn: 'Advertencias',

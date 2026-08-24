@@ -33,20 +33,4 @@ export function copySessionBrowserOptions(): CopySessionBrowserOption[] {
   return options
 }
 
-export async function openExternalUrl(url: string, openWith?: string): Promise<void> {
-  try {
-    const { isTauri } = await import('~/lib/platform')
-    if (isTauri()) {
-      const { openUrl } = await import('@tauri-apps/plugin-opener')
-      if (openWith) {
-        await openUrl(url, openWith)
-      } else {
-        await openUrl(url)
-      }
-      return
-    }
-  } catch (error) {
-    console.error('Failed to open URL via opener', url, error)
-  }
-  window.open(url, '_blank', 'noopener,noreferrer')
-}
+export { openExternalUrl } from '~/lib/open-external-url'

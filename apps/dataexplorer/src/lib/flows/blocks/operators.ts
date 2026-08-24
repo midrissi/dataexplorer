@@ -87,6 +87,7 @@ import { runEvaluateCode } from '../evaluate'
 import type { FlowPort } from '../types'
 import { asString, truncateSummary } from './helpers'
 import { standardInOutPorts } from './registry'
+import { rxjsDocsUrlForBlockType } from './rxjs-docs'
 import type { FlowBlockDefinition, FlowBlockStreamCtx } from './types'
 
 const OP_ACCENT = {
@@ -189,6 +190,7 @@ function opBlock(
     category: 'operators',
     clientOnly: true,
     accent: OP_ACCENT,
+    rxjsDocsUrl: rxjsDocsUrlForBlockType(partial.type),
     ...partial,
   }
 }

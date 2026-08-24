@@ -56,6 +56,8 @@ export const tools = {
     expandSome: 'Some expanded',
     filter: 'Filter logs',
     filterAll: 'All logs',
+    filterNone: 'No levels',
+    filterSome: '{count} levels',
     filterLog: 'Logs',
     filterInfo: 'Info',
     filterWarn: 'Warnings',

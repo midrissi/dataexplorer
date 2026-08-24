@@ -1,5 +1,7 @@
 import { cn } from '@4d/ui'
 import { ChevronRight, Loader2 } from 'lucide-react'
+import { useRef } from 'react'
+import { useScrollLogItemOnExpand } from '~/hooks/use-scroll-log-item-on-expand'
 import { useTranslation } from '~/i18n'
 import {
   formatByteSize,
@@ -46,14 +48,18 @@ export function FileIoEntry({
   open,
   timestamp,
   copyText,
+  isLast = false,
 }: {
   details: FileIoDetails
   open: boolean
   timestamp?: number
   copyText: string
+  isLast?: boolean
 }) {
   const { t } = useTranslation()
   const mobile = isMobileShell()
+  const rootRef = useRef<HTMLDivElement>(null)
+  useScrollLogItemOnExpand(open, rootRef, { isLast, pinIfNotLast: true })
   const pending = isPendingFile(details)
   const failed = isFailedFile(details)
 
@@ -104,7 +110,7 @@ export function FileIoEntry({
   )
 
   return (
-    <div className="group/file min-w-0 flex-1">
+    <div ref={rootRef} className="group/file min-w-0 flex-1">
       {mobile ? (
         <div className="flex w-full min-w-0 gap-2">
           <div

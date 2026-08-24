@@ -6,7 +6,7 @@
 
 ### Aperçu
 
-La version `1.5.x` ajoute les **Flux** (canevas visuel pour des pipelines de données/requêtes avec exécution/debug, modèles, bibliothèque, import/export et IA Flows) ; **zip** sur Générer / **Répéter chacun** pour des seeds parent–enfant rapides ; logos et portraits SVG locaux ; une IA Flows qui **construit et optimise** les graphes ; ajoute les **actions et tâches IA** (Générer des données / Interroger la dataclass avec historique en pied de page) ; ajoute le **plan et chemin de requête**, **Copier au format**, **Copier la session** sur desktop, le **zoom d'image**, l'hébergement **Docker**, le **playground de templates** d'environnement et des évolutions des formulaires d'entité (champs booléens, champ d'upload, vider avant insertion) ; et peaufine les limites/aperçu d'anonymisation, les compteurs/rechargement du catalogue, le statut en ligne, la gestion des clés de relation et le clavier mobile.
+La version `1.5.x` ajoute les **Flux** (canevas visuel pour des pipelines de données/requêtes avec exécution/debug, modèles, bibliothèque, import/export et IA Flows) ; **zip** sur Générer / **Répéter chacun** pour des seeds parent–enfant rapides ; logos et portraits SVG locaux ; une IA Flows qui **construit et optimise** les graphes ; ajoute les **actions et tâches IA** (Générer des données / Interroger la dataclass avec historique en pied de page) ; ajoute le **plan et chemin de requête**, **Copier au format**, **Copier la session** sur desktop, le **zoom d'image**, l'hébergement **Docker**, le **playground de templates** d'environnement et des évolutions des formulaires d'entité (champs booléens, champ d'upload, vider avant insertion) ; et peaufine les limites/aperçu d'anonymisation, les compteurs/rechargement du catalogue, le statut en ligne, la gestion des clés de relation, le clavier mobile, les filtres de journal console, les journaux de flux verbeux (y compris tout réduire) et l'ouverture des liens desktop.
 
 ### Fonctionnalités
 
@@ -18,8 +18,10 @@ La version `1.5.x` ajoute les **Flux** (canevas visuel pour des pipelines de don
 - **Blocs données et réseau** — Lister (multi-dataclass), Créer, Générer, Mettre à jour, Purger (requête / ensemble d'entités / dataclass entière), Import CSV, HTTP, et Méthode (catalogue / singleton / dataclass / entité).
 - **Blocs d'entrée** — Injecter une charge (y compris les nombres `$faker`), ticks d'Intervalle (`{ counter, timestamp }`) et Horodatage — sources qui émettent au démarrage (sans fil d'entrée).
 - **Code et logique** — Affecter des variables, Évaluer (TypeScript sandboxé `main()`), Si / Pour / **Répéter chacun** / Délai, Journal, Chronologie, Note (Markdown, ignorée à l'exécution), et blocs d'invite IA.
-- **Opérateurs de flux** — Map, Filter, Take, Merge, ForkJoin, Buffer, Debounce et opérateurs liés style RxJS pour composer les pipelines.
+- **Opérateurs de flux** — Map, Filter, Take, Merge, ForkJoin, Buffer, Debounce et opérateurs liés style RxJS pour composer les pipelines. Les infobulles de la palette et du canevas renvoient vers la documentation RxJS officielle pour les opérateurs nommés.
 - **Exécution et debug** — Exécuter, pause/reprendre, arrêter, pas à pas ; points d'arrêt par bloc avec activation/désactivation globale ; suivre l'étape en cours sur le canevas ; journal d'exécution, watches, et console d'évaluation au point d'arrêt.
+- **Journal d'exécution verbeux** — Option **Verbeux** à côté du dry run. Chaque bloc journalise pending puis done (ou erreur) avec durée, entrées et sorties dépliables (même arbre d'objets que la Console). Durée et copie restent à côté du texte. **Tout réduire** (barre d'outils, menu overflow ou menu contextuel du journal) replie les lignes et arbres développés sans effacer le journal.
+- **Blocs Note** — Les notes Markdown sont de la documentation uniquement : elles sont ignorées à l'exécution et ne peuvent ni être désactivées ni recevoir un point d'arrêt.
 - **Exécuter sur le serveur** — Lorsque la base expose `FlowRunner` et que le flux n'a pas de nœuds client uniquement ; les flux avec dossiers de confiance restent limités au desktop ou au mobile.
 - **IA Flows** — Chat ancré pour **créer des flux rapides** à partir d'une invite et **refactoriser** le graphe (generate par lots, zip des FK, repeatEach). Suggestions dont **Optimiser la vitesse**. Configurez un LLM dans Réglages.
 - **Zip sur Générer** — FK séquentielles : la ligne `i` copie `entities[i]` d'un generate précédent (chemin `from` tel que `nodes.addr.stdout.entities`, `attr` par défaut `ID`). Le nombre suit la liste parente. Préférez ceci à `$pick` quand chaque parent doit avoir un nombre garanti d'enfants.
@@ -68,18 +70,24 @@ La version `1.5.x` ajoute les **Flux** (canevas visuel pour des pipelines de don
 - **Compteurs de dataclass** — Chargez les effectifs d'entités à la demande (automatique si le catalogue est petit) pour les totaux et graphiques d'accueil.
 - **Recharger le catalogue** — Videz le cache et rechargez depuis les états vides / erreur.
 - **Statut en ligne** — Indicateur hors ligne en pied de page ; l'IA cloud et les mises à jour se mettent en pause, tandis que le REST LAN et les LLM locaux restent disponibles.
+- **Filtre de journal console** — Niveaux multi-sélection (log, info, warn, error, réseau) avec un contrôle tri-état **Tous les journaux**.
+- **Rétention des journaux** — Limite des logs de flux et limite de la console : `0` conserve toutes les entrées jusqu’à ce que vous vidiez le journal.
 - **Supprimer une entrée console** — Supprimez des lignes individuelles du journal console ou réseau.
 - **Réinitialiser la sélection** — Lancer une nouvelle requête efface la multi-sélection précédente pour que les résultats restent synchronisés.
 
 ### Documentation
 
-- Pages guide [Flux](https://midrissi.github.io/4d-dataexplorer/guide/flows.html) (zip Générer, Répéter chacun, optimisation IA Flows), [Actions et tâches IA](https://midrissi.github.io/4d-dataexplorer/guide/ai-actions.html), [Docker](https://midrissi.github.io/4d-dataexplorer/guide/getting-started.html#run-with-docker), plan de requête (Query Builder / Client HTTP / Exécuteur de méthodes), Copier au format, et Copier la session (desktop macOS).
+- Pages guide [Flux](https://midrissi.github.io/4d-dataexplorer/guide/flows.html) (zip Générer, Répéter chacun, journal verbeux, tout réduire, Notes, docs RxJS), [Console](https://midrissi.github.io/4d-dataexplorer/guide/console.html) (filtre de niveau), [Dossiers de confiance](https://midrissi.github.io/4d-dataexplorer/guide/trusted-folders.html) (grille d'icônes), [Actions et tâches IA](https://midrissi.github.io/4d-dataexplorer/guide/ai-actions.html), [Docker](https://midrissi.github.io/4d-dataexplorer/guide/getting-started.html#run-with-docker), plan de requête (Query Builder / Client HTTP / Exécuteur de méthodes), Copier au format, et Copier la session (desktop macOS).
 
 ### Corrections
 
 - **Unicité Generate** — Generate n'applique plus une seule valeur faker résolue à toutes les lignes clonées.
 - **Portraits** — `$faker.image.personPortrait` ne dépend plus d'une URL d'image distante.
 - **Clavier virtuel mobile** — Les éditeurs restent au-dessus du clavier à l'écran pour que les champs restent visibles pendant la saisie.
+- **Console et nombreuses images** — Les miniatures des dossiers de confiance n'inondent plus la console ; la vue icônes reste virtualisée pour que les grands dossiers ne figent pas l'UI.
+- **Chevauchement de la grille d'icônes** — Les tuiles gardent une hauteur de vignette fixe, coupent les noms sans casser l'extension, et affichent le type en badge atténué sous le nom (pas sur l'image).
+- **Zoom de page desktop** — ⌘/Ctrl + inertie du trackpad ne zoome plus après relâchement du modificateur ; le zoom ne s'applique que si le geste a commencé avec ⌘ ou Ctrl.
+- **Liens externes desktop** — Les liens `https` / `http` / `mailto` (y compris la doc RxJS des infobulles d'opérateurs) s'ouvrent une seule fois dans le navigateur système. Recompilez l'app desktop pour que les permissions d'ouverture s'appliquent.
 
 ## 1.4.x
 

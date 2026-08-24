@@ -210,6 +210,8 @@ export type FlowRunState = {
   env?: Record<string, string>
   /** Preview pass: no datastore writes; log shows what a live run would do. */
   dryRun?: boolean
+  /** Per-block debug rows (pending → inputs / outputs / duration). */
+  verbose?: boolean
   /** Current for-loop item when inside a loop body. */
   item?: unknown
   /** Current for-loop index when inside a loop body. */

@@ -33,6 +33,7 @@ import {
 import { memo, type ReactNode, useEffect, useState } from 'react'
 import { ObjectTree } from '~/components/Console/ObjectTree'
 import { useTranslation } from '~/i18n'
+import { getFlowBlock, isExecutableFlowNodeType } from '~/lib/flows/blocks'
 import { FLOW_NODE_ACCENT, FLOW_NODE_ICONS, flowNodeTypeLabelKey } from '~/lib/flows/node-meta'
 import { flowNodeMainConfig } from '~/lib/flows/node-summary'
 import { NOTE_NODE_MIN_HEIGHT, NOTE_NODE_MIN_WIDTH } from '~/lib/flows/note-size'
@@ -40,6 +41,7 @@ import { defaultPortsForType, portRuntimeValue } from '~/lib/flows/ports'
 import type { FlowNodeRunStatus, FlowNodeType, FlowPort } from '~/lib/flows/types'
 import { useFlowRun, useFlowsStore } from '~/store/flows'
 import { useFlowCanvasNodeActions } from './FlowCanvasNodeActions'
+import { FlowRxjsDocsLink } from './FlowRxjsDocsLink'
 
 export type FlowCanvasNodeData = {
   name: string
@@ -246,9 +248,10 @@ function NodeTypeIcon({
   const fields = flowNodeMainConfig(nodeType, config, notes)
   const noteMarkdown =
     nodeType === 'note' ? (fields.find((f) => f.key === 'text')?.value ?? notes ?? '').trim() : ''
+  const rxjsDocsUrl = getFlowBlock(nodeType)?.rxjsDocsUrl
 
   return (
-    <Tooltip>
+    <Tooltip disableHoverableContent={false}>
       <TooltipTrigger asChild>
         <button
           type="button"
@@ -301,6 +304,7 @@ function NodeTypeIcon({
           {!noteMarkdown && fields.length === 0 ? (
             <p className="text-[11px] text-muted-foreground">{t('flows.emptyNodeConfig')}</p>
           ) : null}
+          {rxjsDocsUrl ? <FlowRxjsDocsLink href={rxjsDocsUrl} /> : null}
         </div>
       </TooltipContent>
     </Tooltip>
@@ -324,30 +328,33 @@ function NodeHoverActions({
   if (!actions) return null
 
   const isBoundary = nodeType === 'manual' || nodeType === 'end'
+  const canPauseOrDisable = isExecutableFlowNodeType(nodeType)
   const enableLabel = disabled ? t('flows.enableNode') : t('flows.disableNode')
   const breakpointLabel = breakpoint ? t('flows.removeBreakpoint') : t('flows.addBreakpoint')
 
   return (
     <div className="nodrag nopan ml-auto flex shrink-0 items-center">
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className={cn(
-          'h-7 w-7 text-muted-foreground hover:text-foreground',
-          breakpoint && 'text-red-500 hover:text-red-500'
-        )}
-        aria-label={breakpointLabel}
-        aria-pressed={Boolean(breakpoint)}
-        onClick={(e) => {
-          e.stopPropagation()
-          actions.setNodeBreakpoint(nodeId, !breakpoint)
-        }}
-        onPointerDown={(e) => e.stopPropagation()}
-        onMouseDown={(e) => e.stopPropagation()}
-      >
-        {breakpoint ? <CircleDot className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
-      </Button>
+      {canPauseOrDisable ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className={cn(
+            'h-7 w-7 text-muted-foreground hover:text-foreground',
+            breakpoint && 'text-red-500 hover:text-red-500'
+          )}
+          aria-label={breakpointLabel}
+          aria-pressed={Boolean(breakpoint)}
+          onClick={(e) => {
+            e.stopPropagation()
+            actions.setNodeBreakpoint(nodeId, !breakpoint)
+          }}
+          onPointerDown={(e) => e.stopPropagation()}
+          onMouseDown={(e) => e.stopPropagation()}
+        >
+          {breakpoint ? <CircleDot className="h-3.5 w-3.5" /> : <Circle className="h-3.5 w-3.5" />}
+        </Button>
+      ) : null}
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild>
           <Button
@@ -370,13 +377,15 @@ function NodeHoverActions({
           onClick={(e) => e.stopPropagation()}
           onCloseAutoFocus={(e) => e.preventDefault()}
         >
-          <DropdownMenuItem
-            className="gap-2"
-            onSelect={() => actions.setNodeDisabled(nodeId, !disabled)}
-          >
-            {disabled ? <Power className="h-3.5 w-3.5" /> : <Ban className="h-3.5 w-3.5" />}
-            {enableLabel}
-          </DropdownMenuItem>
+          {canPauseOrDisable ? (
+            <DropdownMenuItem
+              className="gap-2"
+              onSelect={() => actions.setNodeDisabled(nodeId, !disabled)}
+            >
+              {disabled ? <Power className="h-3.5 w-3.5" /> : <Ban className="h-3.5 w-3.5" />}
+              {enableLabel}
+            </DropdownMenuItem>
+          ) : null}
           {isBoundary ? null : (
             <>
               <DropdownMenuItem className="gap-2" onSelect={() => actions.duplicateNode(nodeId)}>

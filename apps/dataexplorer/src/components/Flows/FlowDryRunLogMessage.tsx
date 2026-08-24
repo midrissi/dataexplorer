@@ -1,5 +1,6 @@
 import { cn } from '@4d/ui'
 import {
+  ChevronRight,
   Database,
   FileSpreadsheet,
   FlaskConical,
@@ -11,8 +12,12 @@ import {
   SkipForward,
   Trash2,
 } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { ObjectTree } from '~/components/Console/ObjectTree'
+import { useScrollLogItemOnExpand } from '~/hooks/use-scroll-log-item-on-expand'
 import { useTranslation } from '~/i18n'
 import type { DryRunLogAction, DryRunLogPayload } from '~/lib/flows/dry-run-log'
+import { isMobileShell } from '~/lib/platform'
 import { useFlowLogSelectNode } from './FlowLogSelectNodeContext'
 
 const ICON = 'size-3.5 shrink-0'
@@ -176,18 +181,67 @@ function DryRunSentence({ payload }: { payload: DryRunLogPayload }) {
   }
 }
 
+function isDetailsRecord(value: unknown): value is Record<string, unknown> {
+  return value != null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function DryRunSummaryDetails({ details }: { details: Record<string, unknown> }) {
+  const { t } = useTranslation()
+  const mobile = isMobileShell()
+  const sections: Array<{ key: string; label: string }> = [
+    { key: 'records', label: t('flows.dryRunSummaryRecords') },
+    { key: 'csv', label: t('flows.dryRunSummaryCsv') },
+    { key: 'methods', label: t('flows.dryRunSummaryMethods') },
+    { key: 'http', label: t('flows.dryRunSummaryHttp') },
+  ]
+  return (
+    <div
+      className={cn(
+        'fade-in-0 slide-in-from-top-1 mt-1 animate-in space-y-0.5 border-border/40 border-l pb-1 pl-2 duration-150',
+        mobile ? 'ml-3' : 'ml-5'
+      )}
+    >
+      {sections.map(({ key, label }) => {
+        const value = details[key]
+        if (value == null) return null
+        return <ObjectTree key={key} label={label} value={value} />
+      })}
+    </div>
+  )
+}
+
 export function FlowDryRunLogMessage({
   nodeId,
   payload,
+  isLast = false,
 }: {
   nodeId: string | null
   payload: DryRunLogPayload
+  isLast?: boolean
 }) {
   const { t } = useTranslation()
   const selectNode = useFlowLogSelectNode()
+  const details =
+    payload.action === 'summary' && isDetailsRecord(payload.details) ? payload.details : null
+  const canExpand =
+    payload.action === 'summary' && details != null && Object.keys(details).length > 0
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  useScrollLogItemOnExpand(open && canExpand, rootRef, { isLast })
 
-  return (
+  const body = (
     <span className="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-[11px] leading-4">
+      {canExpand ? (
+        <button
+          type="button"
+          className="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+          aria-expanded={open}
+          aria-label={open ? t('flows.dryRunSummaryCollapse') : t('flows.dryRunSummaryExpand')}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <ChevronRight className={cn('h-3 w-3 transition-transform', open && 'rotate-90')} />
+        </button>
+      ) : null}
       {actionIcon(payload.action)}
       {nodeId ? (
         selectNode ? (
@@ -208,5 +262,14 @@ export function FlowDryRunLogMessage({
       ) : null}
       <DryRunSentence payload={payload} />
     </span>
+  )
+
+  if (!canExpand) return body
+
+  return (
+    <div ref={rootRef} className="min-w-0 flex-1">
+      {body}
+      {open ? <DryRunSummaryDetails details={details} /> : null}
+    </div>
   )
 }

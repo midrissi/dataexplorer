@@ -21,6 +21,7 @@ export type FlowWorkerFromMain =
       env: Record<string, string>
       inputs?: Record<string, unknown>
       dryRun?: boolean
+      verbose?: boolean
       breakpointsActive?: boolean
       seedLog?: FlowRunLogEntry[]
       logLimit?: number

@@ -26,7 +26,7 @@ export function TrustedFolderIconName({ name }: { name: string }) {
   return (
     <span
       ref={ref}
-      className="w-full whitespace-pre-line break-all text-center font-medium text-[12px] leading-snug"
+      className="line-clamp-2 w-full whitespace-pre-line break-all text-center font-medium text-[12px] leading-snug"
     >
       {display}
     </span>

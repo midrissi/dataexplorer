@@ -1,29 +1,16 @@
-import {
-  Button,
-  cn,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@4d/ui'
+import { Button, cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@4d/ui'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Binary, Braces, ChevronsDownUp, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from '~/i18n'
+import { ALL_CONSOLE_FILTERS, entryMatchesConsoleFilters } from '~/lib/console-filter'
 import { isMobileShell } from '~/lib/platform'
-import type { ConsoleFilter } from '~/store/console'
 import { useConsoleStore } from '~/store/console'
 import { useSettingsStore } from '~/store/settings'
 import { ConsoleEmptyState } from './ConsoleEmptyState'
+import { ConsoleFilterMenu } from './ConsoleFilterMenu'
 import { ConsoleLogSourcesMenu } from './ConsoleLogSourcesMenu'
 import { LogEntry } from './LogEntry'
-
-const FILTERS: ConsoleFilter[] = ['all', 'log', 'info', 'warn', 'error', 'network', 'file']
 
 export function ConsolePanel({
   /** When true, omit title/close chrome (used inside the bottom dock tab strip). */
@@ -34,8 +21,8 @@ export function ConsolePanel({
   const { t } = useTranslation()
   const mobile = isMobileShell()
   const entries = useConsoleStore((state) => state.entries)
-  const filter = useConsoleStore((state) => state.filter)
-  const setFilter = useConsoleStore((state) => state.setFilter)
+  const filters = useConsoleStore((state) => state.filters)
+  const setFilters = useConsoleStore((state) => state.setFilters)
   const showDecodedUrls = useConsoleStore((state) => state.showDecodedUrls)
   const setShowDecodedUrls = useConsoleStore((state) => state.setShowDecodedUrls)
   const clear = useConsoleStore((state) => state.clear)
@@ -44,8 +31,9 @@ export function ConsolePanel({
   const stickToBottomRef = useRef(true)
   const [viewEpoch, setViewEpoch] = useState(0)
 
-  const filteredEntries =
-    filter === 'all' ? entries : entries.filter((entry) => entry.level === filter)
+  const filteredEntries = entries.filter((entry) =>
+    entryMatchesConsoleFilters(entry.level, filters)
+  )
   const lastEntryId = filteredEntries[filteredEntries.length - 1]?.id
   const hasEntries = filteredEntries.length > 0
   const estimatedRowSize = mobile ? 48 : 24
@@ -54,7 +42,7 @@ export function ConsolePanel({
     count: filteredEntries.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => estimatedRowSize,
-    overscan: 10,
+    overscan: 4,
     getItemKey: (index) => `${filteredEntries[index]?.id ?? index}:${viewEpoch}`,
   })
 
@@ -106,24 +94,7 @@ export function ConsolePanel({
           </span>
         </div>
         <div className="flex items-center gap-0.5">
-          <Select value={filter} onValueChange={(value) => setFilter(value as ConsoleFilter)}>
-            <SelectTrigger
-              className={cn(
-                'min-w-28 border-none bg-transparent px-2 shadow-none',
-                mobile ? 'h-9 text-xs' : 'h-6 text-[11px]'
-              )}
-              aria-label={t('console.filter')}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="end">
-              {FILTERS.map((item) => (
-                <SelectItem key={item} value={item}>
-                  {t(`console.filter${item[0].toUpperCase()}${item.slice(1)}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <ConsoleFilterMenu />
 
           <ConsoleLogSourcesMenu />
 
@@ -237,7 +208,10 @@ export function ConsolePanel({
                   className="absolute top-0 left-0 w-full"
                   style={{ transform: `translateY(${virtualRow.start}px)` }}
                 >
-                  <LogEntry entry={entry} />
+                  <LogEntry
+                    entry={entry}
+                    isLast={virtualRow.index === filteredEntries.length - 1}
+                  />
                 </div>
               )
             })}
@@ -245,8 +219,8 @@ export function ConsolePanel({
         ) : (
           <ConsoleEmptyState
             hasEntries={entries.length > 0}
-            filter={filter}
-            onClearFilter={() => setFilter('all')}
+            filters={filters}
+            onClearFilter={() => setFilters(ALL_CONSOLE_FILTERS)}
           />
         )}
       </div>

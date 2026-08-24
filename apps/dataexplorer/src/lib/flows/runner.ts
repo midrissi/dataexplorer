@@ -1,5 +1,6 @@
 import './blocks'
 import { Subject, Subscription } from 'rxjs'
+import { isExecutableFlowNodeType } from './blocks/registry'
 import type { FlowBlockStreamCtx } from './blocks/types'
 import { countExecutableNodes } from './document'
 import { ensureNodePorts, isNodeResult } from './ports'
@@ -30,6 +31,7 @@ import type {
   FlowRunLogEntry,
   FlowRunState,
 } from './types'
+import { verboseNodeLogData } from './verbose-log'
 
 export type RunnerControl = {
   waitIfPaused: () => Promise<'continue' | 'stop'>
@@ -55,6 +57,8 @@ export type RunFlowOptions = {
   runId: string
   env?: Record<string, string>
   inputs?: Record<string, unknown>
+  /** When set, each block logs a pending row that is updated on completion. */
+  verbose?: boolean
 }
 
 function findStart(doc: FlowDocument): FlowNode | null {
@@ -250,6 +254,86 @@ export async function runFlowDocument(
     })
   }
 
+  const verboseEnabled = Boolean(options.verbose)
+  type VerboseOpen = { id: string; startedAt: number; inputs: unknown; name: string; type: string }
+  const verboseOpen = new Map<string, VerboseOpen[]>()
+
+  const shouldVerbose = (node: FlowNode) =>
+    verboseEnabled &&
+    isNodeExecutable(node) &&
+    node.type !== 'manual' &&
+    node.type !== 'end' &&
+    node.type !== 'note'
+
+  const beginVerbose = (node: FlowNode) => {
+    if (!shouldVerbose(node)) return
+    const ports = portsFromLatest(node, latestInputs)
+    const id = `verbose-${options.runId}-${node.id}-${++logSeq}`
+    const startedAt = Date.now()
+    const name = node.data.name?.trim() || node.id
+    const rec: VerboseOpen = {
+      id,
+      startedAt,
+      inputs: { ...ports.inputs, item: currentItem, index: currentIndex },
+      name,
+      type: node.type,
+    }
+    const stack = verboseOpen.get(node.id) ?? []
+    stack.push(rec)
+    verboseOpen.set(node.id, stack)
+    host.onLog({
+      id,
+      at: startedAt,
+      nodeId: node.id,
+      level: 'debug',
+      message: name,
+      data: verboseNodeLogData({
+        phase: 'running',
+        nodeType: node.type,
+        nodeName: name,
+        inputs: rec.inputs,
+      }),
+    })
+  }
+
+  const endVerbose = (
+    node: FlowNode,
+    patch: { phase: 'done' | 'error' | 'cancelled'; outputs?: unknown; error?: string }
+  ) => {
+    const stack = verboseOpen.get(node.id)
+    const rec = stack?.pop()
+    if (!rec) return
+    const durationMs = Math.max(0, Date.now() - rec.startedAt)
+    host.onLog({
+      id: rec.id,
+      at: rec.startedAt,
+      nodeId: node.id,
+      level: patch.phase === 'error' ? 'error' : 'debug',
+      message: rec.name,
+      data: verboseNodeLogData({
+        phase: patch.phase,
+        nodeType: rec.type,
+        nodeName: rec.name,
+        inputs: rec.inputs,
+        outputs: patch.outputs,
+        durationMs,
+        error: patch.error,
+      }),
+    })
+  }
+
+  const drainVerbose = (node: FlowNode, phase: 'done' | 'error' | 'cancelled', error?: string) => {
+    while ((verboseOpen.get(node.id)?.length ?? 0) > 0) {
+      endVerbose(node, {
+        phase,
+        outputs: latestOutputs.get(node.id)
+          ? Object.fromEntries(latestOutputs.get(node.id) ?? [])
+          : undefined,
+        error,
+      })
+    }
+  }
+
   const templateContext = (ports?: { input: unknown[]; inputs: Record<string, unknown> }) => ({
     env,
     vars,
@@ -352,6 +436,7 @@ export async function runFlowDocument(
     }
     outMap.set(port, value)
     publishSnapshot(node)
+    endVerbose(node, { phase: 'done', outputs: Object.fromEntries(outMap) })
     const subj = outputSubjects.get(node.id)?.get(port)
     if (subj && !subj.isStopped) subj.next(value)
     // Throttled — for loops emit thousands of times; avoid cloning run state each tick.
@@ -372,6 +457,7 @@ export async function runFlowDocument(
       completeNodeOutputs(node, outputSubjects)
     }
     markDone(node)
+    drainVerbose(node, 'done')
   }
 
   const onBeforeExecute = async (node: FlowNode): Promise<'continue' | 'stop'> => {
@@ -382,7 +468,10 @@ export async function runFlowDocument(
     const ports = portsFromLatest(node, latestInputs)
     const inbound = ports.inputs.in ?? ports.input[0]
     if (inbound !== undefined) currentItem = inbound
-    const hitBreakpoint = host.control.areBreakpointsActive() && Boolean(node.data.breakpoint)
+    const hitBreakpoint =
+      isExecutableFlowNodeType(node.type) &&
+      host.control.areBreakpointsActive() &&
+      Boolean(node.data.breakpoint)
     const hitStep = Boolean(host.control.isStepMode?.()) && nodeStatus[node.id] === 'pending'
     if (hitBreakpoint || hitStep) {
       const pauseReason = hitBreakpoint ? ('breakpoint' as const) : ('step' as const)
@@ -414,6 +503,7 @@ export async function runFlowDocument(
     }
     markTimingStart(node.id)
     nodeStatus[node.id] = 'running'
+    beginVerbose(node)
     emitProgress({
       status: 'running',
       pauseReason: undefined,
@@ -428,13 +518,17 @@ export async function runFlowDocument(
     const message = err instanceof Error ? err.message : String(err)
     if (message === '__FLOW_STOPPED__' || host.control.isStopRequested()) {
       runStopped = true
-      for (const n of prepared.nodes) completeNodeOutputs(n, outputSubjects)
+      for (const n of prepared.nodes) {
+        completeNodeOutputs(n, outputSubjects)
+        drainVerbose(n, 'cancelled')
+      }
       return
     }
     nodeErrors[node.id] = message
     markTimingEnd(node.id)
     nodeStatus[node.id] = 'error'
     log('error', message, node.id)
+    drainVerbose(node, 'error', message)
     failure.current = { message, nodeId: node.id }
     for (const n of prepared.nodes) completeNodeOutputs(n, outputSubjects)
   }
@@ -508,6 +602,7 @@ export async function runFlowDocument(
           markTimingEnd(node.id)
           nodeStatus[node.id] = 'error'
           log('error', message, node.id)
+          drainVerbose(node, 'error', message)
           // Skip nodes that never started (success path). Error-port targets are
           // already `running` (onBeforeExecute ran sync before this callback).
           for (const n of prepared.nodes) {
@@ -559,6 +654,7 @@ export async function runFlowDocument(
         nodeStatus[n.id] = 'skipped'
       }
       completeNodeOutputs(n, outputSubjects)
+      drainVerbose(n, 'cancelled')
     }
     emitProgress({ status: 'cancelled', currentNodeId: null, currentNodeName: null }, true)
     return { status: 'cancelled' }

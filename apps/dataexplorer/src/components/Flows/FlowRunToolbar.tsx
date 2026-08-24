@@ -13,10 +13,12 @@ import {
 } from '@4d/ui'
 import {
   ChevronDown,
+  ChevronsDownUp,
   CircleDot,
   CircleOff,
   Eraser,
   FlaskConical,
+  ListTree,
   ListX,
   LocateFixed,
   MoreHorizontal,
@@ -58,8 +60,11 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
   const clearLogsBeforeRun = useFlowsStore((s) => s.clearLogsBeforeRun)
   const setClearLogsBeforeRun = useFlowsStore((s) => s.setClearLogsBeforeRun)
   const clearLogs = useFlowsStore((s) => s.clearLogs)
+  const collapseLogs = useFlowsStore((s) => s.collapseLogs)
   const clearAiChat = useFlowsStore((s) => s.clearAiChat)
   const clearLabel = tab === 'ai' ? t('flows.clearAiChat') : t('flows.clearLogs')
+  const collapseLabel = t('flows.collapseLogs')
+  const hasLogs = Boolean(run?.log?.length)
   const onClear = () => {
     if (tab === 'ai') clearAiChat()
     else clearLogs()
@@ -152,6 +157,28 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
     </DropdownMenuItem>
   )
 
+  const verboseMenuItem = (
+    <DropdownMenuItem
+      className={mobile ? mobileMenuItemClass() : undefined}
+      disabled={!canRunLocal}
+      onSelect={() => runSelected(undefined, { verbose: true })}
+    >
+      <ListTree className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+      {t('flows.verbose')}
+    </DropdownMenuItem>
+  )
+
+  const dryRunVerboseMenuItem = (
+    <DropdownMenuItem
+      className={mobile ? mobileMenuItemClass() : undefined}
+      disabled={!canRunLocal}
+      onSelect={() => runSelected(undefined, { dryRun: true, verbose: true })}
+    >
+      <ListTree className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+      {`${t('flows.verbose')} · ${t('flows.dryRun')}`}
+    </DropdownMenuItem>
+  )
+
   const startSplit =
     canStart && !mobile ? (
       <div className="inline-flex">
@@ -184,6 +211,8 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" side="bottom">
             {dryRunMenuItem}
+            {verboseMenuItem}
+            {dryRunVerboseMenuItem}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -216,10 +245,22 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
             {...mobileMenuCollisionProps}
           >
             {canStart ? dryRunMenuItem : null}
+            {canStart ? verboseMenuItem : null}
+            {canStart ? dryRunVerboseMenuItem : null}
             {canStart ? (
               <DropdownMenuItem className={mobileMenuItemClass()} disabled>
                 <Server className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
                 {t('flows.runOnServerComingSoon')}
+              </DropdownMenuItem>
+            ) : null}
+            {tab !== 'ai' ? (
+              <DropdownMenuItem
+                className={mobileMenuItemClass()}
+                disabled={!hasLogs}
+                onSelect={() => collapseLogs()}
+              >
+                <ChevronsDownUp className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                {collapseLabel}
               </DropdownMenuItem>
             ) : null}
             <DropdownMenuItem className={mobileMenuItemClass()} onSelect={onClear}>
@@ -308,6 +349,24 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
           </TooltipTrigger>
           <TooltipContent side="bottom">{t('flows.runOnServerComingSoon')}</TooltipContent>
         </Tooltip>
+        {tab !== 'ai' ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                size="xs"
+                variant="ghost"
+                className={cn(ICON_BTN, 'text-muted-foreground hover:text-foreground')}
+                aria-label={collapseLabel}
+                disabled={!hasLogs}
+                onClick={() => collapseLogs()}
+              >
+                <ChevronsDownUp />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">{collapseLabel}</TooltipContent>
+          </Tooltip>
+        ) : null}
         <Tooltip>
           <TooltipTrigger asChild>
             <Button

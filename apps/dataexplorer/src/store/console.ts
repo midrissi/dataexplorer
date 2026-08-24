@@ -1,6 +1,11 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { clampLogRetentionLimit, getActiveConsoleLimit } from '~/lib/log-retention'
+import { ALL_CONSOLE_FILTERS, CONSOLE_LOG_LEVELS } from '~/lib/console-filter'
+import {
+  clampLogRetentionLimit,
+  getActiveConsoleLimit,
+  retainLastLogEntries,
+} from '~/lib/log-retention'
 
 export type ConsoleLogLevel = 'log' | 'info' | 'warn' | 'error' | 'network' | 'file'
 export type ConsoleFilter = 'all' | ConsoleLogLevel
@@ -56,7 +61,8 @@ type NewConsoleEntry = Omit<ConsoleEntry, 'id' | 'timestamp'> &
 
 type ConsoleState = {
   entries: ConsoleEntry[]
-  filter: ConsoleFilter
+  /** Visible log levels. Empty shows none; all six is “All logs”. */
+  filters: ConsoleLogLevel[]
   /** Running count of `error` rows (avoids scanning `entries` in the chrome). */
   errorCount: number
   /** Running count of `warn` rows. */
@@ -68,7 +74,7 @@ type ConsoleState = {
   updateFile: (id: string, patch: Partial<FileIoDetails>) => void
   remove: (id: string) => void
   clear: () => void
-  setFilter: (filter: ConsoleFilter) => void
+  setFilters: (filters: ConsoleLogLevel[]) => void
   setShowDecodedUrls: (showDecodedUrls: boolean) => void
 }
 
@@ -97,9 +103,10 @@ export { createEntryId }
 /** Trim in-memory console entries after the retention setting changes. */
 export function trimConsoleEntries(limit: number): void {
   const max = clampLogRetentionLimit(limit)
+  if (max === 0) return
   useConsoleStore.setState((state) => {
     if (state.entries.length <= max) return state
-    const entries = state.entries.slice(-max)
+    const entries = retainLastLogEntries(state.entries, max)
     return { entries, ...countsFromEntries(entries) }
   })
 }
@@ -108,20 +115,23 @@ export const useConsoleStore = create<ConsoleState>()(
   persist(
     (set) => ({
       entries: [],
-      filter: 'all',
+      filters: ALL_CONSOLE_FILTERS,
       errorCount: 0,
       warnCount: 0,
       showDecodedUrls: false,
       append: (entry) =>
         set((state) => {
-          const entries = [
-            ...state.entries,
-            {
-              ...entry,
-              id: entry.id ?? createEntryId(),
-              timestamp: entry.timestamp ?? Date.now(),
-            },
-          ].slice(-getActiveConsoleLimit())
+          const entries = retainLastLogEntries(
+            [
+              ...state.entries,
+              {
+                ...entry,
+                id: entry.id ?? createEntryId(),
+                timestamp: entry.timestamp ?? Date.now(),
+              },
+            ],
+            getActiveConsoleLimit()
+          )
           return { entries, ...countsFromEntries(entries) }
         }),
       updateNetwork: (id, patch) =>
@@ -154,14 +164,27 @@ export const useConsoleStore = create<ConsoleState>()(
           return { entries, ...countsFromEntries(entries) }
         }),
       clear: () => set({ entries: [], errorCount: 0, warnCount: 0 }),
-      setFilter: (filter) => set({ filter }),
+      setFilters: (filters) => set({ filters }),
       setShowDecodedUrls: (showDecodedUrls) => set({ showDecodedUrls }),
     }),
     {
       name: 'dataexplorer-console-prefs',
       partialize: (state) => ({
         showDecodedUrls: state.showDecodedUrls,
+        filters: state.filters,
       }),
+      merge: (persisted, current) => {
+        const stored = persisted as Partial<ConsoleState> | undefined
+        const known = new Set<string>(CONSOLE_LOG_LEVELS)
+        const filters = Array.isArray(stored?.filters)
+          ? stored.filters.filter((level): level is ConsoleLogLevel => known.has(level))
+          : ALL_CONSOLE_FILTERS
+        return {
+          ...current,
+          ...stored,
+          filters,
+        }
+      },
     }
   )
 )

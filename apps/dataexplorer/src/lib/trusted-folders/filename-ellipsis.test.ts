@@ -23,9 +23,13 @@ describe('ellipsizeMiddle', () => {
 })
 
 describe('wrapFilenameTwoLines', () => {
-  it('leaves names that fit on two lines alone', () => {
+  it('keeps short names on one line and wraps at the line width', () => {
     expect(wrapFilenameTwoLines('car.png', 12)).toBe('car.png')
-    expect(wrapFilenameTwoLines('shutterstock_62.png', 12)).toBe('shutterstock_62.png')
+    expect(wrapFilenameTwoLines('shutterstock_62.png', 12)).toBe('shutterstock\n_62.png')
+  })
+
+  it('keeps the extension on the second line instead of splitting it', () => {
+    expect(wrapFilenameTwoLines('MTk0NDcuanBn.jpg', 15)).toBe('MTk0NDcuanBn\n.jpg')
   })
 
   it('puts overflow on a second line with a middle ellipsis', () => {

@@ -26,8 +26,14 @@ export function ellipsizeMiddle(text: string, maxChars: number, ellipsis = ELLIP
  */
 export function wrapFilenameTwoLines(name: string, charsPerLine: number): string {
   const n = Math.max(4, charsPerLine)
-  if (name.length <= n * 2) return name
-  const line1 = name.slice(0, n)
-  const rest = name.slice(n)
-  return `${line1}\n${ellipsizeMiddle(rest, n)}`
+  if (name.length <= n) return name
+  const lastDot = name.lastIndexOf('.')
+  let breakAt = n
+  // Do not orphan the last letters of `.jpg` onto their own line.
+  if (lastDot > 0 && breakAt > lastDot && breakAt < name.length) {
+    breakAt = lastDot
+  }
+  const rest = name.slice(breakAt)
+  if (rest.length <= n) return `${name.slice(0, breakAt)}\n${rest}`
+  return `${name.slice(0, n)}\n${ellipsizeMiddle(name.slice(n), n)}`
 }

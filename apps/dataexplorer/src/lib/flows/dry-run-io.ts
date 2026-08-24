@@ -26,6 +26,13 @@ const MAX_SCALAR_KEYS = 16
 /** Keep a bounded window in shadow so VeryBig dry-run does not retain every stub. */
 export const DRY_RUN_SHADOW_CAP = 5000
 
+export type DryRunClassCounts = {
+  create: number
+  update: number
+  delete: number
+  csv: number
+}
+
 export type DryRunTotals = {
   create: number
   update: number
@@ -33,6 +40,10 @@ export type DryRunTotals = {
   method: number
   http: number
   csv: number
+  byDataClass: Record<string, DryRunClassCounts>
+  methods: Record<string, number>
+  httpCalls: Record<string, number>
+  csvFiles: Record<string, number>
 }
 
 export type DryRunLogFn = (message: string, data?: unknown) => void
@@ -91,7 +102,66 @@ export class DryRunShadow {
 }
 
 export function emptyDryRunTotals(): DryRunTotals {
-  return { create: 0, update: 0, delete: 0, method: 0, http: 0, csv: 0 }
+  return {
+    create: 0,
+    update: 0,
+    delete: 0,
+    method: 0,
+    http: 0,
+    csv: 0,
+    byDataClass: {},
+    methods: {},
+    httpCalls: {},
+    csvFiles: {},
+  }
+}
+
+function emptyClassCounts(): DryRunClassCounts {
+  return { create: 0, update: 0, delete: 0, csv: 0 }
+}
+
+function bumpNamed(map: Record<string, number>, key: string, n: number): void {
+  const name = key.trim()
+  if (!name || n <= 0) return
+  map[name] = (map[name] ?? 0) + n
+}
+
+function bumpClass(
+  totals: DryRunTotals,
+  dataClass: string,
+  op: keyof DryRunClassCounts,
+  n: number
+): void {
+  const name = dataClass.trim()
+  if (!name || n <= 0) return
+  const row = totals.byDataClass[name] ?? emptyClassCounts()
+  row[op] += n
+  totals.byDataClass[name] = row
+}
+
+const RECORD_ACTIONS = [
+  'create',
+  'update',
+  'delete',
+  'csv',
+] as const satisfies readonly (keyof DryRunClassCounts)[]
+
+/** Nested counts for the collapsible Summary log row (omits empty groups). */
+export function dryRunSummaryDetails(totals: DryRunTotals): Record<string, unknown> | null {
+  const records: Record<string, Record<string, number>> = {}
+  for (const op of RECORD_ACTIONS) {
+    const byClass: Record<string, number> = {}
+    for (const [name, row] of Object.entries(totals.byDataClass)) {
+      if (row[op]) byClass[name] = row[op]
+    }
+    if (Object.keys(byClass).length > 0) records[op] = byClass
+  }
+  const details: Record<string, unknown> = {}
+  if (Object.keys(records).length > 0) details.records = records
+  if (Object.keys(totals.csvFiles).length > 0) details.csv = { ...totals.csvFiles }
+  if (Object.keys(totals.methods).length > 0) details.methods = { ...totals.methods }
+  if (Object.keys(totals.httpCalls).length > 0) details.http = { ...totals.httpCalls }
+  return Object.keys(details).length > 0 ? details : null
 }
 
 export function formatDryRunSummary(totals: DryRunTotals): string {
@@ -316,6 +386,8 @@ export async function handleDryRunIo(
           }
           const n = Number(item.count) || asEntitiesFromUnknown(item).length
           totals.csv += n
+          bumpClass(totals, dc, 'csv', n)
+          bumpNamed(totals.csvFiles, String(item.file ?? dc), n)
           const preview = previewEntityRows(asEntitiesFromUnknown(item))
           log(
             `[dry-run] would import ${n} ${dc} from ${item.file ?? 'file'}`,
@@ -347,6 +419,7 @@ export async function handleDryRunIo(
         }
       }
       totals.create += reportedCount
+      bumpClass(totals, dataClass, 'create', reportedCount)
       log(
         `[dry-run] would create ${reportedCount} ${dataClass}`,
         dryRunLogData('create', {
@@ -374,6 +447,7 @@ export async function handleDryRunIo(
       const fields = isPlainRecord(payload.fields) ? payload.fields : {}
       if (!dataClass || !key) throw new Error('update requires dataClass and key')
       totals.update += 1
+      bumpClass(totals, dataClass, 'update', 1)
       if (shadow.has(dataClass)) {
         const next = shadow.get(dataClass).map((row) => {
           const rowKey = String(row.__KEY ?? row.ID ?? row.id ?? '')
@@ -422,7 +496,10 @@ export async function handleDryRunIo(
         } else if (countEntities && mode !== 'entitySet') {
           count = await countEntities(dataClass, mode === 'query' ? filter : undefined)
         }
-        if (count != null) totals.delete += count
+        if (count != null) {
+          totals.delete += count
+          bumpClass(totals, dataClass, 'delete', count)
+        }
         shadow.set(dataClass, [])
         log(
           `[dry-run] would delete ${count ?? '?'} ${dataClass}`,
@@ -466,6 +543,7 @@ export async function handleDryRunIo(
       const methodName = String(payload.methodName ?? '')
       const target = String(payload.singletonName ?? payload.dataClass ?? payload.key ?? '')
       const label = [target, methodName].filter(Boolean).join('.')
+      bumpNamed(totals.methods, label || methodName || 'method', 1)
       log(
         `[dry-run] would call ${label} (side effects unknown)`,
         dryRunLogData('method', {
@@ -486,6 +564,7 @@ export async function handleDryRunIo(
       totals.http += 1
       const method = String(payload.method ?? 'GET')
       const path = String(payload.path ?? payload.url ?? '')
+      bumpNamed(totals.httpCalls, `${method} ${path}`.trim(), 1)
       log(`[dry-run] would ${method} ${path} (not sent)`, dryRunLogData('http', { method, path }))
       return {
         id,

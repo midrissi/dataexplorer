@@ -73,6 +73,10 @@ function slimValue(value: unknown, depth: number): unknown {
 }
 
 /** Copy of nodeOutputs safe to put in Zustand / postMessage (counts + small samples). */
+export function slimUnknown(value: unknown): unknown {
+  return slimValue(value, 0)
+}
+
 export function slimNodeOutputs(nodeOutputs: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   for (const [id, value] of Object.entries(nodeOutputs)) {
@@ -104,6 +108,7 @@ const PROGRESS_KEYS = [
   'error',
   'nodeOutputs',
   'dryRun',
+  'verbose',
 ] as const
 
 /** Fields posted from the flow worker for the status chip / canvas (no log, item, or env). */

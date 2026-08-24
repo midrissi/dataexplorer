@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'bun:test'
 import {
   clampDesktopZoom,
+  createDesktopWheelZoomGestureState,
+  DESKTOP_WHEEL_ZOOM_GESTURE_IDLE_MS,
   DESKTOP_ZOOM_DEFAULT,
   DESKTOP_ZOOM_MAX,
   DESKTOP_ZOOM_MIN,
@@ -73,5 +75,48 @@ describe('desktop zoom', () => {
     expect(desktopZoomActionFromWheel({ ...mod, deltaY: 40 })).toBe('out')
     expect(desktopZoomActionFromWheel({ ...mod, deltaY: 0 })).toBe(null)
     expect(desktopZoomActionFromWheel({ ...mod, deltaY: -40, altKey: true })).toBe(null)
+  })
+
+  it('does not zoom when ⌘ is pressed during an already-running scroll gesture', () => {
+    const gesture = createDesktopWheelZoomGestureState()
+    const base = { ctrlKey: false, altKey: false, deltaY: 40 }
+    expect(desktopZoomActionFromWheel({ ...base, metaKey: false, timeStamp: 1000 }, gesture)).toBe(
+      null
+    )
+    expect(desktopZoomActionFromWheel({ ...base, metaKey: true, timeStamp: 1016 }, gesture)).toBe(
+      null
+    )
+    expect(desktopZoomActionFromWheel({ ...base, metaKey: true, timeStamp: 1200 }, gesture)).toBe(
+      null
+    )
+  })
+
+  it('zooms when the wheel gesture starts with ⌘ held', () => {
+    const gesture = createDesktopWheelZoomGestureState()
+    const cmd = { metaKey: true, ctrlKey: false, altKey: false, deltaY: -40 }
+    expect(desktopZoomActionFromWheel({ ...cmd, timeStamp: 1000 }, gesture)).toBe('in')
+    expect(desktopZoomActionFromWheel({ ...cmd, timeStamp: 1016 }, gesture)).toBe('in')
+  })
+
+  it('allows a new ⌘+wheel zoom after the previous scroll gesture has idled', () => {
+    const gesture = createDesktopWheelZoomGestureState()
+    expect(
+      desktopZoomActionFromWheel(
+        { deltaY: 40, metaKey: false, ctrlKey: false, altKey: false, timeStamp: 1000 },
+        gesture
+      )
+    ).toBe(null)
+    expect(
+      desktopZoomActionFromWheel(
+        {
+          deltaY: -40,
+          metaKey: true,
+          ctrlKey: false,
+          altKey: false,
+          timeStamp: 1000 + DESKTOP_WHEEL_ZOOM_GESTURE_IDLE_MS + 1,
+        },
+        gesture
+      )
+    ).toBe('in')
   })
 })

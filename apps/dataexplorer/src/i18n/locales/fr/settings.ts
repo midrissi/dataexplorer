@@ -176,10 +176,10 @@ export const settings = {
     misc: 'Divers',
     flowLogsLimit: 'Limite des logs de flux',
     flowLogsLimitHelp:
-      'Conserver les N dernières entrées de l’onglet Log des flux entre les exécutions. Les plus anciennes sont abandonnées.',
+      'Conserver les N dernières entrées de l’onglet Log des flux entre les exécutions. Les plus anciennes sont abandonnées. 0 = aucune limite ; vous pouvez toujours vider le journal vous-même.',
     consoleLimit: 'Limite de la console',
     consoleLimitHelp:
-      'Conserver les N dernières entrées du panneau Console. Les plus anciennes sont abandonnées.',
+      'Conserver les N dernières entrées du panneau Console. Les plus anciennes sont abandonnées. 0 = aucune limite ; vous pouvez toujours vider le journal vous-même.',
     createEntitiesBatchSize: 'Taille des lots de création',
     createEntitiesBatchSizeHelp:
       'Nombre d’enregistrements envoyés par appel REST de création sans champs image ou blob (1–2000).',

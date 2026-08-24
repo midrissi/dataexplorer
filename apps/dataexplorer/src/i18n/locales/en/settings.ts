@@ -172,9 +172,10 @@ export const settings = {
     misc: 'Misc',
     flowLogsLimit: 'Flow logs limit',
     flowLogsLimitHelp:
-      'Keep the last N entries in the Flows Log tab across runs. Older entries are dropped.',
+      'Keep the last N entries in the Flows Log tab across runs. Older entries are dropped. 0 means unlimited; you can still clear the log yourself.',
     consoleLimit: 'Console limit',
-    consoleLimitHelp: 'Keep the last N entries in the Console panel. Older entries are dropped.',
+    consoleLimitHelp:
+      'Keep the last N entries in the Console panel. Older entries are dropped. 0 means unlimited; you can still clear the log yourself.',
     createEntitiesBatchSize: 'Create batch size',
     createEntitiesBatchSizeHelp:
       'Records sent in each REST create call when the dataclass has no image or blob fields (1–2000).',

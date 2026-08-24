@@ -29,6 +29,7 @@ import { TooltipProvider, useConfirm } from '@4d/ui'
 import { type DragEvent, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from '~/i18n'
 import { isAssistantLlmConfigured } from '~/lib/assistant-llm-configured'
+import { isExecutableFlowNodeType } from '~/lib/flows/blocks'
 import {
   createFlowNode,
   decodeFlowNodeDragType,
@@ -646,6 +647,8 @@ function FlowCanvasInner({
 
   const patchNodeData = useCallback(
     (nodeId: string, patch: Partial<Pick<FlowCanvasNodeData, 'disabled' | 'breakpoint'>>) => {
+      const existing = documentRef.current.nodes.find((n) => n.id === nodeId)
+      if (existing && !isExecutableFlowNodeType(existing.type)) return
       setNodes((nds) => {
         const next = nds.map((n) =>
           n.id === nodeId ? { ...n, data: { ...(n.data as FlowCanvasNodeData), ...patch } } : n

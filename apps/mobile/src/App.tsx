@@ -5,6 +5,7 @@ import { AppBrandIcon } from '~/components/AppBrandIcon'
 import { useTranslation } from '~/i18n'
 import { reconfigureClient } from '~/lib/api'
 import { registerDownloadBytes } from '~/lib/download-bytes'
+import { bindExternalLinkClicks } from '~/lib/open-external-url'
 import {
   importHttpJarCookiesIfNeeded,
   registerConnectionStoreAPI,
@@ -66,6 +67,8 @@ export function MobileApp() {
       window.removeEventListener('resize', apply)
     }
   }, [])
+
+  useEffect(() => bindExternalLinkClicks(), [])
 
   const connectToServer = useCallback((connection: ConnectionConfig) => {
     setLastConnection(connection)

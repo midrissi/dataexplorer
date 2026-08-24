@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "44f2cd18-1801-45e2-8a61-c4da9161f69d",
-  "name": "Demo data",
+  "name": "Data Generator",
   "description": "Purge, import catalog CSVs from trusted folder dataInit, then mirror dataInitSingleton.generate (people, photos, agencies, cars, bookings) via REST.",
   "tags": ["template", "seed", "demo", "rest", "csv", "trusted-folders", "operators"],
   "nodes": [
@@ -10,7 +10,7 @@
       "type": "manual",
       "position": {
         "x": 32,
-        "y": 1678
+        "y": 1864
       },
       "data": {
         "name": "Start",
@@ -54,7 +54,7 @@
       "type": "evaluate",
       "position": {
         "x": 372,
-        "y": 1678
+        "y": 1864
       },
       "data": {
         "name": "Resolve size",
@@ -84,7 +84,7 @@
       "type": "set",
       "position": {
         "x": 712,
-        "y": 1678
+        "y": 1864
       },
       "data": {
         "name": "Counts",
@@ -142,7 +142,7 @@
       "type": "purge",
       "position": {
         "x": 1052,
-        "y": 1345
+        "y": 1531
       },
       "data": {
         "name": "Purge all",
@@ -269,7 +269,7 @@
       "type": "csv",
       "position": {
         "x": 1392,
-        "y": 1143
+        "y": 1329
       },
       "data": {
         "name": "Import catalog CSVs",
@@ -413,72 +413,11 @@
       }
     },
     {
-      "id": "joinCatalog",
-      "type": "opForkJoin",
-      "position": {
-        "x": 1842,
-        "y": 1174
-      },
-      "data": {
-        "name": "Join catalog imports",
-        "notes": "forkJoin every CSV port before generating people.",
-        "disabled": false,
-        "breakpoint": false,
-        "inputs": [
-          {
-            "name": "in"
-          },
-          {
-            "name": "in2"
-          },
-          {
-            "name": "in3"
-          },
-          {
-            "name": "in4"
-          },
-          {
-            "name": "in5"
-          },
-          {
-            "name": "in6"
-          },
-          {
-            "name": "in7"
-          },
-          {
-            "name": "in8"
-          },
-          {
-            "name": "in9"
-          },
-          {
-            "name": "in10"
-          },
-          {
-            "name": "in11"
-          },
-          {
-            "name": "in12"
-          }
-        ],
-        "outputs": [
-          {
-            "name": "stdout"
-          },
-          {
-            "name": "error"
-          }
-        ],
-        "config": {}
-      }
-    },
-    {
       "id": "genCustomers",
       "type": "generate",
       "position": {
-        "x": 2182,
-        "y": 1449
+        "x": 1732,
+        "y": 1490
       },
       "data": {
         "name": "Generate customers",
@@ -515,8 +454,8 @@
       "id": "genEmployees",
       "type": "generate",
       "position": {
-        "x": 2182,
-        "y": 1241
+        "x": 1732,
+        "y": 1282
       },
       "data": {
         "name": "Generate employees",
@@ -554,8 +493,8 @@
       "id": "joinPeople",
       "type": "opForkJoin",
       "position": {
-        "x": 2522,
-        "y": 1241
+        "x": 2072,
+        "y": 1282
       },
       "data": {
         "name": "Join people",
@@ -585,8 +524,8 @@
       "id": "listPhotoDeps",
       "type": "query",
       "position": {
-        "x": 2862,
-        "y": 1241
+        "x": 2412,
+        "y": 1282
       },
       "data": {
         "name": "List photo targets",
@@ -633,8 +572,8 @@
       "id": "joinPhotoDeps",
       "type": "opForkJoin",
       "position": {
-        "x": 3202,
-        "y": 1140
+        "x": 2752,
+        "y": 1181
       },
       "data": {
         "name": "Join photo targets",
@@ -663,8 +602,8 @@
       "id": "buildCatalogPhotos",
       "type": "evaluate",
       "position": {
-        "x": 3542,
-        "y": 1140
+        "x": 3092,
+        "y": 1181
       },
       "data": {
         "name": "Build catalog photos",
@@ -693,8 +632,8 @@
       "id": "applyColorPhotos",
       "type": "create",
       "position": {
-        "x": 3882,
-        "y": 1294
+        "x": 3432,
+        "y": 1335
       },
       "data": {
         "name": "Load color photos",
@@ -725,8 +664,8 @@
       "id": "applyOptionPhotos",
       "type": "create",
       "position": {
-        "x": 3882,
-        "y": 1086
+        "x": 3432,
+        "y": 1127
       },
       "data": {
         "name": "Load option photos",
@@ -757,8 +696,8 @@
       "id": "joinPhotos",
       "type": "opForkJoin",
       "position": {
-        "x": 4222,
-        "y": 1086
+        "x": 3772,
+        "y": 1127
       },
       "data": {
         "name": "Join photo loads",
@@ -787,8 +726,8 @@
       "id": "listAgencyDeps",
       "type": "query",
       "position": {
-        "x": 4562,
-        "y": 1086
+        "x": 4112,
+        "y": 1127
       },
       "data": {
         "name": "List agencies + employees",
@@ -835,8 +774,8 @@
       "id": "joinAgencyDeps",
       "type": "opForkJoin",
       "position": {
-        "x": 4902,
-        "y": 985
+        "x": 4452,
+        "y": 1026
       },
       "data": {
         "name": "Join agency deps",
@@ -865,8 +804,8 @@
       "id": "buildAgencyManagers",
       "type": "evaluate",
       "position": {
-        "x": 5242,
-        "y": 985
+        "x": 4792,
+        "y": 1026
       },
       "data": {
         "name": "Build agency managers",
@@ -894,8 +833,8 @@
       "id": "updateAgencies",
       "type": "create",
       "position": {
-        "x": 5582,
-        "y": 985
+        "x": 5132,
+        "y": 1026
       },
       "data": {
         "name": "Update agencies",
@@ -926,8 +865,8 @@
       "id": "listEmpInfoDeps",
       "type": "query",
       "position": {
-        "x": 5922,
-        "y": 985
+        "x": 5472,
+        "y": 1026
       },
       "data": {
         "name": "List emp info deps",
@@ -974,8 +913,8 @@
       "id": "joinEmpInfoDeps",
       "type": "opForkJoin",
       "position": {
-        "x": 6262,
-        "y": 830
+        "x": 5812,
+        "y": 871
       },
       "data": {
         "name": "Join emp info deps",
@@ -1004,8 +943,8 @@
       "id": "buildEmployeeInfos",
       "type": "evaluate",
       "position": {
-        "x": 6602,
-        "y": 830
+        "x": 6152,
+        "y": 871
       },
       "data": {
         "name": "Build employee infos",
@@ -1034,8 +973,8 @@
       "id": "updateEmployees",
       "type": "create",
       "position": {
-        "x": 6942,
-        "y": 830
+        "x": 6492,
+        "y": 871
       },
       "data": {
         "name": "Update employees",
@@ -1066,8 +1005,8 @@
       "id": "listCarDeps",
       "type": "query",
       "position": {
-        "x": 7282,
-        "y": 721
+        "x": 6832,
+        "y": 762
       },
       "data": {
         "name": "List car deps",
@@ -1123,8 +1062,8 @@
       "id": "joinCarDeps",
       "type": "opForkJoin",
       "position": {
-        "x": 7642,
-        "y": 713
+        "x": 7192,
+        "y": 754
       },
       "data": {
         "name": "Join car deps",
@@ -1157,8 +1096,8 @@
       "id": "buildCars",
       "type": "evaluate",
       "position": {
-        "x": 7982,
-        "y": 713
+        "x": 7532,
+        "y": 754
       },
       "data": {
         "name": "Build cars",
@@ -1187,8 +1126,8 @@
       "id": "createCars",
       "type": "create",
       "position": {
-        "x": 8322,
-        "y": 713
+        "x": 7872,
+        "y": 754
       },
       "data": {
         "name": "Create cars",
@@ -1219,8 +1158,8 @@
       "id": "listBookingDeps",
       "type": "query",
       "position": {
-        "x": 8662,
-        "y": 558
+        "x": 8212,
+        "y": 599
       },
       "data": {
         "name": "List booking deps",
@@ -1317,8 +1256,8 @@
       "id": "joinBookingDeps",
       "type": "opForkJoin",
       "position": {
-        "x": 9062,
-        "y": 554
+        "x": 8612,
+        "y": 595
       },
       "data": {
         "name": "Join booking deps",
@@ -1363,8 +1302,8 @@
       "id": "emitCars",
       "type": "evaluate",
       "position": {
-        "x": 9402,
-        "y": 736
+        "x": 8952,
+        "y": 777
       },
       "data": {
         "name": "Cars to book",
@@ -1393,8 +1332,8 @@
       "id": "forCars",
       "type": "for",
       "position": {
-        "x": 9742,
-        "y": 736
+        "x": 9292,
+        "y": 777
       },
       "data": {
         "name": "For car pages",
@@ -1433,8 +1372,8 @@
       "id": "pairBatch",
       "type": "opWithLatestFrom",
       "position": {
-        "x": 10082,
-        "y": 601
+        "x": 9632,
+        "y": 642
       },
       "data": {
         "name": "Pair cars + catalogs",
@@ -1464,8 +1403,8 @@
       "id": "buildBookings",
       "type": "evaluate",
       "position": {
-        "x": 10422,
-        "y": 601
+        "x": 9972,
+        "y": 642
       },
       "data": {
         "name": "Build bookings",
@@ -1494,8 +1433,8 @@
       "id": "createReservations",
       "type": "create",
       "position": {
-        "x": 10762,
-        "y": 601
+        "x": 10312,
+        "y": 642
       },
       "data": {
         "name": "Create reservations",
@@ -1526,8 +1465,8 @@
       "id": "linkCreated",
       "type": "opWithLatestFrom",
       "position": {
-        "x": 11102,
-        "y": 542
+        "x": 10652,
+        "y": 615
       },
       "data": {
         "name": "Pair plan + created",
@@ -1557,8 +1496,8 @@
       "id": "linkOptions",
       "type": "evaluate",
       "position": {
-        "x": 11442,
-        "y": 542
+        "x": 10992,
+        "y": 615
       },
       "data": {
         "name": "Link options + inventories",
@@ -1586,8 +1525,8 @@
       "id": "createChosenOptions",
       "type": "create",
       "position": {
-        "x": 11782,
-        "y": 696
+        "x": 11332,
+        "y": 860
       },
       "data": {
         "name": "Create chosen options",
@@ -1618,8 +1557,8 @@
       "id": "createInventories",
       "type": "create",
       "position": {
-        "x": 11782,
-        "y": 488
+        "x": 11332,
+        "y": 652
       },
       "data": {
         "name": "Create inventories",
@@ -1650,8 +1589,8 @@
       "id": "joinCreates",
       "type": "opForkJoin",
       "position": {
-        "x": 12122,
-        "y": 642
+        "x": 11672,
+        "y": 652
       },
       "data": {
         "name": "Join option/inventory creates",
@@ -1680,7 +1619,7 @@
       "id": "pairDefects",
       "type": "opWithLatestFrom",
       "position": {
-        "x": 12462,
+        "x": 12012,
         "y": 588
       },
       "data": {
@@ -1711,7 +1650,7 @@
       "id": "buildDefects",
       "type": "evaluate",
       "position": {
-        "x": 12802,
+        "x": 12352,
         "y": 588
       },
       "data": {
@@ -1741,7 +1680,7 @@
       "id": "createDefects",
       "type": "create",
       "position": {
-        "x": 13142,
+        "x": 12692,
         "y": 588
       },
       "data": {
@@ -1773,7 +1712,7 @@
       "id": "tallySeed",
       "type": "evaluate",
       "position": {
-        "x": 13482,
+        "x": 13032,
         "y": 588
       },
       "data": {
@@ -1803,7 +1742,7 @@
       "id": "setTally",
       "type": "set",
       "position": {
-        "x": 13822,
+        "x": 13372,
         "y": 480
       },
       "data": {
@@ -1849,8 +1788,8 @@
       "id": "summary",
       "type": "evaluate",
       "position": {
-        "x": 10422,
-        "y": 796
+        "x": 9632,
+        "y": 837
       },
       "data": {
         "name": "Summary",
@@ -1878,8 +1817,8 @@
       "id": "timing",
       "type": "timing",
       "position": {
-        "x": 14162,
-        "y": 453
+        "x": 13712,
+        "y": 480
       },
       "data": {
         "name": "Timeline",
@@ -1910,8 +1849,8 @@
       "id": "done",
       "type": "log",
       "position": {
-        "x": 10782,
-        "y": 796
+        "x": 9972,
+        "y": 837
       },
       "data": {
         "name": "Done",
@@ -1940,8 +1879,8 @@
       "id": "end",
       "type": "end",
       "position": {
-        "x": 14502,
-        "y": 453
+        "x": 14052,
+        "y": 480
       },
       "data": {
         "name": "End",
@@ -1984,104 +1923,6 @@
       "source": "purgeAll",
       "target": "csvCatalog",
       "sourceHandle": "CategoryAgency",
-      "targetHandle": "in"
-    },
-    {
-      "id": "e4c0",
-      "source": "csvCatalog",
-      "target": "joinCatalog",
-      "sourceHandle": "CategoryAgency",
-      "targetHandle": "in"
-    },
-    {
-      "id": "e4c1",
-      "source": "csvCatalog",
-      "target": "joinCatalog",
-      "sourceHandle": "Region",
-      "targetHandle": "in2"
-    },
-    {
-      "id": "e4c2",
-      "source": "csvCatalog",
-      "target": "joinCatalog",
-      "sourceHandle": "Department",
-      "targetHandle": "in3"
-    },
-    {
-      "id": "e4c3",
-      "source": "csvCatalog",
-      "target": "joinCatalog",
-      "sourceHandle": "Agency",
-      "targetHandle": "in4"
-    },
-    {
-      "id": "e4c4",
-      "source": "csvCatalog",
-      "target": "joinCatalog",
-      "sourceHandle": "CategoryCar",
-      "targetHandle": "in5"
-    },
-    {
-      "id": "e4c5",
-      "source": "csvCatalog",
-      "target": "joinCatalog",
-      "sourceHandle": "DefectCategory",
-      "targetHandle": "in6"
-    },
-    {
-      "id": "e4c6",
-      "source": "csvCatalog",
-      "target": "joinCatalog",
-      "sourceHandle": "DefectiveElement",
-      "targetHandle": "in7"
-    },
-    {
-      "id": "e4c7",
-      "source": "csvCatalog",
-      "target": "joinCatalog",
-      "sourceHandle": "OptionCategory",
-      "targetHandle": "in8"
-    },
-    {
-      "id": "e4c8",
-      "source": "csvCatalog",
-      "target": "joinCatalog",
-      "sourceHandle": "Status",
-      "targetHandle": "in9"
-    },
-    {
-      "id": "e4c9",
-      "source": "csvCatalog",
-      "target": "joinCatalog",
-      "sourceHandle": "OptionAvailable",
-      "targetHandle": "in10"
-    },
-    {
-      "id": "e4c10",
-      "source": "csvCatalog",
-      "target": "joinCatalog",
-      "sourceHandle": "Color",
-      "targetHandle": "in11"
-    },
-    {
-      "id": "e4c11",
-      "source": "csvCatalog",
-      "target": "joinCatalog",
-      "sourceHandle": "CarModel",
-      "targetHandle": "in12"
-    },
-    {
-      "id": "e4j",
-      "source": "joinCatalog",
-      "target": "genCustomers",
-      "sourceHandle": "stdout",
-      "targetHandle": "in"
-    },
-    {
-      "id": "e4k",
-      "source": "joinCatalog",
-      "target": "genEmployees",
-      "sourceHandle": "stdout",
       "targetHandle": "in"
     },
     {
@@ -2482,12 +2323,26 @@
       "target": "timing",
       "sourceHandle": "stdout",
       "targetHandle": "in"
+    },
+    {
+      "id": "xy-edge__csvCatalogCategoryAgency-genEmployeesin",
+      "source": "csvCatalog",
+      "target": "genEmployees",
+      "sourceHandle": "CategoryAgency",
+      "targetHandle": "in"
+    },
+    {
+      "id": "xy-edge__csvCatalogCategoryAgency-genCustomersin",
+      "source": "csvCatalog",
+      "target": "genCustomers",
+      "sourceHandle": "CategoryAgency",
+      "targetHandle": "in"
     }
   ],
   "viewport": {
-    "x": -37.90000000000009,
-    "y": 383.4,
-    "zoom": 0.2
+    "x": 75.93842005301269,
+    "y": -579.7976280793478,
+    "zoom": 0.5617779502951991
   },
   "variables": [
     {
@@ -2501,5 +2356,5 @@
       "secret": false
     }
   ],
-  "updatedAt": "2026-08-23T17:46:16.958Z"
+  "updatedAt": "2026-08-24T00:44:58.364Z"
 }

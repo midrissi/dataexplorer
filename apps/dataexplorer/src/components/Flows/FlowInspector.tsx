@@ -25,7 +25,7 @@ import { TrustedFileTemplateField } from '~/components/TrustedFolders/TrustedFil
 import { useTranslation } from '~/i18n'
 import { entityFormRecordsEqual } from '~/lib/entity-form-field-mode'
 import { EVALUATE_EXTRALIB } from '~/lib/flows'
-import { getFlowBlock } from '~/lib/flows/blocks'
+import { getFlowBlock, isExecutableFlowNodeType } from '~/lib/flows/blocks'
 import { csvOutputPorts } from '~/lib/flows/csv-config'
 import { duplicateFlowNode } from '~/lib/flows/duplicate-node'
 import { FLOW_NODE_ACCENT, FLOW_NODE_ICONS, flowNodeTypeLabelKey } from '~/lib/flows/node-meta'
@@ -442,28 +442,34 @@ export function FlowInspector({
         />
       </FlowInspectorField>
 
-      <div className={cn('grid grid-cols-2 gap-x-3 gap-y-1', mobile && 'gap-y-2')}>
-        <div className={cn('flex items-center justify-between gap-2 py-0.5', mobile && 'min-h-11')}>
-          <span className="text-[11px]" id={`flow-node-disabled-${node.id}`}>
-            {t('flows.disabled')}
-          </span>
-          <Switch
-            checked={Boolean(node.data.disabled)}
-            onCheckedChange={(v) => patchData({ disabled: v })}
-            aria-labelledby={`flow-node-disabled-${node.id}`}
-          />
+      {isExecutableFlowNodeType(node.type) ? (
+        <div className={cn('grid grid-cols-2 gap-x-3 gap-y-1', mobile && 'gap-y-2')}>
+          <div
+            className={cn('flex items-center justify-between gap-2 py-0.5', mobile && 'min-h-11')}
+          >
+            <span className="text-[11px]" id={`flow-node-disabled-${node.id}`}>
+              {t('flows.disabled')}
+            </span>
+            <Switch
+              checked={Boolean(node.data.disabled)}
+              onCheckedChange={(v) => patchData({ disabled: v })}
+              aria-labelledby={`flow-node-disabled-${node.id}`}
+            />
+          </div>
+          <div
+            className={cn('flex items-center justify-between gap-2 py-0.5', mobile && 'min-h-11')}
+          >
+            <span className="text-[11px]" id={`flow-node-breakpoint-${node.id}`}>
+              {t('flows.breakpoint')}
+            </span>
+            <Switch
+              checked={Boolean(node.data.breakpoint)}
+              onCheckedChange={(v) => patchData({ breakpoint: v })}
+              aria-labelledby={`flow-node-breakpoint-${node.id}`}
+            />
+          </div>
         </div>
-        <div className={cn('flex items-center justify-between gap-2 py-0.5', mobile && 'min-h-11')}>
-          <span className="text-[11px]" id={`flow-node-breakpoint-${node.id}`}>
-            {t('flows.breakpoint')}
-          </span>
-          <Switch
-            checked={Boolean(node.data.breakpoint)}
-            onCheckedChange={(v) => patchData({ breakpoint: v })}
-            aria-labelledby={`flow-node-breakpoint-${node.id}`}
-          />
-        </div>
-      </div>
+      ) : null}
 
       {node.type !== 'manual' && node.type !== 'end' ? (
         <Button

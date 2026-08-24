@@ -203,9 +203,13 @@ describe('store/settings', () => {
 
     it('setFlowLogsLimit and setConsoleLimit clamp retention', () => {
       useSettingsStore.getState().setFlowLogsLimit(5)
-      expect(useSettingsStore.getState().flowLogsLimit).toBe(10)
+      expect(useSettingsStore.getState().flowLogsLimit).toBe(5)
       useSettingsStore.getState().setConsoleLimit(5000)
       expect(useSettingsStore.getState().consoleLimit).toBe(2000)
+      useSettingsStore.getState().setConsoleLimit(0)
+      expect(useSettingsStore.getState().consoleLimit).toBe(0)
+      useSettingsStore.getState().setFlowLogsLimit(0)
+      expect(useSettingsStore.getState().flowLogsLimit).toBe(0)
       useSettingsStore.getState().setFlowLogsLimit(75)
       expect(useSettingsStore.getState().flowLogsLimit).toBe(75)
     })

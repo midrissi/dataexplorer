@@ -22,8 +22,9 @@ Each REST call appears as a compact row: method, status, path, duration, size, a
 - **Open in HTTP Client** — send icon on the row seeds the [HTTP Client](/guide/http-client) for replay
 - **Copy as** — code icon copies the request as runnable code (4D `HTTPRequest` / `HTTP Request`, cURL, HTTP, JavaScript, Python, and other languages and libraries)
 - Image responses can preview inline when the body is an image MIME type
-- Filter by level: all, log, info, warn, error, or network
+- Filter by level: multi-select **log**, **info**, **warn**, **error**, and **network**, plus a tri-state **All logs** control (all on, mixed, or all off)
 - **Collapse all** expanded rows and object trees; **Clear** empties the in-memory buffer
+- Retention is the last N entries (Settings → **Console limit**). `0` means unlimited; you can still clear the log yourself
 - Error and warning counts appear on the Status bar **Console** control
 
 Use the console when debugging failed REST calls, inspecting payloads, or tracing what the app requested while you browse or run terminal snippets.

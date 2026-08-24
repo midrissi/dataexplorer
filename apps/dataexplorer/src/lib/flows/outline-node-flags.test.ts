@@ -51,6 +51,11 @@ describe('patchFlowNodeFlags', () => {
     const start = doc([node('a', 'log', { disabled: true })])
     expect(patchFlowNodeFlags(start, 'a', { disabled: true })).toBe(start)
   })
+
+  it('ignores disable and breakpoint on notes', () => {
+    const start = doc([node('n', 'note')])
+    expect(patchFlowNodeFlags(start, 'n', { disabled: true, breakpoint: true })).toBe(start)
+  })
 })
 
 describe('enableFlowNodes', () => {

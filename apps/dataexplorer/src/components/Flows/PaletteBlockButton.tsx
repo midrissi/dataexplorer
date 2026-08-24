@@ -4,6 +4,7 @@ import type { FlowBlockDefinition } from '~/lib/flows/blocks'
 import { startFlowPalettePointerDrag } from '~/lib/flows/create-node'
 import { getFlowNodeIcon } from '~/lib/flows/node-meta'
 import type { FlowNodeType } from '~/lib/flows/types'
+import { FlowRxjsDocsLink } from './FlowRxjsDocsLink'
 
 export function PaletteBlockButton({
   block,
@@ -92,7 +93,7 @@ export function PaletteBlockButton({
   }
 
   return (
-    <Tooltip>
+    <Tooltip disableHoverableContent={false}>
       <TooltipTrigger asChild>
         <span className="block w-35">{button}</span>
       </TooltipTrigger>
@@ -104,6 +105,7 @@ export function PaletteBlockButton({
           <>
             <div className="text-xs">{useCase}</div>
             <div className="text-[11px] text-muted-foreground">{doc}</div>
+            {block.rxjsDocsUrl ? <FlowRxjsDocsLink href={block.rxjsDocsUrl} /> : null}
           </>
         )}
       </TooltipContent>

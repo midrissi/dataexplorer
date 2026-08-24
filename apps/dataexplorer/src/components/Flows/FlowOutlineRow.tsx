@@ -1,6 +1,7 @@
 import { Button, Checkbox, cn, Tooltip, TooltipContent, TooltipTrigger } from '@4d/ui'
 import { Ban, Circle, CircleDot, Power } from 'lucide-react'
 import { useTranslation } from '~/i18n'
+import { isExecutableFlowNodeType } from '~/lib/flows/blocks'
 import { FLOW_NODE_ACCENT, flowNodeTypeLabelKey, getFlowNodeIcon } from '~/lib/flows/node-meta'
 import type { FlowNodeFlagPatch } from '~/lib/flows/outline-node-flags'
 import type { FlowNode } from '~/lib/flows/types'
@@ -135,7 +136,7 @@ export function FlowOutlineRow({
           <span className="text-muted-foreground/70"> · {typeLabel}</span>
         </span>
       </button>
-      {onPatchFlags ? (
+      {onPatchFlags && isExecutableFlowNodeType(node.type) ? (
         <div className="flex shrink-0 items-center">
           <Tooltip>
             <TooltipTrigger asChild>

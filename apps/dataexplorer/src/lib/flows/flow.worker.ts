@@ -1,9 +1,17 @@
-import { DryRunShadow, emptyDryRunTotals, formatDryRunSummary, handleDryRunIo } from './dry-run-io'
+import { runtimeLogRetentionLimit } from '../log-retention'
+import {
+  DryRunShadow,
+  dryRunSummaryDetails,
+  emptyDryRunTotals,
+  formatDryRunSummary,
+  handleDryRunIo,
+} from './dry-run-io'
 import { dryRunLogData } from './dry-run-log'
 import type { FlowWorkerFromMain, FlowWorkerToMain } from './flow-worker-protocol'
 import { createRunnerControl, type RunnerHost, runFlowDocument } from './runner'
 import { toWorkerProgressState } from './slim-run-state'
 import type { FlowIoRequest, FlowIoResponse, FlowRunLogEntry, FlowRunState } from './types'
+import { upsertRunLog } from './verbose-log'
 
 import './blocks'
 
@@ -81,7 +89,7 @@ const host: RunnerHost = {
       message: entry.message,
       data: entry.data === undefined ? undefined : cloneForWorker(entry.data),
     }
-    runLog = runLog.concat(next).slice(-logLimit)
+    runLog = upsertRunLog(runLog, next, logLimit)
     post({ type: 'log', entry: next })
   },
   control,
@@ -120,13 +128,11 @@ function onMessage(event: MessageEvent<FlowWorkerFromMain>) {
   if (msg.type !== 'start') return
 
   dryRun = Boolean(msg.dryRun)
+  const verbose = Boolean(msg.verbose)
   stubSeq = 0
   dryShadow = new DryRunShadow()
   dryTotals = emptyDryRunTotals()
-  logLimit =
-    typeof msg.logLimit === 'number' && Number.isFinite(msg.logLimit)
-      ? Math.max(1, Math.round(msg.logLimit))
-      : Number.POSITIVE_INFINITY
+  logLimit = runtimeLogRetentionLimit(typeof msg.logLimit === 'number' ? msg.logLimit : 0)
   runLog = (msg.seedLog ?? []).slice(-logLimit)
   control.setBreakpointsActive(msg.breakpointsActive !== false)
   if (dryRun) {
@@ -142,13 +148,22 @@ function onMessage(event: MessageEvent<FlowWorkerFromMain>) {
     runId: msg.runId,
     env: msg.env,
     inputs: msg.inputs,
+    verbose,
   }).then((result) => {
     if (dryRun) {
       host.onLog({
         nodeId: null,
         level: 'info',
         message: formatDryRunSummary(dryTotals),
-        data: dryRunLogData('summary', { ...dryTotals }),
+        data: dryRunLogData('summary', {
+          create: dryTotals.create,
+          delete: dryTotals.delete,
+          update: dryTotals.update,
+          csv: dryTotals.csv,
+          method: dryTotals.method,
+          http: dryTotals.http,
+          details: dryRunSummaryDetails(dryTotals),
+        }),
       })
     }
     post({ type: 'done', status: result.status, error: result.error, log: runLog })

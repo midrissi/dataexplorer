@@ -1,10 +1,6 @@
-import { cn } from '@4d/ui'
+import { Badge } from '@4d/ui'
 import { useTranslation } from '~/i18n'
-import {
-  extensionLabel,
-  fileExtensionTone,
-  type TrustedFolderDirEntry,
-} from '~/lib/trusted-folders'
+import { extensionLabel, type TrustedFolderDirEntry } from '~/lib/trusted-folders'
 import type { TrustedFolderListColumn } from '~/lib/trusted-folders/list-columns'
 import { formatModifiedAt } from '~/lib/trusted-folders/preview-facts'
 import { formatBytes } from '~/lib/utils'
@@ -53,11 +49,9 @@ export function TrustedFolderListCells({
             {t('trustedFolders.kindFolder')}
           </span>
         ) : (
-          <span
-            className={cn('rounded px-1 py-px font-mono text-[9px]', fileExtensionTone(entry.name))}
-          >
+          <Badge variant="muted" className="h-4 px-1 font-mono font-normal text-[9px]">
             {extensionLabel(entry.name)}
-          </span>
+          </Badge>
         )}
       </span>
     )

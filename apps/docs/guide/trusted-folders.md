@@ -41,7 +41,7 @@ The editor has a folder list, an explorer, and a preview pane (wide screens). Si
 Flows **Open** / **Save to trusted folder** reuse the same picker without the preview pane, with a file-type menu (**JSON** or **All files**). Other pickers can keep preview and pass their own extensions.
 
 - **List** — tree of folders and files
-- **Icons** — folder contents as a grid; double-click a folder to open it; use the breadcrumbs to go up
+- **Icons** — folder contents as a virtualized grid (large folders stay responsive); double-click a folder to open it; use the breadcrumbs to go up. Thumbnails are a fixed height so rows do not overlap. The file type is a muted badge under the name (not overlaid on the image). Long names wrap without splitting the extension
 - **Preview** — image thumbnail when possible, plus copy actions for `$files` templates (specific file, type glob, this-folder glob, random)
 
 Copy buttons use click-to-copy: the tooltip reads **Click to copy**, then **Copied!** after a click.

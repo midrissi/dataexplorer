@@ -79,6 +79,11 @@ exposed onHTTPGet Function copySession($callbackUrl : Text; $state : Text) : 4D.
 
 Default trusted callbacks: `http://localhost:*`, `http://127.0.0.1:*`, their `https` variants, and `dataexplorer://*` (mobile).
 
+## Page zoom and links
+
+- **Zoom** — View menu Zoom In / Out / Reset, or ⌘/Ctrl + `+` / `-` / `0`. Pinch or ⌘/Ctrl + scroll zooms only while the gesture **started** with ⌘ or Ctrl (trackpad inertia after you release the modifier does not keep zooming).
+- **External links** — `https`, `http`, and `mailto` links open in the system browser (WebView ignores `target="_blank"`). Rebuild after permission changes so the opener allowlist applies.
+
 ## Related links
 
 - [GitHub Releases](https://github.com/midrissi/4d-dataexplorer/releases)

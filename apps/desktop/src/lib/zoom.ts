@@ -98,14 +98,52 @@ export function desktopZoomActionFromKeyboard(event: {
   return null
 }
 
-/** ⌘/Ctrl + wheel zooms the page (same as browsers). */
-export function desktopZoomActionFromWheel(event: {
+/** Wheel ticks closer than this belong to the same trackpad/mouse gesture (incl. inertia). */
+export const DESKTOP_WHEEL_ZOOM_GESTURE_IDLE_MS = 400
+
+export type DesktopWheelZoomEvent = {
   deltaY: number
   metaKey: boolean
   ctrlKey: boolean
   altKey: boolean
-}): DesktopZoomAction | null {
-  if (!(event.metaKey || event.ctrlKey) || event.altKey) return null
+  timeStamp?: number
+}
+
+type WheelZoomGestureState = {
+  lastTime: number
+  /** True when this gesture started with ⌘/Ctrl held (user-initiated zoom). */
+  zoomGesture: boolean
+}
+
+export function createDesktopWheelZoomGestureState(): WheelZoomGestureState {
+  return { lastTime: Number.NEGATIVE_INFINITY, zoomGesture: false }
+}
+
+/**
+ * ⌘/Ctrl + wheel zooms the page (same as browsers).
+ * Inertial trackpad ticks after a normal scroll must not zoom if ⌘/Ctrl is pressed mid-coast.
+ */
+export function desktopZoomActionFromWheel(
+  event: DesktopWheelZoomEvent,
+  gesture: WheelZoomGestureState = createDesktopWheelZoomGestureState()
+): DesktopZoomAction | null {
+  const time = event.timeStamp ?? 0
+  const isNewGesture = time - gesture.lastTime > DESKTOP_WHEEL_ZOOM_GESTURE_IDLE_MS
+  gesture.lastTime = time
+
+  if (event.altKey) {
+    gesture.zoomGesture = false
+    return null
+  }
+
+  const modifierHeld = event.metaKey || event.ctrlKey
+  if (isNewGesture) {
+    gesture.zoomGesture = modifierHeld
+  } else if (!modifierHeld) {
+    gesture.zoomGesture = false
+  }
+
+  if (!gesture.zoomGesture) return null
   if (!Number.isFinite(event.deltaY) || event.deltaY === 0) return null
   return event.deltaY < 0 ? 'in' : 'out'
 }
@@ -171,8 +209,9 @@ export function bindDesktopZoomInput(): () => void {
     event.preventDefault()
     void applyDesktopZoomAction(action)
   }
+  const wheelGesture = createDesktopWheelZoomGestureState()
   const onWheel = (event: WheelEvent) => {
-    const action = desktopZoomActionFromWheel(event)
+    const action = desktopZoomActionFromWheel(event, wheelGesture)
     if (!action) return
     event.preventDefault()
     void applyDesktopZoomAction(action)
