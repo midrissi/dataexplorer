@@ -1,4 +1,8 @@
-import { getActiveConsoleLimit } from '~/lib/log-retention'
+import {
+  getActiveConsoleLimit,
+  retainLastLogEntries,
+  runtimeLogRetentionLimit,
+} from '~/lib/log-retention'
 import {
   type ConsoleLogLevel,
   createEntryId,
@@ -52,7 +56,8 @@ export function isLogConsoleEnabled(): boolean {
 }
 
 function dropOldestIfNeeded(): void {
-  const limit = getActiveConsoleLimit()
+  const limit = runtimeLogRetentionLimit(getActiveConsoleLimit())
+  if (!Number.isFinite(limit)) return
   const queued = messages.length + pending.size + leftoverPatches.length
   if (queued <= limit) return
   if (messages.length > 0) {
@@ -203,7 +208,7 @@ export function flushConsoleLogQueue(): void {
           })
         }
       }
-      entries = next.length > limit ? next.slice(-limit) : next
+      entries = retainLastLogEntries(next, limit)
     }
 
     if (patches.length > 0) {
@@ -267,7 +272,7 @@ export function flushConsoleLogQueue(): void {
           args: message.args,
         })
       }
-      entries = next.length > limit ? next.slice(-limit) : next
+      entries = retainLastLogEntries(next, limit)
     }
 
     if (!mutated) return state

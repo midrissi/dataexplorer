@@ -3,6 +3,7 @@ import { createEmptyFlowDocument } from './document'
 import {
   DRY_RUN_SHADOW_CAP,
   DryRunShadow,
+  dryRunSummaryDetails,
   emptyDryRunTotals,
   formatDryRunSummary,
   handleDryRunIo,
@@ -191,8 +192,60 @@ describe('dry-run-io', () => {
 
   test('formatDryRunSummary lists planned actions', () => {
     expect(
-      formatDryRunSummary({ create: 3, update: 1, delete: 2, method: 0, http: 1, csv: 4 })
+      formatDryRunSummary({
+        ...emptyDryRunTotals(),
+        create: 3,
+        update: 1,
+        delete: 2,
+        method: 0,
+        http: 1,
+        csv: 4,
+      })
     ).toContain('would create 3')
+  })
+
+  test('dryRunSummaryDetails groups records, csv, methods, and http', async () => {
+    const totals = emptyDryRunTotals()
+    const args = {
+      shadow: new DryRunShadow(),
+      totals,
+      log: () => {},
+      realIo: async (r: FlowIoRequest): Promise<FlowIoResponse> => {
+        if (r.kind === 'csvImport') {
+          return {
+            id: r.id,
+            ok: true,
+            result: {
+              dataclass: 'City',
+              count: 4,
+              entities: [{ Name: 'Lyon' }],
+              file: 'cities.csv',
+            },
+          }
+        }
+        return { id: r.id, ok: true }
+      },
+      nextStubIndex: () => 0,
+      countEntities: async () => 5,
+    }
+    await handleDryRunIo(req('create', { dataClass: 'Car', entities: [{ n: 1 }, { n: 2 }] }), args)
+    await handleDryRunIo(req('purge', { dataClass: 'Employee', mode: 'all' }), args)
+    await handleDryRunIo(
+      req('method', { scope: 'singleton', singletonName: 'jobs', methodName: 'run' }),
+      args
+    )
+    await handleDryRunIo(req('http', { method: 'GET', path: '/rest/$info' }), args)
+    await handleDryRunIo(req('csvImport', { imports: [{ dataClass: 'City' }] }), args)
+    expect(dryRunSummaryDetails(totals)).toEqual({
+      records: {
+        create: { Car: 2 },
+        delete: { Employee: 5 },
+        csv: { City: 4 },
+      },
+      csv: { 'cities.csv': 4 },
+      methods: { 'jobs.run': 1 },
+      http: { 'GET /rest/$info': 1 },
+    })
   })
 
   test('startFlowSession dryRun stubs create without REST', async () => {

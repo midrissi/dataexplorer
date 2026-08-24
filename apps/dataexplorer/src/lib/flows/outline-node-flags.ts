@@ -1,3 +1,4 @@
+import { isExecutableFlowNodeType } from './blocks/registry'
 import type { FlowDocument, FlowNode } from './types'
 
 export type FlowNodeFlagPatch = {
@@ -18,6 +19,7 @@ export function patchFlowNodeFlags(
   let changed = false
   const nodes = doc.nodes.map((node) => {
     if (node.id !== nodeId) return node
+    if (!isExecutableFlowNodeType(node.type)) return node
     const disabled = patch.disabled !== undefined ? patch.disabled : node.data.disabled
     const breakpoint = patch.breakpoint !== undefined ? patch.breakpoint : node.data.breakpoint
     if (

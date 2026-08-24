@@ -32,7 +32,9 @@ Double-click a block name (or use the pencil) to rename. Select a block or edge,
 
 File-backed flows show a drive icon. Open it for the path, **Open in Files**, and **Reload**. Removing a file-backed flow asks whether to unlink it from the library or also delete the JSON file. **Clear all** unlinks file-backed flows without deleting files.
 
-Disable a block to skip it at run time. Open **Method** and **HTTP** nodes in the [Method Executor](/guide/method-executor) or [HTTP Client](/guide/http-client) when you want the full request UI.
+Disable a block to skip it at run time (not available on **Note** blocks). Open **Method** and **HTTP** nodes in the [Method Executor](/guide/method-executor) or [HTTP Client](/guide/http-client) when you want the full request UI.
+
+Operator tooltips (palette and canvas) include a **RxJS documentation** link for named operators; on desktop that opens in the system browser.
 
 ## Templates
 
@@ -62,7 +64,7 @@ Palette categories:
 | **Logic** | If, For, Repeat each, Delay |
 | **Operators** | RxJS-style Map, Filter, Take, Merge, ForkJoin, Buffer, Debounce, and related operators |
 | **Files** | File (`{{$files.alias}}` on desktop / mobile) |
-| **Misc** | Start, End, Log, Timing timeline, Note (Markdown — skipped at run) |
+| **Misc** | Start, End, Log, Timing timeline, Note (Markdown — skipped at run; cannot be disabled or take a breakpoint) |
 
 Start and End are always present and cannot be removed. **Inputs** blocks are sources: they have no inbound port and fire when you run the flow (Interval keeps emitting until its count is reached or you stop).
 
@@ -114,11 +116,12 @@ The run toolbar:
 
 - **Run** / **Pause** / **Resume** / **Stop**
 - **Step over**
-- Per-block **breakpoints**, with a global enable/disable (step over still pauses)
+- **Dry run** and optional **Verbose**
+- Per-block **breakpoints**, with a global enable/disable (step over still pauses). Notes cannot take a breakpoint
 - **Follow current step** pans the canvas to the running block
 - Status bar **Flows** control expands with progress while a run is active
 
-The **Log** dock shows run output. At a breakpoint, add **watches** and evaluate expressions (`inputs.in`, `vars`, `nodes…`) in the run console.
+The **Log** dock shows run output. Settings → **Flow logs limit** keeps the last N lines across runs (`0` = unlimited; you can still clear the log). **Verbose** logs each block as pending then done (or error), with duration next to the line, copy beside the text, and expandable Inputs / Outputs (same object tree as the [Console](/guide/console)). A dry-run **Summary** row is collapsible and lists record counts grouped by action (create, update, delete, CSV import) then dataclass, plus CSV files, methods, and HTTP calls. **Collapse all** (next to Clear, or from the log context menu) folds expanded rows without clearing the log. At a breakpoint, add **watches** and evaluate expressions (`inputs.in`, `vars`, `nodes…`) in the run console.
 
 REST traffic from HTTP / Method / data blocks appears in [Console → Network](/guide/console).
 

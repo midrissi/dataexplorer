@@ -13,6 +13,10 @@
     "process:default",
     "dialog:default",
     "opener:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://*" }, { "url": "http://*" }, { "url": "mailto:*" }]
+    },
     "allow-list-http-jar-cookies",
     "allow-desktop-http-request",
     "allow-check-desktop-update-for-tag",

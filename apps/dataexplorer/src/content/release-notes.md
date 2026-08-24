@@ -6,7 +6,7 @@
 
 ### Overview
 
-Version `1.5.x` adds **Flows** (visual canvas for data/request pipelines with run/debug, templates, library, import/export, and Flows AI); **Generate zip** / **Repeat each** for fast parent–child seeds; local SVG logos and portraits; Flows AI that **builds and optimizes** graphs; adds **AI actions & tasks** (dataclass Generate data / Ask dataclass with footer history); adds **query plan & path**, **Copy as**, desktop **Copy session**, **image zoom**, **Docker** hosting, environment **template playground**, and entity-form upgrades (boolean fields, upload field, empty-before-insert); and polishes anonymize limits/preview, catalog counts/reload, online status, relation-key handling, and mobile keyboard.
+Version `1.5.x` adds **Flows** (visual canvas for data/request pipelines with run/debug, templates, library, import/export, and Flows AI); **Generate zip** / **Repeat each** for fast parent–child seeds; local SVG logos and portraits; Flows AI that **builds and optimizes** graphs; adds **AI actions & tasks** (dataclass Generate data / Ask dataclass with footer history); adds **query plan & path**, **Copy as**, desktop **Copy session**, **image zoom**, **Docker** hosting, environment **template playground**, and entity-form upgrades (boolean fields, upload field, empty-before-insert); and polishes anonymize limits/preview, catalog counts/reload, online status, relation-key handling, mobile keyboard, console log filters, verbose flow logs (including collapse all), and desktop link handling.
 
 ### Features
 
@@ -18,8 +18,10 @@ Version `1.5.x` adds **Flows** (visual canvas for data/request pipelines with ru
 - **Data & network blocks** — List (multi-dataclass), Create, Generate, Update, Purge (query / entity set / full dataclass), CSV import, HTTP, and Method (catalog / singleton / dataclass / entity).
 - **Input blocks** — Inject a payload (including `$faker` numbers), Interval ticks (`{ counter, timestamp }`), and Timestamp sources that fire when the run starts (no inbound wire).
 - **Code & logic** — Set variables, Evaluate (sandboxed TypeScript `main()`), If / For / **Repeat each** / Delay, Log, Timing timeline, Note (Markdown, skipped at run), and AI prompt blocks.
-- **Stream operators** — RxJS-style Map, Filter, Take, Merge, ForkJoin, Buffer, Debounce, and related operators for pipeline composition.
+- **Stream operators** — RxJS-style Map, Filter, Take, Merge, ForkJoin, Buffer, Debounce, and related operators for pipeline composition. Palette and canvas tooltips link to the official RxJS docs for named operators.
 - **Run & debug** — Run, pause/resume, stop, step over; per-block breakpoints with global enable/disable; follow the current step on the canvas; run log, watches, and evaluate-at-breakpoint console.
+- **Verbose run log** — Optional **Verbose** next to dry run. Each block logs pending then done (or error) with duration, inputs, and outputs you can expand (same object tree as the Console). Duration and copy sit next to the line text. **Collapse all** (toolbar, overflow menu, or log context menu) folds expanded rows and object trees without clearing the log.
+- **Note blocks** — Markdown notes are documentation only: they are skipped at run time and cannot be disabled or take a breakpoint.
 - **Run on server** — When the base exposes `FlowRunner` and the flow has no client-only nodes; trusted-folder flows still require desktop or mobile.
 - **Flows AI** — Dock chat to **create optimized flows** from a prompt and **refactor** the current graph (batched generate, zip FKs, repeatEach). Starter prompts include **Optimize for speed**. Configure an LLM in Settings.
 - **Generate zip** — Sequential FKs: row `i` copies `entities[i]` from a previous generate (`from` path such as `nodes.addr.stdout.entities`, `attr` default `ID`). Count follows the parent list. Prefer this over `$pick` when each parent must get a guaranteed number of children.
@@ -68,18 +70,24 @@ Version `1.5.x` adds **Flows** (visual canvas for data/request pipelines with ru
 - **Dataclass counts** — Load entity counts on demand (auto when the catalog is small) for Home totals and charts.
 - **Reload catalog** — Clear cache and reload from empty / error states.
 - **Online status** — Footer offline indicator; cloud AI and updates pause while LAN REST and local LLMs stay available.
+- **Console log filter** — Multi-select levels (log, info, warn, error, network) with a tri-state **All logs** control.
+- **Log retention** — Flow logs limit and Console limit: `0` keeps every entry until you clear the log.
 - **Console remove entry** — Delete individual console or network log lines.
 - **Reset selection** — Running a new query clears the previous multi-selection so results stay in sync.
 
 ### Docs
 
-- Guide pages for [Flows](https://midrissi.github.io/4d-dataexplorer/guide/flows.html) (Generate zip, Repeat each, Flows AI optimize), [AI actions & tasks](https://midrissi.github.io/4d-dataexplorer/guide/ai-actions.html), [Docker](https://midrissi.github.io/4d-dataexplorer/guide/getting-started.html#run-with-docker), query plan (Query builder / HTTP Client / Method Executor), Copy as, and Copy session (macOS desktop).
+- Guide pages for [Flows](https://midrissi.github.io/4d-dataexplorer/guide/flows.html) (Generate zip, Repeat each, verbose log, collapse all, Notes, RxJS docs), [Console](https://midrissi.github.io/4d-dataexplorer/guide/console.html) (log-level filter), [Trusted folders](https://midrissi.github.io/4d-dataexplorer/guide/trusted-folders.html) (icon grid), [AI actions & tasks](https://midrissi.github.io/4d-dataexplorer/guide/ai-actions.html), [Docker](https://midrissi.github.io/4d-dataexplorer/guide/getting-started.html#run-with-docker), query plan (Query builder / HTTP Client / Method Executor), Copy as, and Copy session (macOS desktop).
 
 ### Fixes
 
 - **Generate uniqueness** — Generate no longer stamps one resolved faker value onto every cloned row.
 - **Portrait templates** — `$faker.image.personPortrait` no longer depends on a remote image URL.
 - **Mobile soft keyboard** — Editors stay above the on-screen keyboard so inputs remain visible while typing.
+- **Console with many images** — Trusted-folder thumbnails no longer flood the console; icon view stays virtualized so large folders do not stall the UI.
+- **Icon grid overlap** — Trusted-folder icon tiles keep a fixed thumbnail height, wrap filenames without splitting the extension, and show the type as a muted badge under the name (not on the image).
+- **Desktop page zoom** — ⌘/Ctrl + trackpad inertia no longer zooms after you release the modifier; zoom only applies while the gesture started with ⌘ or Ctrl.
+- **Desktop external links** — `https` / `http` / `mailto` links (including RxJS docs in operator tooltips) open once in the system browser. Rebuild the desktop app so opener permissions apply.
 
 ## 1.4.x
 

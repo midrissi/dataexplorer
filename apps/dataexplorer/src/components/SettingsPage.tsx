@@ -1780,7 +1780,7 @@ export function SettingsPage() {
                     >
                       <Input
                         type="number"
-                        min={10}
+                        min={0}
                         max={2000}
                         step={1}
                         value={flowLogsLimit}
@@ -1795,7 +1795,7 @@ export function SettingsPage() {
                     >
                       <Input
                         type="number"
-                        min={10}
+                        min={0}
                         max={2000}
                         step={1}
                         value={consoleLimit}

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'bun:test'
+import { ALL_CONSOLE_FILTERS } from '~/lib/console-filter'
 import { MAX_CONSOLE_ENTRIES, useConsoleStore } from '~/store/console'
 import { useSettingsStore } from '~/store/settings'
 import { consoleService } from './console'
@@ -9,7 +10,7 @@ describe('consoleService', () => {
     resetConsoleLogQueueForTests()
     useConsoleStore.setState({
       entries: [],
-      filter: 'all',
+      filters: ALL_CONSOLE_FILTERS,
       showDecodedUrls: false,
       errorCount: 0,
       warnCount: 0,
@@ -32,8 +33,8 @@ describe('consoleService', () => {
   it('clears entries and updates the filter', () => {
     consoleService.warn('warning')
     flushConsoleLogQueue()
-    useConsoleStore.getState().setFilter('warn')
-    expect(useConsoleStore.getState().filter).toBe('warn')
+    useConsoleStore.getState().setFilters(['warn'])
+    expect(useConsoleStore.getState().filters).toEqual(['warn'])
 
     consoleService.clear()
     expect(useConsoleStore.getState().entries).toEqual([])

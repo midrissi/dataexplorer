@@ -16,6 +16,7 @@ Open **Settings** from the Status bar or the command palette. [Named parts](/gui
 - **Default edit mode** — Form or JSON when editing
 - **Page size** — rows per page for new dataclass tabs
 - **Sidebar view** — Cards, Tables, or Icons
+- **Flow logs limit** / **Console limit** — keep the last N entries (max 2000). `0` means unlimited; you can still clear the logs yourself.
 
 ### Appearance
 

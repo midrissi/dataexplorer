@@ -15,9 +15,11 @@ import { NetworkEntry } from './NetworkEntry'
 export const LogEntry = memo(function LogEntry({
   entry,
   defaultExpanded = false,
+  isLast = false,
 }: {
   entry: ConsoleEntry
   defaultExpanded?: boolean
+  isLast?: boolean
 }) {
   const mobile = isMobileShell()
   const [networkOpen, setNetworkOpen] = useState(defaultExpanded)
@@ -70,6 +72,7 @@ export const LogEntry = memo(function LogEntry({
           details={entry.network}
           open={networkOpen}
           timestamp={mobile ? entry.timestamp : undefined}
+          isLast={isLast}
         />
         {!mobile ? (
           <time
@@ -116,6 +119,7 @@ export const LogEntry = memo(function LogEntry({
           open={networkOpen}
           timestamp={mobile ? entry.timestamp : undefined}
           copyText={clipboardTextForConsoleEntry(entry)}
+          isLast={isLast}
         />
         {!mobile ? (
           <time

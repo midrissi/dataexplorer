@@ -1,13 +1,21 @@
 import { api } from '~/lib/api'
 import { getActiveEnvMap } from '~/lib/env/runtime'
+import { runtimeLogRetentionLimit } from '~/lib/log-retention'
 import { countExecutableNodes } from './document'
-import { DryRunShadow, emptyDryRunTotals, formatDryRunSummary, handleDryRunIo } from './dry-run-io'
+import {
+  DryRunShadow,
+  dryRunSummaryDetails,
+  emptyDryRunTotals,
+  formatDryRunSummary,
+  handleDryRunIo,
+} from './dry-run-io'
 import { dryRunLogData } from './dry-run-log'
 import { startFlowSessionOnWorker } from './flow-worker-client'
 import { handleFlowIo } from './io-bridge'
 import { createRunnerControl, type RunnerHost, runFlowDocument } from './runner'
 import { slimRunStatePartial } from './slim-run-state'
 import type { FlowDocument, FlowIoRequest, FlowRunLogEntry, FlowRunState } from './types'
+import { upsertRunLog } from './verbose-log'
 
 export type FlowSessionCallbacks = {
   onState: (state: FlowRunState) => void
@@ -26,6 +34,7 @@ export function startFlowSession(
     seedLog?: FlowRunLogEntry[]
     logLimit?: number
     dryRun?: boolean
+    verbose?: boolean
   }
 ): {
   pause: () => void
@@ -88,6 +97,8 @@ function startMainThreadFlowSession(
     logLimit?: number
     /** Preview run: log planned writes, do not mutate the datastore. */
     dryRun?: boolean
+    /** Per-block pending → inputs/outputs/duration log rows. */
+    verbose?: boolean
   }
 ): {
   pause: () => void
@@ -107,10 +118,9 @@ function startMainThreadFlowSession(
   const control = createRunnerControl({ breakpointsActive: options?.breakpointsActive })
   const startedAt = Date.now()
 
-  const logLimit =
-    typeof options?.logLimit === 'number' && Number.isFinite(options.logLimit)
-      ? Math.max(1, Math.round(options.logLimit))
-      : Number.POSITIVE_INFINITY
+  const logLimit = runtimeLogRetentionLimit(
+    typeof options?.logLimit === 'number' ? options.logLimit : 0
+  )
   const seedLog = options?.seedLog ?? []
 
   let state: FlowRunState = {
@@ -127,6 +137,7 @@ function startMainThreadFlowSession(
     log: seedLog.slice(-logLimit),
     nodeOutputs: {},
     dryRun: Boolean(options?.dryRun),
+    verbose: Boolean(options?.verbose),
   }
 
   let logBuffer: FlowRunLogEntry[] = []
@@ -201,14 +212,27 @@ function startMainThreadFlowSession(
       })
     },
     onLog: (entry) => {
-      logBuffer.push({
+      const next: FlowRunLogEntry = {
         id: entry.id ?? `log-${Date.now()}-${state.log.length + logBuffer.length}`,
         at: entry.at ?? Date.now(),
         nodeId: entry.nodeId,
         level: entry.level,
         message: entry.message,
         data: entry.data,
-      })
+      }
+      const buffered = logBuffer.findIndex((item) => item.id === next.id)
+      if (buffered >= 0) {
+        logBuffer[buffered] = { ...logBuffer[buffered], ...next }
+        return
+      }
+      const existing = state.log.findIndex((item) => item.id === next.id)
+      if (existing >= 0) {
+        state = { ...state, log: upsertRunLog(state.log, next, logLimit) }
+        callbacks.onLog(next)
+        callbacks.onState(slimRunStatePartial(state))
+        return
+      }
+      logBuffer.push(next)
       // Batch UI updates — 1k for→log iterations otherwise freeze the dock.
       if (logFlushTimer == null) {
         logFlushTimer = setTimeout(() => {
@@ -244,13 +268,22 @@ function startMainThreadFlowSession(
     runId,
     env,
     inputs: options?.inputs,
+    verbose: Boolean(options?.verbose),
   }).then((result) => {
     if (dryRun && dryTotals) {
       host.onLog({
         nodeId: null,
         level: 'info',
         message: formatDryRunSummary(dryTotals),
-        data: dryRunLogData('summary', { ...dryTotals }),
+        data: dryRunLogData('summary', {
+          create: dryTotals.create,
+          delete: dryTotals.delete,
+          update: dryTotals.update,
+          csv: dryTotals.csv,
+          method: dryTotals.method,
+          http: dryTotals.http,
+          details: dryRunSummaryDetails(dryTotals),
+        }),
       })
     }
     flushLogs()

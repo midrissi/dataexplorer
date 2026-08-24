@@ -136,6 +136,8 @@ export type FlowBlockDefinition = {
   labelKey: string
   useCaseKey: string
   docKey: string
+  /** Official RxJS API page when this block wraps a named operator/function. */
+  rxjsDocsUrl?: string
   summary?: (config: Record<string, unknown>) => string
   configEntries?: (config: Record<string, unknown>) => Array<{ key: string; value: string }>
   /**

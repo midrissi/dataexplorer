@@ -85,6 +85,7 @@ export function FlowRunProgress({
         <>
           <span className="min-w-0 truncate">
             {run.dryRun ? `${t('flows.dryRunBadge')} · ` : ''}
+            {run.verbose ? `${t('flows.verboseBadge')} · ` : ''}
             {statusText}
             {nodeText ? ` · ${nodeText}` : ''}
           </span>

@@ -56,6 +56,8 @@ export const tools = {
     expandSome: 'Partiellement développé',
     filter: 'Filtrer les journaux',
     filterAll: 'Tous les journaux',
+    filterNone: 'Aucun niveau',
+    filterSome: '{count} niveaux',
     filterLog: 'Journaux',
     filterInfo: 'Informations',
     filterWarn: 'Avertissements',

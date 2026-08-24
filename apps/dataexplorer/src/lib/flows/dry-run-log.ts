@@ -29,6 +29,7 @@ export type DryRunLogPayload = {
   scope?: string
   singletonName?: string
   sample?: unknown
+  details?: unknown
   [key: string]: unknown
 }
 

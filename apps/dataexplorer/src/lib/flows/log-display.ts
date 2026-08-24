@@ -52,7 +52,8 @@ export function resolveFlowLogDisplay(entry: { message: string; data?: unknown }
     // Timing payloads render their own table — keep only a short prefix.
     if (
       !Array.isArray(entry.data) &&
-      (entry.data as { __kind?: unknown }).__kind === 'flowTiming'
+      ((entry.data as { __kind?: unknown }).__kind === 'flowTiming' ||
+        (entry.data as { __kind?: unknown }).__kind === 'verboseNode')
     ) {
       return { prefix: '', value: entry.data }
     }

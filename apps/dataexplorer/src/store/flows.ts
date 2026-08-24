@@ -29,7 +29,11 @@ import {
   stopServerFlow,
 } from '~/lib/flows/server-runner'
 import type { FlowDocument, FlowRunLogEntry, FlowRunState } from '~/lib/flows/types'
-import { clampLogRetentionLimit, DEFAULT_LOG_RETENTION_LIMIT } from '~/lib/log-retention'
+import {
+  clampLogRetentionLimit,
+  DEFAULT_LOG_RETENTION_LIMIT,
+  retainLastLogEntries,
+} from '~/lib/log-retention'
 import { getFlowsUi, getSavedFlows, saveFlowsUi, saveSavedFlows } from '~/lib/storage'
 import {
   absolutePathForFileRef,
@@ -223,7 +227,10 @@ type FlowsState = {
   refreshFileStatuses: () => Promise<void>
   addTemplate: (kind: FlowTemplateKind) => Promise<string>
 
-  runSelected: (inputs?: Record<string, unknown>, options?: { dryRun?: boolean }) => void
+  runSelected: (
+    inputs?: Record<string, unknown>,
+    options?: { dryRun?: boolean; verbose?: boolean }
+  ) => void
   runSelectedOnServer: () => Promise<void>
   pauseRun: () => void
   resumeRun: () => void
@@ -233,6 +240,8 @@ type FlowsState = {
   setFollowCurrentStep: (active: boolean) => void
   setClearLogsBeforeRun: (active: boolean) => void
   clearLogs: () => void
+  /** Collapse expanded verbose log rows (and nested object trees). */
+  collapseLogs: () => void
   /** Bump seq so Flows AI chat clears its conversation. */
   clearAiChat: () => void
   clearRun: () => void
@@ -241,6 +250,8 @@ type FlowsState = {
   refreshServerRunner: () => Promise<void>
   /** Bumped when logs are cleared so the console can drop REPL output too. */
   logsClearSeq: number
+  /** Bumped to remount log rows so expanded verbose trees collapse. */
+  logCollapseSeq: number
   /** Bumped when the AI dock tab should clear chat history. */
   aiChatClearSeq: number
   /** Bumped when a file-backed flow is replaced from disk (canvas full remount of nodes). */
@@ -288,6 +299,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
   followCurrentStep: true,
   clearLogsBeforeRun: false,
   logsClearSeq: 0,
+  logCollapseSeq: 0,
   aiChatClearSeq: 0,
   fileReloadSeq: 0,
   _session: null,
@@ -680,7 +692,9 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
       useSettingsStore.getState().flowLogsLimit,
       DEFAULT_LOG_RETENTION_LIMIT
     )
-    const seedLog = get().clearLogsBeforeRun ? [] : (get().run?.log ?? []).slice(-logLimit)
+    const seedLog = get().clearLogsBeforeRun
+      ? []
+      : retainLastLogEntries(get().run?.log ?? [], logLimit)
     const session = startFlowSession(
       doc,
       {
@@ -695,6 +709,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
         seedLog,
         logLimit,
         dryRun: Boolean(options?.dryRun),
+        verbose: Boolean(options?.verbose),
       }
     )
     set({
@@ -720,7 +735,7 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
       DEFAULT_LOG_RETENTION_LIMIT
     )
     const clearBefore = get().clearLogsBeforeRun
-    const seedLog = clearBefore ? [] : (get().run?.log ?? []).slice(-logLimit)
+    const seedLog = clearBefore ? [] : retainLastLogEntries(get().run?.log ?? [], logLimit)
     const started = await startServerFlowRun(doc)
     if (!started.ok) {
       set({
@@ -822,6 +837,9 @@ export const useFlowsStore = create<FlowsState>((set, get) => ({
       logsClearSeq: get().logsClearSeq + 1,
       run: run ? { ...run, log: [] } : run,
     })
+  },
+  collapseLogs: () => {
+    set({ logCollapseSeq: get().logCollapseSeq + 1 })
   },
   clearAiChat: () => {
     set({ aiChatClearSeq: get().aiChatClearSeq + 1 })

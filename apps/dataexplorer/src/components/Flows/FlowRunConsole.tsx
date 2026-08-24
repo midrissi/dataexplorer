@@ -14,6 +14,7 @@ import {
 import { CodeEditor, type CodeEditorInstance } from '@4d/ui/code-editor'
 import {
   ArrowDownToLine,
+  ChevronsDownUp,
   Copy,
   CornerDownLeft,
   Eraser,
@@ -35,6 +36,7 @@ import {
 import { CopyLineButton } from '~/components/Console/CopyLineButton'
 import { TerminalOutputRow } from '~/components/Terminal/TerminalOutputRow'
 import { TerminalResultCell } from '~/components/Terminal/TerminalResultCell'
+import { useScrollLogItemOnExpand } from '~/hooks/use-scroll-log-item-on-expand'
 import { useTranslation } from '~/i18n'
 import {
   buildEvaluateExtraLib,
@@ -46,6 +48,8 @@ import { type DryRunLogPayload, isDryRunLogPayload } from '~/lib/flows/dry-run-l
 import { resolveFlowLogDisplay } from '~/lib/flows/log-display'
 import type { FlowRunLogEntry, FlowRunState } from '~/lib/flows/types'
 import type { FlowWatchExpression } from '~/lib/flows/ui-state'
+import { isVerboseNodeLogPayload, type VerboseNodeLogPayload } from '~/lib/flows/verbose-log'
+import { retainLastLogEntries } from '~/lib/log-retention'
 import { isMobileShell } from '~/lib/platform'
 import { getFlowsUi, saveFlowsUi } from '~/lib/storage'
 import { clipboardTextForOutputCell, formatTerminalResult } from '~/lib/terminal'
@@ -55,6 +59,7 @@ import { useCodeEditorPrefs, useFlowLogsLimit, useUpdateCodeEditorPrefs } from '
 import type { TerminalOutputCell } from '~/store/terminal'
 import { FlowDebugStatus } from './FlowDebugToolbar'
 import { FlowDryRunLogMessage } from './FlowDryRunLogMessage'
+import { FlowVerboseLogMessage } from './FlowVerboseLogMessage'
 import { FlowWatchRow, type FlowWatchValue } from './FlowWatchRow'
 
 const LINE_PX = 18
@@ -98,10 +103,22 @@ type FeedCell = TerminalOutputCell & {
   labelPrefix?: string
   nodeId?: string | null
   dryRun?: DryRunLogPayload
+  verbose?: VerboseNodeLogPayload
 }
 
 function flowLogToCell(entry: FlowRunLogEntry): FeedCell {
   const logLevel = toTerminalLogLevel(entry.level)
+  if (isVerboseNodeLogPayload(entry.data)) {
+    return {
+      id: entry.id,
+      timestamp: entry.at,
+      kind: 'log',
+      logLevel,
+      nodeId: entry.nodeId,
+      verbose: entry.data,
+      formatted: formatTerminalResult(entry.data),
+    }
+  }
   if (isDryRunLogPayload(entry.data)) {
     return {
       id: entry.id,
@@ -146,8 +163,18 @@ function formatFeedTimestamp(timestamp: number): string {
   return new Date(timestamp).toISOString().slice(11, 23)
 }
 
-function FeedRow({ cell, isFirstOfRun }: { cell: FeedCell; isFirstOfRun?: boolean }) {
+function FeedRow({
+  cell,
+  isFirstOfRun,
+  isLast,
+}: {
+  cell: FeedCell
+  isFirstOfRun?: boolean
+  isLast?: boolean
+}) {
   const mobile = isMobileShell()
+  const rowRef = useRef<HTMLLIElement>(null)
+  useScrollLogItemOnExpand(Boolean(isLast), rowRef, { isLast: true })
   const rowChrome = cn(
     'group flex min-h-6 items-start gap-1.5 px-1.5 py-0.5',
     mobile && 'min-h-9 py-1',
@@ -157,16 +184,30 @@ function FeedRow({ cell, isFirstOfRun }: { cell: FeedCell; isFirstOfRun?: boolea
   const timeEl = (
     <time
       dateTime={new Date(cell.timestamp).toISOString()}
-      className="shrink-0 pt-0.5 font-mono text-[10px] text-muted-foreground/55 tabular-nums leading-4"
+      className="flex h-4 shrink-0 items-center font-mono text-[10px] text-muted-foreground/55 tabular-nums leading-none"
     >
       {formatFeedTimestamp(cell.timestamp)}
     </time>
   )
 
+  if (cell.verbose) {
+    return (
+      <li ref={rowRef} className={rowChrome}>
+        {timeEl}
+        <FlowVerboseLogMessage
+          nodeId={cell.nodeId ?? null}
+          payload={cell.verbose}
+          copyText={clipboardTextForOutputCell(cell)}
+          isLast={isLast}
+        />
+      </li>
+    )
+  }
+
   if (cell.dryRun) {
     const inspectable = cell.dryRun.action !== 'banner' && cell.dryRun.action !== 'summary'
     return (
-      <li className={rowChrome}>
+      <li ref={rowRef} className={rowChrome}>
         {timeEl}
         <div
           className={cn(
@@ -174,7 +215,11 @@ function FeedRow({ cell, isFirstOfRun }: { cell: FeedCell; isFirstOfRun?: boolea
             mobile ? 'flex-col gap-0.5' : 'items-start gap-1.5'
           )}
         >
-          <FlowDryRunLogMessage nodeId={cell.nodeId ?? null} payload={cell.dryRun} />
+          <FlowDryRunLogMessage
+            nodeId={cell.nodeId ?? null}
+            payload={cell.dryRun}
+            isLast={isLast}
+          />
           {inspectable && cell.formatted ? (
             <div className="min-w-0 flex-1 overflow-x-auto">
               <TerminalResultCell formatted={cell.formatted} />
@@ -189,6 +234,7 @@ function FeedRow({ cell, isFirstOfRun }: { cell: FeedCell; isFirstOfRun?: boolea
   if (cell.labelPrefix && cell.formatted) {
     return (
       <li
+        ref={rowRef}
         className={cn(
           'group flex min-h-6 items-start gap-1.5 px-1.5 py-0.5',
           mobile && 'min-h-9 py-1',
@@ -197,15 +243,10 @@ function FeedRow({ cell, isFirstOfRun }: { cell: FeedCell; isFirstOfRun?: boolea
           cell.logLevel === 'error' && 'bg-destructive/5'
         )}
       >
-        <time
-          dateTime={new Date(cell.timestamp).toISOString()}
-          className="shrink-0 pt-0.5 font-mono text-[10px] text-muted-foreground/55 tabular-nums leading-4"
-        >
-          {formatFeedTimestamp(cell.timestamp)}
-        </time>
+        {timeEl}
         <span
           className={cn(
-            'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-sm font-semibold text-[10px] leading-none',
+            'flex h-4 w-4 shrink-0 items-center justify-center rounded-sm font-semibold text-[10px] leading-none',
             cell.logLevel === 'error'
               ? 'bg-destructive/15 text-destructive'
               : cell.logLevel === 'warn'
@@ -238,7 +279,7 @@ function FeedRow({ cell, isFirstOfRun }: { cell: FeedCell; isFirstOfRun?: boolea
       </li>
     )
   }
-  return <TerminalOutputRow cell={cell} isFirstOfRun={isFirstOfRun} />
+  return <TerminalOutputRow ref={rowRef} cell={cell} isFirstOfRun={isFirstOfRun} />
 }
 
 function loadWatches(flowId: string): FlowWatchExpression[] {
@@ -273,6 +314,7 @@ export function FlowRunConsole() {
   const run = useFlowRun()
   const debugging = useFlowIsRunning()
   const clearLogs = useFlowsStore((s) => s.clearLogs)
+  const collapseLogs = useFlowsStore((s) => s.collapseLogs)
   const showDebugger = run?.status === 'paused'
   const mobile = isMobileShell()
   const [debugPane, setDebugPane] = useState<DebugPane>('log')
@@ -284,6 +326,7 @@ export function FlowRunConsole() {
   const updatePrefs = useUpdateCodeEditorPrefs()
   const flowLogsLimit = useFlowLogsLimit()
   const logsClearSeq = useFlowsStore((s) => s.logsClearSeq)
+  const logCollapseSeq = useFlowsStore((s) => s.logCollapseSeq)
 
   const editorRef = useRef<CodeEditorInstance | null>(null)
   const extraLibRef = useRef<{ dispose: () => void } | null>(null)
@@ -307,7 +350,7 @@ export function FlowRunConsole() {
 
   const pushEvalCells = (cells: FeedCell | FeedCell[]) => {
     const batch = Array.isArray(cells) ? cells : [cells]
-    setEvalOutput((prev) => [...prev, ...batch].slice(-flowLogsLimit))
+    setEvalOutput((prev) => retainLastLogEntries([...prev, ...batch], flowLogsLimit))
   }
 
   runRef.current = run
@@ -324,11 +367,15 @@ export function FlowRunConsole() {
     // Stable sort by time only — equal timestamps keep emission / append order
     // (for→log can finish many lines in the same ms; sorting by random ids scrambled them).
     merged.sort((a, b) => a.timestamp - b.timestamp)
-    return merged.slice(-flowLogsLimit)
+    return retainLastLogEntries(merged, flowLogsLimit)
   }, [run?.log, evalOutput, flowLogsLimit])
 
   useEffect(() => {
-    setEvalOutput((prev) => (prev.length > flowLogsLimit ? prev.slice(-flowLogsLimit) : prev))
+    setEvalOutput((prev) =>
+      flowLogsLimit > 0 && prev.length > flowLogsLimit
+        ? retainLastLogEntries(prev, flowLogsLimit)
+        : prev
+    )
   }, [flowLogsLimit])
 
   useEffect(() => {
@@ -667,6 +714,11 @@ export function FlowRunConsole() {
     closeLogMenu()
   }, [clearLogs, closeLogMenu])
 
+  const handleCollapseLogs = useCallback(() => {
+    collapseLogs()
+    closeLogMenu()
+  }, [collapseLogs, closeLogMenu])
+
   const scrollFeedToBottom = useCallback(() => {
     const viewport = feedScroller(feedScrollRef.current)
     if (viewport) {
@@ -739,7 +791,12 @@ export function FlowRunConsole() {
     ) : (
       <ul className={cn('flex flex-col px-0.5 py-0.5', CONSOLE_TEXT)}>
         {feed.map((cell, index) => (
-          <FeedRow key={cell.id} cell={cell} isFirstOfRun={cell.kind === 'input' && index > 0} />
+          <FeedRow
+            key={`${cell.id}-${logCollapseSeq}`}
+            cell={cell}
+            isFirstOfRun={cell.kind === 'input' && index > 0}
+            isLast={index === feed.length - 1}
+          />
         ))}
         <div ref={outputEndRef} aria-hidden />
       </ul>
@@ -831,6 +888,7 @@ export function FlowRunConsole() {
             ref={feedScrollRef}
             role="log"
             className="min-h-16 flex-1 touch-pan-y overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]"
+            data-flow-log-scroll=""
             onContextMenu={onFeedContextMenu}
             onScroll={(e) => {
               const el = e.currentTarget
@@ -843,6 +901,7 @@ export function FlowRunConsole() {
           <ScrollArea
             ref={feedScrollRef}
             className="min-h-0 flex-1"
+            data-flow-log-scroll=""
             onContextMenu={onFeedContextMenu}
           >
             {feedBody}
@@ -888,6 +947,10 @@ export function FlowRunConsole() {
             <DropdownMenuItem disabled={!hasFeed} onClick={scrollFeedToBottom}>
               <ArrowDownToLine className="h-3.5 w-3.5" aria-hidden />
               {t('flows.scrollLogsToBottom')}
+            </DropdownMenuItem>
+            <DropdownMenuItem disabled={!hasFeed} onClick={handleCollapseLogs}>
+              <ChevronsDownUp className="h-3.5 w-3.5" aria-hidden />
+              {t('flows.collapseLogs')}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem

@@ -1,4 +1,4 @@
-import { cn, Skeleton } from '@4d/ui'
+import { Badge, cn, Skeleton } from '@4d/ui'
 import { File, Folder } from 'lucide-react'
 import { memo } from 'react'
 import { TrustedFolderImagePreview } from '~/components/TrustedFolders/TrustedFolderImagePreview'
@@ -6,7 +6,6 @@ import { TrustedFolderPreviewTooLarge } from '~/components/TrustedFolders/Truste
 import { TrustedFolderTextPreview } from '~/components/TrustedFolders/TrustedFolderTextPreview'
 import {
   extensionLabel,
-  fileExtensionTone,
   isImageFileName,
   isTextPreviewableFileName,
   isTooLargeForTextPreview,
@@ -59,14 +58,9 @@ function TrustedFolderPreviewHeroComponent({
       ) : (
         <>
           <File className="h-9 w-9 text-muted-foreground" />
-          <span
-            className={cn(
-              'rounded px-1.5 py-0.5 font-mono text-[10px]',
-              fileExtensionTone(entry.name)
-            )}
-          >
+          <Badge variant="muted" className="font-mono font-normal text-[10px]">
             {extensionLabel(entry.name)}
-          </span>
+          </Badge>
         </>
       )}
     </div>

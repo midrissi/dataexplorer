@@ -174,10 +174,10 @@ export const settings = {
     misc: 'Varios',
     flowLogsLimit: 'Límite de registros de flujos',
     flowLogsLimitHelp:
-      'Conservar las últimas N entradas de la pestaña Log de flujos entre ejecuciones. Las más antiguas se descartan.',
+      'Conservar las últimas N entradas de la pestaña Log de flujos entre ejecuciones. Las más antiguas se descartan. 0 = sin límite; puede vaciar el registro usted mismo.',
     consoleLimit: 'Límite de la consola',
     consoleLimitHelp:
-      'Conservar las últimas N entradas del panel Consola. Las más antiguas se descartan.',
+      'Conservar las últimas N entradas del panel Consola. Las más antiguas se descartan. 0 = sin límite; puede vaciar el registro usted mismo.',
     createEntitiesBatchSize: 'Tamaño de lote al crear',
     createEntitiesBatchSizeHelp:
       'Registros enviados en cada llamada REST de creación cuando no hay campos de imagen o blob (1–2000).',

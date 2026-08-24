@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, mock } from 'bun:test'
+import { ALL_CONSOLE_FILTERS } from '~/lib/console-filter'
 import { useConsoleStore } from '~/store/console'
 import { useSettingsStore } from '~/store/settings'
 import { flushConsoleLogQueue } from './console-log-queue'
@@ -18,7 +19,12 @@ async function flushBodyLogging(): Promise<void> {
 describe('createLoggingFetch', () => {
   beforeEach(() => {
     useSettingsStore.setState({ logNetwork: true, logFilesystem: true, logConsole: true })
-    useConsoleStore.setState({ entries: [], filter: 'all', errorCount: 0, warnCount: 0 })
+    useConsoleStore.setState({
+      entries: [],
+      filters: ALL_CONSOLE_FILTERS,
+      errorCount: 0,
+      warnCount: 0,
+    })
   })
 
   it('logs a pending entry when the request starts, then completes it', async () => {

@@ -1,19 +1,21 @@
 import { Button } from '@4d/ui'
 import { Filter, FolderOpen, Globe2, ListTree, Radio, Terminal } from 'lucide-react'
+import { consoleFilterTriggerLabel } from '~/components/Console/ConsoleFilterMenu'
 import { useTranslation } from '~/i18n'
-import type { ConsoleFilter } from '~/store/console'
+import { isAllConsoleFilters } from '~/lib/console-filter'
+import type { ConsoleLogLevel } from '~/store/console'
 
 export function ConsoleEmptyState({
   hasEntries,
-  filter,
+  filters,
   onClearFilter,
 }: {
   hasEntries: boolean
-  filter: ConsoleFilter
+  filters: readonly ConsoleLogLevel[]
   onClearFilter: () => void
 }) {
   const { t } = useTranslation()
-  const filtered = hasEntries && filter !== 'all'
+  const filtered = hasEntries && !isAllConsoleFilters(filters)
 
   return (
     <div className="relative flex h-full min-h-32 items-center justify-center overflow-hidden px-4">
@@ -40,9 +42,7 @@ export function ConsoleEmptyState({
         </p>
         <p className="mt-1 text-muted-foreground text-xs leading-relaxed">
           {filtered
-            ? t('console.noMatches', {
-                filter: t(`console.filter${filter[0].toUpperCase()}${filter.slice(1)}`),
-              })
+            ? t('console.noMatches', { filter: consoleFilterTriggerLabel(t, filters) })
             : t('console.empty')}
         </p>
 

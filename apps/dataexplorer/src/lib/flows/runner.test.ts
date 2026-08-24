@@ -5,6 +5,7 @@ import { createRunnerControl, runFlowDocument } from './runner'
 import { getPath, resolveFlowTemplates } from './templates'
 import type { FlowDocument, FlowIoResponse, FlowNode } from './types'
 import { FLOW_SCHEMA_VERSION } from './types'
+import { isVerboseNodeLogPayload } from './verbose-log'
 
 describe('flow document', () => {
   test('round-trips serialize/parse', () => {
@@ -183,6 +184,58 @@ describe('runFlowDocument', () => {
     )
     expect(result.status).toBe('done')
     expect(logs.some((m) => m.includes('hi world'))).toBe(true)
+  })
+
+  test('verbose mode logs pending then completed rows per block', async () => {
+    const doc: FlowDocument = {
+      schemaVersion: FLOW_SCHEMA_VERSION,
+      id: 't-verbose',
+      name: 'verbose',
+      updatedAt: new Date().toISOString(),
+      nodes: [
+        {
+          id: 's',
+          type: 'manual',
+          position: { x: 0, y: 0 },
+          data: { name: 'Start', config: {} },
+        },
+        {
+          id: 'set',
+          type: 'set',
+          position: { x: 0, y: 40 },
+          data: {
+            name: 'Set',
+            config: { assignments: [{ key: 'hello', value: 'world' }] },
+          },
+        },
+      ],
+      edges: [{ id: 'e1', source: 's', target: 'set' }],
+    }
+    const logs: { id: string; data?: unknown }[] = []
+    const control = createRunnerControl()
+    const result = await runFlowDocument(
+      doc,
+      {
+        invokeIo: async (req) =>
+          ({ id: req.id ?? '1', ok: true, result: null }) satisfies FlowIoResponse,
+        onProgress: () => {},
+        onLog: (e) => {
+          if (e.id) logs.push({ id: e.id, data: e.data })
+        },
+        control,
+      },
+      { runId: 'run-verbose', env: {}, verbose: true }
+    )
+    expect(result.status).toBe('done')
+    const verboseLogs = logs.filter((row) => isVerboseNodeLogPayload(row.data))
+    expect(verboseLogs.length).toBeGreaterThanOrEqual(1)
+    const last = verboseLogs.find(
+      (row) => isVerboseNodeLogPayload(row.data) && row.data.phase === 'done'
+    )
+    expect(last).toBeTruthy()
+    if (last && isVerboseNodeLogPayload(last.data)) {
+      expect(typeof last.data.durationMs).toBe('number')
+    }
   })
 
   test('templates read named and indexed http output', async () => {

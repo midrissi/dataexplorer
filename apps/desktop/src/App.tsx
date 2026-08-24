@@ -6,6 +6,7 @@ import { useTranslation } from '~/i18n'
 import { reconfigureClient } from '~/lib/api'
 import { emitDesktopFileDragState, emitDesktopFileDrop } from '~/lib/desktop-file-drop'
 import { registerDownloadBytes } from '~/lib/download-bytes'
+import { bindExternalLinkClicks } from '~/lib/open-external-url'
 import {
   importHttpJarCookiesIfNeeded,
   registerConnectionStoreAPI,
@@ -156,6 +157,9 @@ export function DesktopApp() {
 
   // Cmd/Ctrl +/-/0 and Ctrl/Cmd+wheel — browser-style page zoom.
   useEffect(() => bindDesktopZoomInput(), [])
+
+  // WebView does not honor target=_blank; open http(s) links in the system browser.
+  useEffect(() => bindExternalLinkClicks(), [])
 
   // On mount, check if there's an active connection
   // biome-ignore lint/correctness/useExhaustiveDependencies: run once on mount only

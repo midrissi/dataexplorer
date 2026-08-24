@@ -35,7 +35,10 @@ async function readFromDisk(path: string): Promise<TrustedFolderFileBytes> {
 }
 
 /** Read file bytes, coalescing in-flight work and caching successful results. Logs the first miss. */
-export async function readTrustedFileBytesCached(path: string): Promise<TrustedFolderFileBytes> {
+export async function readTrustedFileBytesCached(
+  path: string,
+  options?: { log?: boolean }
+): Promise<TrustedFolderFileBytes> {
   const pending = inflight.get(path)
   if (pending) return pending
 
@@ -45,10 +48,10 @@ export async function readTrustedFileBytesCached(path: string): Promise<TrustedF
     if (hit) return hit
   }
 
+  const log = options?.log !== false && !skipCache
   const promise = (
-    skipCache
-      ? readFromDisk(path)
-      : withTrustedFileIoLog(
+    log
+      ? withTrustedFileIoLog(
           'READ',
           path,
           () => readFromDisk(path),
@@ -57,6 +60,7 @@ export async function readTrustedFileBytesCached(path: string): Promise<TrustedF
             mime: result.mime,
           })
         )
+      : readFromDisk(path)
   )
     .then((result) => remember(path, result))
     .finally(() => {

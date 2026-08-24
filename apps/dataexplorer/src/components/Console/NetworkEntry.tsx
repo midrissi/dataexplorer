@@ -8,15 +8,10 @@ import {
   Send,
   Square,
 } from 'lucide-react'
-import {
-  type MouseEvent as ReactMouseEvent,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { type MouseEvent as ReactMouseEvent, useMemo, useRef, useState } from 'react'
 import { CopyAsMenu } from '~/components/CopyAs/CopyAsMenu'
 import { TriStateIconButton } from '~/components/TriStateIconButton'
+import { useScrollLogItemOnExpand } from '~/hooks/use-scroll-log-item-on-expand'
 import { useTranslation } from '~/i18n'
 import {
   formatByteSize,
@@ -61,11 +56,13 @@ export function NetworkEntry({
   details,
   open,
   timestamp,
+  isLast = false,
 }: {
   entryId: string
   details: NetworkDetails
   open: boolean
   timestamp?: number
+  isLast?: boolean
 }) {
   const { t } = useTranslation()
   const mobile = isMobileShell()
@@ -82,9 +79,7 @@ export function NetworkEntry({
     () => isNetworkExpandAllBlocked(details, queryParams),
     [details, queryParams]
   )
-  const [sectionsExpanded, setSectionsExpanded] = useState(
-    () => open && !isNetworkExpandAllBlocked(details, parseDecodedQueryParams(details.url))
-  )
+  const [sectionsExpanded, setSectionsExpanded] = useState(false)
   const { origin, pathWithQuery } = splitNetworkUrl(details.url)
   const hostLabel = origin ? origin.replace(/^https?:\/\//, '') : ''
   const canDecodePath = pathNeedsUrlDecode(pathWithQuery)
@@ -100,27 +95,7 @@ export function NetworkEntry({
         ? decodedPathWithQuery
         : details.url
 
-  useLayoutEffect(() => {
-    if (!open) return
-    const el = rootRef.current
-    if (!el) return
-
-    const container = el.closest<HTMLElement>('[data-console-scroll]')
-    if (!container) {
-      el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-      return
-    }
-
-    const elRect = el.getBoundingClientRect()
-    const containerRect = container.getBoundingClientRect()
-    const overflowsBottom = elRect.bottom > containerRect.bottom - 4
-    const overflowsTop = elRect.top < containerRect.top + 4
-    if (!overflowsBottom && !overflowsTop) return
-
-    // Pin the entry header near the top so as much detail as possible is visible.
-    const nextTop = container.scrollTop + (elRect.top - containerRect.top) - 4
-    container.scrollTo({ top: Math.max(0, nextTop), behavior: 'smooth' })
-  }, [open])
+  useScrollLogItemOnExpand(open, rootRef, { isLast, pinIfNotLast: true })
 
   const expandAllSections = () => {
     setSectionsExpanded(true)

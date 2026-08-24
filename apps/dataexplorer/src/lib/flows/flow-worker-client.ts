@@ -1,9 +1,11 @@
 import { getActiveEnvMap } from '~/lib/env/runtime'
+import { runtimeLogRetentionLimit } from '~/lib/log-retention'
 import { countExecutableNodes } from './document'
 import type { FlowWorkerFromMain, FlowWorkerToMain } from './flow-worker-protocol'
 import { handleFlowIo } from './io-bridge'
 import { slimRunStatePartial } from './slim-run-state'
 import type { FlowDocument, FlowIoRequest, FlowRunLogEntry, FlowRunState } from './types'
+import { upsertRunLog } from './verbose-log'
 
 type FlowSessionCallbacks = {
   onState: (state: FlowRunState) => void
@@ -36,6 +38,7 @@ export function startFlowSessionOnWorker(
     seedLog?: FlowRunLogEntry[]
     logLimit?: number
     dryRun?: boolean
+    verbose?: boolean
     /** Worker module failed to load; caller should run on the main thread. */
     onLoadError?: () => void
   }
@@ -53,10 +56,9 @@ export function startFlowSessionOnWorker(
       ? crypto.randomUUID()
       : `run-${Date.now()}`
   const startedAt = Date.now()
-  const logLimit =
-    typeof options?.logLimit === 'number' && Number.isFinite(options.logLimit)
-      ? Math.max(1, Math.round(options.logLimit))
-      : Number.POSITIVE_INFINITY
+  const logLimit = runtimeLogRetentionLimit(
+    typeof options?.logLimit === 'number' ? options.logLimit : 0
+  )
   const seedLog = options?.seedLog ?? []
 
   let state: FlowRunState = {
@@ -73,6 +75,7 @@ export function startFlowSessionOnWorker(
     log: seedLog.slice(-logLimit),
     nodeOutputs: {},
     dryRun: Boolean(options?.dryRun),
+    verbose: Boolean(options?.verbose),
   }
 
   const pushState = (partial: Partial<FlowRunState>) => {
@@ -103,6 +106,7 @@ export function startFlowSessionOnWorker(
       env,
       inputs: options?.inputs,
       dryRun: Boolean(options?.dryRun),
+      verbose: Boolean(options?.verbose),
       breakpointsActive: options?.breakpointsActive,
       seedLog,
       logLimit: Number.isFinite(logLimit) ? logLimit : undefined,
@@ -140,9 +144,14 @@ export function startFlowSessionOnWorker(
         message: msg.entry.message,
         data: msg.entry.data,
       }
-      if (seenLogIds.has(entry.id)) return
+      if (seenLogIds.has(entry.id)) {
+        state = { ...state, log: upsertRunLog(state.log, entry, logLimit) }
+        callbacks.onLog(entry)
+        callbacks.onState(slimRunStatePartial(state))
+        return
+      }
       seenLogIds.add(entry.id)
-      state = { ...state, log: state.log.concat(entry).slice(-logLimit) }
+      state = { ...state, log: upsertRunLog(state.log, entry, logLimit) }
       callbacks.onLog(entry)
       callbacks.onState(slimRunStatePartial(state))
       return

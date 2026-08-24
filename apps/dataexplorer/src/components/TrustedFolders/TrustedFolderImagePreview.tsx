@@ -13,8 +13,8 @@ import {
 
 type PreviewFrame = { path: string; url: string }
 
-async function readTrustedFolderBlob(path: string): Promise<Blob> {
-  const file = await readTrustedFileBytesCached(path)
+async function readTrustedFolderBlob(path: string, log: boolean): Promise<Blob> {
+  const file = await readTrustedFileBytesCached(path, { log })
   return bytesToFile(file.name, file.bytes, file.mime)
 }
 
@@ -54,7 +54,7 @@ function TrustedFolderImagePreviewComponent({
 
     void (async () => {
       try {
-        const url = await loadPreviewObjectUrl(path, () => readTrustedFolderBlob(path))
+        const url = await loadPreviewObjectUrl(path, () => readTrustedFolderBlob(path, !compact))
         if (cancelled) return
         retain()
         setFrame({ path, url })
@@ -70,7 +70,7 @@ function TrustedFolderImagePreviewComponent({
       cancelled = true
       if (retained) releasePreviewObjectUrl(path)
     }
-  }, [path])
+  }, [compact, path])
 
   useLayoutEffect(() => {
     const image = imgRef.current

@@ -2507,7 +2507,7 @@ export const useSettingsStore = create<SettingsState>()(
           set({ flowLogsLimit })
           void import('~/store/flows').then((m) => {
             const run = m.useFlowsStore.getState().run
-            if (run && run.log.length > flowLogsLimit) {
+            if (flowLogsLimit > 0 && run && run.log.length > flowLogsLimit) {
               m.useFlowsStore.setState({
                 run: { ...run, log: run.log.slice(-flowLogsLimit) },
               })
