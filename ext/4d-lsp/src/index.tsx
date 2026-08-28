@@ -12,6 +12,19 @@ export const contributes: ExtensionManifest = {
         label: '4D Language Server (tool4d)',
       },
     ],
+    configuration: {
+      title: 'Language Server',
+      properties: {
+        outputVerbosity: {
+          type: 'string',
+          enum: ['off', 'info', 'verbose', 'trace'],
+          enumLabels: ['Off', 'Info', 'Verbose', 'Trace'],
+          default: 'info',
+          description: 'How much LSP traffic is written to the Output panel',
+          order: 0,
+        },
+      },
+    },
   },
 }
 

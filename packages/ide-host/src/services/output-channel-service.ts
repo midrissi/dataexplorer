@@ -3,20 +3,37 @@ import { useWorkbenchStore } from '../workbench/workbench-store'
 
 const MAX_LINES = 8_000
 
+export type OutputLineKind = 'info' | 'event' | 'out' | 'in' | 'raw' | 'error' | 'warn'
+
+export interface OutputLine {
+  id: string
+  timestamp: number
+  text: string
+  kind: OutputLineKind
+  payload?: unknown
+}
+
 export interface OutputChannelApi {
   readonly name: string
-  append(value: string): void
-  appendLine(value: string): void
+  append(value: string, kind?: OutputLineKind, payload?: unknown): void
+  appendLine(value: string, kind?: OutputLineKind, payload?: unknown): void
   clear(): void
   show(): void
 }
 
 interface ChannelRecord {
   name: string
-  lines: string[]
+  lines: OutputLine[]
 }
 
 type OutputListener = () => void
+
+let nextLineId = 0
+
+function createLineId(): string {
+  nextLineId += 1
+  return String(nextLineId)
+}
 
 function slugify(name: string): string {
   return name
@@ -25,8 +42,12 @@ function slugify(name: string): string {
     .replace(/^-|-$/g, '')
 }
 
-function timestamp(): string {
-  return new Date().toISOString().slice(11, 23)
+function inferKind(text: string): OutputLineKind {
+  if (/ERROR|failed/i.test(text)) return 'error'
+  if (text.startsWith('→')) return 'out'
+  if (text.startsWith('←')) return 'in'
+  if (text.includes('(raw)')) return 'raw'
+  return 'info'
 }
 
 class OutputChannelService {
@@ -73,8 +94,8 @@ class OutputChannelService {
 
     const api: OutputChannelApi = {
       name,
-      append: (value) => this.append(id, value),
-      appendLine: (value) => this.append(id, `${value}\n`),
+      append: (value, kind, payload) => this.append(id, value, kind, payload),
+      appendLine: (value, kind, payload) => this.append(id, `${value}\n`, kind, payload),
       clear: () => this.clear(id),
       show: () => this.show(id),
     }
@@ -87,19 +108,32 @@ class OutputChannelService {
     return this.channelApis.get(id)
   }
 
-  private append(channelId: string, value: string): void {
+  private append(
+    channelId: string,
+    value: string,
+    kind: OutputLineKind = 'info',
+    payload?: unknown,
+  ): void {
     const channel = this.channels.get(channelId)
     if (!channel) return
 
     const normalized = value.replace(/\r\n/g, '\n')
     const parts = normalized.split('\n')
     const endsWithNewline = normalized.endsWith('\n')
+    let attachPayload = payload !== undefined
 
     for (let index = 0; index < parts.length; index += 1) {
       const part = parts[index]
       const isLast = index === parts.length - 1
       if (part === '' && isLast && endsWithNewline) continue
-      channel.lines.push(`[${timestamp()}] ${part}`)
+      channel.lines.push({
+        id: createLineId(),
+        timestamp: Date.now(),
+        text: part,
+        kind: kind === 'info' ? inferKind(part) : kind,
+        payload: attachPayload ? payload : undefined,
+      })
+      attachPayload = false
     }
 
     if (channel.lines.length > MAX_LINES) {
