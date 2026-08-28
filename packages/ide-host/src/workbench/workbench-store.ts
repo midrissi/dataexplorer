@@ -15,6 +15,8 @@ export interface EditorTab {
   uri: Uri
   languageId: string
   label: string
+  isPinned?: boolean
+  isDirty?: boolean
 }
 
 export interface WorkbenchState {
@@ -27,6 +29,7 @@ export interface WorkbenchState {
   panelViews: Map<string, ComponentType<ViewPaneProps>>
   activeSidebarView: string | null
   activePanel: string | null
+  panelVisible: boolean
   statusItems: Map<string, string>
   toast: { type: 'info' | 'error'; message: string } | null
   commandHandlers: Map<string, (...args: unknown[]) => unknown>
@@ -44,9 +47,15 @@ export interface WorkbenchActions {
   setProject: (project: ProjectInfo | null) => void
   openTab: (uri: Uri, languageId: string, options?: OpenDocumentOptions) => void
   closeTab: (uri: Uri) => void
+  closeOtherTabs: (uri: Uri) => void
+  closeAllTabs: () => void
+  closeTabsToRight: (uri: Uri) => void
+  pinTab: (uri: Uri) => void
   setActiveTab: (uri: Uri) => void
   setActiveSidebarView: (id: string) => void
-  setActivePanel: (id: string) => void
+  setActivePanel: (id: string | null) => void
+  togglePanel: () => void
+  setPanelVisible: (visible: boolean) => void
   setStatusItem: (id: string, text: string) => void
   removeStatusItem: (id: string) => void
   setToast: (toast: WorkbenchState['toast']) => void
@@ -75,6 +84,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   panelViews: new Map(),
   activeSidebarView: null,
   activePanel: null,
+  panelVisible: false,
   statusItems: new Map(),
   toast: null,
   commandHandlers: new Map(),
@@ -137,24 +147,63 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
 
   openTab: (uri, languageId) => {
     const tabs = [...get().tabs]
-    if (!tabs.some((t) => t.uri.path === uri.path)) {
-      tabs.push({ uri, languageId, label: fileName(uri.path) })
+    const existing = tabs.find((t) => t.uri.path === uri.path)
+    if (!existing) {
+      tabs.push({ uri, languageId, label: fileName(uri.path), isPinned: false })
     }
     set({ tabs, activeTabUri: uri.path })
   },
 
   closeTab: (uri) => {
+    const tab = get().tabs.find((t) => t.uri.path === uri.path)
+    if (tab?.isPinned) return
     const tabs = get().tabs.filter((t) => t.uri.path !== uri.path)
     const activeTabUri =
       get().activeTabUri === uri.path ? (tabs.at(-1)?.uri.path ?? null) : get().activeTabUri
     set({ tabs, activeTabUri })
   },
 
+  closeOtherTabs: (uri) => {
+    const tabs = get().tabs.filter((t) => t.uri.path === uri.path || t.isPinned)
+    set({ tabs, activeTabUri: uri.path })
+  },
+
+  closeAllTabs: () => {
+    const tabs = get().tabs.filter((t) => t.isPinned)
+    set({ tabs, activeTabUri: tabs.at(-1)?.uri.path ?? null })
+  },
+
+  closeTabsToRight: (uri) => {
+    const index = get().tabs.findIndex((t) => t.uri.path === uri.path)
+    if (index < 0) return
+    const tabs = get().tabs.filter((t, i) => i <= index || t.isPinned)
+    set({ tabs, activeTabUri: uri.path })
+  },
+
+  pinTab: (uri) => {
+    const tabs = get().tabs.map((t) =>
+      t.uri.path === uri.path ? { ...t, isPinned: !t.isPinned } : t,
+    )
+    set({ tabs })
+  },
+
   setActiveTab: (uri) => set({ activeTabUri: uri.path }),
 
   setActiveSidebarView: (id) => set({ activeSidebarView: id }),
 
-  setActivePanel: (id) => set({ activePanel: id }),
+  setActivePanel: (id) => set({ activePanel: id, panelVisible: id !== null }),
+
+  togglePanel: () => {
+    const { panelVisible, activePanel, panelViews } = get()
+    if (panelVisible) {
+      set({ panelVisible: false })
+      return
+    }
+    const nextPanel = activePanel ?? panelViews.keys().next().value ?? null
+    set({ activePanel: nextPanel, panelVisible: nextPanel !== null })
+  },
+
+  setPanelVisible: (visible) => set({ panelVisible: visible }),
 
   setStatusItem: (id, text) => {
     const statusItems = new Map(get().statusItems)

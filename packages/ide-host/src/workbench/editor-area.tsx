@@ -1,6 +1,5 @@
 import { createUri } from '@4d/ide-extension-api'
 import { Button } from '@4d/ui'
-import { X } from 'lucide-react'
 import { useIdeTranslation } from '../i18n/provider'
 import { resolveEditorForPath, useWorkbenchStore } from './workbench-store'
 
@@ -21,36 +20,11 @@ export function EditorArea({ getDocument, onChange, onSaveDocument }: EditorArea
   const activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
   const manifests = useWorkbenchStore((s) => s.manifests)
   const editors = useWorkbenchStore((s) => s.editors)
-  const setActiveTab = useWorkbenchStore((s) => s.setActiveTab)
-  const closeTab = useWorkbenchStore((s) => s.closeTab)
 
   const activeTab = tabs.find((tab) => tab.uri.path === activeTabUri) ?? null
 
   return (
     <main className="flex min-w-0 flex-1 flex-col">
-      <div className="flex h-9 shrink-0 overflow-x-auto border-b border-border bg-muted/30">
-        {tabs.map((tab) => (
-          <div
-            key={tab.uri.path}
-            className={`group flex h-full max-w-[200px] items-center gap-1 border-r border-border px-2 text-xs ${
-              tab.uri.path === activeTabUri ? 'bg-background' : 'bg-transparent'
-            }`}
-          >
-            <button type="button" className="truncate" onClick={() => setActiveTab(tab.uri)}>
-              {tab.label}
-              {getDocument(tab.uri)?.isDirty ? ' •' : ''}
-            </button>
-            <button
-              type="button"
-              className="opacity-0 group-hover:opacity-100"
-              aria-label="Close"
-              onClick={() => closeTab(tab.uri)}
-            >
-              <X className="size-3" />
-            </button>
-          </div>
-        ))}
-      </div>
       <div className="min-h-0 flex-1">
         {activeTab ? (
           (() => {

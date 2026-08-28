@@ -1,0 +1,102 @@
+import { useCallback, useEffect } from 'react'
+import { useIdeTheme } from '../providers/theme-provider'
+import { useWorkbenchStore } from '../workbench/workbench-store'
+
+function isModKey(event: KeyboardEvent): boolean {
+  return event.metaKey || event.ctrlKey
+}
+
+export function useIdeShortcuts(options: {
+  onOpenPalette: () => void
+  onOpenProject: () => void
+  onSaveAll: () => void
+  onSaveActive?: () => void
+}) {
+  const { toggleTheme } = useIdeTheme()
+  const closeTab = useWorkbenchStore((s) => s.closeTab)
+  const activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
+  const tabs = useWorkbenchStore((s) => s.tabs)
+  const setActiveTab = useWorkbenchStore((s) => s.setActiveTab)
+  const togglePanel = useWorkbenchStore((s) => s.togglePanel)
+
+  const handleKeyDown = useCallback(
+    (event: KeyboardEvent) => {
+      if (!isModKey(event)) return
+
+      const key = event.key.toLowerCase()
+
+      if (key === 'k') {
+        event.preventDefault()
+        options.onOpenPalette()
+        return
+      }
+
+      if (key === 'p' && event.shiftKey) {
+        event.preventDefault()
+        options.onOpenPalette()
+        return
+      }
+
+      if (key === 's' && event.shiftKey) {
+        event.preventDefault()
+        options.onSaveAll()
+        return
+      }
+
+      if (key === 's' && !event.shiftKey) {
+        event.preventDefault()
+        options.onSaveActive?.()
+        return
+      }
+
+      if (key === 'o' && !event.shiftKey) {
+        event.preventDefault()
+        options.onOpenProject()
+        return
+      }
+
+      if (key === 'w') {
+        event.preventDefault()
+        const active = tabs.find((t) => t.uri.path === activeTabUri)
+        if (active && !active.isPinned) closeTab(active.uri)
+        return
+      }
+
+      if (key === 'j') {
+        event.preventDefault()
+        togglePanel()
+        return
+      }
+
+      if (key === 'l' && event.shiftKey) {
+        event.preventDefault()
+        toggleTheme()
+        return
+      }
+
+      if (key === 'tab') {
+        event.preventDefault()
+        if (tabs.length < 2) return
+        const index = tabs.findIndex((t) => t.uri.path === activeTabUri)
+        const next = event.shiftKey
+          ? tabs[(index - 1 + tabs.length) % tabs.length]
+          : tabs[(index + 1) % tabs.length]
+        if (next) setActiveTab(next.uri)
+      }
+    },
+    [
+      closeTab,
+      activeTabUri,
+      tabs,
+      setActiveTab,
+      togglePanel,
+      toggleTheme,
+      options,
+    ],
+  )
+
+  useEffect(() => {
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [handleKeyDown])
+}

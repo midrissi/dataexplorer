@@ -6,44 +6,21 @@ import type {
   DocumentChangeEvent,
   ExtensionContext,
   ExtensionManifest,
-  FileChangeEvent,
-  LspDiagnostic,
 } from '@4d/ide-extension-api'
 import { toDisposable } from '@4d/ide-extension-api'
-import { DocumentManager, ProjectManager } from '@4d/ide-project'
-import { LspClient, Tool4dManager } from '@4d/ide-protocol'
 import type { ComponentType } from 'react'
 import type { EditorPaneProps, ViewPaneProps } from '@4d/ide-extension-api'
-import type { NativeBridge } from './native-bridge'
 import type { WorkbenchStore } from '../workbench/workbench-store'
+import type { NativeBridge } from './native-bridge'
+import type { IdeServices } from './create-ide-services'
 
 export function createExtensionContext(
+  services: IdeServices,
   bridge: NativeBridge,
   manifest: ExtensionManifest,
   store: WorkbenchStore,
 ): ExtensionContext {
-  const fsWithList = {
-    readTextFile: (path: string) => bridge.readTextFile(path),
-    writeTextFile: (path: string, content: string) => bridge.writeTextFile(path, content),
-    exists: (path: string) => bridge.exists(path),
-    listDir: (path: string) => bridge.listDir(path),
-    watch: (path: string, callback: (event: FileChangeEvent) => void) =>
-      toDisposable(bridge.watch(path, callback)),
-  }
-
-  const projectManager = new ProjectManager({ fs: fsWithList })
-  const documentManager = new DocumentManager(fsWithList)
-  const tool4d = new Tool4dManager({
-    discover: () => bridge.discoverTool4d(),
-    spawn: (options) => bridge.lspStart(options),
-    stop: (sessionId) => bridge.lspStop(sessionId),
-    send: (sessionId, message) => bridge.lspSend(sessionId, message),
-    onMessage: (sessionId, handler) => bridge.lspSubscribe(sessionId, handler),
-  })
-
-  let lspClient: LspClient | null = null
-  let lspSessionId: string | null = null
-  const diagnostics = new Map<string, LspDiagnostic[]>()
+  const { projectManager, documentManager, workspace } = services
   const aiTools = new Map<string, AiToolDefinition>()
 
   const emitDocumentChange = (event: DocumentChangeEvent) => {
@@ -54,37 +31,7 @@ export function createExtensionContext(
 
   const ctx: ExtensionContext = {
     subscriptions,
-    workspace: {
-      onDidOpenProject: (listener) => {
-        return store.getState().subscribeProjectOpen(listener)
-      },
-      onDidCloseProject: (listener) => {
-        return store.getState().subscribeProjectClose(listener)
-      },
-      getProject: () => projectManager.getInfo(),
-      openProject: async (projectFilePath) => {
-        const info = await projectManager.openProject(projectFilePath)
-        store.getState().setProject(info)
-        const session = await tool4d.spawn({ projectFilePath })
-        lspSessionId = session.sessionId
-        const transport = tool4d.createTransport(session.sessionId)
-        lspClient = new LspClient({
-          transport,
-          rootUri: `file://${info.rootPath}`,
-        })
-        await lspClient.initialize({ projectFilePath })
-        return info
-      },
-      closeProject: async () => {
-        if (lspSessionId) {
-          await tool4d.stop(lspSessionId)
-          lspSessionId = null
-          lspClient = null
-        }
-        projectManager.closeProject()
-        store.getState().setProject(null)
-      },
-    },
+    workspace,
     window: {
       showInformationMessage: (message) => store.getState().setToast({ type: 'info', message }),
       showErrorMessage: (message) => store.getState().setToast({ type: 'error', message }),
@@ -147,48 +94,32 @@ export function createExtensionContext(
     project: {
       getInfo: () => projectManager.getInfo(),
       getTree: () => projectManager.getTree(),
-      refresh: () => projectManager.refresh(),
+      refresh: async () => {
+        await projectManager.refresh()
+        window.dispatchEvent(new CustomEvent('ide-explorer-refresh'))
+      },
       resolveRelativePath: (relative) => projectManager.resolveRelativePath(relative),
     },
-    fs: fsWithList,
+    fs: {
+      readTextFile: (path) => bridge.readTextFile(path),
+      writeTextFile: (path, content) => bridge.writeTextFile(path, content),
+      exists: (path) => bridge.exists(path),
+      watch: (path, callback) => toDisposable(bridge.watch(path, callback)),
+    },
     lsp: {
-      start: async (options) => {
-        const session = await tool4d.spawn(options)
-        lspSessionId = session.sessionId
-        return session
-      },
-      stop: async (sessionId) => tool4d.stop(sessionId),
-      sendRequest: async (_sessionId, method, params) => {
-        if (!lspClient) throw new Error('LSP not started')
-        if (method === 'textDocument/completion') {
-          const doc = documentManager.getActive()
-          if (!doc) return null
-          const position = (params as { position?: { line: number; character: number } })?.position
-          return lspClient.completion(doc.uri, position?.line ?? 0, position?.character ?? 0)
-        }
-        return null
-      },
-      sendNotification: async (sessionId, method, params) => {
-        void sessionId
-        void method
-        void params
-      },
+      start: (options) => bridge.lspStart(options),
+      stop: (sessionId) => bridge.lspStop(sessionId),
+      sendRequest: async () => null,
+      sendNotification: async () => {},
       onNotification: () => toDisposable(() => {}),
-      getDiagnostics: (uri) => lspClient?.getDiagnostics(uri) ?? diagnostics.get(uri.path) ?? [],
+      getDiagnostics: () => [],
     },
     debug: {
       start: (config) => bridge.dapStart(config),
       stop: (sessionId) => bridge.dapStop(sessionId),
-      sendRequest: async (sessionId, command, arguments_) => {
-        void sessionId
-        void command
-        void arguments_
-        return null
-      },
-      onEvent: (sessionId, handler) => {
-        const dispose = bridge.dapSubscribe(sessionId, (msg) => handler(JSON.parse(msg)))
-        return toDisposable(dispose)
-      },
+      sendRequest: async () => null,
+      onEvent: (sessionId, handler) =>
+        toDisposable(bridge.dapSubscribe(sessionId, (msg) => handler(JSON.parse(msg)))),
     },
     ai: {
       registerTool: (tool) => {

@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "@4d/ui/styles";
 @import "@4d/ui/themes/slate.css";
+@import "@4d/ui/themes/tangerine.css";
+@import "@4d/ui/themes/violet-bloom.css";
+@import "@4d/ui/themes/vercel.css";
+@import "@4d/ui/themes/graphite.css";
+@import "@4d/ui/themes/aurora.css";
 @config "../tailwind.config.js";
 
 html,

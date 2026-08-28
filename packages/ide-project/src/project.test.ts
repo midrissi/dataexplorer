@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { parseCatalogSummary, parseCatalogXml, parseSettingsXml, serializeSettingsXml } from './index'
+import { parseCatalogSummary, parseCatalogXml, parseSettingsXml, serializeSettingsXml, ProjectManager } from './index'
 
 const SAMPLE_SETTINGS = `<?xml version="1.0" encoding="UTF-8"?><preferences stamp="5">
   <com.4d>
@@ -41,5 +41,41 @@ describe('catalog xml', () => {
     expect(catalog.name).toBe('Demo')
     expect(catalog.tables).toHaveLength(1)
     expect(parseCatalogSummary(catalog).tables[0]?.fields).toEqual(['ID', 'name'])
+  })
+})
+
+describe('project paths', () => {
+  test('resolves standard 4D layout with .4DProject inside Project/', async () => {
+    const manager = new ProjectManager({
+      fs: {
+        readTextFile: async () => '',
+        writeTextFile: async () => {},
+        exists: async () => true,
+        watch: () => ({ dispose: () => {} }),
+        listDir: async (path) => {
+          if (path.endsWith('/Project/Sources/Classes')) {
+            return [{ name: 'Agency.4dm', kind: 'file' as const }]
+          }
+          if (path.endsWith('/Project/Sources')) {
+            return [{ name: 'Classes', kind: 'directory' as const }]
+          }
+          if (path.endsWith('/Project')) {
+            return [
+              { name: 'Cars.4DProject', kind: 'file' as const },
+              { name: 'Sources', kind: 'directory' as const },
+            ]
+          }
+          return []
+        },
+      },
+    })
+
+    const info = await manager.openProject('/repo/apps/base/Project/Cars.4DProject')
+    expect(info.rootPath).toBe('/repo/apps/base')
+    expect(info.projectDir).toBe('/repo/apps/base/Project')
+    expect(info.sourcesPath).toBe('/repo/apps/base/Project/Sources')
+
+    const tree = manager.getTree()
+    expect(tree.some((node) => node.name === 'Sources')).toBe(true)
   })
 })

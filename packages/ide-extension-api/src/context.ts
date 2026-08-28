@@ -93,7 +93,10 @@ export interface ProjectService {
 }
 
 export interface ProjectInfo {
+  /** Database folder (parent of `Project/` when using standard layout). */
   rootPath: string
+  /** Folder containing the `.4DProject` file and `Sources/`. */
+  projectDir: string
   projectFilePath: string
   name: string
   sourcesPath: string

@@ -3,9 +3,10 @@ import { useWorkbenchStore } from './workbench-store'
 export function PanelArea() {
   const activePanel = useWorkbenchStore((s) => s.activePanel)
   const panelViews = useWorkbenchStore((s) => s.panelViews)
+  const panelVisible = useWorkbenchStore((s) => s.panelVisible)
   const project = useWorkbenchStore((s) => s.project)
 
-  if (!activePanel) return null
+  if (!panelVisible || !activePanel) return null
   const View = panelViews.get(activePanel)
   if (!View) return null
 

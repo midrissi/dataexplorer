@@ -25,17 +25,21 @@ export class ProjectManager {
   resolveRelativePath(relativePath: string): string | null {
     if (!this.project) return null
     const normalized = relativePath.replace(/^[/\\]+/, '')
-    return `${this.project.rootPath}/${normalized}`.replace(/\\/g, '/')
+    return `${this.project.projectDir}/${normalized}`.replace(/\\/g, '/')
   }
 
   async openProject(projectFilePath: string): Promise<ProjectInfo> {
     const normalized = projectFilePath.replace(/\\/g, '/')
-    const rootPath = normalized.replace(/\/[^/]+\.4dproject$/i, '')
+    const projectDir = normalized.replace(/\/[^/]+\.4dproject$/i, '')
     const name = normalized.split('/').pop()?.replace(/\.4dproject$/i, '') ?? 'Project'
-    const sourcesPath = `${rootPath}/Project/${SOURCES_DIR}`.replace(/\\/g, '/')
+    const rootPath = projectDir.endsWith('/Project')
+      ? projectDir.slice(0, -'/Project'.length)
+      : projectDir
+    const sourcesPath = `${projectDir}/${SOURCES_DIR}`.replace(/\\/g, '/')
 
     this.project = {
       rootPath,
+      projectDir,
       projectFilePath: normalized,
       name,
       sourcesPath,
@@ -54,7 +58,7 @@ export class ProjectManager {
       this.tree = []
       return
     }
-    const projectDir = `${this.project.rootPath}/Project`.replace(/\\/g, '/')
+    const projectDir = this.project.projectDir.replace(/\\/g, '/')
     this.tree = await buildTree(this.options.fs, projectDir, projectDir)
   }
 }

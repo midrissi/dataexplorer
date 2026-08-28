@@ -41,7 +41,12 @@ pub async fn pick_project_file(app: tauri::AppHandle) -> Result<Option<String>, 
         .file()
         .add_filter("4D Project", &["4DProject"])
         .blocking_pick_file();
-    Ok(picked.map(|p| p.to_string()))
+    Ok(picked.map(|p| {
+        let fallback = p.to_string();
+        p.into_path()
+            .map(|path| path.to_string_lossy().into_owned())
+            .unwrap_or(fallback)
+    }))
 }
 
 #[tauri::command]
