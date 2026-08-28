@@ -1,8 +1,10 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
 import { DisposableStore, toDisposable } from '@4d/ide-extension-api'
 import type { NativeBridge } from './services/native-bridge'
+import { configurationStore } from './services/configuration-store'
 import { createExtensionContext } from './services/create-extension-context'
 import { createIdeServices, type IdeServices } from './services/create-ide-services'
+import { startProjectSessionPersistence } from './services/workbench-session-store'
 import { useWorkbenchStore } from './workbench/workbench-store'
 
 export interface LoadedExtension {
@@ -14,6 +16,7 @@ export interface LoadedExtension {
 export class ExtensionHost {
   private readonly disposables = new DisposableStore()
   private readonly activated = new Map<string, LoadedExtension>()
+  private disposed = false
   services: IdeServices | null = null
 
   constructor(
@@ -22,22 +25,34 @@ export class ExtensionHost {
   ) {}
 
   async start(): Promise<IdeServices> {
-    this.services = createIdeServices(this.bridge, useWorkbenchStore)
+    this.disposed = false
+    const services = createIdeServices(this.bridge, useWorkbenchStore)
+    this.services = services
 
     for (const ext of this.extensions) {
-      const ctx = createExtensionContext(this.services, this.bridge, ext.manifest, useWorkbenchStore)
+      configurationStore.registerManifest(ext.manifest)
+    }
+
+    for (const ext of this.extensions) {
+      if (this.disposed) return services
+      const ctx = createExtensionContext(services, this.bridge, ext.manifest, useWorkbenchStore)
       await ext.activate(ctx)
+      if (this.disposed) return services
       this.activated.set(ext.manifest.id, ext)
       for (const sub of ctx.subscriptions) {
         this.disposables.add(sub)
       }
       this.disposables.add(toDisposable(() => ext.deactivate?.()))
     }
+    if (this.disposed) return services
     useWorkbenchStore.getState().registerExtensions(this.extensions.map((e) => e.manifest))
-    return this.services
+    const stopPersistence = startProjectSessionPersistence(useWorkbenchStore)
+    this.disposables.add(toDisposable(stopPersistence))
+    return services
   }
 
   dispose(): void {
+    this.disposed = true
     this.disposables.dispose()
     this.activated.clear()
     this.services = null

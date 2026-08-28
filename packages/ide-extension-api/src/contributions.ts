@@ -1,3 +1,8 @@
+import type {
+  ConfigurationContribution,
+  SettingsSectionContribution,
+} from './configuration'
+
 export interface ExtensionManifest {
   id: string
   displayName: string
@@ -14,8 +19,16 @@ export interface ExtensionContributes {
   languages?: LanguageContribution[]
   keybindings?: KeybindingContribution[]
   debug?: DebugContribution[]
-  configuration?: Record<string, unknown>
+  settings?: SettingsSectionContribution[]
+  configuration?: ConfigurationContribution
 }
+
+export type {
+  ConfigurationContribution,
+  ConfigurationPropertyEditor,
+  ConfigurationPropertySchema,
+  SettingsSectionContribution,
+} from './configuration'
 
 export interface EditorContribution {
   id: string

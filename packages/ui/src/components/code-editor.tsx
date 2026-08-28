@@ -18,6 +18,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } fro
 import { cn } from '../lib/utils'
 import { installMonacoContextMenuPasteFix } from '../monaco-context-menu-paste'
 import { ensureMonacoLoaderConfigured } from '../monaco-loader'
+import { ensureFourDMonacoReady } from '../lib/monaco-4d'
 import { Button } from './button'
 import {
   type CodeEditorLabels,
@@ -253,7 +254,7 @@ function getSchemaUriFromJsonText(text: string | undefined): string | null {
 const TRANSPARENT_THEME_LIGHT = 'dataexplorer-vs-transparent'
 const TRANSPARENT_THEME_DARK = 'dataexplorer-vs-dark-transparent'
 
-function defineTransparentThemes(monaco: typeof Monaco): void {
+function defineTransparentThemes(monaco: typeof Monaco, language?: string): void {
   monaco.editor.defineTheme(TRANSPARENT_THEME_LIGHT, {
     base: 'vs',
     inherit: true,
@@ -276,6 +277,9 @@ function defineTransparentThemes(monaco: typeof Monaco): void {
       'scrollbar.shadow': '#00000000',
     },
   })
+  if (language === '4d') {
+    ensureFourDMonacoReady(monaco)
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1133,6 +1137,7 @@ export function CodeEditor({
         wordBasedSuggestionsProp === false || wordBasedSuggestionsProp === 'off'
           ? 'off'
           : (wordBasedSuggestionsProp ?? 'matchingDocuments'),
+      ...(language === '4d' ? { 'semanticHighlighting.enabled': true } : {}),
       // Render hover/diagnostic in a themed container so it isn't clipped and keeps Monaco's theme
       ...(typeof document !== 'undefined' && {
         overflowWidgetsDomNode: getOverflowWidgetsDomNode(editorTheme),
@@ -1152,6 +1157,7 @@ export function CodeEditor({
       lineHeightProp,
       paddingProp?.top,
       paddingProp?.bottom,
+      language,
     ]
   )
 
@@ -1233,9 +1239,7 @@ export function CodeEditor({
           keepCurrentModel={Boolean(pathProp)}
           onChange={(v) => onChange?.(v ?? '')}
           beforeMount={(monaco) => {
-            defineTransparentThemes(monaco)
-            // Configure JSON $schema requests before the editor/worker start so
-            // apps do not need an eager Monaco init in the entry bundle.
+            defineTransparentThemes(monaco, language)
             configureJsonSchemaRequest(monaco)
           }}
           onMount={(editor, monaco) => {

@@ -1,14 +1,21 @@
 import type { LspDiagnostic, LspStartOptions, Uri } from '@4d/ide-extension-api'
 import { JsonRpcTransport, type TransportAdapter } from './json-rpc'
 
+export interface SemanticTokensLegend {
+  tokenTypes: string[]
+  tokenModifiers: string[]
+}
+
 export interface LspClientOptions {
   transport: TransportAdapter
   rootUri: string
+  onDiagnostics?: (uri: string, diagnostics: LspDiagnostic[]) => void
 }
 
 export class LspClient {
   private readonly rpc: JsonRpcTransport
   private readonly diagnostics = new Map<string, LspDiagnostic[]>()
+  private semanticLegend: SemanticTokensLegend | null = null
   private initialized = false
 
   constructor(private readonly options: LspClientOptions) {
@@ -22,34 +29,70 @@ export class LspClient {
           range: LspDiagnostic['range']
         }>
       }
-      this.diagnostics.set(
-        payload.uri,
-        payload.diagnostics.map((d) => ({
-          message: d.message,
-          severity: mapSeverity(d.severity),
-          range: d.range,
-        })),
-      )
+      const mapped = payload.diagnostics.map((d) => ({
+        message: d.message,
+        severity: mapSeverity(d.severity),
+        range: d.range,
+      }))
+      this.diagnostics.set(payload.uri, mapped)
+      this.options.onDiagnostics?.(payload.uri, mapped)
     })
   }
 
   async initialize(options: LspStartOptions): Promise<void> {
     if (this.initialized) return
-    await this.rpc.request('initialize', {
+    const rootUri = this.options.rootUri
+    const result = (await this.rpc.request('initialize', {
       processId: null,
-      rootUri: this.options.rootUri,
+      rootUri,
+      rootPath: rootUri.startsWith('file://') ? rootUri.slice('file://'.length) : rootUri,
+      workspaceFolders: [{ uri: rootUri, name: options.projectFilePath.split('/').pop() ?? 'project' }],
+      initializationOptions: {
+        dependencies: { enable: true },
+        diagnostics: { enable: true },
+      },
       capabilities: {
+        workspace: {
+          semanticTokens: { refreshSupport: true },
+        },
         textDocument: {
           completion: { completionItem: { snippetSupport: true } },
           hover: {},
           definition: {},
           publishDiagnostics: {},
+          semanticTokens: {
+            dynamicRegistration: true,
+            formats: ['relative'],
+            requests: { range: true, full: { delta: true } },
+            tokenTypes: DEFAULT_4D_SEMANTIC_LEGEND.tokenTypes,
+            tokenModifiers: DEFAULT_4D_SEMANTIC_LEGEND.tokenModifiers,
+            augmentsSyntaxTokens: true,
+          },
+          formatting: {},
         },
       },
-    })
+    })) as {
+      capabilities?: {
+        semanticTokensProvider?: {
+          legend?: SemanticTokensLegend
+        }
+      }
+    }
+    this.semanticLegend =
+      result.capabilities?.semanticTokensProvider?.legend ?? DEFAULT_4D_SEMANTIC_LEGEND
     await this.rpc.notify('initialized', {})
     this.initialized = true
-    void options
+  }
+
+  async notifyActiveEditor(uri: Uri): Promise<void> {
+    if (!this.initialized) return
+    await this.rpc.notify('experimental/didChangeActiveTextEditor', {
+      uri: toFileUri(uri.path),
+    })
+  }
+
+  getSemanticLegend(): SemanticTokensLegend {
+    return this.semanticLegend ?? DEFAULT_4D_SEMANTIC_LEGEND
   }
 
   async didOpen(uri: Uri, languageId: string, text: string, version: number): Promise<void> {
@@ -68,6 +111,31 @@ export class LspClient {
       textDocument: { uri: toFileUri(uri.path), version },
       contentChanges: [{ text }],
     })
+  }
+
+  async semanticTokensFull(uri: Uri): Promise<{ data: number[] } | null> {
+    try {
+      const result = (await this.rpc.request('textDocument/semanticTokens/full', {
+        textDocument: { uri: toFileUri(uri.path) },
+      })) as { data?: number[] } | null
+      if (!result?.data?.length) return null
+      return { data: result.data }
+    } catch {
+      return null
+    }
+  }
+
+  async format(uri: Uri): Promise<string | null> {
+    try {
+      const result = (await this.rpc.request('textDocument/formatting', {
+        textDocument: { uri: toFileUri(uri.path) },
+        options: { tabSize: 4, insertSpaces: true },
+      })) as Array<{ newText: string }> | null
+      if (!result?.length) return null
+      return result.map((edit) => edit.newText).join('')
+    } catch {
+      return null
+    }
   }
 
   async completion(uri: Uri, line: number, character: number): Promise<unknown> {
@@ -101,9 +169,38 @@ export class LspClient {
   }
 }
 
+const DEFAULT_4D_SEMANTIC_LEGEND: SemanticTokensLegend = {
+  tokenTypes: [
+    'method',
+    'method.defaultLibrary',
+    'method.plugin',
+    'property',
+    'function',
+    'parameter',
+    'variable.interprocess',
+    'variable.process',
+    'variable.local',
+    'keyword',
+    'table',
+    'field',
+    'comment',
+    'type',
+    'constant',
+    'string',
+    'error',
+    'command',
+  ],
+  tokenModifiers: ['declaration', 'defaultLibrary', 'readonly'],
+}
+
 function toFileUri(path: string): string {
   if (path.startsWith('file://')) return path
-  return `file://${path.startsWith('/') ? '' : '/'}${path}`
+  const normalized = path.replace(/\\/g, '/')
+  const encoded = normalized
+    .split('/')
+    .map((segment, index) => (index === 0 && segment.includes(':') ? segment : encodeURIComponent(segment)))
+    .join('/')
+  return `file://${encoded.startsWith('/') ? '' : '/'}${encoded}`
 }
 
 function mapSeverity(severity?: number): LspDiagnostic['severity'] {

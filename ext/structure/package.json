@@ -1,11 +1,11 @@
 {
-  "name": "@4d/ide-ext-structure",
+  "name": "@4d/ide-structure",
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
-  "exports": { ".": "./src/index.ts" },
+  "main": "./src/index.tsx",
+  "types": "./src/index.tsx",
+  "exports": { ".": "./src/index.tsx" },
   "scripts": {
     "lint": "biome lint ./src",
     "typecheck": "tsc --noEmit"

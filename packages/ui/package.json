@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./code-editor": "./src/code-editor.ts",
+    "./lib/monaco-4d": "./src/lib/monaco-4d.ts",
     "./editor-prefs": "./src/components/editor-prefs.ts",
     "./styles": "./src/styles/globals.css",
     "./themes/*": "./src/themes/*"

@@ -2,20 +2,25 @@ export type { Disposable } from './disposable'
 export { DisposableStore, toDisposable } from './disposable'
 export type {
   CommandContribution,
+  ConfigurationContribution,
+  ConfigurationPropertySchema,
   DebugContribution,
   EditorContribution,
   ExtensionContributes,
   ExtensionManifest,
   KeybindingContribution,
   LanguageContribution,
+  SettingsSectionContribution,
   ViewContribution,
 } from './contributions'
+export type { ConfigurationChangeEvent } from './configuration'
 export type {
   AiApplyPatchOptions,
   AiApplyPatchResult,
   AiService,
   AiToolDefinition,
   CatalogSummary,
+  ConfigurationService,
   DebugAdapterSession,
   DebugLaunchConfig,
   DebugService,
@@ -35,6 +40,8 @@ export type {
   ProjectInfo,
   ProjectService,
   ProjectTreeNode,
+  SettingsSectionProps,
+  SettingsService,
   ViewPaneProps,
   WindowService,
   WorkspaceService,

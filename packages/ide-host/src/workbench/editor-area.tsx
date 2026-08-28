@@ -1,5 +1,7 @@
 import { createUri } from '@4d/ide-extension-api'
 import { Button } from '@4d/ui'
+import { useEffect } from 'react'
+import { lspService } from '../services/lsp-service'
 import { useIdeTranslation } from '../i18n/provider'
 import { resolveEditorForPath, useWorkbenchStore } from './workbench-store'
 
@@ -20,8 +22,18 @@ export function EditorArea({ getDocument, onChange, onSaveDocument }: EditorArea
   const activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
   const manifests = useWorkbenchStore((s) => s.manifests)
   const editors = useWorkbenchStore((s) => s.editors)
+  const editorViewStates = useWorkbenchStore((s) => s.editorViewStates)
+  const setEditorViewState = useWorkbenchStore((s) => s.setEditorViewState)
 
   const activeTab = tabs.find((tab) => tab.uri.path === activeTabUri) ?? null
+
+  useEffect(() => {
+    if (!activeTab) return
+    const doc = getDocument(activeTab.uri)
+    if (doc?.languageId === '4d') {
+      void lspService.notifyActiveEditor(activeTab.uri)
+    }
+  }, [activeTab, getDocument])
 
   return (
     <main className="flex min-w-0 flex-1 flex-col">
@@ -48,6 +60,8 @@ export function EditorArea({ getDocument, onChange, onSaveDocument }: EditorArea
                 }}
                 onChange={(value) => onChange(activeTab.uri, value)}
                 onSave={() => void onSaveDocument(activeTab.uri)}
+                viewState={editorViewStates[activeTab.uri.path]}
+                onViewStateChange={(state) => setEditorViewState(activeTab.uri.path, state)}
               />
             )
           })()

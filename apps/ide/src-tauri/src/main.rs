@@ -3,6 +3,7 @@
 mod commands;
 mod lsp;
 mod state;
+mod tool4d;
 
 use tauri::Manager;
 use tauri_plugin_window_state::StateFlags;
@@ -21,6 +22,8 @@ fn main() {
         .manage(state::AppState::default())
         .invoke_handler(tauri::generate_handler![
             commands::pick_project_file,
+            commands::pick_tool4d_file,
+            commands::validate_tool4d_path,
             commands::read_text_file,
             commands::write_text_file,
             commands::path_exists,

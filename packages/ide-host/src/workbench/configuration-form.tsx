@@ -1,0 +1,207 @@
+import type { ConfigurationPropertySchema } from '@4d/ide-extension-api'
+import { Button, Checkbox, cn, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@4d/ui'
+import { FolderOpen } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { useIdeTranslation } from '../i18n/provider'
+import { useNativeBridge } from '../providers/native-bridge-context'
+import { configurationStore } from '../services/configuration-store'
+
+interface ConfigurationFormProps {
+  extensionId: string
+  title?: string
+}
+
+export function ConfigurationForm({ extensionId, title }: ConfigurationFormProps) {
+  const keys = configurationStore.listKeys(extensionId)
+  const [, bump] = useState(0)
+
+  useEffect(() => {
+    return configurationStore.onDidChangeConfiguration(() => bump((n) => n + 1))
+  }, [])
+
+  if (keys.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground">No configurable options for this section.</p>
+    )
+  }
+
+  return (
+    <div className="space-y-6">
+      {title ? <h2 className="text-lg font-semibold">{title}</h2> : null}
+      <div className="space-y-4">
+        {keys.map((key) => (
+          <ConfigurationField
+            key={key}
+            configKey={key}
+            label={key.slice(extensionId.length + 1)}
+            schema={configurationStore.getSchema(key)}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function ConfigurationField({
+  configKey,
+  label,
+  schema,
+}: {
+  configKey: string
+  label: string
+  schema: ConfigurationPropertySchema | undefined
+}) {
+  const value = configurationStore.get(configKey)
+
+  const onChange = useCallback(
+    (next: unknown) => {
+      void configurationStore.update(configKey, next)
+    },
+    [configKey],
+  )
+
+  if (!schema) return null
+
+  const title = label.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase())
+
+  if (schema.editor === 'executable-path') {
+    return <ExecutablePathField title={title} description={schema.description} value={String(value ?? '')} onChange={onChange} />
+  }
+
+  if (schema.type === 'boolean') {
+    return (
+      <label className="flex items-start gap-3">
+        <Checkbox
+          checked={Boolean(value)}
+          onCheckedChange={(checked) => onChange(checked === true)}
+        />
+        <span className="space-y-0.5">
+          <span className="block text-sm font-medium">{title}</span>
+          {schema.description ? (
+            <span className="block text-xs text-muted-foreground">{schema.description}</span>
+          ) : null}
+        </span>
+      </label>
+    )
+  }
+
+  if (schema.enum) {
+    return (
+      <div className="space-y-1.5">
+        <label className="text-sm font-medium">{title}</label>
+        {schema.description ? (
+          <p className="text-xs text-muted-foreground">{schema.description}</p>
+        ) : null}
+        <Select value={String(value ?? schema.default ?? '')} onValueChange={onChange}>
+          <SelectTrigger className="max-w-md">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {schema.enum.map((option, index) => (
+              <SelectItem key={String(option)} value={String(option)}>
+                {schema.enumLabels?.[index] ?? String(option)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-1.5">
+      <label className="text-sm font-medium">{title}</label>
+      {schema.description ? (
+        <p className="text-xs text-muted-foreground">{schema.description}</p>
+      ) : null}
+      <Input
+        className="max-w-md"
+        type={schema.type === 'number' ? 'number' : 'text'}
+        value={String(value ?? schema.default ?? '')}
+        onChange={(event) => {
+          const raw = event.target.value
+          onChange(schema.type === 'number' ? Number(raw) : raw)
+        }}
+      />
+    </div>
+  )
+}
+
+function ExecutablePathField({
+  title,
+  description,
+  value,
+  onChange,
+}: {
+  title: string
+  description?: string
+  value: string
+  onChange: (next: string) => void
+}) {
+  const { t } = useIdeTranslation()
+  const bridge = useNativeBridge()
+  const [valid, setValid] = useState<boolean | null>(null)
+  const [checking, setChecking] = useState(false)
+
+  useEffect(() => {
+    if (!bridge) {
+      setValid(value.trim().length === 0 ? true : null)
+      return
+    }
+
+    let cancelled = false
+    const timer = setTimeout(() => {
+      setChecking(true)
+      void bridge.validateTool4dPath(value).then((result) => {
+        if (!cancelled) {
+          setValid(result)
+          setChecking(false)
+        }
+      })
+    }, 250)
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [bridge, value])
+
+  const showError = valid === false
+
+  const browse = () => {
+    if (!bridge) return
+    void bridge.pickTool4dFile().then((picked) => {
+      if (picked) onChange(picked)
+    })
+  }
+
+  return (
+    <div className="space-y-1.5">
+      <label className="text-sm font-medium">{title}</label>
+      {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
+      <div className="flex max-w-2xl gap-2">
+        <Input
+          className={cn(showError && 'border-destructive focus-visible:ring-destructive')}
+          value={value}
+          aria-invalid={showError}
+          aria-describedby={showError ? 'tool4d-path-error' : undefined}
+          placeholder="/Applications/4D.app or tool4d.app"
+          onChange={(event) => onChange(event.target.value)}
+        />
+        <Button type="button" variant="outline" onClick={browse} disabled={!bridge}>
+          <FolderOpen className="mr-2 size-4" />
+          {t('settings.browse')}
+        </Button>
+      </div>
+      {showError ? (
+        <p id="tool4d-path-error" role="alert" className="text-xs text-destructive">
+          {t('settings.invalidTool4dPath')}
+        </p>
+      ) : checking ? (
+        <p className="text-xs text-muted-foreground">{t('settings.validatingPath')}</p>
+      ) : value.trim() && valid ? (
+        <p className="text-xs text-muted-foreground">{t('settings.validTool4dPath')}</p>
+      ) : null}
+    </div>
+  )
+}

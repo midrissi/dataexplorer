@@ -1,7 +1,8 @@
 import type { ExtensionContext, ExtensionManifest } from '@4d/ide-extension-api'
+import { lspService } from '@4d/ide-host'
 import { MethodEditorPane } from './method-editor-pane'
 import { DebugPanel } from './debug-panel'
-import { registerFourDLanguage } from './monaco-4d-language'
+import { registerFourDLspProviders } from './monaco-lsp-4d'
 
 export const contributes: ExtensionManifest = {
   id: '4d.method',
@@ -26,21 +27,54 @@ export const contributes: ExtensionManifest = {
       panel: [{ id: '4d.debug', title: 'Debug' }],
     },
     debug: [{ type: '4d', label: '4D Debugger' }],
+    settings: [{ id: '4d.method', title: 'Method Editor', order: 20 }],
+    configuration: {
+      properties: {
+        formatOnSave: {
+          type: 'boolean',
+          default: false,
+          description: 'Format .4dm files automatically on save',
+        },
+        minimap: {
+          type: 'boolean',
+          default: true,
+          description: 'Show the editor minimap',
+        },
+        wordWrap: {
+          type: 'boolean',
+          default: false,
+          description: 'Wrap long lines in the method editor',
+        },
+      },
+    },
   },
 }
 
-let monacoRegistered = false
+let monacoBridge: { dispose: () => void; refresh: () => void } | null = null
 
 export async function activate(ctx: ExtensionContext): Promise<void> {
+  const { ConfigurationForm } = await import('@4d/ide-host')
+  ctx.settings.registerSection('4d.method', ({ extensionId }) => (
+    <ConfigurationForm extensionId={extensionId} title="Method Editor" />
+  ))
+
   ctx.window.registerEditorProvider('4d.method', MethodEditorPane)
   ctx.window.registerViewProvider('panel', '4d.debug', DebugPanel)
+
+  if (typeof window !== 'undefined') {
+    const monaco = await import('monaco-editor')
+    monacoBridge?.dispose()
+    monacoBridge = registerFourDLspProviders(monaco, () => lspService.getClient())
+    lspService.setSemanticRefresh(monacoBridge.refresh)
+  }
 
   ctx.commands.registerCommand('4d.method.format', async () => {
     const doc = ctx.documents.getActiveDocument()
     if (!doc) return
-    await ctx.lsp.sendRequest('', 'textDocument/formatting', {
+    const formatted = (await ctx.lsp.sendRequest('', 'textDocument/formatting', {
       textDocument: { uri: doc.uri.path },
-    })
+    })) as string | null
+    if (formatted) await ctx.documents.applyEdit(doc.uri, formatted)
   })
 
   ctx.commands.registerCommand('4d.debug.start', async () => {
@@ -62,21 +96,9 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   ctx.commands.registerCommand('4d.debug.stop', async () => {
     ctx.window.setStatusBarItem('4d.debug', '')
   })
-
-  ctx.documents.onDidChange(async (event) => {
-    if (event.uri.path.endsWith('.4dm')) {
-      await ctx.lsp.sendNotification('', 'textDocument/didChange', {
-        textDocument: { uri: event.uri.path, version: 1 },
-        contentChanges: [{ text: event.content }],
-      })
-    }
-  })
-
-  if (!monacoRegistered && typeof window !== 'undefined') {
-    const monaco = await import('monaco-editor')
-    registerFourDLanguage(monaco)
-    monacoRegistered = true
-  }
 }
 
-export function deactivate(): void {}
+export function deactivate(): void {
+  monacoBridge?.dispose()
+  monacoBridge = null
+}

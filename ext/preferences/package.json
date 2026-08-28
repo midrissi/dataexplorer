@@ -1,18 +1,18 @@
 {
-  "name": "@4d/ide-ext-ai",
+  "name": "@4d/ide-preferences",
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
-  "exports": { ".": "./src/index.ts" },
+  "main": "./src/index.tsx",
+  "types": "./src/index.tsx",
+  "exports": { ".": "./src/index.tsx" },
   "scripts": {
     "lint": "biome lint ./src",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@4d/ide-extension-api": "workspace:*",
-    "@4d/ui": "workspace:*",
+    "@4d/ide-host": "workspace:*",
     "react": "19.2.7"
   },
   "devDependencies": {

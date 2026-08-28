@@ -1,0 +1,66 @@
+import type { ExtensionContext, ExtensionManifest } from '@4d/ide-extension-api'
+import { ConfigurationForm } from '@4d/ide-host'
+import { useWorkbenchStore } from '@4d/ide-host'
+
+export const contributes: ExtensionManifest = {
+  id: '4d.preferences',
+  displayName: 'IDE Preferences',
+  contributes: {
+    views: {
+      sidebar: [{ id: '4d.preferences', title: 'Settings', icon: 'settings' }],
+    },
+    commands: [
+      { id: '4d.preferences.open', title: 'Open Settings', category: 'Preferences' },
+    ],
+    settings: [
+      {
+        id: '4d.preferences.general',
+        title: 'General',
+        description: 'Appearance, language, and tooling',
+        order: 0,
+      },
+    ],
+    configuration: {
+      title: 'General',
+      properties: {
+        tool4dPath: {
+          type: 'string',
+          default: '',
+          description: 'Custom path to tool4d or tool4d.app (leave empty for auto-discovery)',
+          order: 0,
+          editor: 'executable-path',
+        },
+        autoStartLsp: {
+          type: 'boolean',
+          default: true,
+          description: 'Start the language server when a project is opened',
+          order: 1,
+        },
+        confirmCloseDirtyTab: {
+          type: 'boolean',
+          default: true,
+          description: 'Ask for confirmation before closing tabs with unsaved changes',
+          order: 2,
+        },
+        reopenLastProject: {
+          type: 'boolean',
+          default: true,
+          description: 'Reopen the last project when the IDE starts',
+          order: 3,
+        },
+      },
+    },
+  },
+}
+
+export async function activate(ctx: ExtensionContext): Promise<void> {
+  ctx.settings.registerSection('4d.preferences.general', ({ extensionId }) => (
+    <ConfigurationForm extensionId={extensionId} title="General" />
+  ))
+
+  ctx.commands.registerCommand('4d.preferences.open', () => {
+    useWorkbenchStore.getState().setActiveSidebarView('4d.preferences')
+  })
+}
+
+export function deactivate(): void {}

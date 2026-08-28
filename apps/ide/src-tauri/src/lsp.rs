@@ -8,7 +8,6 @@ use std::time::Duration;
 use tauri::{AppHandle, Emitter};
 
 pub struct LspSessionHandle {
-    pub port: u16,
     pub child: Mutex<Option<Child>>,
     stream: Arc<Mutex<std::net::TcpStream>>,
 }
@@ -22,10 +21,7 @@ pub fn start_lsp_session(
     let listener = TcpListener::bind("127.0.0.1:0").map_err(|e| format!("bind lsp port: {e}"))?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
 
-    let tool4d = tool4d_path.unwrap_or_else(discover_tool4d_default);
-    if tool4d.is_empty() {
-        return Err("tool4d not found".into());
-    }
+    let tool4d = crate::tool4d::resolve_configured_tool4d(tool4d_path)?;
 
     let child = Command::new(&tool4d)
         .arg(format!("--project={project_file_path}"))
@@ -64,7 +60,6 @@ pub fn start_lsp_session(
     });
 
     let handle = Arc::new(LspSessionHandle {
-        port,
         child: Mutex::new(Some(child)),
         stream,
     });
@@ -133,18 +128,4 @@ fn read_lsp_frame(reader: &mut std::net::TcpStream) -> Result<Option<String>, St
     let mut body = vec![0u8; content_length];
     reader.read_exact(&mut body).map_err(|e| e.to_string())?;
     Ok(Some(String::from_utf8_lossy(&body).to_string()))
-}
-
-fn discover_tool4d_default() -> String {
-    if let Ok(path) = std::env::var("TOOL4D_BIN") {
-        if !path.is_empty() {
-            return path;
-        }
-    }
-    for candidate in ["/Applications/4D.app/Contents/MacOS/tool4d"] {
-        if std::path::Path::new(candidate).exists() {
-            return candidate.to_string();
-        }
-    }
-    String::new()
 }

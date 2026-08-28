@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import type { ConfigurationChangeEvent } from './configuration'
 import type { Disposable } from './disposable'
 import type { Uri } from './uri'
 
@@ -13,6 +14,8 @@ export interface ExtensionContext {
   lsp: LspService
   debug: DebugService
   ai: AiService
+  configuration: ConfigurationService
+  settings: SettingsService
 }
 
 export interface CommandsService {
@@ -54,6 +57,8 @@ export interface EditorPaneProps {
   document: EditorDocument
   onChange: (value: string) => void
   onSave: () => void | Promise<void>
+  viewState?: unknown
+  onViewStateChange?: (state: unknown) => void
 }
 
 export interface ViewPaneProps {
@@ -206,6 +211,23 @@ export interface AiService {
   chat(messages: Array<{ role: 'user' | 'assistant' | 'system'; content: string }>): Promise<string>
   applyPatch(options: AiApplyPatchOptions): Promise<AiApplyPatchResult>
   getCatalogSummary(): Promise<CatalogSummary | null>
+}
+
+export interface ConfigurationService {
+  get<T = unknown>(key: string): T
+  update(key: string, value: unknown): Promise<void>
+  onDidChangeConfiguration(listener: (event: ConfigurationChangeEvent) => void): Disposable
+}
+
+export interface SettingsSectionProps {
+  extensionId: string
+}
+
+export interface SettingsService {
+  registerSection(
+    sectionId: string,
+    component: ComponentType<SettingsSectionProps>,
+  ): Disposable
 }
 
 export type Event<T> = (listener: (event: T) => void) => Disposable

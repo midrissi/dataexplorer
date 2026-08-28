@@ -4,6 +4,16 @@ description = "Allow picking a 4D project file"
 commands.allow = ["pick_project_file"]
 
 [[permission]]
+identifier = "allow-pick-tool4d"
+description = "Allow picking the tool4d binary"
+commands.allow = ["pick_tool4d_file"]
+
+[[permission]]
+identifier = "allow-validate-tool4d"
+description = "Allow validating a tool4d binary path"
+commands.allow = ["validate_tool4d_path"]
+
+[[permission]]
 identifier = "allow-read-text-file"
 description = "Allow reading project files"
 commands.allow = ["read_text_file"]

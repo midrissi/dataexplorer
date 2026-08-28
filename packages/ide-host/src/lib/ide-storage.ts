@@ -63,3 +63,69 @@ export function saveLocale(locale: IdeLocale): void {
     /* ignore */
   }
 }
+
+const RECENT_PROJECTS_KEY = '4d-ide:recent-projects'
+const MAX_RECENT_PROJECTS = 10
+
+export interface RecentProjectEntry {
+  projectFilePath: string
+  name: string
+  openedAt: number
+}
+
+function normalizeProjectPath(path: string): string {
+  return path.replace(/\\/g, '/')
+}
+
+export function getRecentProjects(): RecentProjectEntry[] {
+  try {
+    const raw = localStorage.getItem(RECENT_PROJECTS_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw) as RecentProjectEntry[]
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter(
+      (entry) =>
+        typeof entry.projectFilePath === 'string' &&
+        typeof entry.name === 'string' &&
+        typeof entry.openedAt === 'number',
+    )
+  } catch {
+    return []
+  }
+}
+
+export function getLastRecentProject(): RecentProjectEntry | null {
+  return getRecentProjects()[0] ?? null
+}
+
+export function addRecentProject(projectFilePath: string, name: string): void {
+  const normalized = normalizeProjectPath(projectFilePath)
+  const deduped = getRecentProjects().filter((entry) => entry.projectFilePath !== normalized)
+  const next: RecentProjectEntry[] = [
+    { projectFilePath: normalized, name, openedAt: Date.now() },
+    ...deduped,
+  ].slice(0, MAX_RECENT_PROJECTS)
+
+  try {
+    localStorage.setItem(RECENT_PROJECTS_KEY, JSON.stringify(next))
+  } catch {
+    /* ignore */
+  }
+
+  window.dispatchEvent(new CustomEvent('ide-recent-projects-changed'))
+}
+
+export function removeRecentProject(projectFilePath: string): void {
+  const normalized = normalizeProjectPath(projectFilePath)
+  const next = getRecentProjects().filter((entry) => entry.projectFilePath !== normalized)
+
+  try {
+    localStorage.setItem(RECENT_PROJECTS_KEY, JSON.stringify(next))
+  } catch {
+    /* ignore */
+  }
+
+  window.dispatchEvent(new CustomEvent('ide-recent-projects-changed'))
+}
+
+export const RECENT_PROJECTS_CHANGED_EVENT = 'ide-recent-projects-changed'

@@ -12,10 +12,30 @@ export const contributes: ExtensionManifest = {
       { id: '4d.ai.generate', title: 'Generate Code', category: 'AI' },
       { id: '4d.ai.applyPatch', title: 'Apply AI Patch', category: 'AI' },
     ],
+    settings: [{ id: '4d.ai', title: 'AI Assistant', order: 40 }],
+    configuration: {
+      properties: {
+        enabled: {
+          type: 'boolean',
+          default: true,
+          description: 'Enable the AI assistant sidebar',
+        },
+        includeCatalogContext: {
+          type: 'boolean',
+          default: true,
+          description: 'Include catalog summary in AI prompts by default',
+        },
+      },
+    },
   },
 }
 
 export async function activate(ctx: ExtensionContext): Promise<void> {
+  const { ConfigurationForm } = await import('@4d/ide-host')
+  ctx.settings.registerSection('4d.ai', ({ extensionId }) => (
+    <ConfigurationForm extensionId={extensionId} title="AI Assistant" />
+  ))
+
   ctx.window.registerViewProvider('sidebar', '4d.ai', AiChatView)
 
   ctx.ai.registerTool({

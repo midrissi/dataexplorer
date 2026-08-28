@@ -13,6 +13,8 @@ import type { EditorPaneProps, ViewPaneProps } from '@4d/ide-extension-api'
 import type { WorkbenchStore } from '../workbench/workbench-store'
 import type { NativeBridge } from './native-bridge'
 import type { IdeServices } from './create-ide-services'
+import { configurationStore } from './configuration-store'
+import { lspService } from './lsp-service'
 
 export function createExtensionContext(
   services: IdeServices,
@@ -28,6 +30,12 @@ export function createExtensionContext(
   }
 
   const subscriptions: ExtensionContext['subscriptions'] = []
+
+  store.getState().subscribeDocumentChange((event) => {
+    const doc = documentManager.get(event.uri)
+    if (!doc || doc.languageId !== '4d') return
+    void lspService.didChange(event.uri, event.content, doc.version)
+  })
 
   const ctx: ExtensionContext = {
     subscriptions,
@@ -45,6 +53,7 @@ export function createExtensionContext(
       },
       openEditor: async (uri, options?) => {
         const doc = await documentManager.open(uri)
+        await lspService.didOpen(doc)
         store.getState().openTab(uri, doc.languageId, options)
         documentManager.setActive(uri)
       },
@@ -66,6 +75,7 @@ export function createExtensionContext(
       get: (uri) => documentManager.get(uri),
       open: async (uri) => {
         const doc = await documentManager.open(uri)
+        await lspService.didOpen(doc)
         emitDocumentChange({ uri, content: doc.content, isDirty: doc.isDirty })
         return doc
       },
@@ -109,10 +119,10 @@ export function createExtensionContext(
     lsp: {
       start: (options) => bridge.lspStart(options),
       stop: (sessionId) => bridge.lspStop(sessionId),
-      sendRequest: async () => null,
+      sendRequest: (_sessionId, method, params) => lspService.request(method, params),
       sendNotification: async () => {},
       onNotification: () => toDisposable(() => {}),
-      getDiagnostics: () => [],
+      getDiagnostics: (uri) => lspService.getDiagnostics(uri),
     },
     debug: {
       start: (config) => bridge.dapStart(config),
@@ -149,6 +159,18 @@ export function createExtensionContext(
         const xml = await bridge.readTextFile(catalogPath)
         const { parseCatalogXml, parseCatalogSummary } = await import('@4d/ide-project')
         return parseCatalogSummary(parseCatalogXml(xml))
+      },
+    },
+    configuration: {
+      get: (key) => configurationStore.get(key),
+      update: (key, value) => configurationStore.update(key, value),
+      onDidChangeConfiguration: (listener) =>
+        toDisposable(configurationStore.onDidChangeConfiguration(listener)),
+    },
+    settings: {
+      registerSection: (sectionId, component) => {
+        store.getState().registerSettingsSection(sectionId, component)
+        return toDisposable(() => store.getState().unregisterSettingsSection(sectionId))
       },
     },
   }
