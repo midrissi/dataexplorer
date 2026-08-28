@@ -23,6 +23,8 @@ export interface ExtensionContributes {
   debug?: DebugContribution[]
   settings?: SettingsSectionContribution[]
   configuration?: ConfigurationContribution
+  /** Project-relative glob patterns mapped to explorer icons. */
+  fileIcons?: FileIconContribution[]
 }
 
 export type {
@@ -68,4 +70,18 @@ export interface KeybindingContribution {
 export interface DebugContribution {
   type: string
   label: string
+}
+
+/** Maps project-relative paths to an explorer icon (Lucide icon id + optional color class). */
+export interface FileIconContribution {
+  /** Glob matched against the project-relative path (`Sources/Classes/Foo.4dm`). Supports `*` and `**`. */
+  pattern: string
+  /** Lucide icon name in kebab-case, e.g. `function-square`, `shield`, `braces`. */
+  icon: string
+  /** Tailwind color class applied to the icon, e.g. `text-sky-500`. */
+  color?: string
+  /** Higher priority wins when multiple patterns match. @default 0 */
+  priority?: number
+  /** Match files, directories, or both. @default 'file' */
+  when?: 'file' | 'directory' | 'both'
 }

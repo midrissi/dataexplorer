@@ -1,5 +1,6 @@
 import type { ProjectTreeNode, ViewPaneProps } from '@4d/ide-extension-api'
-import { ChevronDown, ChevronRight, File, Folder } from 'lucide-react'
+import { ExplorerFileIcon } from '@4d/ide-host'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
 export function ExplorerView({ project }: ViewPaneProps) {
@@ -72,7 +73,7 @@ function TreeNode({ node, depth }: { node: ProjectTreeNode; depth: number }) {
         ) : (
           <span className="inline-block size-3 shrink-0" />
         )}
-        {isDir ? <Folder className="size-3 shrink-0 text-primary" /> : <File className="size-3 shrink-0" />}
+        <ExplorerFileIcon relativePath={node.id} kind={node.kind} />
         <span className="truncate">{node.name}</span>
       </button>
       {isDir && open

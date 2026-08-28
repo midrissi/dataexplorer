@@ -1,5 +1,6 @@
 import { Button } from '@4d/ui'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { reloadIde } from '../lib/reload-ide'
 import { useRecentProjects } from '../hooks/use-recent-projects'
 import { useIdeShortcuts } from '../hooks/use-ide-shortcuts'
 import { useIdeTranslation } from '../i18n/provider'
@@ -48,14 +49,31 @@ export function IdeWorkbench({
   const resetSidebarWidth = useWorkbenchStore((s) => s.resetSidebarWidth)
   const resetPanelHeight = useWorkbenchStore((s) => s.resetPanelHeight)
   const closeTab = useWorkbenchStore((s) => s.closeTab)
+  const closeOtherTabs = useWorkbenchStore((s) => s.closeOtherTabs)
+  const closeTabsToLeft = useWorkbenchStore((s) => s.closeTabsToLeft)
+  const closeTabsToRight = useWorkbenchStore((s) => s.closeTabsToRight)
+  const closeAllTabs = useWorkbenchStore((s) => s.closeAllTabs)
+  const togglePinTab = useWorkbenchStore((s) => s.togglePinTab)
+  const pinAllTabs = useWorkbenchStore((s) => s.pinAllTabs)
+  const unpinAllTabs = useWorkbenchStore((s) => s.unpinAllTabs)
   const executeCommand = useWorkbenchStore((s) => s.executeCommand)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const recents = useRecentProjects()
+
+  useEffect(() => {
+    useWorkbenchStore.getState().registerCommand('workbench.reload', reloadIde)
+    return () => useWorkbenchStore.getState().unregisterCommand('workbench.reload')
+  }, [])
 
   const saveActive = useCallback(() => {
     const active = tabs.find((tab) => tab.uri.path === activeTabUri)
     if (active) void onSaveDocument(active.uri)
   }, [tabs, activeTabUri, onSaveDocument])
+
+  const activeTab = useMemo(
+    () => tabs.find((tab) => tab.uri.path === activeTabUri) ?? null,
+    [tabs, activeTabUri],
+  )
 
   const workbenchCommands = useMemo<PaletteCommand[]>(
     () => [
@@ -84,10 +102,75 @@ export function IdeWorkbench({
         title: t('workbench.closeTab'),
         category: t('commands.editor'),
         run: () => {
-          const active = tabs.find((tab) => tab.uri.path === activeTabUri)
-          if (active && !active.isPinned) closeTab(active.uri)
+          if (activeTab && !activeTab.isPinned) closeTab(activeTab.uri)
         },
-        when: () => activeTabUri !== null,
+        when: () => activeTab !== null && !activeTab.isPinned,
+      },
+      {
+        id: 'workbench.closeOtherTabs',
+        title: t('workbench.closeOtherTabs'),
+        category: t('commands.editor'),
+        run: () => {
+          if (activeTab) closeOtherTabs(activeTab.uri)
+        },
+        when: () => activeTab !== null && tabs.length > 1,
+      },
+      {
+        id: 'workbench.closeTabsToRight',
+        title: t('workbench.closeTabsToRight'),
+        category: t('commands.editor'),
+        run: () => {
+          if (activeTab) closeTabsToRight(activeTab.uri)
+        },
+        when: () => activeTab !== null && tabs.length > 1,
+      },
+      {
+        id: 'workbench.closeTabsToLeft',
+        title: t('workbench.closeTabsToLeft'),
+        category: t('commands.editor'),
+        run: () => {
+          if (activeTab) closeTabsToLeft(activeTab.uri)
+        },
+        when: () => activeTab !== null && tabs.length > 1,
+      },
+      {
+        id: 'workbench.closeAllTabs',
+        title: t('workbench.closeAllTabs'),
+        category: t('commands.editor'),
+        run: closeAllTabs,
+        when: () => tabs.some((tab) => !tab.isPinned),
+      },
+      {
+        id: 'workbench.pinTab',
+        title: t('workbench.pinTab'),
+        category: t('commands.editor'),
+        run: () => {
+          if (activeTab) togglePinTab(activeTab.uri)
+        },
+        when: () => activeTab !== null && !activeTab.isPinned,
+      },
+      {
+        id: 'workbench.unpinTab',
+        title: t('workbench.unpinTab'),
+        category: t('commands.editor'),
+        run: () => {
+          if (activeTab) togglePinTab(activeTab.uri)
+        },
+        when: () => activeTab?.isPinned === true,
+      },
+      {
+        id: 'workbench.pinAllTabs',
+        title: t('workbench.pinAllTabs'),
+        category: t('commands.editor'),
+        run: pinAllTabs,
+        when: () => tabs.some((tab) => !tab.isPinned),
+      },
+      {
+        id: 'workbench.unpinAllTabs',
+        title: t('workbench.unpinAllTabs'),
+        category: t('commands.editor'),
+        run: unpinAllTabs,
+        when: () => tabs.some((tab) => tab.isPinned),
       },
       {
         id: 'workbench.openSettings',
@@ -114,6 +197,12 @@ export function IdeWorkbench({
         run: toggleTheme,
       },
       {
+        id: 'workbench.reload',
+        title: t('workbench.reload'),
+        category: t('commands.workbench'),
+        run: reloadIde,
+      },
+      {
         id: 'workbench.explorerRefresh',
         title: 'Refresh Explorer',
         category: t('commands.explorer'),
@@ -127,8 +216,16 @@ export function IdeWorkbench({
       onSaveAll,
       saveActive,
       tabs,
+      activeTab,
       activeTabUri,
       closeTab,
+      closeOtherTabs,
+      closeTabsToLeft,
+      closeTabsToRight,
+      closeAllTabs,
+      togglePinTab,
+      pinAllTabs,
+      unpinAllTabs,
       togglePanel,
       toggleTheme,
       executeCommand,

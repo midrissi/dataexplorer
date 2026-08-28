@@ -2,6 +2,7 @@ import type { ExtensionManifest } from '@4d/ide-extension-api'
 import { DisposableStore, toDisposable } from '@4d/ide-extension-api'
 import type { NativeBridge } from './services/native-bridge'
 import { configurationStore } from './services/configuration-store'
+import { fileIconRegistry } from './services/file-icon-registry'
 import { createExtensionContext } from './services/create-extension-context'
 import { createIdeServices, type IdeServices } from './services/create-ide-services'
 import { registerOutputPanel } from './workbench/output-panel'
@@ -43,6 +44,7 @@ export class ExtensionHost {
 
     for (const ext of this.extensions) {
       configurationStore.registerManifest(ext.manifest)
+      fileIconRegistry.registerManifest(ext.manifest)
     }
 
     for (const ext of this.extensions) {

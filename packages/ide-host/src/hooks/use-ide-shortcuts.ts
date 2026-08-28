@@ -19,6 +19,8 @@ export function useIdeShortcuts(options: {
   const setActiveTab = useWorkbenchStore((s) => s.setActiveTab)
   const togglePanel = useWorkbenchStore((s) => s.togglePanel)
 
+  const togglePinTab = useWorkbenchStore((s) => s.togglePinTab)
+
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
       if (!isModKey(event)) return
@@ -74,6 +76,19 @@ export function useIdeShortcuts(options: {
         return
       }
 
+      if (key === 'r' && event.shiftKey) {
+        event.preventDefault()
+        void useWorkbenchStore.getState().executeCommand('workbench.reload')
+        return
+      }
+
+      if (key === 'p' && event.altKey) {
+        event.preventDefault()
+        const active = tabs.find((item) => item.uri.path === activeTabUri)
+        if (active) togglePinTab(active.uri)
+        return
+      }
+
       if (key === 'tab') {
         event.preventDefault()
         if (tabs.length < 2) return
@@ -91,6 +106,7 @@ export function useIdeShortcuts(options: {
       setActiveTab,
       togglePanel,
       toggleTheme,
+      togglePinTab,
       options,
     ],
   )

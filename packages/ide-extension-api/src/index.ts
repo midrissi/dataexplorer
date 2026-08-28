@@ -12,6 +12,7 @@ export type {
   LanguageContribution,
   SettingsSectionContribution,
   ViewContribution,
+  FileIconContribution,
 } from './contributions'
 export type { LanguageServerContribution } from './lsp'
 export type { ConfigurationChangeEvent } from './configuration'
