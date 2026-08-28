@@ -5,7 +5,7 @@ export function setPendingEditorReveal(path: string, line: number, column: numbe
 }
 
 export function consumePendingEditorReveal(
-  path: string,
+  path: string
 ): { line: number; column: number } | undefined {
   const reveal = pendingReveals.get(path)
   pendingReveals.delete(path)
@@ -17,7 +17,7 @@ export function dispatchEditorReveal(path: string, line: number, column: number)
   window.dispatchEvent(
     new CustomEvent('ide-reveal-position', {
       detail: { path, line, column },
-    }),
+    })
   )
 }
 
@@ -27,7 +27,7 @@ export function revealEditorPosition(
     revealLineInCenter: (lineNumber: number) => void
   },
   line: number,
-  column: number,
+  column: number
 ): void {
   editor.setPosition({ lineNumber: line, column })
   editor.revealLineInCenter(line)

@@ -29,9 +29,7 @@ export function resolveActiveTabAfterClose(options: {
   if (activeTabUri !== closedPath) return activeTabUri
 
   const remainingPaths = new Set(remainingTabs.map(tabKey))
-  const mruPath = tabActivationOrder.find(
-    (path) => path !== closedPath && remainingPaths.has(path),
-  )
+  const mruPath = tabActivationOrder.find((path) => path !== closedPath && remainingPaths.has(path))
   if (mruPath) return mruPath
   if (closedIndex >= remainingTabs.length) {
     return tabKey(remainingTabs[remainingTabs.length - 1]!)
@@ -67,7 +65,7 @@ export function pinTabAtIndex(tabs: EditorTab[], tabIndex: number): EditorTab[] 
 
 export function unpinTabAtIndex(tabs: EditorTab[], tabIndex: number): EditorTab[] {
   const tab = tabs[tabIndex]
-  if (!tab || !tab.isPinned) return tabs
+  if (!tab?.isPinned) return tabs
 
   const unpinnedTab: EditorTab = { ...tab, isPinned: false }
   const otherTabs = tabs.filter((_, index) => index !== tabIndex)
@@ -78,7 +76,7 @@ export function unpinTabAtIndex(tabs: EditorTab[], tabIndex: number): EditorTab[
 export function moveTabInList(
   tabs: EditorTab[],
   fromIndex: number,
-  toIndex: number,
+  toIndex: number
 ): EditorTab[] | null {
   if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0) return null
   if (fromIndex >= tabs.length || toIndex > tabs.length) return null

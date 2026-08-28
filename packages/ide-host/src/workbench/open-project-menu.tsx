@@ -9,8 +9,8 @@ import {
 } from '@4d/ui'
 import { ChevronDown, Clock, FolderOpen, X } from 'lucide-react'
 import { useRecentProjects } from '../hooks/use-recent-projects'
-import { removeRecentProject } from '../lib/ide-storage'
 import { useIdeTranslation } from '../i18n/provider'
+import { removeRecentProject } from '../lib/ide-storage'
 
 interface OpenProjectMenuProps {
   onBrowse: () => void
@@ -18,7 +18,11 @@ interface OpenProjectMenuProps {
   variant?: 'header' | 'welcome'
 }
 
-export function OpenProjectMenu({ onBrowse, onOpenPath, variant = 'header' }: OpenProjectMenuProps) {
+export function OpenProjectMenu({
+  onBrowse,
+  onOpenPath,
+  variant = 'header',
+}: OpenProjectMenuProps) {
   const { t } = useIdeTranslation()
   const recents = useRecentProjects()
 
@@ -31,7 +35,7 @@ export function OpenProjectMenu({ onBrowse, onOpenPath, variant = 'header' }: Op
         </Button>
         {recents.length > 0 ? (
           <div className="rounded-lg border border-border bg-muted/20 p-3">
-            <p className="mb-2 flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="mb-2 flex items-center gap-1.5 font-medium text-muted-foreground text-xs uppercase tracking-wide">
               <Clock className="size-3" />
               {t('app.recentProjects')}
             </p>
@@ -53,7 +57,13 @@ export function OpenProjectMenu({ onBrowse, onOpenPath, variant = 'header' }: Op
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="ghost" size="sm" className="gap-1 px-2" aria-label={t('app.openProject')}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="gap-1 px-2"
+          aria-label={t('app.openProject')}
+        >
           <FolderOpen className="size-4" />
           <ChevronDown className="size-3 opacity-60" />
         </Button>
@@ -75,7 +85,9 @@ export function OpenProjectMenu({ onBrowse, onOpenPath, variant = 'header' }: Op
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{entry.name}</p>
-                  <p className="truncate text-[11px] text-muted-foreground">{entry.projectFilePath}</p>
+                  <p className="truncate text-[11px] text-muted-foreground">
+                    {entry.projectFilePath}
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -109,13 +121,11 @@ function RecentProjectRow({
   return (
     <li>
       <div className="group flex items-center gap-1 rounded-md hover:bg-muted/60">
-        <button
-          type="button"
-          className="min-w-0 flex-1 px-2 py-1.5 text-left"
-          onClick={onOpen}
-        >
-          <span className="block truncate text-sm font-medium">{entry.name}</span>
-          <span className="block truncate text-[11px] text-muted-foreground">{entry.projectFilePath}</span>
+        <button type="button" className="min-w-0 flex-1 px-2 py-1.5 text-left" onClick={onOpen}>
+          <span className="block truncate font-medium text-sm">{entry.name}</span>
+          <span className="block truncate text-[11px] text-muted-foreground">
+            {entry.projectFilePath}
+          </span>
         </button>
         <button
           type="button"

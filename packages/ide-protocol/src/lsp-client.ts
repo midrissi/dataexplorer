@@ -46,7 +46,9 @@ export class LspClient {
       processId: null,
       rootUri,
       rootPath: rootUri.startsWith('file://') ? rootUri.slice('file://'.length) : rootUri,
-      workspaceFolders: [{ uri: rootUri, name: options.projectFilePath.split('/').pop() ?? 'project' }],
+      workspaceFolders: [
+        { uri: rootUri, name: options.projectFilePath.split('/').pop() ?? 'project' },
+      ],
       initializationOptions: {
         dependencies: { enable: true },
         diagnostics: { enable: true },
@@ -59,7 +61,9 @@ export class LspClient {
           completion: { completionItem: { snippetSupport: true } },
           hover: {},
           definition: {},
-          signatureHelp: { signatureInformation: { parameterInformation: { labelOffsetSupport: true } } },
+          signatureHelp: {
+            signatureInformation: { parameterInformation: { labelOffsetSupport: true } },
+          },
           publishDiagnostics: {},
           semanticTokens: {
             dynamicRegistration: true,
@@ -139,7 +143,12 @@ export class LspClient {
     }
   }
 
-  async completion(uri: Uri, line: number, character: number, context?: { triggerKind?: number; triggerCharacter?: string }): Promise<unknown> {
+  async completion(
+    uri: Uri,
+    line: number,
+    character: number,
+    context?: { triggerKind?: number; triggerCharacter?: string }
+  ): Promise<unknown> {
     const lspContext = mapCompletionContext(context)
     const params: Record<string, unknown> = {
       textDocument: { uri: toFileUri(uri.path) },
@@ -148,12 +157,8 @@ export class LspClient {
     if (lspContext) {
       params.context = lspContext
     }
-    try {
-      const result = await this.rpc.request('textDocument/completion', params)
-      return result
-    } catch (error) {
-      throw error
-    }
+    const result = await this.rpc.request('textDocument/completion', params)
+    return result
   }
 
   async hover(uri: Uri, line: number, character: number): Promise<unknown> {
@@ -225,7 +230,9 @@ function toFileUri(path: string): string {
   const normalized = path.replace(/\\/g, '/')
   const encoded = normalized
     .split('/')
-    .map((segment, index) => (index === 0 && segment.includes(':') ? segment : encodeURIComponent(segment)))
+    .map((segment, index) =>
+      index === 0 && segment.includes(':') ? segment : encodeURIComponent(segment)
+    )
     .join('/')
   return `file://${encoded.startsWith('/') ? '' : '/'}${encoded}`
 }

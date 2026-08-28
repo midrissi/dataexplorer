@@ -6,8 +6,8 @@ import type {
 } from '@4d/ide-extension-api'
 import {
   configurationStore,
-  createLspDiagnosticsHandler,
   createLoggingLspTransport,
+  createLspDiagnosticsHandler,
   getLspOutputChannel,
   logLspEvent,
 } from '@4d/ide-host'
@@ -63,7 +63,9 @@ export function create4dLspProvider(ctx: ExtensionContext): LspLanguageProvider 
           projectFilePath,
           tool4dPath: configuredTool4d || undefined,
         })
-        logLspEvent(`tool4d connected session=${session.sessionId.slice(0, 8)} port=${session.port}`)
+        logLspEvent(
+          `tool4d connected session=${session.sessionId.slice(0, 8)} port=${session.port}`
+        )
         sessionId = session.sessionId
         connectedProjectPath = projectFilePath
 

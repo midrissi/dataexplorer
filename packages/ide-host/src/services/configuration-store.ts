@@ -36,9 +36,7 @@ class ConfigurationStore {
 
   listKeys(prefix?: string): string[] {
     const keys = new Set([...this.schemas.keys(), ...Object.keys(this.values)])
-    return [...keys]
-      .filter((key) => !prefix || key.startsWith(`${prefix}.`))
-      .sort()
+    return [...keys].filter((key) => !prefix || key.startsWith(`${prefix}.`)).sort()
   }
 
   get<T = unknown>(key: string): T {

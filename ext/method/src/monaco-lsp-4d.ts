@@ -19,7 +19,7 @@ function modelPath(model: Monaco.editor.ITextModel): string {
 
 function defaultReplaceRange(
   model: Monaco.editor.ITextModel,
-  position: Monaco.Position,
+  position: Monaco.Position
 ): Monaco.IRange {
   const word = model.getWordUntilPosition(position)
   return {
@@ -32,7 +32,7 @@ function defaultReplaceRange(
 
 export function registerFourDLspProviders(
   monaco: typeof Monaco,
-  getClient: () => LspClient | null,
+  getClient: () => LspClient | null
 ): { dispose: () => void; refresh: () => void } {
   const semanticTokensChanged = new monaco.Emitter<void>()
   const disposables: Monaco.IDisposable[] = []
@@ -52,7 +52,7 @@ export function registerFourDLspProviders(
         return { data: Uint32Array.from(result.data) }
       },
       releaseDocumentSemanticTokens: () => {},
-    }),
+    })
   )
 
   disposables.push(
@@ -70,7 +70,7 @@ export function registerFourDLspProviders(
             {
               triggerKind: context.triggerKind,
               triggerCharacter: context.triggerCharacter,
-            },
+            }
           )
           if (!result) return { suggestions: [] }
           return mapCompletionResult(result, monaco, defaultReplaceRange(model, position))
@@ -78,7 +78,7 @@ export function registerFourDLspProviders(
           return { suggestions: [] }
         }
       },
-    }),
+    })
   )
 
   disposables.push(
@@ -90,18 +90,18 @@ export function registerFourDLspProviders(
         const result = await client.hover(
           { scheme: 'file', path },
           position.lineNumber - 1,
-          position.column - 1,
+          position.column - 1
         )
         const hover = mapHoverResult(result)
         if (hover?.contents) {
           const commandIds = hover.contents.flatMap((entry) =>
-            typeof entry === 'string' ? [] : extractCommandIdsFromMarkdown(entry.value),
+            typeof entry === 'string' ? [] : extractCommandIdsFromMarkdown(entry.value)
           )
           hoverCommands.ensureRegistered(commandIds)
         }
         return hover
       },
-    }),
+    })
   )
 
   disposables.push(
@@ -115,7 +115,7 @@ export function registerFourDLspProviders(
           const result = await client.signatureHelp(
             { scheme: 'file', path },
             position.lineNumber - 1,
-            position.column - 1,
+            position.column - 1
           )
           const value = mapSignatureHelpResult(result)
           if (!value) return null
@@ -124,7 +124,7 @@ export function registerFourDLspProviders(
           return null
         }
       },
-    }),
+    })
   )
 
   disposables.push(
@@ -138,7 +138,7 @@ export function registerFourDLspProviders(
           result = await client.definition(
             { scheme: 'file', path },
             position.lineNumber - 1,
-            position.column - 1,
+            position.column - 1
           )
         } catch {
           return null
@@ -153,14 +153,14 @@ export function registerFourDLspProviders(
           dispatchGotoLocation(
             uriToPath(external.uri.toString()),
             target.startLineNumber,
-            target.startColumn,
+            target.startColumn
           )
           return null
         }
 
         return mapped
       },
-    }),
+    })
   )
 
   return {

@@ -1,7 +1,7 @@
 import { Button } from '@4d/ui'
 import { Command, PanelBottom } from 'lucide-react'
-import { AppearanceControls } from './appearance-controls'
 import { useIdeTranslation } from '../i18n/provider'
+import { AppearanceControls } from './appearance-controls'
 import { useWorkbenchStore } from './workbench-store'
 
 export interface StatusBarProps {
@@ -19,7 +19,7 @@ export function StatusBar({ onOpenPalette }: StatusBarProps) {
   const rightItems = [...statusItems.entries()].filter(([id]) => id.startsWith('right.'))
 
   return (
-    <footer className="grid h-8 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-t border-border bg-muted/30 px-2 text-[11px] text-muted-foreground">
+    <footer className="grid h-8 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-border border-t bg-muted/30 px-2 text-[11px] text-muted-foreground">
       <div className="flex min-w-0 items-center gap-2">
         <Button
           type="button"

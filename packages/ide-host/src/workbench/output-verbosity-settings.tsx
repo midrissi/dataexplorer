@@ -1,3 +1,7 @@
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@4d/ui'
+import { useEffect, useMemo, useState } from 'react'
+import { useIdeTranslation } from '../i18n/provider'
+import { configurationStore } from '../services/configuration-store'
 import {
   OUTPUT_VERBOSITY_DESCRIPTIONS,
   OUTPUT_VERBOSITY_LABELS,
@@ -5,10 +9,6 @@ import {
   OUTPUT_VERBOSITY_PROPERTY,
   type OutputVerbosity,
 } from '../services/output-verbosity'
-import { configurationStore } from '../services/configuration-store'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@4d/ui'
-import { useEffect, useMemo, useState } from 'react'
-import { useIdeTranslation } from '../i18n/provider'
 import { useWorkbenchStore } from './workbench-store'
 
 interface VerbosityEntry {
@@ -41,20 +41,18 @@ export function OutputVerbositySettings() {
           },
         ]
       }),
-    [manifests],
+    [manifests]
   )
 
   if (entries.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">{t('output.settingsEmpty')}</p>
-    )
+    return <p className="text-muted-foreground text-sm">{t('output.settingsEmpty')}</p>
   }
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold">{t('output.settingsTitle')}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{t('output.settingsDescription')}</p>
+        <h2 className="font-semibold text-lg">{t('output.settingsTitle')}</h2>
+        <p className="mt-1 text-muted-foreground text-sm">{t('output.settingsDescription')}</p>
       </div>
       <div className="space-y-4">
         {entries.map((entry) => (
@@ -70,11 +68,11 @@ function OutputVerbosityField({ entry }: { entry: VerbosityEntry }) {
 
   return (
     <div className="space-y-1.5 rounded-lg border border-border/60 bg-muted/10 p-4">
-      <label className="text-sm font-medium" htmlFor={entry.key}>
+      <label className="font-medium text-sm" htmlFor={entry.key}>
         {entry.displayName}
       </label>
       {entry.description ? (
-        <p className="text-xs text-muted-foreground">{entry.description}</p>
+        <p className="text-muted-foreground text-xs">{entry.description}</p>
       ) : null}
       <Select
         value={value}

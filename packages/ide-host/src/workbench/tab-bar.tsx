@@ -1,4 +1,4 @@
-import { createUri } from '@4d/ide-extension-api'
+import type { createUri } from '@4d/ide-extension-api'
 import {
   cn,
   DropdownMenu,
@@ -15,8 +15,8 @@ import {
 } from '@4d/ui'
 import { Check, FolderTree, Pin, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { listEditorsForFile, listLanguages } from '../services/editor-registry'
 import { useIdeTranslation } from '../i18n/provider'
+import { listEditorsForFile, listLanguages } from '../services/editor-registry'
 import { ExplorerFileIcon } from './explorer-file-icon'
 import { type EditorTab, useWorkbenchStore } from './workbench-store'
 
@@ -27,7 +27,11 @@ export interface TabBarProps {
 const TAB_SCROLL_CLASS =
   'flex min-w-0 flex-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 
-function tabRelativePath(tab: EditorTab, rootPath: string | null, projectDir: string | null): string {
+function tabRelativePath(
+  tab: EditorTab,
+  rootPath: string | null,
+  projectDir: string | null
+): string {
   const path = tab.uri.path
   if (rootPath && path.startsWith(rootPath)) {
     return path.slice(rootPath.length).replace(/^\/+/, '')
@@ -67,7 +71,7 @@ export function TabBar({ getDocument }: TabBarProps) {
   const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null)
   const [contextMenuTabPath, setContextMenuTabPath] = useState<string | null>(null)
   const [contextMenuPosition, setContextMenuPosition] = useState<{ x: number; y: number } | null>(
-    null,
+    null
   )
 
   const onWheel = useCallback((event: React.WheelEvent) => {
@@ -157,7 +161,7 @@ export function TabBar({ getDocument }: TabBarProps) {
       document.addEventListener('mousemove', handleMouseMove)
       document.addEventListener('mouseup', handleMouseUp)
     },
-    [moveTab, tabs],
+    [moveTab, tabs]
   )
 
   const contextMenuTab = contextMenuTabPath
@@ -185,13 +189,15 @@ export function TabBar({ getDocument }: TabBarProps) {
 
   return (
     <>
-      <div className="flex h-8 shrink-0 border-b border-border bg-muted/20">
+      <div className="flex h-8 shrink-0 border-border border-b bg-muted/20">
         <div ref={scrollRef} className={TAB_SCROLL_CLASS} onWheel={onWheel}>
           {tabs.map((tab, index) => {
             const isActive = tab.uri.path === activeTabUri
             const isDragging = tab.uri.path === draggedTabPath
             const showDropIndicator =
-              dropTargetIndex === index && draggedTabPath !== null && draggedTabPath !== tab.uri.path
+              dropTargetIndex === index &&
+              draggedTabPath !== null &&
+              draggedTabPath !== tab.uri.path
             const isDirty = getDocument?.(tab.uri)?.isDirty ?? tab.isDirty
             const relativePath = tabRelativePath(tab, rootPath, projectDir)
 
@@ -223,14 +229,18 @@ export function TabBar({ getDocument }: TabBarProps) {
                             openContextMenu(tab, event.clientX, event.clientY)
                           }}
                           className={cn(
-                            'group relative -mb-px flex h-8 w-8 shrink-0 cursor-pointer select-none items-center justify-center border-r border-border/50 text-xs transition-colors',
+                            'group relative -mb-px flex h-8 w-8 shrink-0 cursor-pointer select-none items-center justify-center border-border/50 border-r text-xs transition-colors',
                             isActive
                               ? 'z-10 border-b-background bg-background text-foreground'
                               : 'border-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground',
-                            isDragging && 'opacity-50',
+                            isDragging && 'opacity-50'
                           )}
                         >
-                          <ExplorerFileIcon relativePath={relativePath} kind="file" className="size-3.5" />
+                          <ExplorerFileIcon
+                            relativePath={relativePath}
+                            kind="file"
+                            className="size-3.5"
+                          />
                           {isDirty ? (
                             <span
                               className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-primary"
@@ -241,7 +251,9 @@ export function TabBar({ getDocument }: TabBarProps) {
                       </TooltipTrigger>
                       <TooltipContent side="bottom" className="flex items-center gap-2">
                         <span className="font-medium">{tab.label}</span>
-                        <span className="text-muted-foreground text-xs">{t('workbench.pinned')}</span>
+                        <span className="text-muted-foreground text-xs">
+                          {t('workbench.pinned')}
+                        </span>
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
@@ -274,11 +286,11 @@ export function TabBar({ getDocument }: TabBarProps) {
                     openContextMenu(tab, event.clientX, event.clientY)
                   }}
                   className={cn(
-                    'group relative -mb-px flex h-8 max-w-[220px] shrink-0 items-stretch border-r border-border/50 font-medium text-xs transition-colors',
+                    'group relative -mb-px flex h-8 max-w-[220px] shrink-0 items-stretch border-border/50 border-r font-medium text-xs transition-colors',
                     isActive
                       ? 'z-10 border-b-background bg-background text-foreground'
                       : 'border-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground',
-                    isDragging && 'opacity-50',
+                    isDragging && 'opacity-50'
                   )}
                 >
                   <button
@@ -323,7 +335,10 @@ export function TabBar({ getDocument }: TabBarProps) {
         </div>
       </div>
 
-      <DropdownMenu open={contextMenuTabPath !== null} onOpenChange={(open) => !open && closeContextMenu()}>
+      <DropdownMenu
+        open={contextMenuTabPath !== null}
+        onOpenChange={(open) => !open && closeContextMenu()}
+      >
         <DropdownMenuContent
           style={{
             position: 'fixed',
@@ -394,7 +409,11 @@ export function TabBar({ getDocument }: TabBarProps) {
                       key={editor.editorId}
                       className="flex items-center gap-2"
                       onClick={() => {
-                        void executeCommand('workbench.setTabEditor', contextMenuTab.uri, editor.editorId)
+                        void executeCommand(
+                          'workbench.setTabEditor',
+                          contextMenuTab.uri,
+                          editor.editorId
+                        )
                         closeContextMenu()
                       }}
                     >
@@ -416,7 +435,11 @@ export function TabBar({ getDocument }: TabBarProps) {
                       key={language.id}
                       className="flex items-center gap-2"
                       onClick={() => {
-                        void executeCommand('workbench.setTabLanguage', contextMenuTab.uri, language.id)
+                        void executeCommand(
+                          'workbench.setTabLanguage',
+                          contextMenuTab.uri,
+                          language.id
+                        )
                         closeContextMenu()
                       }}
                     >

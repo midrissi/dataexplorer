@@ -33,10 +33,7 @@ export function getOutputVerbosity(extensionId: string): OutputVerbosity {
   return 'info'
 }
 
-export function shouldLogOutput(
-  extensionId: string,
-  level: 'event' | 'rpc' | 'raw',
-): boolean {
+export function shouldLogOutput(extensionId: string, level: 'event' | 'rpc' | 'raw'): boolean {
   const verbosity = getOutputVerbosity(extensionId)
   if (verbosity === 'off') return false
   if (level === 'event') return true

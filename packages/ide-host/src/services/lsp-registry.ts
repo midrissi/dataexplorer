@@ -89,7 +89,7 @@ export function createLspRegistry(): LspRegistry {
 export function buildProjectActivationContext(
   project: ProjectInfo,
   openDocuments: readonly EditorDocument[],
-  activeDocument?: EditorDocument,
+  activeDocument?: EditorDocument
 ): LspProjectActivationContext {
   return { project, openDocuments, activeDocument }
 }

@@ -21,7 +21,7 @@ async function executeHoverCommand(
   client: LspClient,
   command: string,
   args: unknown[],
-  documentPath: string | null,
+  documentPath: string | null
 ): Promise<void> {
   try {
     await client.executeWorkspaceCommand(command, args)
@@ -40,7 +40,7 @@ async function executeHoverCommand(
 
 export function createMonacoHoverCommandRegistry(
   monaco: typeof Monaco,
-  getClient: () => LspClient | null,
+  getClient: () => LspClient | null
 ): {
   ensureRegistered: (commandIds: string[]) => void
   dispose: () => void
@@ -57,7 +57,7 @@ export function createMonacoHoverCommandRegistry(
           const client = getClient()
           if (!client) return
           void executeHoverCommand(client, commandId, args, getFocusedModelPath(monaco))
-        }),
+        })
       )
     }
   }
@@ -73,12 +73,7 @@ export function createMonacoHoverCommandRegistry(
           ensureRegistered([parsed.command])
           const client = getClient()
           if (!client) return false
-          void executeHoverCommand(
-            client,
-            parsed.command,
-            parsed.args,
-            getFocusedModelPath(monaco),
-          )
+          void executeHoverCommand(client, parsed.command, parsed.args, getFocusedModelPath(monaco))
           return true
         }
 
@@ -89,7 +84,7 @@ export function createMonacoHoverCommandRegistry(
 
         return false
       },
-    }),
+    })
   )
 
   return {

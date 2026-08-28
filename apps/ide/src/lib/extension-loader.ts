@@ -1,7 +1,7 @@
-import type { LoadedExtension } from '@4d/ide-host'
 import * as fourDLsp from '@4d/ide-4d-lsp'
 import * as ai from '@4d/ide-ai'
 import * as explorer from '@4d/ide-explorer'
+import type { LoadedExtension } from '@4d/ide-host'
 import * as method from '@4d/ide-method'
 import * as preferences from '@4d/ide-preferences'
 import * as projectSettings from '@4d/ide-project-settings'

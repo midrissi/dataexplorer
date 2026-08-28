@@ -1,7 +1,7 @@
 import type { ExtensionContext, ExtensionManifest } from '@4d/ide-extension-api'
 import type { LspClient } from '@4d/ide-protocol'
-import { MethodEditorPane } from './method-editor-pane'
 import { DebugPanel } from './debug-panel'
+import { MethodEditorPane } from './method-editor-pane'
 import { registerFourDLspProviders } from './monaco-lsp-4d'
 
 export const contributes: ExtensionManifest = {

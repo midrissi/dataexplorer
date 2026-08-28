@@ -91,10 +91,13 @@ export function registerFourDMonacoLanguage(monaco: typeof Monaco): void {
       { open: '"', close: '"' },
     ],
     wordPattern:
-      /(-?\d*\.\d\w*)|([^\`~\!\@\#\%\^\&\*\(\)\-\=\+\[\{\]\}\\\|\;\:\'\"\,\.\<\>\/\?\s]+)|(?<=[a-zA-Z]) ?(?=[a-zA-Z])/,
+      /(-?\d*\.\d\w*)|([^`~!@#%^&*()\-=+[{\]}\\|;:'",.<>/?\s]+)|(?<=[a-zA-Z]) ?(?=[a-zA-Z])/,
   }
 
-  if (languageRegistered || monaco.languages.getLanguages().some((lang) => lang.id === FOUR_D_LANGUAGE_ID)) {
+  if (
+    languageRegistered ||
+    monaco.languages.getLanguages().some((lang) => lang.id === FOUR_D_LANGUAGE_ID)
+  ) {
     monaco.languages.setLanguageConfiguration(FOUR_D_LANGUAGE_ID, languageConfiguration)
     languageRegistered = true
     return
@@ -111,7 +114,24 @@ export function registerFourDMonacoLanguage(monaco: typeof Monaco): void {
     defaultToken: '',
     keywords: KEYWORDS.split(/\s+/),
     typeKeywords: TYPE_KEYWORDS.split(/\s+/),
-    operators: ['->', ':=', '=', '<>', '<=', '>=', '<', '>', '+', '-', '*', '/', '%', '&', '|', '^'],
+    operators: [
+      '->',
+      ':=',
+      '=',
+      '<>',
+      '<=',
+      '>=',
+      '<',
+      '>',
+      '+',
+      '-',
+      '*',
+      '/',
+      '%',
+      '&',
+      '|',
+      '^',
+    ],
     symbols: /[=><!~?:&|+\-*/^%]+/,
     escapes: /\\(?:[abfnrtv\\"']|x[0-9A-Fa-f]{1,4}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})/,
     tokenizer: {

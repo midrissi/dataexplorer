@@ -40,7 +40,7 @@ describe('mapHoverResult', () => {
 
   test('extractCommandIdsFromMarkdown finds command links', () => {
     expect(
-      extractCommandIdsFromMarkdown('[Show documentation](command:tool4d.openDocs?%5B%5D)'),
+      extractCommandIdsFromMarkdown('[Show documentation](command:tool4d.openDocs?%5B%5D)')
     ).toEqual(['tool4d.openDocs'])
   })
 })

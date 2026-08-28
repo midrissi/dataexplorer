@@ -31,7 +31,7 @@ export function ResizableHandle({
       setIsResizing(true)
       startRef.current = axis === 'horizontal' ? event.clientX : event.clientY
     },
-    [axis],
+    [axis]
   )
 
   useEffect(() => {
@@ -71,7 +71,7 @@ export function ResizableHandle({
           ? 'flex w-1 cursor-col-resize items-center justify-center'
           : 'flex h-1 w-full cursor-row-resize items-center justify-center',
         isResizing && 'bg-primary',
-        className,
+        className
       )}
       onMouseDown={handleMouseDown}
       onDoubleClick={onDoubleClick}
@@ -81,7 +81,7 @@ export function ResizableHandle({
         className={cn(
           'absolute flex items-center justify-center rounded-sm bg-muted opacity-0 shadow-sm transition-opacity group-hover:opacity-100',
           isHorizontal ? 'h-8 w-4' : 'h-4 w-8',
-          isResizing && 'opacity-100',
+          isResizing && 'opacity-100'
         )}
       >
         <GripIcon className="h-4 w-4 text-muted-foreground" />

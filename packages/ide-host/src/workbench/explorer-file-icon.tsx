@@ -12,6 +12,7 @@ import {
   LayoutTemplate,
   Lightbulb,
   List,
+  type LucideIcon,
   Menu,
   Package,
   Route,
@@ -20,7 +21,6 @@ import {
   Sparkles,
   Table,
   Zap,
-  type LucideIcon,
 } from 'lucide-react'
 import { fileIconRegistry } from '../services/file-icon-registry'
 

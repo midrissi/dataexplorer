@@ -27,17 +27,17 @@ export function loadWorkbenchLayout(): WorkbenchLayoutPrefs {
       sidebarWidth: clampLayout(
         parsed.sidebarWidth,
         WORKBENCH_LAYOUT_LIMITS.sidebarWidth,
-        DEFAULT_WORKBENCH_LAYOUT.sidebarWidth,
+        DEFAULT_WORKBENCH_LAYOUT.sidebarWidth
       ),
       panelHeight: clampLayout(
         parsed.panelHeight,
         WORKBENCH_LAYOUT_LIMITS.panelHeight,
-        DEFAULT_WORKBENCH_LAYOUT.panelHeight,
+        DEFAULT_WORKBENCH_LAYOUT.panelHeight
       ),
       settingsNavWidth: clampLayout(
         parsed.settingsNavWidth,
         WORKBENCH_LAYOUT_LIMITS.settingsNavWidth,
-        DEFAULT_WORKBENCH_LAYOUT.settingsNavWidth,
+        DEFAULT_WORKBENCH_LAYOUT.settingsNavWidth
       ),
     }
   } catch {
@@ -56,7 +56,7 @@ export function saveWorkbenchLayout(layout: WorkbenchLayoutPrefs): void {
 function clampLayout(
   value: unknown,
   limits: { min: number; max: number },
-  fallback: number,
+  fallback: number
 ): number {
   if (typeof value !== 'number' || Number.isNaN(value)) return fallback
   return Math.min(limits.max, Math.max(limits.min, value))

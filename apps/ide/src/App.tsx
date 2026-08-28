@@ -1,17 +1,17 @@
 import {
+  configurationStore,
   ExtensionHost,
+  getLastRecentProject,
   IdeI18nProvider,
   IdeNativeBridgeProvider,
-  IdeWorkbench,
-  configurationStore,
-  getLastRecentProject,
-  useWorkbenchStore,
   type IdeServices,
+  IdeWorkbench,
+  useWorkbenchStore,
 } from '@4d/ide-host'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createTauriBridge } from './lib/tauri-bridge'
 import { loadBuiltInExtensions } from './lib/extension-loader'
 import { wireIdeEvents } from './lib/ide-events'
+import { createTauriBridge } from './lib/tauri-bridge'
 
 export function IdeApp() {
   const bridge = useMemo(() => createTauriBridge(), [])
@@ -19,10 +19,10 @@ export function IdeApp() {
   const servicesRef = useRef<IdeServices | null>(null)
   const [ready, setReady] = useState(false)
   const [lspRegistry, setLspRegistry] = useState<IdeServices['lspRegistry'] | undefined>()
-  const [servicesEpoch, setServicesEpoch] = useState(0)
+  const [_servicesEpoch, setServicesEpoch] = useState(0)
   const [documentsRevision, setDocumentsRevision] = useState(0)
   const tabs = useWorkbenchStore((s) => s.tabs)
-  const activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
+  const _activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
 
   const bumpDocuments = useCallback(() => {
     setDocumentsRevision((revision) => revision + 1)
@@ -42,7 +42,7 @@ export function IdeApp() {
         })
       }
     },
-    [bumpDocuments],
+    [bumpDocuments]
   )
 
   useEffect(() => {
@@ -69,18 +69,22 @@ export function IdeApp() {
       const configured = configurationStore.get<string>('4d.preferences.tool4dPath')?.trim()
       if (configured) {
         const valid = await bridge.validateTool4dPath(configured)
-        useWorkbenchStore.getState().setStatusItem(
-          'right.4d.tool4d',
-          valid ? `tool4d: ${configured}` : 'tool4d: invalid path',
-        )
+        useWorkbenchStore
+          .getState()
+          .setStatusItem(
+            'right.4d.tool4d',
+            valid ? `tool4d: ${configured}` : 'tool4d: invalid path'
+          )
         return
       }
 
       const result = await bridge.discoverTool4d()
-      useWorkbenchStore.getState().setStatusItem(
-        'right.4d.tool4d',
-        result.path ? `tool4d: ${result.version ?? 'ready'}` : 'tool4d: not found',
-      )
+      useWorkbenchStore
+        .getState()
+        .setStatusItem(
+          'right.4d.tool4d',
+          result.path ? `tool4d: ${result.version ?? 'ready'}` : 'tool4d: not found'
+        )
     }
 
     void refreshTool4dStatus()
@@ -131,7 +135,7 @@ export function IdeApp() {
     return () => {
       cancelled = true
     }
-  }, [ready, servicesEpoch, bridge, bumpDocuments])
+  }, [ready, bridge, bumpDocuments])
 
   useEffect(() => {
     const services = servicesRef.current
@@ -148,7 +152,7 @@ export function IdeApp() {
     return () => {
       cancelled = true
     }
-  }, [ready, tabs, activeTabUri, servicesEpoch, bumpDocuments])
+  }, [ready, tabs, bumpDocuments])
 
   const openProject = useCallback(async () => {
     const path = await bridge.pickProjectFile()
@@ -156,12 +160,9 @@ export function IdeApp() {
     await openProjectByPath(path)
   }, [bridge, openProjectByPath])
 
-  const getDocument = useCallback(
-    (uri: Parameters<IdeServices['documentManager']['get']>[0]) => {
-      return servicesRef.current?.documentManager.get(uri)
-    },
-    [documentsRevision],
-  )
+  const getDocument = useCallback((uri: Parameters<IdeServices['documentManager']['get']>[0]) => {
+    return servicesRef.current?.documentManager.get(uri)
+  }, [])
 
   const ensureDocumentOpen = useCallback(
     async (uri: Parameters<IdeServices['documentManager']['open']>[0]) => {
@@ -172,33 +173,39 @@ export function IdeApp() {
       await services.documentManager.open(uri, { languageId: tab?.languageId })
       bumpDocuments()
     },
-    [bumpDocuments],
+    [bumpDocuments]
   )
 
-  const onChange = useCallback((uri: Parameters<IdeServices['documentManager']['update']>[0], value: string) => {
-    const manager = servicesRef.current?.documentManager
-    if (!manager) return
-    manager.update(uri, value)
-    useWorkbenchStore.getState().onDocumentChange({
-      uri,
-      content: value,
-      isDirty: true,
-    })
-  }, [])
-
-  const onSaveDocument = useCallback(async (uri: Parameters<IdeServices['documentManager']['save']>[0]) => {
-    const manager = servicesRef.current?.documentManager
-    if (!manager) return
-    await manager.save(uri)
-    const doc = manager.get(uri)
-    if (doc) {
+  const onChange = useCallback(
+    (uri: Parameters<IdeServices['documentManager']['update']>[0], value: string) => {
+      const manager = servicesRef.current?.documentManager
+      if (!manager) return
+      manager.update(uri, value)
       useWorkbenchStore.getState().onDocumentChange({
         uri,
-        content: doc.content,
-        isDirty: false,
+        content: value,
+        isDirty: true,
       })
-    }
-  }, [])
+    },
+    []
+  )
+
+  const onSaveDocument = useCallback(
+    async (uri: Parameters<IdeServices['documentManager']['save']>[0]) => {
+      const manager = servicesRef.current?.documentManager
+      if (!manager) return
+      await manager.save(uri)
+      const doc = manager.get(uri)
+      if (doc) {
+        useWorkbenchStore.getState().onDocumentChange({
+          uri,
+          content: doc.content,
+          isDirty: false,
+        })
+      }
+    },
+    []
+  )
 
   const onSaveAll = useCallback(async () => {
     const manager = servicesRef.current?.documentManager

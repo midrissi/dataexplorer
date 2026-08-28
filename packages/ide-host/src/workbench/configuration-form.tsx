@@ -1,5 +1,16 @@
 import type { ConfigurationPropertySchema } from '@4d/ide-extension-api'
-import { Button, Checkbox, cn, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Textarea } from '@4d/ui'
+import {
+  Button,
+  Checkbox,
+  cn,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+} from '@4d/ui'
 import { FolderOpen } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
@@ -12,14 +23,12 @@ interface ConfigurationFormProps {
 }
 
 export function ConfigurationForm({ extensionId, title }: ConfigurationFormProps) {
-  const keys = configurationStore
-    .listKeys(extensionId)
-    .sort((a, b) => {
-      const orderA = configurationStore.getSchema(a)?.order ?? 999
-      const orderB = configurationStore.getSchema(b)?.order ?? 999
-      if (orderA !== orderB) return orderA - orderB
-      return a.localeCompare(b)
-    })
+  const keys = configurationStore.listKeys(extensionId).sort((a, b) => {
+    const orderA = configurationStore.getSchema(a)?.order ?? 999
+    const orderB = configurationStore.getSchema(b)?.order ?? 999
+    if (orderA !== orderB) return orderA - orderB
+    return a.localeCompare(b)
+  })
   const [, bump] = useState(0)
 
   useEffect(() => {
@@ -28,13 +37,13 @@ export function ConfigurationForm({ extensionId, title }: ConfigurationFormProps
 
   if (keys.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">No configurable options for this section.</p>
+      <p className="text-muted-foreground text-sm">No configurable options for this section.</p>
     )
   }
 
   return (
     <div className="space-y-6">
-      {title ? <h2 className="text-lg font-semibold">{title}</h2> : null}
+      {title ? <h2 className="font-semibold text-lg">{title}</h2> : null}
       <div className="space-y-4">
         {keys.map((key) => (
           <ConfigurationField
@@ -64,7 +73,7 @@ function ConfigurationField({
     (next: unknown) => {
       void configurationStore.update(configKey, next)
     },
-    [configKey],
+    [configKey]
   )
 
   if (!schema) return null
@@ -72,7 +81,14 @@ function ConfigurationField({
   const title = label.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase())
 
   if (schema.editor === 'executable-path') {
-    return <ExecutablePathField title={title} description={schema.description} value={String(value ?? '')} onChange={onChange} />
+    return (
+      <ExecutablePathField
+        title={title}
+        description={schema.description}
+        value={String(value ?? '')}
+        onChange={onChange}
+      />
+    )
   }
 
   if (schema.type === 'array') {
@@ -83,9 +99,9 @@ function ConfigurationField({
         : ''
     return (
       <div className="space-y-1.5">
-        <label className="text-sm font-medium">{title}</label>
+        <label className="font-medium text-sm">{title}</label>
         {schema.description ? (
-          <p className="text-xs text-muted-foreground">{schema.description}</p>
+          <p className="text-muted-foreground text-xs">{schema.description}</p>
         ) : null}
         <Textarea
           className="max-w-2xl font-mono text-xs"
@@ -113,9 +129,9 @@ function ConfigurationField({
           onCheckedChange={(checked) => onChange(checked === true)}
         />
         <span className="space-y-0.5">
-          <span className="block text-sm font-medium">{title}</span>
+          <span className="block font-medium text-sm">{title}</span>
           {schema.description ? (
-            <span className="block text-xs text-muted-foreground">{schema.description}</span>
+            <span className="block text-muted-foreground text-xs">{schema.description}</span>
           ) : null}
         </span>
       </label>
@@ -125,9 +141,9 @@ function ConfigurationField({
   if (schema.enum) {
     return (
       <div className="space-y-1.5">
-        <label className="text-sm font-medium">{title}</label>
+        <label className="font-medium text-sm">{title}</label>
         {schema.description ? (
-          <p className="text-xs text-muted-foreground">{schema.description}</p>
+          <p className="text-muted-foreground text-xs">{schema.description}</p>
         ) : null}
         <Select value={String(value ?? schema.default ?? '')} onValueChange={onChange}>
           <SelectTrigger className="max-w-md">
@@ -147,9 +163,9 @@ function ConfigurationField({
 
   return (
     <div className="space-y-1.5">
-      <label className="text-sm font-medium">{title}</label>
+      <label className="font-medium text-sm">{title}</label>
       {schema.description ? (
-        <p className="text-xs text-muted-foreground">{schema.description}</p>
+        <p className="text-muted-foreground text-xs">{schema.description}</p>
       ) : null}
       <Input
         className="max-w-md"
@@ -214,8 +230,8 @@ function ExecutablePathField({
 
   return (
     <div className="space-y-1.5">
-      <label className="text-sm font-medium">{title}</label>
-      {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
+      <label className="font-medium text-sm">{title}</label>
+      {description ? <p className="text-muted-foreground text-xs">{description}</p> : null}
       <div className="flex max-w-2xl gap-2">
         <Input
           className={cn(showError && 'border-destructive focus-visible:ring-destructive')}
@@ -231,13 +247,13 @@ function ExecutablePathField({
         </Button>
       </div>
       {showError ? (
-        <p id="tool4d-path-error" role="alert" className="text-xs text-destructive">
+        <p id="tool4d-path-error" role="alert" className="text-destructive text-xs">
           {t('settings.invalidTool4dPath')}
         </p>
       ) : checking ? (
-        <p className="text-xs text-muted-foreground">{t('settings.validatingPath')}</p>
+        <p className="text-muted-foreground text-xs">{t('settings.validatingPath')}</p>
       ) : value.trim() && valid ? (
-        <p className="text-xs text-muted-foreground">{t('settings.validTool4dPath')}</p>
+        <p className="text-muted-foreground text-xs">{t('settings.validTool4dPath')}</p>
       ) : null}
     </div>
   )

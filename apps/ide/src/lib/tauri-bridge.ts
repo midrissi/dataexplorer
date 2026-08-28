@@ -1,6 +1,6 @@
+import type { DebugLaunchConfig, FileChangeEvent, LspStartOptions } from '@4d/ide-extension-api'
 import type { NativeBridge } from '@4d/ide-host'
 import { logLspRawIncoming, logLspRawOutgoing } from '@4d/ide-host'
-import type { DebugLaunchConfig, FileChangeEvent, LspStartOptions } from '@4d/ide-extension-api'
 import { createSessionMessageHub } from './session-message-hub'
 
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
@@ -23,7 +23,9 @@ async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T
   return tauriInvoke<T>(cmd, args)
 }
 
-export function createTauriBridge(): NativeBridge & { aiChat: (messages: unknown[]) => Promise<string> } {
+export function createTauriBridge(): NativeBridge & {
+  aiChat: (messages: unknown[]) => Promise<string>
+} {
   if (!isTauri) {
     return createWebFallbackBridge()
   }
@@ -35,7 +37,8 @@ export function createTauriBridge(): NativeBridge & { aiChat: (messages: unknown
     readTextFile: (path) => invoke<string>('read_text_file', { path }),
     writeTextFile: (path, content) => invoke<void>('write_text_file', { path, content }),
     exists: (path) => invoke<boolean>('path_exists', { path }),
-    listDir: (path) => invoke<Array<{ name: string; kind: 'file' | 'directory' }>>('list_dir', { path }),
+    listDir: (path) =>
+      invoke<Array<{ name: string; kind: 'file' | 'directory' }>>('list_dir', { path }),
     watch: (path, callback) => {
       let cancelled = false
       void invoke<number>('watch_path', { path }).then((_watchId) => {
@@ -65,7 +68,7 @@ export function createTauriBridge(): NativeBridge & { aiChat: (messages: unknown
       const chained = lspStartChain.then(run, run)
       lspStartChain = chained.then(
         () => undefined,
-        () => undefined,
+        () => undefined
       )
       return chained
     },
@@ -97,7 +100,9 @@ export function createTauriBridge(): NativeBridge & { aiChat: (messages: unknown
   }
 }
 
-function createWebFallbackBridge(): NativeBridge & { aiChat: (messages: unknown[]) => Promise<string> } {
+function createWebFallbackBridge(): NativeBridge & {
+  aiChat: (messages: unknown[]) => Promise<string>
+} {
   const memory = new Map<string, string>()
 
   return {

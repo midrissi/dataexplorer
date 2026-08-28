@@ -112,7 +112,7 @@ class OutputChannelService {
     channelId: string,
     value: string,
     kind: OutputLineKind = 'info',
-    payload?: unknown,
+    payload?: unknown
   ): void {
     const channel = this.channels.get(channelId)
     if (!channel) return
@@ -165,7 +165,7 @@ export function useOutputChannelState(): {
   useSyncExternalStore(
     outputChannelService.subscribe,
     outputChannelService.getSnapshot,
-    outputChannelService.getSnapshot,
+    outputChannelService.getSnapshot
   )
   return {
     channels: outputChannelService.getChannels(),
@@ -188,7 +188,8 @@ export function formatLspPayload(raw: string): string {
       return `${parsed.method}${id}`
     }
     if (parsed.id !== undefined && (parsed.result !== undefined || parsed.error !== undefined)) {
-      if (parsed.error) return `response id=${String(parsed.id)} ERROR: ${JSON.stringify(parsed.error)}`
+      if (parsed.error)
+        return `response id=${String(parsed.id)} ERROR: ${JSON.stringify(parsed.error)}`
       return `response id=${String(parsed.id)} OK`
     }
     return JSON.stringify(parsed)

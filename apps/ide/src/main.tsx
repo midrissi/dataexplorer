@@ -1,8 +1,8 @@
+import { IdeThemeProvider } from '@4d/ide-host'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { IdeThemeProvider } from '@4d/ide-host'
-import { ToastProviderBridge } from './providers/toast-provider-bridge'
 import { IdeApp } from './App'
+import { ToastProviderBridge } from './providers/toast-provider-bridge'
 import './index.css'
 
 const rootElement = document.getElementById('root')
@@ -15,5 +15,5 @@ createRoot(rootElement).render(
         <IdeApp />
       </ToastProviderBridge>
     </IdeThemeProvider>
-  </StrictMode>,
+  </StrictMode>
 )

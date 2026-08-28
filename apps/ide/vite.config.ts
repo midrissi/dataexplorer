@@ -6,16 +6,12 @@ import { defineConfig } from 'vite'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '../..')
 
-const pkgAliases = [
-  'ide-extension-api',
-  'ide-host',
-  'ide-project',
-  'ide-protocol',
-  'ui',
-].map((name) => ({
-  find: `@4d/${name}`,
-  replacement: path.resolve(root, `packages/${name}/src/index.ts`),
-}))
+const pkgAliases = ['ide-extension-api', 'ide-host', 'ide-project', 'ide-protocol', 'ui'].map(
+  (name) => ({
+    find: `@4d/${name}`,
+    replacement: path.resolve(root, `packages/${name}/src/index.ts`),
+  })
+)
 
 const extAliases = [
   { find: '@4d/ide-explorer', file: 'explorer/src/index.tsx' },

@@ -47,7 +47,14 @@ export function saveThemeName(themeName: ThemeName): void {
 export function getStoredLocale(): IdeLocale {
   try {
     const stored = localStorage.getItem(LOCALE_KEY)
-    if (stored === 'en' || stored === 'fr' || stored === 'nl' || stored === 'de' || stored === 'es' || stored === 'it') {
+    if (
+      stored === 'en' ||
+      stored === 'fr' ||
+      stored === 'nl' ||
+      stored === 'de' ||
+      stored === 'es' ||
+      stored === 'it'
+    ) {
       return stored
     }
   } catch {
@@ -87,7 +94,7 @@ export function getRecentProjects(): RecentProjectEntry[] {
       (entry) =>
         typeof entry.projectFilePath === 'string' &&
         typeof entry.name === 'string' &&
-        typeof entry.openedAt === 'number',
+        typeof entry.openedAt === 'number'
     )
   } catch {
     return []

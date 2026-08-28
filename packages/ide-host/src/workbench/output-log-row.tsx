@@ -29,7 +29,7 @@ export const OutputLogRow = memo(function OutputLogRow({
 
   useEffect(() => {
     setOpen(false)
-  }, [collapseEpoch])
+  }, [])
 
   const toggle = () => {
     if (!hasPayload) return
@@ -39,10 +39,10 @@ export const OutputLogRow = memo(function OutputLogRow({
   return (
     <div
       className={cn(
-        'border-b border-border/40 font-mono text-[11px] leading-none',
+        'border-border/40 border-b font-mono text-[11px] leading-none',
         line.kind === 'error' && 'bg-destructive/5',
         line.kind === 'warn' && 'bg-amber-500/5',
-        isLast && !open && 'border-b-0',
+        isLast && !open && 'border-b-0'
       )}
     >
       <div
@@ -51,7 +51,7 @@ export const OutputLogRow = memo(function OutputLogRow({
           'group/entry hover:bg-muted/50',
           hasPayload && 'cursor-pointer',
           line.kind === 'error' && 'hover:bg-destructive/10',
-          line.kind === 'warn' && 'hover:bg-amber-500/10',
+          line.kind === 'warn' && 'hover:bg-amber-500/10'
         )}
         {...(hasPayload
           ? {
@@ -73,7 +73,7 @@ export const OutputLogRow = memo(function OutputLogRow({
             <ChevronRight
               className={cn(
                 'size-2.5 text-muted-foreground transition-transform duration-150',
-                open && 'rotate-90',
+                open && 'rotate-90'
               )}
               aria-hidden
             />
@@ -82,7 +82,7 @@ export const OutputLogRow = memo(function OutputLogRow({
         <span className="flex size-2.5 items-center justify-center" aria-hidden>
           <OutputLineIcon kind={line.kind} />
         </span>
-        <span className="min-w-0 truncate select-text">{line.text}</span>
+        <span className="min-w-0 select-text truncate">{line.text}</span>
         <time
           dateTime={new Date(line.timestamp).toISOString()}
           className="text-[10px] text-muted-foreground tabular-nums"

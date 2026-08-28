@@ -15,10 +15,10 @@ import {
 } from 'lucide-react'
 import type * as Monaco from 'monaco-editor'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ensureFourDMonacoReady } from '../lib/monaco-4d'
 import { cn } from '../lib/utils'
 import { installMonacoContextMenuPasteFix } from '../monaco-context-menu-paste'
 import { ensureMonacoLoaderConfigured } from '../monaco-loader'
-import { ensureFourDMonacoReady } from '../lib/monaco-4d'
 import { Button } from './button'
 import {
   type CodeEditorLabels,

@@ -1,6 +1,6 @@
 import type { ExtensionContext, ExtensionManifest } from '@4d/ide-extension-api'
-import { useWorkbenchStore } from '@4d/ide-host'
 import { createUri } from '@4d/ide-extension-api'
+import { useWorkbenchStore } from '@4d/ide-host'
 import { ExplorerView } from './explorer-view'
 import { FOURD_PROJECT_FILE_ICONS } from './fourd-file-icons'
 
@@ -71,7 +71,7 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
       if (event.key === '4d.explorer.excludeGlobs') {
         void ctx.project.refresh()
       }
-    }),
+    })
   )
 }
 

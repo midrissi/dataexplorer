@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 import { getStoredLocale, saveLocale } from '../lib/ide-storage'
-import { getIdeLocale, setIdeLocale, t, type IdeLocale } from './messages'
+import { getIdeLocale, type IdeLocale, setIdeLocale, t } from './messages'
 
 interface I18nContextValue {
   locale: IdeLocale
@@ -29,7 +29,7 @@ export function IdeI18nProvider({ children }: { children: React.ReactNode }) {
       setLocale,
       t: (key, params) => t(key, params),
     }),
-    [locale],
+    [locale, setLocale]
   )
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>

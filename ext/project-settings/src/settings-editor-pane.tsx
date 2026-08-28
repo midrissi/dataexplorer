@@ -1,6 +1,6 @@
 import type { EditorPaneProps } from '@4d/ide-extension-api'
-import { parseSettingsXml, serializeSettingsXml, type SettingsDocument } from '@4d/ide-project'
-import { Label, Switch, cn } from '@4d/ui'
+import { parseSettingsXml, type SettingsDocument, serializeSettingsXml } from '@4d/ide-project'
+import { cn, Label, Switch } from '@4d/ui'
 import { useEffect, useRef, useState } from 'react'
 
 type SettingsSectionId = 'rest' | 'cors' | 'publish'
@@ -24,9 +24,11 @@ export function SettingsEditorPane({
   onViewStateChange,
 }: EditorPaneProps) {
   const saved = viewState as ProjectSettingsViewState | undefined
-  const [settings, setSettings] = useState<SettingsDocument>(() => parseSettingsXml(document.content))
+  const [settings, setSettings] = useState<SettingsDocument>(() =>
+    parseSettingsXml(document.content)
+  )
   const [activeSection, setActiveSection] = useState<SettingsSectionId>(
-    () => saved?.activeSection ?? 'rest',
+    () => saved?.activeSection ?? 'rest'
   )
   const contentRef = useRef<HTMLDivElement>(null)
 
@@ -38,7 +40,7 @@ export function SettingsEditorPane({
     if (contentRef.current && saved?.scrollTop !== undefined) {
       contentRef.current.scrollTop = saved.scrollTop
     }
-  }, [document.uri.path, saved?.scrollTop])
+  }, [saved?.scrollTop])
 
   const persistViewState = (patch: Partial<ProjectSettingsViewState>) => {
     onViewStateChange?.({
@@ -61,15 +63,15 @@ export function SettingsEditorPane({
 
   return (
     <div className="flex h-full">
-      <aside className="w-48 shrink-0 overflow-auto border-r border-border p-2">
-        <div className="mb-2 text-xs font-medium uppercase text-muted-foreground">Sections</div>
+      <aside className="w-48 shrink-0 overflow-auto border-border border-r p-2">
+        <div className="mb-2 font-medium text-muted-foreground text-xs uppercase">Sections</div>
         {SECTIONS.map((section) => (
           <button
             key={section.id}
             type="button"
             className={cn(
               'block w-full rounded px-2 py-1 text-left text-sm hover:bg-muted',
-              section.id === activeSection && 'bg-muted font-medium',
+              section.id === activeSection && 'bg-muted font-medium'
             )}
             onClick={() => selectSection(section.id)}
           >
@@ -82,7 +84,7 @@ export function SettingsEditorPane({
         className="min-w-0 flex-1 overflow-auto p-6"
         onScroll={() => persistViewState({})}
       >
-        <h2 className="mb-4 text-lg font-semibold">Project Settings</h2>
+        <h2 className="mb-4 font-semibold text-lg">Project Settings</h2>
         <div className="max-w-lg space-y-4">
           {activeSection === 'rest' ? (
             <SettingRow
@@ -108,7 +110,7 @@ export function SettingsEditorPane({
         </div>
         <button
           type="button"
-          className="mt-6 rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground"
+          className="mt-6 rounded-md bg-primary px-3 py-1.5 text-primary-foreground text-sm"
           onClick={() => void onSave()}
         >
           Save settings

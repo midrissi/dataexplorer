@@ -35,13 +35,13 @@ export function AiChatView(_props: ViewPaneProps) {
     const last = [...messages].reverse().find((m) => m.role === 'assistant')
     if (!last) return
     void window.dispatchEvent(
-      new CustomEvent('ide-command', { detail: { id: '4d.ai.applyPatch', args: [last.content] } }),
+      new CustomEvent('ide-command', { detail: { id: '4d.ai.applyPatch', args: [last.content] } })
     )
   }
 
   return (
     <div className="flex h-full flex-col">
-      <div className="border-b border-border px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <div className="border-border border-b px-3 py-2 font-medium text-muted-foreground text-xs uppercase tracking-wide">
         AI Assistant
       </div>
       <div className="min-h-0 flex-1 space-y-2 overflow-auto p-3">
@@ -56,12 +56,12 @@ export function AiChatView(_props: ViewPaneProps) {
           </div>
         ))}
         {error ? (
-          <div role="alert" className="text-xs text-destructive">
+          <div role="alert" className="text-destructive text-xs">
             {error}
           </div>
         ) : null}
       </div>
-      <div className="space-y-2 border-t border-border p-3">
+      <div className="space-y-2 border-border border-t p-3">
         <Textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}

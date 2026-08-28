@@ -17,10 +17,7 @@ export function projectRelativePath(projectDir: string, absolutePath: string): s
   return file.slice(root.length + 1)
 }
 
-export function mergeExpandedPaths(
-  current: readonly string[],
-  relativePath: string,
-): string[] {
+export function mergeExpandedPaths(current: readonly string[], relativePath: string): string[] {
   const merged = new Set(current)
   for (const folder of ancestorFolderPaths(relativePath)) {
     merged.add(folder)

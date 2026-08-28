@@ -1,6 +1,6 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
-import type { WorkbenchStore } from './workbench-store'
 import { TextEditorPane } from './text-editor-pane'
+import type { WorkbenchStore } from './workbench-store'
 
 export const BUILTIN_EXTENSION_MANIFEST: ExtensionManifest = {
   id: 'workbench',

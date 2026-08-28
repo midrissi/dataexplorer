@@ -1,5 +1,4 @@
-import type { EditorContribution, ExtensionManifest } from '@4d/ide-extension-api'
-import type { EditorPaneProps } from '@4d/ide-extension-api'
+import type { EditorContribution, EditorPaneProps, ExtensionManifest } from '@4d/ide-extension-api'
 import type { ComponentType } from 'react'
 import { matchGlob } from '../lib/match-glob'
 
@@ -42,7 +41,7 @@ export function candidatePaths(fullPath: string, projectDir?: string | null): st
 
 function findEditorContribution(
   editorId: string,
-  manifests: ExtensionManifest[],
+  manifests: ExtensionManifest[]
 ): EditorContribution | undefined {
   for (const manifest of manifests) {
     const editor = manifest.contributes.editors?.find((entry) => entry.id === editorId)
@@ -54,12 +53,13 @@ function findEditorContribution(
 export function editorMatchesFile(
   editor: EditorContribution,
   paths: string[],
-  languageId: string,
+  languageId: string
 ): boolean {
   const patterns = editor.filenamePatterns ?? []
   const languages = editor.languages ?? []
   const patternMatch =
-    patterns.length === 0 || patterns.some((pattern) => paths.some((path) => matchGlob(pattern, path)))
+    patterns.length === 0 ||
+    patterns.some((pattern) => paths.some((path) => matchGlob(pattern, path)))
   const languageMatch = languages.length === 0 || languages.includes(languageId)
   return patternMatch && languageMatch
 }
@@ -82,7 +82,8 @@ export function listEditorsForFile(options: {
       const patterns = editor.filenamePatterns ?? []
       const languages = editor.languages ?? []
       const patternMatch =
-        patterns.length === 0 || patterns.some((pattern) => paths.some((path) => matchGlob(pattern, path)))
+        patterns.length === 0 ||
+        patterns.some((pattern) => paths.some((path) => matchGlob(pattern, path)))
       const languageMatch =
         options.ignoreLanguage || languages.length === 0 || languages.includes(options.languageId)
       if (!patternMatch || !languageMatch) continue
@@ -94,7 +95,9 @@ export function listEditorsForFile(options: {
     }
   }
 
-  return [...matches.values()].sort((a, b) => b.priority - a.priority || a.label.localeCompare(b.label))
+  return [...matches.values()].sort(
+    (a, b) => b.priority - a.priority || a.label.localeCompare(b.label)
+  )
 }
 
 export function resolveEditor(options: {

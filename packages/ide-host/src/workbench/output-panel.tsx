@@ -10,7 +10,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@4d/ui'
-import { Trash2, ChevronsDownUp } from 'lucide-react'
+import { ChevronsDownUp, Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import {
@@ -39,7 +39,7 @@ export function OutputPanelView() {
     const node = scrollRef.current
     if (!node) return
     node.scrollTop = node.scrollHeight
-  }, [lines.length, activeId, lines.at(-1)?.id])
+  }, [lines.length])
 
   return (
     <section className="flex h-full min-h-0 flex-col bg-background" aria-label={t('output.title')}>
@@ -67,40 +67,40 @@ export function OutputPanelView() {
         <TooltipProvider>
           <div className="flex items-center gap-0.5">
             <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-6"
-                disabled={!hasPayloadLines}
-                onClick={() => setCollapseEpoch((epoch) => epoch + 1)}
-                aria-label={t('output.collapseAll')}
-              >
-                <ChevronsDownUp className="size-3.5" aria-hidden />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top">{t('output.collapseAll')}</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="size-6"
-                disabled={!activeId || lines.length === 0}
-                onClick={() => {
-                  if (!activeId) return
-                  outputChannelService.getChannel(activeId)?.clear()
-                }}
-                aria-label={t('output.clear')}
-              >
-                <Trash2 className="size-3.5" aria-hidden />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top">{t('output.clear')}</TooltipContent>
-          </Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-6"
+                  disabled={!hasPayloadLines}
+                  onClick={() => setCollapseEpoch((epoch) => epoch + 1)}
+                  aria-label={t('output.collapseAll')}
+                >
+                  <ChevronsDownUp className="size-3.5" aria-hidden />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top">{t('output.collapseAll')}</TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-6"
+                  disabled={!activeId || lines.length === 0}
+                  onClick={() => {
+                    if (!activeId) return
+                    outputChannelService.getChannel(activeId)?.clear()
+                  }}
+                  aria-label={t('output.clear')}
+                >
+                  <Trash2 className="size-3.5" aria-hidden />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top">{t('output.clear')}</TooltipContent>
+            </Tooltip>
           </div>
         </TooltipProvider>
       </div>

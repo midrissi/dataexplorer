@@ -3,18 +3,14 @@ import { toDisposable } from '@4d/ide-extension-api'
 import { DocumentManager, ProjectManager } from '@4d/ide-project'
 import { addRecentProject } from '../lib/ide-storage'
 import type { WorkbenchStore } from '../workbench/workbench-store'
+import { configurationStore } from './configuration-store'
+import { buildProjectActivationContext, createLspRegistry, type LspRegistry } from './lsp-registry'
 import type { NativeBridge } from './native-bridge'
 import {
   loadProjectSession,
   persistCurrentProjectSession,
   restoreProjectSession,
 } from './workbench-session-store'
-import {
-  buildProjectActivationContext,
-  createLspRegistry,
-  type LspRegistry,
-} from './lsp-registry'
-import { configurationStore } from './configuration-store'
 
 const EXPLORER_EXCLUDE_GLOBS_KEY = '4d.explorer.excludeGlobs'
 
@@ -77,8 +73,8 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
       buildProjectActivationContext(
         info,
         documentManager.listOpen(),
-        documentManager.getActive() ?? undefined,
-      ),
+        documentManager.getActive() ?? undefined
+      )
     )
 
     return info

@@ -1,5 +1,11 @@
+import type {
+  EditorDocument,
+  LspDiagnostic,
+  LspSession,
+  LspStartOptions,
+  ProjectInfo,
+} from './context'
 import type { Disposable } from './disposable'
-import type { EditorDocument, LspDiagnostic, LspSession, LspStartOptions, ProjectInfo } from './context'
 import type { Uri } from './uri'
 
 /** Context passed when a language server starts for a project. */

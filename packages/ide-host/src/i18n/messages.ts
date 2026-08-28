@@ -57,10 +57,12 @@ const en: Messages = {
   'output.emptyTitle': 'No output yet',
   'output.empty': 'Extension logs will appear here when extensions write to an output channel.',
   'output.settingsTitle': 'Output',
-  'output.settingsDescription': 'Control how much detail each extension writes to the Output panel.',
+  'output.settingsDescription':
+    'Control how much detail each extension writes to the Output panel.',
   'output.settingsEmpty': 'No extensions expose output verbosity settings.',
   'output.payload': 'Message payload',
-  'output.payloadTooLarge': 'Payload too large to expand. Switch to Info verbosity or inspect a smaller message.',
+  'output.payloadTooLarge':
+    'Payload too large to expand. Switch to Info verbosity or inspect a smaller message.',
   'output.collapseAll': 'Collapse all',
   'status.version': '4D IDE',
 }
@@ -128,6 +130,6 @@ export function t(key: string, params?: Record<string, string>): string {
   if (!params) return message
   return Object.entries(params).reduce(
     (acc, [name, value]) => acc.replace(`{${name}}`, value),
-    message,
+    message
   )
 }

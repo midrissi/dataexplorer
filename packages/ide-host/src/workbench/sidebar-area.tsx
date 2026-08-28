@@ -10,7 +10,7 @@ export function SidebarArea() {
 
   return (
     <aside
-      className="flex shrink-0 flex-col border-r border-border bg-sidebar"
+      className="flex shrink-0 flex-col border-border border-r bg-sidebar"
       style={{ width: sidebarWidth }}
     >
       {View ? <View project={project} /> : null}

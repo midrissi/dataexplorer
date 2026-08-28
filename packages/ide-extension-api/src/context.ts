@@ -4,7 +4,12 @@ import type { Disposable } from './disposable'
 import type { LspService } from './lsp'
 import type { Uri } from './uri'
 
-export type { LspLanguageProvider, LspProjectActivationContext, LspService, LanguageServerContribution } from './lsp'
+export type {
+  LanguageServerContribution,
+  LspLanguageProvider,
+  LspProjectActivationContext,
+  LspService,
+} from './lsp'
 
 export interface OutputChannel {
   readonly name: string
@@ -53,12 +58,12 @@ export interface WindowService {
   showErrorMessage(message: string): void
   registerEditorProvider(
     contributionId: string,
-    component: ComponentType<EditorPaneProps>,
+    component: ComponentType<EditorPaneProps>
   ): Disposable
   registerViewProvider(
     location: 'sidebar' | 'panel',
     viewId: string,
-    component: ComponentType<ViewPaneProps>,
+    component: ComponentType<ViewPaneProps>
   ): Disposable
   openEditor(uri: Uri, options?: OpenDocumentOptions): Promise<void>
   /** Re-open an already open document with a different editor and/or language. */
@@ -236,10 +241,7 @@ export interface SettingsSectionProps {
 }
 
 export interface SettingsService {
-  registerSection(
-    sectionId: string,
-    component: ComponentType<SettingsSectionProps>,
-  ): Disposable
+  registerSection(sectionId: string, component: ComponentType<SettingsSectionProps>): Disposable
 }
 
 export type Event<T> = (listener: (event: T) => void) => Disposable

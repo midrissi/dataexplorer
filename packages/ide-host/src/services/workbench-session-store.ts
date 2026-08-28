@@ -44,7 +44,10 @@ export function loadProjectSession(projectFilePath: string): ProjectSessionSnaps
     const raw = localStorage.getItem(sessionStorageKey(projectFilePath))
     if (!raw) return null
     const parsed = JSON.parse(raw) as ProjectSessionSnapshot
-    if ((parsed.version !== 1 && parsed.version !== SESSION_VERSION) || !Array.isArray(parsed.tabs)) {
+    if (
+      (parsed.version !== 1 && parsed.version !== SESSION_VERSION) ||
+      !Array.isArray(parsed.tabs)
+    ) {
       return null
     }
     return parsed
@@ -53,9 +56,15 @@ export function loadProjectSession(projectFilePath: string): ProjectSessionSnaps
   }
 }
 
-export function saveProjectSession(projectFilePath: string, snapshot: ProjectSessionSnapshot): void {
+export function saveProjectSession(
+  projectFilePath: string,
+  snapshot: ProjectSessionSnapshot
+): void {
   try {
-    localStorage.setItem(sessionStorageKey(projectFilePath), JSON.stringify({ ...snapshot, version: SESSION_VERSION }))
+    localStorage.setItem(
+      sessionStorageKey(projectFilePath),
+      JSON.stringify({ ...snapshot, version: SESSION_VERSION })
+    )
   } catch {
     /* private browsing / quota */
   }
@@ -63,14 +72,14 @@ export function saveProjectSession(projectFilePath: string, snapshot: ProjectSes
 
 export function captureProjectSession(
   store: WorkbenchStore,
-  documentManager: DocumentManager,
+  documentManager: DocumentManager
 ): ProjectSessionSnapshot | null {
   const state = store.getState()
   if (!state.project) return null
 
   const openPaths = new Set(state.tabs.map((tab) => tab.uri.path))
   const editorViewStates = Object.fromEntries(
-    Object.entries(state.editorViewStates).filter(([path]) => openPaths.has(path)),
+    Object.entries(state.editorViewStates).filter(([path]) => openPaths.has(path))
   )
 
   const documents: Record<string, PersistedDocumentSnapshot> = {}
@@ -108,7 +117,7 @@ export function captureProjectSession(
 
 export function persistCurrentProjectSession(
   store: WorkbenchStore,
-  documentManager: DocumentManager,
+  documentManager: DocumentManager
 ): void {
   const snapshot = captureProjectSession(store, documentManager)
   const project = store.getState().project
@@ -122,7 +131,7 @@ export async function restoreProjectSession(
     store: WorkbenchStore
     documentManager: DocumentManager
     bridge: { exists(path: string): Promise<boolean> }
-  },
+  }
 ): Promise<void> {
   const restoredTabs: EditorTab[] = []
 
@@ -185,7 +194,7 @@ let persistTimer: ReturnType<typeof setTimeout> | null = null
 
 export function scheduleProjectSessionPersist(
   store: WorkbenchStore,
-  documentManager: DocumentManager,
+  documentManager: DocumentManager
 ): void {
   if (persistTimer) clearTimeout(persistTimer)
   persistTimer = setTimeout(() => {
@@ -196,7 +205,7 @@ export function scheduleProjectSessionPersist(
 
 export function startProjectSessionPersistence(
   store: WorkbenchStore,
-  documentManager: DocumentManager,
+  documentManager: DocumentManager
 ): () => void {
   const unsubscribe = store.subscribe(() => {
     if (store.getState().project) scheduleProjectSessionPersist(store, documentManager)

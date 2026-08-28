@@ -52,11 +52,16 @@ export function AppearanceControls({ className }: { className?: string }) {
       <DropdownMenu modal={false}>
         {wrapTrigger(
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-6 w-6" aria-label={t('appearance.language')}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6"
+              aria-label={t('appearance.language')}
+            >
               <Languages className="h-3 w-3" />
             </Button>
           </DropdownMenuTrigger>,
-          t('appearance.language'),
+          t('appearance.language')
         )}
         <DropdownMenuContent align="end" side="top" className="w-44">
           {IDE_LOCALES.map((id) => (
@@ -75,11 +80,16 @@ export function AppearanceControls({ className }: { className?: string }) {
       <DropdownMenu modal={false}>
         {wrapTrigger(
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-6 w-6" aria-label={t('appearance.colorTheme')}>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6"
+              aria-label={t('appearance.colorTheme')}
+            >
               <Palette className="h-3 w-3" />
             </Button>
           </DropdownMenuTrigger>,
-          t('appearance.colorTheme'),
+          t('appearance.colorTheme')
         )}
         <DropdownMenuContent align="end" side="top" className="w-48">
           {Object.entries(availableThemes).map(([key, themeOption]) => (
@@ -88,7 +98,7 @@ export function AppearanceControls({ className }: { className?: string }) {
               onClick={() => setThemeName(key as typeof themeName)}
               className={cn(
                 'flex items-center gap-2',
-                themeName === key && 'bg-primary text-primary-foreground',
+                themeName === key && 'bg-primary text-primary-foreground'
               )}
             >
               <div
@@ -113,7 +123,7 @@ export function AppearanceControls({ className }: { className?: string }) {
           <Sun className="h-3 w-3 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
           <Moon className="absolute h-3 w-3 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
         </Button>,
-        theme === 'dark' ? t('appearance.lightMode') : t('appearance.darkMode'),
+        theme === 'dark' ? t('appearance.lightMode') : t('appearance.darkMode')
       )}
     </div>
   )

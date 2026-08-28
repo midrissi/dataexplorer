@@ -1,4 +1,4 @@
-import { FolderTree, Bug, Sparkles, Settings } from 'lucide-react'
+import { Bug, FolderTree, Settings, Sparkles } from 'lucide-react'
 import { useIdeTranslation } from '../i18n/provider'
 import { useWorkbenchStore } from './workbench-store'
 
@@ -18,7 +18,7 @@ export function ActivityBar() {
   const views = manifests.flatMap((m) => m.contributes.views?.sidebar ?? [])
 
   return (
-    <nav className="flex w-12 shrink-0 flex-col items-center gap-1 border-r border-border bg-sidebar py-2">
+    <nav className="flex w-12 shrink-0 flex-col items-center gap-1 border-border border-r bg-sidebar py-2">
       {views.map((view) => {
         const Icon = VIEW_ICONS[view.id] ?? FolderTree
         const active = activeSidebarView === view.id
@@ -29,7 +29,9 @@ export function ActivityBar() {
             title={view.title}
             aria-label={view.title}
             className={`flex size-10 items-center justify-center rounded-md ${
-              active ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-muted-foreground hover:bg-muted'
+              active
+                ? 'bg-sidebar-accent text-sidebar-accent-foreground'
+                : 'text-muted-foreground hover:bg-muted'
             }`}
             onClick={() => setActiveSidebarView(view.id)}
           >

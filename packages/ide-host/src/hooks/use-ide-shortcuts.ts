@@ -99,16 +99,7 @@ export function useIdeShortcuts(options: {
         if (next) setActiveTab(next.uri)
       }
     },
-    [
-      closeTab,
-      activeTabUri,
-      tabs,
-      setActiveTab,
-      togglePanel,
-      toggleTheme,
-      togglePinTab,
-      options,
-    ],
+    [closeTab, activeTabUri, tabs, setActiveTab, togglePanel, toggleTheme, togglePinTab, options]
   )
 
   useEffect(() => {

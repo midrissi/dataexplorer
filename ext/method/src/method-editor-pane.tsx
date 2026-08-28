@@ -1,8 +1,5 @@
 import type { EditorPaneProps } from '@4d/ide-extension-api'
-import {
-  consumePendingEditorReveal,
-  revealEditorPosition,
-} from '@4d/ide-host'
+import { consumePendingEditorReveal, revealEditorPosition } from '@4d/ide-host'
 import { CodeEditor, type CodeEditorInstance } from '@4d/ui/code-editor'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -10,7 +7,12 @@ interface MethodEditorViewState {
   monaco?: ReturnType<CodeEditorInstance['saveViewState']>
 }
 
-export function MethodEditorPane({ document, onChange, viewState, onViewStateChange }: EditorPaneProps) {
+export function MethodEditorPane({
+  document,
+  onChange,
+  viewState,
+  onViewStateChange,
+}: EditorPaneProps) {
   const [diagnostics, setDiagnostics] = useState<string[]>([])
   const editorRef = useRef<CodeEditorInstance | null>(null)
   const savedRef = useRef(viewState as MethodEditorViewState | undefined)
@@ -52,7 +54,7 @@ export function MethodEditorPane({ document, onChange, viewState, onViewStateCha
         onViewStateChange({ monaco: editor.saveViewState() })
       }, 250)
     },
-    [onViewStateChange],
+    [onViewStateChange]
   )
 
   const handleMount = useCallback(
@@ -66,7 +68,7 @@ export function MethodEditorPane({ document, onChange, viewState, onViewStateCha
       const pending = consumePendingEditorReveal(document.uri.path)
       if (pending) revealEditorPosition(editor, pending.line, pending.column)
     },
-    [document.uri.path, schedulePersist],
+    [document.uri.path, schedulePersist]
   )
 
   useEffect(
@@ -74,20 +76,20 @@ export function MethodEditorPane({ document, onChange, viewState, onViewStateCha
       if (persistTimerRef.current) clearTimeout(persistTimerRef.current)
       editorRef.current = null
     },
-    [],
+    []
   )
 
   const handleChange = useCallback(
     (value: string | undefined) => {
       onChange(value ?? '')
     },
-    [onChange],
+    [onChange]
   )
 
   return (
     <div className="flex h-full flex-col">
       {diagnostics.length > 0 ? (
-        <div className="max-h-24 overflow-auto border-b border-destructive/30 bg-destructive/5 px-3 py-1 text-xs text-destructive">
+        <div className="max-h-24 overflow-auto border-destructive/30 border-b bg-destructive/5 px-3 py-1 text-destructive text-xs">
           {diagnostics.map((msg) => (
             <div key={msg}>{msg}</div>
           ))}
@@ -97,7 +99,9 @@ export function MethodEditorPane({ document, onChange, viewState, onViewStateCha
         <CodeEditor
           value={document.content}
           language="4d"
-          path={document.uri.path.startsWith('/') ? `file://${document.uri.path}` : document.uri.path}
+          path={
+            document.uri.path.startsWith('/') ? `file://${document.uri.path}` : document.uri.path
+          }
           wordBasedSuggestions="off"
           onChange={handleChange}
           onMount={handleMount}

@@ -34,10 +34,24 @@ export class Tool4dManager {
 
   createTransport(sessionId: string) {
     return {
-      send: async (message: { jsonrpc: string; id?: number | string; method?: string; params?: unknown }) => {
+      send: async (message: {
+        jsonrpc: string
+        id?: number | string
+        method?: string
+        params?: unknown
+      }) => {
         await this.adapter.send(sessionId, JSON.stringify(message))
       },
-      onMessage: (handler: (message: { jsonrpc: '2.0'; id?: number | string; method?: string; params?: unknown; result?: unknown; error?: { code: number; message: string } }) => void) => {
+      onMessage: (
+        handler: (message: {
+          jsonrpc: '2.0'
+          id?: number | string
+          method?: string
+          params?: unknown
+          result?: unknown
+          error?: { code: number; message: string }
+        }) => void
+      ) => {
         return this.adapter.onMessage(sessionId, (raw) => {
           try {
             handler(JSON.parse(raw) as Parameters<typeof handler>[0])
