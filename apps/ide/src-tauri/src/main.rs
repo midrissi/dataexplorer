@@ -31,6 +31,8 @@ fn main() {
             commands::discover_tool4d,
             commands::lsp_start,
             commands::lsp_stop,
+            commands::lsp_stop_all,
+            commands::lsp_list_sessions,
             commands::lsp_send,
             commands::dap_start,
             commands::dap_stop,

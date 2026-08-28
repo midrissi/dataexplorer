@@ -11,6 +11,8 @@ const explorerManifest: ExtensionManifest = {
       { pattern: 'Sources/Methods/**', icon: 'function-square', priority: 20, when: 'both' },
       { pattern: '**/roles.json', icon: 'shield', priority: 30 },
       { pattern: '**/*.4dm', icon: 'file-code', priority: 1 },
+      { pattern: '**/*.4DProject', icon: 'file-box', priority: 35 },
+      { pattern: '*.4DProject', icon: 'file-box', priority: 35 },
     ],
   },
 }
@@ -40,5 +42,9 @@ describe('fileIconRegistry', () => {
 
   it('matches directory entries when when is both', () => {
     expect(fileIconRegistry.resolve('Sources/Classes', 'directory')?.icon).toBe('braces')
+  })
+
+  it('resolves .4DProject files at project root', () => {
+    expect(fileIconRegistry.resolve('Cars.4DProject', 'file')?.icon).toBe('file-box')
   })
 })

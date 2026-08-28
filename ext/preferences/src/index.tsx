@@ -1,5 +1,10 @@
 import type { ExtensionContext, ExtensionManifest } from '@4d/ide-extension-api'
-import { ConfigurationForm, OutputVerbositySettings, useWorkbenchStore } from '@4d/ide-host'
+import {
+  ConfigurationForm,
+  OutputVerbositySettings,
+  Tool4dSessionsSettings,
+  useWorkbenchStore,
+} from '@4d/ide-host'
 
 export const contributes: ExtensionManifest = {
   id: '4d.preferences',
@@ -21,6 +26,12 @@ export const contributes: ExtensionManifest = {
         title: 'Output',
         description: 'Extension logging verbosity',
         order: 10,
+      },
+      {
+        id: '4d.preferences.tool4d',
+        title: 'tool4d',
+        description: 'Language server processes',
+        order: 20,
       },
     ],
     configuration: {
@@ -62,6 +73,8 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   ))
 
   ctx.settings.registerSection('4d.preferences.output', () => <OutputVerbositySettings />)
+
+  ctx.settings.registerSection('4d.preferences.tool4d', () => <Tool4dSessionsSettings />)
 
   ctx.commands.registerCommand('4d.preferences.open', () => {
     useWorkbenchStore.getState().setActiveSidebarView('4d.preferences')

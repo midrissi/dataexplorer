@@ -3,8 +3,13 @@ export {
   type CatalogDocument,
   type CatalogField,
   type CatalogTable,
+  displayTableName,
+  isTrashedTable,
   parseCatalogXml,
+  permanentlyDeleteTable,
+  restoreTable,
   serializeCatalogXml,
+  trashTable,
 } from './catalog-xml'
 export { inferLanguageId } from './language-id'
 export {

@@ -70,7 +70,21 @@ pub fn stop_lsp_session(handle: Arc<LspSessionHandle>) {
     if let Ok(mut child) = handle.child.lock() {
         if let Some(mut process) = child.take() {
             let _ = process.kill();
+            let _ = process.wait();
         }
+    }
+}
+
+pub fn is_lsp_session_alive(handle: &LspSessionHandle) -> bool {
+    let Ok(mut child) = handle.child.lock() else {
+        return false;
+    };
+    let Some(process) = child.as_mut() else {
+        return false;
+    };
+    match process.try_wait() {
+        Ok(None) => true,
+        _ => false,
     }
 }
 

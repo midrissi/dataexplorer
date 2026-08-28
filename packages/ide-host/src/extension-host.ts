@@ -1,6 +1,7 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
 import { DisposableStore, toDisposable } from '@4d/ide-extension-api'
 import type { DocumentManager } from '@4d/ide-project'
+import { shouldPreserveLspOnUnload } from './lib/preserve-lsp-on-reload'
 import { configurationStore } from './services/configuration-store'
 import { createExtensionContext } from './services/create-extension-context'
 import { createIdeServices, type IdeServices } from './services/create-ide-services'
@@ -107,6 +108,10 @@ export class ExtensionHost {
 
   dispose(): void {
     this.disposed = true
+    const services = this.services
+    if (services && !shouldPreserveLspOnUnload()) {
+      void services.lspRegistry.notifyProjectClosed()
+    }
     this.disposables.dispose()
     this.activated.clear()
     this.services = null

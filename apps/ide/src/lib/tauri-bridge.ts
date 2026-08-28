@@ -1,6 +1,16 @@
-import type { DebugLaunchConfig, FileChangeEvent, LspStartOptions } from '@4d/ide-extension-api'
+import type {
+  DebugLaunchConfig,
+  FileChangeEvent,
+  LspSessionInfo,
+  LspStartOptions,
+} from '@4d/ide-extension-api'
 import type { NativeBridge } from '@4d/ide-host'
-import { logLspRawIncoming, logLspRawOutgoing } from '@4d/ide-host'
+import {
+  clearPreserveLspOnReload,
+  logLspRawIncoming,
+  logLspRawOutgoing,
+  shouldPreserveLspOnUnload,
+} from '@4d/ide-host'
 import { createSessionMessageHub } from './session-message-hub'
 
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
@@ -9,10 +19,25 @@ const lspMessageHub = createSessionMessageHub('lsp-message')
 const dapMessageHub = createSessionMessageHub('dap-message')
 
 let lspStartChain: Promise<unknown> = Promise.resolve()
+let activeLspSession: { sessionId: string; projectFilePath: string; port: number } | null = null
+
+function normalizeProjectPath(path: string): string {
+  return path.replace(/\\/g, '/')
+}
 
 if (isTauri) {
   void lspMessageHub.whenReady()
   void dapMessageHub.whenReady()
+
+  window.addEventListener('beforeunload', () => {
+    if (shouldPreserveLspOnUnload()) return
+    activeLspSession = null
+    void invoke<void>('lsp_stop_all').catch(() => {})
+  })
+
+  if (shouldPreserveLspOnUnload()) {
+    clearPreserveLspOnReload()
+  }
 }
 
 async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
@@ -58,11 +83,45 @@ export function createTauriBridge(): NativeBridge & {
     discoverTool4d: () => invoke<{ path: string | null; version?: string }>('discover_tool4d'),
     lspStart: async (options: LspStartOptions) => {
       await lspMessageHub.whenReady()
+      const projectFilePath = normalizeProjectPath(options.projectFilePath)
+
+      if (
+        activeLspSession &&
+        normalizeProjectPath(activeLspSession.projectFilePath) === projectFilePath
+      ) {
+        return {
+          sessionId: activeLspSession.sessionId,
+          port: activeLspSession.port,
+        }
+      }
+
       const run = async () => {
-        const result = await invoke<{ sessionId: string; port: number }>('lsp_start', {
-          options: { projectFilePath: options.projectFilePath, tool4dPath: options.tool4dPath },
-        })
-        logLspRawOutgoing(result.sessionId, `(spawn session port=${result.port})`)
+        if (
+          activeLspSession &&
+          normalizeProjectPath(activeLspSession.projectFilePath) !== projectFilePath
+        ) {
+          lspMessageHub.clear(activeLspSession.sessionId)
+          await invoke<void>('lsp_stop', { sessionId: activeLspSession.sessionId })
+          activeLspSession = null
+        }
+
+        const result = await invoke<{ sessionId: string; port: number; reused?: boolean }>(
+          'lsp_start',
+          {
+            options: { projectFilePath: options.projectFilePath, tool4dPath: options.tool4dPath },
+          }
+        )
+        activeLspSession = {
+          sessionId: result.sessionId,
+          projectFilePath,
+          port: result.port,
+        }
+        logLspRawOutgoing(
+          result.sessionId,
+          result.reused
+            ? `(reuse session port=${result.port})`
+            : `(spawn session port=${result.port})`
+        )
         return result
       }
       const chained = lspStartChain.then(run, run)
@@ -74,7 +133,15 @@ export function createTauriBridge(): NativeBridge & {
     },
     lspStop: (sessionId) => {
       lspMessageHub.clear(sessionId)
+      if (activeLspSession?.sessionId === sessionId) {
+        activeLspSession = null
+      }
       return invoke<void>('lsp_stop', { sessionId })
+    },
+    lspListSessions: () => invoke<LspSessionInfo[]>('lsp_list_sessions'),
+    lspStopAll: async () => {
+      activeLspSession = null
+      return invoke<void>('lsp_stop_all')
     },
     lspSend: async (sessionId, message) => {
       await lspMessageHub.whenReady()
@@ -119,6 +186,8 @@ function createWebFallbackBridge(): NativeBridge & {
     discoverTool4d: async () => ({ path: null }),
     lspStart: async () => ({ sessionId: 'mock', port: 0 }),
     lspStop: async () => {},
+    lspListSessions: async () => [],
+    lspStopAll: async () => {},
     lspSend: async () => {},
     lspSubscribe: () => () => {},
     dapStart: async () => ({ sessionId: 'mock-dap', port: 19815 }),

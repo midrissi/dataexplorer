@@ -167,6 +167,15 @@ export interface LspStartOptions {
 export interface LspSession {
   sessionId: string
   port: number
+  /** True when an existing native tool4d process was reused (e.g. after IDE reload). */
+  reused?: boolean
+}
+
+export interface LspSessionInfo {
+  sessionId: string
+  projectFilePath: string
+  port: number
+  alive: boolean
 }
 
 export interface LspDiagnostic {

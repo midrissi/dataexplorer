@@ -3,6 +3,7 @@ import {
   Braces,
   Database,
   File,
+  FileBox,
   FileCode,
   Filter,
   Folder,
@@ -45,6 +46,7 @@ const EXPLORER_ICONS: Record<string, LucideIcon> = {
   table: Table,
   zap: Zap,
   'file-code': FileCode,
+  'file-box': FileBox,
 }
 
 export function resolveExplorerIconComponent(iconId: string): LucideIcon {

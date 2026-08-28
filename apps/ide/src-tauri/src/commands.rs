@@ -4,8 +4,8 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 use tauri_plugin_dialog::DialogExt;
 
-use crate::lsp::{send_lsp_message, start_lsp_session, stop_lsp_session};
-use crate::state::AppState;
+use crate::lsp::{is_lsp_session_alive, send_lsp_message, start_lsp_session, stop_lsp_session};
+use crate::state::{AppState, LspSessionEntry};
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -19,6 +19,7 @@ pub struct LspStartOptions {
 pub struct SessionResponse {
     pub session_id: String,
     pub port: u16,
+    pub reused: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -140,31 +141,116 @@ pub fn discover_tool4d() -> Result<Tool4dDiscovery, String> {
     Ok(Tool4dDiscovery { path, version })
 }
 
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LspSessionInfo {
+    pub session_id: String,
+    pub project_file_path: String,
+    pub port: u16,
+    pub alive: bool,
+}
+
+fn normalize_project_path(path: &str) -> String {
+    path.replace('\\', "/")
+}
+
+fn prune_dead_lsp_sessions(state: &AppState) {
+    let Ok(mut sessions) = state.lsp_sessions.lock() else {
+        return;
+    };
+    let dead: Vec<String> = sessions
+        .iter()
+        .filter(|(_, entry)| !is_lsp_session_alive(&entry.handle))
+        .map(|(id, _)| id.clone())
+        .collect();
+    for id in dead {
+        sessions.remove(&id);
+    }
+}
+
+#[tauri::command]
+pub fn lsp_list_sessions(state: tauri::State<'_, AppState>) -> Result<Vec<LspSessionInfo>, String> {
+    prune_dead_lsp_sessions(&state);
+    let sessions = state.lsp_sessions.lock().map_err(|e| e.to_string())?;
+    Ok(sessions
+        .iter()
+        .map(|(session_id, entry)| LspSessionInfo {
+            session_id: session_id.clone(),
+            project_file_path: entry.project_file_path.clone(),
+            port: entry.port,
+            alive: is_lsp_session_alive(&entry.handle),
+        })
+        .collect())
+}
+
+#[tauri::command]
+pub fn lsp_stop_all(state: tauri::State<'_, AppState>) -> Result<(), String> {
+    let mut sessions = state.lsp_sessions.lock().map_err(|e| e.to_string())?;
+    for (_, entry) in sessions.drain() {
+        stop_lsp_session(entry.handle);
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub fn lsp_start(
     app: tauri::AppHandle,
     state: tauri::State<'_, AppState>,
     options: LspStartOptions,
 ) -> Result<SessionResponse, String> {
+    prune_dead_lsp_sessions(&state);
+    let project_key = normalize_project_path(&options.project_file_path);
+
+    {
+        let sessions = state.lsp_sessions.lock().map_err(|e| e.to_string())?;
+        for (session_id, entry) in sessions.iter() {
+            if normalize_project_path(&entry.project_file_path) == project_key
+                && is_lsp_session_alive(&entry.handle)
+            {
+                return Ok(SessionResponse {
+                    session_id: session_id.clone(),
+                    port: entry.port,
+                    reused: true,
+                });
+            }
+        }
+    }
+
     let session_id = uuid_like();
     let (port, handle) = start_lsp_session(
         app,
         session_id.clone(),
-        options.project_file_path,
+        options.project_file_path.clone(),
         options.tool4d_path,
     )?;
     state
         .lsp_sessions
         .lock()
         .map_err(|e| e.to_string())?
-        .insert(session_id.clone(), handle);
-    Ok(SessionResponse { session_id, port })
+        .insert(
+            session_id.clone(),
+            LspSessionEntry {
+                handle,
+                project_file_path: options.project_file_path,
+                port,
+            },
+        );
+    Ok(SessionResponse {
+        session_id,
+        port,
+        reused: false,
+    })
 }
 
 #[tauri::command]
 pub fn lsp_stop(state: tauri::State<'_, AppState>, session_id: String) -> Result<(), String> {
-    if let Some(handle) = state.lsp_sessions.lock().map_err(|e| e.to_string())?.remove(&session_id) {
-        stop_lsp_session(handle);
+    if let Some(entry) = state
+        .lsp_sessions
+        .lock()
+        .map_err(|e| e.to_string())?
+        .remove(&session_id)
+    {
+        stop_lsp_session(entry.handle);
     }
     Ok(())
 }
@@ -176,10 +262,10 @@ pub fn lsp_send(
     message: String,
 ) -> Result<(), String> {
     let sessions = state.lsp_sessions.lock().map_err(|e| e.to_string())?;
-    let handle = sessions
+    let entry = sessions
         .get(&session_id)
         .ok_or_else(|| format!("unknown lsp session {session_id}"))?;
-    send_lsp_message(handle, message)
+    send_lsp_message(&entry.handle, message)
 }
 
 #[tauri::command]
@@ -194,7 +280,11 @@ pub fn dap_start(
         .lock()
         .map_err(|e| e.to_string())?
         .insert(session_id.clone(), format!("{}:{}", config.request, port));
-    Ok(SessionResponse { session_id, port })
+    Ok(SessionResponse {
+        session_id,
+        port,
+        reused: false,
+    })
 }
 
 #[tauri::command]

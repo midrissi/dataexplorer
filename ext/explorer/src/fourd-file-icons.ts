@@ -93,5 +93,17 @@ export const FOURD_PROJECT_FILE_ICONS: NonNullable<ExtensionManifest['contribute
     { pattern: '**/filters.json', icon: 'filter', color: 'text-muted-foreground', priority: 20 },
     { pattern: '**/tips.json', icon: 'lightbulb', color: 'text-muted-foreground', priority: 20 },
     { pattern: '**/AIProviders.json', icon: 'sparkles', color: 'text-primary', priority: 20 },
+    {
+      pattern: '*.4DProject',
+      icon: 'file-box',
+      color: 'text-primary',
+      priority: 35,
+    },
+    {
+      pattern: '**/*.4DProject',
+      icon: 'file-box',
+      color: 'text-primary',
+      priority: 35,
+    },
     { pattern: '**/*.4dm', icon: 'file-code', color: 'text-primary', priority: 1 },
   ]

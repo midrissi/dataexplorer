@@ -2049,10 +2049,10 @@
           "markdownDescription": "Allow starting tool4d LSP session"
         },
         {
-          "description": "Allow stopping LSP session",
+          "description": "Allow stopping and listing LSP sessions",
           "type": "string",
           "const": "allow-lsp-stop",
-          "markdownDescription": "Allow stopping LSP session"
+          "markdownDescription": "Allow stopping and listing LSP sessions"
         },
         {
           "description": "Allow checking file existence",

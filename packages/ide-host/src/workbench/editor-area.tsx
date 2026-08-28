@@ -23,7 +23,7 @@ export interface EditorAreaProps {
 
 export function EditorArea({
   getDocument,
-  documentsRevision,
+  documentsRevision: _documentsRevision,
   ensureDocumentOpen,
   lspRegistry,
   onChange,

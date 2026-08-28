@@ -2,6 +2,7 @@ import type {
   EditorDocument,
   LspDiagnostic,
   LspSession,
+  LspSessionInfo,
   LspStartOptions,
   ProjectInfo,
 } from './context'
@@ -47,6 +48,8 @@ export interface LspService {
   /** Low-level bridge used by language-server extensions to spawn native sessions. */
   start(options: LspStartOptions): Promise<LspSession>
   stop(sessionId: string): Promise<void>
+  listSessions(): Promise<LspSessionInfo[]>
+  stopAll(): Promise<void>
   send(sessionId: string, message: string): Promise<void>
   subscribe(sessionId: string, handler: (message: string) => void): Disposable
 }
