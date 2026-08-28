@@ -1,4 +1,5 @@
 import type { EditorContribution, EditorPaneProps, ExtensionManifest } from '@4d/ide-extension-api'
+import { BUILTIN_LANGUAGE_EXTENSIONS } from '@4d/ide-project'
 import type { ComponentType } from 'react'
 import { matchGlob } from '../lib/match-glob'
 
@@ -20,12 +21,62 @@ export interface LanguageDescriptor {
   extensions: string[]
 }
 
-const BUILTIN_LANGUAGES: LanguageDescriptor[] = [
-  { id: 'plaintext', label: 'Plain Text', extensions: ['.txt'] },
-  { id: 'json', label: 'JSON', extensions: ['.json'] },
-  { id: 'xml', label: 'XML', extensions: ['.xml'] },
-  { id: '4d', label: '4D', extensions: ['.4dm'] },
-]
+const LANGUAGE_LABELS: Record<string, string> = {
+  '4d': '4D',
+  abap: 'ABAP',
+  bat: 'Batch',
+  c: 'C',
+  clojure: 'Clojure',
+  coffeescript: 'CoffeeScript',
+  cpp: 'C++',
+  csharp: 'C#',
+  css: 'CSS',
+  dart: 'Dart',
+  dockerfile: 'Dockerfile',
+  fsharp: 'F#',
+  go: 'Go',
+  graphql: 'GraphQL',
+  handlebars: 'Handlebars',
+  html: 'HTML',
+  ini: 'Ini',
+  java: 'Java',
+  javascript: 'JavaScript',
+  json: 'JSON',
+  julia: 'Julia',
+  kotlin: 'Kotlin',
+  less: 'Less',
+  lua: 'Lua',
+  markdown: 'Markdown',
+  mysql: 'MySQL',
+  'objective-c': 'Objective-C',
+  pascal: 'Pascal',
+  perl: 'Perl',
+  pgsql: 'PostgreSQL',
+  php: 'PHP',
+  plaintext: 'Plain Text',
+  powershell: 'PowerShell',
+  python: 'Python',
+  r: 'R',
+  ruby: 'Ruby',
+  rust: 'Rust',
+  scala: 'Scala',
+  scss: 'SCSS',
+  shell: 'Shell Script',
+  sql: 'SQL',
+  swift: 'Swift',
+  typescript: 'TypeScript',
+  vb: 'Visual Basic',
+  xml: 'XML',
+  yaml: 'YAML',
+}
+
+const BUILTIN_LANGUAGES: LanguageDescriptor[] = Object.entries(BUILTIN_LANGUAGE_EXTENSIONS).map(
+  ([id, extensions]) => ({
+    id,
+    label: LANGUAGE_LABELS[id] ?? id,
+    extensions: [...extensions],
+  })
+)
 
 export function candidatePaths(fullPath: string, projectDir?: string | null): string[] {
   const normalized = fullPath.replace(/\\/g, '/')

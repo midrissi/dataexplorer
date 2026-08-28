@@ -139,7 +139,12 @@ export class DocumentManager {
   private readonly documents = new Map<string, EditorDocument>()
   private activeUri: Uri | null = null
 
-  constructor(private readonly fs: FileSystemService) {}
+  constructor(
+    private readonly fs: FileSystemService,
+    private readonly options?: {
+      resolveLanguageId?: (path: string) => string
+    }
+  ) {}
 
   get(uri: Uri): EditorDocument | undefined {
     return this.documents.get(uri.path)
@@ -164,7 +169,10 @@ export class DocumentManager {
     const content = await this.fs.readTextFile(uri.path)
     const doc: EditorDocument = {
       uri,
-      languageId: options?.languageId ?? inferLanguageId(uri.path),
+      languageId:
+        options?.languageId ??
+        this.options?.resolveLanguageId?.(uri.path) ??
+        inferLanguageId(uri.path),
       content,
       isDirty: false,
       version: 1,

@@ -74,7 +74,9 @@ export function extractCommandIdsFromMarkdown(markdown: string): string[] {
   const ids = new Set<string>()
   const pattern = /\]\((command:[^)]+)\)/g
   for (const match of markdown.matchAll(pattern)) {
-    const parsed = parseMarkdownCommandUri(match[1]!)
+    const uri = match[1]
+    if (!uri) continue
+    const parsed = parseMarkdownCommandUri(uri)
     if (parsed) ids.add(parsed.command)
   }
   return [...ids]

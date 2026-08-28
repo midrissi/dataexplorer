@@ -31,6 +31,8 @@ const en: Messages = {
   'workbench.modified': 'Modified',
   'workbench.reopenWith': 'Reopen Editor With…',
   'workbench.changeLanguage': 'Change Language Mode…',
+  'workbench.autoDetectLanguage': 'Auto Detect',
+  'workbench.configureFileAssociation': 'Configure File Association for ‘{pattern}’…',
   'workbench.automaticEditor': 'Automatic',
   'workbench.revealInExplorer': 'Reveal in Explorer',
   'workbench.togglePanel': 'Toggle Panel',
@@ -95,6 +97,8 @@ const fr: Messages = {
   'workbench.pinAllTabs': 'Épingler tous les onglets',
   'workbench.unpinAllTabs': 'Désépingler tous les onglets',
   'workbench.revealInExplorer': 'Afficher dans l’explorateur',
+  'workbench.autoDetectLanguage': 'Détection automatique',
+  'workbench.configureFileAssociation': 'Configurer l’association de fichiers pour « {pattern} »…',
 }
 
 const nl: Messages = {

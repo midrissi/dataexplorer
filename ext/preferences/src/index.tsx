@@ -62,6 +62,13 @@ export const contributes: ExtensionManifest = {
           description: 'Reopen the last project when the IDE starts',
           order: 3,
         },
+        fileAssociations: {
+          type: 'array',
+          default: ['*.4DProject=json'],
+          description:
+            'Map glob patterns to language modes (one per line: pattern=languageId). Example: *.4DProject=json',
+          order: 4,
+        },
       },
     },
   },
