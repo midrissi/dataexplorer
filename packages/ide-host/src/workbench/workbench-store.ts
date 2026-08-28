@@ -11,12 +11,22 @@ import type {
 } from '@4d/ide-extension-api'
 import type { ComponentType } from 'react'
 import { create } from 'zustand'
+import { matchGlob } from '../lib/match-glob'
 import {
   DEFAULT_WORKBENCH_LAYOUT,
   loadWorkbenchLayout,
   saveWorkbenchLayout,
   WORKBENCH_LAYOUT_LIMITS,
 } from '../lib/workbench-layout-storage'
+import {
+  insertTabAfterPinned,
+  moveTabInList,
+  pinTabAtIndex,
+  resolveActiveTabAfterBulkClose,
+  resolveActiveTabAfterClose,
+  unpinTabAtIndex,
+  updateTabActivationOrder,
+} from '../lib/workbench-tabs'
 
 export interface EditorTab {
   uri: Uri
@@ -30,6 +40,8 @@ export interface WorkbenchState {
   project: ProjectInfo | null
   tabs: EditorTab[]
   activeTabUri: string | null
+  /** Most-recently-used tab paths (active tab first). */
+  tabActivationOrder: string[]
   manifests: ExtensionManifest[]
   editors: Map<string, ComponentType<EditorPaneProps>>
   sidebarViews: Map<string, ComponentType<ViewPaneProps>>
@@ -72,9 +84,15 @@ export interface WorkbenchActions {
   openTab: (uri: Uri, languageId: string, options?: OpenDocumentOptions) => void
   closeTab: (uri: Uri) => void
   closeOtherTabs: (uri: Uri) => void
+  closeTabsToLeft: (uri: Uri) => void
   closeAllTabs: () => void
   closeTabsToRight: (uri: Uri) => void
   pinTab: (uri: Uri) => void
+  unpinTab: (uri: Uri) => void
+  togglePinTab: (uri: Uri) => void
+  pinAllTabs: () => void
+  unpinAllTabs: () => void
+  moveTab: (fromIndex: number, toIndex: number) => void
   setActiveTab: (uri: Uri) => void
   setActiveSidebarView: (id: string) => void
   setActivePanel: (id: string | null) => void
@@ -125,6 +143,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   project: null,
   tabs: [],
   activeTabUri: null,
+  tabActivationOrder: [],
   manifests: [],
   editors: new Map(),
   sidebarViews: new Map(),
@@ -203,7 +222,9 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     const clearTabs = options?.clearTabs !== false
     set({
       project,
-      ...(clearTabs ? { tabs: [], activeTabUri: null, editorViewStates: {} } : {}),
+      ...(clearTabs
+        ? { tabs: [], activeTabUri: null, tabActivationOrder: [], editorViewStates: {} }
+        : {}),
     })
     if (project) {
       for (const listener of get().projectOpenListeners) listener(project)
@@ -213,9 +234,17 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   },
 
   applyRestoredSession: (session) => {
+    const tabActivationOrder =
+      session.activeTabUri !== null
+        ? updateTabActivationOrder(
+            session.tabs.map((tab) => tab.uri.path),
+            session.activeTabUri,
+          )
+        : session.tabs.map((tab) => tab.uri.path)
     set({
       tabs: session.tabs,
       activeTabUri: session.activeTabUri,
+      tabActivationOrder,
       activeSidebarView: session.activeSidebarView,
       activeSettingsSection: session.activeSettingsSection,
       activePanel: session.activePanel,
@@ -229,48 +258,133 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   },
 
   openTab: (uri, languageId) => {
-    const tabs = [...get().tabs]
-    const existing = tabs.find((t) => t.uri.path === uri.path)
-    if (!existing) {
-      tabs.push({ uri, languageId, label: fileName(uri.path), isPinned: false })
-    }
-    set({ tabs, activeTabUri: uri.path })
+    const { tabs: currentTabs, tabActivationOrder } = get()
+    const existing = currentTabs.find((tab) => tab.uri.path === uri.path)
+    const tabs = existing
+      ? currentTabs
+      : insertTabAfterPinned(currentTabs, {
+          uri,
+          languageId,
+          label: fileName(uri.path),
+          isPinned: false,
+        })
+    set({
+      tabs,
+      activeTabUri: uri.path,
+      tabActivationOrder: updateTabActivationOrder(tabActivationOrder, uri.path),
+    })
   },
 
   closeTab: (uri) => {
-    const tab = get().tabs.find((t) => t.uri.path === uri.path)
-    if (tab?.isPinned) return
-    const tabs = get().tabs.filter((t) => t.uri.path !== uri.path)
-    const activeTabUri =
-      get().activeTabUri === uri.path ? (tabs.at(-1)?.uri.path ?? null) : get().activeTabUri
-    set({ tabs, activeTabUri })
+    const { tabs, activeTabUri, tabActivationOrder } = get()
+    const tabIndex = tabs.findIndex((tab) => tab.uri.path === uri.path)
+    const tab = tabs[tabIndex]
+    if (!tab || tab.isPinned) return
+
+    const remainingTabs = tabs.filter((item) => item.uri.path !== uri.path)
+    set({
+      tabs: remainingTabs,
+      activeTabUri: resolveActiveTabAfterClose({
+        activeTabUri,
+        closedPath: uri.path,
+        closedIndex: tabIndex,
+        remainingTabs,
+        tabActivationOrder,
+      }),
+      tabActivationOrder: tabActivationOrder.filter((path) => path !== uri.path),
+    })
   },
 
   closeOtherTabs: (uri) => {
-    const tabs = get().tabs.filter((t) => t.uri.path === uri.path || t.isPinned)
-    set({ tabs, activeTabUri: uri.path })
+    const { tabs, activeTabUri } = get()
+    const remainingTabs = tabs.filter((tab) => tab.uri.path === uri.path || tab.isPinned)
+    set({
+      tabs: remainingTabs,
+      activeTabUri: resolveActiveTabAfterBulkClose({
+        activeTabUri,
+        remainingTabs,
+        fallbackPath: uri.path,
+      }),
+    })
+  },
+
+  closeTabsToLeft: (uri) => {
+    const { tabs, activeTabUri } = get()
+    const tabIndex = tabs.findIndex((tab) => tab.uri.path === uri.path)
+    if (tabIndex < 0) return
+    const remainingTabs = tabs.filter((tab, index) => index >= tabIndex || tab.isPinned)
+    set({
+      tabs: remainingTabs,
+      activeTabUri: resolveActiveTabAfterBulkClose({ activeTabUri, remainingTabs }),
+    })
   },
 
   closeAllTabs: () => {
-    const tabs = get().tabs.filter((t) => t.isPinned)
-    set({ tabs, activeTabUri: tabs.at(-1)?.uri.path ?? null })
+    const { tabs, activeTabUri } = get()
+    const remainingTabs = tabs.filter((tab) => tab.isPinned)
+    set({
+      tabs: remainingTabs,
+      activeTabUri: resolveActiveTabAfterBulkClose({ activeTabUri, remainingTabs }),
+    })
   },
 
   closeTabsToRight: (uri) => {
-    const index = get().tabs.findIndex((t) => t.uri.path === uri.path)
-    if (index < 0) return
-    const tabs = get().tabs.filter((t, i) => i <= index || t.isPinned)
-    set({ tabs, activeTabUri: uri.path })
+    const { tabs, activeTabUri } = get()
+    const tabIndex = tabs.findIndex((tab) => tab.uri.path === uri.path)
+    if (tabIndex < 0) return
+    const remainingTabs = tabs.filter((tab, index) => index <= tabIndex || tab.isPinned)
+    set({
+      tabs: remainingTabs,
+      activeTabUri: resolveActiveTabAfterBulkClose({
+        activeTabUri,
+        remainingTabs,
+        fallbackPath: uri.path,
+      }),
+    })
   },
 
   pinTab: (uri) => {
-    const tabs = get().tabs.map((t) =>
-      t.uri.path === uri.path ? { ...t, isPinned: !t.isPinned } : t,
-    )
-    set({ tabs })
+    const tabIndex = get().tabs.findIndex((tab) => tab.uri.path === uri.path)
+    if (tabIndex < 0) return
+    set({ tabs: pinTabAtIndex(get().tabs, tabIndex) })
   },
 
-  setActiveTab: (uri) => set({ activeTabUri: uri.path }),
+  unpinTab: (uri) => {
+    const tabIndex = get().tabs.findIndex((tab) => tab.uri.path === uri.path)
+    if (tabIndex < 0) return
+    set({ tabs: unpinTabAtIndex(get().tabs, tabIndex) })
+  },
+
+  togglePinTab: (uri) => {
+    const tab = get().tabs.find((item) => item.uri.path === uri.path)
+    if (!tab) return
+    if (tab.isPinned) get().unpinTab(uri)
+    else get().pinTab(uri)
+  },
+
+  pinAllTabs: () => {
+    set({
+      tabs: get().tabs.map((tab) => ({ ...tab, isPinned: true })),
+    })
+  },
+
+  unpinAllTabs: () => {
+    set({
+      tabs: get().tabs.map((tab) => ({ ...tab, isPinned: false })),
+    })
+  },
+
+  moveTab: (fromIndex, toIndex) => {
+    const nextTabs = moveTabInList(get().tabs, fromIndex, toIndex)
+    if (nextTabs) set({ tabs: nextTabs })
+  },
+
+  setActiveTab: (uri) => {
+    set({
+      activeTabUri: uri.path,
+      tabActivationOrder: updateTabActivationOrder(get().tabActivationOrder, uri.path),
+    })
+  },
 
   setActiveSidebarView: (id) => {
     if (id === '4d.preferences') {
@@ -420,14 +534,6 @@ export function resolveEditorForPath(
   return null
 }
 
-function matchGlob(pattern: string, path: string): boolean {
-  const regexBody = pattern
-    .replace(/\*\*/g, '\0GLOBSTAR\0')
-    .replace(/\*/g, '\0STAR\0')
-    .replace(/\./g, '\\.')
-    .replace(/\0GLOBSTAR\0/g, '.*')
-    .replace(/\0STAR\0/g, '[^/]*')
-  return new RegExp(`^${regexBody}$`, 'i').test(path)
-}
+export { matchGlob }
 
 export type { EditorDocument }

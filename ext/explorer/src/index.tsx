@@ -1,6 +1,7 @@
 import type { ExtensionContext, ExtensionManifest } from '@4d/ide-extension-api'
 import { createUri } from '@4d/ide-extension-api'
 import { ExplorerView } from './explorer-view'
+import { FOURD_PROJECT_FILE_ICONS } from './fourd-file-icons'
 
 export const contributes: ExtensionManifest = {
   id: '4d.explorer',
@@ -14,6 +15,7 @@ export const contributes: ExtensionManifest = {
       { id: '4d.explorer.openFile', title: 'Open File', category: 'Explorer' },
     ],
     settings: [{ id: '4d.explorer', title: 'Explorer', order: 10 }],
+    fileIcons: FOURD_PROJECT_FILE_ICONS,
     configuration: {
       properties: {
         autoReveal: {
