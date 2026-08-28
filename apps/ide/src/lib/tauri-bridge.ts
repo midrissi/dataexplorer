@@ -40,7 +40,7 @@ export function createTauriBridge(): NativeBridge & { aiChat: (messages: unknown
     },
     discoverTool4d: () => invoke<{ path: string | null; version?: string }>('discover_tool4d'),
     lspStart: (options: LspStartOptions) =>
-      invoke<{ sessionId: string; port: number }>('lsp_start', { options }),
+      invoke<{ sessionId: string; port: number }>('lsp_start', { options: { projectFilePath: options.projectFilePath, tool4dPath: options.tool4dPath } }),
     lspStop: (sessionId) => invoke<void>('lsp_stop', { sessionId }),
     lspSend: (sessionId, message) => invoke<void>('lsp_send', { sessionId, message }),
     lspSubscribe: (sessionId, handler) => {

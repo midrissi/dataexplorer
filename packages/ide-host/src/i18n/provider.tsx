@@ -1,4 +1,5 @@
-import { createContext, useContext, useMemo } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { getStoredLocale, saveLocale } from '../lib/ide-storage'
 import { getIdeLocale, setIdeLocale, t, type IdeLocale } from './messages'
 
 interface I18nContextValue {
@@ -10,14 +11,27 @@ interface I18nContextValue {
 const I18nContext = createContext<I18nContextValue | null>(null)
 
 export function IdeI18nProvider({ children }: { children: React.ReactNode }) {
+  const [locale, setLocaleState] = useState<IdeLocale>(() => {
+    const stored = getStoredLocale()
+    setIdeLocale(stored)
+    return stored
+  })
+
+  const setLocale = useCallback((next: IdeLocale) => {
+    setIdeLocale(next)
+    saveLocale(next)
+    setLocaleState(next)
+  }, [])
+
   const value = useMemo<I18nContextValue>(
     () => ({
-      locale: getIdeLocale(),
-      setLocale: setIdeLocale,
-      t,
+      locale,
+      setLocale,
+      t: (key, params) => t(key, params),
     }),
-    [],
+    [locale],
   )
+
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
 }
 
@@ -26,3 +40,5 @@ export function useIdeTranslation() {
   if (!ctx) throw new Error('useIdeTranslation must be used within IdeI18nProvider')
   return ctx
 }
+
+export { getIdeLocale }

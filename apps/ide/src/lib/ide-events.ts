@@ -1,32 +1,32 @@
-import type { ProjectTreeNode } from '@4d/ide-extension-api'
 import { createUri } from '@4d/ide-extension-api'
-import type { DocumentManager, ProjectManager } from '@4d/ide-project'
+import type { IdeServices } from '@4d/ide-host'
+import { useWorkbenchStore } from '@4d/ide-host'
 import type { createTauriBridge } from './tauri-bridge'
 
 interface WireIdeEventsOptions {
   bridge: ReturnType<typeof createTauriBridge>
-  projectManager: ProjectManager
-  documentManager: DocumentManager
+  getServices: () => IdeServices | null
   executeCommand: (id: string, ...args: unknown[]) => Promise<unknown>
-  getProjectTree: () => ProjectTreeNode[]
   chat: (messages: unknown[]) => Promise<string>
 }
 
 export function wireIdeEvents(options: WireIdeEventsOptions): () => void {
   const onTreeRequest = (event: Event) => {
     const detail = (event as CustomEvent).detail as { requestId: string }
+    const tree = options.getServices()?.projectManager.getTree() ?? []
     window.dispatchEvent(
       new CustomEvent('ide-tree-response', {
-        detail: { requestId: detail.requestId, tree: options.getProjectTree() },
+        detail: { requestId: detail.requestId, tree },
       }),
     )
   }
 
   const onOpenFile = async (path: string) => {
+    const services = options.getServices()
+    if (!services) return
     const uri = createUri(path)
-    await options.documentManager.open(uri)
-    const { useWorkbenchStore } = await import('@4d/ide-host')
-    const doc = options.documentManager.get(uri)
+    await services.documentManager.open(uri)
+    const doc = services.documentManager.get(uri)
     if (doc) useWorkbenchStore.getState().openTab(uri, doc.languageId)
   }
 
