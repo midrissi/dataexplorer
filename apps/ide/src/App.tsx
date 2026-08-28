@@ -17,9 +17,15 @@ export function IdeApp() {
   const bridge = useMemo(() => createTauriBridge(), [])
   const hostRef = useRef<ExtensionHost | null>(null)
   const servicesRef = useRef<IdeServices | null>(null)
-  const reopenedRef = useRef(false)
   const [ready, setReady] = useState(false)
-  const [, bump] = useState(0)
+  const [servicesEpoch, setServicesEpoch] = useState(0)
+  const [documentsRevision, setDocumentsRevision] = useState(0)
+  const tabs = useWorkbenchStore((s) => s.tabs)
+  const activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
+
+  const bumpDocuments = useCallback(() => {
+    setDocumentsRevision((revision) => revision + 1)
+  }, [])
 
   const openProjectByPath = useCallback(
     async (path: string) => {
@@ -27,6 +33,7 @@ export function IdeApp() {
       if (!services) return
       try {
         await services.workspace.openProject(path)
+        bumpDocuments()
       } catch (error) {
         useWorkbenchStore.getState().setToast({
           type: 'error',
@@ -34,7 +41,7 @@ export function IdeApp() {
         })
       }
     },
-    [],
+    [bumpDocuments],
   )
 
   useEffect(() => {
@@ -44,6 +51,7 @@ export function IdeApp() {
     void host.start().then((services) => {
       if (cancelled) return
       servicesRef.current = services
+      setServicesEpoch((epoch) => epoch + 1)
       setReady(true)
     })
 
@@ -52,6 +60,7 @@ export function IdeApp() {
       getServices: () => servicesRef.current,
       executeCommand: (id, ...args) => useWorkbenchStore.getState().executeCommand(id, ...args),
       chat: (messages) => bridge.aiChat(messages),
+      onDocumentsOpened: bumpDocuments,
     })
 
     const refreshTool4dStatus = async () => {
@@ -84,23 +93,60 @@ export function IdeApp() {
       unsubscribe()
       cleanup()
       host.dispose()
+      servicesRef.current = null
     }
-  }, [bridge])
+  }, [bridge, bumpDocuments])
 
   useEffect(() => {
-    if (!ready || reopenedRef.current || !servicesRef.current) return
-    reopenedRef.current = true
+    if (!ready || !servicesRef.current) return
+    let cancelled = false
 
-    const reopenLast = configurationStore.get<boolean>('4d.preferences.reopenLastProject') ?? true
-    if (!reopenLast) return
+    void (async () => {
+      const services = servicesRef.current
+      if (!services) return
 
-    const last = getLastRecentProject()
-    if (!last) return
+      const { project, tabs: openTabs } = useWorkbenchStore.getState()
 
-    void bridge.exists(last.projectFilePath).then((exists) => {
-      if (exists) void openProjectByPath(last.projectFilePath)
-    })
-  }, [ready, bridge, openProjectByPath])
+      if (project) {
+        for (const tab of openTabs) {
+          await services.documentManager.open(tab.uri)
+        }
+        if (!cancelled) bumpDocuments()
+        await services.workspace.openProject(project.projectFilePath)
+        if (!cancelled) bumpDocuments()
+        return
+      }
+
+      const reopenLast = configurationStore.get<boolean>('4d.preferences.reopenLastProject') ?? true
+      if (!reopenLast) return
+
+      const last = getLastRecentProject()
+      if (!last || !(await bridge.exists(last.projectFilePath))) return
+      await services.workspace.openProject(last.projectFilePath)
+      if (!cancelled) bumpDocuments()
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [ready, servicesEpoch, bridge, bumpDocuments])
+
+  useEffect(() => {
+    const services = servicesRef.current
+    if (!ready || !services || tabs.length === 0) return
+    let cancelled = false
+
+    void (async () => {
+      for (const tab of tabs) {
+        await services.documentManager.open(tab.uri)
+      }
+      if (!cancelled) bumpDocuments()
+    })()
+
+    return () => {
+      cancelled = true
+    }
+  }, [ready, tabs, activeTabUri, servicesEpoch, bumpDocuments])
 
   const openProject = useCallback(async () => {
     const path = await bridge.pickProjectFile()
@@ -108,9 +154,22 @@ export function IdeApp() {
     await openProjectByPath(path)
   }, [bridge, openProjectByPath])
 
-  const getDocument = useCallback((uri: Parameters<IdeServices['documentManager']['get']>[0]) => {
-    return servicesRef.current?.documentManager.get(uri)
-  }, [])
+  const getDocument = useCallback(
+    (uri: Parameters<IdeServices['documentManager']['get']>[0]) => {
+      return servicesRef.current?.documentManager.get(uri)
+    },
+    [documentsRevision],
+  )
+
+  const ensureDocumentOpen = useCallback(
+    async (uri: Parameters<IdeServices['documentManager']['open']>[0]) => {
+      const services = servicesRef.current
+      if (!services || services.documentManager.get(uri)) return
+      await services.documentManager.open(uri)
+      bumpDocuments()
+    },
+    [bumpDocuments],
+  )
 
   const onChange = useCallback((uri: Parameters<IdeServices['documentManager']['update']>[0], value: string) => {
     const manager = servicesRef.current?.documentManager
@@ -135,12 +194,13 @@ export function IdeApp() {
         isDirty: false,
       })
     }
-  }, [])
+    bumpDocuments()
+  }, [bumpDocuments])
 
   const onSaveAll = useCallback(async () => {
     await servicesRef.current?.documentManager.saveAll()
-    bump((n) => n + 1)
-  }, [])
+    bumpDocuments()
+  }, [bumpDocuments])
 
   if (!ready) {
     return (
@@ -158,6 +218,8 @@ export function IdeApp() {
           onOpenProjectPath={(path) => void openProjectByPath(path)}
           onSaveAll={() => void onSaveAll()}
           getDocument={getDocument}
+          documentsRevision={documentsRevision}
+          ensureDocumentOpen={ensureDocumentOpen}
           onChange={onChange}
           onSaveDocument={onSaveDocument}
         />

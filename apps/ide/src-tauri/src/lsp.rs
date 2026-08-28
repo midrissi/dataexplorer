@@ -9,7 +9,7 @@ use tauri::{AppHandle, Emitter};
 
 pub struct LspSessionHandle {
     pub child: Mutex<Option<Child>>,
-    stream: Arc<Mutex<std::net::TcpStream>>,
+    writer: Mutex<std::net::TcpStream>,
 }
 
 pub fn start_lsp_session(
@@ -34,34 +34,33 @@ pub fn start_lsp_session(
         .map_err(|e| format!("spawn tool4d: {e}"))?;
 
     let stream = accept_with_timeout(listener, Duration::from_secs(20))?;
-    let stream = Arc::new(Mutex::new(stream));
+    let mut reader = stream
+        .try_clone()
+        .map_err(|e| format!("clone lsp read stream: {e}"))?;
+    reader
+        .set_nonblocking(false)
+        .map_err(|e| format!("set lsp reader blocking: {e}"))?;
 
-    let reader_stream = Arc::clone(&stream);
     let app_for_reader = app.clone();
     let session_for_reader = session_id.clone();
     thread::spawn(move || {
         loop {
-            let message = {
-                let mut guard = match reader_stream.lock() {
-                    Ok(g) => g,
-                    Err(_) => break,
-                };
-                match read_lsp_frame(&mut *guard) {
-                    Ok(Some(message)) => message,
-                    Ok(None) => break,
-                    Err(_) => break,
+            match read_lsp_frame(&mut reader) {
+                Ok(Some(message)) => {
+                    let _ = app_for_reader.emit(
+                        "lsp-message",
+                        serde_json::json!({ "sessionId": session_for_reader, "message": message }),
+                    );
                 }
-            };
-            let _ = app_for_reader.emit(
-                "lsp-message",
-                serde_json::json!({ "sessionId": session_for_reader, "message": message }),
-            );
+                Ok(None) => break,
+                Err(_) => break,
+            }
         }
     });
 
     let handle = Arc::new(LspSessionHandle {
         child: Mutex::new(Some(child)),
-        stream,
+        writer: Mutex::new(stream),
     });
 
     Ok((port, handle))
@@ -76,7 +75,7 @@ pub fn stop_lsp_session(handle: Arc<LspSessionHandle>) {
 }
 
 pub fn send_lsp_message(handle: &LspSessionHandle, message: String) -> Result<(), String> {
-    let mut guard = handle.stream.lock().map_err(|e| e.to_string())?;
+    let mut guard = handle.writer.lock().map_err(|e| e.to_string())?;
     write_lsp_frame(&mut *guard, &message).map_err(|e| e.to_string())
 }
 
@@ -85,7 +84,12 @@ fn accept_with_timeout(listener: TcpListener, timeout: Duration) -> Result<std::
     let start = std::time::Instant::now();
     loop {
         match listener.accept() {
-            Ok((stream, _)) => return Ok(stream),
+            Ok((stream, _)) => {
+                stream
+                    .set_nonblocking(false)
+                    .map_err(|e| format!("set lsp stream blocking: {e}"))?;
+                return Ok(stream);
+            }
             Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
                 if start.elapsed() > timeout {
                     return Err("tool4d did not connect to LSP port in time".into());
@@ -108,8 +112,11 @@ fn read_lsp_frame(reader: &mut std::net::TcpStream) -> Result<Option<String>, St
     let mut header = Vec::new();
     let mut byte = [0u8; 1];
     loop {
-        reader.read_exact(&mut byte).map_err(|e| e.to_string())?;
-        header.push(byte[0]);
+        match reader.read_exact(&mut byte) {
+            Ok(()) => header.push(byte[0]),
+            Err(e) if e.kind() == std::io::ErrorKind::UnexpectedEof => return Ok(None),
+            Err(e) => return Err(e.to_string()),
+        }
         if header.len() >= 4 && header.ends_with(b"\r\n\r\n") {
             break;
         }
@@ -126,6 +133,9 @@ fn read_lsp_frame(reader: &mut std::net::TcpStream) -> Result<Option<String>, St
         .map_err(|e| format!("invalid Content-Length: {e}"))?;
 
     let mut body = vec![0u8; content_length];
-    reader.read_exact(&mut body).map_err(|e| e.to_string())?;
-    Ok(Some(String::from_utf8_lossy(&body).to_string()))
+    match reader.read_exact(&mut body) {
+        Ok(()) => Ok(Some(String::from_utf8_lossy(&body).to_string())),
+        Err(e) if e.kind() == std::io::ErrorKind::UnexpectedEof => Ok(None),
+        Err(e) => Err(e.to_string()),
+    }
 }

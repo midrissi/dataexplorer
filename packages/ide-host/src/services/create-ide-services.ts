@@ -11,7 +11,9 @@ import {
   persistCurrentProjectSession,
   restoreProjectSession,
 } from './workbench-session-store'
-import { createLspDiagnosticsHandler, lspService } from './lsp-service'
+import { createLspDiagnosticsHandler, getGlobalLspClient, lspService } from './lsp-service'
+import { createLoggingLspTransport, logLspEvent } from './lsp-output-log'
+import { getLspOutputChannel } from './output-channel-service'
 
 export interface IdeServices {
   projectManager: ProjectManager
@@ -40,51 +42,69 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
   })
 
   let lspSessionId: string | null = null
+  let openProjectTask: Promise<import('@4d/ide-extension-api').ProjectInfo> | null = null
+  let openProjectTaskPath: string | null = null
 
-  const workspace: WorkspaceService = {
-    onDidOpenProject: (listener) => store.getState().subscribeProjectOpen(listener),
-    onDidCloseProject: (listener) => store.getState().subscribeProjectClose(listener),
-    getProject: () => projectManager.getInfo(),
-    openProject: async (projectFilePath) => {
+  async function doOpenProject(projectFilePath: string) {
       const current = projectManager.getInfo()
-      if (current) persistCurrentProjectSession(store)
+      const sameProject = current?.projectFilePath === projectFilePath
 
-      if (lspSessionId) {
-        await tool4d.stop(lspSessionId)
-        lspSessionId = null
-        lspService.detach()
+      if (!sameProject) {
+        if (current) persistCurrentProjectSession(store)
+
+        if (lspSessionId) {
+          await tool4d.stop(lspSessionId)
+          lspSessionId = null
+          lspService.detach()
+        }
+
+        const savedSession = loadProjectSession(projectFilePath)
+        const info = await projectManager.openProject(projectFilePath)
+        addRecentProject(info.projectFilePath, info.name)
+        store.getState().setProject(info, { clearTabs: !savedSession })
+
+        if (savedSession) {
+          await restoreProjectSession(savedSession, {
+            store,
+            documentManager,
+            bridge,
+          })
+        }
+
+        window.dispatchEvent(new CustomEvent('ide-explorer-refresh'))
+      } else if (getGlobalLspClient()) {
+        return current!
       }
 
-      const savedSession = loadProjectSession(projectFilePath)
-      const info = await projectManager.openProject(projectFilePath)
-      addRecentProject(info.projectFilePath, info.name)
-      store.getState().setProject(info, { clearTabs: !savedSession })
-
-      if (savedSession) {
-        await restoreProjectSession(savedSession, {
-          store,
-          documentManager,
-          bridge,
-        })
-      }
-
-      window.dispatchEvent(new CustomEvent('ide-explorer-refresh'))
-
+      const info = projectManager.getInfo()!
       try {
         const configuredTool4d = configurationStore.get<string>('4d.preferences.tool4dPath')?.trim()
+        logLspEvent(
+          `Starting LSP for ${projectFilePath}${sameProject ? ' (reconnect)' : ''} tool4d=${configuredTool4d ?? 'auto'}`,
+        )
+        getLspOutputChannel().show()
+        if (lspSessionId) {
+          logLspEvent(`Stopping previous session ${lspSessionId.slice(0, 8)}`)
+          await tool4d.stop(lspSessionId)
+          lspSessionId = null
+          lspService.detach()
+        }
         const session = await tool4d.spawn({
           projectFilePath,
           tool4dPath: configuredTool4d || undefined,
         })
+        logLspEvent(`tool4d connected session=${session.sessionId.slice(0, 8)} port=${session.port}`)
         lspSessionId = session.sessionId
         const projectRootUri = `file://${info.projectDir}`
+        const baseTransport = tool4d.createTransport(session.sessionId)
         const lspClient = new LspClient({
-          transport: tool4d.createTransport(session.sessionId),
+          transport: createLoggingLspTransport(session.sessionId, baseTransport),
           rootUri: projectRootUri,
           onDiagnostics: createLspDiagnosticsHandler(),
         })
         await lspClient.initialize({ projectFilePath })
         lspService.attach(lspClient)
+        logLspEvent(`LSP attached session=${session.sessionId.slice(0, 8)}`)
         await lspService.syncOpenDocuments(documentManager.listOpen())
         const active = documentManager.getActive()
         if (active?.languageId === '4d') {
@@ -93,6 +113,7 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
         store.getState().setStatusItem('right.4d.lsp', 'LSP connected')
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
+        logLspEvent(`LSP failed: ${message}`)
         store.getState().setToast({
           type: 'error',
           message: `Project opened without LSP: ${message}`,
@@ -101,6 +122,24 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
       }
 
       return info
+  }
+
+  const workspace: WorkspaceService = {
+    onDidOpenProject: (listener) => store.getState().subscribeProjectOpen(listener),
+    onDidCloseProject: (listener) => store.getState().subscribeProjectClose(listener),
+    getProject: () => projectManager.getInfo(),
+    openProject: async (projectFilePath) => {
+      if (openProjectTask && openProjectTaskPath === projectFilePath) {
+        return openProjectTask
+      }
+      openProjectTaskPath = projectFilePath
+      openProjectTask = doOpenProject(projectFilePath).finally(() => {
+        if (openProjectTaskPath === projectFilePath) {
+          openProjectTask = null
+          openProjectTaskPath = null
+        }
+      })
+      return openProjectTask
     },
     closeProject: async () => {
       persistCurrentProjectSession(store)

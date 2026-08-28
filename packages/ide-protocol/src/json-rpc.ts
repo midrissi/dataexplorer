@@ -24,12 +24,31 @@ export class JsonRpcTransport {
     this.adapter.onMessage((message) => this.handleMessage(message))
   }
 
-  async request(method: string, params?: unknown): Promise<unknown> {
+  async request(method: string, params?: unknown, timeoutMs = 60_000): Promise<unknown> {
     const id = nextId++
     const message: JsonRpcMessage = { jsonrpc: '2.0', id, method, params }
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject })
-      void this.adapter.send(message).catch(reject)
+      const timer = setTimeout(() => {
+        if (!this.pending.has(id)) return
+        this.pending.delete(id)
+        reject(new Error(`LSP request timed out: ${method}`))
+      }, timeoutMs)
+
+      this.pending.set(id, {
+        resolve: (value) => {
+          clearTimeout(timer)
+          resolve(value)
+        },
+        reject: (error) => {
+          clearTimeout(timer)
+          reject(error)
+        },
+      })
+      void this.adapter.send(message).catch((error) => {
+        clearTimeout(timer)
+        this.pending.delete(id)
+        reject(error instanceof Error ? error : new Error(String(error)))
+      })
     })
   }
 

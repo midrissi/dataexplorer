@@ -14,7 +14,8 @@ import type { WorkbenchStore } from '../workbench/workbench-store'
 import type { NativeBridge } from './native-bridge'
 import type { IdeServices } from './create-ide-services'
 import { configurationStore } from './configuration-store'
-import { lspService } from './lsp-service'
+import { getGlobalLspClient, lspService } from './lsp-service'
+import { outputChannelService } from './output-channel-service'
 
 export function createExtensionContext(
   services: IdeServices,
@@ -123,6 +124,8 @@ export function createExtensionContext(
       sendNotification: async () => {},
       onNotification: () => toDisposable(() => {}),
       getDiagnostics: (uri) => lspService.getDiagnostics(uri),
+      getClient: () => getGlobalLspClient(),
+      setSemanticTokensRefresh: (refresh) => lspService.setSemanticRefresh(refresh),
     },
     debug: {
       start: (config) => bridge.dapStart(config),
@@ -171,6 +174,16 @@ export function createExtensionContext(
       registerSection: (sectionId, component) => {
         store.getState().registerSettingsSection(sectionId, component)
         return toDisposable(() => store.getState().unregisterSettingsSection(sectionId))
+      },
+    },
+    output: {
+      createOutputChannel: (name) => outputChannelService.createChannel(name),
+      getOutputChannel: (name) => {
+        const id = name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '')
+        return outputChannelService.getChannel(id)
       },
     },
   }

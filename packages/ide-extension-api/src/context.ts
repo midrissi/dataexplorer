@@ -3,6 +3,19 @@ import type { ConfigurationChangeEvent } from './configuration'
 import type { Disposable } from './disposable'
 import type { Uri } from './uri'
 
+export interface OutputChannel {
+  readonly name: string
+  append(value: string): void
+  appendLine(value: string): void
+  clear(): void
+  show(): void
+}
+
+export interface OutputService {
+  createOutputChannel(name: string): OutputChannel
+  getOutputChannel(name: string): OutputChannel | undefined
+}
+
 export interface ExtensionContext {
   subscriptions: Disposable[]
   workspace: WorkspaceService
@@ -16,6 +29,7 @@ export interface ExtensionContext {
   ai: AiService
   configuration: ConfigurationService
   settings: SettingsService
+  output: OutputService
 }
 
 export interface CommandsService {
@@ -159,6 +173,9 @@ export interface LspService {
     handler: (params: unknown) => void,
   ): Disposable
   getDiagnostics(uri: Uri): LspDiagnostic[]
+  /** Active LSP client for Monaco language-feature providers (null when disconnected). */
+  getClient(): unknown | null
+  setSemanticTokensRefresh(refresh: (() => void) | null): void
 }
 
 export interface DebugLaunchConfig {

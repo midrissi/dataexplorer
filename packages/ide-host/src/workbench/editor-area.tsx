@@ -12,11 +12,19 @@ export interface EditorAreaProps {
     languageId: string
     version: number
   } | undefined
+  documentsRevision?: number
+  ensureDocumentOpen?: (uri: ReturnType<typeof createUri>) => void | Promise<void>
   onChange: (uri: ReturnType<typeof createUri>, value: string) => void
   onSaveDocument: (uri: ReturnType<typeof createUri>) => void | Promise<void>
 }
 
-export function EditorArea({ getDocument, onChange, onSaveDocument }: EditorAreaProps) {
+export function EditorArea({
+  getDocument,
+  documentsRevision,
+  ensureDocumentOpen,
+  onChange,
+  onSaveDocument,
+}: EditorAreaProps) {
   const { t } = useIdeTranslation()
   const tabs = useWorkbenchStore((s) => s.tabs)
   const activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
@@ -30,10 +38,14 @@ export function EditorArea({ getDocument, onChange, onSaveDocument }: EditorArea
   useEffect(() => {
     if (!activeTab) return
     const doc = getDocument(activeTab.uri)
-    if (doc?.languageId === '4d') {
+    if (!doc) {
+      void ensureDocumentOpen?.(activeTab.uri)
+      return
+    }
+    if (doc.languageId === '4d') {
       void lspService.notifyActiveEditor(activeTab.uri)
     }
-  }, [activeTab, getDocument])
+  }, [activeTab, getDocument, ensureDocumentOpen, documentsRevision])
 
   return (
     <main className="flex min-w-0 flex-1 flex-col">
@@ -41,7 +53,13 @@ export function EditorArea({ getDocument, onChange, onSaveDocument }: EditorArea
         {activeTab ? (
           (() => {
             const doc = getDocument(activeTab.uri)
-            if (!doc) return null
+            if (!doc) {
+              return (
+                <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                  Loading editor…
+                </div>
+              )
+            }
             const resolved = resolveEditorForPath(activeTab.uri.path, manifests, editors)
             if (!resolved) {
               return (
@@ -51,6 +69,7 @@ export function EditorArea({ getDocument, onChange, onSaveDocument }: EditorArea
             const Editor = resolved.component
             return (
               <Editor
+                key={`${activeTab.uri.path}:${documentsRevision ?? 0}`}
                 document={{
                   uri: activeTab.uri,
                   languageId: doc.languageId,

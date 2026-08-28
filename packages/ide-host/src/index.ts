@@ -20,5 +20,20 @@ export {
   type RecentProjectEntry,
 } from './lib/ide-storage'
 export { useRecentProjects } from './hooks/use-recent-projects'
-export { lspService } from './services/lsp-service'
+export { lspService, getGlobalLspClient } from './services/lsp-service'
 export { useWorkbenchStore } from './workbench/workbench-store'
+export {
+  consumePendingEditorReveal,
+  dispatchEditorReveal,
+  revealEditorPosition,
+  setPendingEditorReveal,
+} from './lib/pending-editor-reveal'
+export {
+  formatLspPayload,
+  getLspOutputChannel,
+  LSP_OUTPUT_CHANNEL_ID,
+  outputChannelService,
+  useOutputChannelState,
+} from './services/output-channel-service'
+export { logLspEvent, logLspRawIncoming, logLspRawOutgoing } from './services/lsp-output-log'
+export { OutputPanelView, registerOutputPanel } from './workbench/output-panel'

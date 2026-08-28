@@ -1,5 +1,6 @@
 import type { ExtensionContext, ExtensionManifest } from '@4d/ide-extension-api'
-import { lspService } from '@4d/ide-host'
+import { getGlobalLspClient } from '@4d/ide-host'
+import type { LspClient } from '@4d/ide-protocol'
 import { MethodEditorPane } from './method-editor-pane'
 import { DebugPanel } from './debug-panel'
 import { registerFourDLspProviders } from './monaco-lsp-4d'
@@ -63,9 +64,10 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
 
   if (typeof window !== 'undefined') {
     const monaco = await import('monaco-editor')
+    const getClient = () => getGlobalLspClient() as LspClient | null
     monacoBridge?.dispose()
-    monacoBridge = registerFourDLspProviders(monaco, () => lspService.getClient())
-    lspService.setSemanticRefresh(monacoBridge.refresh)
+    monacoBridge = registerFourDLspProviders(monaco, getClient)
+    ctx.lsp.setSemanticTokensRefresh(monacoBridge.refresh)
   }
 
   ctx.commands.registerCommand('4d.method.format', async () => {

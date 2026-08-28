@@ -28,6 +28,7 @@ export interface WorkbenchState {
   editors: Map<string, ComponentType<EditorPaneProps>>
   sidebarViews: Map<string, ComponentType<ViewPaneProps>>
   panelViews: Map<string, ComponentType<ViewPaneProps>>
+  panelViewTitles: Map<string, string>
   activeSidebarView: string | null
   activePanel: string | null
   panelVisible: boolean
@@ -99,6 +100,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   editors: new Map(),
   sidebarViews: new Map(),
   panelViews: new Map(),
+  panelViewTitles: new Map(),
   activeSidebarView: null,
   activePanel: null,
   panelVisible: false,
@@ -115,8 +117,15 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   registerExtensions: (manifests) => {
     const sidebar = manifests.flatMap((m) => m.contributes.views?.sidebar?.map((v) => v.id) ?? [])
     const settingsSections = manifests.flatMap((m) => m.contributes.settings ?? [])
+    const panelViewTitles = new Map(get().panelViewTitles)
+    for (const manifest of manifests) {
+      for (const view of manifest.contributes.views?.panel ?? []) {
+        panelViewTitles.set(view.id, view.title)
+      }
+    }
     set({
       manifests,
+      panelViewTitles,
       activeSidebarView: sidebar[0] ?? null,
       activeSettingsSection: settingsSections[0]?.id ?? null,
     })
@@ -246,12 +255,12 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   setActivePanel: (id) => set({ activePanel: id, panelVisible: id !== null }),
 
   togglePanel: () => {
-    const { panelVisible, activePanel, panelViews } = get()
+    const { panelVisible, activePanel } = get()
     if (panelVisible) {
       set({ panelVisible: false })
       return
     }
-    const nextPanel = activePanel ?? panelViews.keys().next().value ?? null
+    const nextPanel = activePanel ?? 'workbench.output'
     set({ activePanel: nextPanel, panelVisible: nextPanel !== null })
   },
 

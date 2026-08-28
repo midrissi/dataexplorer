@@ -1,10 +1,31 @@
 import type { LspClient } from '@4d/ide-protocol'
 import { DEFAULT_FOUR_D_SEMANTIC_LEGEND, FOUR_D_LANGUAGE_ID } from '@4d/ui/lib/monaco-4d'
 import type * as Monaco from 'monaco-editor'
+import {
+  dispatchGotoLocation,
+  mapCompletionResult,
+  mapDefinitionResult,
+  mapHoverResult,
+  mapSignatureHelpResult,
+  uriToPath,
+} from './lsp-monaco-mappers'
 
 function modelPath(model: Monaco.editor.ITextModel): string {
   if (model.uri.path && model.uri.path !== '/') return model.uri.path
   return model.uri.fsPath
+}
+
+function defaultReplaceRange(
+  model: Monaco.editor.ITextModel,
+  position: Monaco.Position,
+): Monaco.IRange {
+  const word = model.getWordUntilPosition(position)
+  return {
+    startLineNumber: position.lineNumber,
+    startColumn: word.startColumn,
+    endLineNumber: position.lineNumber,
+    endColumn: word.endColumn,
+  }
 }
 
 export function registerFourDLspProviders(
@@ -33,20 +54,100 @@ export function registerFourDLspProviders(
   disposables.push(
     monaco.languages.registerCompletionItemProvider(FOUR_D_LANGUAGE_ID, {
       triggerCharacters: ['.', '$', ':'],
-      provideCompletionItems: async (model, position) => {
+      provideCompletionItems: async (model, position, context) => {
         const client = getClient()
         if (!client) return { suggestions: [] }
         const path = modelPath(model)
-        const result = (await client.completion(
+        try {
+          const result = await client.completion(
+            { scheme: 'file', path },
+            position.lineNumber - 1,
+            position.column - 1,
+            {
+              triggerKind: context.triggerKind,
+              triggerCharacter: context.triggerCharacter,
+            },
+          )
+          if (!result) return { suggestions: [] }
+          return mapCompletionResult(result, monaco, defaultReplaceRange(model, position))
+        } catch {
+          return { suggestions: [] }
+        }
+      },
+    }),
+  )
+
+  disposables.push(
+    monaco.languages.registerHoverProvider(FOUR_D_LANGUAGE_ID, {
+      provideHover: async (model, position) => {
+        const client = getClient()
+        if (!client) return null
+        const path = modelPath(model)
+        const result = await client.hover(
           { scheme: 'file', path },
           position.lineNumber - 1,
           position.column - 1,
-        )) as { items?: Monaco.languages.CompletionItem[]; isIncomplete?: boolean } | null
-        if (!result) return { suggestions: [] }
-        if (Array.isArray(result)) {
-          return { suggestions: result as Monaco.languages.CompletionItem[] }
+        )
+        return mapHoverResult(result)
+      },
+    }),
+  )
+
+  disposables.push(
+    monaco.languages.registerSignatureHelpProvider(FOUR_D_LANGUAGE_ID, {
+      signatureHelpTriggerCharacters: ['(', ','],
+      provideSignatureHelp: async (model, position) => {
+        const client = getClient()
+        if (!client) return null
+        const path = modelPath(model)
+        try {
+          const result = await client.signatureHelp(
+            { scheme: 'file', path },
+            position.lineNumber - 1,
+            position.column - 1,
+          )
+          const value = mapSignatureHelpResult(result)
+          if (!value) return null
+          return { value, dispose: () => {} }
+        } catch {
+          return null
         }
-        return { suggestions: result.items ?? [] }
+      },
+    }),
+  )
+
+  disposables.push(
+    monaco.languages.registerDefinitionProvider(FOUR_D_LANGUAGE_ID, {
+      provideDefinition: async (model, position) => {
+        const client = getClient()
+        if (!client) return null
+        const path = modelPath(model)
+        let result: unknown
+        try {
+          result = await client.definition(
+            { scheme: 'file', path },
+            position.lineNumber - 1,
+            position.column - 1,
+          )
+        } catch {
+          return null
+        }
+        const mapped = mapDefinitionResult(result, monaco)
+        if (!mapped) return null
+
+        const locations = Array.isArray(mapped) ? mapped : [mapped]
+        const external = locations.find((location) => uriToPath(location.uri.toString()) !== path)
+        if (external) {
+          const target = external.range
+          dispatchGotoLocation(
+            uriToPath(external.uri.toString()),
+            target.startLineNumber,
+            target.startColumn,
+          )
+          return null
+        }
+
+        return mapped
       },
     }),
   )

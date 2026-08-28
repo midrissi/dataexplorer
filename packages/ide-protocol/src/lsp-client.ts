@@ -59,6 +59,7 @@ export class LspClient {
           completion: { completionItem: { snippetSupport: true } },
           hover: {},
           definition: {},
+          signatureHelp: { signatureInformation: { parameterInformation: { labelOffsetSupport: true } } },
           publishDiagnostics: {},
           semanticTokens: {
             dynamicRegistration: true,
@@ -138,11 +139,21 @@ export class LspClient {
     }
   }
 
-  async completion(uri: Uri, line: number, character: number): Promise<unknown> {
-    return this.rpc.request('textDocument/completion', {
+  async completion(uri: Uri, line: number, character: number, context?: { triggerKind?: number; triggerCharacter?: string }): Promise<unknown> {
+    const lspContext = mapCompletionContext(context)
+    const params: Record<string, unknown> = {
       textDocument: { uri: toFileUri(uri.path) },
       position: { line, character },
-    })
+    }
+    if (lspContext) {
+      params.context = lspContext
+    }
+    try {
+      const result = await this.rpc.request('textDocument/completion', params)
+      return result
+    } catch (error) {
+      throw error
+    }
   }
 
   async hover(uri: Uri, line: number, character: number): Promise<unknown> {
@@ -154,6 +165,13 @@ export class LspClient {
 
   async definition(uri: Uri, line: number, character: number): Promise<unknown> {
     return this.rpc.request('textDocument/definition', {
+      textDocument: { uri: toFileUri(uri.path) },
+      position: { line, character },
+    })
+  }
+
+  async signatureHelp(uri: Uri, line: number, character: number): Promise<unknown> {
+    return this.rpc.request('textDocument/signatureHelp', {
       textDocument: { uri: toFileUri(uri.path) },
       position: { line, character },
     })
@@ -215,5 +233,14 @@ function mapSeverity(severity?: number): LspDiagnostic['severity'] {
       return 'hint'
     default:
       return 'error'
+  }
+}
+
+function mapCompletionContext(context?: { triggerKind?: number; triggerCharacter?: string }) {
+  if (context?.triggerKind == null) return undefined
+  // Monaco CompletionTriggerKind is 0-based; LSP CompletionTriggerKind is 1-based.
+  return {
+    triggerKind: context.triggerKind + 1,
+    triggerCharacter: context.triggerCharacter,
   }
 }

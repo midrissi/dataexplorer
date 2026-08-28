@@ -28,6 +28,8 @@ export function IdeWorkbench({
   onOpenProjectPath,
   onSaveAll,
   getDocument,
+  documentsRevision,
+  ensureDocumentOpen,
   onChange,
   onSaveDocument,
 }: IdeWorkbenchProps) {
@@ -85,6 +87,12 @@ export function IdeWorkbench({
         title: 'Open Settings',
         category: t('commands.workbench'),
         run: () => useWorkbenchStore.getState().setActiveSidebarView('4d.preferences'),
+      },
+      {
+        id: 'workbench.showOutput',
+        title: 'Show Output',
+        category: t('commands.workbench'),
+        run: () => useWorkbenchStore.getState().setActivePanel('workbench.output'),
       },
       {
         id: 'workbench.togglePanel',
@@ -184,7 +192,13 @@ export function IdeWorkbench({
               <SidebarArea />
               <div className="flex min-w-0 flex-1 flex-col">
                 <TabBar getDocument={getDocument} />
-                <EditorArea getDocument={getDocument} onChange={onChange} onSaveDocument={onSaveDocument} />
+                <EditorArea
+                  getDocument={getDocument}
+                  documentsRevision={documentsRevision}
+                  ensureDocumentOpen={ensureDocumentOpen}
+                  onChange={onChange}
+                  onSaveDocument={onSaveDocument}
+                />
               </div>
             </>
           )}

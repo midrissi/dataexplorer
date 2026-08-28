@@ -45,5 +45,7 @@ export type {
   ViewPaneProps,
   WindowService,
   WorkspaceService,
+  OutputChannel,
+  OutputService,
 } from './context'
 export { createUri, uriEquals, uriToPath, type Uri } from './uri'
