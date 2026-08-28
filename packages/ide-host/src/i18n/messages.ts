@@ -39,6 +39,17 @@ const en: Messages = {
   'settings.invalidTool4dPath': 'Path does not exist or is not a valid tool4d binary',
   'settings.validTool4dPath': 'Valid tool4d binary',
   'settings.validatingPath': 'Checking path…',
+  'output.title': 'Output',
+  'output.clear': 'Clear output',
+  'output.channelPlaceholder': 'Output channel',
+  'output.emptyTitle': 'No output yet',
+  'output.empty': 'Extension logs will appear here when extensions write to an output channel.',
+  'output.settingsTitle': 'Output',
+  'output.settingsDescription': 'Control how much detail each extension writes to the Output panel.',
+  'output.settingsEmpty': 'No extensions expose output verbosity settings.',
+  'output.payload': 'Message payload',
+  'output.payloadTooLarge': 'Payload too large to expand. Switch to Info verbosity or inspect a smaller message.',
+  'output.collapseAll': 'Collapse all',
   'status.version': '4D IDE',
 }
 

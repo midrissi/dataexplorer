@@ -1,5 +1,9 @@
 import type { JsonRpcMessage, TransportAdapter } from '@4d/ide-protocol'
-import { formatLspPayload, getLspOutputChannel } from './output-channel-service'
+import { getLspOutputChannel } from './output-channel-service'
+import { parseJsonPayload } from './output-payload'
+import { shouldLogOutput } from './output-verbosity'
+
+const LSP_EXTENSION_ID = '4d.lsp'
 
 function summarizeRpc(message: JsonRpcMessage): string {
   if (message.method) {
@@ -12,37 +16,84 @@ function summarizeRpc(message: JsonRpcMessage): string {
     }
     return `response #${message.id} OK`
   }
-  return JSON.stringify(message).slice(0, 200)
+  return 'message'
+}
+
+function summarizeParsedPayload(value: unknown): string {
+  if (!value || typeof value !== 'object') return String(value)
+  const record = value as Record<string, unknown>
+  if (typeof record.method === 'string') {
+    const id = record.id !== undefined ? ` #${String(record.id)}` : ' (notification)'
+    return `${record.method}${id}`
+  }
+  if (record.id !== undefined && (record.result !== undefined || record.error !== undefined)) {
+    if (record.error) return `response #${String(record.id)} ERROR`
+    return `response #${String(record.id)} OK`
+  }
+  return 'message'
+}
+
+function logRpc(
+  sessionLabel: string,
+  summary: string,
+  payload: unknown,
+  kind: 'out' | 'in' | 'error',
+): void {
+  getLspOutputChannel().appendLine(`[${sessionLabel}] ${summary}`, kind, payload)
 }
 
 export function createLoggingLspTransport(
   sessionId: string,
   base: TransportAdapter,
 ): TransportAdapter {
-  const log = getLspOutputChannel()
   const sessionLabel = sessionId.slice(0, 8)
+  const logVerbose = () =>
+    shouldLogOutput(LSP_EXTENSION_ID, 'rpc') && !shouldLogOutput(LSP_EXTENSION_ID, 'raw')
 
   return {
     send: async (message) => {
-      log.appendLine(`→ [${sessionLabel}] ${summarizeRpc(message)}`)
+      if (logVerbose()) {
+        logRpc(sessionLabel, summarizeRpc(message), message, 'out')
+      }
       await base.send(message)
     },
     onMessage: (handler) =>
       base.onMessage((message) => {
-        log.appendLine(`← [${sessionLabel}] ${summarizeRpc(message)}`)
+        if (logVerbose()) {
+          const kind = message.error ? 'error' : 'in'
+          logRpc(sessionLabel, summarizeRpc(message), message, kind)
+        }
         handler(message)
       }),
   }
 }
 
 export function logLspRawOutgoing(sessionId: string, raw: string): void {
-  getLspOutputChannel().appendLine(`→ [${sessionId.slice(0, 8)}] (raw) ${formatLspPayload(raw)}`)
+  if (!shouldLogOutput(LSP_EXTENSION_ID, 'raw')) return
+  const sessionLabel = sessionId.slice(0, 8)
+  const parsed = parseJsonPayload(raw)
+  const summary = parsed ? summarizeParsedPayload(parsed) : raw.trim()
+  getLspOutputChannel().appendLine(`[${sessionLabel}] ${summary}`, 'out', parsed)
 }
 
 export function logLspRawIncoming(sessionId: string, raw: string): void {
-  getLspOutputChannel().appendLine(`← [${sessionId.slice(0, 8)}] (raw) ${formatLspPayload(raw)}`)
+  if (!shouldLogOutput(LSP_EXTENSION_ID, 'raw')) return
+  const sessionLabel = sessionId.slice(0, 8)
+  const parsed = parseJsonPayload(raw)
+  const summary = parsed ? summarizeParsedPayload(parsed) : raw.trim()
+  const kind =
+    parsed &&
+    typeof parsed === 'object' &&
+    parsed !== null &&
+    'error' in parsed &&
+    (parsed as Record<string, unknown>).error
+      ? 'error'
+      : 'in'
+  getLspOutputChannel().appendLine(`[${sessionLabel}] ${summary}`, kind, parsed)
 }
 
 export function logLspEvent(message: string): void {
-  getLspOutputChannel().appendLine(message)
+  if (!shouldLogOutput(LSP_EXTENSION_ID, 'event')) return
+  const kind = /failed|error/i.test(message) ? 'error' : 'event'
+  getLspOutputChannel().appendLine(message, kind)
 }

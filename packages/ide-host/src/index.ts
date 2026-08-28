@@ -38,3 +38,10 @@ export {
   useOutputChannelState,
 } from './services/output-channel-service'
 export { OutputPanelView, registerOutputPanel } from './workbench/output-panel'
+export { OutputVerbositySettings } from './workbench/output-verbosity-settings'
+export {
+  OUTPUT_VERBOSITY_PROPERTY,
+  type OutputVerbosity,
+  getOutputVerbosity,
+  shouldLogOutput,
+} from './services/output-verbosity'
