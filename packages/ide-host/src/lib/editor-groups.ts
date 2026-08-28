@@ -1,6 +1,6 @@
 import type { EditorTab } from '../workbench/workbench-store'
 
-export const MAX_EDITOR_GROUPS = 4
+export const MAX_EDITOR_GROUPS = 9
 
 export interface EditorGroup {
   id: string
@@ -198,6 +198,35 @@ export function removeGroupFromLayout(
     }
   }
   return remove(root)
+}
+
+/** Drop leaves whose groupId is missing (e.g. empty groups skipped on session restore). */
+export function pruneLayoutToGroupIds(
+  root: EditorLayoutNode,
+  groupIds: ReadonlySet<string>
+): EditorLayoutNode | null {
+  function prune(node: EditorLayoutNode): EditorLayoutNode | null {
+    if (node.type === 'leaf') return groupIds.has(node.groupId) ? node : null
+    const children: EditorLayoutNode[] = []
+    const sizes: number[] = []
+    for (let i = 0; i < node.children.length; i++) {
+      const child = node.children[i]
+      if (!child) continue
+      const next = prune(child)
+      if (!next) continue
+      children.push(next)
+      sizes.push(node.sizes[i] ?? 1)
+    }
+    if (children.length === 0) return null
+    const [onlyChild] = children
+    if (children.length === 1 && onlyChild) return onlyChild
+    return {
+      ...node,
+      children,
+      sizes: normalizeGroupSizes(sizes, children.length),
+    }
+  }
+  return prune(root)
 }
 
 export function collectLayoutGroupIds(node: EditorLayoutNode): string[] {

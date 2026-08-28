@@ -155,4 +155,80 @@ describe('restoreProjectSession', () => {
       true
     )
   })
+
+  test('passes nested editorLayout through to applyRestoredSession', async () => {
+    const editorLayout = {
+      type: 'branch' as const,
+      id: 'split-1',
+      direction: 'horizontal' as const,
+      sizes: [0.4, 0.6],
+      children: [
+        { type: 'leaf' as const, groupId: 'eg-a' },
+        {
+          type: 'branch' as const,
+          id: 'split-2',
+          direction: 'vertical' as const,
+          sizes: [0.5, 0.5],
+          children: [
+            { type: 'leaf' as const, groupId: 'eg-b' },
+            { type: 'leaf' as const, groupId: 'eg-c' },
+          ],
+        },
+      ],
+    }
+
+    const snapshot: ProjectSessionSnapshot = {
+      version: 4,
+      tabs: [
+        { path: '/a.4dm', languageId: '4d', label: 'a.4dm' },
+        { path: '/b.4dm', languageId: '4d', label: 'b.4dm' },
+        { path: '/c.4dm', languageId: '4d', label: 'c.4dm' },
+      ],
+      activeTabPath: '/a.4dm',
+      editorGroups: [
+        {
+          id: 'eg-a',
+          tabs: [{ path: '/a.4dm', languageId: '4d', label: 'a.4dm' }],
+          activeTabPath: '/a.4dm',
+        },
+        {
+          id: 'eg-b',
+          tabs: [{ path: '/b.4dm', languageId: '4d', label: 'b.4dm' }],
+          activeTabPath: '/b.4dm',
+        },
+        {
+          id: 'eg-c',
+          tabs: [{ path: '/c.4dm', languageId: '4d', label: 'c.4dm' }],
+          activeTabPath: '/c.4dm',
+        },
+      ],
+      activeGroupId: 'eg-a',
+      editorLayout,
+      activeSidebarView: '4d.explorer',
+      activeSettingsSection: null,
+      activePanel: null,
+      panelVisible: false,
+      editorViewStates: {},
+    }
+
+    const storeState: Record<string, unknown> = {
+      sidebarViews: new Map([['4d.explorer', () => null]]),
+      settingsSections: new Map(),
+      panelViews: new Map(),
+      applyRestoredSession: (session: unknown) => {
+        Object.assign(storeState, { restored: session })
+      },
+    }
+
+    await restoreProjectSession(snapshot, {
+      store: { getState: () => storeState } as unknown as WorkbenchStore,
+      documentManager: {
+        open: async () => undefined,
+        applySessionSnapshot: () => undefined,
+      } as unknown as DocumentManager,
+      bridge: { exists: async () => true },
+    })
+
+    expect((storeState.restored as { editorLayout: unknown }).editorLayout).toEqual(editorLayout)
+  })
 })

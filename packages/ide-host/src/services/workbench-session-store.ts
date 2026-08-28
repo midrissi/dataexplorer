@@ -1,9 +1,14 @@
 import { createUri } from '@4d/ide-extension-api'
 import type { DocumentManager } from '@4d/ide-project'
-import { collectUniqueTabs, createEditorGroup, type EditorGroup } from '../lib/editor-groups'
+import {
+  collectUniqueTabs,
+  createEditorGroup,
+  type EditorGroup,
+  type EditorLayoutNode,
+} from '../lib/editor-groups'
 import type { EditorTab, WorkbenchStore } from '../workbench/workbench-store'
 
-const SESSION_VERSION = 3 as const
+const SESSION_VERSION = 4 as const
 const STORAGE_PREFIX = '4d-ide:project-session:'
 
 export interface PersistedEditorTab {
@@ -28,12 +33,14 @@ export interface PersistedDocumentSnapshot {
 }
 
 export interface ProjectSessionSnapshot {
-  version: typeof SESSION_VERSION | 1 | 2
+  version: typeof SESSION_VERSION | 1 | 2 | 3
   tabs: PersistedEditorTab[]
   activeTabPath: string | null
   editorGroups?: PersistedEditorGroup[]
   activeGroupId?: string
   editorGroupSizes?: number[]
+  /** Nested split tree; when missing, restore falls back to a flat horizontal split. */
+  editorLayout?: EditorLayoutNode
   activeSidebarView: string | null
   activeSettingsSection: string | null
   activePanel: string | null
@@ -66,7 +73,10 @@ export function loadProjectSession(projectFilePath: string): ProjectSessionSnaps
     if (!raw) return null
     const parsed = JSON.parse(raw) as ProjectSessionSnapshot
     if (
-      (parsed.version !== 1 && parsed.version !== 2 && parsed.version !== SESSION_VERSION) ||
+      (parsed.version !== 1 &&
+        parsed.version !== 2 &&
+        parsed.version !== 3 &&
+        parsed.version !== SESSION_VERSION) ||
       !Array.isArray(parsed.tabs)
     ) {
       return null
@@ -133,6 +143,7 @@ export function captureProjectSession(
     })),
     activeGroupId: state.activeGroupId,
     editorGroupSizes: state.editorGroupSizes,
+    editorLayout: state.editorLayout,
     activeSidebarView: state.activeSidebarView,
     activeSettingsSection: state.activeSettingsSection,
     activePanel: state.activePanel,
@@ -245,6 +256,7 @@ export async function restoreProjectSession(
     editorGroups: restoredGroups,
     activeGroupId: snapshot.activeGroupId,
     editorGroupSizes: snapshot.editorGroupSizes,
+    editorLayout: snapshot.editorLayout,
     activeSidebarView,
     activeSettingsSection,
     activePanel,

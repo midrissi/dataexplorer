@@ -2,15 +2,24 @@
  * Browser FS via the File and Directory Entries API / webkitdirectory picker.
  * @see https://developer.mozilla.org/en-US/docs/Web/API/File_and_Directory_Entries_API
  *
- * Reads come from the user-selected FileList snapshot. Writes are kept in memory
- * only (the Entries API is read-only for disk).
+ * Directory snapshots are persisted in IndexedDB so refresh can reopen the last project.
+ * Disk writes are not available; edits stay in memory (+ IDB overrides).
  */
 
+import {
+  buildTreeFromSerializedFiles,
+  flattenTreeToFiles,
+  loadSerializedRoots,
+  materializeFileContents,
+  type SerializedBrowserRoot,
+  saveSerializedRoot,
+} from './entries-idb'
 import {
   buildTreeFromFileList,
   type EntriesDirNode,
   findFourDProjectRelative,
   listDirEntries,
+  readFileNodeText,
   walkDir,
   walkNode,
 } from './entries-tree'
@@ -54,7 +63,6 @@ function pickDirectoryFiles(): Promise<FileList> {
       }
       finish(() => resolve(files))
     })
-    // Chromium / Edge / Safari: dismissed without selection
     input.addEventListener('cancel', () => abort())
 
     document.body.appendChild(input)
@@ -62,15 +70,62 @@ function pickDirectoryFiles(): Promise<FileList> {
   })
 }
 
+function overridesForRoot(
+  virtualRoot: string,
+  memoryOverrides: Map<string, string>
+): Record<string, string> {
+  const out: Record<string, string> = {}
+  const prefix = `${virtualRoot}/`
+  for (const [path, content] of memoryOverrides) {
+    if (path === virtualRoot || path.startsWith(prefix)) {
+      out[path] = content
+    }
+  }
+  return out
+}
+
 export function createEntriesFsAdapter(): FsAdapter {
   const roots = new Map<string, EntriesDirNode>()
+  const rootNames = new Map<string, string>()
   const memoryOverrides = new Map<string, string>()
-  let rootSeq = 0
+
+  let hydratePromise: Promise<void> | null = null
+
+  const ensureHydrated = () => {
+    if (!hydratePromise) {
+      hydratePromise = (async () => {
+        const stored = await loadSerializedRoots()
+        for (const row of stored) {
+          roots.set(row.virtualRoot, buildTreeFromSerializedFiles(row.files))
+          rootNames.set(row.virtualRoot, row.rootName)
+          if (row.overrides) {
+            for (const [path, content] of Object.entries(row.overrides)) {
+              memoryOverrides.set(path, content)
+            }
+          }
+        }
+      })()
+    }
+    return hydratePromise
+  }
+
+  const persistRoot = async (virtualRoot: string) => {
+    const root = roots.get(virtualRoot)
+    if (!root) return
+    const payload: SerializedBrowserRoot = {
+      virtualRoot,
+      rootName: rootNames.get(virtualRoot) ?? 'project',
+      files: flattenTreeToFiles(root),
+      overrides: overridesForRoot(virtualRoot, memoryOverrides),
+    }
+    await saveSerializedRoot(payload)
+  }
 
   return {
     id: 'entries',
 
     async pickProjectFile() {
+      await ensureHydrated()
       if (!isEntriesDirectoryPickerSupported()) {
         throw new Error(
           'Opening a project in the browser needs a directory picker (webkitdirectory). Try Chrome, Edge, Firefox, or Safari on desktop.'
@@ -79,6 +134,8 @@ export function createEntriesFsAdapter(): FsAdapter {
 
       const files = await pickDirectoryFiles()
       const { rootName, root } = buildTreeFromFileList(files)
+      await materializeFileContents(root)
+
       const relativeProject = findFourDProjectRelative(root)
       if (!relativeProject) {
         throw new Error(
@@ -86,13 +143,16 @@ export function createEntriesFsAdapter(): FsAdapter {
         )
       }
 
-      rootSeq += 1
-      const virtualRoot = `/browser/${rootSeq}-${sanitizeSegment(rootName)}`
+      // Stable virtual root so recent-project paths survive refresh.
+      const virtualRoot = `/browser/${sanitizeSegment(rootName)}`
       roots.set(virtualRoot, root)
+      rootNames.set(virtualRoot, rootName)
+      await persistRoot(virtualRoot)
       return `${virtualRoot}/${relativeProject}`
     },
 
     async exists(path) {
+      await ensureHydrated()
       const normalized = normalizePath(path)
       if (memoryOverrides.has(normalized)) return true
       const resolved = resolveUnderRoots(normalized, roots.keys())
@@ -104,6 +164,7 @@ export function createEntriesFsAdapter(): FsAdapter {
     },
 
     async listDir(path) {
+      await ensureHydrated()
       const resolved = resolveUnderRoots(path, roots.keys())
       if (!resolved) return []
       const root = roots.get(resolved.rootPath)
@@ -114,6 +175,7 @@ export function createEntriesFsAdapter(): FsAdapter {
     },
 
     async readTextFile(path) {
+      await ensureHydrated()
       const normalized = normalizePath(path)
       const override = memoryOverrides.get(normalized)
       if (override !== undefined) {
@@ -129,12 +191,17 @@ export function createEntriesFsAdapter(): FsAdapter {
       if (node?.kind !== 'file') {
         throw new Error(`File not found: ${path}`)
       }
-      return node.file.text()
+      return readFileNodeText(node)
     },
 
     async writeTextFile(path, content) {
-      // Entries API is read-only on disk; keep edits in memory for the session.
-      memoryOverrides.set(normalizePath(path), content)
+      await ensureHydrated()
+      const normalized = normalizePath(path)
+      memoryOverrides.set(normalized, content)
+      const resolved = resolveUnderRoots(normalized, roots.keys())
+      if (resolved) {
+        await persistRoot(resolved.rootPath)
+      }
     },
   }
 }
