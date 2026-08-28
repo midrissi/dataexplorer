@@ -53,9 +53,11 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   ctx.window.registerViewProvider('sidebar', '4d.explorer', ExplorerView)
 
   ctx.commands.registerCommand('4d.explorer.refresh', () => ctx.project.refresh())
-  ctx.commands.registerCommand('4d.explorer.openFile', async (path: unknown) => {
+  ctx.commands.registerCommand('4d.explorer.openFile', async (path: unknown, options?: unknown) => {
     if (typeof path !== 'string') return
-    await ctx.window.openEditor(createUri(path))
+    const openOptions =
+      options && typeof options === 'object' ? (options as { groupId?: string; languageId?: string; editorId?: string }) : undefined
+    await ctx.window.openEditor(createUri(path), openOptions)
   })
   ctx.commands.registerCommand('4d.explorer.reveal', (path: unknown) => {
     if (typeof path !== 'string') return

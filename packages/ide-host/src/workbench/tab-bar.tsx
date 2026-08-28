@@ -16,6 +16,11 @@ import {
 import { Check, Columns2, FolderTree, Pin, X } from 'lucide-react'
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
+import {
+  getEditorDragData,
+  isIdeEditorDrag,
+  setEditorDragData,
+} from '../lib/editor-dnd'
 import { listEditorsForFile, listLanguages } from '../services/editor-registry'
 import { associationPatternForPath } from '../services/language-bindings'
 import { ExplorerFileIcon } from './explorer-file-icon'
@@ -70,6 +75,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
   const pinAllTabs = useWorkbenchStore((s) => s.pinAllTabs)
   const unpinAllTabs = useWorkbenchStore((s) => s.unpinAllTabs)
   const moveTab = useWorkbenchStore((s) => s.moveTab)
+  const moveTabToGroup = useWorkbenchStore((s) => s.moveTabToGroup)
   const splitEditorRight = useWorkbenchStore((s) => s.splitEditorRight)
   const editorGroupCount = useWorkbenchStore((s) => s.editorGroups.length)
   const manifests = useWorkbenchStore((s) => s.manifests)
@@ -85,9 +91,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const tabRefs = useRef<Map<string, HTMLDivElement>>(new Map())
-  const isDraggingRef = useRef(false)
   const dragStartIndexRef = useRef<number | null>(null)
-  const dropTargetIndexRef = useRef<number | null>(null)
 
   const [draggedTabPath, setDraggedTabPath] = useState<string | null>(null)
   const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null)
@@ -121,71 +125,108 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
     setContextMenuPosition(null)
   }, [])
 
-  const handleMouseDown = useCallback(
-    (event: React.MouseEvent, tab: EditorTab, index: number) => {
-      if (event.button !== 0) return
-
-      isDraggingRef.current = false
-      dragStartIndexRef.current = index
-      const startX = event.clientX
-
-      const handleMouseMove = (moveEvent: MouseEvent) => {
-        const deltaX = Math.abs(moveEvent.clientX - startX)
-        if (deltaX > 5 && !isDraggingRef.current) {
-          isDraggingRef.current = true
-          setDraggedTabPath(tab.uri.path)
+  const computeDropIndex = useCallback(
+    (clientX: number) => {
+      let targetIndex = tabs.length
+      const entries = Array.from(tabRefs.current.entries())
+      for (let i = 0; i < entries.length; i++) {
+        const entry = entries[i]
+        if (!entry) continue
+        const [, element] = entry
+        const rect = element.getBoundingClientRect()
+        const centerX = rect.left + rect.width / 2
+        if (clientX < centerX) {
+          targetIndex = i
+          break
         }
-        if (!isDraggingRef.current) return
-
-        let targetIndex = tabs.length
-        const entries = Array.from(tabRefs.current.entries())
-        for (let i = 0; i < entries.length; i++) {
-          const entry = entries[i]
-          if (!entry) continue
-          const [, element] = entry
-          const rect = element.getBoundingClientRect()
-          const centerX = rect.left + rect.width / 2
-          if (moveEvent.clientX < centerX) {
-            targetIndex = i
-            break
-          }
-        }
-
-        const targetTab = tabs[targetIndex] ?? tabs[tabs.length - 1]
-        if (targetTab && tab.isPinned !== targetTab.isPinned) return
-
-        dropTargetIndexRef.current = targetIndex
-        setDropTargetIndex(targetIndex)
       }
-
-      const handleMouseUp = () => {
-        document.removeEventListener('mousemove', handleMouseMove)
-        document.removeEventListener('mouseup', handleMouseUp)
-
-        const fromIndex = dragStartIndexRef.current
-        const toIndex = dropTargetIndexRef.current
-        if (
-          isDraggingRef.current &&
-          fromIndex !== null &&
-          toIndex !== null &&
-          fromIndex !== toIndex
-        ) {
-          moveTab(fromIndex, toIndex, scope)
-        }
-
-        setDraggedTabPath(null)
-        setDropTargetIndex(null)
-        dragStartIndexRef.current = null
-        dropTargetIndexRef.current = null
-        setTimeout(() => {
-          isDraggingRef.current = false
-        }, 0)
-      }
-
-      document.addEventListener('mousemove', handleMouseMove)
-      document.addEventListener('mouseup', handleMouseUp)
+      return targetIndex
     },
-    [moveTab, tabs, scope]
+    [tabs.length]
+  )
+
+  const handleTabDragStart = useCallback(
+    (event: React.DragEvent, tab: EditorTab, index: number) => {
+      if ((event.target as HTMLElement).closest('[data-no-dnd]')) {
+        event.preventDefault()
+        return
+      }
+      setEditorDragData(event.dataTransfer, {
+        path: tab.uri.path,
+        sourceGroupId: resolvedGroupId,
+        languageId: tab.languageId,
+        label: tab.label,
+        editorId: tab.editorId,
+        isPinned: tab.isPinned,
+      })
+      dragStartIndexRef.current = index
+      setDraggedTabPath(tab.uri.path)
+      focusGroup()
+    },
+    [resolvedGroupId, focusGroup]
+  )
+
+  const handleTabDragEnd = useCallback(() => {
+    setDraggedTabPath(null)
+    setDropTargetIndex(null)
+    dragStartIndexRef.current = null
+  }, [])
+
+  const handleTabBarDragOver = useCallback(
+    (event: React.DragEvent) => {
+      if (!isIdeEditorDrag(event.dataTransfer)) return
+      event.preventDefault()
+      event.dataTransfer.dropEffect = 'copy'
+      setDropTargetIndex(computeDropIndex(event.clientX))
+    },
+    [computeDropIndex]
+  )
+
+  const handleTabBarDrop = useCallback(
+    (event: React.DragEvent) => {
+      if (!isIdeEditorDrag(event.dataTransfer)) return
+      event.preventDefault()
+      event.stopPropagation()
+      const payload = getEditorDragData(event.dataTransfer)
+      const toIndex = dropTargetIndex ?? computeDropIndex(event.clientX)
+      const fromIndexHint = dragStartIndexRef.current
+      setDraggedTabPath(null)
+      setDropTargetIndex(null)
+      dragStartIndexRef.current = null
+      if (!payload) return
+
+      if (payload.sourceGroupId === resolvedGroupId) {
+        const sourceIndex = tabs.findIndex((tab) => tab.uri.path === payload.path)
+        const from = fromIndexHint ?? sourceIndex
+        if (from >= 0 && from !== toIndex) {
+          const fromTab = tabs[from]
+          const targetTab = tabs[toIndex] ?? tabs[tabs.length - 1]
+          if (fromTab && targetTab && fromTab.isPinned !== targetTab.isPinned) return
+          moveTab(from, toIndex, scope)
+        } else {
+          setActiveTab({ scheme: 'file', path: payload.path }, scope)
+        }
+        return
+      }
+
+      if (payload.sourceGroupId) {
+        moveTabToGroup(payload.path, payload.sourceGroupId, resolvedGroupId)
+        return
+      }
+
+      void executeCommand('4d.explorer.openFile', payload.path, { groupId: resolvedGroupId })
+    },
+    [
+      dropTargetIndex,
+      computeDropIndex,
+      resolvedGroupId,
+      tabs,
+      moveTab,
+      moveTabToGroup,
+      setActiveTab,
+      executeCommand,
+      scope,
+    ]
   )
 
   const contextMenuTab = contextMenuTabPath
@@ -217,15 +258,21 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
 
   return (
     <>
-      <div className="flex h-8 shrink-0 border-border border-b bg-muted/20">
+      <div
+        className="flex h-8 shrink-0 border-border border-b bg-muted/20"
+        onDragOver={handleTabBarDragOver}
+        onDrop={handleTabBarDrop}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setDropTargetIndex(null)
+          }
+        }}
+      >
         <div ref={scrollRef} className={TAB_SCROLL_CLASS} onWheel={onWheel}>
           {tabs.map((tab, index) => {
             const isActive = tab.uri.path === activeTabUri
             const isDragging = tab.uri.path === draggedTabPath
-            const showDropIndicator =
-              dropTargetIndex === index &&
-              draggedTabPath !== null &&
-              draggedTabPath !== tab.uri.path
+            const showDropIndicator = dropTargetIndex === index
             const isDirty = getDocument?.(tab.uri)?.isDirty ?? tab.isDirty
             const relativePath = tabRelativePath(tab, rootPath, projectDir)
 
@@ -245,18 +292,14 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                           }}
                           role="tab"
                           tabIndex={0}
+                          draggable
                           aria-selected={isActive}
                           aria-label={tab.label}
-                          onMouseDown={(event) => handleMouseDown(event, tab, index)}
-                          onClick={() => {
-                            if (isDraggingRef.current) return
-                            setActiveTab(tab.uri, scope)
-                          }}
+                          onDragStart={(event) => handleTabDragStart(event, tab, index)}
+                          onDragEnd={handleTabDragEnd}
+                          onClick={() => setActiveTab(tab.uri, scope)}
                           onKeyDown={(event) => {
-                            activateTabFromKeyboard(event, () => {
-                              if (isDraggingRef.current) return
-                              setActiveTab(tab.uri, scope)
-                            })
+                            activateTabFromKeyboard(event, () => setActiveTab(tab.uri, scope))
                           }}
                           onContextMenu={(event) => {
                             event.preventDefault()
@@ -264,7 +307,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                             openContextMenu(tab, event.clientX, event.clientY)
                           }}
                           className={cn(
-                            'group relative -mb-px flex h-8 w-8 shrink-0 cursor-pointer select-none items-center justify-center border-border/50 border-r text-xs transition-colors',
+                            'group relative -mb-px flex h-8 w-8 shrink-0 cursor-grab select-none items-center justify-center border-border/50 border-r text-xs transition-colors active:cursor-grabbing',
                             isActive
                               ? 'z-10 border-b-background bg-background text-foreground'
                               : 'border-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground',
@@ -308,19 +351,15 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                   }}
                   role="tab"
                   tabIndex={0}
+                  draggable
                   aria-selected={isActive}
                   aria-label={tab.label}
                   title={tab.label}
-                  onMouseDown={(event) => handleMouseDown(event, tab, index)}
-                  onClick={() => {
-                    if (isDraggingRef.current) return
-                    setActiveTab(tab.uri, scope)
-                  }}
+                  onDragStart={(event) => handleTabDragStart(event, tab, index)}
+                  onDragEnd={handleTabDragEnd}
+                  onClick={() => setActiveTab(tab.uri, scope)}
                   onKeyDown={(event) => {
-                    activateTabFromKeyboard(event, () => {
-                      if (isDraggingRef.current) return
-                      setActiveTab(tab.uri, scope)
-                    })
+                    activateTabFromKeyboard(event, () => setActiveTab(tab.uri, scope))
                   }}
                   onContextMenu={(event) => {
                     event.preventDefault()
@@ -328,15 +367,14 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                     openContextMenu(tab, event.clientX, event.clientY)
                   }}
                   className={cn(
-                    'group relative -mb-px flex h-8 max-w-[220px] shrink-0 items-stretch border-border/50 border-r font-medium text-xs transition-colors',
+                    'group relative -mb-px flex h-8 max-w-[220px] shrink-0 cursor-grab items-stretch border-border/50 border-r font-medium text-xs transition-colors active:cursor-grabbing',
                     isActive
                       ? 'z-10 border-b-background bg-background text-foreground'
                       : 'border-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground',
                     isDragging && 'opacity-50'
                   )}
                 >
-                  <button
-                    type="button"
+                  <div
                     className="flex min-w-0 flex-1 items-center gap-1.5 px-2.5"
                     onMouseDown={(event) => {
                       if (event.button === 1) {
@@ -353,9 +391,10 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                         title={t('workbench.modified')}
                       />
                     ) : null}
-                  </button>
+                  </div>
                   <button
                     type="button"
+                    data-no-dnd
                     className="flex w-7 shrink-0 items-center justify-center opacity-0 transition-opacity hover:bg-muted/60 group-hover:opacity-100"
                     aria-label={t('workbench.closeTab')}
                     onClick={(event) => {
@@ -369,7 +408,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
               </div>
             )
           })}
-          {dropTargetIndex === tabs.length && draggedTabPath !== null ? (
+          {dropTargetIndex === tabs.length ? (
             <div className="relative flex shrink-0 items-center">
               <div className="absolute top-1 bottom-1 -left-0.5 z-20 w-1 rounded-full bg-primary shadow-lg shadow-primary/50" />
             </div>
