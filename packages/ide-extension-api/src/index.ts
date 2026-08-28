@@ -1,0 +1,42 @@
+export type { Disposable } from './disposable'
+export { DisposableStore, toDisposable } from './disposable'
+export type {
+  CommandContribution,
+  DebugContribution,
+  EditorContribution,
+  ExtensionContributes,
+  ExtensionManifest,
+  KeybindingContribution,
+  LanguageContribution,
+  ViewContribution,
+} from './contributions'
+export type {
+  AiApplyPatchOptions,
+  AiApplyPatchResult,
+  AiService,
+  AiToolDefinition,
+  CatalogSummary,
+  DebugAdapterSession,
+  DebugLaunchConfig,
+  DebugService,
+  DocumentChangeEvent,
+  DocumentService,
+  EditorDocument,
+  EditorPaneProps,
+  ExtensionContext,
+  FileChangeEvent,
+  FileChangeType,
+  FileSystemService,
+  LspDiagnostic,
+  LspService,
+  LspSession,
+  LspStartOptions,
+  OpenDocumentOptions,
+  ProjectInfo,
+  ProjectService,
+  ProjectTreeNode,
+  ViewPaneProps,
+  WindowService,
+  WorkspaceService,
+} from './context'
+export { createUri, uriEquals, uriToPath, type Uri } from './uri'

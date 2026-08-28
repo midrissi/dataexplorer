@@ -1,0 +1,44 @@
+import { FolderTree, Bug, Sparkles } from 'lucide-react'
+import { useIdeTranslation } from '../i18n/provider'
+import { useWorkbenchStore } from './workbench-store'
+
+const VIEW_ICONS: Record<string, typeof FolderTree> = {
+  '4d.explorer': FolderTree,
+  '4d.ai': Sparkles,
+  '4d.debug': Bug,
+}
+
+export function ActivityBar() {
+  const { t } = useIdeTranslation()
+  const manifests = useWorkbenchStore((s) => s.manifests)
+  const activeSidebarView = useWorkbenchStore((s) => s.activeSidebarView)
+  const setActiveSidebarView = useWorkbenchStore((s) => s.setActiveSidebarView)
+
+  const views = manifests.flatMap((m) => m.contributes.views?.sidebar ?? [])
+
+  return (
+    <nav className="flex w-12 shrink-0 flex-col items-center gap-1 border-r border-border bg-sidebar py-2">
+      {views.map((view) => {
+        const Icon = VIEW_ICONS[view.id] ?? FolderTree
+        const active = activeSidebarView === view.id
+        return (
+          <button
+            key={view.id}
+            type="button"
+            title={view.title}
+            aria-label={view.title}
+            className={`flex size-10 items-center justify-center rounded-md ${
+              active ? 'bg-sidebar-accent text-sidebar-accent-foreground' : 'text-muted-foreground hover:bg-muted'
+            }`}
+            onClick={() => setActiveSidebarView(view.id)}
+          >
+            <Icon className="size-5" />
+          </button>
+        )
+      })}
+      {views.length === 0 ? (
+        <span className="px-1 text-[10px] text-muted-foreground">{t('workbench.explorer')}</span>
+      ) : null}
+    </nav>
+  )
+}

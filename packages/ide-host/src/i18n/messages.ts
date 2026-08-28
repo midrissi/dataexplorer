@@ -1,0 +1,81 @@
+export type IdeLocale = 'en' | 'fr' | 'nl' | 'de' | 'es' | 'it'
+
+export const IDE_LOCALES: IdeLocale[] = ['en', 'fr', 'nl', 'de', 'es', 'it']
+
+type Messages = Record<string, string>
+
+const en: Messages = {
+  'app.title': '4D IDE',
+  'app.openProject': 'Open Project',
+  'app.noProject': 'Open a 4D project to get started',
+  'workbench.explorer': 'Explorer',
+  'workbench.problems': 'Problems',
+  'workbench.debug': 'Debug',
+  'workbench.ai': 'AI',
+  'workbench.save': 'Save',
+  'workbench.saveAll': 'Save All',
+  'workbench.commandPalette': 'Command Palette',
+  'status.ready': 'Ready',
+  'status.lsp': 'LSP',
+  'status.noTool4d': 'tool4d not found',
+}
+
+const fr: Messages = {
+  ...en,
+  'app.openProject': 'Ouvrir un projet',
+  'app.noProject': 'Ouvrez un projet 4D pour commencer',
+  'workbench.explorer': 'Explorateur',
+  'workbench.problems': 'Problèmes',
+  'workbench.debug': 'Débogage',
+  'workbench.save': 'Enregistrer',
+  'workbench.saveAll': 'Tout enregistrer',
+}
+
+const nl: Messages = {
+  ...en,
+  'app.openProject': 'Project openen',
+  'app.noProject': 'Open een 4D-project om te beginnen',
+  'workbench.explorer': 'Verkenner',
+}
+
+const de: Messages = {
+  ...en,
+  'app.openProject': 'Projekt öffnen',
+  'app.noProject': 'Öffnen Sie ein 4D-Projekt',
+  'workbench.explorer': 'Explorer',
+}
+
+const es: Messages = {
+  ...en,
+  'app.openProject': 'Abrir proyecto',
+  'app.noProject': 'Abra un proyecto 4D para empezar',
+  'workbench.explorer': 'Explorador',
+}
+
+const it: Messages = {
+  ...en,
+  'app.openProject': 'Apri progetto',
+  'app.noProject': 'Apri un progetto 4D per iniziare',
+  'workbench.explorer': 'Explorer',
+}
+
+const catalogs: Record<IdeLocale, Messages> = { en, fr, nl, de, es, it }
+
+let currentLocale: IdeLocale = 'en'
+
+export function setIdeLocale(locale: IdeLocale): void {
+  currentLocale = locale
+}
+
+export function getIdeLocale(): IdeLocale {
+  return currentLocale
+}
+
+export function t(key: string, params?: Record<string, string>): string {
+  const message = catalogs[currentLocale][key] ?? catalogs.en[key] ?? key
+  if (!params) return message
+  return Object.entries(params).reduce(
+    (acc, [name, value]) => acc.replace(`{${name}}`, value),
+    message,
+  )
+}

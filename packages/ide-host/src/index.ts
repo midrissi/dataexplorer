@@ -1,0 +1,7 @@
+export { ExtensionHost, type LoadedExtension } from './extension-host'
+export { IdeWorkbench } from './workbench/ide-workbench'
+export { EditorArea } from './workbench/editor-area'
+export { IdeI18nProvider, useIdeTranslation } from './i18n/provider'
+export type { IdeHostOptions, NativeBridge } from './services/native-bridge'
+export { createExtensionContext } from './services/create-extension-context'
+export { useWorkbenchStore } from './workbench/workbench-store'

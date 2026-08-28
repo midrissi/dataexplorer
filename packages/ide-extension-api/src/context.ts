@@ -1,0 +1,208 @@
+import type { ComponentType } from 'react'
+import type { Disposable } from './disposable'
+import type { Uri } from './uri'
+
+export interface ExtensionContext {
+  subscriptions: Disposable[]
+  workspace: WorkspaceService
+  window: WindowService
+  commands: CommandsService
+  documents: DocumentService
+  project: ProjectService
+  fs: FileSystemService
+  lsp: LspService
+  debug: DebugService
+  ai: AiService
+}
+
+export interface CommandsService {
+  registerCommand(id: string, handler: (...args: unknown[]) => unknown): Disposable
+  executeCommand(id: string, ...args: unknown[]): Promise<unknown>
+}
+
+export interface WorkspaceService {
+  onDidOpenProject: Event<ProjectInfo>
+  onDidCloseProject: Event<void>
+  getProject(): ProjectInfo | null
+  openProject(projectFilePath: string): Promise<ProjectInfo>
+  closeProject(): Promise<void>
+}
+
+export interface WindowService {
+  showInformationMessage(message: string): void
+  showErrorMessage(message: string): void
+  registerEditorProvider(
+    contributionId: string,
+    component: ComponentType<EditorPaneProps>,
+  ): Disposable
+  registerViewProvider(
+    location: 'sidebar' | 'panel',
+    viewId: string,
+    component: ComponentType<ViewPaneProps>,
+  ): Disposable
+  openEditor(uri: Uri, options?: OpenDocumentOptions): Promise<void>
+  setStatusBarItem(id: string, text: string): Disposable
+  showPanel(id: string): void
+}
+
+export interface OpenDocumentOptions {
+  preview?: boolean
+  selection?: { startLine: number; startColumn: number }
+}
+
+export interface EditorPaneProps {
+  document: EditorDocument
+  onChange: (value: string) => void
+  onSave: () => void | Promise<void>
+}
+
+export interface ViewPaneProps {
+  project: ProjectInfo | null
+}
+
+export interface DocumentService {
+  onDidChange: Event<DocumentChangeEvent>
+  get(uri: Uri): EditorDocument | undefined
+  open(uri: Uri): Promise<EditorDocument>
+  save(uri: Uri): Promise<void>
+  saveAll(): Promise<void>
+  applyEdit(uri: Uri, newContent: string): Promise<void>
+  getActiveDocument(): EditorDocument | undefined
+  setActiveDocument(uri: Uri): void
+}
+
+export interface EditorDocument {
+  uri: Uri
+  languageId: string
+  content: string
+  isDirty: boolean
+  version: number
+}
+
+export interface DocumentChangeEvent {
+  uri: Uri
+  content: string
+  isDirty: boolean
+}
+
+export interface ProjectService {
+  getInfo(): ProjectInfo | null
+  getTree(): ProjectTreeNode[]
+  refresh(): Promise<void>
+  resolveRelativePath(relativePath: string): string | null
+}
+
+export interface ProjectInfo {
+  rootPath: string
+  projectFilePath: string
+  name: string
+  sourcesPath: string
+}
+
+export interface ProjectTreeNode {
+  id: string
+  name: string
+  path: string
+  kind: 'file' | 'directory'
+  children?: ProjectTreeNode[]
+}
+
+export interface FileSystemService {
+  readTextFile(path: string): Promise<string>
+  writeTextFile(path: string, content: string): Promise<void>
+  exists(path: string): Promise<boolean>
+  watch(path: string, callback: (event: FileChangeEvent) => void): Disposable
+}
+
+export type FileChangeType = 'created' | 'changed' | 'deleted'
+
+export interface FileChangeEvent {
+  path: string
+  type: FileChangeType
+}
+
+export interface LspStartOptions {
+  projectFilePath: string
+  tool4dPath?: string
+}
+
+export interface LspSession {
+  sessionId: string
+  port: number
+}
+
+export interface LspDiagnostic {
+  message: string
+  severity: 'error' | 'warning' | 'info' | 'hint'
+  range: {
+    start: { line: number; character: number }
+    end: { line: number; character: number }
+  }
+}
+
+export interface LspService {
+  start(options: LspStartOptions): Promise<LspSession>
+  stop(sessionId: string): Promise<void>
+  sendRequest(sessionId: string, method: string, params?: unknown): Promise<unknown>
+  sendNotification(sessionId: string, method: string, params?: unknown): Promise<void>
+  onNotification(
+    sessionId: string,
+    method: string,
+    handler: (params: unknown) => void,
+  ): Disposable
+  getDiagnostics(uri: Uri): LspDiagnostic[]
+}
+
+export interface DebugLaunchConfig {
+  type: '4d'
+  request: 'launch' | 'attach'
+  name: string
+  project?: string
+  program?: string
+  exec?: string
+  port?: number
+  execArgs?: string[]
+}
+
+export interface DebugAdapterSession {
+  sessionId: string
+  port: number
+}
+
+export interface DebugService {
+  start(config: DebugLaunchConfig): Promise<DebugAdapterSession>
+  stop(sessionId: string): Promise<void>
+  sendRequest(sessionId: string, command: string, arguments_?: unknown): Promise<unknown>
+  onEvent(sessionId: string, handler: (event: unknown) => void): Disposable
+}
+
+export interface CatalogSummary {
+  tables: Array<{ name: string; fields: string[] }>
+}
+
+export interface AiApplyPatchOptions {
+  uri: Uri
+  patch: string
+  preview?: boolean
+}
+
+export interface AiApplyPatchResult {
+  ok: boolean
+  error?: string
+}
+
+export interface AiToolDefinition {
+  name: string
+  description: string
+  parameters: Record<string, unknown>
+  execute: (args: Record<string, unknown>) => Promise<unknown>
+}
+
+export interface AiService {
+  registerTool(tool: AiToolDefinition): Disposable
+  chat(messages: Array<{ role: 'user' | 'assistant' | 'system'; content: string }>): Promise<string>
+  applyPatch(options: AiApplyPatchOptions): Promise<AiApplyPatchResult>
+  getCatalogSummary(): Promise<CatalogSummary | null>
+}
+
+export type Event<T> = (listener: (event: T) => void) => Disposable
