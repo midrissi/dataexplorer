@@ -2,10 +2,12 @@ import type { createUri } from '@4d/ide-extension-api'
 import { Button } from '@4d/ui'
 import { useEffect } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
+import { viewStateKey } from '../lib/editor-groups'
 import type { LspRegistry } from '../services/lsp-registry'
 import { resolveEditorForPath, useWorkbenchStore } from './workbench-store'
 
 export interface EditorAreaProps {
+  groupId?: string
   getDocument: (uri: ReturnType<typeof createUri>) =>
     | {
         content: string
@@ -22,6 +24,7 @@ export interface EditorAreaProps {
 }
 
 export function EditorArea({
+  groupId,
   getDocument,
   documentsRevision: _documentsRevision,
   ensureDocumentOpen,
@@ -30,18 +33,20 @@ export function EditorArea({
   onSaveDocument,
 }: EditorAreaProps) {
   const { t } = useIdeTranslation()
-  const tabs = useWorkbenchStore((s) => s.tabs)
-  const activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
+  const activeGroupId = useWorkbenchStore((s) => s.activeGroupId)
+  const resolvedGroupId = groupId ?? activeGroupId
+  const group = useWorkbenchStore((s) => s.editorGroups.find((g) => g.id === resolvedGroupId))
   const project = useWorkbenchStore((s) => s.project)
   const manifests = useWorkbenchStore((s) => s.manifests)
   const editors = useWorkbenchStore((s) => s.editors)
   const editorViewStates = useWorkbenchStore((s) => s.editorViewStates)
   const setEditorViewState = useWorkbenchStore((s) => s.setEditorViewState)
 
-  const activeTab = tabs.find((tab) => tab.uri.path === activeTabUri) ?? null
+  const activeTab = group?.tabs.find((tab) => tab.uri.path === group.activeTabUri) ?? null
+  const isFocusedGroup = resolvedGroupId === activeGroupId
 
   useEffect(() => {
-    if (!activeTab) return
+    if (!activeTab || !isFocusedGroup) return
     const doc = getDocument(activeTab.uri)
     if (!doc) {
       void ensureDocumentOpen?.(activeTab.uri)
@@ -54,7 +59,9 @@ export function EditorArea({
       isDirty: doc.isDirty,
       version: doc.version,
     })
-  }, [activeTab, getDocument, ensureDocumentOpen, lspRegistry])
+  }, [activeTab, getDocument, ensureDocumentOpen, lspRegistry, isFocusedGroup])
+
+  const stateKey = activeTab ? viewStateKey(resolvedGroupId, activeTab.uri.path) : null
 
   return (
     <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -85,7 +92,7 @@ export function EditorArea({
             const Editor = resolved.component
             return (
               <Editor
-                key={`${activeTab.uri.path}:${resolved.editorId}:${doc.languageId}`}
+                key={`${resolvedGroupId}:${activeTab.uri.path}:${resolved.editorId}:${doc.languageId}`}
                 document={{
                   uri: activeTab.uri,
                   languageId: doc.languageId,
@@ -93,10 +100,13 @@ export function EditorArea({
                   isDirty: doc.isDirty,
                   version: doc.version,
                 }}
+                groupId={resolvedGroupId}
                 onChange={(value) => onChange(activeTab.uri, value)}
                 onSave={() => void onSaveDocument(activeTab.uri)}
-                viewState={editorViewStates[activeTab.uri.path]}
-                onViewStateChange={(state) => setEditorViewState(activeTab.uri.path, state)}
+                viewState={stateKey ? editorViewStates[stateKey] : undefined}
+                onViewStateChange={(state) => {
+                  if (stateKey) setEditorViewState(stateKey, state)
+                }}
               />
             )
           })()
@@ -106,7 +116,7 @@ export function EditorArea({
           </div>
         )}
       </div>
-      {activeTab ? (
+      {activeTab && isFocusedGroup ? (
         <div className="flex h-8 shrink-0 items-center justify-end border-border border-t px-2">
           <Button
             type="button"

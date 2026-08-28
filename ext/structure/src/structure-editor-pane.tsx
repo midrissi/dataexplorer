@@ -323,7 +323,10 @@ export function StructureEditorPane({
         </DialogContent>
       </Dialog>
 
-      <Dialog open={pendingEmptyTrash} onOpenChange={(open) => !open && setPendingEmptyTrash(false)}>
+      <Dialog
+        open={pendingEmptyTrash}
+        onOpenChange={(open) => !open && setPendingEmptyTrash(false)}
+      >
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Empty trash?</DialogTitle>

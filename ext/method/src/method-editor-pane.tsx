@@ -1,4 +1,4 @@
-import type { EditorPaneProps } from '@4d/ide-extension-api'
+import { type EditorPaneProps, monacoModelUri } from '@4d/ide-extension-api'
 import { consumePendingEditorReveal, revealEditorPosition } from '@4d/ide-host'
 import { CodeEditor, type CodeEditorInstance } from '@4d/ui/code-editor'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -12,6 +12,7 @@ export function MethodEditorPane({
   onChange,
   viewState,
   onViewStateChange,
+  groupId,
 }: EditorPaneProps) {
   const [diagnostics, setDiagnostics] = useState<string[]>([])
   const editorRef = useRef<CodeEditorInstance | null>(null)
@@ -65,8 +66,14 @@ export function MethodEditorPane({
       if (saved) editor.restoreViewState(saved)
       editor.onDidChangeCursorSelection(() => schedulePersist(editor))
       editor.onDidScrollChange(() => schedulePersist(editor))
+      // Apply after restoreViewState so go-to-def wins over a stale saved cursor.
       const pending = consumePendingEditorReveal(document.uri.path)
-      if (pending) revealEditorPosition(editor, pending.line, pending.column)
+      if (pending) {
+        // Defer one frame: Monaco may still be laying out the model after mount.
+        requestAnimationFrame(() => {
+          revealEditorPosition(editor, pending.line, pending.column)
+        })
+      }
     },
     [document.uri.path, schedulePersist]
   )
@@ -99,10 +106,9 @@ export function MethodEditorPane({
         <CodeEditor
           value={document.content}
           language="4d"
-          path={
-            document.uri.path.startsWith('/') ? `file://${document.uri.path}` : document.uri.path
-          }
+          path={monacoModelUri(document.uri.path, groupId)}
           wordBasedSuggestions="off"
+          showLineNumbers
           onChange={handleChange}
           onMount={handleMount}
           height="100%"

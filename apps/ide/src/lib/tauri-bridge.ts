@@ -92,6 +92,7 @@ export function createTauriBridge(): NativeBridge & {
         return {
           sessionId: activeLspSession.sessionId,
           port: activeLspSession.port,
+          reused: true,
         }
       }
 

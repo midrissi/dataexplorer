@@ -1,6 +1,5 @@
 import type {
   DocumentChangeEvent,
-  EditorDocument,
   EditorPaneProps,
   ExtensionManifest,
   OpenDocumentOptions,
@@ -11,8 +10,18 @@ import type {
 } from '@4d/ide-extension-api'
 import type { ComponentType } from 'react'
 import { create } from 'zustand'
+import {
+  createEditorGroup,
+  type EditorGroup,
+  equalGroupSizes,
+  findGroup,
+  MAX_EDITOR_GROUPS,
+  normalizeGroupSizes,
+  replaceGroup,
+  resizeGroupSizes,
+  updateTabsInAllGroups,
+} from '../lib/editor-groups'
 import { mergeExpandedPaths, projectRelativePath } from '../lib/explorer-reveal'
-import { matchGlob } from '../lib/match-glob'
 import {
   DEFAULT_WORKBENCH_LAYOUT,
   loadWorkbenchLayout,
@@ -40,11 +49,19 @@ export interface EditorTab {
   isDirty?: boolean
 }
 
+export type { EditorGroup }
+
 export interface WorkbenchState {
   project: ProjectInfo | null
+  /** Editor columns (1–4). Source of truth for open editors. */
+  editorGroups: EditorGroup[]
+  activeGroupId: string
+  /** Relative widths for each group (sum ≈ 1). */
+  editorGroupSizes: number[]
+  /** Active group's tabs (mirrored for existing consumers). */
   tabs: EditorTab[]
   activeTabUri: string | null
-  /** Most-recently-used tab paths (active tab first). */
+  /** Most-recently-used tab paths in the active group (active tab first). */
   tabActivationOrder: string[]
   manifests: ExtensionManifest[]
   editors: Map<string, ComponentType<EditorPaneProps>>
@@ -72,6 +89,8 @@ export interface WorkbenchState {
   projectCloseListeners: Set<() => void>
 }
 
+type GroupScopedOptions = { groupId?: string }
+
 export interface WorkbenchActions {
   registerExtensions: (manifests: ExtensionManifest[]) => void
   registerEditor: (id: string, component: ComponentType<EditorPaneProps>) => void
@@ -86,6 +105,9 @@ export interface WorkbenchActions {
   applyRestoredSession: (session: {
     tabs: EditorTab[]
     activeTabUri: string | null
+    editorGroups?: EditorGroup[]
+    activeGroupId?: string
+    editorGroupSizes?: number[]
     activeSidebarView: string | null
     activeSettingsSection: string | null
     activePanel: string | null
@@ -97,21 +119,28 @@ export interface WorkbenchActions {
   revealInExplorer: (absolutePath: string) => boolean
   clearExplorerReveal: () => void
   setEditorViewState: (path: string, state: unknown) => void
-  openTab: (uri: Uri, languageId: string, options?: OpenDocumentOptions) => void
+  openTab: (
+    uri: Uri,
+    languageId: string,
+    options?: OpenDocumentOptions & GroupScopedOptions
+  ) => void
   setTabEditor: (uri: Uri, editorId: string | null) => void
   updateTabLanguage: (uri: Uri, languageId: string) => void
-  closeTab: (uri: Uri) => void
-  closeOtherTabs: (uri: Uri) => void
-  closeTabsToLeft: (uri: Uri) => void
-  closeAllTabs: () => void
-  closeTabsToRight: (uri: Uri) => void
-  pinTab: (uri: Uri) => void
-  unpinTab: (uri: Uri) => void
-  togglePinTab: (uri: Uri) => void
-  pinAllTabs: () => void
-  unpinAllTabs: () => void
-  moveTab: (fromIndex: number, toIndex: number) => void
-  setActiveTab: (uri: Uri) => void
+  closeTab: (uri: Uri, options?: GroupScopedOptions) => void
+  closeOtherTabs: (uri: Uri, options?: GroupScopedOptions) => void
+  closeTabsToLeft: (uri: Uri, options?: GroupScopedOptions) => void
+  closeAllTabs: (options?: GroupScopedOptions) => void
+  closeTabsToRight: (uri: Uri, options?: GroupScopedOptions) => void
+  pinTab: (uri: Uri, options?: GroupScopedOptions) => void
+  unpinTab: (uri: Uri, options?: GroupScopedOptions) => void
+  togglePinTab: (uri: Uri, options?: GroupScopedOptions) => void
+  pinAllTabs: (options?: GroupScopedOptions) => void
+  unpinAllTabs: (options?: GroupScopedOptions) => void
+  moveTab: (fromIndex: number, toIndex: number, options?: GroupScopedOptions) => void
+  setActiveTab: (uri: Uri, options?: GroupScopedOptions) => void
+  setActiveGroup: (groupId: string) => void
+  splitEditorRight: (options?: GroupScopedOptions) => boolean
+  adjustEditorGroupSize: (leftIndex: number, deltaPx: number, containerWidth: number) => void
   setActiveSidebarView: (id: string) => void
   setActivePanel: (id: string | null) => void
   togglePanel: () => void
@@ -162,11 +191,50 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
 
+function emptyGroupsState() {
+  const group = createEditorGroup({ id: 'eg-main' })
+  return {
+    editorGroups: [group],
+    activeGroupId: group.id,
+    editorGroupSizes: [1],
+    tabs: group.tabs,
+    activeTabUri: group.activeTabUri,
+    tabActivationOrder: group.tabActivationOrder,
+  }
+}
+
+function syncedFromGroups(
+  groups: EditorGroup[],
+  activeGroupId: string,
+  sizes?: number[]
+): Pick<
+  WorkbenchState,
+  | 'editorGroups'
+  | 'activeGroupId'
+  | 'editorGroupSizes'
+  | 'tabs'
+  | 'activeTabUri'
+  | 'tabActivationOrder'
+> {
+  const active = findGroup(groups, activeGroupId) ?? groups[0]!
+  return {
+    editorGroups: groups,
+    activeGroupId: active.id,
+    editorGroupSizes: normalizeGroupSizes(sizes ?? equalGroupSizes(groups.length), groups.length),
+    tabs: active.tabs,
+    activeTabUri: active.activeTabUri,
+    tabActivationOrder: active.tabActivationOrder,
+  }
+}
+
+function resolveGroupId(state: WorkbenchState, groupId?: string): string {
+  if (groupId && findGroup(state.editorGroups, groupId)) return groupId
+  return state.activeGroupId
+}
+
 export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set, get) => ({
   project: null,
-  tabs: [],
-  activeTabUri: null,
-  tabActivationOrder: [],
+  ...emptyGroupsState(),
   manifests: [],
   editors: new Map(),
   sidebarViews: new Map(),
@@ -202,8 +270,8 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     set({
       manifests,
       panelViewTitles,
-      activeSidebarView: sidebar[0] ?? null,
-      activeSettingsSection: settingsSections[0]?.id ?? null,
+      activeSidebarView: get().activeSidebarView ?? sidebar[0] ?? null,
+      activeSettingsSection: get().activeSettingsSection ?? settingsSections[0]?.id ?? null,
     })
   },
 
@@ -224,11 +292,11 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       const sidebarViews = new Map(get().sidebarViews)
       sidebarViews.set(id, component)
       set({ sidebarViews, activeSidebarView: get().activeSidebarView ?? id })
-    } else {
-      const panelViews = new Map(get().panelViews)
-      panelViews.set(id, component)
-      set({ panelViews })
+      return
     }
+    const panelViews = new Map(get().panelViews)
+    panelViews.set(id, component)
+    set({ panelViews })
   },
 
   unregisterView: (location, id) => {
@@ -236,11 +304,11 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       const sidebarViews = new Map(get().sidebarViews)
       sidebarViews.delete(id)
       set({ sidebarViews })
-    } else {
-      const panelViews = new Map(get().panelViews)
-      panelViews.delete(id)
-      set({ panelViews })
+      return
     }
+    const panelViews = new Map(get().panelViews)
+    panelViews.delete(id)
+    set({ panelViews })
   },
 
   setProject: (project, options) => {
@@ -249,9 +317,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       project,
       ...(clearTabs
         ? {
-            tabs: [],
-            activeTabUri: null,
-            tabActivationOrder: [],
+            ...emptyGroupsState(),
             editorViewStates: {},
             explorerExpandedPaths: [],
             explorerRevealedPath: null,
@@ -266,17 +332,33 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   },
 
   applyRestoredSession: (session) => {
-    const tabActivationOrder =
-      session.activeTabUri !== null
-        ? updateTabActivationOrder(
-            session.tabs.map((tab) => tab.uri.path),
-            session.activeTabUri
-          )
-        : session.tabs.map((tab) => tab.uri.path)
+    let groups = session.editorGroups
+    let activeGroupId = session.activeGroupId
+    let sizes = session.editorGroupSizes
+
+    if (!groups?.length) {
+      const group = createEditorGroup({
+        id: 'eg-main',
+        tabs: session.tabs,
+        activeTabUri: session.activeTabUri,
+        tabActivationOrder:
+          session.activeTabUri !== null
+            ? updateTabActivationOrder(
+                session.tabs.map((tab) => tab.uri.path),
+                session.activeTabUri
+              )
+            : session.tabs.map((tab) => tab.uri.path),
+      })
+      groups = [group]
+      activeGroupId = group.id
+      sizes = [1]
+    }
+
+    const resolvedActive =
+      activeGroupId && findGroup(groups, activeGroupId) ? activeGroupId : groups[0]?.id
+
     set({
-      tabs: session.tabs,
-      activeTabUri: session.activeTabUri,
-      tabActivationOrder,
+      ...syncedFromGroups(groups, resolvedActive, sizes),
       activeSidebarView: session.activeSidebarView,
       activeSettingsSection: session.activeSettingsSection,
       activePanel: session.activePanel,
@@ -318,13 +400,17 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   },
 
   openTab: (uri, languageId, options) => {
-    const { tabs: currentTabs, tabActivationOrder } = get()
-    const existingIndex = currentTabs.findIndex((tab) => tab.uri.path === uri.path)
+    const state = get()
+    const groupId = resolveGroupId(state, options?.groupId)
+    const group = findGroup(state.editorGroups, groupId)
+    if (!group) return
+
+    const existingIndex = group.tabs.findIndex((tab) => tab.uri.path === uri.path)
     const editorId = options?.editorId
 
     let tabs: EditorTab[]
     if (existingIndex >= 0) {
-      tabs = currentTabs.map((tab, index) =>
+      tabs = group.tabs.map((tab, index) =>
         index === existingIndex
           ? {
               ...tab,
@@ -334,7 +420,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
           : tab
       )
     } else {
-      tabs = insertTabAfterPinned(currentTabs, {
+      tabs = insertTabAfterPinned(group.tabs, {
         uri,
         languageId,
         label: fileName(uri.path),
@@ -343,134 +429,330 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       })
     }
 
-    set({
+    const nextGroup: EditorGroup = {
+      ...group,
       tabs,
       activeTabUri: uri.path,
-      tabActivationOrder: updateTabActivationOrder(tabActivationOrder, uri.path),
-    })
+      tabActivationOrder: updateTabActivationOrder(group.tabActivationOrder, uri.path),
+    }
+
+    set(
+      syncedFromGroups(
+        replaceGroup(state.editorGroups, groupId, nextGroup),
+        groupId,
+        state.editorGroupSizes
+      )
+    )
   },
 
   setTabEditor: (uri, editorId) => {
     set({
-      tabs: get().tabs.map((tab) => (tab.uri.path === uri.path ? { ...tab, editorId } : tab)),
+      ...syncedFromGroups(
+        updateTabsInAllGroups(get().editorGroups, uri.path, (tab) => ({ ...tab, editorId })),
+        get().activeGroupId,
+        get().editorGroupSizes
+      ),
     })
   },
 
   updateTabLanguage: (uri, languageId) => {
     set({
-      tabs: get().tabs.map((tab) => (tab.uri.path === uri.path ? { ...tab, languageId } : tab)),
+      ...syncedFromGroups(
+        updateTabsInAllGroups(get().editorGroups, uri.path, (tab) => ({ ...tab, languageId })),
+        get().activeGroupId,
+        get().editorGroupSizes
+      ),
     })
   },
 
-  closeTab: (uri) => {
-    const { tabs, activeTabUri, tabActivationOrder } = get()
-    const tabIndex = tabs.findIndex((tab) => tab.uri.path === uri.path)
-    const tab = tabs[tabIndex]
+  closeTab: (uri, options) => {
+    const state = get()
+    const groupId = resolveGroupId(state, options?.groupId)
+    const group = findGroup(state.editorGroups, groupId)
+    if (!group) return
+    const tabIndex = group.tabs.findIndex((tab) => tab.uri.path === uri.path)
+    const tab = group.tabs[tabIndex]
     if (!tab || tab.isPinned) return
 
-    const remainingTabs = tabs.filter((item) => item.uri.path !== uri.path)
-    set({
+    const remainingTabs = group.tabs.filter((item) => item.uri.path !== uri.path)
+    let groups = replaceGroup(state.editorGroups, groupId, {
+      ...group,
       tabs: remainingTabs,
       activeTabUri: resolveActiveTabAfterClose({
-        activeTabUri,
+        activeTabUri: group.activeTabUri,
         closedPath: uri.path,
         closedIndex: tabIndex,
         remainingTabs,
-        tabActivationOrder,
+        tabActivationOrder: group.tabActivationOrder,
       }),
-      tabActivationOrder: tabActivationOrder.filter((path) => path !== uri.path),
+      tabActivationOrder: group.tabActivationOrder.filter((path) => path !== uri.path),
     })
+
+    let activeGroupId = groupId
+    let sizes = state.editorGroupSizes
+
+    const emptied = findGroup(groups, groupId)
+    if (emptied && emptied.tabs.length === 0 && groups.length > 1) {
+      const index = groups.findIndex((g) => g.id === groupId)
+      groups = groups.filter((g) => g.id !== groupId)
+      sizes = equalGroupSizes(groups.length)
+      activeGroupId = groups[Math.max(0, index - 1)]?.id ?? groups[0]?.id
+    }
+
+    set(syncedFromGroups(groups, activeGroupId, sizes))
   },
 
-  closeOtherTabs: (uri) => {
-    const { tabs, activeTabUri } = get()
-    const remainingTabs = tabs.filter((tab) => tab.uri.path === uri.path || tab.isPinned)
-    set({
+  closeOtherTabs: (uri, options) => {
+    const state = get()
+    const groupId = resolveGroupId(state, options?.groupId)
+    const group = findGroup(state.editorGroups, groupId)
+    if (!group) return
+    const remainingTabs = group.tabs.filter((tab) => tab.uri.path === uri.path || tab.isPinned)
+    set(
+      syncedFromGroups(
+        replaceGroup(state.editorGroups, groupId, {
+          ...group,
+          tabs: remainingTabs,
+          activeTabUri: resolveActiveTabAfterBulkClose({
+            activeTabUri: group.activeTabUri,
+            remainingTabs,
+            fallbackPath: uri.path,
+          }),
+        }),
+        groupId,
+        state.editorGroupSizes
+      )
+    )
+  },
+
+  closeTabsToLeft: (uri, options) => {
+    const state = get()
+    const groupId = resolveGroupId(state, options?.groupId)
+    const group = findGroup(state.editorGroups, groupId)
+    if (!group) return
+    const tabIndex = group.tabs.findIndex((tab) => tab.uri.path === uri.path)
+    if (tabIndex < 0) return
+    const remainingTabs = group.tabs.filter((tab, index) => index >= tabIndex || tab.isPinned)
+    set(
+      syncedFromGroups(
+        replaceGroup(state.editorGroups, groupId, {
+          ...group,
+          tabs: remainingTabs,
+          activeTabUri: resolveActiveTabAfterBulkClose({
+            activeTabUri: group.activeTabUri,
+            remainingTabs,
+          }),
+        }),
+        groupId,
+        state.editorGroupSizes
+      )
+    )
+  },
+
+  closeAllTabs: (options) => {
+    const state = get()
+    const groupId = resolveGroupId(state, options?.groupId)
+    const group = findGroup(state.editorGroups, groupId)
+    if (!group) return
+    const remainingTabs = group.tabs.filter((tab) => tab.isPinned)
+    let groups = replaceGroup(state.editorGroups, groupId, {
+      ...group,
       tabs: remainingTabs,
       activeTabUri: resolveActiveTabAfterBulkClose({
-        activeTabUri,
+        activeTabUri: group.activeTabUri,
         remainingTabs,
-        fallbackPath: uri.path,
       }),
     })
+    let activeGroupId = groupId
+    let sizes = state.editorGroupSizes
+    const emptied = findGroup(groups, groupId)
+    if (emptied && emptied.tabs.length === 0 && groups.length > 1) {
+      const index = groups.findIndex((g) => g.id === groupId)
+      groups = groups.filter((g) => g.id !== groupId)
+      sizes = equalGroupSizes(groups.length)
+      activeGroupId = groups[Math.max(0, index - 1)]?.id ?? groups[0]?.id
+    }
+    set(syncedFromGroups(groups, activeGroupId, sizes))
   },
 
-  closeTabsToLeft: (uri) => {
-    const { tabs, activeTabUri } = get()
-    const tabIndex = tabs.findIndex((tab) => tab.uri.path === uri.path)
+  closeTabsToRight: (uri, options) => {
+    const state = get()
+    const groupId = resolveGroupId(state, options?.groupId)
+    const group = findGroup(state.editorGroups, groupId)
+    if (!group) return
+    const tabIndex = group.tabs.findIndex((tab) => tab.uri.path === uri.path)
     if (tabIndex < 0) return
-    const remainingTabs = tabs.filter((tab, index) => index >= tabIndex || tab.isPinned)
-    set({
-      tabs: remainingTabs,
-      activeTabUri: resolveActiveTabAfterBulkClose({ activeTabUri, remainingTabs }),
-    })
+    const remainingTabs = group.tabs.filter((tab, index) => index <= tabIndex || tab.isPinned)
+    set(
+      syncedFromGroups(
+        replaceGroup(state.editorGroups, groupId, {
+          ...group,
+          tabs: remainingTabs,
+          activeTabUri: resolveActiveTabAfterBulkClose({
+            activeTabUri: group.activeTabUri,
+            remainingTabs,
+            fallbackPath: uri.path,
+          }),
+        }),
+        groupId,
+        state.editorGroupSizes
+      )
+    )
   },
 
-  closeAllTabs: () => {
-    const { tabs, activeTabUri } = get()
-    const remainingTabs = tabs.filter((tab) => tab.isPinned)
-    set({
-      tabs: remainingTabs,
-      activeTabUri: resolveActiveTabAfterBulkClose({ activeTabUri, remainingTabs }),
-    })
-  },
-
-  closeTabsToRight: (uri) => {
-    const { tabs, activeTabUri } = get()
-    const tabIndex = tabs.findIndex((tab) => tab.uri.path === uri.path)
+  pinTab: (uri, options) => {
+    const state = get()
+    const groupId = resolveGroupId(state, options?.groupId)
+    const group = findGroup(state.editorGroups, groupId)
+    if (!group) return
+    const tabIndex = group.tabs.findIndex((tab) => tab.uri.path === uri.path)
     if (tabIndex < 0) return
-    const remainingTabs = tabs.filter((tab, index) => index <= tabIndex || tab.isPinned)
-    set({
-      tabs: remainingTabs,
-      activeTabUri: resolveActiveTabAfterBulkClose({
-        activeTabUri,
-        remainingTabs,
-        fallbackPath: uri.path,
-      }),
-    })
+    set(
+      syncedFromGroups(
+        replaceGroup(state.editorGroups, groupId, {
+          ...group,
+          tabs: pinTabAtIndex(group.tabs, tabIndex),
+        }),
+        groupId,
+        state.editorGroupSizes
+      )
+    )
   },
 
-  pinTab: (uri) => {
-    const tabIndex = get().tabs.findIndex((tab) => tab.uri.path === uri.path)
+  unpinTab: (uri, options) => {
+    const state = get()
+    const groupId = resolveGroupId(state, options?.groupId)
+    const group = findGroup(state.editorGroups, groupId)
+    if (!group) return
+    const tabIndex = group.tabs.findIndex((tab) => tab.uri.path === uri.path)
     if (tabIndex < 0) return
-    set({ tabs: pinTabAtIndex(get().tabs, tabIndex) })
+    set(
+      syncedFromGroups(
+        replaceGroup(state.editorGroups, groupId, {
+          ...group,
+          tabs: unpinTabAtIndex(group.tabs, tabIndex),
+        }),
+        groupId,
+        state.editorGroupSizes
+      )
+    )
   },
 
-  unpinTab: (uri) => {
-    const tabIndex = get().tabs.findIndex((tab) => tab.uri.path === uri.path)
-    if (tabIndex < 0) return
-    set({ tabs: unpinTabAtIndex(get().tabs, tabIndex) })
-  },
-
-  togglePinTab: (uri) => {
-    const tab = get().tabs.find((item) => item.uri.path === uri.path)
+  togglePinTab: (uri, options) => {
+    const state = get()
+    const groupId = resolveGroupId(state, options?.groupId)
+    const group = findGroup(state.editorGroups, groupId)
+    const tab = group?.tabs.find((item) => item.uri.path === uri.path)
     if (!tab) return
-    if (tab.isPinned) get().unpinTab(uri)
-    else get().pinTab(uri)
+    if (tab.isPinned) get().unpinTab(uri, { groupId })
+    else get().pinTab(uri, { groupId })
   },
 
-  pinAllTabs: () => {
-    set({
-      tabs: get().tabs.map((tab) => ({ ...tab, isPinned: true })),
-    })
+  pinAllTabs: (options) => {
+    const state = get()
+    const groupId = resolveGroupId(state, options?.groupId)
+    const group = findGroup(state.editorGroups, groupId)
+    if (!group) return
+    set(
+      syncedFromGroups(
+        replaceGroup(state.editorGroups, groupId, {
+          ...group,
+          tabs: group.tabs.map((tab) => ({ ...tab, isPinned: true })),
+        }),
+        groupId,
+        state.editorGroupSizes
+      )
+    )
   },
 
-  unpinAllTabs: () => {
-    set({
-      tabs: get().tabs.map((tab) => ({ ...tab, isPinned: false })),
-    })
+  unpinAllTabs: (options) => {
+    const state = get()
+    const groupId = resolveGroupId(state, options?.groupId)
+    const group = findGroup(state.editorGroups, groupId)
+    if (!group) return
+    set(
+      syncedFromGroups(
+        replaceGroup(state.editorGroups, groupId, {
+          ...group,
+          tabs: group.tabs.map((tab) => ({ ...tab, isPinned: false })),
+        }),
+        groupId,
+        state.editorGroupSizes
+      )
+    )
   },
 
-  moveTab: (fromIndex, toIndex) => {
-    const nextTabs = moveTabInList(get().tabs, fromIndex, toIndex)
-    if (nextTabs) set({ tabs: nextTabs })
+  moveTab: (fromIndex, toIndex, options) => {
+    const state = get()
+    const groupId = resolveGroupId(state, options?.groupId)
+    const group = findGroup(state.editorGroups, groupId)
+    if (!group) return
+    const nextTabs = moveTabInList(group.tabs, fromIndex, toIndex)
+    if (!nextTabs) return
+    set(
+      syncedFromGroups(
+        replaceGroup(state.editorGroups, groupId, { ...group, tabs: nextTabs }),
+        groupId,
+        state.editorGroupSizes
+      )
+    )
   },
 
-  setActiveTab: (uri) => {
-    set({
-      activeTabUri: uri.path,
-      tabActivationOrder: updateTabActivationOrder(get().tabActivationOrder, uri.path),
-    })
+  setActiveTab: (uri, options) => {
+    const state = get()
+    const groupId = resolveGroupId(state, options?.groupId)
+    const group = findGroup(state.editorGroups, groupId)
+    if (!group?.tabs.some((tab) => tab.uri.path === uri.path)) return
+    set(
+      syncedFromGroups(
+        replaceGroup(state.editorGroups, groupId, {
+          ...group,
+          activeTabUri: uri.path,
+          tabActivationOrder: updateTabActivationOrder(group.tabActivationOrder, uri.path),
+        }),
+        groupId,
+        state.editorGroupSizes
+      )
+    )
+  },
+
+  setActiveGroup: (groupId) => {
+    const state = get()
+    if (!findGroup(state.editorGroups, groupId)) return
+    set(syncedFromGroups(state.editorGroups, groupId, state.editorGroupSizes))
+  },
+
+  splitEditorRight: (options) => {
+    const state = get()
+    if (state.editorGroups.length >= MAX_EDITOR_GROUPS) return false
+    const groupId = resolveGroupId(state, options?.groupId)
+    const group = findGroup(state.editorGroups, groupId)
+    if (!group) return false
+    const activeTab = group.tabs.find((tab) => tab.uri.path === group.activeTabUri)
+    const newGroup = createEditorGroup(
+      activeTab
+        ? {
+            tabs: [{ ...activeTab }],
+            activeTabUri: activeTab.uri.path,
+            tabActivationOrder: [activeTab.uri.path],
+          }
+        : undefined
+    )
+    const index = state.editorGroups.findIndex((g) => g.id === groupId)
+    const groups = [
+      ...state.editorGroups.slice(0, index + 1),
+      newGroup,
+      ...state.editorGroups.slice(index + 1),
+    ]
+    set(syncedFromGroups(groups, newGroup.id, equalGroupSizes(groups.length)))
+    return true
+  },
+
+  adjustEditorGroupSize: (leftIndex, deltaPx, containerWidth) => {
+    if (containerWidth <= 0) return
+    const state = get()
+    const sizes = resizeGroupSizes(state.editorGroupSizes, leftIndex, deltaPx / containerWidth)
+    set({ editorGroupSizes: sizes })
   },
 
   setActiveSidebarView: (id) => {
@@ -586,17 +868,20 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
 
   onDocumentChange: (event) => {
     const path = event.uri.path
-    const tabs = get().tabs
-    const tabIndex = tabs.findIndex((tab) => tab.uri.path === path)
-    if (tabIndex >= 0) {
-      const tab = tabs[tabIndex]
-      if (tab.isDirty !== event.isDirty) {
-        set({
-          tabs: tabs.map((item, index) =>
-            index === tabIndex ? { ...item, isDirty: event.isDirty } : item
-          ),
-        })
-      }
+    const groups = get().editorGroups
+    let changed = false
+    const nextGroups = groups.map((group) => {
+      let groupChanged = false
+      const tabs = group.tabs.map((tab) => {
+        if (tab.uri.path !== path || tab.isDirty === event.isDirty) return tab
+        groupChanged = true
+        changed = true
+        return { ...tab, isDirty: event.isDirty }
+      })
+      return groupChanged ? { ...group, tabs } : group
+    })
+    if (changed) {
+      set(syncedFromGroups(nextGroups, get().activeGroupId, get().editorGroupSizes))
     }
     for (const listener of get().documentListeners) listener(event)
   },
@@ -639,5 +924,4 @@ export function resolveEditorForPath(
   return { editorId: resolved.editorId, component: resolved.component }
 }
 
-export type { EditorDocument }
-export { matchGlob }
+export { collectUniqueTabs, MAX_EDITOR_GROUPS, viewStateKey } from '../lib/editor-groups'

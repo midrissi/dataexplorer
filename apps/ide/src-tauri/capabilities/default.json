@@ -6,6 +6,7 @@
     "core:default",
     "core:window:allow-show",
     "core:window:allow-set-focus",
+    "core:window:allow-start-dragging",
     "window-state:default",
     "dialog:default",
     "fs:default",
@@ -23,6 +24,7 @@
     "allow-dap-start",
     "allow-dap-stop",
     "allow-dap-send",
-    "allow-ai-chat"
+    "allow-ai-chat",
+    "allow-take-opened-project-paths"
   ]
 }

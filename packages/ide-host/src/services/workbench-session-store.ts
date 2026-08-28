@@ -1,8 +1,9 @@
 import { createUri } from '@4d/ide-extension-api'
 import type { DocumentManager } from '@4d/ide-project'
+import { collectUniqueTabs, createEditorGroup, type EditorGroup } from '../lib/editor-groups'
 import type { EditorTab, WorkbenchStore } from '../workbench/workbench-store'
 
-const SESSION_VERSION = 2 as const
+const SESSION_VERSION = 3 as const
 const STORAGE_PREFIX = '4d-ide:project-session:'
 
 export interface PersistedEditorTab {
@@ -14,6 +15,12 @@ export interface PersistedEditorTab {
   isDirty?: boolean
 }
 
+export interface PersistedEditorGroup {
+  id: string
+  tabs: PersistedEditorTab[]
+  activeTabPath: string | null
+}
+
 export interface PersistedDocumentSnapshot {
   content: string
   isDirty: boolean
@@ -21,9 +28,12 @@ export interface PersistedDocumentSnapshot {
 }
 
 export interface ProjectSessionSnapshot {
-  version: typeof SESSION_VERSION | 1
+  version: typeof SESSION_VERSION | 1 | 2
   tabs: PersistedEditorTab[]
   activeTabPath: string | null
+  editorGroups?: PersistedEditorGroup[]
+  activeGroupId?: string
+  editorGroupSizes?: number[]
   activeSidebarView: string | null
   activeSettingsSection: string | null
   activePanel: string | null
@@ -39,13 +49,24 @@ function sessionStorageKey(projectFilePath: string): string {
   return `${STORAGE_PREFIX}${projectFilePath}`
 }
 
+function toPersistedTab(tab: EditorTab): PersistedEditorTab {
+  return {
+    path: tab.uri.path,
+    languageId: tab.languageId,
+    label: tab.label,
+    editorId: tab.editorId ?? null,
+    isPinned: tab.isPinned,
+    isDirty: tab.isDirty,
+  }
+}
+
 export function loadProjectSession(projectFilePath: string): ProjectSessionSnapshot | null {
   try {
     const raw = localStorage.getItem(sessionStorageKey(projectFilePath))
     if (!raw) return null
     const parsed = JSON.parse(raw) as ProjectSessionSnapshot
     if (
-      (parsed.version !== 1 && parsed.version !== SESSION_VERSION) ||
+      (parsed.version !== 1 && parsed.version !== 2 && parsed.version !== SESSION_VERSION) ||
       !Array.isArray(parsed.tabs)
     ) {
       return null
@@ -77,13 +98,20 @@ export function captureProjectSession(
   const state = store.getState()
   if (!state.project) return null
 
-  const openPaths = new Set(state.tabs.map((tab) => tab.uri.path))
+  const uniqueTabs =
+    state.editorGroups && state.editorGroups.length > 0
+      ? collectUniqueTabs(state.editorGroups)
+      : state.tabs
+  const openPaths = new Set(uniqueTabs.map((tab) => tab.uri.path))
   const editorViewStates = Object.fromEntries(
-    Object.entries(state.editorViewStates).filter(([path]) => openPaths.has(path))
+    Object.entries(state.editorViewStates).filter(([key]) => {
+      const path = key.includes('::') ? key.slice(key.indexOf('::') + 2) : key
+      return openPaths.has(path)
+    })
   )
 
   const documents: Record<string, PersistedDocumentSnapshot> = {}
-  for (const tab of state.tabs) {
+  for (const tab of uniqueTabs) {
     const doc = documentManager.get(createUri(tab.uri.path))
     if (doc?.isDirty) {
       documents[tab.uri.path] = {
@@ -96,15 +124,15 @@ export function captureProjectSession(
 
   return {
     version: SESSION_VERSION,
-    tabs: state.tabs.map((tab) => ({
-      path: tab.uri.path,
-      languageId: tab.languageId,
-      label: tab.label,
-      editorId: tab.editorId ?? null,
-      isPinned: tab.isPinned,
-      isDirty: tab.isDirty ?? documents[tab.uri.path]?.isDirty ?? false,
-    })),
+    tabs: uniqueTabs.map(toPersistedTab),
     activeTabPath: state.activeTabUri,
+    editorGroups: (state.editorGroups ?? []).map((group) => ({
+      id: group.id,
+      tabs: group.tabs.map(toPersistedTab),
+      activeTabPath: group.activeTabUri,
+    })),
+    activeGroupId: state.activeGroupId,
+    editorGroupSizes: state.editorGroupSizes,
     activeSidebarView: state.activeSidebarView,
     activeSettingsSection: state.activeSettingsSection,
     activePanel: state.activePanel,
@@ -133,11 +161,13 @@ export async function restoreProjectSession(
     bridge: { exists(path: string): Promise<boolean> }
   }
 ): Promise<void> {
-  const restoredTabs: EditorTab[] = []
+  const tabByPath = new Map<string, EditorTab>()
 
-  for (const tab of snapshot.tabs) {
+  async function materializeTab(tab: PersistedEditorTab): Promise<EditorTab | null> {
+    const cached = tabByPath.get(tab.path)
+    if (cached) return cached
     const exists = await options.bridge.exists(tab.path)
-    if (!exists) continue
+    if (!exists) return null
     const uri = createUri(tab.path)
     await options.documentManager.open(uri, { languageId: tab.languageId })
 
@@ -146,16 +176,47 @@ export async function restoreProjectSession(
       options.documentManager.applySessionSnapshot(uri, savedDoc)
     }
 
-    restoredTabs.push({
+    const restored: EditorTab = {
       uri,
       languageId: tab.languageId,
       label: tab.label,
       editorId: tab.editorId ?? null,
       isPinned: tab.isPinned,
       isDirty: savedDoc?.isDirty ?? tab.isDirty ?? false,
-    })
+    }
+    tabByPath.set(tab.path, restored)
+    return restored
   }
 
+  for (const tab of snapshot.tabs) {
+    await materializeTab(tab)
+  }
+
+  let restoredGroups: EditorGroup[] | undefined
+  if (snapshot.editorGroups?.length) {
+    restoredGroups = []
+    for (const group of snapshot.editorGroups) {
+      const tabs: EditorTab[] = []
+      for (const tab of group.tabs) {
+        const restored = await materializeTab(tab)
+        if (restored) tabs.push(restored)
+      }
+      if (tabs.length === 0 && snapshot.editorGroups.length > 1) continue
+      restoredGroups.push(
+        createEditorGroup({
+          id: group.id,
+          tabs,
+          activeTabUri:
+            group.activeTabPath && tabs.some((tab) => tab.uri.path === group.activeTabPath)
+              ? group.activeTabPath
+              : (tabs[0]?.uri.path ?? null),
+        })
+      )
+    }
+    if (restoredGroups.length === 0) restoredGroups = undefined
+  }
+
+  const restoredTabs = [...tabByPath.values()]
   const activeTabPath =
     snapshot.activeTabPath && restoredTabs.some((tab) => tab.uri.path === snapshot.activeTabPath)
       ? snapshot.activeTabPath
@@ -181,6 +242,9 @@ export async function restoreProjectSession(
   options.store.getState().applyRestoredSession({
     tabs: restoredTabs,
     activeTabUri: activeTabPath,
+    editorGroups: restoredGroups,
+    activeGroupId: snapshot.activeGroupId,
+    editorGroupSizes: snapshot.editorGroupSizes,
     activeSidebarView,
     activeSettingsSection,
     activePanel,

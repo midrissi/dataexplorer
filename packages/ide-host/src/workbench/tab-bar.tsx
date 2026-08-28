@@ -13,7 +13,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@4d/ui'
-import { Check, FolderTree, Pin, X } from 'lucide-react'
+import { Check, Columns2, FolderTree, Pin, X } from 'lucide-react'
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import { listEditorsForFile, listLanguages } from '../services/editor-registry'
@@ -22,6 +22,7 @@ import { ExplorerFileIcon } from './explorer-file-icon'
 import { type EditorTab, useWorkbenchStore } from './workbench-store'
 
 export interface TabBarProps {
+  groupId?: string
   getDocument?: (uri: ReturnType<typeof createUri>) => { isDirty: boolean } | undefined
 }
 
@@ -50,12 +51,16 @@ function tabRelativePath(
   return tab.label
 }
 
-export function TabBar({ getDocument }: TabBarProps) {
+export function TabBar({ groupId, getDocument }: TabBarProps) {
   const { t } = useIdeTranslation()
   const project = useWorkbenchStore((s) => s.project)
-  const tabs = useWorkbenchStore((s) => s.tabs)
-  const activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
+  const activeGroupId = useWorkbenchStore((s) => s.activeGroupId)
+  const resolvedGroupId = groupId ?? activeGroupId
+  const group = useWorkbenchStore((s) => s.editorGroups.find((g) => g.id === resolvedGroupId))
+  const tabs = group?.tabs ?? []
+  const activeTabUri = group?.activeTabUri ?? null
   const setActiveTab = useWorkbenchStore((s) => s.setActiveTab)
+  const setActiveGroup = useWorkbenchStore((s) => s.setActiveGroup)
   const closeTab = useWorkbenchStore((s) => s.closeTab)
   const closeOtherTabs = useWorkbenchStore((s) => s.closeOtherTabs)
   const closeTabsToLeft = useWorkbenchStore((s) => s.closeTabsToLeft)
@@ -65,9 +70,18 @@ export function TabBar({ getDocument }: TabBarProps) {
   const pinAllTabs = useWorkbenchStore((s) => s.pinAllTabs)
   const unpinAllTabs = useWorkbenchStore((s) => s.unpinAllTabs)
   const moveTab = useWorkbenchStore((s) => s.moveTab)
+  const splitEditorRight = useWorkbenchStore((s) => s.splitEditorRight)
+  const editorGroupCount = useWorkbenchStore((s) => s.editorGroups.length)
   const manifests = useWorkbenchStore((s) => s.manifests)
   const editors = useWorkbenchStore((s) => s.editors)
   const executeCommand = useWorkbenchStore((s) => s.executeCommand)
+
+  const scope = useMemo(() => ({ groupId: resolvedGroupId }), [resolvedGroupId])
+
+  const focusGroup = useCallback(
+    () => setActiveGroup(resolvedGroupId),
+    [resolvedGroupId, setActiveGroup]
+  )
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const tabRefs = useRef<Map<string, HTMLDivElement>>(new Map())
@@ -156,7 +170,7 @@ export function TabBar({ getDocument }: TabBarProps) {
           toIndex !== null &&
           fromIndex !== toIndex
         ) {
-          moveTab(fromIndex, toIndex)
+          moveTab(fromIndex, toIndex, scope)
         }
 
         setDraggedTabPath(null)
@@ -171,7 +185,7 @@ export function TabBar({ getDocument }: TabBarProps) {
       document.addEventListener('mousemove', handleMouseMove)
       document.addEventListener('mouseup', handleMouseUp)
     },
-    [moveTab, tabs]
+    [moveTab, tabs, scope]
   )
 
   const contextMenuTab = contextMenuTabPath
@@ -236,16 +250,17 @@ export function TabBar({ getDocument }: TabBarProps) {
                           onMouseDown={(event) => handleMouseDown(event, tab, index)}
                           onClick={() => {
                             if (isDraggingRef.current) return
-                            setActiveTab(tab.uri)
+                            setActiveTab(tab.uri, scope)
                           }}
                           onKeyDown={(event) => {
                             activateTabFromKeyboard(event, () => {
                               if (isDraggingRef.current) return
-                              setActiveTab(tab.uri)
+                              setActiveTab(tab.uri, scope)
                             })
                           }}
                           onContextMenu={(event) => {
                             event.preventDefault()
+                            focusGroup()
                             openContextMenu(tab, event.clientX, event.clientY)
                           }}
                           className={cn(
@@ -299,16 +314,17 @@ export function TabBar({ getDocument }: TabBarProps) {
                   onMouseDown={(event) => handleMouseDown(event, tab, index)}
                   onClick={() => {
                     if (isDraggingRef.current) return
-                    setActiveTab(tab.uri)
+                    setActiveTab(tab.uri, scope)
                   }}
                   onKeyDown={(event) => {
                     activateTabFromKeyboard(event, () => {
                       if (isDraggingRef.current) return
-                      setActiveTab(tab.uri)
+                      setActiveTab(tab.uri, scope)
                     })
                   }}
                   onContextMenu={(event) => {
                     event.preventDefault()
+                    focusGroup()
                     openContextMenu(tab, event.clientX, event.clientY)
                   }}
                   className={cn(
@@ -325,7 +341,7 @@ export function TabBar({ getDocument }: TabBarProps) {
                     onMouseDown={(event) => {
                       if (event.button === 1) {
                         event.preventDefault()
-                        closeTab(tab.uri)
+                        closeTab(tab.uri, scope)
                       }
                     }}
                   >
@@ -344,7 +360,7 @@ export function TabBar({ getDocument }: TabBarProps) {
                     aria-label={t('workbench.closeTab')}
                     onClick={(event) => {
                       event.stopPropagation()
-                      closeTab(tab.uri)
+                      closeTab(tab.uri, scope)
                     }}
                   >
                     <X className="size-3" />
@@ -380,7 +396,7 @@ export function TabBar({ getDocument }: TabBarProps) {
               <DropdownMenuItem
                 className="flex items-center gap-2"
                 onClick={() => {
-                  togglePinTab(contextMenuTab.uri)
+                  togglePinTab(contextMenuTab.uri, scope)
                   closeContextMenu()
                 }}
               >
@@ -391,7 +407,7 @@ export function TabBar({ getDocument }: TabBarProps) {
                 <DropdownMenuItem
                   className="flex items-center gap-2"
                   onClick={() => {
-                    pinAllTabs()
+                    pinAllTabs(scope)
                     closeContextMenu()
                   }}
                 >
@@ -403,7 +419,7 @@ export function TabBar({ getDocument }: TabBarProps) {
                 <DropdownMenuItem
                   className="flex items-center gap-2"
                   onClick={() => {
-                    unpinAllTabs()
+                    unpinAllTabs(scope)
                     closeContextMenu()
                   }}
                 >
@@ -411,6 +427,17 @@ export function TabBar({ getDocument }: TabBarProps) {
                   {t('workbench.unpinAllTabs')}
                 </DropdownMenuItem>
               ) : null}
+              <DropdownMenuItem
+                className="flex items-center gap-2"
+                disabled={editorGroupCount >= 4}
+                onClick={() => {
+                  splitEditorRight(scope)
+                  closeContextMenu()
+                }}
+              >
+                <Columns2 className="size-4 shrink-0" />
+                {t('workbench.splitEditorRight')}
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>{t('workbench.reopenWith')}</DropdownMenuSubTrigger>
@@ -534,7 +561,7 @@ export function TabBar({ getDocument }: TabBarProps) {
                 <DropdownMenuItem
                   className="flex items-center gap-2"
                   onClick={() => {
-                    closeTab(contextMenuTab.uri)
+                    closeTab(contextMenuTab.uri, scope)
                     closeContextMenu()
                   }}
                 >
@@ -544,7 +571,7 @@ export function TabBar({ getDocument }: TabBarProps) {
               ) : null}
               <DropdownMenuItem
                 onClick={() => {
-                  closeOtherTabs(contextMenuTab.uri)
+                  closeOtherTabs(contextMenuTab.uri, scope)
                   closeContextMenu()
                 }}
               >
@@ -552,7 +579,7 @@ export function TabBar({ getDocument }: TabBarProps) {
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => {
-                  closeTabsToRight(contextMenuTab.uri)
+                  closeTabsToRight(contextMenuTab.uri, scope)
                   closeContextMenu()
                 }}
               >
@@ -560,7 +587,7 @@ export function TabBar({ getDocument }: TabBarProps) {
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => {
-                  closeTabsToLeft(contextMenuTab.uri)
+                  closeTabsToLeft(contextMenuTab.uri, scope)
                   closeContextMenu()
                 }}
               >
@@ -570,7 +597,7 @@ export function TabBar({ getDocument }: TabBarProps) {
               <DropdownMenuItem
                 className="text-destructive focus:text-destructive"
                 onClick={() => {
-                  closeAllTabs()
+                  closeAllTabs(scope)
                   closeContextMenu()
                 }}
               >

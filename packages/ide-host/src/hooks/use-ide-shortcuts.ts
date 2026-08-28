@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from 'react'
 import { useIdeTheme } from '../providers/theme-provider'
+import type { PaletteMode } from '../workbench/command-palette'
 import { useWorkbenchStore } from '../workbench/workbench-store'
 
 function isModKey(event: KeyboardEvent): boolean {
@@ -7,7 +8,7 @@ function isModKey(event: KeyboardEvent): boolean {
 }
 
 export function useIdeShortcuts(options: {
-  onOpenPalette: () => void
+  onOpenPalette: (mode?: PaletteMode) => void
   onOpenProject: () => void
   onSaveAll: () => void
   onSaveActive?: () => void
@@ -27,15 +28,27 @@ export function useIdeShortcuts(options: {
 
       const key = event.key.toLowerCase()
 
-      if (key === 'k') {
+      if (key === 'k' && !event.shiftKey) {
         event.preventDefault()
-        options.onOpenPalette()
+        options.onOpenPalette('home')
         return
       }
 
       if (key === 'p' && event.shiftKey) {
         event.preventDefault()
-        options.onOpenPalette()
+        options.onOpenPalette('commands')
+        return
+      }
+
+      if (key === 'p' && !event.shiftKey && !event.altKey) {
+        event.preventDefault()
+        options.onOpenPalette('files')
+        return
+      }
+
+      if (key === '\\' || event.code === 'Backslash') {
+        event.preventDefault()
+        useWorkbenchStore.getState().splitEditorRight()
         return
       }
 
@@ -103,7 +116,7 @@ export function useIdeShortcuts(options: {
   )
 
   useEffect(() => {
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    window.addEventListener('keydown', handleKeyDown, true)
+    return () => window.removeEventListener('keydown', handleKeyDown, true)
   }, [handleKeyDown])
 }

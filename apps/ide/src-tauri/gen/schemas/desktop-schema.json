@@ -2079,6 +2079,12 @@
           "markdownDescription": "Allow reading project files"
         },
         {
+          "description": "Allow reading project paths opened via the OS (dock / Open With)",
+          "type": "string",
+          "const": "allow-take-opened-project-paths",
+          "markdownDescription": "Allow reading project paths opened via the OS (dock / Open With)"
+        },
+        {
           "description": "Allow validating a tool4d binary path",
           "type": "string",
           "const": "allow-validate-tool4d",

@@ -2,6 +2,7 @@
 
 mod commands;
 mod lsp;
+mod open_project;
 mod state;
 mod tool4d;
 
@@ -15,7 +16,10 @@ fn main() {
         .plugin(
             tauri_plugin_window_state::Builder::default()
                 .with_state_flags(
-                    StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED | StateFlags::FULLSCREEN,
+                    StateFlags::SIZE
+                        | StateFlags::POSITION
+                        | StateFlags::MAXIMIZED
+                        | StateFlags::FULLSCREEN,
                 )
                 .build(),
         )
@@ -38,8 +42,14 @@ fn main() {
             commands::dap_stop,
             commands::dap_send,
             commands::ai_chat,
+            open_project::take_opened_project_paths,
         ])
         .setup(|app| {
+            // Windows/Linux: paths arrive as CLI args. macOS: usually RunEvent::Opened,
+            // but CLI args still help when launching the binary directly.
+            let projects = open_project::collect_cli_project_paths();
+            open_project::emit_opened_projects(app.handle(), &projects);
+
             let handle = app.handle().clone();
             std::thread::spawn(move || {
                 std::thread::sleep(std::time::Duration::from_millis(3000));
@@ -52,6 +62,9 @@ fn main() {
             });
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running 4D IDE");
+        .build(tauri::generate_context!())
+        .expect("error while building 4D IDE")
+        .run(|app, event| {
+            open_project::handle_run_event(app, &event);
+        });
 }

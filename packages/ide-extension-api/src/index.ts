@@ -53,4 +53,4 @@ export type {
 export type { Disposable } from './disposable'
 export { DisposableStore, toDisposable } from './disposable'
 export type { LanguageServerContribution } from './lsp'
-export { createUri, type Uri, uriEquals, uriToPath } from './uri'
+export { createUri, monacoModelUri, type Uri, uriEquals, uriToPath } from './uri'

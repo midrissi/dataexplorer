@@ -1,5 +1,6 @@
 import type {
   Disposable,
+  EditorDocument,
   ExtensionContext,
   LspLanguageProvider,
   LspProjectActivationContext,
@@ -16,9 +17,21 @@ import { LspClient, Tool4dManager } from '@4d/ide-protocol'
 const PROVIDER_ID = '4d.tool4d'
 const LANGUAGE_ID = '4d'
 const STATUS_ITEM_ID = 'right.4d.lsp'
+const HEALTH_PROBE_TIMEOUT_MS = 8_000
+const MAX_RECOVERY_ATTEMPTS = 2
 
 function normalizeProjectPath(path: string): string {
   return path.replace(/\\/g, '/')
+}
+
+function isSessionError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error)
+  return (
+    /timed out/i.test(message) ||
+    /EPIPE|ECONNRESET|ECONNREFUSED|broken pipe/i.test(message) ||
+    /not connected|session not found|unavailable/i.test(message) ||
+    /Impossible to import/i.test(message)
+  )
 }
 
 export function create4dLspProvider(ctx: ExtensionContext): LspLanguageProvider {
@@ -29,6 +42,10 @@ export function create4dLspProvider(ctx: ExtensionContext): LspLanguageProvider 
   let statusDisposable: Disposable | null = null
   let activateTask: Promise<void> | null = null
   let activateTaskPath: string | null = null
+  let lastActivation: LspProjectActivationContext | null = null
+  let sessionHealthy = false
+  let recoveryAttempts = 0
+  let recoveryTask: Promise<void> | null = null
 
   const tool4d = new Tool4dManager({
     discover: () => Promise.resolve({ path: null }),
@@ -41,11 +58,87 @@ export function create4dLspProvider(ctx: ExtensionContext): LspLanguageProvider 
     },
   })
 
-  async function doActivateProject({
-    project,
-    openDocuments,
-    activeDocument,
-  }: LspProjectActivationContext): Promise<void> {
+  async function tearDownSession(): Promise<void> {
+    const id = sessionId
+    client = null
+    sessionId = null
+    connectedProjectPath = null
+    sessionHealthy = false
+    if (id) await ctx.lsp.stop(id).catch(() => {})
+    await ctx.lsp.stopAll().catch(() => {})
+  }
+
+  async function probeSessionHealth(
+    lspClient: LspClient,
+    document: EditorDocument | undefined
+  ): Promise<void> {
+    if (!document) return
+    // A hung tool4d (e.g. modal error dialog) fails to answer within the probe window.
+    await lspClient.hover(document.uri, 0, 0, HEALTH_PROBE_TIMEOUT_MS)
+  }
+
+  function installRequestRecovery(lspClient: LspClient): void {
+    const wrap = <A extends unknown[], R>(
+      method: string,
+      original: (...args: A) => Promise<R>
+    ): ((...args: A) => Promise<R>) => {
+      return async (...args: A) => {
+        try {
+          const result = await original(...args)
+          recoveryAttempts = 0
+          sessionHealthy = true
+          return result
+        } catch (error) {
+          if (!isSessionError(error) || recoveryAttempts >= MAX_RECOVERY_ATTEMPTS) {
+            throw error
+          }
+          const reason = error instanceof Error ? error.message : String(error)
+          await recoverErroredSession(reason)
+          const next = client
+          if (!next) throw error
+          const retry = (next as unknown as Record<string, (...a: A) => Promise<R>>)[method]
+          if (!retry) throw error
+          return retry.apply(next, args)
+        }
+      }
+    }
+
+    lspClient.hover = wrap('hover', lspClient.hover.bind(lspClient))
+    lspClient.definition = wrap('definition', lspClient.definition.bind(lspClient))
+    lspClient.signatureHelp = wrap('signatureHelp', lspClient.signatureHelp.bind(lspClient))
+    lspClient.completion = wrap('completion', lspClient.completion.bind(lspClient))
+    lspClient.semanticTokensFull = wrap(
+      'semanticTokensFull',
+      lspClient.semanticTokensFull.bind(lspClient)
+    )
+  }
+
+  async function recoverErroredSession(reason: string): Promise<void> {
+    if (recoveryTask) return recoveryTask
+    const activation = lastActivation
+    if (!activation) return
+
+    recoveryAttempts += 1
+    recoveryTask = (async () => {
+      logLspEvent(`LSP session errored (${reason}); restarting tool4d (${recoveryAttempts})`)
+      statusDisposable?.dispose()
+      statusDisposable = ctx.window.setStatusBarItem(STATUS_ITEM_ID, 'LSP recovering…')
+      await tearDownSession()
+      // Allow activateProject early-return to see disconnected state
+      await doActivateProject(activation, { force: true, isRecovery: true })
+    })().finally(() => {
+      recoveryTask = null
+    })
+
+    return recoveryTask
+  }
+
+  async function doActivateProject(
+    context: LspProjectActivationContext,
+    options?: { force?: boolean; isRecovery?: boolean }
+  ): Promise<void> {
+    lastActivation = context
+    const { project, openDocuments, activeDocument } = context
     const projectFilePath = project.projectFilePath
     const autoStart = configurationStore.get<boolean>('4d.preferences.autoStartLsp') ?? true
     if (!autoStart) {
@@ -64,18 +157,22 @@ export function create4dLspProvider(ctx: ExtensionContext): LspLanguageProvider 
         connectedProjectPath !== null &&
         normalizeProjectPath(connectedProjectPath) !== normalizeProjectPath(projectFilePath)
 
-      if (switchingProject && sessionId) {
-        logLspEvent(`Stopping previous session ${sessionId.slice(0, 8)}`)
-        await ctx.lsp.stop(sessionId)
-        sessionId = null
-        client = null
-        connectedProjectPath = null
+      if ((switchingProject || options?.force) && (sessionId || options?.force)) {
+        logLspEvent(
+          options?.force
+            ? 'Force-restarting tool4d session'
+            : `Stopping previous session ${sessionId?.slice(0, 8) ?? ''}`
+        )
+        await tearDownSession()
       }
 
-      const session = await ctx.lsp.start({
-        projectFilePath,
-        tool4dPath: configuredTool4d || undefined,
-      })
+      const startSession = () =>
+        ctx.lsp.start({
+          projectFilePath,
+          tool4dPath: configuredTool4d || undefined,
+        })
+
+      let session = await startSession()
       logLspEvent(
         `tool4d connected session=${session.sessionId.slice(0, 8)} port=${session.port}${session.reused ? ' (reused)' : ''}`
       )
@@ -102,18 +199,38 @@ export function create4dLspProvider(ctx: ExtensionContext): LspLanguageProvider 
       try {
         lspClient = await connectClient(session)
       } catch (firstError) {
-        if (!session.reused) throw firstError
-        logLspEvent('Stale tool4d session after reload, respawning')
-        await ctx.lsp.stop(session.sessionId)
-        const freshSession = await ctx.lsp.start({
-          projectFilePath,
-          tool4dPath: configuredTool4d || undefined,
-        })
-        sessionId = freshSession.sessionId
+        const reason = firstError instanceof Error ? firstError.message : String(firstError)
+        logLspEvent(`tool4d session unusable (${reason}); closing and respawning`)
+        await tearDownSession()
+        session = await startSession()
+        sessionId = session.sessionId
+        connectedProjectPath = projectFilePath
         logLspEvent(
-          `tool4d respawned session=${freshSession.sessionId.slice(0, 8)} port=${freshSession.port}`
+          `tool4d respawned session=${session.sessionId.slice(0, 8)} port=${session.port}`
         )
-        lspClient = await connectClient(freshSession)
+        lspClient = await connectClient(session)
+      }
+
+      installRequestRecovery(lspClient)
+
+      const probeDoc =
+        activeDocument?.languageId === LANGUAGE_ID
+          ? activeDocument
+          : openDocuments.find((doc) => doc.languageId === LANGUAGE_ID)
+
+      try {
+        await probeSessionHealth(lspClient, probeDoc)
+        sessionHealthy = true
+      } catch (probeError) {
+        const reason = probeError instanceof Error ? probeError.message : String(probeError)
+        if (options?.isRecovery || recoveryAttempts >= MAX_RECOVERY_ATTEMPTS) {
+          throw probeError
+        }
+        logLspEvent(`LSP health probe failed (${reason}); closing and respawning`)
+        await tearDownSession()
+        recoveryAttempts += 1
+        await doActivateProject(context, { force: true, isRecovery: true })
+        return
       }
 
       client = lspClient
@@ -129,21 +246,17 @@ export function create4dLspProvider(ctx: ExtensionContext): LspLanguageProvider 
       }
       statusDisposable?.dispose()
       statusDisposable = ctx.window.setStatusBarItem(STATUS_ITEM_ID, 'LSP connected')
+      if (!options?.isRecovery) recoveryAttempts = 0
     } catch (error) {
       const message =
         error instanceof Error
           ? error.message || error.name || 'Unknown LSP error'
           : String(error) || 'Unknown LSP error'
       logLspEvent(`LSP failed: ${message}`)
-      if (sessionId) {
-        await ctx.lsp.stop(sessionId).catch(() => {})
-      }
+      await tearDownSession()
       ctx.window.showErrorMessage(`Project opened without LSP: ${message}`)
       statusDisposable?.dispose()
       statusDisposable = ctx.window.setStatusBarItem(STATUS_ITEM_ID, 'LSP unavailable')
-      client = null
-      sessionId = null
-      connectedProjectPath = null
     }
   }
 
@@ -152,13 +265,14 @@ export function create4dLspProvider(ctx: ExtensionContext): LspLanguageProvider 
     languageIds: [LANGUAGE_ID],
 
     isConnected() {
-      return client !== null
+      return client !== null && sessionHealthy
     },
 
     async activateProject(context) {
       const projectFilePath = context.project.projectFilePath
       if (
         client &&
+        sessionHealthy &&
         connectedProjectPath !== null &&
         normalizeProjectPath(connectedProjectPath) === normalizeProjectPath(projectFilePath)
       ) {
@@ -180,14 +294,11 @@ export function create4dLspProvider(ctx: ExtensionContext): LspLanguageProvider 
     },
 
     async deactivateProject() {
-      if (sessionId) {
-        await ctx.lsp.stop(sessionId)
-      }
-      sessionId = null
-      client = null
-      connectedProjectPath = null
+      await tearDownSession()
       statusDisposable?.dispose()
       statusDisposable = null
+      lastActivation = null
+      recoveryAttempts = 0
     },
 
     async onDocumentOpened(document) {
@@ -208,7 +319,8 @@ export function create4dLspProvider(ctx: ExtensionContext): LspLanguageProvider 
     },
 
     getClient(languageId) {
-      return languageId === LANGUAGE_ID ? client : null
+      if (languageId !== LANGUAGE_ID) return null
+      return sessionHealthy ? client : null
     },
 
     getDiagnostics(uri) {
