@@ -1,11 +1,14 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
 import { DisposableStore, toDisposable } from '@4d/ide-extension-api'
+import type { DocumentManager } from '@4d/ide-project'
 import type { NativeBridge } from './services/native-bridge'
 import { configurationStore } from './services/configuration-store'
 import { fileIconRegistry } from './services/file-icon-registry'
 import { createExtensionContext } from './services/create-extension-context'
 import { createIdeServices, type IdeServices } from './services/create-ide-services'
+import { registerWorkbenchDocumentCommands } from './services/workbench-document-commands'
 import { registerOutputPanel } from './workbench/output-panel'
+import { BUILTIN_EXTENSION_MANIFEST, registerBuiltInEditors } from './workbench/built-in-contributions'
 import { startProjectSessionPersistence } from './services/workbench-session-store'
 import { useWorkbenchStore } from './workbench/workbench-store'
 
@@ -29,15 +32,41 @@ export class ExtensionHost {
   async start(): Promise<IdeServices> {
     this.disposed = false
     registerOutputPanel()
+    registerBuiltInEditors(useWorkbenchStore)
     const services = createIdeServices(this.bridge, useWorkbenchStore)
     this.services = services
     const { lspRegistry, documentManager } = services
+    const documentSyncVersions = new Map<string, number>()
+
+    const emitDocumentChange = (event: {
+      uri: Parameters<DocumentManager['get']>[0]
+      content: string
+      isDirty: boolean
+    }) => {
+      useWorkbenchStore.getState().onDocumentChange(event)
+    }
+
+    this.disposables.add(
+      toDisposable(
+        registerWorkbenchDocumentCommands({
+          store: useWorkbenchStore,
+          documentManager,
+          lspRegistry,
+          emitDocumentChange,
+        }),
+      ),
+    )
 
     this.disposables.add(
       toDisposable(
         useWorkbenchStore.getState().subscribeDocumentChange((event) => {
           const doc = documentManager.get(event.uri)
-          if (doc) void lspRegistry.didChange(doc)
+          if (!doc) return
+          // Save clears isDirty without bumping version — skip redundant LSP sync.
+          const lastVersion = documentSyncVersions.get(event.uri.path)
+          if (lastVersion === doc.version) return
+          documentSyncVersions.set(event.uri.path, doc.version)
+          void lspRegistry.didChange(doc)
         }).dispose,
       ),
     )
@@ -65,8 +94,11 @@ export class ExtensionHost {
       this.disposables.add(toDisposable(() => ext.deactivate?.()))
     }
     if (this.disposed) return services
-    useWorkbenchStore.getState().registerExtensions(this.extensions.map((e) => e.manifest))
-    const stopPersistence = startProjectSessionPersistence(useWorkbenchStore)
+    useWorkbenchStore.getState().registerExtensions([
+      BUILTIN_EXTENSION_MANIFEST,
+      ...this.extensions.map((e) => e.manifest),
+    ])
+    const stopPersistence = startProjectSessionPersistence(useWorkbenchStore, documentManager)
     this.disposables.add(toDisposable(stopPersistence))
     return services
   }

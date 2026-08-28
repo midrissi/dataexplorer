@@ -1,5 +1,5 @@
 import type { ConfigurationPropertySchema } from '@4d/ide-extension-api'
-import { Button, Checkbox, cn, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@4d/ui'
+import { Button, Checkbox, cn, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Textarea } from '@4d/ui'
 import { FolderOpen } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
@@ -12,7 +12,14 @@ interface ConfigurationFormProps {
 }
 
 export function ConfigurationForm({ extensionId, title }: ConfigurationFormProps) {
-  const keys = configurationStore.listKeys(extensionId)
+  const keys = configurationStore
+    .listKeys(extensionId)
+    .sort((a, b) => {
+      const orderA = configurationStore.getSchema(a)?.order ?? 999
+      const orderB = configurationStore.getSchema(b)?.order ?? 999
+      if (orderA !== orderB) return orderA - orderB
+      return a.localeCompare(b)
+    })
   const [, bump] = useState(0)
 
   useEffect(() => {
@@ -66,6 +73,36 @@ function ConfigurationField({
 
   if (schema.editor === 'executable-path') {
     return <ExecutablePathField title={title} description={schema.description} value={String(value ?? '')} onChange={onChange} />
+  }
+
+  if (schema.type === 'array') {
+    const lines = Array.isArray(value)
+      ? value.filter((entry): entry is string => typeof entry === 'string').join('\n')
+      : Array.isArray(schema.default)
+        ? schema.default.filter((entry): entry is string => typeof entry === 'string').join('\n')
+        : ''
+    return (
+      <div className="space-y-1.5">
+        <label className="text-sm font-medium">{title}</label>
+        {schema.description ? (
+          <p className="text-xs text-muted-foreground">{schema.description}</p>
+        ) : null}
+        <Textarea
+          className="max-w-2xl font-mono text-xs"
+          rows={6}
+          spellCheck={false}
+          value={lines}
+          placeholder={'**/.git/**\n**/node_modules/**'}
+          onChange={(event) => {
+            const patterns = event.target.value
+              .split('\n')
+              .map((line) => line.trim())
+              .filter(Boolean)
+            onChange(patterns)
+          }}
+        />
+      </div>
+    )
   }
 
   if (schema.type === 'boolean') {

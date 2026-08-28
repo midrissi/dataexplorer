@@ -29,6 +29,10 @@ const en: Messages = {
   'workbench.unpinAllTabs': 'Unpin All Tabs',
   'workbench.pinned': '(pinned)',
   'workbench.modified': 'Modified',
+  'workbench.reopenWith': 'Reopen Editor With…',
+  'workbench.changeLanguage': 'Change Language Mode…',
+  'workbench.automaticEditor': 'Automatic',
+  'workbench.revealInExplorer': 'Reveal in Explorer',
   'workbench.togglePanel': 'Toggle Panel',
   'workbench.toggleTheme': 'Toggle Light/Dark Mode',
   'workbench.reload': 'Reload IDE',
@@ -76,6 +80,7 @@ const fr: Messages = {
   'workbench.unpinTab': 'Désépingler l’onglet',
   'workbench.pinAllTabs': 'Épingler tous les onglets',
   'workbench.unpinAllTabs': 'Désépingler tous les onglets',
+  'workbench.revealInExplorer': 'Afficher dans l’explorateur',
 }
 
 const nl: Messages = {

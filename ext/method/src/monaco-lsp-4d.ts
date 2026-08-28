@@ -3,12 +3,14 @@ import { DEFAULT_FOUR_D_SEMANTIC_LEGEND, FOUR_D_LANGUAGE_ID } from '@4d/ui/lib/m
 import type * as Monaco from 'monaco-editor'
 import {
   dispatchGotoLocation,
+  extractCommandIdsFromMarkdown,
   mapCompletionResult,
   mapDefinitionResult,
   mapHoverResult,
   mapSignatureHelpResult,
   uriToPath,
 } from './lsp-monaco-mappers'
+import { createMonacoHoverCommandRegistry } from './monaco-hover-commands'
 
 function modelPath(model: Monaco.editor.ITextModel): string {
   if (model.uri.path && model.uri.path !== '/') return model.uri.path
@@ -34,6 +36,8 @@ export function registerFourDLspProviders(
 ): { dispose: () => void; refresh: () => void } {
   const semanticTokensChanged = new monaco.Emitter<void>()
   const disposables: Monaco.IDisposable[] = []
+  const hoverCommands = createMonacoHoverCommandRegistry(monaco, getClient)
+  disposables.push({ dispose: () => hoverCommands.dispose() })
 
   disposables.push(
     monaco.languages.registerDocumentSemanticTokensProvider(FOUR_D_LANGUAGE_ID, {
@@ -88,7 +92,14 @@ export function registerFourDLspProviders(
           position.lineNumber - 1,
           position.column - 1,
         )
-        return mapHoverResult(result)
+        const hover = mapHoverResult(result)
+        if (hover?.contents) {
+          const commandIds = hover.contents.flatMap((entry) =>
+            typeof entry === 'string' ? [] : extractCommandIdsFromMarkdown(entry.value),
+          )
+          hoverCommands.ensureRegistered(commandIds)
+        }
+        return hover
       },
     }),
   )

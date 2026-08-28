@@ -177,6 +177,15 @@ export class LspClient {
     })
   }
 
+  async executeWorkspaceCommand(command: string, args: unknown[] = []): Promise<unknown> {
+    return this.rpc.request('workspace/executeCommand', { command, arguments: args })
+  }
+
+  /** tool4d custom command channel (matches VS Code 4D-Analyzer extension). */
+  async sendCommand(command: string, uri: string, params?: unknown): Promise<unknown> {
+    return this.rpc.request(command, { uri, params })
+  }
+
   getDiagnostics(uri: Uri): LspDiagnostic[] {
     return this.diagnostics.get(toFileUri(uri.path)) ?? []
   }

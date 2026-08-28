@@ -1,0 +1,85 @@
+import { describe, expect, test } from 'bun:test'
+import { listEditorsForFile, resolveEditor } from './editor-registry'
+
+const manifests = [
+  {
+    id: '4d.method',
+    displayName: 'Method',
+    contributes: {
+      editors: [
+        {
+          id: '4d.method',
+          label: '4D Method',
+          filenamePatterns: ['**/*.4dm'],
+          languages: ['4d'],
+          priority: 10,
+        },
+      ],
+      languages: [{ id: '4d', extensions: ['.4dm'] }],
+    },
+  },
+  {
+    id: 'workbench',
+    displayName: 'Workbench',
+    contributes: {
+      editors: [
+        {
+          id: 'workbench.text',
+          label: 'Text Editor',
+          filenamePatterns: ['**/*'],
+          priority: -1000,
+        },
+      ],
+    },
+  },
+]
+
+describe('editor-registry', () => {
+  test('resolveEditor prefers higher priority match', () => {
+    const editors = new Map<string, unknown>([
+      ['4d.method', 'method'],
+      ['workbench.text', 'text'],
+    ])
+
+    const resolved = resolveEditor({
+      path: '/project/Sources/Methods/Foo.4dm',
+      languageId: '4d',
+      projectDir: '/project',
+      manifests,
+      editors: editors as never,
+    })
+
+    expect(resolved?.editorId).toBe('4d.method')
+  })
+
+  test('resolveEditor honors explicit editorId override', () => {
+    const editors = new Map<string, unknown>([
+      ['4d.method', 'method'],
+      ['workbench.text', 'text'],
+    ])
+
+    const resolved = resolveEditor({
+      path: '/project/Sources/Methods/Foo.4dm',
+      languageId: '4d',
+      editorId: 'workbench.text',
+      projectDir: '/project',
+      manifests,
+      editors: editors as never,
+    })
+
+    expect(resolved?.editorId).toBe('workbench.text')
+  })
+
+  test('listEditorsForFile can ignore language filter for reopen menu', () => {
+    const listed = listEditorsForFile({
+      path: '/project/Sources/Methods/Foo.4dm',
+      languageId: 'plaintext',
+      projectDir: '/project',
+      manifests,
+      registeredEditorIds: ['4d.method', 'workbench.text'],
+      ignoreLanguage: true,
+    })
+
+    expect(listed.map((entry) => entry.editorId)).toEqual(['4d.method', 'workbench.text'])
+  })
+})

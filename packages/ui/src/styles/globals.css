@@ -244,6 +244,12 @@
   white-space: pre-wrap;
   word-break: break-word;
 }
+.monaco-editor.vs .monaco-hover .monaco-hover-content a,
+.monaco-editor.vs-dark .monaco-hover .monaco-hover-content a {
+  cursor: pointer;
+  text-decoration: underline;
+  color: var(--vscode-textLink-foreground);
+}
 
 /* Suggest / parameter-hints live in the same body-level overflowWidgetsDomNode
    (pointer-events: none). Re-enable interaction so the list can scroll and click.
