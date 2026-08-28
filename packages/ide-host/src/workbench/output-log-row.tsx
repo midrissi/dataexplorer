@@ -91,9 +91,9 @@ export const OutputLogRow = memo(function OutputLogRow({
         </time>
       </div>
       {open && hasPayload ? (
-        <div className={PAYLOAD_INDENT} aria-label={t('output.payload')}>
+        <section className={PAYLOAD_INDENT} aria-label={t('output.payload')}>
           <OutputJsonTree key={collapseEpoch} value={line.payload} />
-        </div>
+        </section>
       ) : null}
     </div>
   )

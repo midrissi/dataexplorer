@@ -1,6 +1,11 @@
 import type { Uri } from '@4d/ide-extension-api'
 import type { DocumentManager } from '@4d/ide-project'
 import type { WorkbenchStore } from '../workbench/workbench-store'
+import {
+  associationPatternForPath,
+  resolveConfiguredLanguageId,
+  upsertFileAssociation,
+} from './language-bindings'
 import type { LspRegistry } from './lsp-registry'
 
 type DocumentChangeEmitter = (event: { uri: Uri; content: string; isDirty: boolean }) => void
@@ -41,9 +46,24 @@ export function registerWorkbenchDocumentCommands(options: {
     const [uri, languageId] = args as [Uri, string]
     await setTabLanguage(uri, languageId)
   })
+  store.getState().registerCommand('workbench.autoDetectLanguage', async (...args: unknown[]) => {
+    const [uri] = args as [Uri]
+    const languageId = resolveConfiguredLanguageId(uri.path)
+    await setTabLanguage(uri, languageId)
+  })
+  store
+    .getState()
+    .registerCommand('workbench.configureFileAssociation', async (...args: unknown[]) => {
+      const [uri, languageId] = args as [Uri, string]
+      const pattern = associationPatternForPath(uri.path)
+      if (pattern) await upsertFileAssociation(pattern, languageId)
+      await setTabLanguage(uri, languageId)
+    })
 
   return () => {
     store.getState().unregisterCommand('workbench.setTabEditor')
     store.getState().unregisterCommand('workbench.setTabLanguage')
+    store.getState().unregisterCommand('workbench.autoDetectLanguage')
+    store.getState().unregisterCommand('workbench.configureFileAssociation')
   }
 }

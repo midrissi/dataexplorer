@@ -32,9 +32,11 @@ export function resolveActiveTabAfterClose(options: {
   const mruPath = tabActivationOrder.find((path) => path !== closedPath && remainingPaths.has(path))
   if (mruPath) return mruPath
   if (closedIndex >= remainingTabs.length) {
-    return tabKey(remainingTabs[remainingTabs.length - 1]!)
+    const last = remainingTabs[remainingTabs.length - 1]
+    return last ? tabKey(last) : null
   }
-  return tabKey(remainingTabs[closedIndex]!)
+  const next = remainingTabs[closedIndex]
+  return next ? tabKey(next) : null
 }
 
 export function resolveActiveTabAfterBulkClose(options: {
@@ -50,7 +52,8 @@ export function resolveActiveTabAfterBulkClose(options: {
   if (fallbackPath && remainingTabs.some((tab) => tabKey(tab) === fallbackPath)) {
     return fallbackPath
   }
-  return tabKey(remainingTabs[0]!)
+  const first = remainingTabs[0]
+  return first ? tabKey(first) : null
 }
 
 export function pinTabAtIndex(tabs: EditorTab[], tabIndex: number): EditorTab[] {

@@ -4,6 +4,7 @@ import {
   Checkbox,
   cn,
   Input,
+  Label,
   Select,
   SelectContent,
   SelectItem,
@@ -12,7 +13,7 @@ import {
   Textarea,
 } from '@4d/ui'
 import { FolderOpen } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import { useNativeBridge } from '../providers/native-bridge-context'
 import { configurationStore } from '../services/configuration-store'
@@ -67,6 +68,7 @@ function ConfigurationField({
   label: string
   schema: ConfigurationPropertySchema | undefined
 }) {
+  const fieldId = useId()
   const value = configurationStore.get(configKey)
 
   const onChange = useCallback(
@@ -83,6 +85,7 @@ function ConfigurationField({
   if (schema.editor === 'executable-path') {
     return (
       <ExecutablePathField
+        fieldId={fieldId}
         title={title}
         description={schema.description}
         value={String(value ?? '')}
@@ -99,11 +102,14 @@ function ConfigurationField({
         : ''
     return (
       <div className="space-y-1.5">
-        <label className="font-medium text-sm">{title}</label>
+        <Label htmlFor={fieldId} className="font-medium text-sm">
+          {title}
+        </Label>
         {schema.description ? (
           <p className="text-muted-foreground text-xs">{schema.description}</p>
         ) : null}
         <Textarea
+          id={fieldId}
           className="max-w-2xl font-mono text-xs"
           rows={6}
           spellCheck={false}
@@ -123,30 +129,35 @@ function ConfigurationField({
 
   if (schema.type === 'boolean') {
     return (
-      <label className="flex items-start gap-3">
+      <div className="flex items-start gap-3">
         <Checkbox
+          id={fieldId}
           checked={Boolean(value)}
           onCheckedChange={(checked) => onChange(checked === true)}
         />
-        <span className="space-y-0.5">
-          <span className="block font-medium text-sm">{title}</span>
+        <div className="space-y-0.5">
+          <Label htmlFor={fieldId} className="font-medium text-sm">
+            {title}
+          </Label>
           {schema.description ? (
-            <span className="block text-muted-foreground text-xs">{schema.description}</span>
+            <p className="text-muted-foreground text-xs">{schema.description}</p>
           ) : null}
-        </span>
-      </label>
+        </div>
+      </div>
     )
   }
 
   if (schema.enum) {
     return (
       <div className="space-y-1.5">
-        <label className="font-medium text-sm">{title}</label>
+        <Label htmlFor={fieldId} className="font-medium text-sm">
+          {title}
+        </Label>
         {schema.description ? (
           <p className="text-muted-foreground text-xs">{schema.description}</p>
         ) : null}
         <Select value={String(value ?? schema.default ?? '')} onValueChange={onChange}>
-          <SelectTrigger className="max-w-md">
+          <SelectTrigger id={fieldId} className="max-w-md">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -163,11 +174,14 @@ function ConfigurationField({
 
   return (
     <div className="space-y-1.5">
-      <label className="font-medium text-sm">{title}</label>
+      <Label htmlFor={fieldId} className="font-medium text-sm">
+        {title}
+      </Label>
       {schema.description ? (
         <p className="text-muted-foreground text-xs">{schema.description}</p>
       ) : null}
       <Input
+        id={fieldId}
         className="max-w-md"
         type={schema.type === 'number' ? 'number' : 'text'}
         value={String(value ?? schema.default ?? '')}
@@ -181,11 +195,13 @@ function ConfigurationField({
 }
 
 function ExecutablePathField({
+  fieldId,
   title,
   description,
   value,
   onChange,
 }: {
+  fieldId: string
   title: string
   description?: string
   value: string
@@ -230,10 +246,13 @@ function ExecutablePathField({
 
   return (
     <div className="space-y-1.5">
-      <label className="font-medium text-sm">{title}</label>
+      <Label htmlFor={fieldId} className="font-medium text-sm">
+        {title}
+      </Label>
       {description ? <p className="text-muted-foreground text-xs">{description}</p> : null}
       <div className="flex max-w-2xl gap-2">
         <Input
+          id={fieldId}
           className={cn(showError && 'border-destructive focus-visible:ring-destructive')}
           value={value}
           aria-invalid={showError}

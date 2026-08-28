@@ -49,9 +49,11 @@ function matchesExcludePattern(normalizedPath: string, pattern: string): boolean
   // `**/folder/**` — hide folder anywhere and everything beneath it
   const namedTree = pattern.match(/^\*\*\/([^*?[\]/]+)\/\*\*$/)
   if (namedTree) {
-    const folder = namedTree[1]!
-    const index = segments.indexOf(folder)
-    if (index >= 0) return true
+    const folder = namedTree[1]
+    if (folder) {
+      const index = segments.indexOf(folder)
+      if (index >= 0) return true
+    }
   }
 
   // `folder/**` — hide folder at project root and descendants

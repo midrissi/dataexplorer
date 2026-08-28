@@ -11,7 +11,16 @@ export {
   serializeCatalogXml,
   trashTable,
 } from './catalog-xml'
-export { inferLanguageId } from './language-id'
+export {
+  type FileLanguageAssociation,
+  inferLanguageIdWithAssociations,
+  parseFileAssociationLines,
+} from './language-bindings'
+export {
+  BUILTIN_LANGUAGE_EXTENSIONS,
+  fileExtensionOf,
+  inferLanguageId,
+} from './language-id'
 export {
   DEFAULT_EXCLUDE_GLOBS,
   isPathExcluded,

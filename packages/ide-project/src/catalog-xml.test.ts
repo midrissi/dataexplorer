@@ -37,11 +37,17 @@ const SAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
   </relation>
 </base>`
 
+function tableByUuid(catalog: ReturnType<typeof parseCatalogXml>, uuid: string) {
+  const table = catalog.tables.find((entry) => entry.uuid === uuid)
+  expect(table).toBeDefined()
+  return table as NonNullable<typeof table>
+}
+
 describe('catalog trash helpers', () => {
   test('detects trashed tables by name and extra attribute', () => {
     const catalog = parseCatalogXml(SAMPLE)
-    const active = catalog.tables.find((t) => t.uuid === 'AAA')!
-    const trashed = catalog.tables.find((t) => t.uuid === 'BBB')!
+    const active = tableByUuid(catalog, 'AAA')
+    const trashed = tableByUuid(catalog, 'BBB')
     expect(isTrashedTable(active)).toBe(false)
     expect(isTrashedTable(trashed)).toBe(true)
     expect(displayTableName(trashed)).toBe('Adresses')
@@ -50,7 +56,7 @@ describe('catalog trash helpers', () => {
   test('restore removes parentheses and trashed flag', () => {
     const catalog = parseCatalogXml(SAMPLE)
     const restored = restoreTable(catalog, 'BBB')
-    const table = restored.tables.find((t) => t.uuid === 'BBB')!
+    const table = tableByUuid(restored, 'BBB')
     expect(table.name).toBe('Adresses')
     expect(isTrashedTable(table)).toBe(false)
     expect(table.attributes.hide_in_REST).toBeUndefined()
@@ -65,7 +71,7 @@ describe('catalog trash helpers', () => {
   test('trash soft-deletes an active table', () => {
     const catalog = parseCatalogXml(SAMPLE)
     const next = trashTable(catalog, 'AAA')
-    const table = next.tables.find((t) => t.uuid === 'AAA')!
+    const table = tableByUuid(next, 'AAA')
     expect(table.name).toBe('(Agency)')
     expect(isTrashedTable(table)).toBe(true)
     expect(table.attributes.hide_in_REST).toBe('true')

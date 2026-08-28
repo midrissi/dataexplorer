@@ -8,7 +8,7 @@ const globals = globalThis as typeof globalThis & {
   XMLSerializer?: typeof XMLSerializer
 }
 
-globals.window = window
-globals.document = window.document
-globals.DOMParser = window.DOMParser
-globals.XMLSerializer = window.XMLSerializer
+globals.window = window as unknown as Window
+globals.document = window.document as unknown as Document
+globals.DOMParser = window.DOMParser as unknown as typeof DOMParser
+globals.XMLSerializer = window.XMLSerializer as unknown as typeof XMLSerializer

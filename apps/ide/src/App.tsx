@@ -22,7 +22,6 @@ export function IdeApp() {
   const [_servicesEpoch, setServicesEpoch] = useState(0)
   const [documentsRevision, setDocumentsRevision] = useState(0)
   const tabs = useWorkbenchStore((s) => s.tabs)
-  const _activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
 
   const bumpDocuments = useCallback(() => {
     setDocumentsRevision((revision) => revision + 1)

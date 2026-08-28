@@ -4,6 +4,7 @@ import { DocumentManager, ProjectManager } from '@4d/ide-project'
 import { addRecentProject } from '../lib/ide-storage'
 import type { WorkbenchStore } from '../workbench/workbench-store'
 import { configurationStore } from './configuration-store'
+import { resolveConfiguredLanguageId } from './language-bindings'
 import { buildProjectActivationContext, createLspRegistry, type LspRegistry } from './lsp-registry'
 import type { NativeBridge } from './native-bridge'
 import {
@@ -35,7 +36,9 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
     fs: fsWithList,
     getExcludeGlobs: () => configurationStore.get(EXPLORER_EXCLUDE_GLOBS_KEY),
   })
-  const documentManager = new DocumentManager(fsWithList)
+  const documentManager = new DocumentManager(fsWithList, {
+    resolveLanguageId: resolveConfiguredLanguageId,
+  })
   const lspRegistry = createLspRegistry()
 
   let openProjectTask: Promise<import('@4d/ide-extension-api').ProjectInfo> | null = null
@@ -64,11 +67,14 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
       }
 
       window.dispatchEvent(new CustomEvent('ide-explorer-refresh'))
-    } else if (lspRegistry.isConnected('4d')) {
-      return current!
+    } else if (lspRegistry.isConnected('4d') && current) {
+      return current
     }
 
-    const info = projectManager.getInfo()!
+    const info = projectManager.getInfo()
+    if (!info) {
+      throw new Error(`Failed to open project: ${projectFilePath}`)
+    }
     await lspRegistry.notifyProjectOpened(
       buildProjectActivationContext(
         info,

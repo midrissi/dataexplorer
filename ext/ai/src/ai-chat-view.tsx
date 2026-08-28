@@ -3,6 +3,7 @@ import { Button, Textarea } from '@4d/ui'
 import { useState } from 'react'
 
 interface ChatMessage {
+  id: string
   role: 'user' | 'assistant'
   content: string
 }
@@ -17,13 +18,20 @@ export function AiChatView(_props: ViewPaneProps) {
     if (!input.trim() || busy) return
     setBusy(true)
     setError(null)
-    const userMessage: ChatMessage = { role: 'user', content: input.trim() }
+    const userMessage: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: 'user',
+      content: input.trim(),
+    }
     setMessages((prev) => [...prev, userMessage])
     setInput('')
 
     try {
       const response = await requestAiChat([...messages, userMessage])
-      setMessages((prev) => [...prev, { role: 'assistant', content: response }])
+      setMessages((prev) => [
+        ...prev,
+        { id: crypto.randomUUID(), role: 'assistant', content: response },
+      ])
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -45,9 +53,9 @@ export function AiChatView(_props: ViewPaneProps) {
         AI Assistant
       </div>
       <div className="min-h-0 flex-1 space-y-2 overflow-auto p-3">
-        {messages.map((msg, index) => (
+        {messages.map((msg) => (
           <div
-            key={`${msg.role}-${index}`}
+            key={msg.id}
             className={`rounded-md px-2 py-1 text-xs ${
               msg.role === 'user' ? 'bg-primary/10' : 'bg-muted'
             }`}

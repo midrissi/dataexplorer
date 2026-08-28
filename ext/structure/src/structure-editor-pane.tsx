@@ -10,7 +10,17 @@ import {
   serializeCatalogXml,
   trashTable,
 } from '@4d/ide-project'
-import { Button, cn, Input } from '@4d/ui'
+import {
+  Button,
+  cn,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Input,
+} from '@4d/ui'
 import { RotateCcw, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
@@ -262,49 +272,42 @@ export function StructureEditorPane({
         </button>
       </div>
 
-      {pendingDelete ? (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          role="presentation"
-          onClick={() => setPendingDeleteUuid(null)}
-        >
-          <div
-            role="alertdialog"
-            aria-labelledby="structure-delete-title"
-            aria-describedby="structure-delete-desc"
-            className="w-full max-w-md rounded-lg border border-border bg-background p-4 shadow-lg"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h3 id="structure-delete-title" className="font-semibold text-base">
-              Delete permanently?
-            </h3>
-            <p id="structure-delete-desc" className="mt-2 text-muted-foreground text-sm">
-              “{displayTableName(pendingDelete)}” will be removed from the catalog. This cannot be
-              undone from the IDE (save to apply).
-            </p>
-            <div className="mt-4 flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => setPendingDeleteUuid(null)}>
-                Cancel
-              </Button>
-              <Button
-                type="button"
-                variant="destructive"
-                onClick={() => {
-                  const next = permanentlyDeleteTable(catalog, pendingDelete.uuid)
-                  persist(next)
-                  setPendingDeleteUuid(null)
-                  if (selectedTableUuid === pendingDelete.uuid) {
-                    const remaining = next.tables
-                    setSelectedTableUuid(remaining[0]?.uuid ?? null)
-                  }
-                }}
-              >
-                Delete permanently
-              </Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      <Dialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => !open && setPendingDeleteUuid(null)}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Delete permanently?</DialogTitle>
+            <DialogDescription>
+              {pendingDelete
+                ? `“${displayTableName(pendingDelete)}” will be removed from the catalog. This cannot be undone from the IDE (save to apply).`
+                : null}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setPendingDeleteUuid(null)}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={!pendingDelete}
+              onClick={() => {
+                if (!pendingDelete) return
+                const next = permanentlyDeleteTable(catalog, pendingDelete.uuid)
+                persist(next)
+                setPendingDeleteUuid(null)
+                if (selectedTableUuid === pendingDelete.uuid) {
+                  setSelectedTableUuid(next.tables[0]?.uuid ?? null)
+                }
+              }}
+            >
+              Delete permanently
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

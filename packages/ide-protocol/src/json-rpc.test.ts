@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'bun:test'
-import { JsonRpcTransport } from './json-rpc'
+import { type JsonRpcMessage, JsonRpcTransport, type TransportAdapter } from './json-rpc'
 
 describe('JsonRpcTransport', () => {
   test('resolves request responses', async () => {
-    const messages: unknown[] = []
-    const transport = {
-      send: async (message: { jsonrpc: '2.0'; id?: number; method?: string }) => {
+    const messages: JsonRpcMessage[] = []
+    let handler: (message: JsonRpcMessage) => void = () => {}
+    const transport: TransportAdapter = {
+      send: async (message) => {
         messages.push(message)
         if (message.method === 'ping' && message.id !== undefined) {
           handler({
@@ -15,12 +16,11 @@ describe('JsonRpcTransport', () => {
           })
         }
       },
-      onMessage: (handlerFn: (message: unknown) => void) => {
+      onMessage: (handlerFn) => {
         handler = handlerFn
         return () => {}
       },
     }
-    let handler: (message: unknown) => void = () => {}
     const rpc = new JsonRpcTransport(transport)
     const result = await rpc.request('ping')
     expect(result).toBe('pong')

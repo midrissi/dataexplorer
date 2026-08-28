@@ -14,9 +14,10 @@ import {
   TooltipTrigger,
 } from '@4d/ui'
 import { Check, FolderTree, Pin, X } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import { listEditorsForFile, listLanguages } from '../services/editor-registry'
+import { associationPatternForPath } from '../services/language-bindings'
 import { ExplorerFileIcon } from './explorer-file-icon'
 import { type EditorTab, useWorkbenchStore } from './workbench-store'
 
@@ -26,6 +27,13 @@ export interface TabBarProps {
 
 const TAB_SCROLL_CLASS =
   'flex min-w-0 flex-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+
+function activateTabFromKeyboard(event: KeyboardEvent<HTMLElement>, onActivate: () => void): void {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault()
+    onActivate()
+  }
+}
 
 function tabRelativePath(
   tab: EditorTab,
@@ -118,7 +126,9 @@ export function TabBar({ getDocument }: TabBarProps) {
         let targetIndex = tabs.length
         const entries = Array.from(tabRefs.current.entries())
         for (let i = 0; i < entries.length; i++) {
-          const [, element] = entries[i]!
+          const entry = entries[i]
+          if (!entry) continue
+          const [, element] = entry
           const rect = element.getBoundingClientRect()
           const centerX = rect.left + rect.width / 2
           if (moveEvent.clientX < centerX) {
@@ -182,6 +192,10 @@ export function TabBar({ getDocument }: TabBarProps) {
 
   const availableLanguages = useMemo(() => listLanguages(manifests), [manifests])
 
+  const fileAssociationPattern = contextMenuTab
+    ? associationPatternForPath(contextMenuTab.uri.path)
+    : null
+
   if (tabs.length === 0) return null
 
   const rootPath = project?.rootPath ?? null
@@ -224,6 +238,12 @@ export function TabBar({ getDocument }: TabBarProps) {
                             if (isDraggingRef.current) return
                             setActiveTab(tab.uri)
                           }}
+                          onKeyDown={(event) => {
+                            activateTabFromKeyboard(event, () => {
+                              if (isDraggingRef.current) return
+                              setActiveTab(tab.uri)
+                            })
+                          }}
                           onContextMenu={(event) => {
                             event.preventDefault()
                             openContextMenu(tab, event.clientX, event.clientY)
@@ -244,7 +264,7 @@ export function TabBar({ getDocument }: TabBarProps) {
                           {isDirty ? (
                             <span
                               className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-primary"
-                              aria-label={t('workbench.modified')}
+                              title={t('workbench.modified')}
                             />
                           ) : null}
                         </div>
@@ -281,6 +301,12 @@ export function TabBar({ getDocument }: TabBarProps) {
                     if (isDraggingRef.current) return
                     setActiveTab(tab.uri)
                   }}
+                  onKeyDown={(event) => {
+                    activateTabFromKeyboard(event, () => {
+                      if (isDraggingRef.current) return
+                      setActiveTab(tab.uri)
+                    })
+                  }}
                   onContextMenu={(event) => {
                     event.preventDefault()
                     openContextMenu(tab, event.clientX, event.clientY)
@@ -308,7 +334,7 @@ export function TabBar({ getDocument }: TabBarProps) {
                     {isDirty ? (
                       <span
                         className="size-1.5 shrink-0 rounded-full bg-primary"
-                        aria-label={t('workbench.modified')}
+                        title={t('workbench.modified')}
                       />
                     ) : null}
                   </button>
@@ -429,7 +455,44 @@ export function TabBar({ getDocument }: TabBarProps) {
               </DropdownMenuSub>
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger>{t('workbench.changeLanguage')}</DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="max-h-64 overflow-y-auto">
+                <DropdownMenuSubContent className="max-h-80 overflow-y-auto">
+                  <DropdownMenuItem
+                    onClick={() => {
+                      void executeCommand('workbench.autoDetectLanguage', contextMenuTab.uri)
+                      closeContextMenu()
+                    }}
+                  >
+                    {t('workbench.autoDetectLanguage')}
+                  </DropdownMenuItem>
+                  {fileAssociationPattern ? (
+                    <DropdownMenuSub>
+                      <DropdownMenuSubTrigger>
+                        {t('workbench.configureFileAssociation', {
+                          pattern: fileAssociationPattern,
+                        })}
+                      </DropdownMenuSubTrigger>
+                      <DropdownMenuSubContent className="max-h-64 overflow-y-auto">
+                        {availableLanguages.map((language) => (
+                          <DropdownMenuItem
+                            key={`assoc-${language.id}`}
+                            className="flex items-center gap-2"
+                            onClick={() => {
+                              void executeCommand(
+                                'workbench.configureFileAssociation',
+                                contextMenuTab.uri,
+                                language.id
+                              )
+                              closeContextMenu()
+                            }}
+                          >
+                            <span className="flex-1">{language.label}</span>
+                            <span className="text-muted-foreground text-xs">{language.id}</span>
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuSubContent>
+                    </DropdownMenuSub>
+                  ) : null}
+                  <DropdownMenuSeparator />
                   {availableLanguages.map((language) => (
                     <DropdownMenuItem
                       key={language.id}
@@ -448,7 +511,8 @@ export function TabBar({ getDocument }: TabBarProps) {
                       ) : (
                         <span className="size-4 shrink-0" />
                       )}
-                      {language.label}
+                      <span className="flex-1">{language.label}</span>
+                      <span className="text-muted-foreground text-xs">{language.id}</span>
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuSubContent>
