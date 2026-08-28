@@ -1,8 +1,8 @@
-import type { EditorPaneProps } from '@4d/ide-extension-api'
+import { type EditorPaneProps, monacoModelUri } from '@4d/ide-extension-api'
 import { CodeEditor } from '@4d/ui/code-editor'
 import { useCallback } from 'react'
 
-export function TextEditorPane({ document, onChange }: EditorPaneProps) {
+export function TextEditorPane({ document, onChange, groupId }: EditorPaneProps) {
   const handleChange = useCallback((value: string) => onChange(value), [onChange])
 
   return (
@@ -11,7 +11,8 @@ export function TextEditorPane({ document, onChange }: EditorPaneProps) {
       language={document.languageId}
       value={document.content}
       onChange={handleChange}
-      path={document.uri.path}
+      path={monacoModelUri(document.uri.path, groupId)}
+      showLineNumbers
     />
   )
 }

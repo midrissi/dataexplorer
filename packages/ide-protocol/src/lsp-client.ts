@@ -168,25 +168,47 @@ export class LspClient {
     return result
   }
 
-  async hover(uri: Uri, line: number, character: number): Promise<unknown> {
-    return this.rpc.request('textDocument/hover', {
-      textDocument: { uri: toFileUri(uri.path) },
-      position: { line, character },
-    })
+  async hover(uri: Uri, line: number, character: number, timeoutMs = 60_000): Promise<unknown> {
+    return this.rpc.request(
+      'textDocument/hover',
+      {
+        textDocument: { uri: toFileUri(uri.path) },
+        position: { line, character },
+      },
+      timeoutMs
+    )
   }
 
-  async definition(uri: Uri, line: number, character: number): Promise<unknown> {
-    return this.rpc.request('textDocument/definition', {
-      textDocument: { uri: toFileUri(uri.path) },
-      position: { line, character },
-    })
+  async definition(
+    uri: Uri,
+    line: number,
+    character: number,
+    timeoutMs = 60_000
+  ): Promise<unknown> {
+    return this.rpc.request(
+      'textDocument/definition',
+      {
+        textDocument: { uri: toFileUri(uri.path) },
+        position: { line, character },
+      },
+      timeoutMs
+    )
   }
 
-  async signatureHelp(uri: Uri, line: number, character: number): Promise<unknown> {
-    return this.rpc.request('textDocument/signatureHelp', {
-      textDocument: { uri: toFileUri(uri.path) },
-      position: { line, character },
-    })
+  async signatureHelp(
+    uri: Uri,
+    line: number,
+    character: number,
+    timeoutMs = 60_000
+  ): Promise<unknown> {
+    return this.rpc.request(
+      'textDocument/signatureHelp',
+      {
+        textDocument: { uri: toFileUri(uri.path) },
+        position: { line, character },
+      },
+      timeoutMs
+    )
   }
 
   async executeWorkspaceCommand(command: string, args: unknown[] = []): Promise<unknown> {

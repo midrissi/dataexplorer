@@ -28,15 +28,18 @@ export function wireIdeEvents(options: WireIdeEventsOptions): () => void {
     const uri = createUri(path)
     const doc = await services.documentManager.open(uri)
     await services.lspRegistry.didOpen(doc)
-    const wasOpen = useWorkbenchStore.getState().tabs.some((tab) => tab.uri.path === path)
+    // Set reveal before openTab so a newly mounted editor can pick it up in onMount.
+    if (reveal) {
+      setPendingEditorReveal(path, reveal.line, reveal.column)
+    }
     useWorkbenchStore.getState().openTab(uri, doc.languageId)
     options.onDocumentsOpened?.()
     if (reveal) {
-      if (wasOpen) {
+      // Already-mounted editor (same active tab) won't remount — push after paint.
+      // Inactive→active remounts consume the pending reveal in onMount.
+      requestAnimationFrame(() => {
         dispatchEditorReveal(path, reveal.line, reveal.column)
-      } else {
-        setPendingEditorReveal(path, reveal.line, reveal.column)
-      }
+      })
     }
   }
 

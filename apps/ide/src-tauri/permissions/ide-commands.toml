@@ -72,3 +72,8 @@ commands.allow = ["dap_send"]
 identifier = "allow-ai-chat"
 description = "Allow AI chat harness"
 commands.allow = ["ai_chat"]
+
+[[permission]]
+identifier = "allow-take-opened-project-paths"
+description = "Allow reading project paths opened via the OS (dock / Open With)"
+commands.allow = ["take_opened_project_paths"]

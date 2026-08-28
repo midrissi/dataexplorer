@@ -23,7 +23,7 @@ pub fn start_lsp_session(
 
     let tool4d = crate::tool4d::resolve_configured_tool4d(tool4d_path)?;
 
-    let child = Command::new(&tool4d)
+    let mut child = Command::new(&tool4d)
         .arg(format!("--project={project_file_path}"))
         .arg(format!("--lsp={port}"))
         .arg("--skip-onstartup")
@@ -33,7 +33,14 @@ pub fn start_lsp_session(
         .spawn()
         .map_err(|e| format!("spawn tool4d: {e}"))?;
 
-    let stream = accept_with_timeout(listener, Duration::from_secs(20))?;
+    let stream = match accept_with_timeout(listener, Duration::from_secs(20)) {
+        Ok(stream) => stream,
+        Err(err) => {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(err);
+        }
+    };
     let mut reader = stream
         .try_clone()
         .map_err(|e| format!("clone lsp read stream: {e}"))?;

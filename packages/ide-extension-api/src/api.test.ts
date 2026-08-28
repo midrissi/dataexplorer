@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { DisposableStore, toDisposable } from './disposable'
-import { createUri, uriEquals, uriToPath } from './uri'
+import { createUri, monacoModelUri, uriEquals, uriToPath } from './uri'
 
 describe('uri', () => {
   test('createUri and uriToPath round-trip path', () => {
@@ -12,6 +12,11 @@ describe('uri', () => {
   test('uriEquals compares scheme and path', () => {
     expect(uriEquals(createUri('/a'), createUri('/a'))).toBe(true)
     expect(uriEquals(createUri('/a'), createUri('/b'))).toBe(false)
+  })
+
+  test('monacoModelUri uses file:// for absolute paths and uniquifies by group', () => {
+    expect(monacoModelUri('/Project/a.4dm')).toBe('file:///Project/a.4dm')
+    expect(monacoModelUri('/Project/a.4dm', 'eg-2')).toBe('file:///Project/a.4dm#eg-2')
   })
 })
 

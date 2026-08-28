@@ -105,36 +105,66 @@ export function IdeApp() {
   useEffect(() => {
     if (!ready || !servicesRef.current) return
     let cancelled = false
+    let unlistenOpened: (() => void) | undefined
+
+    const openFromOsPaths = async (paths: string[]) => {
+      const projectPath = paths.find((path) => /\.4dproject$/i.test(path))
+      if (!projectPath || cancelled) return false
+      await openProjectByPath(projectPath)
+      return true
+    }
 
     void (async () => {
       const services = servicesRef.current
       if (!services) return
 
-      const { project, tabs: openTabs } = useWorkbenchStore.getState()
-
-      if (project) {
-        for (const tab of openTabs) {
-          await services.documentManager.open(tab.uri, { languageId: tab.languageId })
-        }
-        if (!cancelled) bumpDocuments()
-        await services.workspace.openProject(project.projectFilePath)
-        if (!cancelled) bumpDocuments()
-        return
+      let openedFromOs = false
+      try {
+        const { invoke } = await import('@tauri-apps/api/core')
+        const pending = await invoke<string[]>('take_opened_project_paths')
+        openedFromOs = await openFromOsPaths(pending)
+      } catch {
+        // Web / non-Tauri shell — ignore
       }
 
-      const reopenLast = configurationStore.get<boolean>('4d.preferences.reopenLastProject') ?? true
-      if (!reopenLast) return
+      if (!openedFromOs && !cancelled) {
+        const { project, tabs: openTabs } = useWorkbenchStore.getState()
 
-      const last = getLastRecentProject()
-      if (!last || !(await bridge.exists(last.projectFilePath))) return
-      await services.workspace.openProject(last.projectFilePath)
-      if (!cancelled) bumpDocuments()
+        if (project) {
+          for (const tab of openTabs) {
+            await services.documentManager.open(tab.uri, { languageId: tab.languageId })
+          }
+          if (!cancelled) bumpDocuments()
+          await services.workspace.openProject(project.projectFilePath)
+          if (!cancelled) bumpDocuments()
+        } else {
+          const reopenLast =
+            configurationStore.get<boolean>('4d.preferences.reopenLastProject') ?? true
+          if (reopenLast) {
+            const last = getLastRecentProject()
+            if (last && (await bridge.exists(last.projectFilePath))) {
+              await services.workspace.openProject(last.projectFilePath)
+              if (!cancelled) bumpDocuments()
+            }
+          }
+        }
+      }
+
+      try {
+        const { listen } = await import('@tauri-apps/api/event')
+        unlistenOpened = await listen<string[]>('ide-open-project', (event) => {
+          void openFromOsPaths(event.payload)
+        })
+      } catch {
+        // Web / non-Tauri shell — ignore
+      }
     })()
 
     return () => {
       cancelled = true
+      unlistenOpened?.()
     }
-  }, [ready, bridge, bumpDocuments])
+  }, [ready, bridge, bumpDocuments, openProjectByPath])
 
   useEffect(() => {
     const services = servicesRef.current

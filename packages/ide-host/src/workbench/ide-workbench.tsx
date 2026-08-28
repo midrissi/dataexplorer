@@ -1,4 +1,3 @@
-import { Button } from '@4d/ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useIdeShortcuts } from '../hooks/use-ide-shortcuts'
 import { useRecentProjects } from '../hooks/use-recent-projects'
@@ -7,15 +6,16 @@ import { reloadIde } from '../lib/reload-ide'
 import { useIdeTheme } from '../providers/theme-provider'
 import { ActivityBar } from './activity-bar'
 import { AppearanceControls } from './appearance-controls'
-import { CommandPalette, CommandPaletteTrigger, type PaletteCommand } from './command-palette'
-import { EditorArea, type EditorAreaProps } from './editor-area'
+import { CommandPalette, type PaletteCommand, type PaletteMode } from './command-palette'
+import type { EditorAreaProps } from './editor-area'
+import { EditorGroupsArea } from './editor-groups-area'
 import { OpenProjectMenu } from './open-project-menu'
 import { PanelArea } from './panel-area'
 import { ResizableHandle } from './resizable-handle'
 import { SettingsPanel } from './settings-panel'
 import { SidebarArea } from './sidebar-area'
 import { StatusBar } from './status-bar'
-import { TabBar } from './tab-bar'
+import { TitleBar } from './title-bar'
 import { WorkbenchToastBridge } from './toast-bridge'
 import { useWorkbenchStore } from './workbench-store'
 
@@ -58,7 +58,13 @@ export function IdeWorkbench({
   const unpinAllTabs = useWorkbenchStore((s) => s.unpinAllTabs)
   const executeCommand = useWorkbenchStore((s) => s.executeCommand)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [paletteMode, setPaletteMode] = useState<PaletteMode>('home')
   const recents = useRecentProjects()
+
+  const openPalette = useCallback((mode: PaletteMode = 'home') => {
+    setPaletteMode(mode)
+    setPaletteOpen(true)
+  }, [])
 
   useEffect(() => {
     useWorkbenchStore.getState().registerCommand('workbench.reload', reloadIde)
@@ -95,6 +101,16 @@ export function IdeWorkbench({
         title: t('workbench.save'),
         category: t('commands.editor'),
         run: saveActive,
+        when: () => activeTabUri !== null,
+      },
+      {
+        id: 'workbench.splitEditorRight',
+        title: t('workbench.splitEditorRight'),
+        category: t('commands.editor'),
+        shortcut: '⌘\\',
+        run: () => {
+          useWorkbenchStore.getState().splitEditorRight()
+        },
         when: () => activeTabUri !== null,
       },
       {
@@ -250,7 +266,7 @@ export function IdeWorkbench({
   )
 
   useIdeShortcuts({
-    onOpenPalette: () => setPaletteOpen(true),
+    onOpenPalette: openPalette,
     onOpenProject,
     onSaveAll,
     onSaveActive: saveActive,
@@ -273,6 +289,7 @@ export function IdeWorkbench({
           open={paletteOpen}
           onOpenChange={setPaletteOpen}
           extraCommands={paletteCommands}
+          initialMode={paletteMode}
         />
         <WorkbenchToastBridge />
       </>
@@ -281,14 +298,12 @@ export function IdeWorkbench({
 
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
-      <header className="flex h-10 shrink-0 items-center gap-2 border-border border-b px-3">
-        <OpenProjectMenu onBrowse={onOpenProject} onOpenPath={onOpenProjectPath} />
-        <Button type="button" variant="ghost" size="sm" onClick={onSaveAll}>
-          {t('workbench.saveAll')}
-        </Button>
-        <CommandPaletteTrigger onClick={() => setPaletteOpen(true)} />
-        <span className="ml-auto truncate text-muted-foreground text-sm">{project.name}</span>
-      </header>
+      <TitleBar
+        onOpenProject={onOpenProject}
+        onOpenProjectPath={onOpenProjectPath}
+        onOpenPalette={() => openPalette('home')}
+        onSaveAll={onSaveAll}
+      />
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <div className="flex min-h-0 flex-1 overflow-hidden">
@@ -305,9 +320,8 @@ export function IdeWorkbench({
                 ariaLabel="Resize sidebar"
               />
               <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-                <TabBar getDocument={getDocument} />
                 <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                  <EditorArea
+                  <EditorGroupsArea
                     getDocument={getDocument}
                     documentsRevision={documentsRevision}
                     ensureDocumentOpen={ensureDocumentOpen}
@@ -333,12 +347,13 @@ export function IdeWorkbench({
         </div>
       </div>
 
-      <StatusBar onOpenPalette={() => setPaletteOpen(true)} />
+      <StatusBar onOpenPalette={() => openPalette('home')} />
       <WorkbenchToastBridge />
       <CommandPalette
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
         extraCommands={paletteCommands}
+        initialMode={paletteMode}
       />
     </div>
   )

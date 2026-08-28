@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@4d/ui'
-import { ChevronDown, Clock, FolderOpen, X } from 'lucide-react'
+import { Clock, FolderOpen, X } from 'lucide-react'
 import { useRecentProjects } from '../hooks/use-recent-projects'
 import { useIdeTranslation } from '../i18n/provider'
 import { removeRecentProject } from '../lib/ide-storage'
@@ -57,16 +57,13 @@ export function OpenProjectMenu({
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          size="sm"
-          className="gap-1 px-2"
+          className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label={t('app.openProject')}
         >
-          <FolderOpen className="size-4" />
-          <ChevronDown className="size-3 opacity-60" />
-        </Button>
+          <FolderOpen className="size-3.5" />
+        </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-80">
         <DropdownMenuItem onClick={onBrowse}>

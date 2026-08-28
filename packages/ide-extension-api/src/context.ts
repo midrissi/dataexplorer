@@ -87,6 +87,8 @@ export interface EditorPaneProps {
   onSave: () => void | Promise<void>
   viewState?: unknown
   onViewStateChange?: (state: unknown) => void
+  /** Editor group id — use with `monacoModelUri` so split panes do not share one Monaco model. */
+  groupId?: string
 }
 
 export interface ViewPaneProps {
