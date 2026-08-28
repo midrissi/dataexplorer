@@ -13,6 +13,7 @@ export type {
   SettingsSectionContribution,
   ViewContribution,
 } from './contributions'
+export type { LanguageServerContribution } from './lsp'
 export type { ConfigurationChangeEvent } from './configuration'
 export type {
   AiApplyPatchOptions,
@@ -33,6 +34,8 @@ export type {
   FileChangeType,
   FileSystemService,
   LspDiagnostic,
+  LspLanguageProvider,
+  LspProjectActivationContext,
   LspService,
   LspSession,
   LspStartOptions,

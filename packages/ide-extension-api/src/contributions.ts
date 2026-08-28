@@ -2,6 +2,7 @@ import type {
   ConfigurationContribution,
   SettingsSectionContribution,
 } from './configuration'
+import type { LanguageServerContribution } from './lsp'
 
 export interface ExtensionManifest {
   id: string
@@ -17,6 +18,7 @@ export interface ExtensionContributes {
   }
   commands?: CommandContribution[]
   languages?: LanguageContribution[]
+  languageServers?: LanguageServerContribution[]
   keybindings?: KeybindingContribution[]
   debug?: DebugContribution[]
   settings?: SettingsSectionContribution[]
@@ -29,6 +31,7 @@ export type {
   ConfigurationPropertySchema,
   SettingsSectionContribution,
 } from './configuration'
+export type { LanguageServerContribution } from './lsp'
 
 export interface EditorContribution {
   id: string

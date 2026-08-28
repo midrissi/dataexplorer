@@ -14,14 +14,15 @@ import type { WorkbenchStore } from '../workbench/workbench-store'
 import type { NativeBridge } from './native-bridge'
 import type { IdeServices } from './create-ide-services'
 import { configurationStore } from './configuration-store'
-import { getGlobalLspClient, lspService } from './lsp-service'
 import { outputChannelService } from './output-channel-service'
+import type { LspRegistry } from './lsp-registry'
 
 export function createExtensionContext(
   services: IdeServices,
   bridge: NativeBridge,
   manifest: ExtensionManifest,
   store: WorkbenchStore,
+  lspRegistry: LspRegistry,
 ): ExtensionContext {
   const { projectManager, documentManager, workspace } = services
   const aiTools = new Map<string, AiToolDefinition>()
@@ -31,12 +32,6 @@ export function createExtensionContext(
   }
 
   const subscriptions: ExtensionContext['subscriptions'] = []
-
-  store.getState().subscribeDocumentChange((event) => {
-    const doc = documentManager.get(event.uri)
-    if (!doc || doc.languageId !== '4d') return
-    void lspService.didChange(event.uri, event.content, doc.version)
-  })
 
   const ctx: ExtensionContext = {
     subscriptions,
@@ -54,7 +49,7 @@ export function createExtensionContext(
       },
       openEditor: async (uri, options?) => {
         const doc = await documentManager.open(uri)
-        await lspService.didOpen(doc)
+        await lspRegistry.didOpen(doc)
         store.getState().openTab(uri, doc.languageId, options)
         documentManager.setActive(uri)
       },
@@ -76,7 +71,7 @@ export function createExtensionContext(
       get: (uri) => documentManager.get(uri),
       open: async (uri) => {
         const doc = await documentManager.open(uri)
-        await lspService.didOpen(doc)
+        await lspRegistry.didOpen(doc)
         emitDocumentChange({ uri, content: doc.content, isDirty: doc.isDirty })
         return doc
       },
@@ -118,14 +113,16 @@ export function createExtensionContext(
       watch: (path, callback) => toDisposable(bridge.watch(path, callback)),
     },
     lsp: {
+      registerProvider: (provider) => lspRegistry.registerProvider(provider),
+      getClientForLanguage: (languageId) => lspRegistry.getClientForLanguage(languageId),
+      getDiagnostics: (uri, languageId) => lspRegistry.getDiagnostics(uri, languageId),
+      sendRequest: (languageId, method, params) => lspRegistry.sendRequest(languageId, method, params),
+      setSemanticTokensRefresh: (languageId, refresh) =>
+        lspRegistry.setSemanticTokensRefresh(languageId, refresh),
       start: (options) => bridge.lspStart(options),
       stop: (sessionId) => bridge.lspStop(sessionId),
-      sendRequest: (_sessionId, method, params) => lspService.request(method, params),
-      sendNotification: async () => {},
-      onNotification: () => toDisposable(() => {}),
-      getDiagnostics: (uri) => lspService.getDiagnostics(uri),
-      getClient: () => getGlobalLspClient(),
-      setSemanticTokensRefresh: (refresh) => lspService.setSemanticRefresh(refresh),
+      send: (sessionId, message) => bridge.lspSend(sessionId, message),
+      subscribe: (sessionId, handler) => toDisposable(bridge.lspSubscribe(sessionId, handler)),
     },
     debug: {
       start: (config) => bridge.dapStart(config),

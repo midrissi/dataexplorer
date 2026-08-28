@@ -10,6 +10,7 @@ import { CommandPalette, CommandPaletteTrigger, type PaletteCommand } from './co
 import { EditorArea, type EditorAreaProps } from './editor-area'
 import { PanelArea } from './panel-area'
 import { OpenProjectMenu } from './open-project-menu'
+import { ResizableHandle } from './resizable-handle'
 import { SidebarArea } from './sidebar-area'
 import { SettingsPanel } from './settings-panel'
 import { StatusBar } from './status-bar'
@@ -30,6 +31,7 @@ export function IdeWorkbench({
   getDocument,
   documentsRevision,
   ensureDocumentOpen,
+  lspRegistry,
   onChange,
   onSaveDocument,
 }: IdeWorkbenchProps) {
@@ -40,6 +42,11 @@ export function IdeWorkbench({
   const activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
   const tabs = useWorkbenchStore((s) => s.tabs)
   const togglePanel = useWorkbenchStore((s) => s.togglePanel)
+  const panelVisible = useWorkbenchStore((s) => s.panelVisible)
+  const adjustSidebarWidth = useWorkbenchStore((s) => s.adjustSidebarWidth)
+  const adjustPanelHeight = useWorkbenchStore((s) => s.adjustPanelHeight)
+  const resetSidebarWidth = useWorkbenchStore((s) => s.resetSidebarWidth)
+  const resetPanelHeight = useWorkbenchStore((s) => s.resetPanelHeight)
   const closeTab = useWorkbenchStore((s) => s.closeTab)
   const executeCommand = useWorkbenchStore((s) => s.executeCommand)
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -182,28 +189,47 @@ export function IdeWorkbench({
         <span className="ml-auto truncate text-sm text-muted-foreground">{project.name}</span>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex min-h-0 flex-1">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="flex min-h-0 flex-1 overflow-hidden">
           <ActivityBar />
           {activeSidebarView === '4d.preferences' ? (
             <SettingsPanel />
           ) : (
             <>
               <SidebarArea />
-              <div className="flex min-w-0 flex-1 flex-col">
+              <ResizableHandle
+                axis="horizontal"
+                onResize={adjustSidebarWidth}
+                onDoubleClick={resetSidebarWidth}
+                ariaLabel="Resize sidebar"
+              />
+              <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
                 <TabBar getDocument={getDocument} />
-                <EditorArea
-                  getDocument={getDocument}
-                  documentsRevision={documentsRevision}
-                  ensureDocumentOpen={ensureDocumentOpen}
-                  onChange={onChange}
-                  onSaveDocument={onSaveDocument}
-                />
+                <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                  <EditorArea
+                    getDocument={getDocument}
+                    documentsRevision={documentsRevision}
+                    ensureDocumentOpen={ensureDocumentOpen}
+                    lspRegistry={lspRegistry}
+                    onChange={onChange}
+                    onSaveDocument={onSaveDocument}
+                  />
+                  {panelVisible ? (
+                    <>
+                      <ResizableHandle
+                        axis="vertical"
+                        onResize={adjustPanelHeight}
+                        onDoubleClick={resetPanelHeight}
+                        ariaLabel="Resize bottom panel"
+                      />
+                      <PanelArea />
+                    </>
+                  ) : null}
+                </div>
               </div>
             </>
           )}
         </div>
-        <PanelArea />
       </div>
 
       <StatusBar onOpenPalette={() => setPaletteOpen(true)} />

@@ -11,6 +11,7 @@
     "tauri:build": "tauri build"
   },
   "dependencies": {
+    "@4d/ide-4d-lsp": "workspace:*",
     "@4d/ide-ai": "workspace:*",
     "@4d/ide-explorer": "workspace:*",
     "@4d/ide-method": "workspace:*",

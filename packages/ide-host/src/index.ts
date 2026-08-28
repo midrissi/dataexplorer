@@ -5,6 +5,9 @@ export { IdeI18nProvider, useIdeTranslation } from './i18n/provider'
 export type { IdeHostOptions, NativeBridge } from './services/native-bridge'
 export { createExtensionContext } from './services/create-extension-context'
 export { createIdeServices, type IdeServices } from './services/create-ide-services'
+export { createLspDiagnosticsHandler } from './services/lsp-service'
+export { createLoggingLspTransport, logLspEvent, logLspRawIncoming, logLspRawOutgoing } from './services/lsp-output-log'
+export { type LspRegistry, createLspRegistry } from './services/lsp-registry'
 export { IdeThemeProvider, useIdeTheme, useIdeThemeName } from './providers/theme-provider'
 export { IdeNativeBridgeProvider, useNativeBridge } from './providers/native-bridge-context'
 export { AppearanceControls } from './workbench/appearance-controls'
@@ -20,7 +23,6 @@ export {
   type RecentProjectEntry,
 } from './lib/ide-storage'
 export { useRecentProjects } from './hooks/use-recent-projects'
-export { lspService, getGlobalLspClient } from './services/lsp-service'
 export { useWorkbenchStore } from './workbench/workbench-store'
 export {
   consumePendingEditorReveal,
@@ -35,5 +37,4 @@ export {
   outputChannelService,
   useOutputChannelState,
 } from './services/output-channel-service'
-export { logLspEvent, logLspRawIncoming, logLspRawOutgoing } from './services/lsp-output-log'
 export { OutputPanelView, registerOutputPanel } from './workbench/output-panel'

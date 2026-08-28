@@ -1,7 +1,7 @@
 import { createUri } from '@4d/ide-extension-api'
 import { Button } from '@4d/ui'
 import { useEffect } from 'react'
-import { lspService } from '../services/lsp-service'
+import type { LspRegistry } from '../services/lsp-registry'
 import { useIdeTranslation } from '../i18n/provider'
 import { resolveEditorForPath, useWorkbenchStore } from './workbench-store'
 
@@ -14,6 +14,7 @@ export interface EditorAreaProps {
   } | undefined
   documentsRevision?: number
   ensureDocumentOpen?: (uri: ReturnType<typeof createUri>) => void | Promise<void>
+  lspRegistry?: LspRegistry
   onChange: (uri: ReturnType<typeof createUri>, value: string) => void
   onSaveDocument: (uri: ReturnType<typeof createUri>) => void | Promise<void>
 }
@@ -22,6 +23,7 @@ export function EditorArea({
   getDocument,
   documentsRevision,
   ensureDocumentOpen,
+  lspRegistry,
   onChange,
   onSaveDocument,
 }: EditorAreaProps) {
@@ -42,14 +44,18 @@ export function EditorArea({
       void ensureDocumentOpen?.(activeTab.uri)
       return
     }
-    if (doc.languageId === '4d') {
-      void lspService.notifyActiveEditor(activeTab.uri)
-    }
-  }, [activeTab, getDocument, ensureDocumentOpen, documentsRevision])
+    void lspRegistry?.notifyActiveEditor({
+      uri: activeTab.uri,
+      languageId: doc.languageId,
+      content: doc.content,
+      isDirty: doc.isDirty,
+      version: doc.version,
+    })
+  }, [activeTab, getDocument, ensureDocumentOpen, documentsRevision, lspRegistry])
 
   return (
-    <main className="flex min-w-0 flex-1 flex-col">
-      <div className="min-h-0 flex-1">
+    <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="min-h-0 flex-1 overflow-hidden">
         {activeTab ? (
           (() => {
             const doc = getDocument(activeTab.uri)

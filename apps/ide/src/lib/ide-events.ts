@@ -1,6 +1,6 @@
 import { createUri } from '@4d/ide-extension-api'
 import type { IdeServices } from '@4d/ide-host'
-import { dispatchEditorReveal, lspService, setPendingEditorReveal, useWorkbenchStore } from '@4d/ide-host'
+import { dispatchEditorReveal, setPendingEditorReveal, useWorkbenchStore } from '@4d/ide-host'
 import type { createTauriBridge } from './tauri-bridge'
 
 interface WireIdeEventsOptions {
@@ -27,7 +27,7 @@ export function wireIdeEvents(options: WireIdeEventsOptions): () => void {
     if (!services) return
     const uri = createUri(path)
     const doc = await services.documentManager.open(uri)
-    await lspService.didOpen(doc)
+    await services.lspRegistry.didOpen(doc)
     const wasOpen = useWorkbenchStore.getState().tabs.some((tab) => tab.uri.path === path)
     useWorkbenchStore.getState().openTab(uri, doc.languageId)
     options.onDocumentsOpened?.()

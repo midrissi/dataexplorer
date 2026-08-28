@@ -10,6 +10,7 @@ export function PanelArea() {
   const panelViewTitles = useWorkbenchStore((s) => s.panelViewTitles)
   const panelVisible = useWorkbenchStore((s) => s.panelVisible)
   const setActivePanel = useWorkbenchStore((s) => s.setActivePanel)
+  const panelHeight = useWorkbenchStore((s) => s.panelHeight)
   const project = useWorkbenchStore((s) => s.project)
 
   if (!panelVisible || !activePanel) return null
@@ -26,7 +27,10 @@ export function PanelArea() {
   if (!View) return null
 
   return (
-    <section className="flex h-56 shrink-0 flex-col border-t border-border bg-background">
+    <section
+      className="flex shrink-0 flex-col border-t border-border bg-background"
+      style={{ height: panelHeight }}
+    >
       <div className="flex h-8 shrink-0 items-end gap-0 border-b border-border px-1">
         {tabs.map((tab) => (
           <button
