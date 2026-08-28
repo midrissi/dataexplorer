@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test'
 import {
   displayTableName,
+  emptyTrash,
   isTrashedTable,
   parseCatalogXml,
   permanentlyDeleteTable,
@@ -91,5 +92,25 @@ describe('catalog trash helpers', () => {
     expect(xml).not.toContain('Adresses')
     expect(xml).not.toContain('<relation')
     expect(xml).toContain('name="Agency"')
+  })
+
+  test('emptyTrash permanently removes all trashed tables', () => {
+    const catalog = trashTable(parseCatalogXml(SAMPLE), 'AAA')
+    expect(catalog.tables.every(isTrashedTable)).toBe(true)
+
+    const emptied = emptyTrash(catalog)
+    expect(emptied.tables).toEqual([])
+
+    const xml = serializeCatalogXml(emptied)
+    expect(xml).not.toContain('Agency')
+    expect(xml).not.toContain('Adresses')
+    expect(xml).not.toContain('<relation')
+  })
+
+  test('emptyTrash leaves active tables untouched', () => {
+    const catalog = parseCatalogXml(SAMPLE)
+    const emptied = emptyTrash(catalog)
+    expect(emptied.tables.map((t) => t.uuid)).toEqual(['AAA'])
+    expect(isTrashedTable(tableByUuid(emptied, 'AAA'))).toBe(false)
   })
 })

@@ -3,6 +3,7 @@ import {
   type CatalogDocument,
   type CatalogTable,
   displayTableName,
+  emptyTrash,
   isTrashedTable,
   parseCatalogXml,
   permanentlyDeleteTable,
@@ -45,6 +46,7 @@ export function StructureEditorPane({
   )
   const [trashExpanded, setTrashExpanded] = useState(saved?.trashExpanded ?? true)
   const [pendingDeleteUuid, setPendingDeleteUuid] = useState<string | null>(null)
+  const [pendingEmptyTrash, setPendingEmptyTrash] = useState(false)
   const sidebarRef = useRef<HTMLElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
 
@@ -134,20 +136,32 @@ export function StructureEditorPane({
         )}
 
         <div className="mt-4 border-border border-t pt-3">
-          <button
-            type="button"
-            className="mb-2 flex w-full items-center gap-1.5 px-1 font-medium text-muted-foreground text-xs uppercase hover:text-foreground"
-            onClick={() => {
-              const next = !trashExpanded
-              setTrashExpanded(next)
-              persistViewState({ trashExpanded: next })
-            }}
-            aria-expanded={trashExpanded}
-          >
-            <Trash2 className="size-3.5 shrink-0" aria-hidden />
-            <span className="flex-1 text-left">Trash</span>
-            <span className="tabular-nums">{trashedTables.length}</span>
-          </button>
+          <div className="mb-2 flex items-center gap-1 px-1">
+            <button
+              type="button"
+              className="flex min-w-0 flex-1 items-center gap-1.5 font-medium text-muted-foreground text-xs uppercase hover:text-foreground"
+              onClick={() => {
+                const next = !trashExpanded
+                setTrashExpanded(next)
+                persistViewState({ trashExpanded: next })
+              }}
+              aria-expanded={trashExpanded}
+            >
+              <Trash2 className="size-3.5 shrink-0" aria-hidden />
+              <span className="flex-1 text-left">Trash</span>
+              <span className="tabular-nums">{trashedTables.length}</span>
+            </button>
+            {trashedTables.length > 0 ? (
+              <button
+                type="button"
+                className="shrink-0 rounded px-1.5 py-0.5 text-muted-foreground text-xs hover:bg-muted hover:text-destructive"
+                title="Empty trash"
+                onClick={() => setPendingEmptyTrash(true)}
+              >
+                Empty
+              </button>
+            ) : null}
+          </div>
           {trashExpanded ? (
             trashedTables.length === 0 ? (
               <p className="px-2 py-1 text-muted-foreground text-xs">Trash is empty</p>
@@ -304,6 +318,38 @@ export function StructureEditorPane({
               }}
             >
               Delete permanently
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={pendingEmptyTrash} onOpenChange={(open) => !open && setPendingEmptyTrash(false)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Empty trash?</DialogTitle>
+            <DialogDescription>
+              {trashedTables.length === 1
+                ? `Permanently delete “${displayTableName(trashedTables[0])}”? This cannot be undone from the IDE (save to apply).`
+                : `Permanently delete ${trashedTables.length} tables from trash? This cannot be undone from the IDE (save to apply).`}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setPendingEmptyTrash(false)}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={() => {
+                const next = emptyTrash(catalog)
+                persist(next)
+                setPendingEmptyTrash(false)
+                if (selectedTableUuid && !next.tables.some((t) => t.uuid === selectedTableUuid)) {
+                  setSelectedTableUuid(next.tables[0]?.uuid ?? null)
+                }
+              }}
+            >
+              Empty trash
             </Button>
           </DialogFooter>
         </DialogContent>
