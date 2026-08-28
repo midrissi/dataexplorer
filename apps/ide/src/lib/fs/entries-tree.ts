@@ -1,6 +1,12 @@
 import type { DirEntry } from './types'
 
-export type EntriesFileNode = { kind: 'file'; file: File }
+export type EntriesFileNode = {
+  kind: 'file'
+  /** In-memory / IDB snapshot (preferred). */
+  content?: string
+  /** Fresh from `<input webkitdirectory>` until materialized. */
+  file?: File
+}
 export type EntriesDirNode = { kind: 'directory'; children: Map<string, EntriesNode> }
 export type EntriesNode = EntriesFileNode | EntriesDirNode
 
@@ -101,4 +107,15 @@ export function listDirEntries(dir: EntriesDirNode): DirEntry[] {
     return a.name.localeCompare(b.name)
   })
   return entries
+}
+
+export async function readFileNodeText(node: EntriesFileNode): Promise<string> {
+  if (node.content !== undefined) return node.content
+  if (node.file) {
+    const text = await node.file.text()
+    node.content = text
+    node.file = undefined
+    return text
+  }
+  return ''
 }

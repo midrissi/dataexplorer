@@ -22,6 +22,7 @@ import {
   leafLayout,
   MAX_EDITOR_GROUPS,
   normalizeGroupSizes,
+  pruneLayoutToGroupIds,
   removeGroupFromLayout,
   replaceGroup,
   resizeGroupSizes,
@@ -118,6 +119,7 @@ export interface WorkbenchActions {
     editorGroups?: EditorGroup[]
     activeGroupId?: string
     editorGroupSizes?: number[]
+    editorLayout?: EditorLayoutNode
     activeSidebarView: string | null
     activeSettingsSection: string | null
     activePanel: string | null
@@ -381,13 +383,13 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     const resolvedActive =
       activeGroupId && findGroup(groups, activeGroupId) ? activeGroupId : groups[0]?.id
 
+    const groupIdSet = new Set(groups.map((group) => group.id))
+    const restoredLayout =
+      session.editorLayout != null ? pruneLayoutToGroupIds(session.editorLayout, groupIdSet) : null
+    const layout = restoredLayout ?? layoutFromGroupIds(groups.map((g) => g.id))
+
     set({
-      ...syncedFromGroups(
-        groups,
-        resolvedActive,
-        layoutFromGroupIds(groups.map((g) => g.id)),
-        sizes
-      ),
+      ...syncedFromGroups(groups, resolvedActive, layout, sizes),
       activeSidebarView: session.activeSidebarView,
       activeSettingsSection: session.activeSettingsSection,
       activePanel: session.activePanel,
