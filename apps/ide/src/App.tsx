@@ -184,9 +184,18 @@ export function IdeApp() {
   }, [ready, tabs, bumpDocuments])
 
   const openProject = useCallback(async () => {
-    const path = await bridge.pickProjectFile()
-    if (!path) return
-    await openProjectByPath(path)
+    try {
+      const path = await bridge.pickProjectFile()
+      if (!path) return
+      await openProjectByPath(path)
+    } catch (error) {
+      // User dismissed the picker (AbortError) — stay silent.
+      if (error instanceof DOMException && error.name === 'AbortError') return
+      useWorkbenchStore.getState().setToast({
+        type: 'error',
+        message: error instanceof Error ? error.message : String(error),
+      })
+    }
   }, [bridge, openProjectByPath])
 
   const getDocument = useCallback((uri: Parameters<IdeServices['documentManager']['get']>[0]) => {

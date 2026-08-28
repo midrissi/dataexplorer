@@ -8,7 +8,7 @@ import { Button } from './button'
 
 const toastVariants = cva(
   [
-    'group/toast pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-md border shadow-xs',
+    'group/toast pointer-events-auto relative w-full max-w-md overflow-hidden rounded-md border shadow-xs',
     'border-border/70 bg-popover text-popover-foreground',
     'fade-in-0 slide-in-from-bottom-3 zoom-in-95 animate-in duration-fast',
   ].join(' '),
@@ -58,19 +58,22 @@ const toastIconWellVariants = cva(
   }
 )
 
-const toastTitleVariants = cva('min-w-0 flex-1 truncate font-medium text-xs leading-5', {
-  variants: {
-    variant: {
-      default: 'text-foreground',
-      destructive: 'text-destructive',
-      success: 'text-success',
-      warning: 'text-warning',
+const toastTitleVariants = cva(
+  'wrap-break-word min-w-0 flex-1 whitespace-normal font-medium text-xs leading-5',
+  {
+    variants: {
+      variant: {
+        default: 'text-foreground',
+        destructive: 'text-destructive',
+        success: 'text-success',
+        warning: 'text-warning',
+      },
     },
-  },
-  defaultVariants: {
-    variant: 'default',
-  },
-})
+    defaultVariants: {
+      variant: 'default',
+    },
+  }
+)
 
 const toastDescriptionVariants = cva(
   'wrap-break-word text-[11px] text-muted-foreground leading-relaxed'
@@ -162,12 +165,12 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
 
         <div
           className={cn(
-            'flex items-center gap-2 bg-muted py-1.5 pr-1 pl-3',
+            'flex items-start gap-2 bg-muted py-1.5 pr-1 pl-3',
             hasBody && 'border-border/60 border-b'
           )}
         >
           {showIcon ? (
-            <div className={cn(toastIconWellVariants({ variant: resolvedVariant }))}>
+            <div className={cn(toastIconWellVariants({ variant: resolvedVariant }), 'mt-0.5')}>
               {resolvedIcon}
             </div>
           ) : null}
@@ -181,7 +184,7 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
               type="button"
               variant="ghost"
               size="iconXs"
-              className="shrink-0 text-muted-foreground hover:text-foreground"
+              className="mt-0.5 shrink-0 text-muted-foreground hover:text-foreground"
               aria-label={closeLabel}
               onClick={onClose}
             >
