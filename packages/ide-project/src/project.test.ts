@@ -78,4 +78,35 @@ describe('project paths', () => {
     const tree = manager.getTree()
     expect(tree.some((node) => node.name === 'Sources')).toBe(true)
   })
+
+  test('hides excluded directories from the tree', async () => {
+    const manager = new ProjectManager({
+      fs: {
+        readTextFile: async () => '',
+        writeTextFile: async () => {},
+        exists: async () => true,
+        watch: () => ({ dispose: () => {} }),
+        listDir: async (path) => {
+          if (path.endsWith('/Project')) {
+            return [
+              { name: 'Sources', kind: 'directory' as const },
+              { name: 'node_modules', kind: 'directory' as const },
+              { name: '.git', kind: 'directory' as const },
+            ]
+          }
+          if (path.endsWith('/Project/Sources')) {
+            return [{ name: 'Agency.4dm', kind: 'file' as const }]
+          }
+          return []
+        },
+      },
+      getExcludeGlobs: () => ['**/node_modules/**', '**/.git/**'],
+    })
+
+    await manager.openProject('/repo/apps/base/Project/Cars.4DProject')
+    const names = manager.getTree().map((node) => node.name)
+    expect(names).toContain('Sources')
+    expect(names).not.toContain('node_modules')
+    expect(names).not.toContain('.git')
+  })
 })

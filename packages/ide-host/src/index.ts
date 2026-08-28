@@ -16,6 +16,12 @@ export { TabBar } from './workbench/tab-bar'
 export { ConfigurationForm } from './workbench/configuration-form'
 export { ExplorerFileIcon, resolveExplorerIconComponent } from './workbench/explorer-file-icon'
 export { fileIconRegistry } from './services/file-icon-registry'
+export {
+  listEditorsForFile,
+  listLanguages,
+  resolveEditor,
+  inferDefaultLanguageId,
+} from './services/editor-registry'
 export { matchGlob } from './lib/match-glob'
 export { SettingsPanel } from './workbench/settings-panel'
 export { configurationStore } from './services/configuration-store'

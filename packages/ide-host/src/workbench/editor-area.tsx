@@ -30,6 +30,7 @@ export function EditorArea({
   const { t } = useIdeTranslation()
   const tabs = useWorkbenchStore((s) => s.tabs)
   const activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
+  const project = useWorkbenchStore((s) => s.project)
   const manifests = useWorkbenchStore((s) => s.manifests)
   const editors = useWorkbenchStore((s) => s.editors)
   const editorViewStates = useWorkbenchStore((s) => s.editorViewStates)
@@ -66,7 +67,16 @@ export function EditorArea({
                 </div>
               )
             }
-            const resolved = resolveEditorForPath(activeTab.uri.path, manifests, editors)
+            const resolved = resolveEditorForPath(
+              activeTab.uri.path,
+              doc.languageId,
+              manifests,
+              editors,
+              {
+                editorId: activeTab.editorId,
+                projectDir: project?.projectDir ?? null,
+              },
+            )
             if (!resolved) {
               return (
                 <pre className="h-full overflow-auto p-4 font-mono text-sm">{doc.content}</pre>
@@ -75,7 +85,7 @@ export function EditorArea({
             const Editor = resolved.component
             return (
               <Editor
-                key={`${activeTab.uri.path}:${documentsRevision ?? 0}`}
+                key={`${activeTab.uri.path}:${resolved.editorId}:${doc.languageId}`}
                 document={{
                   uri: activeTab.uri,
                   languageId: doc.languageId,

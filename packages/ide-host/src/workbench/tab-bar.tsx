@@ -5,13 +5,17 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@4d/ui'
-import { Pin, X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Check, FolderTree, Pin, X } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { listEditorsForFile, listLanguages } from '../services/editor-registry'
 import { useIdeTranslation } from '../i18n/provider'
 import { ExplorerFileIcon } from './explorer-file-icon'
 import { type EditorTab, useWorkbenchStore } from './workbench-store'
@@ -49,6 +53,9 @@ export function TabBar({ getDocument }: TabBarProps) {
   const pinAllTabs = useWorkbenchStore((s) => s.pinAllTabs)
   const unpinAllTabs = useWorkbenchStore((s) => s.unpinAllTabs)
   const moveTab = useWorkbenchStore((s) => s.moveTab)
+  const manifests = useWorkbenchStore((s) => s.manifests)
+  const editors = useWorkbenchStore((s) => s.editors)
+  const executeCommand = useWorkbenchStore((s) => s.executeCommand)
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const tabRefs = useRef<Map<string, HTMLDivElement>>(new Map())
@@ -156,6 +163,20 @@ export function TabBar({ getDocument }: TabBarProps) {
   const contextMenuTab = contextMenuTabPath
     ? tabs.find((tab) => tab.uri.path === contextMenuTabPath)
     : null
+
+  const contextMenuEditors = useMemo(() => {
+    if (!contextMenuTab) return []
+    return listEditorsForFile({
+      path: contextMenuTab.uri.path,
+      languageId: contextMenuTab.languageId,
+      projectDir: project?.projectDir ?? null,
+      manifests,
+      registeredEditorIds: editors.keys(),
+      ignoreLanguage: true,
+    })
+  }, [contextMenuTab, project?.projectDir, manifests, editors])
+
+  const availableLanguages = useMemo(() => listLanguages(manifests), [manifests])
 
   if (tabs.length === 0) return null
 
@@ -349,6 +370,78 @@ export function TabBar({ getDocument }: TabBarProps) {
                   {t('workbench.unpinAllTabs')}
                 </DropdownMenuItem>
               ) : null}
+              <DropdownMenuSeparator />
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>{t('workbench.reopenWith')}</DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="max-h-64 overflow-y-auto">
+                  <DropdownMenuItem
+                    className="flex items-center gap-2"
+                    onClick={() => {
+                      void executeCommand('workbench.setTabEditor', contextMenuTab.uri, null)
+                      closeContextMenu()
+                    }}
+                  >
+                    {contextMenuTab.editorId == null ? (
+                      <Check className="size-4 shrink-0" />
+                    ) : (
+                      <span className="size-4 shrink-0" />
+                    )}
+                    {t('workbench.automaticEditor')}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  {contextMenuEditors.map((editor) => (
+                    <DropdownMenuItem
+                      key={editor.editorId}
+                      className="flex items-center gap-2"
+                      onClick={() => {
+                        void executeCommand('workbench.setTabEditor', contextMenuTab.uri, editor.editorId)
+                        closeContextMenu()
+                      }}
+                    >
+                      {contextMenuTab.editorId === editor.editorId ? (
+                        <Check className="size-4 shrink-0" />
+                      ) : (
+                        <span className="size-4 shrink-0" />
+                      )}
+                      {editor.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>{t('workbench.changeLanguage')}</DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="max-h-64 overflow-y-auto">
+                  {availableLanguages.map((language) => (
+                    <DropdownMenuItem
+                      key={language.id}
+                      className="flex items-center gap-2"
+                      onClick={() => {
+                        void executeCommand('workbench.setTabLanguage', contextMenuTab.uri, language.id)
+                        closeContextMenu()
+                      }}
+                    >
+                      {contextMenuTab.languageId === language.id ? (
+                        <Check className="size-4 shrink-0" />
+                      ) : (
+                        <span className="size-4 shrink-0" />
+                      )}
+                      {language.label}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className="flex items-center gap-2"
+                disabled={!project}
+                onClick={() => {
+                  void executeCommand('4d.explorer.reveal', contextMenuTab.uri.path)
+                  closeContextMenu()
+                }}
+              >
+                <FolderTree className="size-4 shrink-0" />
+                {t('workbench.revealInExplorer')}
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
               {!contextMenuTab.isPinned ? (
                 <DropdownMenuItem

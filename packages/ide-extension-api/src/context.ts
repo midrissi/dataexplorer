@@ -61,6 +61,8 @@ export interface WindowService {
     component: ComponentType<ViewPaneProps>,
   ): Disposable
   openEditor(uri: Uri, options?: OpenDocumentOptions): Promise<void>
+  /** Re-open an already open document with a different editor and/or language. */
+  reopenEditor(uri: Uri, options?: OpenDocumentOptions): Promise<void>
   setStatusBarItem(id: string, text: string): Disposable
   showPanel(id: string): void
 }
@@ -68,6 +70,10 @@ export interface WindowService {
 export interface OpenDocumentOptions {
   preview?: boolean
   selection?: { startLine: number; startColumn: number }
+  /** Language mode for the document (e.g. `4d`, `json`, `plaintext`). */
+  languageId?: string
+  /** Editor contribution id (e.g. `4d.method`, `workbench.text`). */
+  editorId?: string
 }
 
 export interface EditorPaneProps {
@@ -85,7 +91,9 @@ export interface ViewPaneProps {
 export interface DocumentService {
   onDidChange: Event<DocumentChangeEvent>
   get(uri: Uri): EditorDocument | undefined
-  open(uri: Uri): Promise<EditorDocument>
+  open(uri: Uri, options?: Pick<OpenDocumentOptions, 'languageId'>): Promise<EditorDocument>
+  /** Change the language mode of an open document. */
+  setLanguageId(uri: Uri, languageId: string): Promise<void>
   save(uri: Uri): Promise<void>
   saveAll(): Promise<void>
   applyEdit(uri: Uri, newContent: string): Promise<void>

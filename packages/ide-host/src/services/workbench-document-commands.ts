@@ -1,0 +1,53 @@
+import type { Uri } from '@4d/ide-extension-api'
+import type { DocumentManager } from '@4d/ide-project'
+import type { LspRegistry } from './lsp-registry'
+import type { WorkbenchStore } from '../workbench/workbench-store'
+
+type DocumentChangeEmitter = (event: {
+  uri: Uri
+  content: string
+  isDirty: boolean
+}) => void
+
+export function registerWorkbenchDocumentCommands(options: {
+  store: WorkbenchStore
+  documentManager: DocumentManager
+  lspRegistry: LspRegistry
+  emitDocumentChange: DocumentChangeEmitter
+}): () => void {
+  const { store, documentManager, lspRegistry, emitDocumentChange } = options
+
+  const setTabEditor = (uri: Uri, editorId: string | null) => {
+    store.getState().setTabEditor(uri, editorId)
+  }
+
+  const setTabLanguage = async (uri: Uri, languageId: string) => {
+    const doc = documentManager.get(uri)
+    if (!doc || doc.languageId === languageId) {
+      store.getState().updateTabLanguage(uri, languageId)
+      return
+    }
+
+    documentManager.setLanguageId(uri, languageId)
+    const updated = documentManager.get(uri)
+    if (updated) {
+      await lspRegistry.didOpen(updated)
+      store.getState().updateTabLanguage(uri, languageId)
+      emitDocumentChange({ uri, content: updated.content, isDirty: updated.isDirty })
+    }
+  }
+
+  store.getState().registerCommand('workbench.setTabEditor', (...args: unknown[]) => {
+    const [uri, editorId] = args as [Uri, string | null]
+    setTabEditor(uri, editorId)
+  })
+  store.getState().registerCommand('workbench.setTabLanguage', async (...args: unknown[]) => {
+    const [uri, languageId] = args as [Uri, string]
+    await setTabLanguage(uri, languageId)
+  })
+
+  return () => {
+    store.getState().unregisterCommand('workbench.setTabEditor')
+    store.getState().unregisterCommand('workbench.setTabLanguage')
+  }
+}

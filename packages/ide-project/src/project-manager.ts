@@ -1,11 +1,14 @@
 import type { EditorDocument, FileSystemService, ProjectInfo, ProjectTreeNode, Uri } from '@4d/ide-extension-api'
 import { createUri } from '@4d/ide-extension-api'
 import { inferLanguageId } from './language-id'
+import { isPathExcluded, normalizeExcludeGlobs } from './path-exclusion'
 
 const SOURCES_DIR = 'Sources'
 
 export interface ProjectManagerOptions {
   fs: FileSystemService
+  /** When omitted, default exclude globs from path-exclusion are used. */
+  getExcludeGlobs?: () => readonly string[]
 }
 
 export class ProjectManager {
@@ -59,7 +62,13 @@ export class ProjectManager {
       return
     }
     const projectDir = this.project.projectDir.replace(/\\/g, '/')
-    this.tree = await buildTree(this.options.fs, projectDir, projectDir)
+    const excludeGlobs = this.getExcludeGlobs()
+    this.tree = await buildTree(this.options.fs, projectDir, projectDir, excludeGlobs)
+  }
+
+  private getExcludeGlobs(): readonly string[] {
+    const fromOptions = this.options.getExcludeGlobs?.()
+    return normalizeExcludeGlobs(fromOptions)
   }
 }
 
@@ -67,6 +76,7 @@ async function buildTree(
   fs: FileSystemService,
   rootDir: string,
   currentDir: string,
+  excludeGlobs: readonly string[],
 ): Promise<ProjectTreeNode[]> {
   const entries = await listDir(fs, currentDir)
   const nodes: ProjectTreeNode[] = []
@@ -74,8 +84,9 @@ async function buildTree(
   for (const entry of entries) {
     const fullPath = `${currentDir}/${entry.name}`.replace(/\\/g, '/')
     const relativeId = fullPath.slice(rootDir.length + 1)
+    if (isPathExcluded(relativeId, excludeGlobs)) continue
     if (entry.kind === 'directory') {
-      const children = await buildTree(fs, rootDir, fullPath)
+      const children = await buildTree(fs, rootDir, fullPath, excludeGlobs)
       nodes.push({
         id: relativeId,
         name: entry.name,
@@ -129,20 +140,49 @@ export class DocumentManager {
     this.activeUri = uri
   }
 
-  async open(uri: Uri): Promise<EditorDocument> {
+  async open(uri: Uri, options?: { languageId?: string }): Promise<EditorDocument> {
     const existing = this.documents.get(uri.path)
-    if (existing) return existing
+    if (existing) {
+      if (options?.languageId) this.applyLanguageId(existing, options.languageId)
+      return existing
+    }
 
     const content = await this.fs.readTextFile(uri.path)
     const doc: EditorDocument = {
       uri,
-      languageId: inferLanguageId(uri.path),
+      languageId: options?.languageId ?? inferLanguageId(uri.path),
       content,
       isDirty: false,
       version: 1,
     }
     this.documents.set(uri.path, doc)
     return doc
+  }
+
+  /** Restore unsaved buffer from a persisted session snapshot. */
+  applySessionSnapshot(
+    uri: Uri,
+    snapshot: { content: string; isDirty: boolean; version: number },
+  ): EditorDocument {
+    const doc = this.documents.get(uri.path)
+    if (!doc) throw new Error(`Document not open: ${uri.path}`)
+    doc.content = snapshot.content
+    doc.isDirty = snapshot.isDirty
+    doc.version = snapshot.version
+    return doc
+  }
+
+  setLanguageId(uri: Uri, languageId: string): EditorDocument {
+    const doc = this.documents.get(uri.path)
+    if (!doc) throw new Error(`Document not open: ${uri.path}`)
+    this.applyLanguageId(doc, languageId)
+    return doc
+  }
+
+  private applyLanguageId(doc: EditorDocument, languageId: string): void {
+    if (doc.languageId === languageId) return
+    doc.languageId = languageId
+    doc.version += 1
   }
 
   update(uri: Uri, content: string): EditorDocument {

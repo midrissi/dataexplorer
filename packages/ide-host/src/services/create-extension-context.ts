@@ -48,10 +48,17 @@ export function createExtensionContext(
         return toDisposable(() => store.getState().unregisterView(location, viewId))
       },
       openEditor: async (uri, options?) => {
-        const doc = await documentManager.open(uri)
+        const doc = await documentManager.open(uri, { languageId: options?.languageId })
         await lspRegistry.didOpen(doc)
         store.getState().openTab(uri, doc.languageId, options)
         documentManager.setActive(uri)
+      },
+      reopenEditor: async (uri, options?) => {
+        const doc = await documentManager.open(uri, { languageId: options?.languageId })
+        await lspRegistry.didOpen(doc)
+        store.getState().openTab(uri, doc.languageId, options)
+        documentManager.setActive(uri)
+        emitDocumentChange({ uri, content: doc.content, isDirty: doc.isDirty })
       },
       setStatusBarItem: (id, text) => {
         store.getState().setStatusItem(id, text)
@@ -69,11 +76,14 @@ export function createExtensionContext(
     documents: {
       onDidChange: (listener) => store.getState().subscribeDocumentChange(listener),
       get: (uri) => documentManager.get(uri),
-      open: async (uri) => {
-        const doc = await documentManager.open(uri)
+      open: async (uri, options?) => {
+        const doc = await documentManager.open(uri, { languageId: options?.languageId })
         await lspRegistry.didOpen(doc)
         emitDocumentChange({ uri, content: doc.content, isDirty: doc.isDirty })
         return doc
+      },
+      setLanguageId: async (uri, languageId) => {
+        await store.getState().executeCommand('workbench.setTabLanguage', uri, languageId)
       },
       save: async (uri) => {
         await documentManager.save(uri)

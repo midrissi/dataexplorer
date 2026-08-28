@@ -46,6 +46,51 @@ interface LspHover {
   range?: LspRange
 }
 
+const COMMAND_URI_PREFIX = 'command:'
+
+export function parseMarkdownCommandUri(href: string): { command: string; args: unknown[] } | null {
+  if (!href.startsWith(COMMAND_URI_PREFIX)) return null
+  const rest = href.slice(COMMAND_URI_PREFIX.length)
+  const queryIndex = rest.indexOf('?')
+  const command = decodeURIComponent(queryIndex >= 0 ? rest.slice(0, queryIndex) : rest)
+  if (!command) return null
+
+  let args: unknown[] = []
+  if (queryIndex >= 0) {
+    try {
+      const parsed = JSON.parse(decodeURIComponent(rest.slice(queryIndex + 1)))
+      args = Array.isArray(parsed) ? parsed : [parsed]
+    } catch {
+      args = []
+    }
+  }
+  return { command, args }
+}
+
+export function extractCommandIdsFromMarkdown(markdown: string): string[] {
+  const ids = new Set<string>()
+  const pattern = /\]\((command:[^)]+)\)/g
+  for (const match of markdown.matchAll(pattern)) {
+    const parsed = parseMarkdownCommandUri(match[1]!)
+    if (parsed) ids.add(parsed.command)
+  }
+  return [...ids]
+}
+
+function hoverMarkdownValue(entry: string | { kind: string; value: string }): string | null {
+  if (typeof entry === 'string') return entry
+  if (entry && typeof entry === 'object' && 'value' in entry) return String(entry.value)
+  return null
+}
+
+function mapHoverMarkdown(value: string): { value: string; isTrusted: true | { enabledCommands: string[] } } {
+  const commandIds = extractCommandIdsFromMarkdown(value)
+  return {
+    value,
+    isTrusted: commandIds.length > 0 ? { enabledCommands: commandIds } : true,
+  }
+}
+
 export function uriToPath(uri: string): string {
   if (!uri.startsWith('file://')) return uri
   const raw = uri.slice('file://'.length)
@@ -183,13 +228,10 @@ export function mapHoverResult(result: unknown): Monaco.languages.Hover | null {
   const contents = Array.isArray(hover.contents) ? hover.contents : [hover.contents]
   const mapped = contents
     .map((entry) => {
-      if (typeof entry === 'string') return { value: entry }
-      if (entry && typeof entry === 'object' && 'value' in entry) {
-        return { value: String(entry.value) }
-      }
-      return null
+      const value = hoverMarkdownValue(entry)
+      return value ? mapHoverMarkdown(value) : null
     })
-    .filter((entry): entry is { value: string } => entry != null)
+    .filter((entry): entry is { value: string; isTrusted: true | { enabledCommands: string[] } } => entry != null)
 
   if (mapped.length === 0) return null
   return {

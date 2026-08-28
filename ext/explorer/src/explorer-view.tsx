@@ -1,10 +1,14 @@
 import type { ProjectTreeNode, ViewPaneProps } from '@4d/ide-extension-api'
-import { ExplorerFileIcon } from '@4d/ide-host'
+import { ExplorerFileIcon, useWorkbenchStore } from '@4d/ide-host'
+import { cn } from '@4d/ui'
 import { ChevronDown, ChevronRight } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 export function ExplorerView({ project }: ViewPaneProps) {
   const [tree, setTree] = useState<ProjectTreeNode[]>([])
+  const revealedPath = useWorkbenchStore((state) => state.explorerRevealedPath)
+  const clearExplorerReveal = useWorkbenchStore((state) => state.clearExplorerReveal)
+  const scrollRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!project) {
@@ -30,6 +34,17 @@ export function ExplorerView({ project }: ViewPaneProps) {
     return () => window.removeEventListener('ide-explorer-refresh', handler)
   }, [])
 
+  useEffect(() => {
+    if (!revealedPath || tree.length === 0) return
+    const timer = window.setTimeout(() => clearExplorerReveal(), 2500)
+    requestAnimationFrame(() => {
+      const container = scrollRef.current
+      const target = container?.querySelector(`[data-explorer-path="${CSS.escape(revealedPath)}"]`)
+      target?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    })
+    return () => window.clearTimeout(timer)
+  }, [revealedPath, tree, clearExplorerReveal])
+
   if (!project) {
     return <div className="p-3 text-xs text-muted-foreground">No project open</div>
   }
@@ -39,7 +54,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
       <div className="border-b border-border px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
         {project.name}
       </div>
-      <div className="min-h-0 flex-1 overflow-auto p-1">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-auto p-1">
         {tree.map((node) => (
           <TreeNode key={node.id} node={node} depth={0} />
         ))}
@@ -49,22 +64,32 @@ export function ExplorerView({ project }: ViewPaneProps) {
 }
 
 function TreeNode({ node, depth }: { node: ProjectTreeNode; depth: number }) {
-  const [open, setOpen] = useState(depth < 2)
+  const expandedPaths = useWorkbenchStore((state) => state.explorerExpandedPaths)
+  const revealedPath = useWorkbenchStore((state) => state.explorerRevealedPath)
+  const setExplorerPathExpanded = useWorkbenchStore((state) => state.setExplorerPathExpanded)
   const isDir = node.kind === 'directory'
+  const open = isDir && expandedPaths.includes(node.id)
+  const isRevealed = revealedPath === node.id
 
   const openFile = useCallback(() => {
     if (isDir) {
-      setOpen((v) => !v)
+      setExplorerPathExpanded(node.id, !open)
       return
     }
-    void window.dispatchEvent(new CustomEvent('ide-command', { detail: { id: '4d.explorer.openFile', args: [node.path] } }))
-  }, [isDir, node.path])
+    void window.dispatchEvent(
+      new CustomEvent('ide-command', { detail: { id: '4d.explorer.openFile', args: [node.path] } }),
+    )
+  }, [isDir, node.id, node.path, open, setExplorerPathExpanded])
 
   return (
     <div>
       <button
         type="button"
-        className="flex w-full items-center gap-1 rounded px-1 py-0.5 text-left text-xs hover:bg-muted"
+        data-explorer-path={node.id}
+        className={cn(
+          'flex w-full items-center gap-1 rounded px-1 py-0.5 text-left text-xs hover:bg-muted',
+          isRevealed && 'bg-accent text-accent-foreground ring-1 ring-primary/40',
+        )}
         style={{ paddingLeft: depth * 12 + 4 }}
         onClick={openFile}
       >

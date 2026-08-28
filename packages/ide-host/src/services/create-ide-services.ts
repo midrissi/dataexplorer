@@ -14,6 +14,9 @@ import {
   createLspRegistry,
   type LspRegistry,
 } from './lsp-registry'
+import { configurationStore } from './configuration-store'
+
+const EXPLORER_EXCLUDE_GLOBS_KEY = '4d.explorer.excludeGlobs'
 
 export interface IdeServices {
   projectManager: ProjectManager
@@ -32,7 +35,10 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
       toDisposable(bridge.watch(path, callback)),
   }
 
-  const projectManager = new ProjectManager({ fs: fsWithList })
+  const projectManager = new ProjectManager({
+    fs: fsWithList,
+    getExcludeGlobs: () => configurationStore.get(EXPLORER_EXCLUDE_GLOBS_KEY),
+  })
   const documentManager = new DocumentManager(fsWithList)
   const lspRegistry = createLspRegistry()
 
@@ -44,7 +50,7 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
     const sameProject = current?.projectFilePath === projectFilePath
 
     if (!sameProject) {
-      if (current) persistCurrentProjectSession(store)
+      if (current) persistCurrentProjectSession(store, documentManager)
 
       await lspRegistry.notifyProjectClosed()
 
@@ -96,7 +102,7 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
       return openProjectTask
     },
     closeProject: async () => {
-      persistCurrentProjectSession(store)
+      persistCurrentProjectSession(store, documentManager)
       await lspRegistry.notifyProjectClosed()
       projectManager.closeProject()
       store.getState().setProject(null)

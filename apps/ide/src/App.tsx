@@ -111,7 +111,7 @@ export function IdeApp() {
 
       if (project) {
         for (const tab of openTabs) {
-          await services.documentManager.open(tab.uri)
+          await services.documentManager.open(tab.uri, { languageId: tab.languageId })
         }
         if (!cancelled) bumpDocuments()
         await services.workspace.openProject(project.projectFilePath)
@@ -140,7 +140,7 @@ export function IdeApp() {
 
     void (async () => {
       for (const tab of tabs) {
-        await services.documentManager.open(tab.uri)
+        await services.documentManager.open(tab.uri, { languageId: tab.languageId })
       }
       if (!cancelled) bumpDocuments()
     })()
@@ -166,8 +166,10 @@ export function IdeApp() {
   const ensureDocumentOpen = useCallback(
     async (uri: Parameters<IdeServices['documentManager']['open']>[0]) => {
       const services = servicesRef.current
-      if (!services || services.documentManager.get(uri)) return
-      await services.documentManager.open(uri)
+      if (!services) return
+      const tab = useWorkbenchStore.getState().tabs.find((item) => item.uri.path === uri.path)
+      if (services.documentManager.get(uri)) return
+      await services.documentManager.open(uri, { languageId: tab?.languageId })
       bumpDocuments()
     },
     [bumpDocuments],
@@ -196,13 +198,20 @@ export function IdeApp() {
         isDirty: false,
       })
     }
-    bumpDocuments()
-  }, [bumpDocuments])
+  }, [])
 
   const onSaveAll = useCallback(async () => {
-    await servicesRef.current?.documentManager.saveAll()
-    bumpDocuments()
-  }, [bumpDocuments])
+    const manager = servicesRef.current?.documentManager
+    if (!manager) return
+    await manager.saveAll()
+    for (const doc of manager.listOpen()) {
+      useWorkbenchStore.getState().onDocumentChange({
+        uri: doc.uri,
+        content: doc.content,
+        isDirty: doc.isDirty,
+      })
+    }
+  }, [])
 
   if (!ready) {
     return (

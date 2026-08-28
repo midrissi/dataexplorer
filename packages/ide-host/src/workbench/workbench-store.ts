@@ -9,9 +9,11 @@ import type {
   Uri,
   ViewPaneProps,
 } from '@4d/ide-extension-api'
+import { resolveEditor } from '../services/editor-registry'
 import type { ComponentType } from 'react'
 import { create } from 'zustand'
 import { matchGlob } from '../lib/match-glob'
+import { mergeExpandedPaths, projectRelativePath } from '../lib/explorer-reveal'
 import {
   DEFAULT_WORKBENCH_LAYOUT,
   loadWorkbenchLayout,
@@ -32,6 +34,8 @@ export interface EditorTab {
   uri: Uri
   languageId: string
   label: string
+  /** When set, overrides automatic editor selection for this tab. */
+  editorId?: string | null
   isPinned?: boolean
   isDirty?: boolean
 }
@@ -56,6 +60,10 @@ export interface WorkbenchState {
   settingsSections: Map<string, ComponentType<SettingsSectionProps>>
   activeSettingsSection: string | null
   editorViewStates: Record<string, unknown>
+  /** Project-relative folder paths expanded in the explorer tree. */
+  explorerExpandedPaths: string[]
+  /** Project-relative path highlighted after Reveal in Explorer. */
+  explorerRevealedPath: string | null
   statusItems: Map<string, string>
   toast: { type: 'info' | 'error'; message: string } | null
   commandHandlers: Map<string, (...args: unknown[]) => unknown>
@@ -79,9 +87,15 @@ export interface WorkbenchActions {
     activePanel: string | null
     panelVisible: boolean
     editorViewStates: Record<string, unknown>
+    explorerExpandedPaths: string[]
   }) => void
+  setExplorerPathExpanded: (relativePath: string, expanded: boolean) => void
+  revealInExplorer: (absolutePath: string) => boolean
+  clearExplorerReveal: () => void
   setEditorViewState: (path: string, state: unknown) => void
   openTab: (uri: Uri, languageId: string, options?: OpenDocumentOptions) => void
+  setTabEditor: (uri: Uri, editorId: string | null) => void
+  updateTabLanguage: (uri: Uri, languageId: string) => void
   closeTab: (uri: Uri) => void
   closeOtherTabs: (uri: Uri) => void
   closeTabsToLeft: (uri: Uri) => void
@@ -158,6 +172,8 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   settingsSections: new Map(),
   activeSettingsSection: null,
   editorViewStates: {},
+  explorerExpandedPaths: [],
+  explorerRevealedPath: null,
   statusItems: new Map(),
   toast: null,
   commandHandlers: new Map(),
@@ -223,7 +239,14 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     set({
       project,
       ...(clearTabs
-        ? { tabs: [], activeTabUri: null, tabActivationOrder: [], editorViewStates: {} }
+        ? {
+            tabs: [],
+            activeTabUri: null,
+            tabActivationOrder: [],
+            editorViewStates: {},
+            explorerExpandedPaths: [],
+            explorerRevealedPath: null,
+          }
         : {}),
     })
     if (project) {
@@ -250,28 +273,83 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       activePanel: session.activePanel,
       panelVisible: session.panelVisible,
       editorViewStates: session.editorViewStates,
+      explorerExpandedPaths: session.explorerExpandedPaths,
     })
   },
+
+  setExplorerPathExpanded: (relativePath, expanded) => {
+    const current = get().explorerExpandedPaths
+    const has = current.includes(relativePath)
+    if (expanded && !has) {
+      set({ explorerExpandedPaths: [...current, relativePath] })
+      return
+    }
+    if (!expanded && has) {
+      set({ explorerExpandedPaths: current.filter((path) => path !== relativePath) })
+    }
+  },
+
+  revealInExplorer: (absolutePath) => {
+    const project = get().project
+    if (!project) return false
+    const relative = projectRelativePath(project.projectDir, absolutePath)
+    if (relative == null) return false
+    set({
+      activeSidebarView: '4d.explorer',
+      explorerExpandedPaths: mergeExpandedPaths(get().explorerExpandedPaths, relative),
+      explorerRevealedPath: relative,
+    })
+    return true
+  },
+
+  clearExplorerReveal: () => set({ explorerRevealedPath: null }),
 
   setEditorViewState: (path, state) => {
     set({ editorViewStates: { ...get().editorViewStates, [path]: state } })
   },
 
-  openTab: (uri, languageId) => {
+  openTab: (uri, languageId, options) => {
     const { tabs: currentTabs, tabActivationOrder } = get()
-    const existing = currentTabs.find((tab) => tab.uri.path === uri.path)
-    const tabs = existing
-      ? currentTabs
-      : insertTabAfterPinned(currentTabs, {
-          uri,
-          languageId,
-          label: fileName(uri.path),
-          isPinned: false,
-        })
+    const existingIndex = currentTabs.findIndex((tab) => tab.uri.path === uri.path)
+    const editorId = options?.editorId
+
+    let tabs: EditorTab[]
+    if (existingIndex >= 0) {
+      tabs = currentTabs.map((tab, index) =>
+        index === existingIndex
+          ? {
+              ...tab,
+              languageId,
+              ...(editorId !== undefined ? { editorId } : {}),
+            }
+          : tab,
+      )
+    } else {
+      tabs = insertTabAfterPinned(currentTabs, {
+        uri,
+        languageId,
+        label: fileName(uri.path),
+        isPinned: false,
+        editorId: editorId ?? null,
+      })
+    }
+
     set({
       tabs,
       activeTabUri: uri.path,
       tabActivationOrder: updateTabActivationOrder(tabActivationOrder, uri.path),
+    })
+  },
+
+  setTabEditor: (uri, editorId) => {
+    set({
+      tabs: get().tabs.map((tab) => (tab.uri.path === uri.path ? { ...tab, editorId } : tab)),
+    })
+  },
+
+  updateTabLanguage: (uri, languageId) => {
+    set({
+      tabs: get().tabs.map((tab) => (tab.uri.path === uri.path ? { ...tab, languageId } : tab)),
     })
   },
 
@@ -498,6 +576,19 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   },
 
   onDocumentChange: (event) => {
+    const path = event.uri.path
+    const tabs = get().tabs
+    const tabIndex = tabs.findIndex((tab) => tab.uri.path === path)
+    if (tabIndex >= 0) {
+      const tab = tabs[tabIndex]
+      if (tab.isDirty !== event.isDirty) {
+        set({
+          tabs: tabs.map((item, index) =>
+            index === tabIndex ? { ...item, isDirty: event.isDirty } : item,
+          ),
+        })
+      }
+    }
     for (const listener of get().documentListeners) listener(event)
   },
 
@@ -519,19 +610,24 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
 
 export function resolveEditorForPath(
   path: string,
+  languageId: string,
   manifests: ExtensionManifest[],
   editors: Map<string, ComponentType<EditorPaneProps>>,
+  options?: {
+    editorId?: string | null
+    projectDir?: string | null
+  },
 ): { editorId: string; component: ComponentType<EditorPaneProps> } | null {
-  for (const manifest of manifests) {
-    for (const editor of manifest.contributes.editors ?? []) {
-      const patterns = editor.filenamePatterns ?? []
-      if (patterns.some((pattern) => matchGlob(pattern, path))) {
-        const component = editors.get(editor.id)
-        if (component) return { editorId: editor.id, component }
-      }
-    }
-  }
-  return null
+  const resolved = resolveEditor({
+    path,
+    languageId,
+    editorId: options?.editorId,
+    projectDir: options?.projectDir,
+    manifests,
+    editors,
+  })
+  if (!resolved) return null
+  return { editorId: resolved.editorId, component: resolved.component }
 }
 
 export { matchGlob }
