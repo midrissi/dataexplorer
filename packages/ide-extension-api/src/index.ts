@@ -22,6 +22,7 @@ export type {
   LspProjectActivationContext,
   LspService,
   LspSession,
+  LspSessionInfo,
   LspStartOptions,
   OpenDocumentOptions,
   OutputChannel,

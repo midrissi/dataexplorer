@@ -1,12 +1,24 @@
 import type { EditorPaneProps } from '@4d/ide-extension-api'
-import { type CatalogDocument, parseCatalogXml, serializeCatalogXml } from '@4d/ide-project'
-import { cn, Input } from '@4d/ui'
-import { useEffect, useRef, useState } from 'react'
+import {
+  type CatalogDocument,
+  type CatalogTable,
+  displayTableName,
+  isTrashedTable,
+  parseCatalogXml,
+  permanentlyDeleteTable,
+  restoreTable,
+  serializeCatalogXml,
+  trashTable,
+} from '@4d/ide-project'
+import { Button, cn, Input } from '@4d/ui'
+import { RotateCcw, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 interface StructureViewState {
   selectedTableUuid?: string
   sidebarScrollTop?: number
   contentScrollTop?: number
+  trashExpanded?: boolean
 }
 
 export function StructureEditorPane({
@@ -21,6 +33,8 @@ export function StructureEditorPane({
   const [selectedTableUuid, setSelectedTableUuid] = useState<string | null>(
     () => saved?.selectedTableUuid ?? null
   )
+  const [trashExpanded, setTrashExpanded] = useState(saved?.trashExpanded ?? true)
+  const [pendingDeleteUuid, setPendingDeleteUuid] = useState<string | null>(null)
   const sidebarRef = useRef<HTMLElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
 
@@ -28,11 +42,21 @@ export function StructureEditorPane({
     setCatalog(parseCatalogXml(document.content))
   }, [document.content])
 
+  const { activeTables, trashedTables } = useMemo(() => {
+    const active: CatalogTable[] = []
+    const trashed: CatalogTable[] = []
+    for (const table of catalog.tables) {
+      if (isTrashedTable(table)) trashed.push(table)
+      else active.push(table)
+    }
+    return { activeTables: active, trashedTables: trashed }
+  }, [catalog.tables])
+
   useEffect(() => {
     if (selectedTableUuid && catalog.tables.some((t) => t.uuid === selectedTableUuid)) return
-    const fallback = catalog.tables[0]?.uuid ?? null
+    const fallback = activeTables[0]?.uuid ?? trashedTables[0]?.uuid ?? null
     setSelectedTableUuid(fallback)
-  }, [catalog.tables, selectedTableUuid])
+  }, [catalog.tables, activeTables, trashedTables, selectedTableUuid])
 
   useEffect(() => {
     if (sidebarRef.current && saved?.sidebarScrollTop !== undefined) {
@@ -48,6 +72,7 @@ export function StructureEditorPane({
       selectedTableUuid: selectedTableUuid ?? undefined,
       sidebarScrollTop: sidebarRef.current?.scrollTop,
       contentScrollTop: contentRef.current?.scrollTop,
+      trashExpanded,
       ...patch,
     })
   }
@@ -58,6 +83,7 @@ export function StructureEditorPane({
       selectedTableUuid: uuid,
       sidebarScrollTop: sidebarRef.current?.scrollTop,
       contentScrollTop: contentRef.current?.scrollTop,
+      trashExpanded,
     })
   }
 
@@ -67,28 +93,71 @@ export function StructureEditorPane({
   }
 
   const selectedTable = catalog.tables.find((t) => t.uuid === selectedTableUuid) ?? null
+  const selectedIsTrashed = selectedTable ? isTrashedTable(selectedTable) : false
+  const pendingDelete = catalog.tables.find((t) => t.uuid === pendingDeleteUuid) ?? null
 
   return (
     <div className="flex h-full">
       <aside
         ref={sidebarRef}
-        className="w-56 shrink-0 overflow-auto border-border border-r p-2"
+        className="w-64 shrink-0 overflow-auto border-border border-r p-2"
         onScroll={() => persistViewState({})}
       >
         <div className="mb-2 font-medium text-muted-foreground text-xs uppercase">Tables</div>
-        {catalog.tables.map((table) => (
+        {activeTables.length === 0 ? (
+          <p className="px-2 py-1 text-muted-foreground text-xs">No active tables</p>
+        ) : (
+          activeTables.map((table) => (
+            <TableListItem
+              key={table.uuid}
+              table={table}
+              selected={table.uuid === selectedTableUuid}
+              onSelect={() => selectTable(table.uuid)}
+              onTrash={() => {
+                const next = trashTable(catalog, table.uuid)
+                persist(next)
+                setTrashExpanded(true)
+                persistViewState({ trashExpanded: true })
+              }}
+            />
+          ))
+        )}
+
+        <div className="mt-4 border-border border-t pt-3">
           <button
-            key={table.uuid}
             type="button"
-            className={cn(
-              'block w-full rounded px-2 py-1 text-left text-sm hover:bg-muted',
-              table.uuid === selectedTableUuid && 'bg-muted font-medium'
-            )}
-            onClick={() => selectTable(table.uuid)}
+            className="mb-2 flex w-full items-center gap-1.5 px-1 font-medium text-muted-foreground text-xs uppercase hover:text-foreground"
+            onClick={() => {
+              const next = !trashExpanded
+              setTrashExpanded(next)
+              persistViewState({ trashExpanded: next })
+            }}
+            aria-expanded={trashExpanded}
           >
-            {table.name}
+            <Trash2 className="size-3.5 shrink-0" aria-hidden />
+            <span className="flex-1 text-left">Trash</span>
+            <span className="tabular-nums">{trashedTables.length}</span>
           </button>
-        ))}
+          {trashExpanded ? (
+            trashedTables.length === 0 ? (
+              <p className="px-2 py-1 text-muted-foreground text-xs">Trash is empty</p>
+            ) : (
+              trashedTables.map((table) => (
+                <TrashListItem
+                  key={table.uuid}
+                  table={table}
+                  selected={table.uuid === selectedTableUuid}
+                  onSelect={() => selectTable(table.uuid)}
+                  onRestore={() => {
+                    const next = restoreTable(catalog, table.uuid)
+                    persist(next)
+                  }}
+                  onDelete={() => setPendingDeleteUuid(table.uuid)}
+                />
+              ))
+            )
+          ) : null}
+        </div>
       </aside>
       <div
         ref={contentRef}
@@ -98,7 +167,49 @@ export function StructureEditorPane({
         <h2 className="mb-4 font-semibold text-lg">Structure — {catalog.name}</h2>
         {selectedTable ? (
           <section className="rounded-md border border-border p-4">
-            <h3 className="mb-3 font-medium">{selectedTable.name}</h3>
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <h3 className="font-medium">
+                {selectedIsTrashed ? displayTableName(selectedTable) : selectedTable.name}
+              </h3>
+              {selectedIsTrashed ? (
+                <span className="rounded bg-muted px-1.5 py-0.5 text-muted-foreground text-xs">
+                  In trash
+                </span>
+              ) : null}
+              {selectedIsTrashed ? (
+                <div className="ml-auto flex gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => persist(restoreTable(catalog, selectedTable.uuid))}
+                  >
+                    Restore
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => setPendingDeleteUuid(selectedTable.uuid)}
+                  >
+                    Delete permanently
+                  </Button>
+                </div>
+              ) : (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="ml-auto"
+                  onClick={() => {
+                    persist(trashTable(catalog, selectedTable.uuid))
+                    setTrashExpanded(true)
+                  }}
+                >
+                  Move to trash
+                </Button>
+              )}
+            </div>
             <div className="space-y-2">
               {selectedTable.fields.map((field) => (
                 <div
@@ -107,6 +218,7 @@ export function StructureEditorPane({
                 >
                   <Input
                     value={field.name}
+                    disabled={selectedIsTrashed}
                     onChange={(e) => {
                       const next = {
                         ...catalog,
@@ -149,6 +261,147 @@ export function StructureEditorPane({
           Save structure
         </button>
       </div>
+
+      {pendingDelete ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          role="presentation"
+          onClick={() => setPendingDeleteUuid(null)}
+        >
+          <div
+            role="alertdialog"
+            aria-labelledby="structure-delete-title"
+            aria-describedby="structure-delete-desc"
+            className="w-full max-w-md rounded-lg border border-border bg-background p-4 shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="structure-delete-title" className="font-semibold text-base">
+              Delete permanently?
+            </h3>
+            <p id="structure-delete-desc" className="mt-2 text-muted-foreground text-sm">
+              “{displayTableName(pendingDelete)}” will be removed from the catalog. This cannot be
+              undone from the IDE (save to apply).
+            </p>
+            <div className="mt-4 flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setPendingDeleteUuid(null)}>
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => {
+                  const next = permanentlyDeleteTable(catalog, pendingDelete.uuid)
+                  persist(next)
+                  setPendingDeleteUuid(null)
+                  if (selectedTableUuid === pendingDelete.uuid) {
+                    const remaining = next.tables
+                    setSelectedTableUuid(remaining[0]?.uuid ?? null)
+                  }
+                }}
+              >
+                Delete permanently
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+function TableListItem({
+  table,
+  selected,
+  onSelect,
+  onTrash,
+}: {
+  table: CatalogTable
+  selected: boolean
+  onSelect: () => void
+  onTrash: () => void
+}) {
+  return (
+    <div
+      className={cn(
+        'group flex items-center gap-1 rounded px-1 hover:bg-muted',
+        selected && 'bg-muted font-medium'
+      )}
+    >
+      <button
+        type="button"
+        className="min-w-0 flex-1 truncate px-1 py-1 text-left text-sm"
+        onClick={onSelect}
+      >
+        {table.name}
+      </button>
+      <button
+        type="button"
+        className="shrink-0 rounded p-1 text-muted-foreground opacity-0 hover:bg-background hover:text-destructive group-hover:opacity-100"
+        title="Move to trash"
+        aria-label={`Move ${table.name} to trash`}
+        onClick={(e) => {
+          e.stopPropagation()
+          onTrash()
+        }}
+      >
+        <Trash2 className="size-3.5" aria-hidden />
+      </button>
+    </div>
+  )
+}
+
+function TrashListItem({
+  table,
+  selected,
+  onSelect,
+  onRestore,
+  onDelete,
+}: {
+  table: CatalogTable
+  selected: boolean
+  onSelect: () => void
+  onRestore: () => void
+  onDelete: () => void
+}) {
+  const label = displayTableName(table)
+  return (
+    <div
+      className={cn(
+        'group flex items-center gap-1 rounded px-1 hover:bg-muted',
+        selected && 'bg-muted font-medium'
+      )}
+    >
+      <button
+        type="button"
+        className="min-w-0 flex-1 truncate px-1 py-1 text-left text-muted-foreground text-sm"
+        onClick={onSelect}
+      >
+        {label}
+      </button>
+      <button
+        type="button"
+        className="shrink-0 rounded p-1 text-muted-foreground opacity-0 hover:bg-background hover:text-foreground group-hover:opacity-100"
+        title="Restore"
+        aria-label={`Restore ${label}`}
+        onClick={(e) => {
+          e.stopPropagation()
+          onRestore()
+        }}
+      >
+        <RotateCcw className="size-3.5" aria-hidden />
+      </button>
+      <button
+        type="button"
+        className="shrink-0 rounded p-1 text-muted-foreground opacity-0 hover:bg-background hover:text-destructive group-hover:opacity-100"
+        title="Delete permanently"
+        aria-label={`Delete ${label} permanently`}
+        onClick={(e) => {
+          e.stopPropagation()
+          onDelete()
+        }}
+      >
+        <Trash2 className="size-3.5" aria-hidden />
+      </button>
     </div>
   )
 }

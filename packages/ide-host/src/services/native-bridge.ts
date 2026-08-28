@@ -4,6 +4,7 @@ import type {
   FileChangeEvent,
   LspDiagnostic,
   LspSession,
+  LspSessionInfo,
   LspStartOptions,
 } from '@4d/ide-extension-api'
 
@@ -19,6 +20,8 @@ export interface NativeBridge {
   discoverTool4d(): Promise<{ path: string | null; version?: string }>
   lspStart(options: LspStartOptions): Promise<LspSession>
   lspStop(sessionId: string): Promise<void>
+  lspListSessions(): Promise<LspSessionInfo[]>
+  lspStopAll(): Promise<void>
   lspSend(sessionId: string, message: string): Promise<void>
   lspSubscribe(sessionId: string, handler: (message: string) => void): () => void
   dapStart(config: DebugLaunchConfig): Promise<DebugAdapterSession>

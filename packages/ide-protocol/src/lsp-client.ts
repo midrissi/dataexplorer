@@ -89,6 +89,13 @@ export class LspClient {
     this.initialized = true
   }
 
+  /** Reconnect to a tool4d process that stayed alive across an IDE reload. */
+  async attach(): Promise<void> {
+    if (this.initialized) return
+    this.semanticLegend = DEFAULT_4D_SEMANTIC_LEGEND
+    this.initialized = true
+  }
+
   async notifyActiveEditor(uri: Uri): Promise<void> {
     if (!this.initialized) return
     await this.rpc.notify('experimental/didChangeActiveTextEditor', {

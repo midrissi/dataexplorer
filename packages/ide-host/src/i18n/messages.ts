@@ -64,6 +64,18 @@ const en: Messages = {
   'output.payloadTooLarge':
     'Payload too large to expand. Switch to Info verbosity or inspect a smaller message.',
   'output.collapseAll': 'Collapse all',
+  'tool4d.sessionsTitle': 'tool4d',
+  'tool4d.sessionsDescription':
+    'One tool4d process is reused per project. Stop stray instances after reload or if memory usage grows.',
+  'tool4d.sessionsUnavailable': 'tool4d session management requires the desktop app.',
+  'tool4d.sessionsRefresh': 'Refresh',
+  'tool4d.sessionsStopAll': 'Stop all',
+  'tool4d.sessionsStop': 'Stop',
+  'tool4d.sessionsEmpty': 'No tool4d processes are running.',
+  'tool4d.sessionsCurrent': 'Current project',
+  'tool4d.sessionsRunning': 'Running',
+  'tool4d.sessionsDead': 'Not running',
+  'tool4d.sessionsPort': 'Port {port}',
   'status.version': '4D IDE',
 }
 

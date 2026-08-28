@@ -45,8 +45,8 @@ commands.allow = ["lsp_start"]
 
 [[permission]]
 identifier = "allow-lsp-stop"
-description = "Allow stopping LSP session"
-commands.allow = ["lsp_stop"]
+description = "Allow stopping and listing LSP sessions"
+commands.allow = ["lsp_stop", "lsp_stop_all", "lsp_list_sessions"]
 
 [[permission]]
 identifier = "allow-lsp-send"

@@ -133,6 +133,8 @@ export function createExtensionContext(
         lspRegistry.setSemanticTokensRefresh(languageId, refresh),
       start: (options) => bridge.lspStart(options),
       stop: (sessionId) => bridge.lspStop(sessionId),
+      listSessions: () => bridge.lspListSessions(),
+      stopAll: () => bridge.lspStopAll(),
       send: (sessionId, message) => bridge.lspSend(sessionId, message),
       subscribe: (sessionId, handler) => toDisposable(bridge.lspSubscribe(sessionId, handler)),
     },

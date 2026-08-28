@@ -14,6 +14,11 @@ export {
   revealEditorPosition,
   setPendingEditorReveal,
 } from './lib/pending-editor-reveal'
+export {
+  clearPreserveLspOnReload,
+  markPreserveLspOnReload,
+  shouldPreserveLspOnUnload,
+} from './lib/preserve-lsp-on-reload'
 export { IdeNativeBridgeProvider, useNativeBridge } from './providers/native-bridge-context'
 export { IdeThemeProvider, useIdeTheme, useIdeThemeName } from './providers/theme-provider'
 export { configurationStore } from './services/configuration-store'
@@ -58,4 +63,5 @@ export { OutputPanelView, registerOutputPanel } from './workbench/output-panel'
 export { OutputVerbositySettings } from './workbench/output-verbosity-settings'
 export { SettingsPanel } from './workbench/settings-panel'
 export { TabBar } from './workbench/tab-bar'
+export { Tool4dSessionsSettings } from './workbench/tool4d-sessions-settings'
 export { useWorkbenchStore } from './workbench/workbench-store'
