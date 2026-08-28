@@ -1,6 +1,6 @@
 import { Button } from '@4d/ui'
-import { FolderOpen } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
+import { useRecentProjects } from '../hooks/use-recent-projects'
 import { useIdeShortcuts } from '../hooks/use-ide-shortcuts'
 import { useIdeTranslation } from '../i18n/provider'
 import { useIdeTheme } from '../providers/theme-provider'
@@ -9,7 +9,9 @@ import { AppearanceControls } from './appearance-controls'
 import { CommandPalette, CommandPaletteTrigger, type PaletteCommand } from './command-palette'
 import { EditorArea, type EditorAreaProps } from './editor-area'
 import { PanelArea } from './panel-area'
+import { OpenProjectMenu } from './open-project-menu'
 import { SidebarArea } from './sidebar-area'
+import { SettingsPanel } from './settings-panel'
 import { StatusBar } from './status-bar'
 import { TabBar } from './tab-bar'
 import { WorkbenchToastBridge } from './toast-bridge'
@@ -17,19 +19,29 @@ import { useWorkbenchStore } from './workbench-store'
 
 export interface IdeWorkbenchProps extends EditorAreaProps {
   onOpenProject: () => void
+  onOpenProjectPath: (path: string) => void
   onSaveAll: () => void
 }
 
-export function IdeWorkbench({ onOpenProject, onSaveAll, getDocument, onChange, onSaveDocument }: IdeWorkbenchProps) {
+export function IdeWorkbench({
+  onOpenProject,
+  onOpenProjectPath,
+  onSaveAll,
+  getDocument,
+  onChange,
+  onSaveDocument,
+}: IdeWorkbenchProps) {
   const { t } = useIdeTranslation()
   const { toggleTheme } = useIdeTheme()
   const project = useWorkbenchStore((s) => s.project)
+  const activeSidebarView = useWorkbenchStore((s) => s.activeSidebarView)
   const activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
   const tabs = useWorkbenchStore((s) => s.tabs)
   const togglePanel = useWorkbenchStore((s) => s.togglePanel)
   const closeTab = useWorkbenchStore((s) => s.closeTab)
   const executeCommand = useWorkbenchStore((s) => s.executeCommand)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const recents = useRecentProjects()
 
   const saveActive = useCallback(() => {
     const active = tabs.find((tab) => tab.uri.path === activeTabUri)
@@ -69,6 +81,12 @@ export function IdeWorkbench({ onOpenProject, onSaveAll, getDocument, onChange, 
         when: () => activeTabUri !== null,
       },
       {
+        id: 'workbench.openSettings',
+        title: 'Open Settings',
+        category: t('commands.workbench'),
+        run: () => useWorkbenchStore.getState().setActiveSidebarView('4d.preferences'),
+      },
+      {
         id: 'workbench.togglePanel',
         title: t('workbench.togglePanel'),
         category: t('commands.workbench'),
@@ -103,6 +121,22 @@ export function IdeWorkbench({ onOpenProject, onSaveAll, getDocument, onChange, 
     ],
   )
 
+  const recentCommands = useMemo<PaletteCommand[]>(
+    () =>
+      recents.map((entry) => ({
+        id: `workbench.openRecent.${entry.projectFilePath}`,
+        title: entry.name,
+        category: t('commands.recentProjects'),
+        run: () => onOpenProjectPath(entry.projectFilePath),
+      })),
+    [recents, onOpenProjectPath, t],
+  )
+
+  const paletteCommands = useMemo(
+    () => [...recentCommands, ...workbenchCommands],
+    [recentCommands, workbenchCommands],
+  )
+
   useIdeShortcuts({
     onOpenPalette: () => setPaletteOpen(true),
     onOpenProject,
@@ -116,13 +150,14 @@ export function IdeWorkbench({ onOpenProject, onSaveAll, getDocument, onChange, 
         <div className="flex h-screen flex-col items-center justify-center gap-4 bg-background text-foreground">
           <h1 className="text-2xl font-semibold">{t('app.title')}</h1>
           <p className="text-muted-foreground">{t('app.noProject')}</p>
-          <Button type="button" onClick={onOpenProject}>
-            <FolderOpen className="mr-2 size-4" />
-            {t('app.openProject')}
-          </Button>
+          <OpenProjectMenu
+            variant="welcome"
+            onBrowse={onOpenProject}
+            onOpenPath={onOpenProjectPath}
+          />
           <AppearanceControls className="mt-2" />
         </div>
-        <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} extraCommands={workbenchCommands} />
+        <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} extraCommands={paletteCommands} />
         <WorkbenchToastBridge />
       </>
     )
@@ -131,9 +166,7 @@ export function IdeWorkbench({ onOpenProject, onSaveAll, getDocument, onChange, 
   return (
     <div className="flex h-screen flex-col bg-background text-foreground">
       <header className="flex h-10 shrink-0 items-center gap-2 border-b border-border px-3">
-        <Button type="button" variant="ghost" size="sm" onClick={onOpenProject} aria-label={t('app.openProject')}>
-          <FolderOpen className="size-4" />
-        </Button>
+        <OpenProjectMenu onBrowse={onOpenProject} onOpenPath={onOpenProjectPath} />
         <Button type="button" variant="ghost" size="sm" onClick={onSaveAll}>
           {t('workbench.saveAll')}
         </Button>
@@ -144,18 +177,24 @@ export function IdeWorkbench({ onOpenProject, onSaveAll, getDocument, onChange, 
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="flex min-h-0 flex-1">
           <ActivityBar />
-          <SidebarArea />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <TabBar getDocument={getDocument} />
-            <EditorArea getDocument={getDocument} onChange={onChange} onSaveDocument={onSaveDocument} />
-          </div>
+          {activeSidebarView === '4d.preferences' ? (
+            <SettingsPanel />
+          ) : (
+            <>
+              <SidebarArea />
+              <div className="flex min-w-0 flex-1 flex-col">
+                <TabBar getDocument={getDocument} />
+                <EditorArea getDocument={getDocument} onChange={onChange} onSaveDocument={onSaveDocument} />
+              </div>
+            </>
+          )}
         </div>
         <PanelArea />
       </div>
 
       <StatusBar onOpenPalette={() => setPaletteOpen(true)} />
       <WorkbenchToastBridge />
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} extraCommands={workbenchCommands} />
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} extraCommands={paletteCommands} />
     </div>
   )
 }

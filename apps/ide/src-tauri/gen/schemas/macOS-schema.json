@@ -2067,10 +2067,22 @@
           "markdownDescription": "Allow picking a 4D project file"
         },
         {
+          "description": "Allow picking the tool4d binary",
+          "type": "string",
+          "const": "allow-pick-tool4d",
+          "markdownDescription": "Allow picking the tool4d binary"
+        },
+        {
           "description": "Allow reading project files",
           "type": "string",
           "const": "allow-read-text-file",
           "markdownDescription": "Allow reading project files"
+        },
+        {
+          "description": "Allow validating a tool4d binary path",
+          "type": "string",
+          "const": "allow-validate-tool4d",
+          "markdownDescription": "Allow validating a tool4d binary path"
         },
         {
           "description": "Allow writing project files",

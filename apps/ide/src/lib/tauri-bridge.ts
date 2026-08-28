@@ -18,6 +18,8 @@ export function createTauriBridge(): NativeBridge & { aiChat: (messages: unknown
 
   return {
     pickProjectFile: () => invoke<string | null>('pick_project_file'),
+    pickTool4dFile: () => invoke<string | null>('pick_tool4d_file'),
+    validateTool4dPath: (path) => invoke<boolean>('validate_tool4d_path', { path }),
     readTextFile: (path) => invoke<string>('read_text_file', { path }),
     writeTextFile: (path, content) => invoke<void>('write_text_file', { path, content }),
     exists: (path) => invoke<boolean>('path_exists', { path }),
@@ -84,6 +86,8 @@ function createWebFallbackBridge(): NativeBridge & { aiChat: (messages: unknown[
 
   return {
     pickProjectFile: async () => null,
+    pickTool4dFile: async () => null,
+    validateTool4dPath: async (path) => path.trim().length === 0,
     readTextFile: async (path) => memory.get(path) ?? '',
     writeTextFile: async (path, content) => {
       memory.set(path, content)

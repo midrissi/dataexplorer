@@ -14,10 +14,25 @@ export const contributes: ExtensionManifest = {
       },
     ],
     commands: [{ id: '4d.structure.open', title: 'Open Structure', category: 'Structure' }],
+    settings: [{ id: '4d.structure', title: 'Structure', order: 30 }],
+    configuration: {
+      properties: {
+        showFieldTypes: {
+          type: 'boolean',
+          default: true,
+          description: 'Show field types in the structure editor',
+        },
+      },
+    },
   },
 }
 
 export async function activate(ctx: ExtensionContext): Promise<void> {
+  const { ConfigurationForm } = await import('@4d/ide-host')
+  ctx.settings.registerSection('4d.structure', ({ extensionId }) => (
+    <ConfigurationForm extensionId={extensionId} title="Structure" />
+  ))
+
   ctx.window.registerEditorProvider('4d.structure', StructureEditorPane)
 
   ctx.commands.registerCommand('4d.structure.open', async () => {

@@ -11,15 +11,22 @@ const pkgAliases = [
   'ide-host',
   'ide-project',
   'ide-protocol',
-  'ide-ext-explorer',
-  'ide-ext-method',
-  'ide-ext-settings',
-  'ide-ext-structure',
-  'ide-ext-ai',
   'ui',
 ].map((name) => ({
   find: `@4d/${name}`,
   replacement: path.resolve(root, `packages/${name}/src/index.ts`),
+}))
+
+const extAliases = [
+  { find: '@4d/ide-explorer', file: 'explorer/src/index.tsx' },
+  { find: '@4d/ide-method', file: 'method/src/index.tsx' },
+  { find: '@4d/ide-structure', file: 'structure/src/index.tsx' },
+  { find: '@4d/ide-ai', file: 'ai/src/index.tsx' },
+  { find: '@4d/ide-preferences', file: 'preferences/src/index.tsx' },
+  { find: '@4d/ide-project-settings', file: 'project-settings/src/index.ts' },
+].map(({ find, file }) => ({
+  find,
+  replacement: path.resolve(root, `ext/${file}`),
 }))
 
 export default defineConfig({
@@ -41,10 +48,15 @@ export default defineConfig({
         replacement: path.resolve(root, 'packages/ui/src/code-editor.ts'),
       },
       {
+        find: '@4d/ui/lib/monaco-4d',
+        replacement: path.resolve(root, 'packages/ui/src/lib/monaco-4d.ts'),
+      },
+      {
         find: '@4d/ui/editor-prefs',
         replacement: path.resolve(root, 'packages/ui/src/components/editor-prefs.ts'),
       },
       ...pkgAliases,
+      ...extAliases,
     ],
   },
   optimizeDeps: {

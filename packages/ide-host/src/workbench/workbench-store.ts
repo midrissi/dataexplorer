@@ -5,6 +5,7 @@ import type {
   ExtensionManifest,
   OpenDocumentOptions,
   ProjectInfo,
+  SettingsSectionProps,
   Uri,
   ViewPaneProps,
 } from '@4d/ide-extension-api'
@@ -30,6 +31,9 @@ export interface WorkbenchState {
   activeSidebarView: string | null
   activePanel: string | null
   panelVisible: boolean
+  settingsSections: Map<string, ComponentType<SettingsSectionProps>>
+  activeSettingsSection: string | null
+  editorViewStates: Record<string, unknown>
   statusItems: Map<string, string>
   toast: { type: 'info' | 'error'; message: string } | null
   commandHandlers: Map<string, (...args: unknown[]) => unknown>
@@ -44,7 +48,17 @@ export interface WorkbenchActions {
   unregisterEditor: (id: string) => void
   registerView: (location: 'sidebar' | 'panel', id: string, component: ComponentType<ViewPaneProps>) => void
   unregisterView: (location: 'sidebar' | 'panel', id: string) => void
-  setProject: (project: ProjectInfo | null) => void
+  setProject: (project: ProjectInfo | null, options?: { clearTabs?: boolean }) => void
+  applyRestoredSession: (session: {
+    tabs: EditorTab[]
+    activeTabUri: string | null
+    activeSidebarView: string | null
+    activeSettingsSection: string | null
+    activePanel: string | null
+    panelVisible: boolean
+    editorViewStates: Record<string, unknown>
+  }) => void
+  setEditorViewState: (path: string, state: unknown) => void
   openTab: (uri: Uri, languageId: string, options?: OpenDocumentOptions) => void
   closeTab: (uri: Uri) => void
   closeOtherTabs: (uri: Uri) => void
@@ -56,6 +70,9 @@ export interface WorkbenchActions {
   setActivePanel: (id: string | null) => void
   togglePanel: () => void
   setPanelVisible: (visible: boolean) => void
+  registerSettingsSection: (id: string, component: ComponentType<SettingsSectionProps>) => void
+  unregisterSettingsSection: (id: string) => void
+  setActiveSettingsSection: (id: string | null) => void
   setStatusItem: (id: string, text: string) => void
   removeStatusItem: (id: string) => void
   setToast: (toast: WorkbenchState['toast']) => void
@@ -85,6 +102,9 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   activeSidebarView: null,
   activePanel: null,
   panelVisible: false,
+  settingsSections: new Map(),
+  activeSettingsSection: null,
+  editorViewStates: {},
   statusItems: new Map(),
   toast: null,
   commandHandlers: new Map(),
@@ -94,9 +114,11 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
 
   registerExtensions: (manifests) => {
     const sidebar = manifests.flatMap((m) => m.contributes.views?.sidebar?.map((v) => v.id) ?? [])
+    const settingsSections = manifests.flatMap((m) => m.contributes.settings ?? [])
     set({
       manifests,
       activeSidebarView: sidebar[0] ?? null,
+      activeSettingsSection: settingsSections[0]?.id ?? null,
     })
   },
 
@@ -136,13 +158,33 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     }
   },
 
-  setProject: (project) => {
-    set({ project, tabs: [], activeTabUri: null })
+  setProject: (project, options) => {
+    const clearTabs = options?.clearTabs !== false
+    set({
+      project,
+      ...(clearTabs ? { tabs: [], activeTabUri: null, editorViewStates: {} } : {}),
+    })
     if (project) {
       for (const listener of get().projectOpenListeners) listener(project)
     } else {
       for (const listener of get().projectCloseListeners) listener()
     }
+  },
+
+  applyRestoredSession: (session) => {
+    set({
+      tabs: session.tabs,
+      activeTabUri: session.activeTabUri,
+      activeSidebarView: session.activeSidebarView,
+      activeSettingsSection: session.activeSettingsSection,
+      activePanel: session.activePanel,
+      panelVisible: session.panelVisible,
+      editorViewStates: session.editorViewStates,
+    })
+  },
+
+  setEditorViewState: (path, state) => {
+    set({ editorViewStates: { ...get().editorViewStates, [path]: state } })
   },
 
   openTab: (uri, languageId) => {
@@ -189,7 +231,17 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
 
   setActiveTab: (uri) => set({ activeTabUri: uri.path }),
 
-  setActiveSidebarView: (id) => set({ activeSidebarView: id }),
+  setActiveSidebarView: (id) => {
+    if (id === '4d.preferences') {
+      const sections = get().manifests.flatMap((m) => m.contributes.settings ?? [])
+      set({
+        activeSidebarView: id,
+        activeSettingsSection: get().activeSettingsSection ?? sections[0]?.id ?? null,
+      })
+      return
+    }
+    set({ activeSidebarView: id })
+  },
 
   setActivePanel: (id) => set({ activePanel: id, panelVisible: id !== null }),
 
@@ -204,6 +256,20 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   },
 
   setPanelVisible: (visible) => set({ panelVisible: visible }),
+
+  registerSettingsSection: (id, component) => {
+    const settingsSections = new Map(get().settingsSections)
+    settingsSections.set(id, component)
+    set({ settingsSections })
+  },
+
+  unregisterSettingsSection: (id) => {
+    const settingsSections = new Map(get().settingsSections)
+    settingsSections.delete(id)
+    set({ settingsSections })
+  },
+
+  setActiveSettingsSection: (id) => set({ activeSettingsSection: id }),
 
   setStatusItem: (id, text) => {
     const statusItems = new Map(get().statusItems)
@@ -275,11 +341,13 @@ export function resolveEditorForPath(
 }
 
 function matchGlob(pattern: string, path: string): boolean {
-  const regex = new RegExp(
-    `^${pattern.replace(/\*\*/g, '§§').replace(/\*/g, '[^/]*').replace(/§§/g, '.*').replace(/\./g, '\\.')}$`,
-    'i',
-  )
-  return regex.test(path)
+  const regexBody = pattern
+    .replace(/\*\*/g, '\0GLOBSTAR\0')
+    .replace(/\*/g, '\0STAR\0')
+    .replace(/\./g, '\\.')
+    .replace(/\0GLOBSTAR\0/g, '.*')
+    .replace(/\0STAR\0/g, '[^/]*')
+  return new RegExp(`^${regexBody}$`, 'i').test(path)
 }
 
 export type { EditorDocument }

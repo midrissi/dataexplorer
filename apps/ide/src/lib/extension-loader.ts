@@ -1,17 +1,19 @@
 import type { LoadedExtension } from '@4d/ide-host'
-import * as ai from '@4d/ide-ext-ai'
-import * as explorer from '@4d/ide-ext-explorer'
-import * as method from '@4d/ide-ext-method'
-import * as settings from '@4d/ide-ext-settings'
-import * as structure from '@4d/ide-ext-structure'
+import * as ai from '@4d/ide-ai'
+import * as explorer from '@4d/ide-explorer'
+import * as method from '@4d/ide-method'
+import * as preferences from '@4d/ide-preferences'
+import * as projectSettings from '@4d/ide-project-settings'
+import * as structure from '@4d/ide-structure'
 
 export function loadBuiltInExtensions(): LoadedExtension[] {
   return [
     wrap(explorer),
     wrap(method),
-    wrap(settings),
+    wrap(projectSettings),
     wrap(structure),
     wrap(ai),
+    wrap(preferences),
   ]
 }
 

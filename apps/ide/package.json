@@ -11,11 +11,12 @@
     "tauri:build": "tauri build"
   },
   "dependencies": {
-    "@4d/ide-ext-ai": "workspace:*",
-    "@4d/ide-ext-explorer": "workspace:*",
-    "@4d/ide-ext-method": "workspace:*",
-    "@4d/ide-ext-settings": "workspace:*",
-    "@4d/ide-ext-structure": "workspace:*",
+    "@4d/ide-ai": "workspace:*",
+    "@4d/ide-explorer": "workspace:*",
+    "@4d/ide-method": "workspace:*",
+    "@4d/ide-preferences": "workspace:*",
+    "@4d/ide-project-settings": "workspace:*",
+    "@4d/ide-structure": "workspace:*",
     "@4d/ide-extension-api": "workspace:*",
     "@4d/ide-host": "workspace:*",
     "@4d/ide-project": "workspace:*",

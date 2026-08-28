@@ -1,5 +1,5 @@
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 use tauri_plugin_dialog::DialogExt;
@@ -23,6 +23,7 @@ pub struct SessionResponse {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 pub struct DebugLaunchConfig {
     pub r#type: String,
     pub request: String,
@@ -47,6 +48,37 @@ pub async fn pick_project_file(app: tauri::AppHandle) -> Result<Option<String>, 
             .map(|path| path.to_string_lossy().into_owned())
             .unwrap_or(fallback)
     }))
+}
+
+#[tauri::command]
+pub async fn pick_tool4d_file(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    let picked = {
+        #[cfg(target_os = "macos")]
+        {
+            app.dialog()
+                .file()
+                .set_title("Select tool4d.app")
+                .blocking_pick_folder()
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            app.dialog()
+                .file()
+                .set_title("Select tool4d")
+                .blocking_pick_file()
+        }
+    };
+    Ok(picked.map(|p| {
+        let fallback = p.to_string();
+        p.into_path()
+            .map(|path| path.to_string_lossy().into_owned())
+            .unwrap_or(fallback)
+    }))
+}
+
+#[tauri::command]
+pub fn validate_tool4d_path(path: String) -> Result<bool, String> {
+    Ok(crate::tool4d::is_valid_tool4d_path(&path))
 }
 
 #[tauri::command]
@@ -103,8 +135,8 @@ pub struct Tool4dDiscovery {
 
 #[tauri::command]
 pub fn discover_tool4d() -> Result<Tool4dDiscovery, String> {
-    let path = find_tool4d();
-    let version = path.as_ref().and_then(|p| read_tool4d_version(p));
+    let path = crate::tool4d::find_tool4d();
+    let version = path.as_ref().and_then(|p| crate::tool4d::read_tool4d_version(p));
     Ok(Tool4dDiscovery { path, version })
 }
 
@@ -203,35 +235,4 @@ fn rand_u64() -> u64 {
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_nanos() as u64)
         .unwrap_or(0)
-}
-
-fn find_tool4d() -> Option<String> {
-    if let Ok(path) = std::env::var("TOOL4D_BIN") {
-        if Path::new(&path).exists() {
-            return Some(path);
-        }
-    }
-    for candidate in candidate_tool4d_paths() {
-        if candidate.exists() {
-            return Some(candidate.to_string_lossy().to_string());
-        }
-    }
-    None
-}
-
-fn candidate_tool4d_paths() -> Vec<PathBuf> {
-    vec![
-        PathBuf::from("tool4d"),
-        PathBuf::from("/Applications/4D.app/Contents/MacOS/tool4d"),
-        PathBuf::from("/Applications/4D Server.app/Contents/MacOS/tool4d"),
-    ]
-}
-
-fn read_tool4d_version(path: &str) -> Option<String> {
-    use std::process::Command;
-    let output = Command::new(path).arg("--version").output().ok()?;
-    if !output.status.success() {
-        return None;
-    }
-    Some(String::from_utf8_lossy(&output.stdout).trim().to_string())
 }

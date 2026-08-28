@@ -1,5 +1,5 @@
 {
-  "name": "@4d/ide-ext-settings",
+  "name": "@4d/ide-project-settings",
   "private": true,
   "version": "0.0.0",
   "type": "module",
