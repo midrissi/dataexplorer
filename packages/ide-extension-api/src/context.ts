@@ -79,6 +79,8 @@ export interface OpenDocumentOptions {
   languageId?: string
   /** Editor contribution id (e.g. `4d.method`, `workbench.text`). */
   editorId?: string
+  /** Target editor group id (defaults to the active group). */
+  groupId?: string
 }
 
 export interface EditorPaneProps {

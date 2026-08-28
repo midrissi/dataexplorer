@@ -59,6 +59,13 @@ export { ConfigurationForm } from './workbench/configuration-form'
 export { EditorArea } from './workbench/editor-area'
 export { ExplorerFileIcon, resolveExplorerIconComponent } from './workbench/explorer-file-icon'
 export { IdeWorkbench } from './workbench/ide-workbench'
+export {
+  getEditorDragData,
+  IDE_EDITOR_DRAG_MIME,
+  isIdeEditorDrag,
+  setEditorDragData,
+} from './lib/editor-dnd'
+export type { EditorDragPayload, EditorDropZone } from './lib/editor-dnd'
 export { OutputPanelView, registerOutputPanel } from './workbench/output-panel'
 export { OutputVerbositySettings } from './workbench/output-verbosity-settings'
 export { SettingsPanel } from './workbench/settings-panel'

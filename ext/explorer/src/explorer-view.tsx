@@ -1,5 +1,5 @@
 import type { ProjectTreeNode, ViewPaneProps } from '@4d/ide-extension-api'
-import { ExplorerFileIcon, useWorkbenchStore } from '@4d/ide-host'
+import { ExplorerFileIcon, setEditorDragData, useWorkbenchStore } from '@4d/ide-host'
 import { cn } from '@4d/ui'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -81,17 +81,31 @@ function TreeNode({ node, depth }: { node: ProjectTreeNode; depth: number }) {
     )
   }, [isDir, node.id, node.path, open, setExplorerPathExpanded])
 
+  const onDragStart = useCallback(
+    (event: React.DragEvent) => {
+      if (isDir) {
+        event.preventDefault()
+        return
+      }
+      setEditorDragData(event.dataTransfer, { path: node.path })
+    },
+    [isDir, node.path]
+  )
+
   return (
     <div>
       <button
         type="button"
         data-explorer-path={node.id}
+        draggable={!isDir}
         className={cn(
           'flex w-full items-center gap-1 rounded px-1 py-0.5 text-left text-xs hover:bg-muted',
+          !isDir && 'cursor-grab active:cursor-grabbing',
           isRevealed && 'bg-accent text-accent-foreground ring-1 ring-primary/40'
         )}
         style={{ paddingLeft: depth * 12 + 4 }}
         onClick={openFile}
+        onDragStart={onDragStart}
       >
         {isDir ? (
           open ? (

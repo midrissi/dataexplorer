@@ -140,6 +140,10 @@ export interface WorkbenchActions {
   setActiveTab: (uri: Uri, options?: GroupScopedOptions) => void
   setActiveGroup: (groupId: string) => void
   splitEditorRight: (options?: GroupScopedOptions) => boolean
+  /** Insert an empty group beside `besideGroupId`. Returns new group id, or null if at max. */
+  insertEditorGroup: (besideGroupId: string, side: 'left' | 'right') => string | null
+  /** Move a tab from one group to another (closes empty source groups). */
+  moveTabToGroup: (path: string, fromGroupId: string, toGroupId: string) => boolean
   adjustEditorGroupSize: (leftIndex: number, deltaPx: number, containerWidth: number) => void
   setActiveSidebarView: (id: string) => void
   setActivePanel: (id: string | null) => void
@@ -745,6 +749,95 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       ...state.editorGroups.slice(index + 1),
     ]
     set(syncedFromGroups(groups, newGroup.id, equalGroupSizes(groups.length)))
+    return true
+  },
+
+  insertEditorGroup: (besideGroupId, side) => {
+    const state = get()
+    if (state.editorGroups.length >= MAX_EDITOR_GROUPS) return null
+    const index = state.editorGroups.findIndex((g) => g.id === besideGroupId)
+    if (index < 0) return null
+    const newGroup = createEditorGroup()
+    const insertAt = side === 'left' ? index : index + 1
+    const groups = [
+      ...state.editorGroups.slice(0, insertAt),
+      newGroup,
+      ...state.editorGroups.slice(insertAt),
+    ]
+    set(syncedFromGroups(groups, newGroup.id, equalGroupSizes(groups.length)))
+    return newGroup.id
+  },
+
+  moveTabToGroup: (path, fromGroupId, toGroupId) => {
+    const state = get()
+    if (fromGroupId === toGroupId) {
+      const group = findGroup(state.editorGroups, toGroupId)
+      if (!group?.tabs.some((tab) => tab.uri.path === path)) return false
+      set(
+        syncedFromGroups(
+          replaceGroup(state.editorGroups, toGroupId, {
+            ...group,
+            activeTabUri: path,
+            tabActivationOrder: updateTabActivationOrder(group.tabActivationOrder, path),
+          }),
+          toGroupId,
+          state.editorGroupSizes
+        )
+      )
+      return true
+    }
+
+    const fromGroup = findGroup(state.editorGroups, fromGroupId)
+    const toGroup = findGroup(state.editorGroups, toGroupId)
+    if (!fromGroup || !toGroup) return false
+    const tabIndex = fromGroup.tabs.findIndex((tab) => tab.uri.path === path)
+    const tab = fromGroup.tabs[tabIndex]
+    if (!tab) return false
+
+    const remainingTabs = fromGroup.tabs.filter((item) => item.uri.path !== path)
+    let groups = replaceGroup(state.editorGroups, fromGroupId, {
+      ...fromGroup,
+      tabs: remainingTabs,
+      activeTabUri: resolveActiveTabAfterClose({
+        activeTabUri: fromGroup.activeTabUri,
+        closedPath: path,
+        closedIndex: tabIndex,
+        remainingTabs,
+        tabActivationOrder: fromGroup.tabActivationOrder,
+      }),
+      tabActivationOrder: fromGroup.tabActivationOrder.filter((p) => p !== path),
+    })
+
+    const target = findGroup(groups, toGroupId)
+    if (!target) return false
+    if (target.tabs.some((t) => t.uri.path === path)) {
+      groups = replaceGroup(groups, toGroupId, {
+        ...target,
+        activeTabUri: path,
+        tabActivationOrder: updateTabActivationOrder(target.tabActivationOrder, path),
+      })
+    } else {
+      groups = replaceGroup(groups, toGroupId, {
+        ...target,
+        tabs: insertTabAfterPinned(target.tabs, { ...tab }),
+        activeTabUri: path,
+        tabActivationOrder: updateTabActivationOrder(target.tabActivationOrder, path),
+      })
+    }
+
+    let sizes = state.editorGroupSizes
+    let activeGroupId = toGroupId
+    const emptied = findGroup(groups, fromGroupId)
+    if (emptied && emptied.tabs.length === 0 && groups.length > 1) {
+      const emptyIndex = groups.findIndex((g) => g.id === fromGroupId)
+      groups = groups.filter((g) => g.id !== fromGroupId)
+      sizes = equalGroupSizes(groups.length)
+      if (!findGroup(groups, activeGroupId)) {
+        activeGroupId = groups[Math.max(0, emptyIndex - 1)]?.id ?? groups[0]!.id
+      }
+    }
+
+    set(syncedFromGroups(groups, activeGroupId, sizes))
     return true
   },
 
