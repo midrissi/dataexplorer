@@ -1,0 +1,104 @@
+import type { DirEntry } from './types'
+
+export type EntriesFileNode = { kind: 'file'; file: File }
+export type EntriesDirNode = { kind: 'directory'; children: Map<string, EntriesNode> }
+export type EntriesNode = EntriesFileNode | EntriesDirNode
+
+export function createDirNode(): EntriesDirNode {
+  return { kind: 'directory', children: new Map() }
+}
+
+/** Build a directory tree from `<input webkitdirectory>` FileList (strips the top folder name). */
+export function buildTreeFromFileList(files: FileList | File[]): {
+  rootName: string
+  root: EntriesDirNode
+} {
+  const root = createDirNode()
+  let rootName = 'project'
+
+  for (const file of Array.from(files)) {
+    const rel = (file.webkitRelativePath || file.name).replace(/\\/g, '/')
+    const parts = rel.split('/').filter(Boolean)
+    const top = parts[0]
+    if (!top) continue
+    rootName = top
+    const rest = parts.slice(1)
+    if (rest.length === 0) continue
+    insertFile(root, rest, file)
+  }
+
+  return { rootName, root }
+}
+
+function insertFile(dir: EntriesDirNode, parts: string[], file: File): void {
+  if (parts.length === 0) return
+  const [head, ...tail] = parts
+  if (!head || head === '.' || head === '..') {
+    throw new Error(`Invalid path segment in ${file.webkitRelativePath || file.name}`)
+  }
+  if (tail.length === 0) {
+    dir.children.set(head, { kind: 'file', file })
+    return
+  }
+  let child = dir.children.get(head)
+  if (child?.kind !== 'directory') {
+    child = createDirNode()
+    dir.children.set(head, child)
+  }
+  insertFile(child, tail, file)
+}
+
+export function walkDir(dir: EntriesDirNode, relative: string): EntriesDirNode | null {
+  if (!relative) return dir
+  let current: EntriesDirNode = dir
+  for (const part of relative.split('/')) {
+    if (!part || part === '.') continue
+    if (part === '..') return null
+    const next = current.children.get(part)
+    if (next?.kind !== 'directory') return null
+    current = next
+  }
+  return current
+}
+
+export function walkNode(dir: EntriesDirNode, relative: string): EntriesNode | null {
+  if (!relative) return dir
+  const parts = relative.split('/').filter(Boolean)
+  let current: EntriesNode = dir
+  for (const part of parts) {
+    if (current.kind !== 'directory') return null
+    const next = current.children.get(part)
+    if (!next) return null
+    current = next
+  }
+  return current
+}
+
+/** Prefer a `.4DProject` in the root, else under `Project/`. */
+export function findFourDProjectRelative(root: EntriesDirNode): string | null {
+  for (const [name, child] of root.children) {
+    if (child.kind === 'file' && /\.4dproject$/i.test(name)) return name
+  }
+  const projectDir = root.children.get('Project')
+  if (projectDir?.kind === 'directory') {
+    for (const [name, child] of projectDir.children) {
+      if (child.kind === 'file' && /\.4dproject$/i.test(name)) return `Project/${name}`
+    }
+  }
+  return null
+}
+
+export function listDirEntries(dir: EntriesDirNode): DirEntry[] {
+  const entries: DirEntry[] = []
+  for (const [name, child] of dir.children) {
+    entries.push({
+      name,
+      kind: child.kind === 'directory' ? 'directory' : 'file',
+    })
+  }
+  entries.sort((a, b) => {
+    if (a.kind !== b.kind) return a.kind === 'directory' ? -1 : 1
+    return a.name.localeCompare(b.name)
+  })
+  return entries
+}

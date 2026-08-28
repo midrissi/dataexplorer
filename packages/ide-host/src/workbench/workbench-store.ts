@@ -11,14 +11,22 @@ import type {
 import type { ComponentType } from 'react'
 import { create } from 'zustand'
 import {
+  coerceLayout,
   createEditorGroup,
   type EditorGroup,
+  type EditorLayoutNode,
+  type EditorSplitSide,
   equalGroupSizes,
   findGroup,
+  layoutFromGroupIds,
+  leafLayout,
   MAX_EDITOR_GROUPS,
   normalizeGroupSizes,
+  removeGroupFromLayout,
   replaceGroup,
   resizeGroupSizes,
+  splitLayoutAtGroup,
+  updateBranchSizes,
   updateTabsInAllGroups,
 } from '../lib/editor-groups'
 import { mergeExpandedPaths, projectRelativePath } from '../lib/explorer-reveal'
@@ -56,7 +64,9 @@ export interface WorkbenchState {
   /** Editor columns (1–4). Source of truth for open editors. */
   editorGroups: EditorGroup[]
   activeGroupId: string
-  /** Relative widths for each group (sum ≈ 1). */
+  /** Editor columns/rows layout tree (leaves reference editorGroups). */
+  editorLayout: EditorLayoutNode
+  /** @deprecated Prefer sizes on editorLayout branches; kept for session compat. */
   editorGroupSizes: number[]
   /** Active group's tabs (mirrored for existing consumers). */
   tabs: EditorTab[]
@@ -140,11 +150,16 @@ export interface WorkbenchActions {
   setActiveTab: (uri: Uri, options?: GroupScopedOptions) => void
   setActiveGroup: (groupId: string) => void
   splitEditorRight: (options?: GroupScopedOptions) => boolean
-  /** Insert an empty group beside `besideGroupId`. Returns new group id, or null if at max. */
-  insertEditorGroup: (besideGroupId: string, side: 'left' | 'right') => string | null
+  /** Insert an empty group on `side` of `besideGroupId`. Returns new group id, or null if at max. */
+  insertEditorGroup: (besideGroupId: string, side: EditorSplitSide) => string | null
   /** Move a tab from one group to another (closes empty source groups). */
   moveTabToGroup: (path: string, fromGroupId: string, toGroupId: string) => boolean
-  adjustEditorGroupSize: (leftIndex: number, deltaPx: number, containerWidth: number) => void
+  adjustEditorGroupSize: (
+    branchId: string,
+    leftIndex: number,
+    deltaPx: number,
+    containerSize: number
+  ) => void
   setActiveSidebarView: (id: string) => void
   setActivePanel: (id: string | null) => void
   togglePanel: () => void
@@ -200,6 +215,7 @@ function emptyGroupsState() {
   return {
     editorGroups: [group],
     activeGroupId: group.id,
+    editorLayout: leafLayout(group.id),
     editorGroupSizes: [1],
     tabs: group.tabs,
     activeTabUri: group.activeTabUri,
@@ -210,20 +226,24 @@ function emptyGroupsState() {
 function syncedFromGroups(
   groups: EditorGroup[],
   activeGroupId: string,
+  layout: EditorLayoutNode,
   sizes?: number[]
 ): Pick<
   WorkbenchState,
   | 'editorGroups'
   | 'activeGroupId'
+  | 'editorLayout'
   | 'editorGroupSizes'
   | 'tabs'
   | 'activeTabUri'
   | 'tabActivationOrder'
 > {
-  const active = findGroup(groups, activeGroupId) ?? groups[0]!
+  const active =
+    findGroup(groups, activeGroupId) ?? groups[0] ?? createEditorGroup({ id: 'eg-main' })
   return {
-    editorGroups: groups,
+    editorGroups: groups.length > 0 ? groups : [active],
     activeGroupId: active.id,
+    editorLayout: coerceLayout(layout),
     editorGroupSizes: normalizeGroupSizes(sizes ?? equalGroupSizes(groups.length), groups.length),
     tabs: active.tabs,
     activeTabUri: active.activeTabUri,
@@ -362,7 +382,12 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       activeGroupId && findGroup(groups, activeGroupId) ? activeGroupId : groups[0]?.id
 
     set({
-      ...syncedFromGroups(groups, resolvedActive, sizes),
+      ...syncedFromGroups(
+        groups,
+        resolvedActive,
+        layoutFromGroupIds(groups.map((g) => g.id)),
+        sizes
+      ),
       activeSidebarView: session.activeSidebarView,
       activeSettingsSection: session.activeSettingsSection,
       activePanel: session.activePanel,
@@ -444,6 +469,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       syncedFromGroups(
         replaceGroup(state.editorGroups, groupId, nextGroup),
         groupId,
+        state.editorLayout,
         state.editorGroupSizes
       )
     )
@@ -454,6 +480,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       ...syncedFromGroups(
         updateTabsInAllGroups(get().editorGroups, uri.path, (tab) => ({ ...tab, editorId })),
         get().activeGroupId,
+        get().editorLayout,
         get().editorGroupSizes
       ),
     })
@@ -464,6 +491,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       ...syncedFromGroups(
         updateTabsInAllGroups(get().editorGroups, uri.path, (tab) => ({ ...tab, languageId })),
         get().activeGroupId,
+        get().editorLayout,
         get().editorGroupSizes
       ),
     })
@@ -494,16 +522,18 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
 
     let activeGroupId = groupId
     let sizes = state.editorGroupSizes
+    let layout = state.editorLayout
 
     const emptied = findGroup(groups, groupId)
     if (emptied && emptied.tabs.length === 0 && groups.length > 1) {
       const index = groups.findIndex((g) => g.id === groupId)
       groups = groups.filter((g) => g.id !== groupId)
       sizes = equalGroupSizes(groups.length)
+      layout = removeGroupFromLayout(layout, groupId) ?? layoutFromGroupIds(groups.map((g) => g.id))
       activeGroupId = groups[Math.max(0, index - 1)]?.id ?? groups[0]?.id
     }
 
-    set(syncedFromGroups(groups, activeGroupId, sizes))
+    set(syncedFromGroups(groups, activeGroupId, layout, sizes))
   },
 
   closeOtherTabs: (uri, options) => {
@@ -524,6 +554,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
           }),
         }),
         groupId,
+        state.editorLayout,
         state.editorGroupSizes
       )
     )
@@ -548,6 +579,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
           }),
         }),
         groupId,
+        state.editorLayout,
         state.editorGroupSizes
       )
     )
@@ -569,14 +601,16 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     })
     let activeGroupId = groupId
     let sizes = state.editorGroupSizes
+    let layout = state.editorLayout
     const emptied = findGroup(groups, groupId)
     if (emptied && emptied.tabs.length === 0 && groups.length > 1) {
       const index = groups.findIndex((g) => g.id === groupId)
       groups = groups.filter((g) => g.id !== groupId)
       sizes = equalGroupSizes(groups.length)
+      layout = removeGroupFromLayout(layout, groupId) ?? layoutFromGroupIds(groups.map((g) => g.id))
       activeGroupId = groups[Math.max(0, index - 1)]?.id ?? groups[0]?.id
     }
-    set(syncedFromGroups(groups, activeGroupId, sizes))
+    set(syncedFromGroups(groups, activeGroupId, layout, sizes))
   },
 
   closeTabsToRight: (uri, options) => {
@@ -599,6 +633,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
           }),
         }),
         groupId,
+        state.editorLayout,
         state.editorGroupSizes
       )
     )
@@ -618,6 +653,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
           tabs: pinTabAtIndex(group.tabs, tabIndex),
         }),
         groupId,
+        state.editorLayout,
         state.editorGroupSizes
       )
     )
@@ -637,6 +673,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
           tabs: unpinTabAtIndex(group.tabs, tabIndex),
         }),
         groupId,
+        state.editorLayout,
         state.editorGroupSizes
       )
     )
@@ -664,6 +701,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
           tabs: group.tabs.map((tab) => ({ ...tab, isPinned: true })),
         }),
         groupId,
+        state.editorLayout,
         state.editorGroupSizes
       )
     )
@@ -681,6 +719,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
           tabs: group.tabs.map((tab) => ({ ...tab, isPinned: false })),
         }),
         groupId,
+        state.editorLayout,
         state.editorGroupSizes
       )
     )
@@ -697,6 +736,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       syncedFromGroups(
         replaceGroup(state.editorGroups, groupId, { ...group, tabs: nextTabs }),
         groupId,
+        state.editorLayout,
         state.editorGroupSizes
       )
     )
@@ -715,6 +755,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
           tabActivationOrder: updateTabActivationOrder(group.tabActivationOrder, uri.path),
         }),
         groupId,
+        state.editorLayout,
         state.editorGroupSizes
       )
     )
@@ -723,7 +764,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   setActiveGroup: (groupId) => {
     const state = get()
     if (!findGroup(state.editorGroups, groupId)) return
-    set(syncedFromGroups(state.editorGroups, groupId, state.editorGroupSizes))
+    set(syncedFromGroups(state.editorGroups, groupId, state.editorLayout, state.editorGroupSizes))
   },
 
   splitEditorRight: (options) => {
@@ -742,29 +783,20 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
           }
         : undefined
     )
-    const index = state.editorGroups.findIndex((g) => g.id === groupId)
-    const groups = [
-      ...state.editorGroups.slice(0, index + 1),
-      newGroup,
-      ...state.editorGroups.slice(index + 1),
-    ]
-    set(syncedFromGroups(groups, newGroup.id, equalGroupSizes(groups.length)))
+    const groups = [...state.editorGroups, newGroup]
+    const layout = splitLayoutAtGroup(state.editorLayout, groupId, newGroup.id, 'right')
+    set(syncedFromGroups(groups, newGroup.id, layout, equalGroupSizes(groups.length)))
     return true
   },
 
   insertEditorGroup: (besideGroupId, side) => {
     const state = get()
     if (state.editorGroups.length >= MAX_EDITOR_GROUPS) return null
-    const index = state.editorGroups.findIndex((g) => g.id === besideGroupId)
-    if (index < 0) return null
+    if (!findGroup(state.editorGroups, besideGroupId)) return null
     const newGroup = createEditorGroup()
-    const insertAt = side === 'left' ? index : index + 1
-    const groups = [
-      ...state.editorGroups.slice(0, insertAt),
-      newGroup,
-      ...state.editorGroups.slice(insertAt),
-    ]
-    set(syncedFromGroups(groups, newGroup.id, equalGroupSizes(groups.length)))
+    const groups = [...state.editorGroups, newGroup]
+    const layout = splitLayoutAtGroup(state.editorLayout, besideGroupId, newGroup.id, side)
+    set(syncedFromGroups(groups, newGroup.id, layout, equalGroupSizes(groups.length)))
     return newGroup.id
   },
 
@@ -781,6 +813,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
             tabActivationOrder: updateTabActivationOrder(group.tabActivationOrder, path),
           }),
           toGroupId,
+          state.editorLayout,
           state.editorGroupSizes
         )
       )
@@ -826,26 +859,54 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     }
 
     let sizes = state.editorGroupSizes
+    let layout = state.editorLayout
     let activeGroupId = toGroupId
     const emptied = findGroup(groups, fromGroupId)
     if (emptied && emptied.tabs.length === 0 && groups.length > 1) {
       const emptyIndex = groups.findIndex((g) => g.id === fromGroupId)
       groups = groups.filter((g) => g.id !== fromGroupId)
       sizes = equalGroupSizes(groups.length)
+      layout =
+        removeGroupFromLayout(layout, fromGroupId) ?? layoutFromGroupIds(groups.map((g) => g.id))
       if (!findGroup(groups, activeGroupId)) {
-        activeGroupId = groups[Math.max(0, emptyIndex - 1)]?.id ?? groups[0]!.id
+        activeGroupId = groups[Math.max(0, emptyIndex - 1)]?.id ?? groups[0]?.id
       }
     }
 
-    set(syncedFromGroups(groups, activeGroupId, sizes))
+    set(syncedFromGroups(groups, activeGroupId, layout, sizes))
     return true
   },
 
-  adjustEditorGroupSize: (leftIndex, deltaPx, containerWidth) => {
-    if (containerWidth <= 0) return
+  adjustEditorGroupSize: (branchId, leftIndex, deltaPx, containerSize) => {
+    if (containerSize <= 0) return
     const state = get()
-    const sizes = resizeGroupSizes(state.editorGroupSizes, leftIndex, deltaPx / containerWidth)
-    set({ editorGroupSizes: sizes })
+    const branch =
+      state.editorLayout.type === 'branch' && state.editorLayout.id === branchId
+        ? state.editorLayout
+        : null
+    // Walk tree to find branch sizes to resize
+    const findSizes = (node: EditorLayoutNode): number[] | null => {
+      if (node.type === 'leaf') return null
+      if (node.id === branchId) return node.sizes
+      for (const child of node.children) {
+        const found = findSizes(child)
+        if (found) return found
+      }
+      return null
+    }
+    const currentSizes = findSizes(state.editorLayout)
+    if (!currentSizes) {
+      // Fallback: flat horizontal root sizes for session-compat layouts
+      void branch
+      const sizes = resizeGroupSizes(state.editorGroupSizes, leftIndex, deltaPx / containerSize)
+      set({ editorGroupSizes: sizes })
+      return
+    }
+    const sizes = resizeGroupSizes(currentSizes, leftIndex, deltaPx / containerSize)
+    set({
+      editorLayout: updateBranchSizes(state.editorLayout, branchId, sizes),
+      editorGroupSizes: sizes,
+    })
   },
 
   setActiveSidebarView: (id) => {
@@ -974,7 +1035,14 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       return groupChanged ? { ...group, tabs } : group
     })
     if (changed) {
-      set(syncedFromGroups(nextGroups, get().activeGroupId, get().editorGroupSizes))
+      set(
+        syncedFromGroups(
+          nextGroups,
+          get().activeGroupId,
+          get().editorLayout,
+          get().editorGroupSizes
+        )
+      )
     }
     for (const listener of get().documentListeners) listener(event)
   },

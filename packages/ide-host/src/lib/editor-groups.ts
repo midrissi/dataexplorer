@@ -9,7 +9,22 @@ export interface EditorGroup {
   tabActivationOrder: string[]
 }
 
+/** `horizontal` = side-by-side columns; `vertical` = stacked rows. */
+export type EditorSplitDirection = 'horizontal' | 'vertical'
+export type EditorSplitSide = 'left' | 'right' | 'top' | 'bottom'
+
+export type EditorLayoutNode =
+  | { type: 'leaf'; groupId: string }
+  | {
+      type: 'branch'
+      id: string
+      direction: EditorSplitDirection
+      children: EditorLayoutNode[]
+      sizes: number[]
+    }
+
 let groupSeq = 0
+let splitSeq = 0
 
 export function createEditorGroup(
   partial?: Partial<Pick<EditorGroup, 'tabs' | 'activeTabUri' | 'tabActivationOrder'>> & {
@@ -31,6 +46,24 @@ export function createEditorGroup(
   }
 }
 
+export function leafLayout(groupId: string): EditorLayoutNode {
+  return { type: 'leaf', groupId }
+}
+
+export function layoutFromGroupIds(groupIds: string[]): EditorLayoutNode {
+  if (groupIds.length === 0) return leafLayout('eg-main')
+  const [onlyId] = groupIds
+  if (groupIds.length === 1 && onlyId !== undefined) return leafLayout(onlyId)
+  splitSeq += 1
+  return {
+    type: 'branch',
+    id: `split-root-${splitSeq}`,
+    direction: 'horizontal',
+    children: groupIds.map((id) => leafLayout(id)),
+    sizes: equalGroupSizes(groupIds.length),
+  }
+}
+
 export function equalGroupSizes(count: number): number[] {
   if (count <= 0) return []
   const size = 1 / count
@@ -45,7 +78,7 @@ export function normalizeGroupSizes(sizes: number[], count: number): number[] {
   return sizes.map((size) => size / sum)
 }
 
-/** Resize group at `index` by `deltaRatio` (fraction of total), clamping min width. */
+/** Resize child at `index` vs `index+1` within a branch. */
 export function resizeGroupSizes(
   sizes: number[],
   index: number,
@@ -54,8 +87,9 @@ export function resizeGroupSizes(
 ): number[] {
   if (index < 0 || index >= sizes.length - 1) return sizes
   const next = [...sizes]
-  const left = next[index]!
-  const right = next[index + 1]!
+  const left = next[index]
+  const right = next[index + 1]
+  if (left === undefined || right === undefined) return sizes
   let newLeft = left + deltaRatio
   let newRight = right - deltaRatio
   if (newLeft < minRatio) {
@@ -70,6 +104,120 @@ export function resizeGroupSizes(
   next[index] = newLeft
   next[index + 1] = newRight
   return next
+}
+
+function sideDirection(side: EditorSplitSide): EditorSplitDirection {
+  return side === 'left' || side === 'right' ? 'horizontal' : 'vertical'
+}
+
+function sidePutsNewFirst(side: EditorSplitSide): boolean {
+  return side === 'left' || side === 'top'
+}
+
+/** Collapse single-child branches. */
+export function coerceLayout(node: EditorLayoutNode): EditorLayoutNode {
+  if (node.type === 'leaf') return node
+  const children = node.children.map(coerceLayout)
+  if (children.length === 0) return leafLayout('eg-main')
+  const [onlyChild] = children
+  if (children.length === 1 && onlyChild) return onlyChild
+  return {
+    ...node,
+    children,
+    sizes: normalizeGroupSizes(node.sizes, children.length),
+  }
+}
+
+/**
+ * Split the leaf `targetGroupId` so `newGroupId` appears on `side`.
+ * Orthogonal splits nest; same-direction splits insert a sibling when possible.
+ */
+export function splitLayoutAtGroup(
+  root: EditorLayoutNode,
+  targetGroupId: string,
+  newGroupId: string,
+  side: EditorSplitSide
+): EditorLayoutNode {
+  const direction = sideDirection(side)
+  const newFirst = sidePutsNewFirst(side)
+
+  function mapNode(node: EditorLayoutNode): EditorLayoutNode {
+    if (node.type === 'leaf') {
+      if (node.groupId !== targetGroupId) return node
+      splitSeq += 1
+      const first = leafLayout(newFirst ? newGroupId : targetGroupId)
+      const second = leafLayout(newFirst ? targetGroupId : newGroupId)
+      return {
+        type: 'branch',
+        id: `split-${splitSeq}`,
+        direction,
+        children: [first, second],
+        sizes: [0.5, 0.5],
+      }
+    }
+
+    // Same-direction branch: insert beside the target leaf child.
+    if (node.direction === direction) {
+      const idx = node.children.findIndex(
+        (child) => child.type === 'leaf' && child.groupId === targetGroupId
+      )
+      if (idx >= 0) {
+        const insertAt = newFirst ? idx : idx + 1
+        const children = [
+          ...node.children.slice(0, insertAt),
+          leafLayout(newGroupId),
+          ...node.children.slice(insertAt),
+        ]
+        const sizes = equalGroupSizes(children.length)
+        return { ...node, children, sizes }
+      }
+    }
+
+    return { ...node, children: node.children.map(mapNode) }
+  }
+
+  return coerceLayout(mapNode(root))
+}
+
+export function removeGroupFromLayout(
+  root: EditorLayoutNode,
+  groupId: string
+): EditorLayoutNode | null {
+  function remove(node: EditorLayoutNode): EditorLayoutNode | null {
+    if (node.type === 'leaf') return node.groupId === groupId ? null : node
+    const children = node.children
+      .map(remove)
+      .filter((child): child is EditorLayoutNode => child != null)
+    if (children.length === 0) return null
+    const [onlyChild] = children
+    if (children.length === 1 && onlyChild) return onlyChild
+    return {
+      ...node,
+      children,
+      sizes: equalGroupSizes(children.length),
+    }
+  }
+  return remove(root)
+}
+
+export function collectLayoutGroupIds(node: EditorLayoutNode): string[] {
+  if (node.type === 'leaf') return [node.groupId]
+  return node.children.flatMap(collectLayoutGroupIds)
+}
+
+export function updateBranchSizes(
+  root: EditorLayoutNode,
+  branchId: string,
+  sizes: number[]
+): EditorLayoutNode {
+  if (root.type === 'leaf') return root
+  if (root.id === branchId) {
+    return { ...root, sizes: normalizeGroupSizes(sizes, root.children.length) }
+  }
+  return {
+    ...root,
+    children: root.children.map((child) => updateBranchSizes(child, branchId, sizes)),
+  }
 }
 
 export function findGroup(groups: EditorGroup[], groupId: string): EditorGroup | undefined {

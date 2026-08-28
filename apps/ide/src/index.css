@@ -13,3 +13,15 @@ body,
 #root {
   height: 100%;
 }
+
+/* VS Code–like editor DnD: no text selection; let drop targets receive events. */
+html.ide-editor-dragging,
+html.ide-editor-dragging * {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grabbing;
+}
+
+html.ide-editor-dragging [data-editor-pane] {
+  pointer-events: none;
+}

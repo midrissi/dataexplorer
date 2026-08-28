@@ -56,7 +56,9 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   ctx.commands.registerCommand('4d.explorer.openFile', async (path: unknown, options?: unknown) => {
     if (typeof path !== 'string') return
     const openOptions =
-      options && typeof options === 'object' ? (options as { groupId?: string; languageId?: string; editorId?: string }) : undefined
+      options && typeof options === 'object'
+        ? (options as { groupId?: string; languageId?: string; editorId?: string })
+        : undefined
     await ctx.window.openEditor(createUri(path), openOptions)
   })
   ctx.commands.registerCommand('4d.explorer.reveal', (path: unknown) => {

@@ -11,6 +11,7 @@ import {
   logLspRawOutgoing,
   shouldPreserveLspOnUnload,
 } from '@4d/ide-host'
+import { createFsAdapter, type FsAdapter } from './fs'
 import { createSessionMessageHub } from './session-message-hub'
 
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
@@ -51,19 +52,19 @@ async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T
 export function createTauriBridge(): NativeBridge & {
   aiChat: (messages: unknown[]) => Promise<string>
 } {
+  const fs = createFsAdapter()
   if (!isTauri) {
-    return createWebFallbackBridge()
+    return createWebFallbackBridge(fs)
   }
 
   return {
-    pickProjectFile: () => invoke<string | null>('pick_project_file'),
+    pickProjectFile: () => fs.pickProjectFile(),
     pickTool4dFile: () => invoke<string | null>('pick_tool4d_file'),
     validateTool4dPath: (path) => invoke<boolean>('validate_tool4d_path', { path }),
-    readTextFile: (path) => invoke<string>('read_text_file', { path }),
-    writeTextFile: (path, content) => invoke<void>('write_text_file', { path, content }),
-    exists: (path) => invoke<boolean>('path_exists', { path }),
-    listDir: (path) =>
-      invoke<Array<{ name: string; kind: 'file' | 'directory' }>>('list_dir', { path }),
+    readTextFile: (path) => fs.readTextFile(path),
+    writeTextFile: (path, content) => fs.writeTextFile(path, content),
+    exists: (path) => fs.exists(path),
+    listDir: (path) => fs.listDir(path),
     watch: (path, callback) => {
       let cancelled = false
       void invoke<number>('watch_path', { path }).then((_watchId) => {
@@ -168,30 +169,26 @@ export function createTauriBridge(): NativeBridge & {
   }
 }
 
-function createWebFallbackBridge(): NativeBridge & {
+function createWebFallbackBridge(fs: FsAdapter): NativeBridge & {
   aiChat: (messages: unknown[]) => Promise<string>
 } {
-  const memory = new Map<string, string>()
-
   return {
-    pickProjectFile: async () => null,
+    pickProjectFile: () => fs.pickProjectFile(),
     pickTool4dFile: async () => null,
     validateTool4dPath: async (path) => path.trim().length === 0,
-    readTextFile: async (path) => memory.get(path) ?? '',
-    writeTextFile: async (path, content) => {
-      memory.set(path, content)
-    },
-    exists: async (path) => memory.has(path),
-    listDir: async () => [],
+    readTextFile: (path) => fs.readTextFile(path),
+    writeTextFile: (path, content) => fs.writeTextFile(path, content),
+    exists: (path) => fs.exists(path),
+    listDir: (path) => fs.listDir(path),
     watch: () => () => {},
     discoverTool4d: async () => ({ path: null }),
-    lspStart: async () => ({ sessionId: 'mock', port: 0 }),
+    lspStart: async () => ({ sessionId: 'web-mock', port: 0 }),
     lspStop: async () => {},
     lspListSessions: async () => [],
     lspStopAll: async () => {},
     lspSend: async () => {},
     lspSubscribe: () => () => {},
-    dapStart: async () => ({ sessionId: 'mock-dap', port: 19815 }),
+    dapStart: async () => ({ sessionId: 'web-mock-dap', port: 19815 }),
     dapStop: async () => {},
     dapSend: async () => {},
     dapSubscribe: () => () => {},
