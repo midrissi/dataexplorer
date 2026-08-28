@@ -1,6 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE base SYSTEM "http://www.4d.com/dtd/2007/base.dtd" >
-<base name="Cars" uuid="553BC97456B540DFAC0A459C735B5048" collation_locale="fr">
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE base SYSTEM "http://www.4d.com/dtd/2007/base.dtd"><base name="Cars" uuid="553BC97456B540DFAC0A459C735B5048" collation_locale="fr">
 	<schema name="DEFAULT_SCHEMA"/>
 	<table name="Agency" uuid="63817B86C5EC4F92AD4AC19B3E8222C0" id="1">
 		<field name="ID" uuid="2152ECE0F6F342BFB98409B619C44883" type="4" unique="true" autosequence="true" not_null="true" id="1">
@@ -178,27 +176,8 @@
 			</editor_table_info>
 		</table_extra>
 	</table>
-	<table name="(toto)" uuid="CEC137026F4D4249B21C73C6363E811C" id="5" hide_in_REST="true">
-		<field name="ID" uuid="AA66746EDCB74FA8B974B13FDB30F71F" type="10" unique="true" autogenerate="true" store_as_UUID="true" not_null="true" id="1"/>
-		<field name="tata" uuid="482EB0FFA0AF47D496D581880ACDD63F" type="10" limiting_length="255" id="2"/>
-		<primary_key field_name="ID" field_uuid="AA66746EDCB74FA8B974B13FDB30F71F"/>
-		<table_extra trashed="true">
-			<editor_table_info displayable_fields_count="6">
-				<color red="255" green="255" blue="255" alpha="0"/>
-				<coordinates left="2000" top="240" width="120" height="167"/>
-			</editor_table_info>
-		</table_extra>
-	</table>
-	<table name="(CsvFileImport)" uuid="C3BF60D7477D448EA151677C63A6B582" id="6" hide_in_REST="true">
-		<field name="ID" uuid="29ED3F426B8A4143A59C995B0537F475" type="10" unique="true" autogenerate="true" store_as_UUID="true" not_null="true" id="1"/>
-		<primary_key field_name="ID" field_uuid="29ED3F426B8A4143A59C995B0537F475"/>
-		<table_extra trashed="true">
-			<editor_table_info fields_ordering="1" displayable_fields_count="3">
-				<color red="255" green="255" blue="255" alpha="0"/>
-				<coordinates left="2000" top="440" width="136" height="112"/>
-			</editor_table_info>
-		</table_extra>
-	</table>
+	
+	
 	<table name="Region" uuid="B8791225A1F24CAFAF79C0351F72CBC4" id="7">
 		<field name="ID" uuid="AA751AA43AAB4C7AB475E8F72CEEDB28" type="4" unique="true" autosequence="true" not_null="true" id="1"/>
 		<field name="code" uuid="6E7BBD6B79A14FBB9A6D355597A48250" type="4" id="2"/>
@@ -626,93 +605,12 @@
 			</editor_table_info>
 		</table_extra>
 	</table>
-	<table name="(Adresses)" uuid="95D449C2B74849FB8DD20C2CEC02291E" id="23" hide_in_REST="true">
-		<field name="ID" uuid="38237CCFC9614D0A815A7D86D2C0C666" type="4" unique="true" autosequence="true" not_null="true" id="1">
-			<field_extra position="1"/>
-		</field>
-		<field name="numero_voie" uuid="DEB87F471604456CA64725B90BD0189C" type="10" limiting_length="255" never_null="true" id="2">
-			<field_extra position="2"/>
-		</field>
-		<field name="nom_voie" uuid="1653C4D3E9824149A01638FC560FA2A2" type="10" limiting_length="255" never_null="true" id="3">
-			<field_extra position="3"/>
-		</field>
-		<field name="code_insee" uuid="B22C3845ABA54871B9E143A943C0BF72" type="4" never_null="true" id="4">
-			<field_extra position="4"/>
-		</field>
-		<field name="longitude" uuid="C2A289925E4E4FAE8DC3DCEE6871A957" type="6" never_null="true" id="5">
-			<field_extra position="6"/>
-		</field>
-		<field name="latitude" uuid="E55EFC16190A4AEAB9477B0A3D815E69" type="6" never_null="true" id="6">
-			<field_extra position="7"/>
-		</field>
-		<field name="nom_commune" uuid="40E7028ED089484480540EF2BE68A721" type="10" limiting_length="255" never_null="true" id="7">
-			<field_extra position="5"/>
-		</field>
-		<primary_key field_name="ID" field_uuid="38237CCFC9614D0A815A7D86D2C0C666"/>
-		<table_extra trashed="true">
-			<editor_table_info fields_ordering="2" displayable_fields_count="7">
-				<color red="175" green="188" blue="191" alpha="255"/>
-				<coordinates left="2160" top="320" width="136" height="188"/>
-			</editor_table_info>
-		</table_extra>
-	</table>
-	<table name="(Registration)" uuid="0B01E8B1817A4273B3C46E41E53AF9BE" id="24" hide_in_REST="true" prevent_journaling="true">
-		<field name="ID" uuid="58D7459B4E9F4EBC899C369EC2F0BCEA" type="4" unique="true" autosequence="true" id="1"/>
-		<field name="registration" uuid="CC17259348FA43F4BA587D62AA9E2EE3" type="10" id="2"/>
-		<primary_key field_name="ID" field_uuid="58D7459B4E9F4EBC899C369EC2F0BCEA"/>
-		<table_extra trashed="true">
-			<editor_table_info fields_ordering="1" displayable_fields_count="2">
-				<color red="175" green="188" blue="191" alpha="255"/>
-				<coordinates left="2160" top="540" width="114" height="83"/>
-			</editor_table_info>
-		</table_extra>
-	</table>
-	<table name="(Utilities)" uuid="EFA7E4F8C88B4EBF893B88FE96F9ABF3" id="25" hide_in_REST="true">
-		<field name="ID" uuid="7A30F7E7240C49589FB48FAAB8527258" type="10" unique="true" autogenerate="true" store_as_UUID="true" not_null="true" id="1"/>
-		<field name="value" uuid="F56916A4FE9C4180BC5B17A68081EE9D" type="10" never_null="true" id="2"/>
-		<field name="key" uuid="81D88742C1E44C2F97311D6AEF5A23AC" type="10" limiting_length="255" unique="true" never_null="true" id="3"/>
-		<primary_key field_name="ID" field_uuid="7A30F7E7240C49589FB48FAAB8527258"/>
-		<table_extra trashed="true">
-			<editor_table_info displayable_fields_count="3">
-				<color red="255" green="255" blue="255" alpha="0"/>
-				<coordinates left="2000" top="580" width="85" height="104"/>
-			</editor_table_info>
-		</table_extra>
-	</table>
-	<table name="(DataInit)" uuid="6136354FC99D45669F8150FAB293A3B2" id="26" hide_in_REST="true">
-		<field name="ID" uuid="F960FDCCC95D43498CFCBA3E2349883A" type="10" unique="true" autogenerate="true" store_as_UUID="true" not_null="true" id="1"/>
-		<primary_key field_name="ID" field_uuid="F960FDCCC95D43498CFCBA3E2349883A"/>
-		<table_extra trashed="true">
-			<editor_table_info displayable_fields_count="1">
-				<color red="255" green="255" blue="255" alpha="0"/>
-				<coordinates left="2000" top="720" width="80" height="62"/>
-			</editor_table_info>
-		</table_extra>
-	</table>
-	<table name="(bookingWrapper)" uuid="71CB726CAC0F4CC58F3D863FC1466F7F" id="27" hide_in_REST="true">
-		<field name="ID" uuid="6303993A810E4A3B946CF426A8D2CDFC" type="10" unique="true" autogenerate="true" store_as_UUID="true" not_null="true" id="1"/>
-		<primary_key field_name="ID" field_uuid="6303993A810E4A3B946CF426A8D2CDFC"/>
-		<table_extra trashed="true">
-			<editor_table_info displayable_fields_count="1">
-				<color red="255" green="255" blue="255" alpha="0"/>
-				<coordinates left="2160" top="40" width="122" height="62"/>
-			</editor_table_info>
-		</table_extra>
-	</table>
-	<table name="(__DeletedRecords)" uuid="9A3458051E3A4D97BB407085FA7ED40F" id="28" leave_tag_on_delete="true" hide_in_REST="true" prevent_journaling="true">
-		<field name="ID" uuid="2736EA72AD824196B29301E4EE5A16B9" type="5" unique="true" autosequence="true" id="1"/>
-		<field name="__Stamp" uuid="9776753DFE0C42EC941CA293C6E9697A" type="5" id="2"/>
-		<field name="__TableNumber" uuid="5B7645694E774764A0FC160480CBFA08" type="4" id="3"/>
-		<field name="__TableName" uuid="07E1A0DE98FE43A590A273BD643F70F8" type="10" limiting_length="255" id="4"/>
-		<field name="__PrimaryKey" uuid="834447E175CB40BBBE25A25134C53A6D" type="10" limiting_length="255" id="5"/>
-		<primary_key field_name="ID" field_uuid="2736EA72AD824196B29301E4EE5A16B9"/>
-		<table_extra trashed="true">
-			<editor_table_info fields_ordering="1" displayable_fields_count="5">
-				<color red="255" green="255" blue="255" alpha="0"/>
-				<coordinates left="2160" top="140" width="138" height="146"/>
-			</editor_table_info>
-		</table_extra>
-	</table>
+	
+	
+	
+	
+	
+	
 	<table name="User" uuid="58439AA7DB3546DF89EA33D88EB57488" id="29">
 		<field name="ID" uuid="756CB4038F5043FA89898815E30F989A" type="4" unique="true" autosequence="true" not_null="true" id="1">
 			<field_extra position="1"/>

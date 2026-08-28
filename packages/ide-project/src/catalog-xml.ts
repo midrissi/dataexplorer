@@ -98,6 +98,14 @@ export function permanentlyDeleteTable(
   }
 }
 
+/** Permanently remove every soft-deleted table from the catalog. */
+export function emptyTrash(catalog: CatalogDocument): CatalogDocument {
+  return {
+    ...catalog,
+    tables: catalog.tables.filter((table) => !isTrashedTable(table)),
+  }
+}
+
 export function parseCatalogXml(xml: string): CatalogDocument {
   const parser = new DOMParser()
   const doc = parser.parseFromString(xml, 'application/xml')
