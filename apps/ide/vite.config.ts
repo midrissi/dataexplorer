@@ -34,6 +34,7 @@ export default defineConfig({
   envPrefix: ['VITE_', 'TAURI_'],
   base: '/',
   resolve: {
+    dedupe: ['@4d/ide-host', '@4d/ide-protocol'],
     alias: [
       {
         find: '@4d/ui/styles',

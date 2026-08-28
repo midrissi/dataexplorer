@@ -77,7 +77,25 @@ const FOUR_D_SEMANTIC_COLORS_DARK = {
 let languageRegistered = false
 
 export function registerFourDMonacoLanguage(monaco: typeof Monaco): void {
+  const languageConfiguration: Monaco.languages.LanguageConfiguration = {
+    comments: { lineComment: '//', blockComment: ['/*', '*/'] },
+    brackets: [
+      ['{', '}'],
+      ['[', ']'],
+      ['(', ')'],
+    ],
+    autoClosingPairs: [
+      { open: '{', close: '}' },
+      { open: '[', close: ']' },
+      { open: '(', close: ')' },
+      { open: '"', close: '"' },
+    ],
+    wordPattern:
+      /(-?\d*\.\d\w*)|([^\`~\!\@\#\%\^\&\*\(\)\-\=\+\[\{\]\}\\\|\;\:\'\"\,\.\<\>\/\?\s]+)|(?<=[a-zA-Z]) ?(?=[a-zA-Z])/,
+  }
+
   if (languageRegistered || monaco.languages.getLanguages().some((lang) => lang.id === FOUR_D_LANGUAGE_ID)) {
+    monaco.languages.setLanguageConfiguration(FOUR_D_LANGUAGE_ID, languageConfiguration)
     languageRegistered = true
     return
   }
@@ -149,20 +167,7 @@ export function registerFourDMonacoLanguage(monaco: typeof Monaco): void {
     },
   })
 
-  monaco.languages.setLanguageConfiguration(FOUR_D_LANGUAGE_ID, {
-    comments: { lineComment: '//', blockComment: ['/*', '*/'] },
-    brackets: [
-      ['{', '}'],
-      ['[', ']'],
-      ['(', ')'],
-    ],
-    autoClosingPairs: [
-      { open: '{', close: '}' },
-      { open: '[', close: ']' },
-      { open: '(', close: ')' },
-      { open: '"', close: '"' },
-    ],
-  })
+  monaco.languages.setLanguageConfiguration(FOUR_D_LANGUAGE_ID, languageConfiguration)
 
   languageRegistered = true
 }

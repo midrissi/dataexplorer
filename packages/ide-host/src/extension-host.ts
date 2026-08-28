@@ -4,6 +4,7 @@ import type { NativeBridge } from './services/native-bridge'
 import { configurationStore } from './services/configuration-store'
 import { createExtensionContext } from './services/create-extension-context'
 import { createIdeServices, type IdeServices } from './services/create-ide-services'
+import { registerOutputPanel } from './workbench/output-panel'
 import { startProjectSessionPersistence } from './services/workbench-session-store'
 import { useWorkbenchStore } from './workbench/workbench-store'
 
@@ -26,6 +27,7 @@ export class ExtensionHost {
 
   async start(): Promise<IdeServices> {
     this.disposed = false
+    registerOutputPanel()
     const services = createIdeServices(this.bridge, useWorkbenchStore)
     this.services = services
 

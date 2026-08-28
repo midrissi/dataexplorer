@@ -1,4 +1,8 @@
 import type { EditorPaneProps } from '@4d/ide-extension-api'
+import {
+  consumePendingEditorReveal,
+  revealEditorPosition,
+} from '@4d/ide-host'
 import { CodeEditor, type CodeEditorInstance } from '@4d/ui/code-editor'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -8,6 +12,7 @@ interface MethodEditorViewState {
 
 export function MethodEditorPane({ document, onChange, viewState, onViewStateChange }: EditorPaneProps) {
   const [diagnostics, setDiagnostics] = useState<string[]>([])
+  const editorRef = useRef<CodeEditorInstance | null>(null)
   const savedRef = useRef(viewState as MethodEditorViewState | undefined)
   savedRef.current = viewState as MethodEditorViewState | undefined
   const persistTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -20,6 +25,22 @@ export function MethodEditorPane({ document, onChange, viewState, onViewStateCha
     }
     window.addEventListener('ide-diagnostics', handler)
     return () => window.removeEventListener('ide-diagnostics', handler)
+  }, [document.uri.path])
+
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const detail = (event as CustomEvent).detail as {
+        path: string
+        line: number
+        column: number
+      }
+      if (detail.path !== document.uri.path) return
+      const editor = editorRef.current
+      if (!editor) return
+      revealEditorPosition(editor, detail.line, detail.column)
+    }
+    window.addEventListener('ide-reveal-position', handler)
+    return () => window.removeEventListener('ide-reveal-position', handler)
   }, [document.uri.path])
 
   const schedulePersist = useCallback(
@@ -36,18 +57,22 @@ export function MethodEditorPane({ document, onChange, viewState, onViewStateCha
 
   const handleMount = useCallback(
     (editor: CodeEditorInstance) => {
+      editorRef.current = editor
       editor.updateOptions({ 'semanticHighlighting.enabled': true })
       const saved = savedRef.current?.monaco
       if (saved) editor.restoreViewState(saved)
       editor.onDidChangeCursorSelection(() => schedulePersist(editor))
       editor.onDidScrollChange(() => schedulePersist(editor))
+      const pending = consumePendingEditorReveal(document.uri.path)
+      if (pending) revealEditorPosition(editor, pending.line, pending.column)
     },
-    [schedulePersist],
+    [document.uri.path, schedulePersist],
   )
 
   useEffect(
     () => () => {
       if (persistTimerRef.current) clearTimeout(persistTimerRef.current)
+      editorRef.current = null
     },
     [],
   )

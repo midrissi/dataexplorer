@@ -1,7 +1,19 @@
 import type { NativeBridge } from '@4d/ide-host'
+import { logLspRawIncoming, logLspRawOutgoing } from '@4d/ide-host'
 import type { DebugLaunchConfig, FileChangeEvent, LspStartOptions } from '@4d/ide-extension-api'
+import { createSessionMessageHub } from './session-message-hub'
 
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
+
+const lspMessageHub = createSessionMessageHub('lsp-message')
+const dapMessageHub = createSessionMessageHub('dap-message')
+
+let lspStartChain: Promise<unknown> = Promise.resolve()
+
+if (isTauri) {
+  void lspMessageHub.whenReady()
+  void dapMessageHub.whenReady()
+}
 
 async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   if (!isTauri) {
@@ -41,42 +53,46 @@ export function createTauriBridge(): NativeBridge & { aiChat: (messages: unknown
       }
     },
     discoverTool4d: () => invoke<{ path: string | null; version?: string }>('discover_tool4d'),
-    lspStart: (options: LspStartOptions) =>
-      invoke<{ sessionId: string; port: number }>('lsp_start', { options: { projectFilePath: options.projectFilePath, tool4dPath: options.tool4dPath } }),
-    lspStop: (sessionId) => invoke<void>('lsp_stop', { sessionId }),
-    lspSend: (sessionId, message) => invoke<void>('lsp_send', { sessionId, message }),
-    lspSubscribe: (sessionId, handler) => {
-      let active = true
-      void (async () => {
-        const { listen } = await import('@tauri-apps/api/event')
-        const unlisten = await listen<{ sessionId: string; message: string }>('lsp-message', (event) => {
-          if (!active || event.payload.sessionId !== sessionId) return
-          handler(event.payload.message)
+    lspStart: async (options: LspStartOptions) => {
+      await lspMessageHub.whenReady()
+      const run = async () => {
+        const result = await invoke<{ sessionId: string; port: number }>('lsp_start', {
+          options: { projectFilePath: options.projectFilePath, tool4dPath: options.tool4dPath },
         })
-        if (!active) unlisten()
-      })()
-      return () => {
-        active = false
+        logLspRawOutgoing(result.sessionId, `(spawn session port=${result.port})`)
+        return result
       }
+      const chained = lspStartChain.then(run, run)
+      lspStartChain = chained.then(
+        () => undefined,
+        () => undefined,
+      )
+      return chained
+    },
+    lspStop: (sessionId) => {
+      lspMessageHub.clear(sessionId)
+      return invoke<void>('lsp_stop', { sessionId })
+    },
+    lspSend: async (sessionId, message) => {
+      await lspMessageHub.whenReady()
+      logLspRawOutgoing(sessionId, message)
+      return invoke<void>('lsp_send', { sessionId, message })
+    },
+    lspSubscribe: (sessionId, handler) => {
+      void lspMessageHub.whenReady()
+      return lspMessageHub.subscribe(sessionId, (message) => {
+        logLspRawIncoming(sessionId, message)
+        handler(message)
+      })
     },
     dapStart: (config: DebugLaunchConfig) =>
       invoke<{ sessionId: string; port: number }>('dap_start', { config }),
-    dapStop: (sessionId) => invoke<void>('dap_stop', { sessionId }),
-    dapSend: (sessionId, message) => invoke<void>('dap_send', { sessionId, message }),
-    dapSubscribe: (sessionId, handler) => {
-      let active = true
-      void (async () => {
-        const { listen } = await import('@tauri-apps/api/event')
-        const unlisten = await listen<{ sessionId: string; message: string }>('dap-message', (event) => {
-          if (!active || event.payload.sessionId !== sessionId) return
-          handler(event.payload.message)
-        })
-        if (!active) unlisten()
-      })()
-      return () => {
-        active = false
-      }
+    dapStop: (sessionId) => {
+      dapMessageHub.clear(sessionId)
+      return invoke<void>('dap_stop', { sessionId })
     },
+    dapSend: (sessionId, message) => invoke<void>('dap_send', { sessionId, message }),
+    dapSubscribe: (sessionId, handler) => dapMessageHub.subscribe(sessionId, handler),
     aiChat: (messages) => invoke<string>('ai_chat', { messages }),
   }
 }
