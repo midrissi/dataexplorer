@@ -15,8 +15,8 @@ export function OutputEmptyState() {
             <Radio className="size-3 text-cyan-500" aria-hidden />
           </span>
         </div>
-        <p className="text-sm font-medium">{t('output.emptyTitle')}</p>
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t('output.empty')}</p>
+        <p className="font-medium text-sm">{t('output.emptyTitle')}</p>
+        <p className="mt-1 text-muted-foreground text-xs leading-relaxed">{t('output.empty')}</p>
       </div>
     </div>
   )

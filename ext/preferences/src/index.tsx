@@ -8,9 +8,7 @@ export const contributes: ExtensionManifest = {
     views: {
       sidebar: [{ id: '4d.preferences', title: 'Settings', icon: 'settings' }],
     },
-    commands: [
-      { id: '4d.preferences.open', title: 'Open Settings', category: 'Preferences' },
-    ],
+    commands: [{ id: '4d.preferences.open', title: 'Open Settings', category: 'Preferences' }],
     settings: [
       {
         id: '4d.preferences.general',

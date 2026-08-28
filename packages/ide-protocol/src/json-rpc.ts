@@ -15,10 +15,13 @@ export interface TransportAdapter {
 let nextId = 1
 
 export class JsonRpcTransport {
-  private readonly pending = new Map<number | string, {
-    resolve: (value: unknown) => void
-    reject: (error: Error) => void
-  }>()
+  private readonly pending = new Map<
+    number | string,
+    {
+      resolve: (value: unknown) => void
+      reject: (error: Error) => void
+    }
+  >()
 
   constructor(private readonly adapter: TransportAdapter) {
     this.adapter.onMessage((message) => this.handleMessage(message))

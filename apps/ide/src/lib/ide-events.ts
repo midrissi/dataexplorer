@@ -18,7 +18,7 @@ export function wireIdeEvents(options: WireIdeEventsOptions): () => void {
     window.dispatchEvent(
       new CustomEvent('ide-tree-response', {
         detail: { requestId: detail.requestId, tree },
-      }),
+      })
     )
   }
 
@@ -64,7 +64,7 @@ export function wireIdeEvents(options: WireIdeEventsOptions): () => void {
       window.dispatchEvent(
         new CustomEvent('ide-ai-response', {
           detail: { requestId: detail.requestId, ok: true, response },
-        }),
+        })
       )
     } catch (error) {
       window.dispatchEvent(
@@ -74,7 +74,7 @@ export function wireIdeEvents(options: WireIdeEventsOptions): () => void {
             ok: false,
             error: error instanceof Error ? error.message : String(error),
           },
-        }),
+        })
       )
     }
   }

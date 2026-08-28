@@ -9,11 +9,10 @@ import type {
   Uri,
   ViewPaneProps,
 } from '@4d/ide-extension-api'
-import { resolveEditor } from '../services/editor-registry'
 import type { ComponentType } from 'react'
 import { create } from 'zustand'
-import { matchGlob } from '../lib/match-glob'
 import { mergeExpandedPaths, projectRelativePath } from '../lib/explorer-reveal'
+import { matchGlob } from '../lib/match-glob'
 import {
   DEFAULT_WORKBENCH_LAYOUT,
   loadWorkbenchLayout,
@@ -29,6 +28,7 @@ import {
   unpinTabAtIndex,
   updateTabActivationOrder,
 } from '../lib/workbench-tabs'
+import { resolveEditor } from '../services/editor-registry'
 
 export interface EditorTab {
   uri: Uri
@@ -76,7 +76,11 @@ export interface WorkbenchActions {
   registerExtensions: (manifests: ExtensionManifest[]) => void
   registerEditor: (id: string, component: ComponentType<EditorPaneProps>) => void
   unregisterEditor: (id: string) => void
-  registerView: (location: 'sidebar' | 'panel', id: string, component: ComponentType<ViewPaneProps>) => void
+  registerView: (
+    location: 'sidebar' | 'panel',
+    id: string,
+    component: ComponentType<ViewPaneProps>
+  ) => void
   unregisterView: (location: 'sidebar' | 'panel', id: string) => void
   setProject: (project: ProjectInfo | null, options?: { clearTabs?: boolean }) => void
   applyRestoredSession: (session: {
@@ -128,7 +132,9 @@ export interface WorkbenchActions {
   unregisterCommand: (id: string) => void
   executeCommand: (id: string, ...args: unknown[]) => Promise<unknown>
   onDocumentChange: (event: DocumentChangeEvent) => void
-  subscribeDocumentChange: (listener: (event: DocumentChangeEvent) => void) => { dispose: () => void }
+  subscribeDocumentChange: (listener: (event: DocumentChangeEvent) => void) => {
+    dispose: () => void
+  }
   subscribeProjectOpen: (listener: (project: ProjectInfo) => void) => { dispose: () => void }
   subscribeProjectClose: (listener: () => void) => { dispose: () => void }
 }
@@ -139,9 +145,12 @@ function fileName(path: string): string {
   return path.split('/').pop() ?? path
 }
 
-const initialLayout = typeof window !== 'undefined' ? loadWorkbenchLayout() : DEFAULT_WORKBENCH_LAYOUT
+const initialLayout =
+  typeof window !== 'undefined' ? loadWorkbenchLayout() : DEFAULT_WORKBENCH_LAYOUT
 
-function persistLayout(state: Pick<WorkbenchState, 'sidebarWidth' | 'panelHeight' | 'settingsNavWidth'>) {
+function persistLayout(
+  state: Pick<WorkbenchState, 'sidebarWidth' | 'panelHeight' | 'settingsNavWidth'>
+) {
   saveWorkbenchLayout({
     sidebarWidth: state.sidebarWidth,
     panelHeight: state.panelHeight,
@@ -261,7 +270,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       session.activeTabUri !== null
         ? updateTabActivationOrder(
             session.tabs.map((tab) => tab.uri.path),
-            session.activeTabUri,
+            session.activeTabUri
           )
         : session.tabs.map((tab) => tab.uri.path)
     set({
@@ -322,7 +331,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
               languageId,
               ...(editorId !== undefined ? { editorId } : {}),
             }
-          : tab,
+          : tab
       )
     } else {
       tabs = insertTabAfterPinned(currentTabs, {
@@ -584,7 +593,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       if (tab.isDirty !== event.isDirty) {
         set({
           tabs: tabs.map((item, index) =>
-            index === tabIndex ? { ...item, isDirty: event.isDirty } : item,
+            index === tabIndex ? { ...item, isDirty: event.isDirty } : item
           ),
         })
       }
@@ -616,7 +625,7 @@ export function resolveEditorForPath(
   options?: {
     editorId?: string | null
     projectDir?: string | null
-  },
+  }
 ): { editorId: string; component: ComponentType<EditorPaneProps> } | null {
   const resolved = resolveEditor({
     path,
@@ -630,6 +639,5 @@ export function resolveEditorForPath(
   return { editorId: resolved.editorId, component: resolved.component }
 }
 
-export { matchGlob }
-
 export type { EditorDocument }
+export { matchGlob }

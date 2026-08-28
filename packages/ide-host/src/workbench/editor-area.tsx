@@ -1,17 +1,19 @@
-import { createUri } from '@4d/ide-extension-api'
+import type { createUri } from '@4d/ide-extension-api'
 import { Button } from '@4d/ui'
 import { useEffect } from 'react'
-import type { LspRegistry } from '../services/lsp-registry'
 import { useIdeTranslation } from '../i18n/provider'
+import type { LspRegistry } from '../services/lsp-registry'
 import { resolveEditorForPath, useWorkbenchStore } from './workbench-store'
 
 export interface EditorAreaProps {
-  getDocument: (uri: ReturnType<typeof createUri>) => {
-    content: string
-    isDirty: boolean
-    languageId: string
-    version: number
-  } | undefined
+  getDocument: (uri: ReturnType<typeof createUri>) =>
+    | {
+        content: string
+        isDirty: boolean
+        languageId: string
+        version: number
+      }
+    | undefined
   documentsRevision?: number
   ensureDocumentOpen?: (uri: ReturnType<typeof createUri>) => void | Promise<void>
   lspRegistry?: LspRegistry
@@ -52,7 +54,7 @@ export function EditorArea({
       isDirty: doc.isDirty,
       version: doc.version,
     })
-  }, [activeTab, getDocument, ensureDocumentOpen, documentsRevision, lspRegistry])
+  }, [activeTab, getDocument, ensureDocumentOpen, lspRegistry])
 
   return (
     <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -62,7 +64,7 @@ export function EditorArea({
             const doc = getDocument(activeTab.uri)
             if (!doc) {
               return (
-                <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                <div className="flex h-full items-center justify-center text-muted-foreground text-sm">
                   Loading editor…
                 </div>
               )
@@ -75,12 +77,10 @@ export function EditorArea({
               {
                 editorId: activeTab.editorId,
                 projectDir: project?.projectDir ?? null,
-              },
+              }
             )
             if (!resolved) {
-              return (
-                <pre className="h-full overflow-auto p-4 font-mono text-sm">{doc.content}</pre>
-              )
+              return <pre className="h-full overflow-auto p-4 font-mono text-sm">{doc.content}</pre>
             }
             const Editor = resolved.component
             return (
@@ -101,12 +101,19 @@ export function EditorArea({
             )
           })()
         ) : (
-          <div className="flex h-full items-center justify-center text-muted-foreground">{t('status.ready')}</div>
+          <div className="flex h-full items-center justify-center text-muted-foreground">
+            {t('status.ready')}
+          </div>
         )}
       </div>
       {activeTab ? (
-        <div className="flex h-8 shrink-0 items-center justify-end border-t border-border px-2">
-          <Button type="button" size="sm" variant="secondary" onClick={() => void onSaveDocument(activeTab.uri)}>
+        <div className="flex h-8 shrink-0 items-center justify-end border-border border-t px-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={() => void onSaveDocument(activeTab.uri)}
+          >
             {t('workbench.save')}
           </Button>
         </div>

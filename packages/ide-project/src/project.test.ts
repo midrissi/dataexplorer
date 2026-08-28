@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test'
-import { parseCatalogSummary, parseCatalogXml, parseSettingsXml, serializeSettingsXml, ProjectManager } from './index'
+import {
+  ProjectManager,
+  parseCatalogSummary,
+  parseCatalogXml,
+  parseSettingsXml,
+  serializeSettingsXml,
+} from './index'
 
 const SAMPLE_SETTINGS = `<?xml version="1.0" encoding="UTF-8"?><preferences stamp="5">
   <com.4d>

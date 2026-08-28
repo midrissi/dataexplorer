@@ -5,7 +5,9 @@
   "type": "module",
   "main": "./src/index.tsx",
   "types": "./src/index.tsx",
-  "exports": { ".": "./src/index.tsx" },
+  "exports": {
+    ".": "./src/index.tsx"
+  },
   "scripts": {
     "lint": "biome lint ./src",
     "typecheck": "tsc --noEmit"

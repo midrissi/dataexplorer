@@ -1,4 +1,10 @@
-import type { EditorDocument, FileSystemService, ProjectInfo, ProjectTreeNode, Uri } from '@4d/ide-extension-api'
+import type {
+  EditorDocument,
+  FileSystemService,
+  ProjectInfo,
+  ProjectTreeNode,
+  Uri,
+} from '@4d/ide-extension-api'
 import { createUri } from '@4d/ide-extension-api'
 import { inferLanguageId } from './language-id'
 import { isPathExcluded, normalizeExcludeGlobs } from './path-exclusion'
@@ -34,7 +40,11 @@ export class ProjectManager {
   async openProject(projectFilePath: string): Promise<ProjectInfo> {
     const normalized = projectFilePath.replace(/\\/g, '/')
     const projectDir = normalized.replace(/\/[^/]+\.4dproject$/i, '')
-    const name = normalized.split('/').pop()?.replace(/\.4dproject$/i, '') ?? 'Project'
+    const name =
+      normalized
+        .split('/')
+        .pop()
+        ?.replace(/\.4dproject$/i, '') ?? 'Project'
     const rootPath = projectDir.endsWith('/Project')
       ? projectDir.slice(0, -'/Project'.length)
       : projectDir
@@ -76,7 +86,7 @@ async function buildTree(
   fs: FileSystemService,
   rootDir: string,
   currentDir: string,
-  excludeGlobs: readonly string[],
+  excludeGlobs: readonly string[]
 ): Promise<ProjectTreeNode[]> {
   const entries = await listDir(fs, currentDir)
   const nodes: ProjectTreeNode[] = []
@@ -112,9 +122,13 @@ async function buildTree(
 
 async function listDir(
   fs: FileSystemService,
-  dirPath: string,
+  dirPath: string
 ): Promise<Array<{ name: string; kind: 'file' | 'directory' }>> {
-  const listFn = (fs as FileSystemService & { listDir?(path: string): Promise<Array<{ name: string; kind: 'file' | 'directory' }>> }).listDir
+  const listFn = (
+    fs as FileSystemService & {
+      listDir?(path: string): Promise<Array<{ name: string; kind: 'file' | 'directory' }>>
+    }
+  ).listDir
   if (listFn) {
     return listFn(dirPath)
   }
@@ -162,7 +176,7 @@ export class DocumentManager {
   /** Restore unsaved buffer from a persisted session snapshot. */
   applySessionSnapshot(
     uri: Uri,
-    snapshot: { content: string; isDirty: boolean; version: number },
+    snapshot: { content: string; isDirty: boolean; version: number }
   ): EditorDocument {
     const doc = this.documents.get(uri.path)
     if (!doc) throw new Error(`Document not open: ${uri.path}`)

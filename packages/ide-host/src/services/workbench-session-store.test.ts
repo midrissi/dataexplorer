@@ -1,6 +1,6 @@
+import { describe, expect, test } from 'bun:test'
 import { createUri } from '@4d/ide-extension-api'
 import type { DocumentManager } from '@4d/ide-project'
-import { describe, expect, test } from 'bun:test'
 import type { WorkbenchStore } from '../workbench/workbench-store'
 import {
   captureProjectSession,
@@ -45,7 +45,14 @@ describe('captureProjectSession', () => {
   test('persists dirty document buffers and explorer expansion', () => {
     const store = createMockStore({
       projectFilePath: '/proj/Project/Demo.4DProject',
-      tabs: [{ path: '/proj/Project/Sources/Agency.4dm', languageId: '4d', label: 'Agency.4dm', isDirty: true }],
+      tabs: [
+        {
+          path: '/proj/Project/Sources/Agency.4dm',
+          languageId: '4d',
+          label: 'Agency.4dm',
+          isDirty: true,
+        },
+      ],
       activeTabPath: '/proj/Project/Sources/Agency.4dm',
       explorerExpandedPaths: ['Sources', 'Sources/Classes'],
     })
@@ -140,14 +147,12 @@ describe('restoreProjectSession', () => {
       bridge: { exists: async () => true },
     })
 
-    expect(applied).toEqual([
-      { content: 'var $edited : Text', isDirty: true, version: 7 },
-    ])
-    expect((storeState.restored as { explorerExpandedPaths: string[] }).explorerExpandedPaths).toEqual([
-      'Sources',
-    ])
+    expect(applied).toEqual([{ content: 'var $edited : Text', isDirty: true, version: 7 }])
     expect(
-      (storeState.restored as { tabs: Array<{ isDirty?: boolean }> }).tabs[0]?.isDirty,
-    ).toBe(true)
+      (storeState.restored as { explorerExpandedPaths: string[] }).explorerExpandedPaths
+    ).toEqual(['Sources'])
+    expect((storeState.restored as { tabs: Array<{ isDirty?: boolean }> }).tabs[0]?.isDirty).toBe(
+      true
+    )
   })
 })

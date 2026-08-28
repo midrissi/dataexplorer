@@ -1,13 +1,9 @@
 import type { Uri } from '@4d/ide-extension-api'
 import type { DocumentManager } from '@4d/ide-project'
-import type { LspRegistry } from './lsp-registry'
 import type { WorkbenchStore } from '../workbench/workbench-store'
+import type { LspRegistry } from './lsp-registry'
 
-type DocumentChangeEmitter = (event: {
-  uri: Uri
-  content: string
-  isDirty: boolean
-}) => void
+type DocumentChangeEmitter = (event: { uri: Uri; content: string; isDirty: boolean }) => void
 
 export function registerWorkbenchDocumentCommands(options: {
   store: WorkbenchStore

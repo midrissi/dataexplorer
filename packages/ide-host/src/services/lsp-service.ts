@@ -9,7 +9,7 @@ export function createLspDiagnosticsHandler(): (uri: string, diagnostics: LspDia
     window.dispatchEvent(
       new CustomEvent('ide-diagnostics', {
         detail: { path: pathFromFileUri(uri), messages: diagnostics.map((d) => d.message) },
-      }),
+      })
     )
   }
 }

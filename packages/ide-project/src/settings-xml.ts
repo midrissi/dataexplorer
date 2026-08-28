@@ -25,7 +25,9 @@ export function serializeSettingsXml(settings: SettingsDocument): string {
   const doc = parser.parseFromString(settings.rawXml, 'application/xml')
   const restLaunch = doc.querySelector('rest[launch_at_startup]')
   const cors = doc.querySelector('cors[enabled]')
-  const standalone = doc.querySelector('configuration[allow_ssl], configuration[publish_at_startup]')
+  const standalone = doc.querySelector(
+    'configuration[allow_ssl], configuration[publish_at_startup]'
+  )
 
   if (restLaunch) {
     restLaunch.setAttribute('launch_at_startup', settings.restEnabled ? 'true' : 'false')

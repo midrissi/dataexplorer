@@ -47,11 +47,15 @@ function KindIcon({ kind }: { kind: ValueKind }) {
     case 'object':
       return <Braces className={cn(className, 'text-sky-500')} aria-hidden />
     case 'string':
-      return <Quote className={cn(className, 'text-emerald-600 dark:text-emerald-400')} aria-hidden />
+      return (
+        <Quote className={cn(className, 'text-emerald-600 dark:text-emerald-400')} aria-hidden />
+      )
     case 'number':
       return <Hash className={cn(className, 'text-blue-500 dark:text-blue-400')} aria-hidden />
     case 'boolean':
-      return <ToggleLeft className={cn(className, 'text-violet-500 dark:text-violet-400')} aria-hidden />
+      return (
+        <ToggleLeft className={cn(className, 'text-violet-500 dark:text-violet-400')} aria-hidden />
+      )
     case 'circular':
       return <TriangleAlert className={cn(className, 'text-muted-foreground')} aria-hidden />
     default:
@@ -139,7 +143,7 @@ function JsonTreeNode({
             <ChevronRight
               className={cn(
                 'size-2.5 text-muted-foreground transition-transform duration-150',
-                open && 'rotate-90',
+                open && 'rotate-90'
               )}
               aria-hidden
             />
@@ -148,34 +152,28 @@ function JsonTreeNode({
           {label !== undefined ? (
             <span className="shrink-0 font-medium text-sky-700 dark:text-sky-300">{label}</span>
           ) : null}
-          {label !== undefined ? (
-            <span className="text-muted-foreground/60">:</span>
-          ) : null}
+          {label !== undefined ? <span className="text-muted-foreground/60">:</span> : null}
           <span className="min-w-0 truncate text-muted-foreground">
             {summary.title}
-            {summary.preview ? (
-              <span className="text-foreground/80">{summary.preview}</span>
-            ) : null}
+            {summary.preview ? <span className="text-foreground/80">{summary.preview}</span> : null}
           </span>
         </button>
         {open && !circular ? (
-          <>
-            {entries.length > 0 ? (
-              entries.map(([key, item]) => (
-                <JsonTreeNode
-                  key={key}
-                  label={key}
-                  value={item}
-                  depth={depth + 1}
-                  ancestors={childAncestors}
-                />
-              ))
-            ) : (
-              <div className="ml-3 text-[10px] text-muted-foreground/70 italic leading-none">
-                empty
-              </div>
-            )}
-          </>
+          entries.length > 0 ? (
+            entries.map(([key, item]) => (
+              <JsonTreeNode
+                key={key}
+                label={key}
+                value={item}
+                depth={depth + 1}
+                ancestors={childAncestors}
+              />
+            ))
+          ) : (
+            <div className="ml-3 text-[10px] text-muted-foreground/70 italic leading-none">
+              empty
+            </div>
+          )
         ) : null}
         {circular ? (
           <div className="ml-3 text-[10px] text-muted-foreground/70 italic leading-none">
@@ -221,7 +219,9 @@ export function OutputJsonTree({ value }: { value: unknown }) {
 
   if (isOutputTreeTooLarge(value)) {
     return (
-      <p className="text-[10px] text-muted-foreground leading-none">{t('output.payloadTooLarge')}</p>
+      <p className="text-[10px] text-muted-foreground leading-none">
+        {t('output.payloadTooLarge')}
+      </p>
     )
   }
 

@@ -1,7 +1,4 @@
-import type {
-  ConfigurationContribution,
-  SettingsSectionContribution,
-} from './configuration'
+import type { ConfigurationContribution, SettingsSectionContribution } from './configuration'
 import type { LanguageServerContribution } from './lsp'
 
 export interface ExtensionManifest {

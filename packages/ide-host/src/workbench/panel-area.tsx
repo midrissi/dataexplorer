@@ -1,6 +1,6 @@
 import { cn } from '@4d/ui'
-import { useWorkbenchStore } from './workbench-store'
 import { OutputPanelView } from './output-panel'
+import { useWorkbenchStore } from './workbench-store'
 
 const OUTPUT_PANEL_ID = 'workbench.output'
 
@@ -28,10 +28,10 @@ export function PanelArea() {
 
   return (
     <section
-      className="flex shrink-0 flex-col border-t border-border bg-background"
+      className="flex shrink-0 flex-col border-border border-t bg-background"
       style={{ height: panelHeight }}
     >
-      <div className="flex h-8 shrink-0 items-end gap-0 border-b border-border px-1">
+      <div className="flex h-8 shrink-0 items-end gap-0 border-border border-b px-1">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -40,7 +40,7 @@ export function PanelArea() {
               'rounded-t px-3 py-1 text-xs transition-colors',
               activePanel === tab.id
                 ? 'bg-background font-medium text-foreground'
-                : 'text-muted-foreground hover:text-foreground',
+                : 'text-muted-foreground hover:text-foreground'
             )}
             onClick={() => setActivePanel(tab.id)}
           >

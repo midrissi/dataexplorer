@@ -4,25 +4,26 @@ import type {
   AiToolDefinition,
   CatalogSummary,
   DocumentChangeEvent,
+  EditorPaneProps,
   ExtensionContext,
   ExtensionManifest,
+  ViewPaneProps,
 } from '@4d/ide-extension-api'
 import { toDisposable } from '@4d/ide-extension-api'
 import type { ComponentType } from 'react'
-import type { EditorPaneProps, ViewPaneProps } from '@4d/ide-extension-api'
 import type { WorkbenchStore } from '../workbench/workbench-store'
-import type { NativeBridge } from './native-bridge'
-import type { IdeServices } from './create-ide-services'
 import { configurationStore } from './configuration-store'
-import { outputChannelService } from './output-channel-service'
+import type { IdeServices } from './create-ide-services'
 import type { LspRegistry } from './lsp-registry'
+import type { NativeBridge } from './native-bridge'
+import { outputChannelService } from './output-channel-service'
 
 export function createExtensionContext(
   services: IdeServices,
   bridge: NativeBridge,
   manifest: ExtensionManifest,
   store: WorkbenchStore,
-  lspRegistry: LspRegistry,
+  lspRegistry: LspRegistry
 ): ExtensionContext {
   const { projectManager, documentManager, workspace } = services
   const aiTools = new Map<string, AiToolDefinition>()
@@ -126,7 +127,8 @@ export function createExtensionContext(
       registerProvider: (provider) => lspRegistry.registerProvider(provider),
       getClientForLanguage: (languageId) => lspRegistry.getClientForLanguage(languageId),
       getDiagnostics: (uri, languageId) => lspRegistry.getDiagnostics(uri, languageId),
-      sendRequest: (languageId, method, params) => lspRegistry.sendRequest(languageId, method, params),
+      sendRequest: (languageId, method, params) =>
+        lspRegistry.sendRequest(languageId, method, params),
       setSemanticTokensRefresh: (languageId, refresh) =>
         lspRegistry.setSemanticTokensRefresh(languageId, refresh),
       start: (options) => bridge.lspStart(options),

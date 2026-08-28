@@ -42,7 +42,10 @@ interface LspLocationLink {
 }
 
 interface LspHover {
-  contents: string | { kind: string; value: string } | Array<string | { kind: string; value: string }>
+  contents:
+    | string
+    | { kind: string; value: string }
+    | Array<string | { kind: string; value: string }>
   range?: LspRange
 }
 
@@ -83,7 +86,10 @@ function hoverMarkdownValue(entry: string | { kind: string; value: string }): st
   return null
 }
 
-function mapHoverMarkdown(value: string): { value: string; isTrusted: true | { enabledCommands: string[] } } {
+function mapHoverMarkdown(value: string): {
+  value: string
+  isTrusted: true | { enabledCommands: string[] }
+} {
   const commandIds = extractCommandIdsFromMarkdown(value)
   return {
     value,
@@ -112,7 +118,7 @@ export function mapLspRange(range: LspRange): Monaco.IRange {
 
 function mapCompletionKind(
   kind: number | undefined,
-  monaco: typeof Monaco,
+  monaco: typeof Monaco
 ): Monaco.languages.CompletionItemKind {
   const table: Record<number, Monaco.languages.CompletionItemKind> = {
     1: monaco.languages.CompletionItemKind.Text,
@@ -147,7 +153,7 @@ function mapCompletionKind(
 }
 
 function mapDocumentation(
-  documentation: LspCompletionItem['documentation'],
+  documentation: LspCompletionItem['documentation']
 ): string | { value: string } | undefined {
   if (documentation == null) return undefined
   if (typeof documentation === 'string') return documentation
@@ -157,12 +163,14 @@ function mapDocumentation(
 export function mapCompletionResult(
   result: unknown,
   monaco: typeof Monaco,
-  defaultRange: Monaco.IRange,
+  defaultRange: Monaco.IRange
 ): Monaco.languages.CompletionList {
   const items = normalizeCompletionItems(result)
   return {
     suggestions: items.map((item) => mapCompletionItem(item, monaco, defaultRange)),
-    incomplete: Array.isArray(result) ? false : Boolean((result as LspCompletionList)?.isIncomplete),
+    incomplete: Array.isArray(result)
+      ? false
+      : Boolean((result as LspCompletionList)?.isIncomplete),
   }
 }
 
@@ -176,8 +184,11 @@ function normalizeCompletionItems(result: unknown): LspCompletionItem[] {
 
 function mapCompletionTextEdit(
   textEdit: LspTextEdit,
-  defaultRange: Monaco.IRange,
-): { range: Monaco.IRange | { insert: Monaco.IRange; replace: Monaco.IRange }; insertText: string } {
+  defaultRange: Monaco.IRange
+): {
+  range: Monaco.IRange | { insert: Monaco.IRange; replace: Monaco.IRange }
+  insertText: string
+} {
   const insertText = textEdit.newText
   if (textEdit.insert && textEdit.replace) {
     return {
@@ -197,7 +208,7 @@ function mapCompletionTextEdit(
 function mapCompletionItem(
   item: LspCompletionItem,
   monaco: typeof Monaco,
-  defaultRange: Monaco.IRange,
+  defaultRange: Monaco.IRange
 ): Monaco.languages.CompletionItem {
   const label = typeof item.label === 'string' ? item.label : item.label.label
   const mappedEdit = item.textEdit
@@ -231,7 +242,10 @@ export function mapHoverResult(result: unknown): Monaco.languages.Hover | null {
       const value = hoverMarkdownValue(entry)
       return value ? mapHoverMarkdown(value) : null
     })
-    .filter((entry): entry is { value: string; isTrusted: true | { enabledCommands: string[] } } => entry != null)
+    .filter(
+      (entry): entry is { value: string; isTrusted: true | { enabledCommands: string[] } } =>
+        entry != null
+    )
 
   if (mapped.length === 0) return null
   return {
@@ -242,7 +256,7 @@ export function mapHoverResult(result: unknown): Monaco.languages.Hover | null {
 
 export function mapDefinitionResult(
   result: unknown,
-  monaco: typeof Monaco,
+  monaco: typeof Monaco
 ): Monaco.languages.Location | Monaco.languages.Location[] | null {
   if (!result) return null
 
@@ -258,7 +272,7 @@ export function mapDefinitionResult(
 
 function mapDefinitionEntry(
   entry: unknown,
-  monaco: typeof Monaco,
+  monaco: typeof Monaco
 ): Monaco.languages.Location | null {
   if (!entry || typeof entry !== 'object') return null
 
@@ -284,7 +298,7 @@ export function dispatchGotoLocation(path: string, line: number, column: number)
   window.dispatchEvent(
     new CustomEvent('ide-goto-location', {
       detail: { path, line, column },
-    }),
+    })
   )
 }
 
@@ -294,7 +308,10 @@ export function mapSignatureHelpResult(result: unknown): Monaco.languages.Signat
     signatures?: Array<{
       label: string
       documentation?: string | { value: string }
-      parameters?: Array<{ label: string | [number, number]; documentation?: string | { value: string } }>
+      parameters?: Array<{
+        label: string | [number, number]
+        documentation?: string | { value: string }
+      }>
     }>
     activeSignature?: number
     activeParameter?: number

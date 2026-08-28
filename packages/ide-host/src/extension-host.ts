@@ -1,15 +1,18 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
 import { DisposableStore, toDisposable } from '@4d/ide-extension-api'
 import type { DocumentManager } from '@4d/ide-project'
-import type { NativeBridge } from './services/native-bridge'
 import { configurationStore } from './services/configuration-store'
-import { fileIconRegistry } from './services/file-icon-registry'
 import { createExtensionContext } from './services/create-extension-context'
 import { createIdeServices, type IdeServices } from './services/create-ide-services'
+import { fileIconRegistry } from './services/file-icon-registry'
+import type { NativeBridge } from './services/native-bridge'
 import { registerWorkbenchDocumentCommands } from './services/workbench-document-commands'
-import { registerOutputPanel } from './workbench/output-panel'
-import { BUILTIN_EXTENSION_MANIFEST, registerBuiltInEditors } from './workbench/built-in-contributions'
 import { startProjectSessionPersistence } from './services/workbench-session-store'
+import {
+  BUILTIN_EXTENSION_MANIFEST,
+  registerBuiltInEditors,
+} from './workbench/built-in-contributions'
+import { registerOutputPanel } from './workbench/output-panel'
 import { useWorkbenchStore } from './workbench/workbench-store'
 
 export interface LoadedExtension {
@@ -26,7 +29,7 @@ export class ExtensionHost {
 
   constructor(
     private readonly bridge: NativeBridge,
-    private readonly extensions: LoadedExtension[],
+    private readonly extensions: LoadedExtension[]
   ) {}
 
   async start(): Promise<IdeServices> {
@@ -53,8 +56,8 @@ export class ExtensionHost {
           documentManager,
           lspRegistry,
           emitDocumentChange,
-        }),
-      ),
+        })
+      )
     )
 
     this.disposables.add(
@@ -67,8 +70,8 @@ export class ExtensionHost {
           if (lastVersion === doc.version) return
           documentSyncVersions.set(event.uri.path, doc.version)
           void lspRegistry.didChange(doc)
-        }).dispose,
-      ),
+        }).dispose
+      )
     )
 
     for (const ext of this.extensions) {
@@ -83,7 +86,7 @@ export class ExtensionHost {
         this.bridge,
         ext.manifest,
         useWorkbenchStore,
-        lspRegistry,
+        lspRegistry
       )
       await ext.activate(ctx)
       if (this.disposed) return services
@@ -94,10 +97,9 @@ export class ExtensionHost {
       this.disposables.add(toDisposable(() => ext.deactivate?.()))
     }
     if (this.disposed) return services
-    useWorkbenchStore.getState().registerExtensions([
-      BUILTIN_EXTENSION_MANIFEST,
-      ...this.extensions.map((e) => e.manifest),
-    ])
+    useWorkbenchStore
+      .getState()
+      .registerExtensions([BUILTIN_EXTENSION_MANIFEST, ...this.extensions.map((e) => e.manifest)])
     const stopPersistence = startProjectSessionPersistence(useWorkbenchStore, documentManager)
     this.disposables.add(toDisposable(stopPersistence))
     return services

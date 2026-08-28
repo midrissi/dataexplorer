@@ -31,7 +31,10 @@ export class DapClient {
     return this.send('attach', config)
   }
 
-  async setBreakpoints(source: { path: string }, breakpoints: Array<{ line: number }>): Promise<unknown> {
+  async setBreakpoints(
+    source: { path: string },
+    breakpoints: Array<{ line: number }>
+  ): Promise<unknown> {
     return this.send('setBreakpoints', { source, breakpoints })
   }
 

@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from 'bun:test'
+import { beforeEach, describe, expect, it } from 'bun:test'
 import type { ExtensionManifest } from '@4d/ide-extension-api'
 import { fileIconRegistry } from './file-icon-registry'
 
@@ -23,7 +23,9 @@ describe('fileIconRegistry', () => {
 
   it('resolves class method files differently from project methods', () => {
     expect(fileIconRegistry.resolve('Sources/Classes/Person.4dm', 'file')?.icon).toBe('braces')
-    expect(fileIconRegistry.resolve('Sources/Methods/DoWork.4dm', 'file')?.icon).toBe('function-square')
+    expect(fileIconRegistry.resolve('Sources/Methods/DoWork.4dm', 'file')?.icon).toBe(
+      'function-square'
+    )
   })
 
   it('matches roles.json anywhere under Sources', () => {
@@ -31,7 +33,9 @@ describe('fileIconRegistry', () => {
   })
 
   it('uses higher priority over generic 4dm fallback', () => {
-    expect(fileIconRegistry.resolve('Sources/Methods/Foo.4dm', 'file')?.icon).toBe('function-square')
+    expect(fileIconRegistry.resolve('Sources/Methods/Foo.4dm', 'file')?.icon).toBe(
+      'function-square'
+    )
   })
 
   it('matches directory entries when when is both', () => {

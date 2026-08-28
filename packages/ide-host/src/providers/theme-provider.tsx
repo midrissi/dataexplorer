@@ -3,9 +3,9 @@ import { createContext, type ReactNode, useContext, useEffect, useState } from '
 import {
   getStoredThemeMode,
   getStoredThemeName,
+  type IdeThemeMode,
   saveThemeMode,
   saveThemeName,
-  type IdeThemeMode,
 } from '../lib/ide-storage'
 
 interface ThemeNameContextValue {

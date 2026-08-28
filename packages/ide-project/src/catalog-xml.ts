@@ -72,7 +72,7 @@ export function serializeCatalogXml(catalog: CatalogDocument): string {
 
   for (const table of catalog.tables) {
     const tableEl = [...doc.querySelectorAll('table')].find(
-      (el) => el.getAttribute('name') === table.name,
+      (el) => el.getAttribute('name') === table.name
     )
     if (!tableEl) continue
 
@@ -82,7 +82,7 @@ export function serializeCatalogXml(catalog: CatalogDocument): string {
 
     for (const field of table.fields) {
       const fieldEl = [...tableEl.children].find(
-        (el) => el.tagName === 'field' && el.getAttribute('name') === field.name,
+        (el) => el.tagName === 'field' && el.getAttribute('name') === field.name
       )
       if (!fieldEl) continue
       for (const attr of Object.entries(field.attributes)) {
@@ -100,7 +100,7 @@ export function updateTableFieldName(
   catalog: CatalogDocument,
   tableName: string,
   fieldName: string,
-  newName: string,
+  newName: string
 ): CatalogDocument {
   return {
     ...catalog,
@@ -109,7 +109,9 @@ export function updateTableFieldName(
       return {
         ...table,
         fields: table.fields.map((field) =>
-          field.name === fieldName ? { ...field, name: newName, attributes: { ...field.attributes, name: newName } } : field,
+          field.name === fieldName
+            ? { ...field, name: newName, attributes: { ...field.attributes, name: newName } }
+            : field
         ),
       }
     }),

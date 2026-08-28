@@ -1,6 +1,6 @@
 import type { EditorPaneProps } from '@4d/ide-extension-api'
-import { parseCatalogXml, serializeCatalogXml, type CatalogDocument } from '@4d/ide-project'
-import { Input, cn } from '@4d/ui'
+import { type CatalogDocument, parseCatalogXml, serializeCatalogXml } from '@4d/ide-project'
+import { cn, Input } from '@4d/ui'
 import { useEffect, useRef, useState } from 'react'
 
 interface StructureViewState {
@@ -9,11 +9,17 @@ interface StructureViewState {
   contentScrollTop?: number
 }
 
-export function StructureEditorPane({ document, onChange, onSave, viewState, onViewStateChange }: EditorPaneProps) {
+export function StructureEditorPane({
+  document,
+  onChange,
+  onSave,
+  viewState,
+  onViewStateChange,
+}: EditorPaneProps) {
   const saved = viewState as StructureViewState | undefined
   const [catalog, setCatalog] = useState<CatalogDocument>(() => parseCatalogXml(document.content))
   const [selectedTableUuid, setSelectedTableUuid] = useState<string | null>(
-    () => saved?.selectedTableUuid ?? null,
+    () => saved?.selectedTableUuid ?? null
   )
   const sidebarRef = useRef<HTMLElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -35,7 +41,7 @@ export function StructureEditorPane({ document, onChange, onSave, viewState, onV
     if (contentRef.current && saved?.contentScrollTop !== undefined) {
       contentRef.current.scrollTop = saved.contentScrollTop
     }
-  }, [document.uri.path, saved?.sidebarScrollTop, saved?.contentScrollTop])
+  }, [saved?.sidebarScrollTop, saved?.contentScrollTop])
 
   const persistViewState = (patch: Partial<StructureViewState>) => {
     onViewStateChange?.({
@@ -66,17 +72,17 @@ export function StructureEditorPane({ document, onChange, onSave, viewState, onV
     <div className="flex h-full">
       <aside
         ref={sidebarRef}
-        className="w-56 shrink-0 overflow-auto border-r border-border p-2"
+        className="w-56 shrink-0 overflow-auto border-border border-r p-2"
         onScroll={() => persistViewState({})}
       >
-        <div className="mb-2 text-xs font-medium uppercase text-muted-foreground">Tables</div>
+        <div className="mb-2 font-medium text-muted-foreground text-xs uppercase">Tables</div>
         {catalog.tables.map((table) => (
           <button
             key={table.uuid}
             type="button"
             className={cn(
               'block w-full rounded px-2 py-1 text-left text-sm hover:bg-muted',
-              table.uuid === selectedTableUuid && 'bg-muted font-medium',
+              table.uuid === selectedTableUuid && 'bg-muted font-medium'
             )}
             onClick={() => selectTable(table.uuid)}
           >
@@ -89,13 +95,16 @@ export function StructureEditorPane({ document, onChange, onSave, viewState, onV
         className="min-w-0 flex-1 overflow-auto p-4"
         onScroll={() => persistViewState({})}
       >
-        <h2 className="mb-4 text-lg font-semibold">Structure — {catalog.name}</h2>
+        <h2 className="mb-4 font-semibold text-lg">Structure — {catalog.name}</h2>
         {selectedTable ? (
           <section className="rounded-md border border-border p-4">
             <h3 className="mb-3 font-medium">{selectedTable.name}</h3>
             <div className="space-y-2">
               {selectedTable.fields.map((field) => (
-                <div key={field.uuid} className="grid grid-cols-[1fr_80px_1fr] items-center gap-2 text-sm">
+                <div
+                  key={field.uuid}
+                  className="grid grid-cols-[1fr_80px_1fr] items-center gap-2 text-sm"
+                >
                   <Input
                     value={field.name}
                     onChange={(e) => {
@@ -112,27 +121,29 @@ export function StructureEditorPane({ document, onChange, onSave, viewState, onV
                                         name: e.target.value,
                                         attributes: { ...f.attributes, name: e.target.value },
                                       }
-                                    : f,
+                                    : f
                                 ),
                               }
-                            : t,
+                            : t
                         ),
                       }
                       persist(next)
                     }}
                   />
                   <span className="text-muted-foreground">type {field.type}</span>
-                  <span className="truncate font-mono text-[11px] text-muted-foreground">{field.uuid}</span>
+                  <span className="truncate font-mono text-[11px] text-muted-foreground">
+                    {field.uuid}
+                  </span>
                 </div>
               ))}
             </div>
           </section>
         ) : (
-          <p className="text-sm text-muted-foreground">No tables in this structure file.</p>
+          <p className="text-muted-foreground text-sm">No tables in this structure file.</p>
         )}
         <button
           type="button"
-          className="mt-6 rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground"
+          className="mt-6 rounded-md bg-primary px-3 py-1.5 text-primary-foreground text-sm"
           onClick={() => void onSave()}
         >
           Save structure

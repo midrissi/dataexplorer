@@ -37,14 +37,14 @@ function logRpc(
   sessionLabel: string,
   summary: string,
   payload: unknown,
-  kind: 'out' | 'in' | 'error',
+  kind: 'out' | 'in' | 'error'
 ): void {
   getLspOutputChannel().appendLine(`[${sessionLabel}] ${summary}`, kind, payload)
 }
 
 export function createLoggingLspTransport(
   sessionId: string,
-  base: TransportAdapter,
+  base: TransportAdapter
 ): TransportAdapter {
   const sessionLabel = sessionId.slice(0, 8)
   const logVerbose = () =>

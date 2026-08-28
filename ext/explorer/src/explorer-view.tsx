@@ -46,12 +46,12 @@ export function ExplorerView({ project }: ViewPaneProps) {
   }, [revealedPath, tree, clearExplorerReveal])
 
   if (!project) {
-    return <div className="p-3 text-xs text-muted-foreground">No project open</div>
+    return <div className="p-3 text-muted-foreground text-xs">No project open</div>
   }
 
   return (
     <div className="flex h-full flex-col">
-      <div className="border-b border-border px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <div className="border-border border-b px-3 py-2 font-medium text-muted-foreground text-xs uppercase tracking-wide">
         {project.name}
       </div>
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-auto p-1">
@@ -77,7 +77,7 @@ function TreeNode({ node, depth }: { node: ProjectTreeNode; depth: number }) {
       return
     }
     void window.dispatchEvent(
-      new CustomEvent('ide-command', { detail: { id: '4d.explorer.openFile', args: [node.path] } }),
+      new CustomEvent('ide-command', { detail: { id: '4d.explorer.openFile', args: [node.path] } })
     )
   }, [isDir, node.id, node.path, open, setExplorerPathExpanded])
 
@@ -88,13 +88,17 @@ function TreeNode({ node, depth }: { node: ProjectTreeNode; depth: number }) {
         data-explorer-path={node.id}
         className={cn(
           'flex w-full items-center gap-1 rounded px-1 py-0.5 text-left text-xs hover:bg-muted',
-          isRevealed && 'bg-accent text-accent-foreground ring-1 ring-primary/40',
+          isRevealed && 'bg-accent text-accent-foreground ring-1 ring-primary/40'
         )}
         style={{ paddingLeft: depth * 12 + 4 }}
         onClick={openFile}
       >
         {isDir ? (
-          open ? <ChevronDown className="size-3 shrink-0" /> : <ChevronRight className="size-3 shrink-0" />
+          open ? (
+            <ChevronDown className="size-3 shrink-0" />
+          ) : (
+            <ChevronRight className="size-3 shrink-0" />
+          )
         ) : (
           <span className="inline-block size-3 shrink-0" />
         )}

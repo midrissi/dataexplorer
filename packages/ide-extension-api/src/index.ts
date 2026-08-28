@@ -1,20 +1,3 @@
-export type { Disposable } from './disposable'
-export { DisposableStore, toDisposable } from './disposable'
-export type {
-  CommandContribution,
-  ConfigurationContribution,
-  ConfigurationPropertySchema,
-  DebugContribution,
-  EditorContribution,
-  ExtensionContributes,
-  ExtensionManifest,
-  KeybindingContribution,
-  LanguageContribution,
-  SettingsSectionContribution,
-  ViewContribution,
-  FileIconContribution,
-} from './contributions'
-export type { LanguageServerContribution } from './lsp'
 export type { ConfigurationChangeEvent } from './configuration'
 export type {
   AiApplyPatchOptions,
@@ -41,6 +24,8 @@ export type {
   LspSession,
   LspStartOptions,
   OpenDocumentOptions,
+  OutputChannel,
+  OutputService,
   ProjectInfo,
   ProjectService,
   ProjectTreeNode,
@@ -49,7 +34,22 @@ export type {
   ViewPaneProps,
   WindowService,
   WorkspaceService,
-  OutputChannel,
-  OutputService,
 } from './context'
-export { createUri, uriEquals, uriToPath, type Uri } from './uri'
+export type {
+  CommandContribution,
+  ConfigurationContribution,
+  ConfigurationPropertySchema,
+  DebugContribution,
+  EditorContribution,
+  ExtensionContributes,
+  ExtensionManifest,
+  FileIconContribution,
+  KeybindingContribution,
+  LanguageContribution,
+  SettingsSectionContribution,
+  ViewContribution,
+} from './contributions'
+export type { Disposable } from './disposable'
+export { DisposableStore, toDisposable } from './disposable'
+export type { LanguageServerContribution } from './lsp'
+export { createUri, type Uri, uriEquals, uriToPath } from './uri'

@@ -53,7 +53,7 @@ describe('workbench-tabs', () => {
         closedIndex: 2,
         remainingTabs,
         tabActivationOrder: ['/c', '/a', '/b'],
-      }),
+      })
     ).toBe('/a')
   })
 

@@ -1,9 +1,4 @@
-import {
-  cn,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-} from '@4d/ui'
+import { cn, Dialog, DialogContent, DialogTitle } from '@4d/ui'
 import { Search } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
@@ -39,13 +34,13 @@ export function CommandPalette({ open, onOpenChange, extraCommands = [] }: Comma
         title: cmd.title,
         category: cmd.category ?? manifest.displayName,
         run: () => void executeCommand(cmd.id),
-      })),
+      }))
     )
   }, [manifests, executeCommand])
 
   const allCommands = useMemo(
     () => [...extraCommands, ...extensionCommands].filter((cmd) => cmd.when?.() ?? true),
-    [extraCommands, extensionCommands],
+    [extraCommands, extensionCommands]
   )
 
   const filtered = useMemo(() => {
@@ -55,7 +50,7 @@ export function CommandPalette({ open, onOpenChange, extraCommands = [] }: Comma
       (cmd) =>
         cmd.title.toLowerCase().includes(q) ||
         cmd.category.toLowerCase().includes(q) ||
-        cmd.id.toLowerCase().includes(q),
+        cmd.id.toLowerCase().includes(q)
     )
   }, [allCommands, search])
 
@@ -83,7 +78,7 @@ export function CommandPalette({ open, onOpenChange, extraCommands = [] }: Comma
 
   useEffect(() => {
     setSelectedIndex(0)
-  }, [search])
+  }, [])
 
   useEffect(() => {
     const item = listRef.current?.querySelector(`[data-index="${selectedIndex}"]`)
@@ -95,7 +90,7 @@ export function CommandPalette({ open, onOpenChange, extraCommands = [] }: Comma
       onOpenChange(false)
       await cmd.run()
     },
-    [onOpenChange],
+    [onOpenChange]
   )
 
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -118,7 +113,7 @@ export function CommandPalette({ open, onOpenChange, extraCommands = [] }: Comma
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-lg" hideCloseButton>
         <DialogTitle className="sr-only">{t('workbench.commandPalette')}</DialogTitle>
-        <div className="flex items-center gap-2 border-b border-border px-3 py-2">
+        <div className="flex items-center gap-2 border-border border-b px-3 py-2">
           <Search className="size-4 shrink-0 text-muted-foreground" />
           <input
             ref={inputRef}
@@ -135,11 +130,13 @@ export function CommandPalette({ open, onOpenChange, extraCommands = [] }: Comma
         </div>
         <div ref={listRef} className="max-h-80 overflow-y-auto p-1">
           {flatFiltered.length === 0 ? (
-            <p className="px-3 py-6 text-center text-sm text-muted-foreground">{t('status.ready')}</p>
+            <p className="px-3 py-6 text-center text-muted-foreground text-sm">
+              {t('status.ready')}
+            </p>
           ) : (
             grouped.map(([category, cmds]) => (
               <div key={category} className="mb-1">
-                <p className="px-2 py-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="px-2 py-1 font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
                   {category}
                 </p>
                 {cmds.map((cmd) => {
@@ -153,7 +150,7 @@ export function CommandPalette({ open, onOpenChange, extraCommands = [] }: Comma
                         'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm',
                         index === selectedIndex
                           ? 'bg-primary text-primary-foreground'
-                          : 'hover:bg-muted',
+                          : 'hover:bg-muted'
                       )}
                       onMouseEnter={() => setSelectedIndex(index)}
                       onClick={() => void runCommand(cmd)}
@@ -184,8 +181,8 @@ export function CommandPaletteTrigger({
       type="button"
       onClick={onClick}
       className={cn(
-        'flex h-7 flex-1 max-w-md items-center gap-2 rounded-md border border-border bg-muted/40 px-3 text-left text-xs text-muted-foreground transition-colors hover:bg-muted/60',
-        className,
+        'flex h-7 max-w-md flex-1 items-center gap-2 rounded-md border border-border bg-muted/40 px-3 text-left text-muted-foreground text-xs transition-colors hover:bg-muted/60',
+        className
       )}
     >
       <Search className="size-3.5 shrink-0" />
