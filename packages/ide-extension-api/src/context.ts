@@ -1,7 +1,10 @@
 import type { ComponentType } from 'react'
 import type { ConfigurationChangeEvent } from './configuration'
 import type { Disposable } from './disposable'
+import type { LspService } from './lsp'
 import type { Uri } from './uri'
+
+export type { LspLanguageProvider, LspProjectActivationContext, LspService, LanguageServerContribution } from './lsp'
 
 export interface OutputChannel {
   readonly name: string
@@ -160,22 +163,6 @@ export interface LspDiagnostic {
     start: { line: number; character: number }
     end: { line: number; character: number }
   }
-}
-
-export interface LspService {
-  start(options: LspStartOptions): Promise<LspSession>
-  stop(sessionId: string): Promise<void>
-  sendRequest(sessionId: string, method: string, params?: unknown): Promise<unknown>
-  sendNotification(sessionId: string, method: string, params?: unknown): Promise<void>
-  onNotification(
-    sessionId: string,
-    method: string,
-    handler: (params: unknown) => void,
-  ): Disposable
-  getDiagnostics(uri: Uri): LspDiagnostic[]
-  /** Active LSP client for Monaco language-feature providers (null when disconnected). */
-  getClient(): unknown | null
-  setSemanticTokensRefresh(refresh: (() => void) | null): void
 }
 
 export interface DebugLaunchConfig {

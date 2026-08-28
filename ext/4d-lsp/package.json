@@ -1,0 +1,21 @@
+{
+  "name": "@4d/ide-4d-lsp",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "./src/index.tsx",
+  "types": "./src/index.tsx",
+  "exports": { ".": "./src/index.tsx" },
+  "scripts": {
+    "lint": "biome lint ./src",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@4d/ide-extension-api": "workspace:*",
+    "@4d/ide-host": "workspace:*",
+    "@4d/ide-protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

@@ -11,6 +11,12 @@ import type {
 } from '@4d/ide-extension-api'
 import type { ComponentType } from 'react'
 import { create } from 'zustand'
+import {
+  DEFAULT_WORKBENCH_LAYOUT,
+  loadWorkbenchLayout,
+  saveWorkbenchLayout,
+  WORKBENCH_LAYOUT_LIMITS,
+} from '../lib/workbench-layout-storage'
 
 export interface EditorTab {
   uri: Uri
@@ -32,6 +38,9 @@ export interface WorkbenchState {
   activeSidebarView: string | null
   activePanel: string | null
   panelVisible: boolean
+  sidebarWidth: number
+  panelHeight: number
+  settingsNavWidth: number
   settingsSections: Map<string, ComponentType<SettingsSectionProps>>
   activeSettingsSection: string | null
   editorViewStates: Record<string, unknown>
@@ -71,6 +80,12 @@ export interface WorkbenchActions {
   setActivePanel: (id: string | null) => void
   togglePanel: () => void
   setPanelVisible: (visible: boolean) => void
+  adjustSidebarWidth: (delta: number) => void
+  adjustPanelHeight: (delta: number) => void
+  adjustSettingsNavWidth: (delta: number) => void
+  resetSidebarWidth: () => void
+  resetPanelHeight: () => void
+  resetSettingsNavWidth: () => void
   registerSettingsSection: (id: string, component: ComponentType<SettingsSectionProps>) => void
   unregisterSettingsSection: (id: string) => void
   setActiveSettingsSection: (id: string | null) => void
@@ -92,6 +107,20 @@ function fileName(path: string): string {
   return path.split('/').pop() ?? path
 }
 
+const initialLayout = typeof window !== 'undefined' ? loadWorkbenchLayout() : DEFAULT_WORKBENCH_LAYOUT
+
+function persistLayout(state: Pick<WorkbenchState, 'sidebarWidth' | 'panelHeight' | 'settingsNavWidth'>) {
+  saveWorkbenchLayout({
+    sidebarWidth: state.sidebarWidth,
+    panelHeight: state.panelHeight,
+    settingsNavWidth: state.settingsNavWidth,
+  })
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value))
+}
+
 export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set, get) => ({
   project: null,
   tabs: [],
@@ -104,6 +133,9 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   activeSidebarView: null,
   activePanel: null,
   panelVisible: false,
+  sidebarWidth: initialLayout.sidebarWidth,
+  panelHeight: initialLayout.panelHeight,
+  settingsNavWidth: initialLayout.settingsNavWidth,
   settingsSections: new Map(),
   activeSettingsSection: null,
   editorViewStates: {},
@@ -265,6 +297,45 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   },
 
   setPanelVisible: (visible) => set({ panelVisible: visible }),
+
+  adjustSidebarWidth: (delta) => {
+    const { min, max } = WORKBENCH_LAYOUT_LIMITS.sidebarWidth
+    const sidebarWidth = clamp(get().sidebarWidth + delta, min, max)
+    set({ sidebarWidth })
+    persistLayout({ ...get(), sidebarWidth })
+  },
+
+  adjustPanelHeight: (delta) => {
+    const { min, max } = WORKBENCH_LAYOUT_LIMITS.panelHeight
+    const panelHeight = clamp(get().panelHeight - delta, min, max)
+    set({ panelHeight })
+    persistLayout({ ...get(), panelHeight })
+  },
+
+  adjustSettingsNavWidth: (delta) => {
+    const { min, max } = WORKBENCH_LAYOUT_LIMITS.settingsNavWidth
+    const settingsNavWidth = clamp(get().settingsNavWidth + delta, min, max)
+    set({ settingsNavWidth })
+    persistLayout({ ...get(), settingsNavWidth })
+  },
+
+  resetSidebarWidth: () => {
+    const sidebarWidth = DEFAULT_WORKBENCH_LAYOUT.sidebarWidth
+    set({ sidebarWidth })
+    persistLayout({ ...get(), sidebarWidth })
+  },
+
+  resetPanelHeight: () => {
+    const panelHeight = DEFAULT_WORKBENCH_LAYOUT.panelHeight
+    set({ panelHeight })
+    persistLayout({ ...get(), panelHeight })
+  },
+
+  resetSettingsNavWidth: () => {
+    const settingsNavWidth = DEFAULT_WORKBENCH_LAYOUT.settingsNavWidth
+    set({ settingsNavWidth })
+    persistLayout({ ...get(), settingsNavWidth })
+  },
 
   registerSettingsSection: (id, component) => {
     const settingsSections = new Map(get().settingsSections)

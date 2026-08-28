@@ -1,6 +1,7 @@
 import type { SettingsSectionProps } from '@4d/ide-extension-api'
 import { cn } from '@4d/ui'
 import { useMemo } from 'react'
+import { ResizableHandle } from './resizable-handle'
 import { useWorkbenchStore } from './workbench-store'
 
 export function SettingsPanel() {
@@ -8,6 +9,9 @@ export function SettingsPanel() {
   const activeSettingsSection = useWorkbenchStore((s) => s.activeSettingsSection)
   const setActiveSettingsSection = useWorkbenchStore((s) => s.setActiveSettingsSection)
   const settingsSections = useWorkbenchStore((s) => s.settingsSections)
+  const settingsNavWidth = useWorkbenchStore((s) => s.settingsNavWidth)
+  const adjustSettingsNavWidth = useWorkbenchStore((s) => s.adjustSettingsNavWidth)
+  const resetSettingsNavWidth = useWorkbenchStore((s) => s.resetSettingsNavWidth)
 
   const sections = useMemo(
     () =>
@@ -29,7 +33,10 @@ export function SettingsPanel() {
 
   return (
     <div className="flex min-w-0 flex-1">
-      <nav className="flex w-56 shrink-0 flex-col border-r border-border bg-sidebar/50">
+      <nav
+        className="flex shrink-0 flex-col border-r border-border bg-sidebar/50"
+        style={{ width: settingsNavWidth }}
+      >
         <div className="border-b border-border px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
           Settings
         </div>
@@ -56,6 +63,12 @@ export function SettingsPanel() {
           ))}
         </div>
       </nav>
+      <ResizableHandle
+        axis="horizontal"
+        onResize={adjustSettingsNavWidth}
+        onDoubleClick={resetSettingsNavWidth}
+        ariaLabel="Resize settings sidebar"
+      />
       <div className="min-w-0 flex-1 overflow-y-auto p-6">
         {active && ActiveComponent ? (
           <ActiveComponent extensionId={active.extensionId} />

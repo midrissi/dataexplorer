@@ -62,7 +62,7 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
     execute: async () => {
       const doc = ctx.documents.getActiveDocument()
       if (!doc) return []
-      return ctx.lsp.getDiagnostics(doc.uri)
+      return ctx.lsp.getDiagnostics(doc.uri, doc.languageId)
     },
   })
 

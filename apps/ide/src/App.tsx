@@ -18,6 +18,7 @@ export function IdeApp() {
   const hostRef = useRef<ExtensionHost | null>(null)
   const servicesRef = useRef<IdeServices | null>(null)
   const [ready, setReady] = useState(false)
+  const [lspRegistry, setLspRegistry] = useState<IdeServices['lspRegistry'] | undefined>()
   const [servicesEpoch, setServicesEpoch] = useState(0)
   const [documentsRevision, setDocumentsRevision] = useState(0)
   const tabs = useWorkbenchStore((s) => s.tabs)
@@ -51,6 +52,7 @@ export function IdeApp() {
     void host.start().then((services) => {
       if (cancelled) return
       servicesRef.current = services
+      setLspRegistry(services.lspRegistry)
       setServicesEpoch((epoch) => epoch + 1)
       setReady(true)
     })
@@ -220,6 +222,7 @@ export function IdeApp() {
           getDocument={getDocument}
           documentsRevision={documentsRevision}
           ensureDocumentOpen={ensureDocumentOpen}
+          lspRegistry={lspRegistry}
           onChange={onChange}
           onSaveDocument={onSaveDocument}
         />

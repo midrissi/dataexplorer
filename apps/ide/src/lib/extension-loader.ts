@@ -1,4 +1,5 @@
 import type { LoadedExtension } from '@4d/ide-host'
+import * as fourDLsp from '@4d/ide-4d-lsp'
 import * as ai from '@4d/ide-ai'
 import * as explorer from '@4d/ide-explorer'
 import * as method from '@4d/ide-method'
@@ -9,6 +10,7 @@ import * as structure from '@4d/ide-structure'
 export function loadBuiltInExtensions(): LoadedExtension[] {
   return [
     wrap(explorer),
+    wrap(fourDLsp),
     wrap(method),
     wrap(projectSettings),
     wrap(structure),

@@ -30,6 +30,16 @@ export class ExtensionHost {
     registerOutputPanel()
     const services = createIdeServices(this.bridge, useWorkbenchStore)
     this.services = services
+    const { lspRegistry, documentManager } = services
+
+    this.disposables.add(
+      toDisposable(
+        useWorkbenchStore.getState().subscribeDocumentChange((event) => {
+          const doc = documentManager.get(event.uri)
+          if (doc) void lspRegistry.didChange(doc)
+        }).dispose,
+      ),
+    )
 
     for (const ext of this.extensions) {
       configurationStore.registerManifest(ext.manifest)
@@ -37,7 +47,13 @@ export class ExtensionHost {
 
     for (const ext of this.extensions) {
       if (this.disposed) return services
-      const ctx = createExtensionContext(services, this.bridge, ext.manifest, useWorkbenchStore)
+      const ctx = createExtensionContext(
+        services,
+        this.bridge,
+        ext.manifest,
+        useWorkbenchStore,
+        lspRegistry,
+      )
       await ext.activate(ctx)
       if (this.disposed) return services
       this.activated.set(ext.manifest.id, ext)

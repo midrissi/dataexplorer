@@ -19,6 +19,7 @@ const pkgAliases = [
 
 const extAliases = [
   { find: '@4d/ide-explorer', file: 'explorer/src/index.tsx' },
+  { find: '@4d/ide-4d-lsp', file: '4d-lsp/src/index.tsx' },
   { find: '@4d/ide-method', file: 'method/src/index.tsx' },
   { find: '@4d/ide-structure', file: 'structure/src/index.tsx' },
   { find: '@4d/ide-ai', file: 'ai/src/index.tsx' },
