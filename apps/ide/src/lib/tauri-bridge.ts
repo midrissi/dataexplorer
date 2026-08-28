@@ -1,0 +1,108 @@
+import type { NativeBridge } from '@4d/ide-host'
+import type { DebugLaunchConfig, FileChangeEvent, LspStartOptions } from '@4d/ide-extension-api'
+
+const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
+
+async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
+  if (!isTauri) {
+    throw new Error(`Tauri command ${cmd} requires desktop shell`)
+  }
+  const { invoke: tauriInvoke } = await import('@tauri-apps/api/core')
+  return tauriInvoke<T>(cmd, args)
+}
+
+export function createTauriBridge(): NativeBridge & { aiChat: (messages: unknown[]) => Promise<string> } {
+  if (!isTauri) {
+    return createWebFallbackBridge()
+  }
+
+  return {
+    pickProjectFile: () => invoke<string | null>('pick_project_file'),
+    readTextFile: (path) => invoke<string>('read_text_file', { path }),
+    writeTextFile: (path, content) => invoke<void>('write_text_file', { path, content }),
+    exists: (path) => invoke<boolean>('path_exists', { path }),
+    listDir: (path) => invoke<Array<{ name: string; kind: 'file' | 'directory' }>>('list_dir', { path }),
+    watch: (path, callback) => {
+      let cancelled = false
+      void invoke<number>('watch_path', { path }).then((_watchId) => {
+        void (async () => {
+          const { listen } = await import('@tauri-apps/api/event')
+          const unlisten = await listen<FileChangeEvent>('ide-fs-change', (event) => {
+            if (cancelled) return
+            if (event.payload.path.startsWith(path)) callback(event.payload)
+          })
+          if (cancelled) unlisten()
+        })()
+      })
+      return () => {
+        cancelled = true
+      }
+    },
+    discoverTool4d: () => invoke<{ path: string | null; version?: string }>('discover_tool4d'),
+    lspStart: (options: LspStartOptions) =>
+      invoke<{ sessionId: string; port: number }>('lsp_start', { options }),
+    lspStop: (sessionId) => invoke<void>('lsp_stop', { sessionId }),
+    lspSend: (sessionId, message) => invoke<void>('lsp_send', { sessionId, message }),
+    lspSubscribe: (sessionId, handler) => {
+      let active = true
+      void (async () => {
+        const { listen } = await import('@tauri-apps/api/event')
+        const unlisten = await listen<{ sessionId: string; message: string }>('lsp-message', (event) => {
+          if (!active || event.payload.sessionId !== sessionId) return
+          handler(event.payload.message)
+        })
+        if (!active) unlisten()
+      })()
+      return () => {
+        active = false
+      }
+    },
+    dapStart: (config: DebugLaunchConfig) =>
+      invoke<{ sessionId: string; port: number }>('dap_start', { config }),
+    dapStop: (sessionId) => invoke<void>('dap_stop', { sessionId }),
+    dapSend: (sessionId, message) => invoke<void>('dap_send', { sessionId, message }),
+    dapSubscribe: (sessionId, handler) => {
+      let active = true
+      void (async () => {
+        const { listen } = await import('@tauri-apps/api/event')
+        const unlisten = await listen<{ sessionId: string; message: string }>('dap-message', (event) => {
+          if (!active || event.payload.sessionId !== sessionId) return
+          handler(event.payload.message)
+        })
+        if (!active) unlisten()
+      })()
+      return () => {
+        active = false
+      }
+    },
+    aiChat: (messages) => invoke<string>('ai_chat', { messages }),
+  }
+}
+
+function createWebFallbackBridge(): NativeBridge & { aiChat: (messages: unknown[]) => Promise<string> } {
+  const memory = new Map<string, string>()
+
+  return {
+    pickProjectFile: async () => null,
+    readTextFile: async (path) => memory.get(path) ?? '',
+    writeTextFile: async (path, content) => {
+      memory.set(path, content)
+    },
+    exists: async (path) => memory.has(path),
+    listDir: async () => [],
+    watch: () => () => {},
+    discoverTool4d: async () => ({ path: null }),
+    lspStart: async () => ({ sessionId: 'mock', port: 0 }),
+    lspStop: async () => {},
+    lspSend: async () => {},
+    lspSubscribe: () => () => {},
+    dapStart: async () => ({ sessionId: 'mock-dap', port: 19815 }),
+    dapStop: async () => {},
+    dapSend: async () => {},
+    dapSubscribe: () => () => {},
+    aiChat: async (messages) => {
+      const last = (messages as Array<{ content?: string }>).at(-1)?.content ?? ''
+      return `Web stub: ${last.slice(0, 80)}`
+    },
+  }
+}

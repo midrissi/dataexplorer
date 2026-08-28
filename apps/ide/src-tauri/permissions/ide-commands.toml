@@ -1,0 +1,64 @@
+[[permission]]
+identifier = "allow-pick-project-file"
+description = "Allow picking a 4D project file"
+commands.allow = ["pick_project_file"]
+
+[[permission]]
+identifier = "allow-read-text-file"
+description = "Allow reading project files"
+commands.allow = ["read_text_file"]
+
+[[permission]]
+identifier = "allow-write-text-file"
+description = "Allow writing project files"
+commands.allow = ["write_text_file"]
+
+[[permission]]
+identifier = "allow-path-exists"
+description = "Allow checking file existence"
+commands.allow = ["path_exists"]
+
+[[permission]]
+identifier = "allow-list-dir"
+description = "Allow listing project directories"
+commands.allow = ["list_dir"]
+
+[[permission]]
+identifier = "allow-discover-tool4d"
+description = "Allow discovering tool4d binary"
+commands.allow = ["discover_tool4d"]
+
+[[permission]]
+identifier = "allow-lsp-start"
+description = "Allow starting tool4d LSP session"
+commands.allow = ["lsp_start"]
+
+[[permission]]
+identifier = "allow-lsp-stop"
+description = "Allow stopping LSP session"
+commands.allow = ["lsp_stop"]
+
+[[permission]]
+identifier = "allow-lsp-send"
+description = "Allow sending LSP messages"
+commands.allow = ["lsp_send"]
+
+[[permission]]
+identifier = "allow-dap-start"
+description = "Allow starting DAP session"
+commands.allow = ["dap_start"]
+
+[[permission]]
+identifier = "allow-dap-stop"
+description = "Allow stopping DAP session"
+commands.allow = ["dap_stop"]
+
+[[permission]]
+identifier = "allow-dap-send"
+description = "Allow sending DAP messages"
+commands.allow = ["dap_send"]
+
+[[permission]]
+identifier = "allow-ai-chat"
+description = "Allow AI chat harness"
+commands.allow = ["ai_chat"]

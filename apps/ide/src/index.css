@@ -1,0 +1,10 @@
+@import "tailwindcss";
+@import "@4d/ui/styles";
+@import "@4d/ui/themes/slate.css";
+@config "../tailwind.config.js";
+
+html,
+body,
+#root {
+  height: 100%;
+}

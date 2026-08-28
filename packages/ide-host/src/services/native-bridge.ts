@@ -1,0 +1,34 @@
+import type {
+  DebugAdapterSession,
+  DebugLaunchConfig,
+  FileChangeEvent,
+  LspDiagnostic,
+  LspSession,
+  LspStartOptions,
+} from '@4d/ide-extension-api'
+
+export interface NativeBridge {
+  pickProjectFile(): Promise<string | null>
+  readTextFile(path: string): Promise<string>
+  writeTextFile(path: string, content: string): Promise<void>
+  exists(path: string): Promise<boolean>
+  listDir(path: string): Promise<Array<{ name: string; kind: 'file' | 'directory' }>>
+  watch(path: string, callback: (event: FileChangeEvent) => void): () => void
+  discoverTool4d(): Promise<{ path: string | null; version?: string }>
+  lspStart(options: LspStartOptions): Promise<LspSession>
+  lspStop(sessionId: string): Promise<void>
+  lspSend(sessionId: string, message: string): Promise<void>
+  lspSubscribe(sessionId: string, handler: (message: string) => void): () => void
+  dapStart(config: DebugLaunchConfig): Promise<DebugAdapterSession>
+  dapStop(sessionId: string): Promise<void>
+  dapSend(sessionId: string, message: string): Promise<void>
+  dapSubscribe(sessionId: string, handler: (message: string) => void): () => void
+}
+
+export interface IdeHostOptions {
+  bridge: NativeBridge
+}
+
+export interface IdeHostState {
+  lspDiagnostics: Map<string, LspDiagnostic[]>
+}

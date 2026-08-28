@@ -1,0 +1,24 @@
+{
+  "name": "@4d/ide-ext-structure",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "lint": "biome lint ./src",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@4d/ide-extension-api": "workspace:*",
+    "@4d/ide-project": "workspace:*",
+    "@4d/ui": "workspace:*",
+    "react": "19.2.7"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.17",
+    "typescript": "7.0.2"
+  },
+  "peerDependencies": { "react": "19.2.7" }
+}

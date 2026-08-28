@@ -38,11 +38,16 @@ Point `BACKEND_URL` at a real 4D REST host instead of the mock when needed.
 | `apps/desktop` | `@4d/desktop` | Tauri desktop shell |
 | `apps/mobile` | `@4d/mobile` | Tauri mobile shell (iOS/Android beta) |
 | `apps/docs` | `@4d/docs` | User docs (VitePress) |
+| `apps/ide` | `@4d/ide` | 4D IDE desktop app (Tauri) |
 | `packages/rest` | `@4d/rest` | REST client |
 | `packages/rest-server` | `@4d/rest-server` | Mock REST API for local/e2e |
 | `packages/ui` | `@4d/ui` | Shared UI kit |
 | `packages/json-schema-builder` | `@4d/json-schema-builder` | JSON Schema builder |
 | `packages/orda-language-service` | `@4d/orda-language-service` | ORDA language helpers |
+| `packages/ide-extension-api` | `@4d/ide-extension-api` | 4D IDE extension host API |
+| `packages/ide-host` | `@4d/ide-host` | 4D IDE workbench shell |
+| `packages/ide-project` | `@4d/ide-project` | 4D project file model |
+| `packages/ide-protocol` | `@4d/ide-protocol` | LSP/DAP + tool4d lifecycle |
 | `packages/e2e` | `@4d/e2e` | Playwright tests |
 
 ## Root scripts
