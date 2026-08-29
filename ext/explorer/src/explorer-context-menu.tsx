@@ -16,9 +16,14 @@ import {
   useConfirm,
 } from '@4d/ui'
 import { useEffect, useMemo, useState } from 'react'
-import { getExplorerCapabilities, resolveCreateParentPath } from './explorer-capabilities'
+import {
+  explorerTreeRoot,
+  getExplorerCapabilities,
+  resolveCreateParentPath,
+} from './explorer-capabilities'
 import { getExplorerClipboard, subscribeExplorerClipboard } from './explorer-clipboard'
 import type { ExplorerCreateKind } from './explorer-create-row'
+import type { ExplorerSelectionItem } from './explorer-selection'
 import { getOsRevealLabelKey } from './os-reveal-label'
 
 export type ExplorerContextTarget = {
@@ -27,6 +32,9 @@ export type ExplorerContextTarget = {
   kind: 'file' | 'directory'
   x: number
   y: number
+  exists?: boolean
+  /** When right-clicking inside a multi-selection, act on these items. */
+  selection?: ExplorerSelectionItem[]
 }
 
 function runCommand(id: string, ...args: unknown[]) {
@@ -68,6 +76,17 @@ export function ExplorerContextMenu({
     return (getExplorerClipboard()?.paths.length ?? 0) > 0
   }, [clipboardVersion])
 
+  const actionItems = useMemo((): ExplorerSelectionItem[] => {
+    if (!target) return []
+    const multi = target.selection
+    if (multi && multi.length > 1 && multi.some((item) => item.path === target.path)) {
+      return multi
+    }
+    return [{ path: target.path, kind: target.kind }]
+  }, [target])
+
+  const multi = actionItems.length > 1
+
   const caps = useMemo(() => {
     if (!target || !project) return null
     return getExplorerCapabilities({
@@ -75,8 +94,30 @@ export function ExplorerContextMenu({
       kind: target.kind,
       projectDir: project.projectDir,
       sourcesPath: project.sourcesPath,
+      exists: target.exists,
     })
   }, [target, project])
+
+  const multiCaps = useMemo(() => {
+    if (!project || actionItems.length === 0) {
+      return { canCut: false, canCopy: false, canDelete: false }
+    }
+    let canCut = false
+    let canCopy = false
+    let canDelete = false
+    for (const item of actionItems) {
+      const itemCaps = getExplorerCapabilities({
+        path: item.path,
+        kind: item.kind,
+        projectDir: project.projectDir,
+        sourcesPath: project.sourcesPath,
+      })
+      if (itemCaps.canCut) canCut = true
+      if (itemCaps.canCopy) canCopy = true
+      if (itemCaps.canDelete) canDelete = true
+    }
+    return { canCut, canCopy, canDelete }
+  }, [actionItems, project])
 
   const editors = useMemo(() => {
     if (target?.kind !== 'file' || !caps?.canOpenWith) return []
@@ -105,27 +146,81 @@ export function ExplorerContextMenu({
   }
 
   const isDir = target.kind === 'directory'
+  const missing = target.exists === false
   const createParent = resolveCreateParentPath(target.path, target.kind, project.projectDir)
-  const showOpenBlock = caps.canOpen || (caps.canOpenWith && editors.length > 0)
-  const showNew = caps.canCreate.length > 0
+  const showOpenBlock =
+    !multi && !missing && (caps.canOpen || (caps.canOpenWith && editors.length > 0))
+  const showNew = !multi && caps.canCreate.length > 0
   const soleCreate = caps.canCreate.length === 1 ? caps.canCreate[0] : undefined
-  const showEdit = caps.canCut || caps.canCopy || (caps.canPaste && hasClipboard) || caps.canPaste
-  const showMutate = caps.canRename || caps.canDelete
-  const showExtensionMenus = extensionMenuItems.length > 0
+  const showEdit =
+    multiCaps.canCut ||
+    multiCaps.canCopy ||
+    (!multi && caps.canPaste && hasClipboard) ||
+    (!multi && caps.canPaste)
+  const showMutate = (!multi && caps.canRename) || multiCaps.canDelete
+  const showExtensionMenus = !multi && extensionMenuItems.length > 0
 
   const requestDelete = () => {
-    const { path, name, kind } = target
+    const deletable = actionItems.filter(
+      (item) =>
+        getExplorerCapabilities({
+          path: item.path,
+          kind: item.kind,
+          projectDir: project.projectDir,
+          sourcesPath: project.sourcesPath,
+        }).canDelete
+    )
+    if (deletable.length === 0) return
     const pending = confirm({
       title: t('explorer.deleteConfirmTitle'),
-      description: t('explorer.deleteConfirmDescription', { name }),
+      description:
+        deletable.length === 1
+          ? t('explorer.deleteConfirmDescription', {
+              name:
+                deletable[0]?.path === explorerTreeRoot(project)
+                  ? project.name
+                  : (deletable[0]?.path.split('/').pop() ?? deletable[0]?.path),
+            })
+          : t('explorer.deleteConfirmDescriptionMany', { count: String(deletable.length) }),
       confirmText: t('explorer.delete'),
       cancelText: t('explorer.cancel'),
       variant: 'destructive',
     })
     onClose()
     void pending.then((ok) => {
-      if (ok) runCommand('4d.explorer.delete', path, true, kind)
+      if (!ok) return
+      runCommand(
+        '4d.explorer.delete',
+        deletable.map((item) => item.path),
+        true,
+        deletable.map((item) => item.kind)
+      )
     })
+  }
+
+  const cutSelection = () => {
+    const cuttable = actionItems.filter(
+      (item) =>
+        getExplorerCapabilities({
+          path: item.path,
+          kind: item.kind,
+          projectDir: project.projectDir,
+          sourcesPath: project.sourcesPath,
+        }).canCut
+    )
+    if (cuttable.length === 0) return
+    runCommand(
+      '4d.explorer.cut',
+      cuttable.map((item) => item.path),
+      cuttable.map((item) => item.kind)
+    )
+  }
+
+  const copySelection = () => {
+    runCommand(
+      '4d.explorer.copy',
+      actionItems.map((item) => item.path)
+    )
   }
 
   return (
@@ -142,13 +237,21 @@ export function ExplorerContextMenu({
           style={{ position: 'fixed', left: target.x, top: target.y }}
           onCloseAutoFocus={(event) => event.preventDefault()}
         >
-          {caps.canOpen && !isDir ? (
+          {missing ? (
+            <DropdownMenuItem
+              onSelect={() => runCommand('4d.explorer.ensureEntry', target.path, target.kind)}
+            >
+              {t('explorer.createMissing')}
+            </DropdownMenuItem>
+          ) : null}
+
+          {!multi && !missing && caps.canOpen && !isDir ? (
             <DropdownMenuItem onSelect={() => runCommand('4d.explorer.openFile', target.path)}>
               {t('explorer.open')}
             </DropdownMenuItem>
           ) : null}
 
-          {caps.canOpenWith && !isDir && editors.length > 0 ? (
+          {!multi && caps.canOpenWith && !isDir && editors.length > 0 ? (
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>{t('explorer.openWith')}</DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="max-h-64 overflow-y-auto">
@@ -226,19 +329,13 @@ export function ExplorerContextMenu({
 
           {showNew && showEdit ? <DropdownMenuSeparator /> : null}
 
-          {caps.canCut ? (
-            <DropdownMenuItem
-              onSelect={() => runCommand('4d.explorer.cut', target.path, target.kind)}
-            >
-              {t('explorer.cut')}
-            </DropdownMenuItem>
+          {multiCaps.canCut ? (
+            <DropdownMenuItem onSelect={cutSelection}>{t('explorer.cut')}</DropdownMenuItem>
           ) : null}
-          {caps.canCopy ? (
-            <DropdownMenuItem onSelect={() => runCommand('4d.explorer.copy', target.path)}>
-              {t('explorer.copy')}
-            </DropdownMenuItem>
+          {multiCaps.canCopy ? (
+            <DropdownMenuItem onSelect={copySelection}>{t('explorer.copy')}</DropdownMenuItem>
           ) : null}
-          {caps.canPaste ? (
+          {!multi && caps.canPaste ? (
             <DropdownMenuItem
               disabled={!hasClipboard}
               onSelect={() => runCommand('4d.explorer.paste', target.path, target.kind)}
@@ -249,7 +346,7 @@ export function ExplorerContextMenu({
 
           {showEdit && showMutate ? <DropdownMenuSeparator /> : null}
 
-          {caps.canRename ? (
+          {!multi && caps.canRename ? (
             <DropdownMenuItem
               onSelect={() => {
                 onClose()
@@ -259,7 +356,7 @@ export function ExplorerContextMenu({
               {t('explorer.rename')}
             </DropdownMenuItem>
           ) : null}
-          {caps.canDelete ? (
+          {multiCaps.canDelete ? (
             <DropdownMenuItem
               className="text-destructive focus:text-destructive"
               onSelect={requestDelete}
@@ -269,10 +366,11 @@ export function ExplorerContextMenu({
           ) : null}
 
           {(showOpenBlock || showExtensionMenus || showNew || showEdit || showMutate) &&
+          !multi &&
           caps.canReveal ? (
             <DropdownMenuSeparator />
           ) : null}
-          {caps.canReveal ? (
+          {!multi && caps.canReveal ? (
             <DropdownMenuItem onSelect={() => runCommand('4d.explorer.revealInOs', target.path)}>
               {t(getOsRevealLabelKey())}
             </DropdownMenuItem>

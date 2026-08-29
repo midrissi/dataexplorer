@@ -1,5 +1,6 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
 import { decodeExtensionPackage, isExtensionManifest } from '@4d/ide-extension-pack'
+import { getExtensionCatalog } from './extension-catalog'
 
 const DISABLED_KEY = '4d-ide:disabled-extensions'
 const USER_EXTENSIONS_KEY = '4d-ide:user-extensions'
@@ -28,8 +29,13 @@ export function getDisabledExtensionIds(): Set<string> {
   }
 }
 
-export function setExtensionEnabled(id: string, enabled: boolean): void {
-  if (REQUIRED_EXTENSION_IDS.has(id)) return
+/** @returns false when the toggle was rejected (required / unsupported host). */
+export function setExtensionEnabled(id: string, enabled: boolean): boolean {
+  if (REQUIRED_EXTENSION_IDS.has(id)) return false
+  if (enabled) {
+    const entry = getExtensionCatalog().find((item) => item.id === id)
+    if (entry && !entry.hostSupported) return false
+  }
   const disabled = getDisabledExtensionIds()
   if (enabled) disabled.delete(id)
   else disabled.add(id)
@@ -38,6 +44,7 @@ export function setExtensionEnabled(id: string, enabled: boolean): void {
   } catch {
     /* private browsing */
   }
+  return true
 }
 
 export function isExtensionEnabled(id: string): boolean {

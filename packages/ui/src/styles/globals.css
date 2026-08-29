@@ -327,11 +327,11 @@
   background-color: var(--card);
 }
 
-/* Minimap: glass effect (frosted, neutral so it works in light and dark) */
+/* Minimap surface — keep a light tint, but never use backdrop-filter.
+   Blurring a parent of Monaco’s minimap canvas double-paints the preview
+   (ghosted / horizontally duplicated glyphs) in Chromium and WebKit. */
 [data-code-editor] .minimap {
-  background: color-mix(in oklch, var(--foreground) 6%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: color-mix(in oklch, var(--foreground) 8%, var(--background));
   box-shadow: none;
 }
 
@@ -425,10 +425,37 @@
   --vscode-editorSuggestWidget-highlightForeground: var(--primary);
   --vscode-editorSuggestWidget-focusHighlightForeground: var(--accent-foreground);
 
-  /* Shared editor widget surface (suggest details / parameter hints) */
+  /* Shared editor widget surface (suggest details / parameter hints / find) */
   --vscode-editorWidget-background: var(--popover);
   --vscode-editorWidget-foreground: var(--popover-foreground);
   --vscode-editorWidget-border: var(--border);
+  --vscode-widget-shadow: color-mix(in oklch, var(--foreground) 18%, transparent);
+}
+
+/* Find floats over code (addExtraSpaceOnTop: false) — card inset from the edges */
+[data-code-editor] .monaco-editor .find-widget {
+  margin-top: 8px;
+  margin-right: 8px;
+  border: 1px solid var(--vscode-editorWidget-border);
+  border-radius: 6px;
+  box-shadow:
+    0 4px 16px var(--vscode-widget-shadow),
+    0 0 1px var(--vscode-widget-shadow);
+}
+
+/* Workbench hovers (find button tooltips) mount on the body-level overflow host */
+[data-monaco-overflow-widgets] {
+  overflow: visible;
+}
+
+[data-monaco-overflow-widgets] .context-view {
+  pointer-events: auto;
+  z-index: 100001;
+}
+
+[data-monaco-overflow-widgets] .monaco-hover.workbench-hover {
+  pointer-events: auto;
+  z-index: 100002;
 }
 
 /* Context menu. Monaco applies `var(--vscode-menu-*)` as inline styles on

@@ -7,6 +7,7 @@ export const contributes: ExtensionManifest = {
     'Daily kanban for sticky tasks — Later → Today → Doing → Done. Drag stickers across lanes to stay productive.',
   version: '0.3.2',
   publisher: 'Local',
+  environments: ['browser', 'desktop'],
   icon: 'kanban',
   contributes: {
     languages: [

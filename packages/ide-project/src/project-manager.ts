@@ -8,7 +8,8 @@ import type {
 import { createUri } from '@4d/ide-extension-api'
 import { inferLanguageId } from './language-id'
 import { isBinaryPreviewPath } from './media-preview'
-import { isPathExcluded, normalizeExcludeGlobs } from './path-exclusion'
+import { normalizeExcludeGlobs } from './path-exclusion'
+import { buildVirtualExplorerTree } from './virtual-explorer-tree'
 
 const SOURCES_DIR = 'Sources'
 
@@ -73,68 +74,14 @@ export class ProjectManager {
       this.tree = []
       return
     }
-    const treeRoot = this.project.rootPath.replace(/\\/g, '/')
     const excludeGlobs = this.getExcludeGlobs()
-    this.tree = await buildTree(this.options.fs, treeRoot, treeRoot, excludeGlobs)
+    this.tree = await buildVirtualExplorerTree(this.options.fs, this.project, excludeGlobs)
   }
 
   private getExcludeGlobs(): readonly string[] {
     const fromOptions = this.options.getExcludeGlobs?.()
     return normalizeExcludeGlobs(fromOptions)
   }
-}
-
-async function buildTree(
-  fs: FileSystemService,
-  rootDir: string,
-  currentDir: string,
-  excludeGlobs: readonly string[]
-): Promise<ProjectTreeNode[]> {
-  const entries = await listDir(fs, currentDir)
-  const nodes: ProjectTreeNode[] = []
-
-  for (const entry of entries) {
-    const fullPath = `${currentDir}/${entry.name}`.replace(/\\/g, '/')
-    const relativeId = fullPath.slice(rootDir.length + 1)
-    if (isPathExcluded(relativeId, excludeGlobs)) continue
-    if (entry.kind === 'directory') {
-      const children = await buildTree(fs, rootDir, fullPath, excludeGlobs)
-      nodes.push({
-        id: relativeId,
-        name: entry.name,
-        path: fullPath,
-        kind: 'directory',
-        children,
-      })
-    } else {
-      nodes.push({
-        id: relativeId,
-        name: entry.name,
-        path: fullPath,
-        kind: 'file',
-      })
-    }
-  }
-
-  return nodes.sort((a, b) => {
-    if (a.kind !== b.kind) return a.kind === 'directory' ? -1 : 1
-    return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
-  })
-}
-
-async function listDir(
-  fs: FileSystemService,
-  dirPath: string
-): Promise<Array<{ name: string; kind: 'file' | 'directory' }>> {
-  const listFn = (
-    fs as FileSystemService & {
-      listDir?(path: string): Promise<Array<{ name: string; kind: 'file' | 'directory' }>>
-    }
-  ).listDir
-  if (listFn) {
-    return listFn(dirPath)
-  }
-  return []
 }
 
 export class DocumentManager {
@@ -329,6 +276,23 @@ export class DocumentManager {
 
   listOpen(): EditorDocument[] {
     return [...this.documents.values()]
+  }
+
+  /** Drop open buffers at or under `absolutePath`. */
+  closeMatchingPath(absolutePath: string): void {
+    const normalized = absolutePath.replace(/\\/g, '/').replace(/\/+$/, '')
+    const prefix = `${normalized}/`
+    for (const path of [...this.documents.keys()]) {
+      if (path !== normalized && !path.startsWith(prefix)) continue
+      this.documents.delete(path)
+      if (this.activeUri?.path === path) this.activeUri = null
+    }
+  }
+
+  /** Drop all open buffers (e.g. when closing or switching projects). */
+  closeAll(): void {
+    this.documents.clear()
+    this.activeUri = null
   }
 }
 

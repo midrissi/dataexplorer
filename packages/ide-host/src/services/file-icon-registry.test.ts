@@ -5,6 +5,7 @@ import { fileIconRegistry } from './file-icon-registry'
 const explorerManifest: ExtensionManifest = {
   id: '4d.explorer',
   displayName: 'Explorer',
+  environments: ['browser', 'desktop'],
   contributes: {
     fileIcons: [
       { pattern: '**/Sources/Classes/**', icon: 'braces', priority: 20, when: 'both' },

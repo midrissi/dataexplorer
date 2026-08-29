@@ -3,6 +3,7 @@ import { createUri } from '@4d/ide-extension-api'
 import { useWorkbenchStore } from '@4d/ide-host'
 import { registerExplorerCommands } from './explorer-commands'
 import { ExplorerView } from './explorer-view'
+import { MarkdownEditorPane } from './markdown-editor-pane'
 import { CsvEditorPane, ImageEditorPane, PdfEditorPane } from './media-editor-panes'
 
 export { contributes } from './manifest'
@@ -17,13 +18,19 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   ctx.window.registerEditorProvider('4d.explorer.image', ImageEditorPane)
   ctx.window.registerEditorProvider('4d.explorer.pdf', PdfEditorPane)
   ctx.window.registerEditorProvider('4d.explorer.csv', CsvEditorPane)
+  ctx.window.registerEditorProvider('4d.explorer.markdown', MarkdownEditorPane)
 
   ctx.commands.registerCommand('4d.explorer.refresh', () => ctx.project.refresh())
   ctx.commands.registerCommand('4d.explorer.openFile', async (path: unknown, options?: unknown) => {
     if (typeof path !== 'string') return
     const openOptions =
       options && typeof options === 'object'
-        ? (options as { groupId?: string; languageId?: string; editorId?: string })
+        ? (options as {
+            groupId?: string
+            languageId?: string
+            editorId?: string
+            preview?: boolean
+          })
         : undefined
     await ctx.window.openEditor(createUri(path), openOptions)
   })

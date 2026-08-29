@@ -2,8 +2,10 @@ import type { DirEntry } from './types'
 
 export type EntriesFileNode = {
   kind: 'file'
-  /** In-memory / IDB snapshot (preferred). */
+  /** In-memory / IDB snapshot (text files). */
   content?: string
+  /** Binary snapshot (images, PDFs, …). Prefer over decoding as UTF-8. */
+  bytes?: Uint8Array
   /** Fresh from `<input webkitdirectory>` until materialized. */
   file?: File
 }
@@ -117,7 +119,25 @@ export async function readFileNodeText(node: EntriesFileNode): Promise<string> {
     node.file = undefined
     return text
   }
+  if (node.bytes) {
+    return new TextDecoder('utf-8', { fatal: false }).decode(node.bytes)
+  }
   return ''
+}
+
+/** Read raw bytes for previews (img/pdf). Throws when only legacy UTF-8 text exists. */
+export async function readFileNodeBytes(node: EntriesFileNode): Promise<Uint8Array> {
+  if (node.bytes) return node.bytes
+  if (node.file) {
+    const bytes = new Uint8Array(await node.file.arrayBuffer())
+    node.bytes = bytes
+    node.file = undefined
+    return bytes
+  }
+  if (node.content !== undefined) {
+    throw new Error('BINARY_NEEDS_REOPEN')
+  }
+  return new Uint8Array()
 }
 
 /** Ensure directory path exists under root; returns the dir node. */
@@ -200,7 +220,12 @@ export function copyNode(root: EntriesDirNode, fromRel: string, toRel: string): 
 
 function cloneNode(node: EntriesNode): EntriesNode {
   if (node.kind === 'file') {
-    return { kind: 'file', content: node.content ?? '' }
+    return {
+      kind: 'file',
+      content: node.content,
+      bytes: node.bytes ? new Uint8Array(node.bytes) : undefined,
+      file: node.file,
+    }
   }
   const children = new Map<string, EntriesNode>()
   for (const [name, child] of node.children) {

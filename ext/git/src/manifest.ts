@@ -29,6 +29,7 @@ export const contributes: ExtensionManifest = {
   description: 'meta.description',
   version: '0.1.0',
   publisher: '4D',
+  environments: ['desktop'],
   icon: 'git-branch',
   ...docs,
   messages: gitMessages,

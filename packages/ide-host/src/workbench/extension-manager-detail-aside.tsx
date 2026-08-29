@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import type { ExtensionCatalogEntry } from '../services/extension-catalog'
 import { type ContributeChip, contributeChipLabel } from './extension-contribute-summary'
+import { unsupportedHostLabel } from './extension-environment-label'
 
 function MetaRow({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -48,9 +49,14 @@ export function ExtensionManagerDetailAside({
           <MetaRow label={t('extensions.status')}>
             {entry.required
               ? t('extensions.required')
-              : entry.enabled
-                ? t('extensions.enabled')
-                : t('extensions.disabled')}
+              : !entry.hostSupported
+                ? unsupportedHostLabel(entry, t)
+                : entry.enabled
+                  ? t('extensions.enabled')
+                  : t('extensions.disabled')}
+          </MetaRow>
+          <MetaRow label={t('extensions.environments')}>
+            <span className="font-mono text-[10px]">{entry.environments.join(', ')}</span>
           </MetaRow>
           <MetaRow label={t('extensions.source')}>
             {entry.builtin

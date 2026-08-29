@@ -1,6 +1,7 @@
 import {
   configurationStore,
   ExtensionHost,
+  getIdeHostEnvironment,
   getLastRecentProject,
   IdeI18nProvider,
   IdeNativeBridgeProvider,
@@ -15,6 +16,11 @@ import { loadBuiltInExtensions } from './lib/extension-loader'
 import { wireIdeEvents } from './lib/ide-events'
 import { createTauriBridge } from './lib/tauri-bridge'
 
+/** Browser FS roots are virtual paths under `/browser/…`. */
+function isBrowserProjectPath(path: string): boolean {
+  return path.replace(/\\/g, '/').startsWith('/browser/')
+}
+
 export function IdeApp() {
   const bridge = useMemo(() => createTauriBridge(), [])
   const hostRef = useRef<ExtensionHost | null>(null)
@@ -22,6 +28,7 @@ export function IdeApp() {
   const [hostReady, setHostReady] = useState(false)
   const [bootstrapped, setBootstrapped] = useState(false)
   const isRestoringSession = useWorkbenchStore((s) => s.isRestoringSession)
+  const splashMessageKey = useWorkbenchStore((s) => s.splashMessageKey)
   const [lspRegistry, setLspRegistry] = useState<IdeServices['lspRegistry'] | undefined>()
   const [servicesEpoch, setServicesEpoch] = useState(0)
   const [documentsRevision, setDocumentsRevision] = useState(0)
@@ -37,8 +44,17 @@ export function IdeApp() {
       if (!services) {
         throw new Error('IDE services are not ready yet')
       }
-      await services.workspace.openProject(path)
-      bumpDocuments()
+      const store = useWorkbenchStore.getState()
+      if (!store.isRestoringSession) {
+        store.setRestoringSession(true, 'splash.opening')
+      }
+      try {
+        await services.workspace.openProject(path)
+        bumpDocuments()
+      } finally {
+        // Clears splash for same-project no-ops (doOpenProject skips its own finally).
+        useWorkbenchStore.getState().setRestoringSession(false)
+      }
     },
     [bumpDocuments]
   )
@@ -106,6 +122,11 @@ export function IdeApp() {
       const last = getLastRecentProject()
       if (!last) return false
 
+      // Desktop absolute paths are not readable from the browser virtual FS.
+      if (getIdeHostEnvironment() === 'browser' && !isBrowserProjectPath(last.projectFilePath)) {
+        return false
+      }
+
       // Retry exists once — Tauri FS can briefly fail during early startup.
       let exists = await bridge.exists(last.projectFilePath).catch(() => false)
       if (!exists) {
@@ -140,7 +161,14 @@ export function IdeApp() {
         if (!openedFromOs && !cancelled) {
           const { project, tabs: openTabs } = useWorkbenchStore.getState()
 
-          if (project) {
+          if (
+            project &&
+            getIdeHostEnvironment() === 'browser' &&
+            !isBrowserProjectPath(project.projectFilePath)
+          ) {
+            useWorkbenchStore.getState().setProject(null)
+            await openLastRecentProject()
+          } else if (project) {
             // Store still has a project (e.g. Strict Mode remount) — rebind to this host.
             for (const tab of openTabs) {
               await services.documentManager.open(tab.uri, { languageId: tab.languageId })
@@ -196,11 +224,17 @@ export function IdeApp() {
   }, [hostReady, bootstrapped, tabs, bumpDocuments])
 
   const openProject = useCallback(async () => {
+    const store = useWorkbenchStore.getState()
+    store.setRestoringSession(true, 'splash.opening')
     try {
       const path = await bridge.pickProjectFile()
-      if (!path) return
+      if (!path) {
+        store.setRestoringSession(false)
+        return
+      }
       await openProjectByPath(path)
     } catch (error) {
+      store.setRestoringSession(false)
       // User dismissed the picker (AbortError) — stay silent.
       if (error instanceof DOMException && error.name === 'AbortError') return
       useWorkbenchStore.getState().setToast({
@@ -209,6 +243,20 @@ export function IdeApp() {
       })
     }
   }, [bridge, openProjectByPath])
+
+  const closeProject = useCallback(async () => {
+    const services = servicesRef.current
+    if (!services) return
+    try {
+      await services.workspace.closeProject()
+      bumpDocuments()
+    } catch (error) {
+      useWorkbenchStore.getState().setToast({
+        type: 'error',
+        message: error instanceof Error ? error.message : String(error),
+      })
+    }
+  }, [bumpDocuments])
 
   const getDocument = useCallback((uri: Parameters<IdeServices['documentManager']['get']>[0]) => {
     return servicesRef.current?.documentManager.get(uri)
@@ -322,16 +370,21 @@ export function IdeApp() {
       pending.clear()
       const services = servicesRef.current
       if (!services) return
-      void reconcileOpenDocumentsWithDisk({
-        documentManager: services.documentManager,
-        exists: (path) => bridge.exists(path),
-        paths: paths.length > 0 ? paths : undefined,
-        onChange: (event) => {
-          useWorkbenchStore.getState().onDocumentChange(event)
-          bumpDocuments()
-        },
-      })
-      window.dispatchEvent(new CustomEvent('ide-explorer-refresh'))
+      void (async () => {
+        await reconcileOpenDocumentsWithDisk({
+          documentManager: services.documentManager,
+          exists: (path) => bridge.exists(path),
+          paths: paths.length > 0 ? paths : undefined,
+          onChange: (event) => {
+            useWorkbenchStore.getState().onDocumentChange(event)
+            bumpDocuments()
+          },
+        })
+        // Rebuild explorer tree before UI refresh — otherwise getTree() stays stale
+        // (external Finder deletes keep looking like they exist until manual refresh).
+        await services.projectManager.refresh()
+        window.dispatchEvent(new CustomEvent('ide-explorer-refresh'))
+      })()
     }
 
     const unwatch = bridge.watch(projectRoot, (event) => {
@@ -347,7 +400,7 @@ export function IdeApp() {
   }, [hostReady, bootstrapped, projectRoot, bridge, bumpDocuments])
 
   const showSplash = !hostReady || !bootstrapped || isRestoringSession
-  const splashKey = !hostReady || !bootstrapped ? 'splash.starting' : 'splash.restoring'
+  const splashKey = !hostReady || !bootstrapped ? 'splash.starting' : splashMessageKey
 
   return (
     <IdeNativeBridgeProvider bridge={bridge}>
@@ -365,6 +418,7 @@ export function IdeApp() {
                 })
               })
             }}
+            onCloseProject={() => void closeProject()}
             onSaveAll={() => void onSaveAll()}
             appVersion={__APP_VERSION__}
             getDocument={getDocument}

@@ -1,3 +1,4 @@
+import { isBinaryPreviewPath } from '@4d/ide-project'
 import {
   createDirNode,
   type EntriesDirNode,
@@ -9,6 +10,8 @@ export type SerializedBrowserFile = {
   /** Path relative to the virtual root (no leading slash). */
   path: string
   content: string
+  /** When `base64`, `content` is binary. Omitted / `utf8` = text. */
+  encoding?: 'utf8' | 'base64'
 }
 
 export type SerializedBrowserRoot = {
@@ -93,12 +96,28 @@ export async function deleteSerializedRoot(virtualRoot: string): Promise<void> {
   }
 }
 
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = ''
+  const chunk = 0x8000
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk))
+  }
+  return btoa(binary)
+}
+
+function base64ToBytes(base64: string): Uint8Array {
+  const binary = atob(base64)
+  const out = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i)
+  return out
+}
+
 export function flattenTreeToFiles(dir: EntriesDirNode, prefix = ''): SerializedBrowserFile[] {
   const out: SerializedBrowserFile[] = []
   for (const [name, child] of dir.children) {
     const path = prefix ? `${prefix}/${name}` : name
     if (child.kind === 'file') {
-      out.push({ path, content: fileContent(child) })
+      out.push(serializeFileNode(path, child))
     } else {
       out.push(...flattenTreeToFiles(child, path))
     }
@@ -106,18 +125,25 @@ export function flattenTreeToFiles(dir: EntriesDirNode, prefix = ''): Serialized
   return out
 }
 
+function serializeFileNode(path: string, node: EntriesFileNode): SerializedBrowserFile {
+  if (node.bytes) {
+    return { path, content: bytesToBase64(node.bytes), encoding: 'base64' }
+  }
+  return { path, content: node.content ?? '', encoding: 'utf8' }
+}
+
 export function buildTreeFromSerializedFiles(files: SerializedBrowserFile[]): EntriesDirNode {
   const root = createDirNode()
   for (const file of files) {
     const parts = file.path.replace(/\\/g, '/').split('/').filter(Boolean)
     if (parts.length === 0) continue
-    insertContentFile(root, parts, file.content)
+    if (file.encoding === 'base64') {
+      insertBinaryFile(root, parts, base64ToBytes(file.content))
+    } else {
+      insertContentFile(root, parts, file.content)
+    }
   }
   return root
-}
-
-function fileContent(node: EntriesFileNode): string {
-  return node.content ?? ''
 }
 
 function insertContentFile(dir: EntriesDirNode, parts: string[], content: string): void {
@@ -136,29 +162,54 @@ function insertContentFile(dir: EntriesDirNode, parts: string[], content: string
   insertContentFile(child, tail, content)
 }
 
-/** Replace File-backed nodes with UTF-8 text snapshots (for IDB + reads). */
-export async function materializeFileContents(dir: EntriesDirNode): Promise<void> {
+function insertBinaryFile(dir: EntriesDirNode, parts: string[], bytes: Uint8Array): void {
+  if (parts.length === 0) return
+  const [head, ...tail] = parts
+  if (!head || head === '.' || head === '..') return
+  if (tail.length === 0) {
+    dir.children.set(head, { kind: 'file', bytes })
+    return
+  }
+  let child = dir.children.get(head)
+  if (child?.kind !== 'directory') {
+    child = createDirNode()
+    dir.children.set(head, child)
+  }
+  insertBinaryFile(child, tail, bytes)
+}
+
+/** Replace File-backed nodes with text or binary snapshots (for IDB + reads). */
+export async function materializeFileContents(dir: EntriesDirNode, pathPrefix = ''): Promise<void> {
   const tasks: Promise<void>[] = []
 
-  const visit = (node: EntriesNode) => {
+  const visit = (node: EntriesNode, relativePath: string) => {
     if (node.kind === 'file') {
-      if (node.content !== undefined) return
+      if (node.content !== undefined || node.bytes) return
       if (!node.file) {
         node.content = ''
         return
       }
       const file = node.file
+      const binary = isBinaryPreviewPath(relativePath) || isBinaryPreviewPath(file.name)
       tasks.push(
-        file.text().then((text) => {
-          node.content = text
-          node.file = undefined
-        })
+        (binary ? file.arrayBuffer().then((buf) => new Uint8Array(buf)) : file.text()).then(
+          (payload) => {
+            if (binary) {
+              node.bytes = payload as Uint8Array
+            } else {
+              node.content = payload as string
+            }
+            node.file = undefined
+          }
+        )
       )
       return
     }
-    for (const child of node.children.values()) visit(child)
+    for (const [name, child] of node.children) {
+      visit(child, relativePath ? `${relativePath}/${name}` : name)
+    }
   }
 
-  visit(dir)
+  visit(dir, pathPrefix)
   await Promise.all(tasks)
 }

@@ -11,4 +11,7 @@ export const en: Record<string, string> = {
   'settings.generalDescription': 'Editor behavior and file associations',
   'settings.output': 'Output',
   'settings.outputDescription': 'Extension logging verbosity',
+  'config.enablePreview': 'Enable Preview Editors',
+  'config.enablePreview.description':
+    'Open files from the explorer as preview tabs (single-click); double-click to keep open',
 }

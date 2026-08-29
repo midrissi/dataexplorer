@@ -4,6 +4,7 @@ import { useLocalizedExtension } from '../hooks/use-extension-translation'
 import { useIdeTranslation } from '../i18n/provider'
 import type { ExtensionCatalogEntry } from '../services/extension-catalog'
 import { extensionInitials } from './extension-contribute-summary'
+import { unsupportedHostLabel } from './extension-environment-label'
 import { resolveManifestIcon } from './extension-manager-icons'
 
 function SourceBadge({
@@ -129,7 +130,11 @@ export function ExtensionManagerListItem({
       </button>
 
       <div className="flex shrink-0 items-center gap-1">
-        {!entry.required ? (
+        {!entry.hostSupported ? (
+          <span className="inline-flex h-4 max-w-[6.5rem] items-center truncate rounded border border-border/70 bg-muted/60 px-1 font-semibold text-[9px] text-muted-foreground uppercase tracking-wide">
+            {unsupportedHostLabel(entry, t)}
+          </span>
+        ) : !entry.required ? (
           <Switch
             checked={entry.enabled}
             onCheckedChange={onToggle}

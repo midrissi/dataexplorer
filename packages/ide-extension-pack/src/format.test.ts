@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import { resolve } from 'node:path'
+import type { ExtensionManifest } from '@4d/ide-extension-api'
 import {
   decodeExtensionPackage,
   EXTENSION_PACK_FORMAT,
@@ -15,11 +16,12 @@ const sampleDir = resolve(import.meta.dir, '../../../ext/sample-notes')
 
 describe('extension pack format', () => {
   it('round-trips gzip encode/decode', async () => {
-    const extension = {
+    const extension: ExtensionManifest = {
       id: 'user.demo',
       displayName: 'Demo',
       version: '1.0.0',
       publisher: 'Test',
+      environments: ['browser', 'desktop'],
       contributes: { commands: [{ id: 'user.demo.hi', title: 'Hi' }] },
       readme: '# Demo',
       files: { 'notes.txt': 'hello' },

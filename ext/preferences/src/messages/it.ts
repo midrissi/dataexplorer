@@ -10,4 +10,7 @@ export const it: Record<string, string> = {
   'settings.generalDescription': 'Comportamento dell’editor e associazioni di file',
   'settings.output': 'Output',
   'settings.outputDescription': 'Verbosità dei log delle estensioni',
+  'config.enablePreview': 'Editor in anteprima',
+  'config.enablePreview.description':
+    'Apri i file dall’esplora come anteprima (clic singolo); doppio clic per mantenere la scheda',
 }

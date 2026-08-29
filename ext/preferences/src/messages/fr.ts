@@ -10,4 +10,7 @@ export const fr: Record<string, string> = {
   'settings.generalDescription': 'Comportement de l’éditeur et associations de fichiers',
   'settings.output': 'Sortie',
   'settings.outputDescription': 'Verbosité des journaux d’extensions',
+  'config.enablePreview': 'Éditeurs en aperçu',
+  'config.enablePreview.description':
+    'Ouvrir les fichiers depuis l’explorateur en aperçu (simple clic) ; double-cliquer pour conserver l’onglet',
 }

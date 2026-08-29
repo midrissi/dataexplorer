@@ -14,15 +14,18 @@ body,
   height: 100%;
 }
 
-/* VS Code–like editor DnD: no text selection; let drop targets receive events. */
+/* VS Code–like editor / explorer DnD: no text selection; let drop targets receive events. */
 html.ide-editor-dragging,
-html.ide-editor-dragging * {
+html.ide-editor-dragging *,
+html.ide-explorer-dragging,
+html.ide-explorer-dragging * {
   user-select: none;
   -webkit-user-select: none;
   cursor: grabbing;
 }
 
-html.ide-editor-dragging [data-editor-pane] {
+html.ide-editor-dragging [data-editor-pane],
+html.ide-explorer-dragging [data-editor-pane] {
   pointer-events: none;
 }
 

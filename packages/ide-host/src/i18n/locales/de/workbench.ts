@@ -3,6 +3,17 @@ export const workbench: Record<string, string> = {
   'workbench.explorer': 'Explorer',
   'workbench.debug': 'Debuggen',
   'workbench.gitHistory': 'Git-Verlauf',
+  'workbench.closeDirtyTabTitle': 'Ungespeicherte Änderungen',
+  'workbench.closeDirtyTabDescription':
+    '„{name}“ enthält ungespeicherte Änderungen. Ohne Speichern schließen?',
+  'workbench.closeDirtyTabsTitle': 'Ungespeicherte Änderungen',
+  'workbench.closeDirtyTabsDescription':
+    '{count} Editoren enthalten ungespeicherte Änderungen. Ohne Speichern schließen?',
+  'workbench.closeDirtyTabConfirm': 'Ohne Speichern schließen',
+  'workbench.cancel': 'Abbrechen',
+  'workbench.navigateBack': 'Zurück',
+  'workbench.navigateForward': 'Vorwärts',
+  'workbench.openTabsMenu': 'Geöffnete Editoren',
   'palette.triggerPlaceholder': 'Suchen (⌘P oder ⌘K)',
   'appearance.language': 'Sprache',
   'appearance.colorTheme': 'Farbthema',

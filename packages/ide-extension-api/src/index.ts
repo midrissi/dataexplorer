@@ -57,6 +57,7 @@ export type {
   DebugContribution,
   EditorContribution,
   ExtensionContributes,
+  ExtensionEnvironment,
   ExtensionLocale,
   ExtensionManifest,
   ExtensionMessageCatalog,

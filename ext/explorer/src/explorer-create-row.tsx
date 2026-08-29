@@ -1,6 +1,7 @@
 import { ExplorerFileIcon } from '@4d/ide-host'
 import { cn } from '@4d/ui'
 import { FilePlus2, FolderPlus } from 'lucide-react'
+import { ExplorerIndentGuides, explorerRowPaddingLeftPx } from './explorer-indent-guides'
 import { ExplorerInlineNameInput } from './explorer-inline-rename'
 
 export type ExplorerCreateKind = 'file' | 'directory' | 'method' | 'class'
@@ -19,32 +20,56 @@ const KIND_HINT: Record<ExplorerCreateKind, string> = {
   class: 'New class',
 }
 
-function CreateLeadingIcon({ kind }: { kind: ExplorerCreateKind }) {
+/**
+ * Leading icon matched to sibling tree rows (same twistie gutter + icon size).
+ */
+function CreateLeadingIcon({ kind, depth }: { kind: ExplorerCreateKind; depth: number }) {
+  const twistie = depth === 0 ? <span className="inline-block size-2 shrink-0" aria-hidden /> : null
+
   if (kind === 'directory') {
-    return <FolderPlus className="size-3.5 shrink-0 text-primary" aria-hidden />
+    return (
+      <>
+        {twistie}
+        <FolderPlus className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+      </>
+    )
   }
   if (kind === 'file') {
-    return <FilePlus2 className="size-3.5 shrink-0 text-primary" aria-hidden />
+    return (
+      <>
+        {twistie}
+        <FilePlus2 className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+      </>
+    )
   }
+
   const iconPath =
     kind === 'method' ? 'Sources/Methods/NewMethod.4dm' : 'Sources/Classes/NewClass.4dm'
   return (
     <>
-      <span className="inline-block size-3 shrink-0" aria-hidden />
+      {twistie}
       <ExplorerFileIcon relativePath={iconPath} kind="file" />
     </>
   )
 }
 
+/**
+ * Inline create row — same chrome as a normal explorer row, with only the
+ * label replaced by a focused name field (no outer card / double borders).
+ */
 export function ExplorerCreateRow({
   depth,
   kind,
+  indentGuides = true,
+  indentPx,
   ariaLabel,
   onSubmit,
   onCancel,
 }: {
   depth: number
   kind: ExplorerCreateKind
+  indentGuides?: boolean
+  indentPx?: number
   ariaLabel: string
   onSubmit: (name: string) => void
   onCancel: () => void
@@ -52,31 +77,28 @@ export function ExplorerCreateRow({
   return (
     <fieldset
       className={cn(
-        'mx-0.5 flex w-full items-center gap-1.5 rounded-md border-0 px-1.5 py-1 text-left text-xs',
-        'bg-primary/5 shadow-sm ring-1 ring-primary/30 ring-inset',
-        'fade-in-0 zoom-in-95 animate-in duration-150'
+        'relative m-0 flex w-full min-w-0 items-center gap-0.5 rounded border-0 p-0 py-0.5 pr-1 text-left text-xs',
+        'bg-muted/60',
+        'fade-in-0 animate-in duration-100'
       )}
-      style={{ paddingLeft: depth * 12 + 6 }}
+      style={{ paddingLeft: explorerRowPaddingLeftPx(depth, indentPx) }}
       aria-label={KIND_HINT[kind]}
     >
-      <CreateLeadingIcon kind={kind} />
-
-      <div
+      <ExplorerIndentGuides depth={depth} enabled={indentGuides} indentPx={indentPx} />
+      <CreateLeadingIcon kind={kind} depth={depth} />
+      <ExplorerInlineNameInput
+        initialName={DEFAULT_NAMES[kind]}
+        ariaLabel={ariaLabel}
+        allowUnchanged
         className={cn(
-          'flex min-w-0 flex-1 items-center rounded-sm bg-background px-1.5 py-0.5',
-          'ring-1 ring-border/80 ring-inset',
-          'focus-within:ring-ring'
+          'min-w-0 flex-1 rounded-sm px-0.5',
+          'bg-background/80',
+          'ring-1 ring-ring/60 ring-inset',
+          'focus-visible:ring-1 focus-visible:ring-ring'
         )}
-      >
-        <ExplorerInlineNameInput
-          initialName={DEFAULT_NAMES[kind]}
-          ariaLabel={ariaLabel}
-          allowUnchanged
-          className="h-4 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
-          onSubmit={onSubmit}
-          onCancel={onCancel}
-        />
-      </div>
+        onSubmit={onSubmit}
+        onCancel={onCancel}
+      />
     </fieldset>
   )
 }

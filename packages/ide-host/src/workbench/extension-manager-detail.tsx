@@ -4,6 +4,7 @@ import { useLocalizedExtension } from '../hooks/use-extension-translation'
 import { useIdeTranslation } from '../i18n/provider'
 import type { ExtensionCatalogEntry } from '../services/extension-catalog'
 import { contributeChips, extensionInitials } from './extension-contribute-summary'
+import { unsupportedHostLabel } from './extension-environment-label'
 import { ExtensionManagerDetailAside } from './extension-manager-detail-aside'
 import { resolveManifestIcon } from './extension-manager-icons'
 
@@ -70,6 +71,11 @@ export function ExtensionManagerDetail({
                   {t('extensions.required')}
                 </span>
               ) : null}
+              {!entry.hostSupported ? (
+                <span className="inline-flex h-4 items-center rounded border border-border/70 bg-muted/60 px-1 font-semibold text-[9px] text-muted-foreground uppercase tracking-wide">
+                  {unsupportedHostLabel(entry, t)}
+                </span>
+              ) : null}
             </div>
             {localized.description ? (
               <p className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground leading-snug">
@@ -86,16 +92,18 @@ export function ExtensionManagerDetail({
             <div className="flex items-center gap-1.5 rounded-sm border border-border/70 bg-background/80 px-2 py-1">
               <Switch
                 checked={entry.enabled}
-                disabled={entry.required}
+                disabled={entry.required || !entry.hostSupported}
                 onCheckedChange={onToggle}
                 aria-label={t('extensions.enable')}
               />
               <span className="text-[11px] text-muted-foreground">
                 {entry.required
                   ? t('extensions.required')
-                  : entry.enabled
-                    ? t('extensions.enabled')
-                    : t('extensions.disabled')}
+                  : !entry.hostSupported
+                    ? unsupportedHostLabel(entry, t)
+                    : entry.enabled
+                      ? t('extensions.enabled')
+                      : t('extensions.disabled')}
               </span>
             </div>
             {!entry.builtin ? (
@@ -111,6 +119,11 @@ export function ExtensionManagerDetail({
             ) : null}
           </div>
         </div>
+        {!entry.hostSupported ? (
+          <p className="mt-2 text-[11px] text-muted-foreground leading-snug">
+            {t('extensions.unsupportedHostHint')}
+          </p>
+        ) : null}
       </header>
 
       <ScrollArea className="min-h-0 flex-1">

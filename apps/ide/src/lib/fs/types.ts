@@ -8,6 +8,11 @@ export interface FsAdapter {
   readonly id: 'tauri' | 'entries' | 'server'
   pickProjectFile(): Promise<string | null>
   readTextFile(path: string): Promise<string>
+  /**
+   * Raw bytes for binary previews (images, PDFs). Required for browser blob URLs.
+   * Desktop may omit this when `NativeBridge.getFileUrl` uses a native asset protocol.
+   */
+  readFileBytes?(path: string): Promise<Uint8Array>
   writeTextFile(path: string, content: string): Promise<void>
   exists(path: string): Promise<boolean>
   listDir(path: string): Promise<DirEntry[]>

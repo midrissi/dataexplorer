@@ -33,6 +33,7 @@ export {
   isImagePreviewPath,
   isPdfPreviewPath,
   isTextPreviewPath,
+  mimeTypeForPath,
 } from './media-preview'
 export {
   DEFAULT_EXCLUDE_GLOBS,
@@ -42,3 +43,14 @@ export {
 } from './path-exclusion'
 export { DocumentManager, ProjectManager, pathToUri } from './project-manager'
 export { parseSettingsXml, type SettingsDocument, serializeSettingsXml } from './settings-xml'
+export {
+  DATABASE_METHODS,
+  type DatabaseMethodSpec,
+  databaseMethodLabelKey,
+  defaultContentForPath,
+  VIRTUAL_EXPLORER_ENTRIES,
+  type VirtualExplorerEntry,
+  type VirtualFileEntry,
+  type VirtualFolderEntry,
+} from './virtual-explorer-config'
+export { buildVirtualExplorerTree } from './virtual-explorer-tree'

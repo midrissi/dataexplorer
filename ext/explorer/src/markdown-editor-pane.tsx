@@ -1,0 +1,155 @@
+import type { EditorPaneProps } from '@4d/ide-extension-api'
+import { monacoModelUri } from '@4d/ide-extension-api'
+import { useExtensionTranslation } from '@4d/ide-host'
+import { Button, cn, Markdown } from '@4d/ui'
+import { CodeEditor } from '@4d/ui/code-editor'
+import { Columns2, Eye, Pencil } from 'lucide-react'
+import { type ReactNode, useCallback, useEffect, useId, useState } from 'react'
+
+export type MarkdownViewMode = 'edit' | 'preview' | 'split'
+
+type MarkdownViewPrefs = {
+  mode: MarkdownViewMode
+}
+
+const prefsByPath = new Map<string, MarkdownViewPrefs>()
+
+function fileName(path: string): string {
+  const normalized = path.replace(/\\/g, '/')
+  return normalized.slice(normalized.lastIndexOf('/') + 1)
+}
+
+function ModeButton({
+  label,
+  pressed,
+  onClick,
+  children,
+}: {
+  label: string
+  pressed: boolean
+  onClick: () => void
+  children: ReactNode
+}) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      className={cn('size-7', pressed && 'bg-muted text-foreground')}
+      title={label}
+      aria-label={label}
+      aria-pressed={pressed}
+      onClick={onClick}
+    >
+      {children}
+    </Button>
+  )
+}
+
+export function MarkdownEditorPane({ document, onChange, groupId }: EditorPaneProps) {
+  const t = useExtensionTranslation('4d.explorer')
+  const path = document.uri.path
+  const toolbarId = useId()
+  const stored = prefsByPath.get(path)
+  const [mode, setMode] = useState<MarkdownViewMode>(() => stored?.mode ?? 'edit')
+
+  useEffect(() => {
+    prefsByPath.set(path, { mode })
+  }, [path, mode])
+
+  useEffect(() => {
+    setMode(prefsByPath.get(path)?.mode ?? 'edit')
+  }, [path])
+
+  const handleChange = useCallback((value: string) => onChange(value), [onChange])
+
+  const cyclePreview = useCallback(() => {
+    setMode((current) => (current === 'preview' ? 'edit' : 'preview'))
+  }, [])
+
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: pane-level shortcut for preview toggle
+    <div
+      className="absolute inset-0 flex flex-col bg-background"
+      onKeyDown={(event) => {
+        if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === 'v') {
+          event.preventDefault()
+          cyclePreview()
+        }
+      }}
+    >
+      <div
+        className="flex shrink-0 items-center gap-1 border-border/60 border-b bg-muted/20 px-2 py-1"
+        role="toolbar"
+        aria-label={t('preview.markdownToolbar')}
+        id={toolbarId}
+      >
+        <span className="min-w-0 flex-1 truncate px-1 font-medium text-[11px] text-foreground/80">
+          {fileName(path)}
+        </span>
+        <div className="flex shrink-0 items-center gap-0.5 rounded-md border border-border/60 bg-background/80 p-0.5">
+          <ModeButton
+            label={t('preview.markdownEdit')}
+            pressed={mode === 'edit'}
+            onClick={() => setMode('edit')}
+          >
+            <Pencil className="size-3.5" aria-hidden />
+          </ModeButton>
+          <ModeButton
+            label={t('preview.markdownSplit')}
+            pressed={mode === 'split'}
+            onClick={() => setMode('split')}
+          >
+            <Columns2 className="size-3.5" aria-hidden />
+          </ModeButton>
+          <ModeButton
+            label={t('preview.markdownPreview')}
+            pressed={mode === 'preview'}
+            onClick={() => setMode('preview')}
+          >
+            <Eye className="size-3.5" aria-hidden />
+          </ModeButton>
+        </div>
+      </div>
+
+      <div
+        className={cn(
+          'min-h-0 flex-1',
+          mode === 'split' ? 'grid grid-cols-1 md:grid-cols-2' : 'flex flex-col'
+        )}
+      >
+        {(mode === 'edit' || mode === 'split') && (
+          <div
+            className={cn(
+              'relative min-h-0 min-w-0',
+              mode === 'split' ? 'border-border/60 border-b md:border-r md:border-b-0' : 'flex-1'
+            )}
+          >
+            <div className="absolute inset-0">
+              <CodeEditor
+                className="h-full rounded-none border-0"
+                language={document.languageId || 'markdown'}
+                value={document.content}
+                onChange={handleChange}
+                path={monacoModelUri(document.uri.path, groupId)}
+                showLineNumbers
+                height="100%"
+              />
+            </div>
+          </div>
+        )}
+        {(mode === 'preview' || mode === 'split') && (
+          <div className="min-h-0 min-w-0 flex-1 overflow-auto">
+            {document.content.trim() ? (
+              <Markdown className="max-w-3xl px-5 py-4 text-sm">{document.content}</Markdown>
+            ) : (
+              <div className="px-5 py-8 text-center text-muted-foreground text-sm">
+                {t('preview.markdownEmpty')}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

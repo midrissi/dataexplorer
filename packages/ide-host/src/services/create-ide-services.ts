@@ -53,11 +53,12 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
     const sameProject = current?.projectFilePath === projectFilePath
 
     if (!sameProject) {
-      store.getState().setRestoringSession(true)
+      store.getState().setRestoringSession(true, 'splash.opening')
       try {
         if (current) persistCurrentProjectSession(store, documentManager)
 
         await lspRegistry.notifyProjectClosed()
+        documentManager.closeAll()
 
         const savedSession = loadProjectSession(projectFilePath)
         const info = await projectManager.openProject(projectFilePath)
@@ -66,6 +67,7 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
         store.getState().setProject(info, { clearTabs: true })
 
         if (savedSession) {
+          store.getState().setRestoringSession(true, 'splash.restoring')
           await restoreProjectSession(savedSession, {
             store,
             documentManager,
@@ -85,13 +87,18 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
     if (!info) {
       throw new Error(`Failed to open project: ${projectFilePath}`)
     }
-    await lspRegistry.notifyProjectOpened(
-      buildProjectActivationContext(
-        info,
-        documentManager.listOpen(),
-        documentManager.getActive() ?? undefined
+    await lspRegistry
+      .notifyProjectOpened(
+        buildProjectActivationContext(
+          info,
+          documentManager.listOpen(),
+          documentManager.getActive() ?? undefined
+        )
       )
-    )
+      .catch((error) => {
+        // Never block project open on LSP activation (e.g. hung transport).
+        console.warn('[ide] LSP project activation failed:', error)
+      })
 
     return info
   }
@@ -114,10 +121,14 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
       return openProjectTask
     },
     closeProject: async () => {
+      const current = projectManager.getInfo()
+      if (!current) return
       persistCurrentProjectSession(store, documentManager)
       await lspRegistry.notifyProjectClosed()
+      documentManager.closeAll()
       projectManager.closeProject()
       store.getState().setProject(null)
+      window.dispatchEvent(new CustomEvent('ide-explorer-refresh'))
     },
   }
 

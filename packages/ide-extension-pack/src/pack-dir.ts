@@ -1,7 +1,11 @@
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { type ExtensionManifest, readmeLocalesFromFiles } from '@4d/ide-extension-api'
+import {
+  type ExtensionEnvironment,
+  type ExtensionManifest,
+  readmeLocalesFromFiles,
+} from '@4d/ide-extension-api'
 import { buildExtensionRuntime } from './build-runtime'
 import { encodeExtensionPackage, isExtensionManifest } from './format'
 import { DEFAULT_PACK_OUT_PATH, expandPackOutPath, packOutPathVars } from './out-path'
@@ -50,6 +54,7 @@ type SourceManifest = {
   version?: string
   publisher?: string
   description?: string
+  environments?: ExtensionEnvironment[]
   icon?: string
   readme?: string
   main?: string
@@ -65,6 +70,18 @@ type SourceManifest = {
     /** Source entry for the React/TS runtime bundle (default `src/runtime.tsx`). */
     entry?: string
   }
+}
+
+const VALID_ENVIRONMENTS = new Set<ExtensionEnvironment>(['browser', 'desktop'])
+
+/** Missing / empty → desktop-only (safe default for legacy packs). */
+function normalizeEnvironments(raw: unknown): ExtensionEnvironment[] {
+  if (!Array.isArray(raw) || raw.length === 0) return ['desktop']
+  const resolved = raw.filter(
+    (entry): entry is ExtensionEnvironment =>
+      typeof entry === 'string' && VALID_ENVIRONMENTS.has(entry as ExtensionEnvironment)
+  )
+  return resolved.length > 0 ? [...new Set(resolved)] : ['desktop']
 }
 
 async function readJson(path: string): Promise<unknown> {
@@ -99,6 +116,7 @@ function sourceFromExtensionManifest(manifest: ExtensionManifest): SourceManifes
     version: manifest.version,
     publisher: manifest.publisher,
     description: manifest.description,
+    environments: manifest.environments,
     icon: manifest.icon,
     readme: manifest.readme,
     main: manifest.main,
@@ -289,6 +307,7 @@ export async function prepareExtensionDir(
     version: typeof raw.version === 'string' ? raw.version : '0.0.0',
     publisher: typeof raw.publisher === 'string' ? raw.publisher : 'Local',
     description: typeof raw.description === 'string' ? raw.description : undefined,
+    environments: normalizeEnvironments(raw.environments),
     icon: typeof raw.icon === 'string' ? raw.icon : undefined,
     readme,
     readmeLocales: Object.keys(readmeLocales).length > 0 ? readmeLocales : undefined,

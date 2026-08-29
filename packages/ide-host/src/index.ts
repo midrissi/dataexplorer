@@ -46,11 +46,25 @@ export { configurationStore } from './services/configuration-store'
 export { createIdeServices, type IdeServices } from './services/create-ide-services'
 export { reconcileOpenDocumentsWithDisk } from './services/document-disk-reconcile'
 export {
+  attachEditorNavigationTracking,
+  clearEditorNavigationHistory,
+  navigateEditorBack,
+  navigateEditorForward,
+  recordEditorNavigation,
+  recordTabNavigation,
+  useEditorNavigationState,
+} from './services/editor-navigation'
+export {
   inferDefaultLanguageId,
   listEditorsForFile,
   listLanguages,
   resolveEditor,
 } from './services/editor-registry'
+export {
+  extensionSupportsHostEnvironment,
+  getIdeHostEnvironment,
+  resolveExtensionEnvironments,
+} from './services/extension-environment'
 export {
   extensionHasMessage,
   registerExtensionMessages,

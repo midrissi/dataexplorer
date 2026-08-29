@@ -18,6 +18,13 @@ export const FOURD_PROJECT_FILE_ICONS: NonNullable<ExtensionManifest['contribute
       when: 'both',
     },
     {
+      pattern: '**/Sources/DatabaseMethods',
+      icon: 'database',
+      color: 'text-orange-600 dark:text-orange-400',
+      priority: 22,
+      when: 'directory',
+    },
+    {
       pattern: '**/Sources/DatabaseMethods/**',
       icon: 'database',
       color: 'text-orange-600 dark:text-orange-400',

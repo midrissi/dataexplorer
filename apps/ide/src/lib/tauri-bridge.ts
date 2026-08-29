@@ -224,7 +224,23 @@ function createWebFallbackBridge(fs: FsAdapter): NativeBridge & {
     validateTool4dPath: async (path) => path.trim().length === 0,
     readTextFile: (path) => fs.readTextFile(path),
     writeTextFile: (path, content) => fs.writeTextFile(path, content),
-    getFileUrl: async () => null,
+    getFileUrl: async (path) => {
+      if (!fs.readFileBytes) return null
+      const { mimeTypeForPath } = await import('@4d/ide-project')
+      try {
+        const bytes = await fs.readFileBytes(path)
+        if (bytes.byteLength === 0) return null
+        const copy = new Uint8Array(bytes.byteLength)
+        copy.set(bytes)
+        const blob = new Blob([copy], { type: mimeTypeForPath(path) })
+        return URL.createObjectURL(blob)
+      } catch (error) {
+        if (error instanceof Error && error.message === 'BINARY_NEEDS_REOPEN') {
+          throw error
+        }
+        return null
+      }
+    },
     openExternalUrl: async (url) => {
       window.open(url, '_blank', 'noopener,noreferrer')
     },

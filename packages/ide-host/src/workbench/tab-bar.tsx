@@ -15,11 +15,13 @@ import {
 } from '@4d/ui'
 import { Check, Columns2, FolderTree, Pin, X } from 'lucide-react'
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useConfirmCloseDirtyTabOptional } from '../hooks/use-confirm-close-dirty-tab'
 import { useIdeTranslation } from '../i18n/provider'
 import { beginEditorDrag, peekEditorDrag, subscribeEditorDragSession } from '../lib/editor-dnd'
 import { listEditorsForFile, listLanguages } from '../services/editor-registry'
 import { associationPatternForPath } from '../services/language-bindings'
 import { ExplorerFileIcon } from './explorer-file-icon'
+import { TabOverflowMenu } from './tab-overflow-menu'
 import { type EditorTab, useWorkbenchStore } from './workbench-store'
 
 export interface TabBarProps {
@@ -31,6 +33,18 @@ export interface TabBarProps {
 
 const TAB_SCROLL_CLASS =
   'flex min-w-0 flex-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+
+function editorTabChromeClass(isActive: boolean, isDragging: boolean, isDeleted: boolean): string {
+  return cn(
+    'group relative -mb-px flex h-8 shrink-0 cursor-grab select-none items-center border-r font-medium text-xs transition-[color,background-color,box-shadow] duration-150 active:cursor-grabbing',
+    'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset',
+    isActive
+      ? 'z-10 border-border/70 border-b-background bg-background text-foreground shadow-sm'
+      : 'border-border/40 text-muted-foreground hover:bg-muted/50 hover:text-foreground',
+    isDragging && 'opacity-50',
+    isDeleted && 'text-destructive/90'
+  )
+}
 
 function activateTabFromKeyboard(event: KeyboardEvent<HTMLElement>, onActivate: () => void): void {
   if (event.key === 'Enter' || event.key === ' ') {
@@ -64,12 +78,55 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
   const activeTabUri = group?.activeTabUri ?? null
   const setActiveTab = useWorkbenchStore((s) => s.setActiveTab)
   const setActiveGroup = useWorkbenchStore((s) => s.setActiveGroup)
+  const confirmTab = useWorkbenchStore((s) => s.confirmTab)
   const closeTab = useWorkbenchStore((s) => s.closeTab)
   const closeOtherTabs = useWorkbenchStore((s) => s.closeOtherTabs)
   const closeTabsToLeft = useWorkbenchStore((s) => s.closeTabsToLeft)
   const closeAllTabs = useWorkbenchStore((s) => s.closeAllTabs)
   const closeSavedTabs = useWorkbenchStore((s) => s.closeSavedTabs)
   const closeTabsToRight = useWorkbenchStore((s) => s.closeTabsToRight)
+  const confirmClose = useConfirmCloseDirtyTabOptional()
+  const requestCloseTab = confirmClose?.requestCloseTab
+  const requestCloseOtherTabs = confirmClose?.requestCloseOtherTabs
+  const requestCloseTabsToLeft = confirmClose?.requestCloseTabsToLeft
+  const requestCloseTabsToRight = confirmClose?.requestCloseTabsToRight
+  const requestCloseAllTabs = confirmClose?.requestCloseAllTabs
+
+  const doCloseTab = useCallback(
+    (uri: EditorTab['uri'], options?: { groupId?: string; force?: boolean }) => {
+      if (requestCloseTab) void requestCloseTab(uri, options)
+      else closeTab(uri, options)
+    },
+    [closeTab, requestCloseTab]
+  )
+  const doCloseOtherTabs = useCallback(
+    (uri: EditorTab['uri'], options?: { groupId?: string }) => {
+      if (requestCloseOtherTabs) void requestCloseOtherTabs(uri, options)
+      else closeOtherTabs(uri, options)
+    },
+    [closeOtherTabs, requestCloseOtherTabs]
+  )
+  const doCloseTabsToLeft = useCallback(
+    (uri: EditorTab['uri'], options?: { groupId?: string }) => {
+      if (requestCloseTabsToLeft) void requestCloseTabsToLeft(uri, options)
+      else closeTabsToLeft(uri, options)
+    },
+    [closeTabsToLeft, requestCloseTabsToLeft]
+  )
+  const doCloseTabsToRight = useCallback(
+    (uri: EditorTab['uri'], options?: { groupId?: string }) => {
+      if (requestCloseTabsToRight) void requestCloseTabsToRight(uri, options)
+      else closeTabsToRight(uri, options)
+    },
+    [closeTabsToRight, requestCloseTabsToRight]
+  )
+  const doCloseAllTabs = useCallback(
+    (options?: { groupId?: string }) => {
+      if (requestCloseAllTabs) void requestCloseAllTabs(options)
+      else closeAllTabs(options)
+    },
+    [closeAllTabs, requestCloseAllTabs]
+  )
   const togglePinTab = useWorkbenchStore((s) => s.togglePinTab)
   const pinAllTabs = useWorkbenchStore((s) => s.pinAllTabs)
   const unpinAllTabs = useWorkbenchStore((s) => s.unpinAllTabs)
@@ -94,6 +151,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
 
   const [draggedTabPath, setDraggedTabPath] = useState<string | null>(null)
   const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null)
+  const [isOverflowing, setIsOverflowing] = useState(false)
   const [contextMenuTabPath, setContextMenuTabPath] = useState<string | null>(null)
   const [contextMenuPosition, setContextMenuPosition] = useState<{ x: number; y: number } | null>(
     null
@@ -113,6 +171,18 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
       element.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
     })
   }, [activeTabUri])
+
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const update = () => {
+      setIsOverflowing(el.scrollWidth > el.clientWidth + 1)
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     return subscribeEditorDragSession(() => {
@@ -249,8 +319,8 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
 
   return (
     <>
-      <div className="flex h-8 shrink-0 border-border border-b bg-muted/20">
-        <div ref={scrollRef} className={TAB_SCROLL_CLASS} onWheel={onWheel}>
+      <div className="flex h-8 shrink-0 border-border border-b bg-muted/35">
+        <div ref={scrollRef} className={TAB_SCROLL_CLASS} onWheel={onWheel} role="tablist">
           {tabs.map((tab, index) => {
             const isActive = tab.uri.path === activeTabUri
             const isDragging = tab.uri.path === draggedTabPath
@@ -299,14 +369,16 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                             openContextMenu(tab, event.clientX, event.clientY)
                           }}
                           className={cn(
-                            'group relative -mb-px flex h-8 w-8 shrink-0 cursor-grab select-none items-center justify-center border-border/50 border-r text-xs transition-colors active:cursor-grabbing',
-                            isActive
-                              ? 'z-10 border-b-background bg-background text-foreground'
-                              : 'border-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground',
-                            isDragging && 'opacity-50',
-                            isDeleted && 'text-destructive/80'
+                            editorTabChromeClass(isActive, isDragging, Boolean(isDeleted)),
+                            'w-8 justify-center'
                           )}
                         >
+                          {isActive ? (
+                            <span
+                              className="absolute inset-x-0 top-0 h-0.5 bg-primary"
+                              aria-hidden
+                            />
+                          ) : null}
                           <ExplorerFileIcon
                             relativePath={relativePath}
                             kind="file"
@@ -370,6 +442,10 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                     if (suppressClickRef.current) return
                     setActiveTab(tab.uri, scope)
                   }}
+                  onDoubleClick={() => {
+                    if (suppressClickRef.current) return
+                    confirmTab(tab.uri, scope)
+                  }}
                   onKeyDown={(event) => {
                     activateTabFromKeyboard(event, () => setActiveTab(tab.uri, scope))
                   }}
@@ -379,20 +455,19 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                     openContextMenu(tab, event.clientX, event.clientY)
                   }}
                   className={cn(
-                    'group relative -mb-px flex h-8 max-w-[220px] shrink-0 cursor-grab items-stretch border-border/50 border-r font-medium text-xs transition-colors active:cursor-grabbing',
-                    isActive
-                      ? 'z-10 border-b-background bg-background text-foreground'
-                      : 'border-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground',
-                    isDragging && 'opacity-50',
-                    isDeleted && 'text-destructive/90'
+                    editorTabChromeClass(isActive, isDragging, Boolean(isDeleted)),
+                    'max-w-[220px] items-stretch'
                   )}
                 >
+                  {isActive ? (
+                    <span className="absolute inset-x-0 top-0 z-10 h-0.5 bg-primary" aria-hidden />
+                  ) : null}
                   <div
                     className="flex min-w-0 flex-1 items-center gap-1.5 px-2.5"
                     onPointerDown={(event) => {
                       if (event.button === 1) {
                         event.preventDefault()
-                        closeTab(tab.uri, scope)
+                        doCloseTab(tab.uri, scope)
                       }
                     }}
                   >
@@ -401,25 +476,44 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                       kind="file"
                       className={cn(isDeleted && 'opacity-60')}
                     />
-                    <span className={cn('truncate', isDeleted && 'line-through')}>{tab.label}</span>
-                    {isDirty ? (
-                      <span
-                        className="size-1.5 shrink-0 rounded-full bg-primary"
-                        title={isDeleted ? t('editor.deletedTitle') : t('workbench.modified')}
-                      />
-                    ) : null}
+                    <span
+                      className={cn(
+                        'truncate',
+                        isActive && 'font-semibold',
+                        tab.isPreview && 'italic',
+                        isDeleted && 'line-through'
+                      )}
+                    >
+                      {tab.label}
+                    </span>
                   </div>
                   <button
                     type="button"
                     data-no-dnd
-                    className="flex w-7 shrink-0 items-center justify-center opacity-0 transition-opacity hover:bg-muted/60 group-hover:opacity-100"
+                    className="relative flex w-7 shrink-0 items-center justify-center transition-colors hover:bg-muted/60"
                     aria-label={t('workbench.closeTab')}
                     onClick={(event) => {
                       event.stopPropagation()
-                      closeTab(tab.uri, scope)
+                      doCloseTab(tab.uri, scope)
                     }}
                   >
-                    <X className="size-3" />
+                    {isDirty ? (
+                      <span
+                        className="size-1.5 rounded-full bg-foreground/80 group-hover:opacity-0"
+                        title={isDeleted ? t('editor.deletedTitle') : t('workbench.modified')}
+                        aria-hidden
+                      />
+                    ) : null}
+                    <X
+                      className={cn(
+                        'size-3 transition-opacity',
+                        isDirty
+                          ? 'absolute opacity-0 group-hover:opacity-100'
+                          : isActive
+                            ? 'opacity-70 group-hover:opacity-100'
+                            : 'opacity-0 group-hover:opacity-100'
+                      )}
+                    />
                   </button>
                 </div>
               </div>
@@ -431,6 +525,19 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
             </div>
           ) : null}
         </div>
+        {isOverflowing ? (
+          <TabOverflowMenu
+            tabs={tabs}
+            activeTabUri={activeTabUri}
+            getRelativePath={(tab) => tabRelativePath(tab, rootPath, projectDir)}
+            isDirty={(tab) => Boolean(getDocument?.(tab.uri)?.isDirty ?? tab.isDirty)}
+            isDeleted={(tab) => getDocument?.(tab.uri)?.deletedFromDisk === true}
+            onSelect={(uri) => {
+              focusGroup()
+              setActiveTab(uri, scope)
+            }}
+          />
+        ) : null}
       </div>
 
       <DropdownMenu
@@ -617,7 +724,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                 <DropdownMenuItem
                   className="flex items-center gap-2"
                   onClick={() => {
-                    closeTab(contextMenuTab.uri, scope)
+                    doCloseTab(contextMenuTab.uri, scope)
                     closeContextMenu()
                   }}
                 >
@@ -627,7 +734,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
               ) : null}
               <DropdownMenuItem
                 onClick={() => {
-                  closeOtherTabs(contextMenuTab.uri, scope)
+                  doCloseOtherTabs(contextMenuTab.uri, scope)
                   closeContextMenu()
                 }}
               >
@@ -635,7 +742,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => {
-                  closeTabsToRight(contextMenuTab.uri, scope)
+                  doCloseTabsToRight(contextMenuTab.uri, scope)
                   closeContextMenu()
                 }}
               >
@@ -643,7 +750,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => {
-                  closeTabsToLeft(contextMenuTab.uri, scope)
+                  doCloseTabsToLeft(contextMenuTab.uri, scope)
                   closeContextMenu()
                 }}
               >
@@ -675,7 +782,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
               <DropdownMenuItem
                 className="text-destructive focus:text-destructive"
                 onClick={() => {
-                  closeAllTabs(scope)
+                  doCloseAllTabs(scope)
                   closeContextMenu()
                 }}
               >

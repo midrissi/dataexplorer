@@ -17,6 +17,7 @@ export interface PersistedEditorTab {
   label: string
   editorId?: string | null
   isPinned?: boolean
+  isPreview?: boolean
   isDirty?: boolean
 }
 
@@ -65,6 +66,7 @@ function toPersistedTab(tab: EditorTab): PersistedEditorTab {
     label: tab.label,
     editorId: tab.editorId ?? null,
     isPinned: tab.isPinned,
+    isPreview: tab.isPreview,
     isDirty: tab.isDirty,
   }
 }
@@ -211,6 +213,7 @@ export async function restoreProjectSession(
       label: tab.label,
       editorId: tab.editorId ?? null,
       isPinned: tab.isPinned,
+      isPreview: tab.isPreview,
       isDirty: savedDoc?.isDirty ?? tab.isDirty ?? false,
     }
     tabByPath.set(tab.path, restored)

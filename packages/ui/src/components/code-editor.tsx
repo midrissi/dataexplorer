@@ -291,26 +291,128 @@ function defineTransparentThemes(monaco: typeof Monaco, language?: string): void
 /* ------------------------------------------------------------------ */
 
 let overflowWidgetsContainer: HTMLDivElement | null = null
+let contextViewEscapePatched = false
+let contextViewEscapeObserver: MutationObserver | null = null
 
 function getOverflowWidgetsDomNode(theme: 'vs' | 'vs-dark'): HTMLDivElement | undefined {
   if (typeof document === 'undefined') return undefined
   if (!overflowWidgetsContainer) {
     overflowWidgetsContainer = document.createElement('div')
-    overflowWidgetsContainer.className = 'monaco-editor'
-    // Do not set aria-hidden: suggest/hover widgets mount here. Hiding the
-    // ancestor can blur the editor and break Up/Down suggestion navigation.
-    // pointer-events:none on the host still lets children (widgets) opt in.
+    overflowWidgetsContainer.setAttribute('data-monaco-overflow-widgets', '')
+    // Full-viewport host so find/workbench tooltips (context-view) are not clipped by
+    // editor / workbench `overflow: hidden` ancestors. pointer-events:none on the host
+    // still lets children (widgets / hovers) opt in.
     Object.assign(overflowWidgetsContainer.style, {
       position: 'fixed',
-      left: '0',
-      top: '0',
-      zIndex: '10000',
+      inset: '0',
+      width: '100%',
+      height: '100%',
+      zIndex: '100000',
       pointerEvents: 'none',
+      overflow: 'visible',
     })
     document.body.appendChild(overflowWidgetsContainer)
+    installContextViewReparentObserver()
   }
   overflowWidgetsContainer.className = `monaco-editor ${theme}`
+  void ensureMonacoContextViewsEscapeEditorOverflow()
   return overflowWidgetsContainer
+}
+
+/** Last-resort: move clipped Monaco context-views onto the body-level host. */
+function installContextViewReparentObserver(): void {
+  if (contextViewEscapeObserver || typeof MutationObserver === 'undefined') return
+  const reparent = (node: Element) => {
+    const host = overflowWidgetsContainer
+    if (!host || node.parentElement === host) return
+    if (!(node instanceof HTMLElement)) return
+    if (!node.classList.contains('context-view')) return
+    // Only lift workbench hovers / menus that would otherwise paint under editor chrome.
+    if (
+      !node.querySelector('.workbench-hover, .monaco-menu, .monaco-hover') &&
+      !node.classList.contains('monaco-menu-container')
+    ) {
+      return
+    }
+    const rect = node.getBoundingClientRect()
+    host.appendChild(node)
+    node.style.position = 'fixed'
+    node.style.top = `${rect.top}px`
+    node.style.left = `${rect.left}px`
+    node.style.right = 'auto'
+    node.style.bottom = 'auto'
+    node.style.zIndex = '100001'
+    node.style.pointerEvents = 'auto'
+  }
+  contextViewEscapeObserver = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      for (const added of mutation.addedNodes) {
+        if (!(added instanceof Element)) continue
+        if (added.classList.contains('context-view')) reparent(added)
+        added.querySelectorAll?.('.context-view').forEach(reparent)
+      }
+    }
+  })
+  contextViewEscapeObserver.observe(document.body, { childList: true, subtree: true })
+}
+
+/**
+ * Monaco finds tooltip placement against the window, but mounts context-views inside
+ * the editor (clipped by workbench `overflow: hidden`). Force every context-view onto
+ * the body-level overflow host so find-button tooltips are fully visible.
+ */
+async function ensureMonacoContextViewsEscapeEditorOverflow(): Promise<void> {
+  if (contextViewEscapePatched || typeof document === 'undefined') return
+  const host = overflowWidgetsContainer
+  if (!host) return
+  contextViewEscapePatched = true
+  try {
+    const [{ StandaloneServices }, { ILayoutService }, contextViewMod] = await Promise.all([
+      import('monaco-editor/esm/vs/editor/standalone/browser/standaloneServices.js'),
+      import('monaco-editor/esm/vs/platform/layout/browser/layoutService.js'),
+      import('monaco-editor/esm/vs/platform/contextview/browser/contextViewService.js'),
+    ])
+    const layout = StandaloneServices.get(ILayoutService) as {
+      mainContainer: HTMLElement
+      activeContainer: HTMLElement
+      getContainer: (win?: Window) => HTMLElement
+    }
+    const resolveHost = () => overflowWidgetsContainer ?? document.body
+    Object.defineProperty(layout, 'mainContainer', {
+      configurable: true,
+      get: resolveHost,
+    })
+    Object.defineProperty(layout, 'activeContainer', {
+      configurable: true,
+      get: resolveHost,
+    })
+    layout.getContainer = () => resolveHost()
+
+    const handlerProto = (
+      contextViewMod as {
+        ContextViewHandler?: {
+          prototype: {
+            showContextView: (
+              delegate: unknown,
+              container?: HTMLElement,
+              shadowRoot?: boolean
+            ) => unknown
+          }
+        }
+      }
+    ).ContextViewHandler?.prototype
+    if (handlerProto && !(handlerProto as { __4dOverflowEscape?: boolean }).__4dOverflowEscape) {
+      const original = handlerProto.showContextView
+      handlerProto.showContextView = function (delegate, _container, _shadowRoot) {
+        // Omit shadowRoot so FIXED (not ABSOLUTE-to-editor) is chosen when needed;
+        // container is the unclipped body-level host.
+        return original.call(this, delegate, resolveHost(), false)
+      }
+      ;(handlerProto as { __4dOverflowEscape?: boolean }).__4dOverflowEscape = true
+    }
+  } catch {
+    contextViewEscapePatched = false
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -907,7 +1009,9 @@ export function CodeEditor({
   }, [isWordWrap])
 
   useEffect(() => {
-    editorRef.current?.updateOptions({ minimap: { enabled: isMinimapOn } })
+    editorRef.current?.updateOptions({
+      minimap: { enabled: isMinimapOn, renderCharacters: false, scale: 1 },
+    })
   }, [isMinimapOn])
 
   /* ---- annotations → markers ---- */
@@ -1238,13 +1342,15 @@ export function CodeEditor({
       glyphMargin: false,
       folding: false,
       wordWrap: isWordWrap ? 'on' : 'off',
-      minimap: { enabled: isMinimapOn },
+      minimap: { enabled: isMinimapOn, renderCharacters: false, scale: 1 },
       tabSize: 2,
       insertSpaces: true,
       formatOnType: false,
       formatOnPaste: false,
       scrollBeyondLastLine: false,
       renderLineHighlight: highlightActiveLine ? 'line' : 'none',
+      // Float over code instead of pushing a top view-zone (VS Code default docks it).
+      find: { addExtraSpaceOnTop: false },
       // Avoid the thin dark overview-ruler gutter on the far right.
       overviewRulerLanes: showOverviewRuler ? 2 : 0,
       overviewRulerBorder: false,
@@ -1425,6 +1531,7 @@ export function CodeEditor({
             registerSchemaProvider(schemaRef.current)
             installMonacoContextMenuPasteFix(editor)
             installMonacoCommandPaletteBridge(editor, monaco, dispatchCodeEditorCommandPalette)
+            void ensureMonacoContextViewsEscapeEditorOverflow()
             // Alt+Space triggers the autocomplete/suggest widget (in addition
             // to Monaco's default Ctrl/Cmd+Space, which some OSes intercept).
             editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.Space, () => {

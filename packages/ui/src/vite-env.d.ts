@@ -5,3 +5,20 @@ declare module '*?worker' {
   }
   export default workerConstructor
 }
+
+declare module 'monaco-editor/esm/vs/editor/standalone/browser/standaloneServices.js' {
+  export const StandaloneServices: { get: (id: unknown) => unknown }
+}
+
+declare module 'monaco-editor/esm/vs/platform/layout/browser/layoutService.js' {
+  export const ILayoutService: unknown
+}
+
+declare module 'monaco-editor/esm/vs/platform/contextview/browser/contextViewService.js' {
+  export const ContextViewHandler: {
+    prototype: {
+      showContextView: (delegate: unknown, container?: HTMLElement, shadowRoot?: boolean) => unknown
+    }
+  }
+  export const ContextViewService: unknown
+}

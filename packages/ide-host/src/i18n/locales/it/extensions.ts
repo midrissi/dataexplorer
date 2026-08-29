@@ -7,4 +7,10 @@ export const extensions: Record<string, string> = {
   'extensions.chip.languages': '{count} linguaggi',
   'extensions.chip.lsp': '{count} LSP',
   'extensions.chip.settings': '{count} impostazioni',
+  'extensions.desktopOnly': 'Solo desktop',
+  'extensions.browserOnly': 'Solo browser',
+  'extensions.unsupportedHost': 'Non disponibile qui',
+  'extensions.unsupportedHostHint':
+    'Questa estensione non supporta l’ambiente IDE attuale e non può essere attivata.',
+  'extensions.environments': 'Ambienti',
 }

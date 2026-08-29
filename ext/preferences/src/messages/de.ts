@@ -10,4 +10,7 @@ export const de: Record<string, string> = {
   'settings.generalDescription': 'Editorverhalten und Dateizuordnungen',
   'settings.output': 'Ausgabe',
   'settings.outputDescription': 'Protokollausführlichkeit der Erweiterungen',
+  'config.enablePreview': 'Vorschau-Editoren',
+  'config.enablePreview.description':
+    'Dateien aus dem Explorer als Vorschau öffnen (Einfachklick); Doppelklick behält den Tab',
 }

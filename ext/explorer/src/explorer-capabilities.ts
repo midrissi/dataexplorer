@@ -132,8 +132,11 @@ export function getExplorerCapabilities(input: {
   kind: 'file' | 'directory'
   projectDir: string
   sourcesPath: string | null
+  /** When false, the path is a virtual placeholder that does not exist yet. */
+  exists?: boolean
 }): ExplorerItemCapabilities {
   const { path, kind, projectDir, sourcesPath } = input
+  const missing = input.exists === false
   const name = baseName(path)
   const fromProject = relativeTo(projectDir, path)
   const packageRoot = databaseRootFromProjectDir(projectDir)
@@ -152,20 +155,20 @@ export function getExplorerCapabilities(input: {
     (kind === 'directory' &&
       (normalize(path) === normalize(projectDir) || normalize(path) === packageRoot))
 
-  const canCreate = createKindsForZone(createZone)
+  const canCreate = missing ? [] : createKindsForZone(createZone)
   const canPaste = canCreate.length > 0
 
   return {
     zone: createZone,
     canCreate,
     canOpen: kind === 'file',
-    canOpenWith: kind === 'file',
-    canCut: !protectedNode,
-    canCopy: true,
+    canOpenWith: kind === 'file' && !missing,
+    canCut: !protectedNode && !missing,
+    canCopy: !missing,
     canPaste,
-    canRename: !protectedNode,
-    canDelete: !protectedNode,
-    canReveal: true,
+    canRename: !protectedNode && !missing,
+    canDelete: !protectedNode && !missing,
+    canReveal: !missing,
   }
 }
 

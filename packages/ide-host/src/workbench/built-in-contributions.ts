@@ -23,6 +23,7 @@ export const BUILTIN_EXTENSION_MANIFEST: ExtensionManifest = {
   description: 'meta.description',
   version: '0.1.0',
   publisher: '4D',
+  environments: ['browser', 'desktop'],
   icon: 'layout-template',
   ...docs,
   messages: workbenchMessages,

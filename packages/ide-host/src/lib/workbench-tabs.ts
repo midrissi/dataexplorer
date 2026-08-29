@@ -12,9 +12,62 @@ export function updateTabActivationOrder(order: string[], activePath: string): s
   return [activePath, ...order.filter((path) => path !== activePath)]
 }
 
-export function insertTabAfterPinned(tabs: EditorTab[], tab: EditorTab): EditorTab[] {
+/**
+ * Insert a tab to the right of the active tab.
+ * Unpinned tabs stay after the pinned section; pinned tabs stay within it.
+ */
+export function insertTabBesideActive(
+  tabs: EditorTab[],
+  tab: EditorTab,
+  activeTabUri: string | null
+): EditorTab[] {
   const pinnedCount = countPinnedTabs(tabs)
-  return [...tabs.slice(0, pinnedCount), tab, ...tabs.slice(pinnedCount)]
+  let insertAt = tabs.length
+
+  if (activeTabUri) {
+    const activeIndex = tabs.findIndex((item) => item.uri.path === activeTabUri)
+    if (activeIndex >= 0) insertAt = activeIndex + 1
+  }
+
+  if (tab.isPinned) {
+    insertAt = Math.min(insertAt, pinnedCount)
+  } else {
+    insertAt = Math.max(insertAt, pinnedCount)
+  }
+
+  return [...tabs.slice(0, insertAt), tab, ...tabs.slice(insertAt)]
+}
+
+/**
+ * Open a preview tab: replace the group's existing preview, or insert beside active.
+ * Returns the path that was replaced (caller may drop it from MRU), if any.
+ */
+export function openPreviewTabInList(
+  tabs: EditorTab[],
+  tab: EditorTab,
+  activeTabUri: string | null
+): { tabs: EditorTab[]; replacedPath: string | null } {
+  const previewIndex = tabs.findIndex((item) => item.isPreview)
+  if (previewIndex < 0) {
+    return {
+      tabs: insertTabBesideActive(tabs, { ...tab, isPreview: true }, activeTabUri),
+      replacedPath: null,
+    }
+  }
+
+  const previous = tabs[previewIndex]
+  const next = tabs.slice()
+  next[previewIndex] = { ...tab, isPreview: true, isPinned: false }
+  return {
+    tabs: next,
+    replacedPath: previous && previous.uri.path !== tab.uri.path ? previous.uri.path : null,
+  }
+}
+
+export function confirmPreviewTabInList(tabs: EditorTab[], path: string): EditorTab[] {
+  return tabs.map((tab) =>
+    tab.uri.path === path && tab.isPreview ? { ...tab, isPreview: false } : tab
+  )
 }
 
 export function resolveActiveTabAfterClose(options: {
@@ -60,7 +113,7 @@ export function pinTabAtIndex(tabs: EditorTab[], tabIndex: number): EditorTab[] 
   const tab = tabs[tabIndex]
   if (!tab || tab.isPinned) return tabs
 
-  const pinnedTab: EditorTab = { ...tab, isPinned: true }
+  const pinnedTab: EditorTab = { ...tab, isPinned: true, isPreview: false }
   const otherTabs = tabs.filter((_, index) => index !== tabIndex)
   const pinnedCount = countPinnedTabs(otherTabs)
   return [...otherTabs.slice(0, pinnedCount), pinnedTab, ...otherTabs.slice(pinnedCount)]

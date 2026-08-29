@@ -197,6 +197,9 @@ export function createExtensionContext(
           emitDoc(doc)
         }
       },
+      closeMatchingPath: (path) => {
+        documentManager.closeMatchingPath(path)
+      },
     },
     project: {
       getInfo: () => projectManager.getInfo(),

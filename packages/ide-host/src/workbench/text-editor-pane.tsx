@@ -1,7 +1,8 @@
 import { type EditorPaneProps, monacoModelUri } from '@4d/ide-extension-api'
 import { shouldTreatAsBinary } from '@4d/ide-project'
 import { CodeEditor, type CodeEditorInstance } from '@4d/ui/code-editor'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { attachEditorNavigationTracking } from '../services/editor-navigation'
 import { BinaryFileNotice } from './binary-file-notice'
 import { useWorkbenchStore } from './workbench-store'
 
@@ -21,6 +22,24 @@ export function TextEditorPane({
   const [editor, setEditor] = useState<CodeEditorInstance | null>(null)
   const addons = useWorkbenchStore((s) => s.textEditorAddons)
   const hasConflictMarkers = document.content.includes('<<<<<<<')
+  const navDisposeRef = useRef<(() => void) | null>(null)
+
+  const handleMount = useCallback(
+    (instance: CodeEditorInstance) => {
+      navDisposeRef.current?.()
+      navDisposeRef.current = attachEditorNavigationTracking(instance, document.uri.path)
+      setEditor(instance)
+    },
+    [document.uri.path]
+  )
+
+  useEffect(
+    () => () => {
+      navDisposeRef.current?.()
+      navDisposeRef.current = null
+    },
+    []
+  )
 
   if (binary) {
     return (
@@ -40,7 +59,7 @@ export function TextEditorPane({
           showLineNumbers
           height="100%"
           overviewRuler={hasConflictMarkers}
-          onMount={setEditor}
+          onMount={handleMount}
         />
       </div>
       {[...addons.entries()].map(([id, Addon]) => (
