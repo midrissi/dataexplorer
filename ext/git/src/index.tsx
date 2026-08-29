@@ -3,11 +3,11 @@ import { configurationStore, useWorkbenchStore } from '@4d/ide-host'
 import { GitDiffEditorPane } from './diff-editor-pane'
 import { createGitFileDecorationProvider } from './git-file-decorations'
 import {
+  disposeGitService,
   getAutofetchMs,
   getGitPath,
   getGitService,
   initGitService,
-  disposeGitService,
   reportGitError,
   setGitErrorHandler,
 } from './git-runtime'
