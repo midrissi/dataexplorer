@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'bun:test'
-import { targetFromOrbitNode } from './orbit-target'
 import {
   countOrbitKinds,
   isOrbitEntityLinked,
@@ -7,6 +6,7 @@ import {
   orbitEntityStatus,
   orbitStatusBadge,
 } from './orbit-status'
+import { targetFromOrbitNode } from './orbit-target'
 import type { OrbitLaidOutNode, OrbitRing } from './types'
 
 const entityLinked: OrbitRing = {

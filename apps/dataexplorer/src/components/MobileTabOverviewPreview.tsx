@@ -5,9 +5,9 @@ import type { TabOverviewDetails } from '~/lib/tab-overview-details'
 import {
   isAssistantMetadataTab,
   isDataclassTab,
+  isEntityOrbitTab,
   isEnvironmentsTab,
   isFlowsTab,
-  isEntityOrbitTab,
   isGraphTab,
   isHomeTab,
   isHttpClientTab,

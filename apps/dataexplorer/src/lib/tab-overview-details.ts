@@ -3,8 +3,8 @@ import { formatCount } from '~/lib/utils'
 import {
   isAssistantMetadataTab,
   isDataclassTab,
-  isEnvironmentsTab,
   isEntityOrbitTab,
+  isEnvironmentsTab,
   isGraphTab,
   isHomeTab,
   isHttpClientTab,
