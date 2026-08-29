@@ -31,16 +31,15 @@ export function EntityOrbitKindFilters({
               size="sm"
               variant={showEntity ? 'secondary' : 'ghost'}
               aria-pressed={showEntity}
-              className={cn(
-                'h-7 rounded-md px-2 text-xs',
-                !showEntity && 'text-muted-foreground'
-              )}
+              className={cn('h-7 rounded-md px-2 text-xs', !showEntity && 'text-muted-foreground')}
               onClick={() => onShowEntityChange(!showEntity)}
             >
               {t('entityOrbit.entityCount', { count: entityCount })}
             </Button>
           </TooltipTrigger>
-          <TooltipContent className="max-w-56 text-xs">{t('entityOrbit.filterEntityHint')}</TooltipContent>
+          <TooltipContent className="max-w-56 text-xs">
+            {t('entityOrbit.filterEntityHint')}
+          </TooltipContent>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger asChild>

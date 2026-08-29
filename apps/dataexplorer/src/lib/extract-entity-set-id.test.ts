@@ -16,7 +16,6 @@ describe('extractEntitySetId', () => {
     expect(extractEntitySetId('   ')).toBeUndefined()
     expect(extractEntitySetId(null)).toBeUndefined()
   })
-
 })
 
 describe('resolveOrbitEntitySetId', () => {

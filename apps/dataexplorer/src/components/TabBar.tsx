@@ -57,9 +57,9 @@ import {
 import {
   isAssistantMetadataTab,
   isDataclassTab,
+  isEntityOrbitTab,
   isEnvironmentsTab,
   isFlowsTab,
-  isEntityOrbitTab,
   isGraphTab,
   isHomeTab,
   isHttpClientTab,

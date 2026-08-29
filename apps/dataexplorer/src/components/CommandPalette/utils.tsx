@@ -20,9 +20,9 @@ import { methodExecutorTabLabel } from '~/components/MethodExecutor/method-list-
 import {
   isAssistantMetadataTab,
   isDataclassTab,
+  isEntityOrbitTab,
   isEnvironmentsTab,
   isFlowsTab,
-  isEntityOrbitTab,
   isGraphTab,
   isHomeTab,
   isHttpClientTab,
