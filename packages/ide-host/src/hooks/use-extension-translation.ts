@@ -11,10 +11,8 @@ import {
 export function useExtensionTranslation(extensionId: string) {
   const { locale } = useIdeTranslation()
   return useCallback(
-    (key: string, params?: Record<string, string>) => {
-      void locale
-      return translateExtensionMessage(extensionId, key, params)
-    },
+    (key: string, params?: Record<string, string>) =>
+      translateExtensionMessage(extensionId, key, params, locale),
     [locale, extensionId]
   )
 }
@@ -22,10 +20,11 @@ export function useExtensionTranslation(extensionId: string) {
 /** Display name, description, and README for an Extension Manager entry. */
 export function useLocalizedExtension(entry: ExtensionCatalogEntry) {
   const { locale } = useIdeTranslation()
-  void locale
   return {
-    displayName: resolveExtensionText(entry.id, entry.displayName),
-    description: entry.description ? resolveExtensionText(entry.id, entry.description) : undefined,
-    readme: resolveExtensionReadme(entry),
+    displayName: resolveExtensionText(entry.id, entry.displayName, undefined, locale),
+    description: entry.description
+      ? resolveExtensionText(entry.id, entry.description, undefined, locale)
+      : undefined,
+    readme: resolveExtensionReadme(entry, locale),
   }
 }

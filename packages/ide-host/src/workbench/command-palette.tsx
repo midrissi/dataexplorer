@@ -172,19 +172,20 @@ export function CommandPalette({
     return () => window.removeEventListener('resize', updateAnchor)
   }, [open, updateAnchor])
 
-  const extensionCommands = useMemo<PaletteCommand[]>(() => {
-    void locale
-    return manifests.flatMap((manifest) =>
-      (manifest.contributes.commands ?? []).map((cmd) => ({
-        id: cmd.id,
-        title: translateExtensionMessage(manifest.id, cmd.title),
-        category: cmd.category
-          ? translateExtensionMessage(manifest.id, cmd.category)
-          : translateExtensionMessage(manifest.id, manifest.displayName),
-        run: () => void executeCommand(cmd.id),
-      }))
-    )
-  }, [manifests, executeCommand, locale])
+  const extensionCommands = useMemo<PaletteCommand[]>(
+    () =>
+      manifests.flatMap((manifest) =>
+        (manifest.contributes.commands ?? []).map((cmd) => ({
+          id: cmd.id,
+          title: translateExtensionMessage(manifest.id, cmd.title, undefined, locale),
+          category: cmd.category
+            ? translateExtensionMessage(manifest.id, cmd.category, undefined, locale)
+            : translateExtensionMessage(manifest.id, manifest.displayName, undefined, locale),
+          run: () => void executeCommand(cmd.id),
+        }))
+      ),
+    [manifests, executeCommand, locale]
+  )
 
   const allCommands = useMemo(
     () => [...extraCommands, ...extensionCommands].filter((cmd) => cmd.when?.() ?? true),
@@ -193,16 +194,17 @@ export function CommandPalette({
 
   const languages = useMemo(() => listLanguages(manifests), [manifests])
 
-  const sidebarViewEntries = useMemo(() => {
-    void locale
-    return manifests.flatMap((m) =>
-      (m.contributes.views?.sidebar ?? []).map((view) => ({
-        ...view,
-        extensionId: m.id,
-        title: translateExtensionMessage(m.id, view.title),
-      }))
-    )
-  }, [manifests, locale])
+  const sidebarViewEntries = useMemo(
+    () =>
+      manifests.flatMap((m) =>
+        (m.contributes.views?.sidebar ?? []).map((view) => ({
+          ...view,
+          extensionId: m.id,
+          title: translateExtensionMessage(m.id, view.title, undefined, locale),
+        }))
+      ),
+    [manifests, locale]
+  )
 
   const contributedPaletteModes = useMemo(
     () =>

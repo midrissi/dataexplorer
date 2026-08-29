@@ -69,7 +69,7 @@ export function PanelArea() {
           </button>
         ))}
       </div>
-      <div className="min-h-0 flex-1">
+      <div className="min-h-0 flex-1 overflow-hidden">
         <View project={project} />
       </div>
     </section>

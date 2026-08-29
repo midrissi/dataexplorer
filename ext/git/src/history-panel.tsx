@@ -108,7 +108,7 @@ function GitHistoryPanelBody({
   }
 
   return (
-    <div className="flex h-full min-h-0">
+    <div className="flex h-full min-h-0 overflow-hidden">
       <div className="flex min-w-0 flex-1 flex-col border-border border-r">
         <div className="flex shrink-0 items-center justify-between gap-2 border-border border-b bg-muted/10 px-2.5 py-1.5">
           <div className="flex min-w-0 items-center gap-2">
@@ -169,7 +169,7 @@ function GitHistoryPanelBody({
         </ScrollArea>
       </div>
 
-      <div className="flex w-[min(24rem,42%)] shrink-0 flex-col bg-background">
+      <div className="flex h-full min-h-0 w-[min(24rem,42%)] shrink-0 flex-col overflow-hidden bg-background">
         <HistoryDetailPane
           commit={selectedCommit}
           files={files}

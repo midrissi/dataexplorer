@@ -52,11 +52,11 @@ export function HistoryDetailPane({
   }
 
   return (
-    <div
+    <ScrollArea
       key={commit.hash}
-      className="fade-in-0 slide-in-from-right-1 flex h-full min-h-0 animate-in flex-col duration-200"
+      className="fade-in-0 slide-in-from-right-1 h-full min-h-0 animate-in duration-200"
     >
-      <div className="shrink-0 space-y-3 border-border border-b p-3">
+      <div className="space-y-3 border-border border-b p-3">
         <HistoryDetailHeader
           commit={commit}
           stats={stats}
@@ -71,40 +71,36 @@ export function HistoryDetailPane({
         />
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col">
-        <div className="flex shrink-0 items-center gap-2 border-border/60 border-b px-3 py-1.5">
-          <Files className="size-3 text-muted-foreground" aria-hidden />
-          <span className="font-semibold text-[10px] text-muted-foreground uppercase tracking-wider">
-            {t('ui.files')}
-          </span>
-          <span
-            className={cn(
-              'ml-auto inline-flex min-w-5 items-center justify-center rounded-full',
-              'bg-muted px-1.5 py-px font-mono text-[10px] text-muted-foreground tabular-nums'
-            )}
-          >
-            {files.length}
-          </span>
-        </div>
-
-        <ScrollArea className="min-h-0 flex-1">
-          <div className="space-y-px px-1.5 py-1.5">
-            {files.length === 0 ? (
-              <p className="px-2 py-6 text-center text-[11px] text-muted-foreground">
-                No files in this commit
-              </p>
-            ) : (
-              files.map((file) => (
-                <HistoryDetailFileRow
-                  key={`${file.statusLetter}:${file.path}`}
-                  file={file}
-                  onOpen={() => onOpenFile(file.path)}
-                />
-              ))
-            )}
-          </div>
-        </ScrollArea>
+      <div className="flex items-center gap-2 border-border/60 border-b px-3 py-1.5">
+        <Files className="size-3 text-muted-foreground" aria-hidden />
+        <span className="font-semibold text-[10px] text-muted-foreground uppercase tracking-wider">
+          {t('ui.files')}
+        </span>
+        <span
+          className={cn(
+            'ml-auto inline-flex min-w-5 items-center justify-center rounded-full',
+            'bg-muted px-1.5 py-px font-mono text-[10px] text-muted-foreground tabular-nums'
+          )}
+        >
+          {files.length}
+        </span>
       </div>
-    </div>
+
+      <div className="space-y-px px-1.5 py-1.5">
+        {files.length === 0 ? (
+          <p className="px-2 py-6 text-center text-[11px] text-muted-foreground">
+            No files in this commit
+          </p>
+        ) : (
+          files.map((file) => (
+            <HistoryDetailFileRow
+              key={`${file.statusLetter}:${file.path}`}
+              file={file}
+              onOpen={() => onOpenFile(file.path)}
+            />
+          ))
+        )}
+      </div>
+    </ScrollArea>
   )
 }
