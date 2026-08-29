@@ -13,6 +13,9 @@ import {
 } from './services/extension-environment'
 import { setManifestMessages, translateExtensionMessage } from './services/extension-i18n'
 import {
+  topoSortExtensions,
+} from './services/extension-dependencies'
+import {
   getUnpackedFolderPath,
   isExtensionEnabled,
   loadUserExtensions,
@@ -141,19 +144,72 @@ export class ExtensionHost {
       fileIconRegistry.registerManifest(pkg)
     }
 
-    for (const ext of enabledCodeExtensions) {
-      if (this.disposed) return services
+    type Activatable = {
+      id: string
+      extensionDependencies?: string[]
+      hostSupported: boolean
+      enabled: boolean
+      kind: 'code' | 'user'
+      loaded?: LoadedExtension
+      userPkg?: (typeof enabledUserPackages)[number]
+    }
+
+    const activationNodes: Activatable[] = [
+      ...allCodeExtensions.map((ext) => {
+        const hostSupported = extensionSupportsHostEnvironment(ext.manifest, hostEnvironment)
+        const enabled =
+          REQUIRED_EXTENSION_IDS.has(ext.manifest.id) || isExtensionEnabled(ext.manifest.id)
+        return {
+          id: ext.manifest.id,
+          extensionDependencies: ext.manifest.extensionDependencies,
+          hostSupported,
+          enabled: hostSupported && enabled,
+          kind: 'code' as const,
+          loaded: ext,
+        }
+      }),
+      ...userPackages.map((pkg) => {
+        const hostSupported = extensionSupportsHostEnvironment(pkg, hostEnvironment)
+        return {
+          id: pkg.id,
+          extensionDependencies: pkg.extensionDependencies,
+          hostSupported,
+          enabled: hostSupported && isExtensionEnabled(pkg.id),
+          kind: 'user' as const,
+          userPkg: pkg,
+        }
+      }),
+    ]
+
+    const sorted = topoSortExtensions(activationNodes)
+
+    for (const id of sorted.cycleIds) {
+      console.error(`[extensions] dependency cycle involving ${id}; skipping activation`)
+      useWorkbenchStore.getState().setToast({
+        type: 'error',
+        message: t('extensions.dependencyCycle', { id }),
+      })
+    }
+    for (const id of sorted.blockedIds) {
+      console.warn(`[extensions] blocked by unmet dependency: ${id}`)
+      useWorkbenchStore.getState().setToast({
+        type: 'error',
+        message: t('extensions.dependencyBlocked', { id }),
+      })
+    }
+
+    const activateLoaded = async (loaded: LoadedExtension) => {
       const ctx = createExtensionContext(
         services,
         this.bridge,
-        ext.manifest,
+        loaded.manifest,
         useWorkbenchStore,
         lspRegistry
       )
       try {
-        await ext.activate(ctx)
+        await loaded.activate(ctx)
       } catch (error) {
-        console.error(`[extensions] failed to activate ${ext.manifest.id}:`, error)
+        console.error(`[extensions] failed to activate ${loaded.manifest.id}:`, error)
         for (const sub of ctx.subscriptions) {
           try {
             sub.dispose()
@@ -164,22 +220,27 @@ export class ExtensionHost {
         useWorkbenchStore.getState().setToast({
           type: 'error',
           message: t('extensions.activateFailed', {
-            name: translateExtensionMessage(ext.manifest.id, ext.manifest.displayName),
+            name: translateExtensionMessage(loaded.manifest.id, loaded.manifest.displayName),
           }),
         })
-        continue
+        return
       }
-      if (this.disposed) return services
-      this.activated.set(ext.manifest.id, ext)
+      if (this.disposed) return
+      this.activated.set(loaded.manifest.id, loaded)
       for (const sub of ctx.subscriptions) {
         this.disposables.add(sub)
       }
-      this.disposables.add(toDisposable(() => ext.deactivate?.()))
+      this.disposables.add(toDisposable(() => loaded.deactivate?.()))
     }
-    if (this.disposed) return services
 
-    for (const pkg of enabledUserPackages) {
+    for (const node of sorted.order) {
       if (this.disposed) return services
+      if (node.kind === 'code' && node.loaded) {
+        await activateLoaded(node.loaded)
+        continue
+      }
+      const pkg = node.userPkg
+      if (!pkg) continue
       let runtime: ReturnType<typeof loadUserExtensionMain> = null
       try {
         runtime = loadUserExtensionMain(pkg.files, pkg.main)
@@ -188,49 +249,25 @@ export class ExtensionHost {
         continue
       }
       if (!runtime) continue
-
-      const loaded: LoadedExtension = {
+      await activateLoaded({
         manifest: pkg,
         activate: runtime.activate,
         deactivate: runtime.deactivate,
         builtin: false,
-      }
-      const ctx = createExtensionContext(services, this.bridge, pkg, useWorkbenchStore, lspRegistry)
-      try {
-        await loaded.activate(ctx)
-      } catch (error) {
-        console.error(`[extensions] failed to activate ${pkg.id}:`, error)
-        for (const sub of ctx.subscriptions) {
-          try {
-            sub.dispose()
-          } catch {
-            /* ignore dispose errors from a broken activate */
-          }
-        }
-        useWorkbenchStore.getState().setToast({
-          type: 'error',
-          message: t('extensions.activateFailed', {
-            name: translateExtensionMessage(pkg.id, pkg.displayName),
-          }),
-        })
-        continue
-      }
-      if (this.disposed) return services
-      this.activated.set(pkg.id, loaded)
-      for (const sub of ctx.subscriptions) {
-        this.disposables.add(sub)
-      }
-      this.disposables.add(toDisposable(() => loaded.deactivate?.()))
+      })
     }
     if (this.disposed) return services
 
+    const activatedManifests = sorted.order
+      .map((node) => {
+        if (node.kind === 'code') return node.loaded?.manifest ?? null
+        return node.userPkg ?? null
+      })
+      .filter((m): m is NonNullable<typeof m> => m != null)
+
     useWorkbenchStore
       .getState()
-      .registerExtensions([
-        BUILTIN_EXTENSION_MANIFEST,
-        ...enabledCodeExtensions.map((e) => e.manifest),
-        ...enabledUserPackages,
-      ])
+      .registerExtensions([BUILTIN_EXTENSION_MANIFEST, ...activatedManifests])
 
     setExtensionCatalog([
       toCatalogEntry(BUILTIN_EXTENSION_MANIFEST, {

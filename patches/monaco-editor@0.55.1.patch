@@ -93,3 +93,50 @@ index 1a8db88ee15a4c23c648f22bb6ae45af3a1f096d..9475ee608914eebfd80f99f572dea511
              }
              return true;
          }
+diff --git a/esm/vs/platform/clipboard/browser/clipboardService.js b/esm/vs/platform/clipboard/browser/clipboardService.js
+index 63add80ad8f0d082d345698e7eeffe900a8dee4c..9f80383e0582f1b8f0c1bec947f472cd3e04241d 100644
+--- a/esm/vs/platform/clipboard/browser/clipboardService.js
++++ b/esm/vs/platform/clipboard/browser/clipboardService.js
+@@ -1,4 +1,4 @@
+-import { isSafari, isWebkitWebView } from '../../../base/browser/browser.js';
++import { isSafari } from '../../../base/browser/browser.js';
+ import { onDidRegisterWindow, addDisposableListener, getActiveWindow, getActiveDocument, $, isHTMLElement } from '../../../base/browser/dom.js';
+ import { mainWindow } from '../../../base/browser/window.js';
+ import { DeferredPromise } from '../../../base/common/async.js';
+@@ -39,7 +39,12 @@ let BrowserClipboardService = class BrowserClipboardService extends Disposable {
+         this.findText = ''; // unsupported in web (only in-memory)
+         this.resources = []; // unsupported in web (only in-memory)
+         this.resourcesStateHash = undefined;
+-        if (isSafari || isWebkitWebView) {
++        // Safari needs the gesture-bound ClipboardItem workaround. WKWebView
++        // (e.g. Tauri on macOS) is also WebKit but rejects the eager
++        // clipboard.write() on click/keydown with NotAllowedError and cancels
++        // pending writes → noisy ERR + "Canceled" rejections. Prefer writeText
++        // + execCommand fallback there.
++        if (isSafari) {
+             this.installWebKitWriteTextWorkaround();
+         }
+         // Keep track of copy operations to reset our set of
+@@ -115,7 +120,10 @@ let BrowserClipboardService = class BrowserClipboardService extends Disposable {
+             return await getActiveWindow().navigator.clipboard.writeText(text);
+         }
+         catch (error) {
+-            console.error(error);
++            // NotAllowedError is expected without a user gesture; fall back below.
++            if (!(error instanceof Error) || error.name !== 'NotAllowedError') {
++                console.error(error);
++            }
+         }
+         // Fallback to textarea and execCommand solution
+         this.fallbackWriteText(text);
+@@ -154,7 +162,9 @@ let BrowserClipboardService = class BrowserClipboardService extends Disposable {
+             return readText;
+         }
+         catch (error) {
+-            console.error(error);
++            if (!(error instanceof Error) || error.name !== 'NotAllowedError') {
++                console.error(error);
++            }
+         }
+         return '';
+     }

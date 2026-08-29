@@ -58,6 +58,12 @@ export interface ExtensionManifest {
    * Contribution fields may be keys into this catalog; missing keys keep the literal.
    */
   messages?: ExtensionMessageCatalog
+  /**
+   * Other extension ids that must activate before this one (VS Code–style).
+   * Host-supported deps must be enabled; deps that do not support the current
+   * host environment are soft-skipped (dependent may still activate).
+   */
+  extensionDependencies?: string[]
   contributes: ExtensionContributes
 }
 

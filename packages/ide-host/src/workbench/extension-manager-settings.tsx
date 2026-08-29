@@ -17,6 +17,10 @@ import {
   setExtensionCatalog,
   toCatalogEntry,
 } from '../services/extension-catalog'
+import {
+  collectDependentsToDisable,
+  collectDepsToEnable,
+} from '../services/extension-dependencies'
 import { resolveExtensionText } from '../services/extension-i18n'
 import {
   clearUnpackedExtension,
@@ -88,11 +92,52 @@ export function ExtensionManagerSettings() {
 
   const onToggle = (entry: ExtensionCatalogEntry, enabled: boolean) => {
     if (entry.required || !entry.hostSupported) return
-    if (!setExtensionEnabled(entry.id, enabled)) return
-    setExtensionCatalog(
-      getExtensionCatalog().map((item) => (item.id === entry.id ? { ...item, enabled } : item))
-    )
-    markReload()
+    void (async () => {
+      const depNodes = getExtensionCatalog().map((item) => ({
+        id: item.id,
+        extensionDependencies: item.extensionDependencies,
+        hostSupported: item.hostSupported,
+        enabled: item.enabled,
+      }))
+
+      let idsToFlip = [entry.id]
+      if (enabled) {
+        idsToFlip = [...collectDepsToEnable(depNodes, entry.id), entry.id]
+      } else {
+        const dependents = collectDependentsToDisable(depNodes, entry.id)
+        if (dependents.length > 0) {
+          const names = dependents
+            .map((id) => {
+              const dep = getExtensionCatalog().find((item) => item.id === id)
+              return dep ? resolveExtensionText(dep.id, dep.displayName) : id
+            })
+            .join(', ')
+          const ok = await confirm({
+            title: t('extensions.disableDependentsTitle'),
+            description: t('extensions.disableDependentsDescription', {
+              name: resolveExtensionText(entry.id, entry.displayName),
+              dependents: names,
+            }),
+            confirmText: t('extensions.disable'),
+            cancelText: t('explorer.cancel'),
+            variant: 'destructive',
+          })
+          if (!ok) return
+          idsToFlip = [entry.id, ...dependents]
+        }
+      }
+
+      for (const id of idsToFlip) {
+        if (!setExtensionEnabled(id, enabled)) return
+      }
+      const flipSet = new Set(idsToFlip)
+      setExtensionCatalog(
+        getExtensionCatalog().map((item) =>
+          flipSet.has(item.id) ? { ...item, enabled } : item
+        )
+      )
+      markReload()
+    })()
   }
 
   const onUninstall = (entry: ExtensionCatalogEntry) => {

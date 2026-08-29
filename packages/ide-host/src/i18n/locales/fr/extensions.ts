@@ -88,4 +88,12 @@ export const extensions: Record<string, string> = {
   'extensions.unsupportedHostHint':
     'Cette extension ne prend pas en charge l’environnement IDE actuel et ne peut pas être activée.',
   'extensions.environments': 'Environnements',
+  'extensions.dependsOn': 'Dépend de',
+  'extensions.dependencyCycle':
+    'L’extension « {id} » est dans un cycle de dépendances et n’a pas été activée.',
+  'extensions.dependencyBlocked':
+    'L’extension « {id} » n’a pas été activée car une dépendance requise est absente ou désactivée.',
+  'extensions.disableDependentsTitle': 'Désactiver les extensions dépendantes ?',
+  'extensions.disableDependentsDescription':
+    'Désactiver « {name} » désactivera aussi : {dependents}. Rechargez l’IDE pour appliquer.',
 }

@@ -23,6 +23,7 @@ export const contributes: ExtensionManifest = {
   publisher: '4D',
   environments: ['browser', 'desktop'],
   icon: 'code-2',
+  extensionDependencies: ['4d.lsp'],
   ...docs,
   messages: methodMessages,
   contributes: {
