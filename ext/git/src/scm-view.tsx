@@ -10,16 +10,16 @@ import { ScmChangeRow } from './scm-change-row'
 import { ScmChangeSection, ScmSectionAction } from './scm-change-section'
 import { ScmCommitBox } from './scm-commit-box'
 import { ScmCleanState, ScmNoRepoState } from './scm-empty-state'
+import { useGitT } from './use-git-t'
 
 export function GitScmView(_props: ViewPaneProps) {
+  const t = useGitT()
   const service = tryGetGitService()
   if (!service) {
     return (
       <div className="flex h-full flex-col items-start justify-center gap-2 p-4" role="status">
-        <p className="text-[11px] text-muted-foreground">Git is starting…</p>
-        <p className="text-[10px] text-muted-foreground/80">
-          If this persists, reload the IDE to re-activate the Git extension.
-        </p>
+        <p className="text-[11px] text-muted-foreground">{t('ui.starting')}</p>
+        <p className="text-[10px] text-muted-foreground/80">{t('ui.startingHint')}</p>
         <Button
           type="button"
           size="sm"
@@ -27,7 +27,7 @@ export function GitScmView(_props: ViewPaneProps) {
           className="h-7 text-[11px]"
           onClick={() => void useWorkbenchStore.getState().executeCommand('workbench.reload')}
         >
-          Reload IDE
+          {t('ui.reload')}
         </Button>
       </div>
     )
@@ -36,6 +36,7 @@ export function GitScmView(_props: ViewPaneProps) {
 }
 
 function GitScmViewBody({ service }: { service: GitService }) {
+  const t = useGitT()
   const [status, setStatus] = useState<GitStatusSnapshot>(() => service.getStatus())
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -69,9 +70,9 @@ function GitScmViewBody({ service }: { service: GitService }) {
 
   const discard = async (path: string) => {
     const ok = await confirm({
-      title: 'Discard changes?',
-      description: `Discard local changes to “${path}”? This cannot be undone.`,
-      confirmText: 'Discard',
+      title: t('ui.discardTitle'),
+      description: t('ui.discardDescription', { path }),
+      confirmText: t('ui.discard'),
       variant: 'destructive',
     })
     if (!ok) return
@@ -95,7 +96,7 @@ function GitScmViewBody({ service }: { service: GitService }) {
     )
   }
 
-  const branchLabel = status.detached ? 'Detached HEAD' : (status.branch ?? 'Git')
+  const branchLabel = status.detached ? t('ui.detachedHead') : (status.branch ?? 'Git')
   const workingChanges = [...status.changes, ...status.untracked]
 
   return (
@@ -167,7 +168,11 @@ function GitScmViewBody({ service }: { service: GitService }) {
             </Alert>
           ) : null}
 
-          <ScmChangeSection title="Merge Changes" count={status.conflicts.length} tone="danger">
+          <ScmChangeSection
+            title={t('ui.mergeChanges')}
+            count={status.conflicts.length}
+            tone="danger"
+          >
             {status.conflicts.map((change) => (
               <ScmChangeRow
                 key={`c-${change.path}`}
@@ -182,13 +187,13 @@ function GitScmViewBody({ service }: { service: GitService }) {
           </ScmChangeSection>
 
           <ScmChangeSection
-            title="Staged Changes"
+            title={t('ui.stagedChanges')}
             count={status.staged.length}
             tone="success"
             actions={
               status.staged.length > 0 ? (
                 <ScmSectionAction onClick={() => void run(() => service.unstageAll())}>
-                  Unstage All
+                  {t('ui.unstageAll')}
                 </ScmSectionAction>
               ) : null
             }
@@ -207,12 +212,12 @@ function GitScmViewBody({ service }: { service: GitService }) {
           </ScmChangeSection>
 
           <ScmChangeSection
-            title="Changes"
+            title={t('ui.changes')}
             count={workingChanges.length}
             actions={
               workingChanges.length > 0 ? (
                 <ScmSectionAction onClick={() => void run(() => service.stageAll())}>
-                  Stage All
+                  {t('ui.stageAll')}
                 </ScmSectionAction>
               ) : null
             }

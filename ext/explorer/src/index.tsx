@@ -10,7 +10,7 @@ export { contributes } from './manifest'
 export async function activate(ctx: ExtensionContext): Promise<void> {
   const { ConfigurationForm } = await import('@4d/ide-host')
   ctx.settings.registerSection('4d.explorer', ({ extensionId }) => (
-    <ConfigurationForm extensionId={extensionId} title="Explorer" />
+    <ConfigurationForm extensionId={extensionId} title="settings.section.4d.explorer" />
   ))
 
   ctx.window.registerViewProvider('sidebar', '4d.explorer', ExplorerView)

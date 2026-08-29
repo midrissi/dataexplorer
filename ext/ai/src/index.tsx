@@ -6,7 +6,7 @@ export { contributes } from './manifest'
 export async function activate(ctx: ExtensionContext): Promise<void> {
   const { ConfigurationForm } = await import('@4d/ide-host')
   ctx.settings.registerSection('4d.ai', ({ extensionId }) => (
-    <ConfigurationForm extensionId={extensionId} title="AI Assistant" />
+    <ConfigurationForm extensionId={extensionId} title="settings.section.4d.ai" />
   ))
 
   ctx.window.registerViewProvider('sidebar', '4d.ai', AiChatView)

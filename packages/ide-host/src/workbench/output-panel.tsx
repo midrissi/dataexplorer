@@ -13,6 +13,7 @@ import {
 import { ChevronDown, ChevronsDownUp, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
+import { extensionHasMessage, translateExtensionMessage } from '../services/extension-i18n'
 import {
   LSP_OUTPUT_CHANNEL_ID,
   outputChannelService,
@@ -21,6 +22,17 @@ import {
 import { OutputEmptyState } from './output-empty-state'
 import { OutputLogRow } from './output-log-row'
 import { useWorkbenchStore } from './workbench-store'
+
+function outputChannelLabel(id: string, storedName: string, t: (key: string) => string): string {
+  if (id === LSP_OUTPUT_CHANNEL_ID) return t('output.channel.lsp')
+  if (id === 'git' && extensionHasMessage('4d.git', 'output.channel')) {
+    return translateExtensionMessage('4d.git', 'output.channel')
+  }
+  if (id === 'git-blame' && extensionHasMessage('4d.git', 'output.channelBlame')) {
+    return translateExtensionMessage('4d.git', 'output.channelBlame')
+  }
+  return storedName
+}
 
 export function OutputPanelView() {
   const { t } = useIdeTranslation()
@@ -39,7 +51,13 @@ export function OutputPanelView() {
   const triggerLabel = (() => {
     if (selectedChannelIds.length === 0) return t('output.channelPlaceholder')
     if (selectedChannelIds.length === 1) {
-      return channels.get(selectedChannelIds[0])?.name ?? t('output.channelPlaceholder')
+      return (
+        outputChannelLabel(
+          selectedChannelIds[0],
+          channels.get(selectedChannelIds[0])?.name ?? '',
+          t
+        ) || t('output.channelPlaceholder')
+      )
     }
     return t('output.channelsSelected', { count: String(selectedChannelIds.length) })
   })()
@@ -82,7 +100,7 @@ export function OutputPanelView() {
                   onSelect={(event) => event.preventDefault()}
                   className="text-xs"
                 >
-                  {channel.name}
+                  {outputChannelLabel(id, channel.name, t)}
                 </DropdownMenuCheckboxItem>
               ))}
             </DropdownMenuContent>

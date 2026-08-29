@@ -1,5 +1,6 @@
 import { Button, Markdown, ScrollArea, Switch } from '@4d/ui'
 import { BookOpen, FileText } from 'lucide-react'
+import { useLocalizedExtension } from '../hooks/use-extension-translation'
 import { useIdeTranslation } from '../i18n/provider'
 import type { ExtensionCatalogEntry } from '../services/extension-catalog'
 import { contributeChips, extensionInitials } from './extension-contribute-summary'
@@ -16,10 +17,11 @@ export function ExtensionManagerDetail({
   onUninstall: () => void
 }) {
   const { t } = useIdeTranslation()
+  const localized = useLocalizedExtension(entry)
   const chips = contributeChips(entry)
   const publisher = entry.publisher ?? (entry.builtin ? '4D' : t('extensions.local'))
   const Icon = resolveManifestIcon(entry.icon)
-  const hasReadme = Boolean(entry.readme?.trim())
+  const hasReadme = Boolean(localized.readme?.trim())
   const hasLucideIcon =
     Boolean(entry.icon) && !entry.icon?.startsWith('data:') && !entry.icon?.includes('/')
 
@@ -35,14 +37,16 @@ export function ExtensionManagerDetail({
               <Icon className="size-4" />
             ) : (
               <span className="font-semibold text-[11px] tracking-wide">
-                {extensionInitials(entry.displayName)}
+                {extensionInitials(localized.displayName)}
               </span>
             )}
           </div>
 
           <div className="min-w-0 flex-1">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-              <h2 className="truncate font-semibold text-sm tracking-tight">{entry.displayName}</h2>
+              <h2 className="truncate font-semibold text-sm tracking-tight">
+                {localized.displayName}
+              </h2>
               {entry.version ? (
                 <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
                   v{entry.version}
@@ -67,9 +71,9 @@ export function ExtensionManagerDetail({
                 </span>
               ) : null}
             </div>
-            {entry.description ? (
+            {localized.description ? (
               <p className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground leading-snug">
-                {entry.description}
+                {localized.description}
               </p>
             ) : (
               <p className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground/80">
@@ -123,7 +127,7 @@ export function ExtensionManagerDetail({
             <article className="bg-background/40 px-3 py-3 sm:px-4">
               {hasReadme ? (
                 <Markdown className="max-w-none text-sm md:max-w-3xl xl:max-w-4xl">
-                  {entry.readme ?? ''}
+                  {localized.readme ?? ''}
                 </Markdown>
               ) : (
                 <p className="text-[11px] text-muted-foreground">{t('extensions.noReadme')}</p>

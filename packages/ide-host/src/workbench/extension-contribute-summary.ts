@@ -1,6 +1,6 @@
 import type { ExtensionCatalogEntry } from '../services/extension-catalog'
 
-export type ContributeChip = { key: string; label: string }
+export type ContributeChip = { key: string; count: number }
 
 /** Build short contribution chips for list/detail badges. */
 export function contributeChips(entry: ExtensionCatalogEntry): ContributeChip[] {
@@ -14,14 +14,21 @@ export function contributeChips(entry: ExtensionCatalogEntry): ContributeChip[] 
   const lsp = c.languageServers?.length ?? 0
   const settings = c.settings?.length ?? 0
 
-  if (sidebar) chips.push({ key: 'sidebar', label: `${sidebar} sidebar` })
-  if (panel) chips.push({ key: 'panel', label: `${panel} panel` })
-  if (editors) chips.push({ key: 'editors', label: `${editors} editor` })
-  if (commands) chips.push({ key: 'commands', label: `${commands} commands` })
-  if (languages) chips.push({ key: 'languages', label: `${languages} languages` })
-  if (lsp) chips.push({ key: 'lsp', label: `${lsp} LSP` })
-  if (settings) chips.push({ key: 'settings', label: `${settings} settings` })
+  if (sidebar) chips.push({ key: 'sidebar', count: sidebar })
+  if (panel) chips.push({ key: 'panel', count: panel })
+  if (editors) chips.push({ key: 'editors', count: editors })
+  if (commands) chips.push({ key: 'commands', count: commands })
+  if (languages) chips.push({ key: 'languages', count: languages })
+  if (lsp) chips.push({ key: 'lsp', count: lsp })
+  if (settings) chips.push({ key: 'settings', count: settings })
   return chips
+}
+
+export function contributeChipLabel(
+  t: (key: string, params?: Record<string, string>) => string,
+  chip: ContributeChip
+): string {
+  return t(`extensions.chip.${chip.key}`, { count: String(chip.count) })
 }
 
 export function extensionInitials(displayName: string): string {

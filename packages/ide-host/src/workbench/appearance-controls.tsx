@@ -68,7 +68,9 @@ export function AppearanceControls({ className }: { className?: string }) {
           {IDE_LOCALES.map((id) => (
             <DropdownMenuItem
               key={id}
-              onClick={() => setLocale(id)}
+              onClick={() => {
+                if (locale !== id) setLocale(id)
+              }}
               className={cn(
                 'flex items-center gap-2',
                 locale === id && 'bg-primary text-primary-foreground'

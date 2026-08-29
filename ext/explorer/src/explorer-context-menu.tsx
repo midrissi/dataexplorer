@@ -159,7 +159,16 @@ export function ExplorerContextMenu({
                       runCommand('4d.explorer.openWith', target.path, editor.editorId)
                     }
                   >
-                    {editor.label}
+                    {(() => {
+                      const owner = manifests.find((manifest) =>
+                        (manifest.contributes.editors ?? []).some(
+                          (entry) => entry.id === editor.editorId
+                        )
+                      )
+                      return owner
+                        ? translateExtensionMessage(owner.id, editor.label)
+                        : editor.label
+                    })()}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuSubContent>

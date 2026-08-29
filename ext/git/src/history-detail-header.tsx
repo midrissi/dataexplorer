@@ -5,6 +5,7 @@ import type { GitCommitEntry, GitCommitStats } from './git-types'
 import { formatCommitWhen } from './history-graph'
 import { ScmProviderIcon } from './scm-provider-icon'
 import type { ScmCommitLink } from './scm-remote-url'
+import { useGitT } from './use-git-t'
 
 function authorInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -66,7 +67,8 @@ export function HistoryDetailHeader({
   fileCount: number
   scmLinks: ScmCommitLink[]
 }) {
-  const when = formatCommitWhen(commit.date)
+  const t = useGitT()
+  const when = formatCommitWhen(commit.date, Date.now(), t)
   const absolute = (() => {
     const time = Date.parse(commit.date)
     if (Number.isNaN(time)) return commit.date

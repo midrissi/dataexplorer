@@ -1,5 +1,6 @@
 import { Button, cn, Switch, Tooltip, TooltipContent, TooltipTrigger } from '@4d/ui'
 import { Trash2 } from 'lucide-react'
+import { useLocalizedExtension } from '../hooks/use-extension-translation'
 import { useIdeTranslation } from '../i18n/provider'
 import type { ExtensionCatalogEntry } from '../services/extension-catalog'
 import { extensionInitials } from './extension-contribute-summary'
@@ -53,6 +54,7 @@ export function ExtensionManagerListItem({
   onUninstall: () => void
 }) {
   const { t } = useIdeTranslation()
+  const { displayName } = useLocalizedExtension(entry)
   const Icon = resolveManifestIcon(entry.icon)
   const dimmed = !entry.enabled && !entry.required
   const hasLucideIcon =
@@ -100,13 +102,13 @@ export function ExtensionManagerListItem({
             <Icon className="size-3.5" />
           ) : (
             <span className="font-semibold text-[9px] tracking-wide">
-              {extensionInitials(entry.displayName)}
+              {extensionInitials(displayName)}
             </span>
           )}
         </span>
         <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate font-medium text-[11px] leading-4">{entry.displayName}</span>
+            <span className="truncate font-medium text-[11px] leading-4">{displayName}</span>
             {entry.version ? (
               <span className="shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
                 v{entry.version}

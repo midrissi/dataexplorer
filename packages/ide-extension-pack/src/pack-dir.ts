@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import type { ExtensionManifest } from '@4d/ide-extension-api'
+import { type ExtensionManifest, readmeLocalesFromFiles } from '@4d/ide-extension-api'
 import { buildExtensionRuntime } from './build-runtime'
 import { encodeExtensionPackage, isExtensionManifest } from './format'
 import { DEFAULT_PACK_OUT_PATH, expandPackOutPath, packOutPathVars } from './out-path'
@@ -55,6 +55,8 @@ type SourceManifest = {
   main?: string
   files?: Record<string, string>
   contributes?: ExtensionManifest['contributes']
+  messages?: ExtensionManifest['messages']
+  readmeLocales?: ExtensionManifest['readmeLocales']
   /** Packer hints nested under `4dext`. */
   '4dext'?: {
     readme?: string
@@ -102,6 +104,8 @@ function sourceFromExtensionManifest(manifest: ExtensionManifest): SourceManifes
     main: manifest.main,
     files: manifest.files,
     contributes: manifest.contributes,
+    messages: manifest.messages,
+    readmeLocales: manifest.readmeLocales,
   }
 }
 
@@ -272,6 +276,13 @@ export async function prepareExtensionDir(
     ...collected,
   }
 
+  const fromReadmeFiles = readmeLocalesFromFiles(files)
+  const readmeLocales = {
+    ...fromReadmeFiles,
+    ...(raw.readmeLocales ?? {}),
+  }
+  if (readme && !readmeLocales.en) readmeLocales.en = readme
+
   const extension: ExtensionManifest = {
     id: idRaw,
     displayName,
@@ -280,6 +291,8 @@ export async function prepareExtensionDir(
     description: typeof raw.description === 'string' ? raw.description : undefined,
     icon: typeof raw.icon === 'string' ? raw.icon : undefined,
     readme,
+    readmeLocales: Object.keys(readmeLocales).length > 0 ? readmeLocales : undefined,
+    messages: raw.messages,
     files: Object.keys(files).length > 0 ? files : undefined,
     contributes: raw.contributes,
   }

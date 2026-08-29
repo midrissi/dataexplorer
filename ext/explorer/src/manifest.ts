@@ -2,23 +2,25 @@ import type { ExtensionManifest } from '@4d/ide-extension-api'
 import readme from '../README.md?raw'
 import { FOURD_PROJECT_FILE_ICONS } from './fourd-file-icons'
 import { MEDIA_FILE_ICONS } from './media-file-icons'
+import { explorerMessages } from './messages'
 
 export const contributes: ExtensionManifest = {
   id: '4d.explorer',
-  displayName: 'Project Explorer',
-  description: 'Browse and open files in the active 4D project.',
+  displayName: 'meta.displayName',
+  description: 'meta.description',
   version: '0.1.0',
   publisher: '4D',
   icon: 'folder-tree',
   readme,
+  messages: explorerMessages,
   contributes: {
     views: {
-      sidebar: [{ id: '4d.explorer', title: 'Explorer', icon: 'folder' }],
+      sidebar: [{ id: '4d.explorer', title: 'views.sidebar', icon: 'folder' }],
     },
     editors: [
       {
         id: '4d.explorer.image',
-        label: 'Image Preview',
+        label: 'editors.image',
         filenamePatterns: [
           '**/*.png',
           '**/*.jpg',
@@ -36,13 +38,13 @@ export const contributes: ExtensionManifest = {
       },
       {
         id: '4d.explorer.pdf',
-        label: 'PDF Preview',
+        label: 'editors.pdf',
         filenamePatterns: ['**/*.pdf'],
         priority: 40,
       },
       {
         id: '4d.explorer.csv',
-        label: 'CSV Preview',
+        label: 'editors.csv',
         filenamePatterns: ['**/*.csv', '**/*.tsv'],
         priority: 40,
       },
@@ -73,27 +75,26 @@ export const contributes: ExtensionManifest = {
       { id: '4d.explorer.move', title: 'Move', category: 'Explorer' },
       { id: '4d.explorer.openWith', title: 'Open With…', category: 'Explorer' },
     ],
-    settings: [{ id: '4d.explorer', title: 'Explorer', order: 10 }],
+    settings: [{ id: '4d.explorer', title: 'settings.title', order: 10 }],
     fileIcons: [...MEDIA_FILE_ICONS, ...FOURD_PROJECT_FILE_ICONS],
     configuration: {
       properties: {
         excludeGlobs: {
           type: 'array',
           default: ['**/.git/**', '**/node_modules/**', '**/DerivedData/**', '**/.DS_Store'],
-          description:
-            'Glob patterns for files and folders hidden in the project tree (one pattern per line). Examples: **/.git/**, **/node_modules/**, DerivedData/**',
+          description: 'config.excludeGlobs.description',
           order: 0,
         },
         autoReveal: {
           type: 'boolean',
           default: true,
-          description: 'Reveal the active file in the project tree',
+          description: 'config.autoReveal.description',
           order: 10,
         },
         sortFoldersFirst: {
           type: 'boolean',
           default: true,
-          description: 'Sort folders before files in the tree',
+          description: 'config.sortFoldersFirst.description',
           order: 20,
         },
       },

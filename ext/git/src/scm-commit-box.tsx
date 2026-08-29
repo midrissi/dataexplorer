@@ -1,5 +1,6 @@
 import { Button, cn, Textarea } from '@4d/ui'
 import { GitCommitHorizontal } from 'lucide-react'
+import { useGitT } from './use-git-t'
 
 export function ScmCommitBox({
   message,
@@ -16,6 +17,7 @@ export function ScmCommitBox({
   onCommit: () => void
   onAmend: () => void
 }) {
+  const t = useGitT()
   const canCommit = !busy && message.trim().length > 0 && stagedCount > 0
   const canAmend = !busy && message.trim().length > 0
 
@@ -23,18 +25,20 @@ export function ScmCommitBox({
     <div className="shrink-0 space-y-2 border-border border-b bg-muted/15 p-2.5">
       <div className="flex items-center gap-1.5 text-muted-foreground">
         <GitCommitHorizontal className="size-3.5" aria-hidden />
-        <span className="font-medium text-[10px] uppercase tracking-wider">Commit</span>
+        <span className="font-medium text-[10px] uppercase tracking-wider">{t('ui.commit')}</span>
         {stagedCount > 0 ? (
-          <span className="ml-auto font-mono text-[10px] tabular-nums">{stagedCount} staged</span>
+          <span className="ml-auto font-mono text-[10px] tabular-nums">
+            {t('ui.stagedCount', { count: String(stagedCount) })}
+          </span>
         ) : (
-          <span className="ml-auto text-[10px]">Stage files to commit</span>
+          <span className="ml-auto text-[10px]">{t('ui.stageToCommit')}</span>
         )}
       </div>
       <Textarea
         value={message}
         onChange={(event) => onMessageChange(event.target.value)}
-        placeholder="Message (⌘⏎ to commit)"
-        aria-label="Commit message"
+        placeholder={t('ui.messagePlaceholder')}
+        aria-label={t('ui.messageAria')}
         className={cn(
           'min-h-[4.25rem] resize-none bg-background text-xs shadow-none',
           'focus-visible:ring-1'
@@ -54,7 +58,7 @@ export function ScmCommitBox({
           disabled={!canCommit}
           onClick={onCommit}
         >
-          Commit
+          {t('ui.commit')}
         </Button>
         <Button
           type="button"
@@ -62,10 +66,10 @@ export function ScmCommitBox({
           variant="outline"
           className="h-8"
           disabled={!canAmend}
-          title="Amend last commit"
+          title={t('ui.amendTitle')}
           onClick={onAmend}
         >
-          Amend
+          {t('ui.amend')}
         </Button>
       </div>
     </div>

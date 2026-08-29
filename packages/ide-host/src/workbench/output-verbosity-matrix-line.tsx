@@ -1,10 +1,6 @@
 import { cn, SegmentedControl } from '@4d/ui'
-import {
-  OUTPUT_VERBOSITY_DESCRIPTIONS,
-  OUTPUT_VERBOSITY_LABELS,
-  OUTPUT_VERBOSITY_LEVELS,
-  type OutputVerbosity,
-} from '../services/output-verbosity'
+import { useIdeTranslation } from '../i18n/provider'
+import { OUTPUT_VERBOSITY_LEVELS, type OutputVerbosity } from '../services/output-verbosity'
 
 export interface OutputVerbosityLineEntry {
   key: string
@@ -49,6 +45,7 @@ export function OutputVerbosityMatrixLine({
   value: OutputVerbosity
   onChange: (next: OutputVerbosity) => void
 }) {
+  const { t } = useIdeTranslation()
   return (
     <div className="group relative flex items-center gap-2 border-border/50 border-b px-2 py-1.5 last:border-b-0 hover:bg-muted/35">
       <span
@@ -72,7 +69,7 @@ export function OutputVerbosityMatrixLine({
               levelBadgeClass(value)
             )}
           >
-            {OUTPUT_VERBOSITY_LABELS[value]}
+            {t(`output.verbosity.${value}`)}
           </span>
         </div>
         {entry.description ? (
@@ -89,12 +86,12 @@ export function OutputVerbosityMatrixLine({
       <SegmentedControl
         size="sm"
         value={value}
-        aria-label={`${entry.displayName} verbosity`}
+        aria-label={`${entry.displayName} ${t('output.matrixVerbosity')}`}
         className="shrink-0"
         options={OUTPUT_VERBOSITY_LEVELS.map((level) => ({
           value: level,
-          label: OUTPUT_VERBOSITY_LABELS[level],
-          ariaLabel: `${OUTPUT_VERBOSITY_LABELS[level]} — ${OUTPUT_VERBOSITY_DESCRIPTIONS[level]}`,
+          label: t(`output.verbosity.${level}`),
+          ariaLabel: `${t(`output.verbosity.${level}`)} — ${t(`output.verbosity.${level}.description`)}`,
         }))}
         onValueChange={(next) => onChange(next)}
       />

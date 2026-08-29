@@ -1,10 +1,21 @@
 import { cn } from '@4d/ui'
+import { translateOr } from '../i18n/messages'
+import { useIdeTranslation } from '../i18n/provider'
+import { resolveContributionLabel } from '../services/extension-i18n'
 import { OutputPanelView } from './output-panel'
 import { useWorkbenchStore } from './workbench-store'
 
 const OUTPUT_PANEL_ID = 'workbench.output'
 
+const PANEL_TITLE_KEYS: Record<string, string> = {
+  'workbench.output': 'output.title',
+  '4d.debug': 'workbench.debug',
+  '4d.git.history': 'workbench.gitHistory',
+}
+
 export function PanelArea() {
+  const { t } = useIdeTranslation()
+  const manifests = useWorkbenchStore((s) => s.manifests)
   const activePanel = useWorkbenchStore((s) => s.activePanel)
   const panelViews = useWorkbenchStore((s) => s.panelViews)
   const panelViewTitles = useWorkbenchStore((s) => s.panelViewTitles)
@@ -16,10 +27,23 @@ export function PanelArea() {
   if (!panelVisible || !activePanel) return null
 
   const tabs: Array<{ id: string; title: string }> = [
-    { id: OUTPUT_PANEL_ID, title: 'Output' },
+    { id: OUTPUT_PANEL_ID, title: t('output.title') },
     ...[...panelViews.keys()]
       .filter((id) => id !== OUTPUT_PANEL_ID)
-      .map((id) => ({ id, title: panelViewTitles.get(id) ?? id })),
+      .map((id) => {
+        const fallback = panelViewTitles.get(id) ?? id
+        const owner = manifests.find((manifest) =>
+          (manifest.contributes.views?.panel ?? []).some((view) => view.id === id)
+        )
+        const fromExt = owner
+          ? resolveContributionLabel(owner.id, fallback, PANEL_TITLE_KEYS[id])
+          : undefined
+        const key = PANEL_TITLE_KEYS[id]
+        return {
+          id,
+          title: fromExt ?? (key ? translateOr(key, fallback) : fallback),
+        }
+      }),
   ]
 
   const View = activePanel === OUTPUT_PANEL_ID ? OutputPanelView : panelViews.get(activePanel)

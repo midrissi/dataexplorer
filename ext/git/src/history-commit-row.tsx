@@ -1,6 +1,7 @@
 import { cn } from '@4d/ui'
 import type { GitCommitEntry } from './git-types'
 import { formatCommitWhen, type HistoryGraphLayout } from './history-graph'
+import { useGitT } from './use-git-t'
 
 const ROW_H = 22
 const NODE_R = 3
@@ -37,6 +38,7 @@ export function HistoryCommitRow({
   layout: HistoryGraphLayout
   onSelect: () => void
 }) {
+  const t = useGitT()
   const row = layout.rowsByHash.get(commit.hash)
   const lane = row?.lane ?? layout.laneByHash.get(commit.hash) ?? 0
   const throughLanes = row?.throughLanes ?? []
@@ -159,7 +161,7 @@ export function HistoryCommitRow({
         {commit.author}
       </span>
       <span className="hidden w-[4.75rem] shrink-0 whitespace-nowrap text-right text-[10px] text-muted-foreground tabular-nums lg:inline">
-        {formatCommitWhen(commit.date)}
+        {formatCommitWhen(commit.date, Date.now(), t)}
       </span>
     </button>
   )

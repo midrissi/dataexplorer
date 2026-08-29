@@ -1,40 +1,42 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
 import readme from '../README.md?raw'
+import { preferencesMessages } from './messages'
 
 export const contributes: ExtensionManifest = {
   id: '4d.preferences',
-  displayName: 'IDE Preferences',
-  description: 'Settings UI and tooling preferences for the 4D IDE.',
+  displayName: 'meta.displayName',
+  description: 'meta.description',
   version: '0.1.0',
   publisher: '4D',
   icon: 'settings-2',
   readme,
+  messages: preferencesMessages,
   contributes: {
     views: {
       sidebar: [
-        { id: '4d.preferences', title: 'Settings', icon: 'settings' },
-        { id: '4d.extensions', title: 'Extensions', icon: 'blocks' },
+        { id: '4d.preferences', title: 'views.settings', icon: 'settings' },
+        { id: '4d.extensions', title: 'views.extensions', icon: 'blocks' },
       ],
     },
     commands: [
-      { id: '4d.preferences.open', title: 'Open Settings', category: 'Preferences' },
+      { id: '4d.preferences.open', title: 'commands.open', category: 'commands.category' },
       {
         id: '4d.extensions.open',
-        title: 'Extensions: Show Extensions',
-        category: 'Extensions',
+        title: 'commands.showExtensions',
+        category: 'commands.extensionsCategory',
       },
     ],
     settings: [
       {
         id: '4d.preferences.general',
-        title: 'General',
-        description: 'Editor behavior and file associations',
+        title: 'settings.general',
+        description: 'settings.generalDescription',
         order: 0,
       },
       {
         id: '4d.preferences.output',
-        title: 'Output',
-        description: 'Extension logging verbosity',
+        title: 'settings.output',
+        description: 'settings.outputDescription',
         order: 10,
       },
     ],

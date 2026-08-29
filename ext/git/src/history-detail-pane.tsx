@@ -5,6 +5,7 @@ import { HistoryDetailActions } from './history-detail-actions'
 import { HistoryDetailFileRow } from './history-detail-file-row'
 import { HistoryDetailHeader } from './history-detail-header'
 import type { ScmCommitLink } from './scm-remote-url'
+import { useGitT } from './use-git-t'
 
 export function HistoryDetailPane({
   commit,
@@ -28,6 +29,7 @@ export function HistoryDetailPane({
   onCopySha?: () => void
   onOpenFile: (path: string) => void
 }) {
+  const t = useGitT()
   if (!commit) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
@@ -40,9 +42,9 @@ export function HistoryDetailPane({
           <GitCommitHorizontal className="size-5" aria-hidden />
         </div>
         <div className="space-y-1">
-          <p className="font-medium text-xs">Select a commit</p>
+          <p className="font-medium text-xs">{t('ui.selectCommit')}</p>
           <p className="max-w-[14rem] text-[11px] text-muted-foreground leading-relaxed">
-            Inspect the message, changed files, and run checkout, cherry-pick, or revert.
+            {t('ui.selectCommitHint')}
           </p>
         </div>
       </div>
@@ -73,7 +75,7 @@ export function HistoryDetailPane({
         <div className="flex shrink-0 items-center gap-2 border-border/60 border-b px-3 py-1.5">
           <Files className="size-3 text-muted-foreground" aria-hidden />
           <span className="font-semibold text-[10px] text-muted-foreground uppercase tracking-wider">
-            Files
+            {t('ui.files')}
           </span>
           <span
             className={cn(
