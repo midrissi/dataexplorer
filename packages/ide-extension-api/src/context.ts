@@ -139,6 +139,15 @@ export interface WindowService {
    * Prefer declaring the slot in `contributes.statusBar` for alignment/priority defaults.
    */
   setStatusBarItem(id: string, text: string, options?: StatusBarItemOptions): Disposable
+  /**
+   * Register a custom React control for a `contributes.statusBar` slot.
+   * Takes precedence over `setStatusBarItem` text for the same id.
+   */
+  registerStatusBarItem(
+    id: string,
+    component: ComponentType,
+    options?: Pick<StatusBarItemOptions, 'alignment' | 'priority'>
+  ): Disposable
   showPanel(id: string): void
   /** Register explorer / tree file decorations (git status, etc.). */
   registerFileDecorationProvider(provider: FileDecorationProvider): Disposable

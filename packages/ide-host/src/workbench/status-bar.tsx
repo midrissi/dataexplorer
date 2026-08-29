@@ -1,12 +1,15 @@
+import type { StatusBarItem } from '@4d/ide-extension-api'
 import { Button, cn } from '@4d/ui'
 import { Command, PanelBottom } from 'lucide-react'
-import { useMemo } from 'react'
+import { type ComponentType, useMemo } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import { AppearanceControls } from './appearance-controls'
 import { useWorkbenchStore } from './workbench-store'
 
 export interface StatusBarProps {
   onOpenPalette: () => void
+  /** App package version shown in the status-bar center (e.g. `0.1.0`). */
+  appVersion?: string
 }
 
 function severityClass(severity: string | undefined): string {
@@ -22,24 +25,71 @@ function severityClass(severity: string | undefined): string {
   }
 }
 
-export function StatusBar({ onOpenPalette }: StatusBarProps) {
+function appVersionLabel(version: string | undefined): string {
+  const trimmed = version?.trim()
+  return trimmed ? `v${trimmed}` : 'v?'
+}
+
+type StatusEntry =
+  | {
+      kind: 'text'
+      id: string
+      alignment: 'left' | 'right'
+      priority: number
+      item: StatusBarItem
+    }
+  | {
+      kind: 'component'
+      id: string
+      alignment: 'left' | 'right'
+      priority: number
+      component: ComponentType
+    }
+
+export function StatusBar({ onOpenPalette, appVersion }: StatusBarProps) {
   const { t } = useIdeTranslation()
   const statusItems = useWorkbenchStore((s) => s.statusItems)
-  const project = useWorkbenchStore((s) => s.project)
+  const statusBarComponents = useWorkbenchStore((s) => s.statusBarComponents)
   const panelVisible = useWorkbenchStore((s) => s.panelVisible)
   const togglePanel = useWorkbenchStore((s) => s.togglePanel)
   const executeCommand = useWorkbenchStore((s) => s.executeCommand)
 
-  const { leftItems, rightItems } = useMemo(() => {
-    const items = [...statusItems.values()]
-    const byPriority = (a: (typeof items)[number], b: (typeof items)[number]) =>
-      b.priority - a.priority
-    const left = items.filter((item) => item.alignment === 'left').sort(byPriority)
-    const right = items.filter((item) => item.alignment === 'right').sort(byPriority)
-    return { leftItems: left, rightItems: right }
-  }, [statusItems])
+  const { leftEntries, rightEntries } = useMemo(() => {
+    const entries = new Map<string, StatusEntry>()
 
-  const renderItem = (item: (typeof leftItems)[number]) => {
+    for (const item of statusItems.values()) {
+      entries.set(item.id, {
+        kind: 'text',
+        id: item.id,
+        alignment: item.alignment,
+        priority: item.priority,
+        item,
+      })
+    }
+    for (const slot of statusBarComponents.values()) {
+      entries.set(slot.id, {
+        kind: 'component',
+        id: slot.id,
+        alignment: slot.alignment,
+        priority: slot.priority,
+        component: slot.component,
+      })
+    }
+
+    const list = [...entries.values()]
+    const byPriority = (a: StatusEntry, b: StatusEntry) => b.priority - a.priority
+    return {
+      leftEntries: list.filter((entry) => entry.alignment === 'left').sort(byPriority),
+      rightEntries: list.filter((entry) => entry.alignment === 'right').sort(byPriority),
+    }
+  }, [statusItems, statusBarComponents])
+
+  const renderEntry = (entry: StatusEntry) => {
+    if (entry.kind === 'component') {
+      const Component = entry.component
+      return <Component key={entry.id} />
+    }
+    const item = entry.item
     const className = cn(
       'truncate',
       severityClass(item.severity),
@@ -81,14 +131,13 @@ export function StatusBar({ onOpenPalette }: StatusBarProps) {
         >
           <PanelBottom className="size-3" />
         </Button>
-        <span className="truncate">{project ? project.name : t('status.ready')}</span>
-        {leftItems.map(renderItem)}
+        {leftEntries.map(renderEntry)}
       </div>
 
-      <span className="px-3 text-center">{t('status.version')}</span>
+      <span className="px-3 text-center tabular-nums">{appVersionLabel(appVersion)}</span>
 
       <div className="flex items-center justify-end gap-1">
-        {rightItems.map(renderItem)}
+        {rightEntries.map(renderEntry)}
         <Button
           type="button"
           variant="ghost"

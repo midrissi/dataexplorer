@@ -6,6 +6,7 @@ import type {
   PaletteModeProvider,
   ProjectInfo,
   SettingsSectionProps,
+  StatusBarAlignment,
   StatusBarItem,
   StatusBarItemOptions,
   Uri,
@@ -96,6 +97,16 @@ export interface WorkbenchState {
   /** Project-relative path highlighted after Reveal in Explorer. */
   explorerRevealedPath: string | null
   statusItems: Map<string, StatusBarItem>
+  /** Custom React status-bar slots (keyed by contribution id). */
+  statusBarComponents: Map<
+    string,
+    {
+      id: string
+      alignment: StatusBarAlignment
+      priority: number
+      component: ComponentType
+    }
+  >
   /** Extension-owned command-palette submode providers (keyed by mode id). */
   paletteModeProviders: Map<string, PaletteModeProvider>
   toast: { type: 'info' | 'error'; message: string } | null
@@ -190,6 +201,12 @@ export interface WorkbenchActions {
   setActiveSettingsSection: (id: string | null) => void
   setStatusItem: (id: string, text: string, options?: StatusBarItemOptions) => void
   removeStatusItem: (id: string) => void
+  registerStatusBarComponent: (
+    id: string,
+    component: ComponentType,
+    options?: Pick<StatusBarItemOptions, 'alignment' | 'priority'>
+  ) => void
+  unregisterStatusBarComponent: (id: string) => void
   registerPaletteMode: (modeId: string, provider: PaletteModeProvider) => void
   unregisterPaletteMode: (modeId: string) => void
   setToast: (toast: WorkbenchState['toast']) => void
@@ -293,6 +310,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   explorerExpandedPaths: [],
   explorerRevealedPath: null,
   statusItems: new Map(),
+  statusBarComponents: new Map(),
   paletteModeProviders: new Map(),
   toast: null,
   commandHandlers: new Map(),
@@ -1095,6 +1113,23 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     const statusItems = new Map(get().statusItems)
     statusItems.delete(id)
     set({ statusItems })
+  },
+
+  registerStatusBarComponent: (id, component, options) => {
+    const contribution = get()
+      .manifests.flatMap((m) => m.contributes.statusBar ?? [])
+      .find((item) => item.id === id)
+    const alignment = options?.alignment ?? contribution?.alignment ?? 'right'
+    const priority = options?.priority ?? contribution?.priority ?? 0
+    const statusBarComponents = new Map(get().statusBarComponents)
+    statusBarComponents.set(id, { id, alignment, priority, component })
+    set({ statusBarComponents })
+  },
+
+  unregisterStatusBarComponent: (id) => {
+    const statusBarComponents = new Map(get().statusBarComponents)
+    statusBarComponents.delete(id)
+    set({ statusBarComponents })
   },
 
   registerPaletteMode: (modeId, provider) => {

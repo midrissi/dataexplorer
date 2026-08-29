@@ -1,7 +1,16 @@
 import { type EditorPaneProps, monacoModelUri } from '@4d/ide-extension-api'
-import { consumePendingEditorReveal, revealEditorPosition } from '@4d/ide-host'
-import { CodeEditor, type CodeEditorInstance } from '@4d/ui/code-editor'
+import { configurationStore, consumePendingEditorReveal, revealEditorPosition } from '@4d/ide-host'
+import { CodeEditor, type CodeEditorInstance, type EditorPrefs } from '@4d/ui/code-editor'
 import { useCallback, useEffect, useRef, useState } from 'react'
+
+const EXT_ID = '4d.method'
+
+function readMethodEditorPrefs(): Pick<EditorPrefs, 'minimap' | 'wordWrap'> {
+  return {
+    minimap: configurationStore.get<boolean>(`${EXT_ID}.minimap`) !== false,
+    wordWrap: configurationStore.get<boolean>(`${EXT_ID}.wordWrap`) === true,
+  }
+}
 
 interface MethodEditorViewState {
   monaco?: ReturnType<CodeEditorInstance['saveViewState']>
@@ -15,10 +24,19 @@ export function MethodEditorPane({
   groupId,
 }: EditorPaneProps) {
   const [diagnostics, setDiagnostics] = useState<string[]>([])
+  const [settingPrefs, setSettingPrefs] = useState(readMethodEditorPrefs)
   const editorRef = useRef<CodeEditorInstance | null>(null)
   const savedRef = useRef(viewState as MethodEditorViewState | undefined)
   savedRef.current = viewState as MethodEditorViewState | undefined
   const persistTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    return configurationStore.onDidChangeConfiguration((event) => {
+      if (event.key === `${EXT_ID}.minimap` || event.key === `${EXT_ID}.wordWrap`) {
+        setSettingPrefs(readMethodEditorPrefs())
+      }
+    })
+  }, [])
 
   useEffect(() => {
     const handler = (event: Event) => {
@@ -66,10 +84,8 @@ export function MethodEditorPane({
       if (saved) editor.restoreViewState(saved)
       editor.onDidChangeCursorSelection(() => schedulePersist(editor))
       editor.onDidScrollChange(() => schedulePersist(editor))
-      // Apply after restoreViewState so go-to-def wins over a stale saved cursor.
       const pending = consumePendingEditorReveal(document.uri.path)
       if (pending) {
-        // Defer one frame: Monaco may still be laying out the model after mount.
         requestAnimationFrame(() => {
           revealEditorPosition(editor, pending.line, pending.column)
         })
@@ -93,6 +109,19 @@ export function MethodEditorPane({
     [onChange]
   )
 
+  const handlePrefsChange = useCallback((partial: Partial<EditorPrefs>) => {
+    if (partial.minimap !== undefined) {
+      void configurationStore.update(`${EXT_ID}.minimap`, partial.minimap)
+    }
+    if (partial.wordWrap !== undefined) {
+      void configurationStore.update(`${EXT_ID}.wordWrap`, partial.wordWrap)
+    }
+    setSettingPrefs((current) => ({
+      minimap: partial.minimap ?? current.minimap,
+      wordWrap: partial.wordWrap ?? current.wordWrap,
+    }))
+  }, [])
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {diagnostics.length > 0 ? (
@@ -110,6 +139,14 @@ export function MethodEditorPane({
             path={monacoModelUri(document.uri.path, groupId)}
             wordBasedSuggestions="off"
             showLineNumbers
+            wordWrap={settingPrefs.wordWrap}
+            editorPrefs={{
+              fontSizeDelta: -2,
+              toolbarPosition: 'top',
+              minimap: settingPrefs.minimap,
+              wordWrap: settingPrefs.wordWrap,
+            }}
+            onEditorPrefsChange={handlePrefsChange}
             onChange={handleChange}
             onMount={handleMount}
             height="100%"

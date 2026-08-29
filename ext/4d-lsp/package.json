@@ -16,10 +16,17 @@
   "dependencies": {
     "@4d/ide-extension-api": "workspace:*",
     "@4d/ide-host": "workspace:*",
-    "@4d/ide-protocol": "workspace:*"
+    "@4d/ide-protocol": "workspace:*",
+    "@4d/ui": "workspace:*",
+    "lucide-react": "1.24.0",
+    "react": "19.2.7"
   },
   "devDependencies": {
+    "@types/react": "19.2.17",
     "typescript": "7.0.2",
     "@4d/ide-extension-pack": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "19.2.7"
   }
 }

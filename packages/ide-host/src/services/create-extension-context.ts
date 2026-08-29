@@ -107,6 +107,10 @@ export function createExtensionContext(
         store.getState().setStatusItem(id, text, options)
         return toDisposable(() => store.getState().removeStatusItem(id))
       },
+      registerStatusBarItem: (id, component, options) => {
+        store.getState().registerStatusBarComponent(id, component, options)
+        return toDisposable(() => store.getState().unregisterStatusBarComponent(id))
+      },
       showPanel: (id) => store.getState().setActivePanel(id),
       registerFileDecorationProvider: (provider) =>
         fileDecorationRegistry.register(manifest.id, provider),
