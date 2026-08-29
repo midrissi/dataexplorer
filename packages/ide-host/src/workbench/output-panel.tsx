@@ -43,7 +43,7 @@ export function OutputPanelView() {
 
   return (
     <section className="flex h-full min-h-0 flex-col bg-background" aria-label={t('output.title')}>
-      <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b bg-muted/20 px-2">
+      <div className="flex h-8 shrink-0 items-center justify-between gap-2 bg-muted/20 px-2">
         <div className="flex min-w-0 items-center gap-2">
           <Select
             value={activeId ?? undefined}

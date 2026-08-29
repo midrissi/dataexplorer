@@ -1174,6 +1174,16 @@ export function CodeEditor({
     []
   )
 
+  // Sync language onto reused path-keyed models (monaco-react skips this on first mount).
+  useEffect(() => {
+    const monaco = monacoRef.current
+    const editor = editorRef.current
+    const model = editor?.getModel()
+    if (!monaco || !model || !language) return
+    if (model.getLanguageId() === language) return
+    monaco.editor.setModelLanguage(model, language)
+  }, [language])
+
   const needsFlexHeight = height === '100%' || height === 'inherit'
   // Compact editors (no toolbar) must honor the caller's pixel height — e.g. the
   // terminal REPL is intentionally 1–12 lines. Only floor flex / toolbar layouts.
@@ -1253,10 +1263,15 @@ export function CodeEditor({
             if (!editor || !monaco) return
             editorRef.current = editor
             monacoRef.current = monaco
+            // keepCurrentModel reuses models; monaco-react skips setModelLanguage on
+            // first mount, so force the language when a recycled model is attached.
+            const model = editor.getModel()
+            if (model && language && model.getLanguageId() !== language) {
+              monaco.editor.setModelLanguage(model, language)
+            }
             if (language === 'json') {
               const schemaObj = schemaRef.current
               if (schemaObj && typeof schemaObj === 'object') {
-                const model = editor.getModel()
                 if (model) {
                   const uri = model.uri.toString()
                   schemaRegistry.set(uri, schemaObj)

@@ -20,6 +20,12 @@ export function registerWorkbenchDocumentCommands(options: {
 
   const setTabEditor = (uri: Uri, editorId: string | null) => {
     store.getState().setTabEditor(uri, editorId)
+    // Re-resolve language when switching editors so text mode gets JSON (etc.)
+    // highlighting for associated extensions without requiring a full reload.
+    if (editorId === 'workbench.text' || editorId == null) {
+      const languageId = resolveConfiguredLanguageId(uri.path)
+      void setTabLanguage(uri, languageId)
+    }
   }
 
   const setTabLanguage = async (uri: Uri, languageId: string) => {

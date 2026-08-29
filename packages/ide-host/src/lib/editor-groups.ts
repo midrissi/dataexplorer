@@ -78,7 +78,7 @@ export function normalizeGroupSizes(sizes: number[], count: number): number[] {
   return sizes.map((size) => size / sum)
 }
 
-const SPLIT_HANDLE_PX = 4
+const SPLIT_HANDLE_PX = 1
 
 /** Grid track list: `minmax(0, size fr)` panes with a fixed sash between them. */
 export function splitGridTracks(sizes: number[], handlePx = SPLIT_HANDLE_PX): string {

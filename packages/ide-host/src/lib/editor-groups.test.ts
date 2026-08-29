@@ -24,7 +24,7 @@ describe('resizeGroupSizes', () => {
 
 describe('splitGridTracks', () => {
   test('builds column/row tracks with a sash between panes', () => {
-    expect(splitGridTracks([0.5, 0.5])).toBe('minmax(0, 0.5fr) 4px minmax(0, 0.5fr)')
+    expect(splitGridTracks([0.5, 0.5])).toBe('minmax(0, 0.5fr) 1px minmax(0, 0.5fr)')
     expect(splitGridTracks([0.2, 0.3, 0.5], 6)).toBe(
       'minmax(0, 0.2fr) 6px minmax(0, 0.3fr) 6px minmax(0, 0.5fr)'
     )

@@ -146,7 +146,6 @@ function EditorGroupPane({
   onClearDropZone: (groupId: string) => void
   props: EditorAreaProps
 }) {
-  const activeGroupId = useWorkbenchStore((s) => s.activeGroupId)
   const setActiveGroup = useWorkbenchStore((s) => s.setActiveGroup)
   const canSplit = useWorkbenchStore((s) => s.editorGroups.length < MAX_EDITOR_GROUPS)
 
@@ -154,10 +153,7 @@ function EditorGroupPane({
     // biome-ignore lint/a11y/noStaticElementInteractions: editor group drop target + click-to-activate
     <div
       data-editor-group-id={groupId}
-      className={cn(
-        'relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden',
-        activeGroupId === groupId ? 'ring-1 ring-primary/30 ring-inset' : ''
-      )}
+      className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
       onMouseDown={() => setActiveGroup(groupId)}
       onDragEnter={(event) => {
         if (!isIdeEditorDrag(event.dataTransfer)) return
