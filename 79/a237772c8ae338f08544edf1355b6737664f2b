@@ -1,0 +1,196 @@
+ext/preferences/src/manifest.ts
+  s_619eb578a186b8::t_81df3a9d42be6b 25
+  s_619eb578a186b8::t_42cdb6c027c615 1-5,7,10-16
+  s_619eb578a186b8::t_5880fdbb513e3f 17
+ext/preferences/README.nl.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-11
+  s_619eb578a186b8::t_e1c554eb01aff1 12
+ext/explorer/README.fr.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-17
+ext/preferences/README.fr.md
+  s_619eb578a186b8::t_e1c554eb01aff1 12
+  s_619eb578a186b8::t_d870537ae3aef8 1-11
+ext/structure/README.fr.md
+  s_619eb578a186b8::t_e1c554eb01aff1 3-10
+  s_619eb578a186b8::t_d870537ae3aef8 1-2
+ext/structure/README.nl.md
+  s_619eb578a186b8::t_e1c554eb01aff1 3-10
+  s_619eb578a186b8::t_d870537ae3aef8 1-2
+ext/4d-lsp/src/manifest.ts
+  s_619eb578a186b8::t_3b41775e19eb09 1-5,7,10-16
+  s_619eb578a186b8::t_0f887900e73b3c 25
+  s_619eb578a186b8::t_e51c9a972dfa70 17
+packages/ide-host/src/workbench/built-in-contributions.ts
+  s_619eb578a186b8::t_3b9b1cea198e6a 1,3-7,12-18
+  s_619eb578a186b8::t_accfd6b474e019 27
+  s_619eb578a186b8::t_bbf3313cade052 19
+ext/method/README.it.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-2
+  s_619eb578a186b8::t_e1c554eb01aff1 3-13
+ext/structure/src/manifest.ts
+  s_619eb578a186b8::t_e6bfc98a143fa2 25
+  s_619eb578a186b8::t_9a267d9025b2db 1-5,7,10-16
+  s_619eb578a186b8::t_cad5ee97ff3d0d 17
+ext/4d-lsp/README.nl.md
+  s_619eb578a186b8::t_e1c554eb01aff1 14-24
+  s_619eb578a186b8::t_d870537ae3aef8 1-13
+packages/ide-host/src/services/unpacked-extension-watcher.ts
+  s_619eb578a186b8::t_acafe106a91fd4 29-30
+ext/project-settings/README.de.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-2
+  s_619eb578a186b8::t_e1c554eb01aff1 3-10
+ext/explorer/README.nl.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-17
+ext/explorer/README.it.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-17
+packages/ide-extension-pack/src/cli.ts
+  s_619eb578a186b8::t_71b2751d65d3c8 28
+ext/method/README.nl.md
+  s_619eb578a186b8::t_e1c554eb01aff1 3-13
+  s_619eb578a186b8::t_d870537ae3aef8 1-2
+ext/git/README.es.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-4
+  s_619eb578a186b8::t_e1c554eb01aff1 5
+ext/ai/README.fr.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-15
+ext/preferences/README.es.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-11
+  s_619eb578a186b8::t_e1c554eb01aff1 12
+ext/project-settings/src/manifest.ts
+  s_619eb578a186b8::t_d2fb2ff69f014b 25
+  s_619eb578a186b8::t_763c12409065db 1-5,7,10-16
+  s_619eb578a186b8::t_2cd2c6634a85bc 17
+ext/preferences/README.de.md
+  s_619eb578a186b8::t_e1c554eb01aff1 12
+  s_619eb578a186b8::t_d870537ae3aef8 1-11
+ext/structure/README.it.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-2
+  s_619eb578a186b8::t_e1c554eb01aff1 3-10
+packages/ide-host/src/services/extension-i18n.test.ts
+  s_619eb578a186b8::t_f1c54eb68981a7 28,30-36
+  s_619eb578a186b8::t_d6b0d85786b17d 54-69
+ext/4d-lsp/README.fr.md
+  s_619eb578a186b8::t_e1c554eb01aff1 14-24
+  s_619eb578a186b8::t_d870537ae3aef8 1-13
+ext/git/README.de.md
+  s_619eb578a186b8::t_e1c554eb01aff1 5
+  s_619eb578a186b8::t_d870537ae3aef8 1-4
+ext/structure/README.es.md
+  s_619eb578a186b8::t_e1c554eb01aff1 3-10
+  s_619eb578a186b8::t_d870537ae3aef8 1-2
+ext/git/README.it.md
+  s_619eb578a186b8::t_e1c554eb01aff1 5
+  s_619eb578a186b8::t_d870537ae3aef8 1-4
+ext/ai/README.nl.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-15
+ext/project-settings/README.it.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-2
+  s_619eb578a186b8::t_e1c554eb01aff1 3-10
+ext/git/src/manifest.ts
+  s_619eb578a186b8::t_0dd1f4acee2617 6
+  s_619eb578a186b8::t_c01397e464f268 1-5,7,10-16
+  s_619eb578a186b8::t_9b3daa9d8462ee 33
+  s_619eb578a186b8::t_c8733a9c31898f 17
+ext/ai/src/manifest.ts
+  s_619eb578a186b8::t_0d0e8f34ab7ffa 25
+  s_619eb578a186b8::t_6aee1f3bc2711a 1-5,7,10-16
+  s_619eb578a186b8::t_8fc7886cbe8a4a 17
+ext/structure/README.de.md
+  s_619eb578a186b8::t_e1c554eb01aff1 3-10
+  s_619eb578a186b8::t_d870537ae3aef8 1-2
+ext/4d-lsp/README.de.md
+  s_619eb578a186b8::t_e1c554eb01aff1 14-24
+  s_619eb578a186b8::t_d870537ae3aef8 1-13
+ext/ai/README.it.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-15
+ext/explorer/src/manifest.ts
+  s_619eb578a186b8::t_13b15e487c29a4 27
+  s_619eb578a186b8::t_d0ad189b3861be 1-5,7,12-18
+  s_619eb578a186b8::t_135e7d4644ecfb 19
+packages/ide-extension-api/src/api.test.ts
+  s_619eb578a186b8::t_0dd1f4acee2617 3-8
+  s_619eb578a186b8::t_01e07f7e5fa8b0 73-80
+ext/explorer/README.es.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-17
+ext/method/README.de.md
+  s_619eb578a186b8::t_e1c554eb01aff1 3-13
+  s_619eb578a186b8::t_d870537ae3aef8 1-2
+ext/ai/README.es.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-15
+ext/project-settings/README.fr.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-2
+  s_619eb578a186b8::t_e1c554eb01aff1 3-10
+ext/method/README.fr.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-2
+  s_619eb578a186b8::t_e1c554eb01aff1 3-13
+ext/4d-lsp/README.es.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-13
+  s_619eb578a186b8::t_e1c554eb01aff1 14-24
+packages/ide-extension-pack/src/pack-dir.ts
+  s_619eb578a186b8::t_0f42c395b5803c 331
+ext/git/README.nl.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-4
+  s_619eb578a186b8::t_e1c554eb01aff1 5
+packages/ide-extension-api/src/messages.ts
+  s_619eb578a186b8::t_5725161307fa3c 33-47
+packages/ide-host/src/services/extension-i18n.ts
+  s_619eb578a186b8::t_a0cb2c5395e53e 118-120
+packages/ide-extension-api/src/index.ts
+  s_619eb578a186b8::t_26bed17ba49dc2 78
+ext/ai/README.de.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-15
+ext/git/README.fr.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-4
+  s_619eb578a186b8::t_e1c554eb01aff1 5
+ext/project-settings/README.nl.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-2
+  s_619eb578a186b8::t_e1c554eb01aff1 3-10
+ext/project-settings/README.es.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-2
+  s_619eb578a186b8::t_e1c554eb01aff1 3-10
+ext/preferences/README.it.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-11
+  s_619eb578a186b8::t_e1c554eb01aff1 12
+ext/method/README.es.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-2
+  s_619eb578a186b8::t_e1c554eb01aff1 3-13
+ext/explorer/README.de.md
+  s_619eb578a186b8::t_d870537ae3aef8 1-17
+ext/4d-lsp/README.it.md
+  s_619eb578a186b8::t_e1c554eb01aff1 14-24
+  s_619eb578a186b8::t_d870537ae3aef8 1-13
+ext/method/src/manifest.ts
+  s_619eb578a186b8::t_4d6e3c513ad847 1-5,7,10-16
+  s_619eb578a186b8::t_951f7cb150bef9 25
+  s_619eb578a186b8::t_31520b08244257 17
+packages/ide-extension-api/src/contributions.ts
+  s_619eb578a186b8::t_b151aa4846c542 48
+packages/ide-extension-pack/README.md
+  s_619eb578a186b8::t_2a8183cbe87e55 37
+packages/ide-host/src/workbench/README.de.md
+  s_619eb578a186b8::t_427a3a42d95311 1-14
+packages/ide-host/src/workbench/README.es.md
+  s_619eb578a186b8::t_a893658be46d15 1-14
+packages/ide-host/src/workbench/README.fr.md
+  s_619eb578a186b8::t_f805ec27df7334 1-14
+packages/ide-host/src/workbench/README.it.md
+  s_619eb578a186b8::t_c24b09612689ef 1-14
+packages/ide-host/src/workbench/README.nl.md
+  s_619eb578a186b8::t_4634f0e0d81e16 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "79a237772c8ae338f08544edf1355b6737664f2b",
+  "prompts": {},
+  "sessions": {
+    "s_619eb578a186b8": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "91f0c3fe-920e-452a-8cb7-f50be40c4767",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
