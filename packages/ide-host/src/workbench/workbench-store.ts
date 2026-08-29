@@ -100,6 +100,8 @@ export interface WorkbenchState {
   documentListeners: Set<(event: DocumentChangeEvent) => void>
   projectOpenListeners: Set<(project: ProjectInfo) => void>
   projectCloseListeners: Set<() => void>
+  /** True while opening a project and restoring its session (show splash). */
+  isRestoringSession: boolean
 }
 
 type GroupScopedOptions = { groupId?: string }
@@ -115,6 +117,7 @@ export interface WorkbenchActions {
   ) => void
   unregisterView: (location: 'sidebar' | 'panel', id: string) => void
   setProject: (project: ProjectInfo | null, options?: { clearTabs?: boolean }) => void
+  setRestoringSession: (restoring: boolean) => void
   applyRestoredSession: (session: {
     tabs: EditorTab[]
     activeTabUri: string | null
@@ -147,6 +150,10 @@ export interface WorkbenchActions {
   closeOtherTabs: (uri: Uri, options?: GroupScopedOptions) => void
   closeTabsToLeft: (uri: Uri, options?: GroupScopedOptions) => void
   closeAllTabs: (options?: GroupScopedOptions) => void
+  /** Close unpinned tabs that are not dirty (VS Code “Close Saved”). */
+  closeSavedTabs: (
+    options?: GroupScopedOptions & { isDirty?: (path: string) => boolean }
+  ) => void
   closeTabsToRight: (uri: Uri, options?: GroupScopedOptions) => void
   pinTab: (uri: Uri, options?: GroupScopedOptions) => void
   unpinTab: (uri: Uri, options?: GroupScopedOptions) => void
@@ -288,6 +295,11 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   documentListeners: new Set(),
   projectOpenListeners: new Set(),
   projectCloseListeners: new Set(),
+  isRestoringSession: false,
+
+  setRestoringSession: (restoring) => {
+    set({ isRestoringSession: restoring })
+  },
 
   registerExtensions: (manifests) => {
     const sidebar = manifests.flatMap((m) => m.contributes.views?.sidebar?.map((v) => v.id) ?? [])
@@ -623,6 +635,42 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
         activeTabUri: group.activeTabUri,
         remainingTabs,
       }),
+    })
+    let activeGroupId = groupId
+    let sizes = state.editorGroupSizes
+    let layout = state.editorLayout
+    const emptied = findGroup(groups, groupId)
+    if (emptied && emptied.tabs.length === 0 && groups.length > 1) {
+      const index = groups.findIndex((g) => g.id === groupId)
+      groups = groups.filter((g) => g.id !== groupId)
+      sizes = equalGroupSizes(groups.length)
+      layout = removeGroupFromLayout(layout, groupId) ?? layoutFromGroupIds(groups.map((g) => g.id))
+      activeGroupId = groups[Math.max(0, index - 1)]?.id ?? groups[0]?.id
+    }
+    set(syncedFromGroups(groups, activeGroupId, layout, sizes))
+  },
+
+  closeSavedTabs: (options) => {
+    const state = get()
+    const groupId = resolveGroupId(state, options?.groupId)
+    const group = findGroup(state.editorGroups, groupId)
+    if (!group) return
+    const remainingTabs = group.tabs.filter((tab) => {
+      if (tab.isPinned) return true
+      const dirty = options?.isDirty?.(tab.uri.path) ?? Boolean(tab.isDirty)
+      return dirty
+    })
+    if (remainingTabs.length === group.tabs.length) return
+    let groups = replaceGroup(state.editorGroups, groupId, {
+      ...group,
+      tabs: remainingTabs,
+      activeTabUri: resolveActiveTabAfterBulkClose({
+        activeTabUri: group.activeTabUri,
+        remainingTabs,
+      }),
+      tabActivationOrder: group.tabActivationOrder.filter((path) =>
+        remainingTabs.some((tab) => tab.uri.path === path)
+      ),
     })
     let activeGroupId = groupId
     let sizes = state.editorGroupSizes
@@ -1034,6 +1082,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       priority,
       severity,
       tooltip: options?.tooltip,
+      command: options?.command,
     })
     set({ statusItems })
   },

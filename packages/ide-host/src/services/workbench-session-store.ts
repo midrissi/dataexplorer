@@ -30,6 +30,8 @@ export interface PersistedDocumentSnapshot {
   content: string
   isDirty: boolean
   version: number
+  /** Buffer was opened with explicit content (git diffs, etc.). */
+  virtual?: boolean
 }
 
 export interface ProjectSessionSnapshot {
@@ -123,12 +125,14 @@ export function captureProjectSession(
   const documents: Record<string, PersistedDocumentSnapshot> = {}
   for (const tab of uniqueTabs) {
     const doc = documentManager.get(createUri(tab.uri.path))
-    if (doc?.isDirty) {
-      documents[tab.uri.path] = {
-        content: doc.content,
-        isDirty: true,
-        version: doc.version,
-      }
+    if (!doc) continue
+    // Dirty file buffers + virtual editors (git diffs) must survive reload.
+    if (!doc.isDirty && !doc.virtual) continue
+    documents[tab.uri.path] = {
+      content: doc.content,
+      isDirty: doc.isDirty,
+      version: doc.version,
+      virtual: doc.virtual || undefined,
     }
   }
 
@@ -177,14 +181,28 @@ export async function restoreProjectSession(
   async function materializeTab(tab: PersistedEditorTab): Promise<EditorTab | null> {
     const cached = tabByPath.get(tab.path)
     if (cached) return cached
-    const exists = await options.bridge.exists(tab.path)
-    if (!exists) return null
-    const uri = createUri(tab.path)
-    await options.documentManager.open(uri, { languageId: tab.languageId })
 
     const savedDoc = snapshot.documents?.[tab.path]
-    if (savedDoc?.isDirty) {
-      options.documentManager.applySessionSnapshot(uri, savedDoc)
+    const isVirtual = savedDoc?.virtual === true
+    if (!isVirtual) {
+      const exists = await options.bridge.exists(tab.path)
+      if (!exists && !savedDoc?.isDirty) return null
+    }
+
+    const uri = createUri(tab.path)
+    if (savedDoc) {
+      await options.documentManager.open(uri, {
+        languageId: tab.languageId,
+        content: savedDoc.content,
+      })
+      options.documentManager.applySessionSnapshot(uri, {
+        content: savedDoc.content,
+        isDirty: savedDoc.isDirty,
+        version: savedDoc.version,
+        ...(savedDoc.virtual || isVirtual ? { virtual: true as const } : {}),
+      })
+    } else {
+      await options.documentManager.open(uri, { languageId: tab.languageId })
     }
 
     const restored: EditorTab = {

@@ -1,0 +1,452 @@
+import type { ExtensionContext } from '@4d/ide-extension-api'
+import { createGitRunner, type GitRunner, gitExec, gitText } from './git-cli'
+import {
+  categorizeChanges,
+  languageFromPath,
+  parseBranchList,
+  parseCommitLog,
+  parsePorcelainV2,
+  parseStashList,
+} from './git-parse'
+import {
+  EMPTY_STATUS,
+  type GitBlameLine,
+  type GitBranchInfo,
+  type GitCommitEntry,
+  type GitDiffPayload,
+  type GitStashEntry,
+  type GitStatusSnapshot,
+} from './git-types'
+
+const LOG_FORMAT = '%H%x1f%P%x1f%an%x1f%ae%x1f%aI%x1f%s%x1f%b'
+
+export class GitService {
+  private runner: GitRunner
+  private repoRoot: string | null = null
+  private status: GitStatusSnapshot = { ...EMPTY_STATUS }
+  private listeners = new Set<() => void>()
+  private refreshTimer: ReturnType<typeof setTimeout> | null = null
+  private autofetchTimer: ReturnType<typeof setInterval> | null = null
+  private watchDisposables: Array<{ dispose: () => void }> = []
+  private output: ReturnType<ExtensionContext['output']['createOutputChannel']>
+  private getGitPath: () => string
+  private getAutofetchMs: () => number
+
+  constructor(
+    private readonly ctx: ExtensionContext,
+    options: {
+      getGitPath: () => string
+      getAutofetchMs: () => number
+    }
+  ) {
+    this.getGitPath = options.getGitPath
+    this.getAutofetchMs = options.getAutofetchMs
+    this.output = ctx.output.createOutputChannel('Git')
+    this.runner = createGitRunner(
+      ctx,
+      () => this.getGitPath(),
+      () => this.repoRoot
+    )
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener)
+    return () => this.listeners.delete(listener)
+  }
+
+  getStatus(): GitStatusSnapshot {
+    return this.status
+  }
+
+  private notify() {
+    for (const listener of this.listeners) listener()
+  }
+
+  private setStatus(next: GitStatusSnapshot) {
+    this.status = next
+    this.notify()
+  }
+
+  private log(line: string) {
+    this.output.appendLine(line)
+  }
+
+  async discoverRepo(): Promise<string | null> {
+    const project = this.ctx.project.getInfo()
+    if (!project) {
+      this.repoRoot = null
+      return null
+    }
+    const candidates = [project.rootPath, project.projectDir].filter(Boolean)
+    for (const start of candidates) {
+      try {
+        const result = await this.ctx.process.run({
+          program: this.getGitPath(),
+          args: ['rev-parse', '--show-toplevel'],
+          cwd: start,
+        })
+        if (result.exitCode === 0) {
+          this.repoRoot = result.stdout.trim().replace(/\\/g, '/')
+          return this.repoRoot
+        }
+      } catch {
+        /* try next */
+      }
+    }
+    this.repoRoot = null
+    return null
+  }
+
+  scheduleRefresh(delayMs = 200) {
+    if (this.refreshTimer) clearTimeout(this.refreshTimer)
+    this.refreshTimer = setTimeout(() => {
+      this.refreshTimer = null
+      void this.refresh()
+    }, delayMs)
+  }
+
+  async refresh(): Promise<GitStatusSnapshot> {
+    try {
+      const root = await this.discoverRepo()
+      if (!root) {
+        this.setStatus({ ...EMPTY_STATUS, error: 'No Git repository in this project' })
+        return this.status
+      }
+      const result = await gitExec(this.runner, ['status', '--porcelain=v2', '-b'], {
+        allowFailure: true,
+      })
+      if (result.exitCode !== 0) {
+        this.setStatus({
+          ...EMPTY_STATUS,
+          repoRoot: root,
+          error: (result.stderr || result.stdout).trim() || 'git status failed',
+        })
+        return this.status
+      }
+      const parsed = parsePorcelainV2(result.stdout)
+      const { staged, working, untracked, conflicts } = categorizeChanges(parsed.changes)
+      this.setStatus({
+        repoRoot: root,
+        branch: parsed.branch,
+        upstream: parsed.upstream,
+        ahead: parsed.ahead,
+        behind: parsed.behind,
+        detached: parsed.detached,
+        staged,
+        changes: working,
+        untracked,
+        conflicts,
+        dirty: staged.length + working.length + untracked.length + conflicts.length > 0,
+        error: null,
+      })
+      this.ensureWatch()
+      return this.status
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      this.setStatus({ ...EMPTY_STATUS, error: message })
+      this.log(message)
+      return this.status
+    }
+  }
+
+  private ensureWatch() {
+    for (const d of this.watchDisposables) d.dispose()
+    this.watchDisposables = []
+    const root = this.repoRoot
+    if (!root) return
+    try {
+      this.watchDisposables.push(
+        this.ctx.fs.watch(root, () => this.scheduleRefresh(400)),
+        this.ctx.fs.watch(`${root}/.git`, () => this.scheduleRefresh(200))
+      )
+    } catch {
+      /* watch optional */
+    }
+  }
+
+  startAutofetch() {
+    this.stopAutofetch()
+    const ms = this.getAutofetchMs()
+    if (ms <= 0) return
+    this.autofetchTimer = setInterval(() => {
+      void this.fetch({ quiet: true })
+    }, ms)
+  }
+
+  stopAutofetch() {
+    if (this.autofetchTimer) {
+      clearInterval(this.autofetchTimer)
+      this.autofetchTimer = null
+    }
+  }
+
+  dispose() {
+    this.stopAutofetch()
+    if (this.refreshTimer) clearTimeout(this.refreshTimer)
+    for (const d of this.watchDisposables) d.dispose()
+    this.listeners.clear()
+  }
+
+  async stage(paths: string[]) {
+    if (paths.length === 0) return
+    await gitExec(this.runner, ['add', '--', ...paths])
+    this.log(`git add ${paths.join(' ')}`)
+    await this.refresh()
+  }
+
+  async unstage(paths: string[]) {
+    if (paths.length === 0) return
+    await gitExec(this.runner, ['restore', '--staged', '--', ...paths])
+    this.log(`git restore --staged ${paths.join(' ')}`)
+    await this.refresh()
+  }
+
+  async discard(paths: string[]) {
+    if (paths.length === 0) return
+    const tracked: string[] = []
+    const untracked: string[] = []
+    for (const path of paths) {
+      const inUntracked = this.status.untracked.some((c) => c.path === path)
+      if (inUntracked) untracked.push(path)
+      else tracked.push(path)
+    }
+    if (tracked.length) {
+      await gitExec(this.runner, ['restore', '--worktree', '--', ...tracked])
+    }
+    if (untracked.length) {
+      await gitExec(this.runner, ['clean', '-f', '--', ...untracked])
+    }
+    this.log(`discard ${paths.join(' ')}`)
+    await this.refresh()
+  }
+
+  async stageAll() {
+    await gitExec(this.runner, ['add', '-A'])
+    await this.refresh()
+  }
+
+  async unstageAll() {
+    await gitExec(this.runner, ['restore', '--staged', '.'])
+    await this.refresh()
+  }
+
+  async commit(message: string, options?: { amend?: boolean }) {
+    const args = ['commit', '-m', message]
+    if (options?.amend) args.push('--amend')
+    await gitExec(this.runner, args)
+    this.log(options?.amend ? 'git commit --amend' : 'git commit')
+    await this.refresh()
+  }
+
+  async listBranches(): Promise<GitBranchInfo[]> {
+    const text = await gitText(this.runner, ['branch', '-vv', '-a'], { allowFailure: true })
+    return parseBranchList(text)
+  }
+
+  async checkout(ref: string) {
+    // Detach remotes/foo/bar → create local tracking if needed via switch --guess
+    try {
+      await gitExec(this.runner, ['switch', '--guess', ref])
+    } catch {
+      await gitExec(this.runner, ['checkout', ref])
+    }
+    this.log(`checkout ${ref}`)
+    await this.refresh()
+  }
+
+  async createBranch(name: string, checkout = true) {
+    if (checkout) await gitExec(this.runner, ['switch', '-c', name])
+    else await gitExec(this.runner, ['branch', name])
+    this.log(`branch ${name}`)
+    await this.refresh()
+  }
+
+  async deleteBranch(name: string, force = false) {
+    await gitExec(this.runner, ['branch', force ? '-D' : '-d', name])
+    await this.refresh()
+  }
+
+  async fetch(options?: { quiet?: boolean }) {
+    await gitExec(this.runner, ['fetch', '--all', '--prune'], { timeoutMs: 60_000 })
+    if (!options?.quiet) this.log('git fetch --all --prune')
+    await this.refresh()
+  }
+
+  async pull() {
+    await gitExec(this.runner, ['pull', '--ff-only'], { timeoutMs: 60_000 })
+    this.log('git pull --ff-only')
+    await this.refresh()
+  }
+
+  async push(options?: { force?: boolean }) {
+    const args = ['push']
+    if (options?.force) args.push('--force-with-lease')
+    await gitExec(this.runner, args, { timeoutMs: 60_000 })
+    this.log(options?.force ? 'git push --force-with-lease' : 'git push')
+    await this.refresh()
+  }
+
+  async sync() {
+    await this.pull()
+    await this.push()
+  }
+
+  async listCommits(limit = 100): Promise<GitCommitEntry[]> {
+    const text = await gitText(
+      this.runner,
+      ['log', `--pretty=format:${LOG_FORMAT}`, `-n`, String(limit)],
+      { allowFailure: true }
+    )
+    return parseCommitLog(text)
+  }
+
+  async cherryPick(hash: string) {
+    await gitExec(this.runner, ['cherry-pick', hash])
+    this.log(`cherry-pick ${hash.slice(0, 7)}`)
+    await this.refresh()
+  }
+
+  async revert(hash: string) {
+    await gitExec(this.runner, ['revert', '--no-edit', hash])
+    this.log(`revert ${hash.slice(0, 7)}`)
+    await this.refresh()
+  }
+
+  async reset(mode: 'soft' | 'mixed' | 'hard', ref = 'HEAD') {
+    await gitExec(this.runner, ['reset', `--${mode}`, ref])
+    this.log(`reset --${mode} ${ref}`)
+    await this.refresh()
+  }
+
+  async listStashes(): Promise<GitStashEntry[]> {
+    const text = await gitText(this.runner, ['stash', 'list'], { allowFailure: true })
+    return parseStashList(text)
+  }
+
+  async stashPush(message?: string) {
+    const args = message ? ['stash', 'push', '-m', message] : ['stash', 'push']
+    await gitExec(this.runner, args)
+    await this.refresh()
+  }
+
+  async stashPop(index = 0) {
+    await gitExec(this.runner, ['stash', 'pop', `stash@{${index}}`])
+    await this.refresh()
+  }
+
+  async stashApply(index = 0) {
+    await gitExec(this.runner, ['stash', 'apply', `stash@{${index}}`])
+    await this.refresh()
+  }
+
+  async stashDrop(index = 0) {
+    await gitExec(this.runner, ['stash', 'drop', `stash@{${index}}`])
+    await this.refresh()
+  }
+
+  async showFile(ref: string, path: string): Promise<string> {
+    const result = await gitExec(this.runner, ['show', `${ref}:${path}`], { allowFailure: true })
+    if (result.exitCode !== 0) return ''
+    return result.stdout
+  }
+
+  async readWorktree(path: string): Promise<string> {
+    const root = this.repoRoot
+    if (!root) return ''
+    const abs = path.startsWith('/') ? path : `${root}/${path}`
+    try {
+      return await this.ctx.fs.readTextFile(abs)
+    } catch {
+      return ''
+    }
+  }
+
+  async getDiffPayload(
+    path: string,
+    kind: 'working' | 'staged' | 'commit',
+    commitHash?: string
+  ): Promise<GitDiffPayload> {
+    const languageId = languageFromPath(path)
+    if (kind === 'staged') {
+      const original = await this.showFile('HEAD', path)
+      const indexResult = await gitExec(this.runner, ['show', `:${path}`], { allowFailure: true })
+      const modified = indexResult.exitCode === 0 ? indexResult.stdout : ''
+      return {
+        path,
+        title: `${path} (staged)`,
+        languageId,
+        original,
+        modified,
+        originalLabel: 'HEAD',
+        modifiedLabel: 'Staged',
+      }
+    }
+    if (kind === 'commit' && commitHash) {
+      const original = await this.showFile(`${commitHash}^`, path)
+      const modified = await this.showFile(commitHash, path)
+      return {
+        path,
+        title: `${path} @ ${commitHash.slice(0, 7)}`,
+        languageId,
+        original,
+        modified,
+        originalLabel: 'Parent',
+        modifiedLabel: commitHash.slice(0, 7),
+      }
+    }
+    const indexResult = await gitExec(this.runner, ['show', `:${path}`], { allowFailure: true })
+    const base = indexResult.exitCode === 0 ? indexResult.stdout : await this.showFile('HEAD', path)
+    const modified = await this.readWorktree(path)
+    return {
+      path,
+      title: `${path} (working tree)`,
+      languageId,
+      original: base,
+      modified,
+      originalLabel: 'Index',
+      modifiedLabel: 'Working Tree',
+    }
+  }
+
+  async blame(path: string): Promise<GitBlameLine[]> {
+    const text = await gitText(this.runner, ['blame', '-p', '--', path], { allowFailure: true })
+    return parseBlamePorcelain(text)
+  }
+
+  async commitFiles(hash: string): Promise<string[]> {
+    const text = await gitText(
+      this.runner,
+      ['diff-tree', '--no-commit-id', '--name-only', '-r', hash],
+      { allowFailure: true }
+    )
+    return text.split('\n').filter(Boolean)
+  }
+}
+
+function parseBlamePorcelain(output: string): GitBlameLine[] {
+  const lines: GitBlameLine[] = []
+  let hash = ''
+  let author = ''
+  let authorTime = 0
+  let summary = ''
+  for (const raw of output.split('\n')) {
+    if (/^[0-9a-f]{40}/.test(raw)) {
+      const parts = raw.split(' ')
+      hash = parts[0] ?? ''
+      continue
+    }
+    if (raw.startsWith('author ')) author = raw.slice(7)
+    else if (raw.startsWith('author-time ')) authorTime = Number(raw.slice(12))
+    else if (raw.startsWith('summary ')) summary = raw.slice(8)
+    else if (raw.startsWith('\t')) {
+      lines.push({
+        hash,
+        author,
+        authorTime,
+        summary,
+        line: lines.length + 1,
+      })
+    }
+  }
+  return lines
+}

@@ -7,7 +7,7 @@
       "hint": "Parking lot",
       "accent": "muted",
       "collapsed": false,
-      "countsAsDone": false
+      "countsAsDone": true
     },
     {
       "id": "today",

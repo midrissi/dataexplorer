@@ -1,9 +1,15 @@
 import type { ComponentType } from 'react'
 import type { ConfigurationChangeEvent } from './configuration'
 import type { Disposable } from './disposable'
+import type { FileDecorationProvider } from './file-decoration'
 import type { LspService } from './lsp'
 import type { Uri } from './uri'
 
+export type {
+  FileDecoration,
+  FileDecorationColor,
+  FileDecorationProvider,
+} from './file-decoration'
 export type {
   LanguageServerContribution,
   LspLanguageProvider,
@@ -32,6 +38,7 @@ export interface ExtensionContext {
   documents: DocumentService
   project: ProjectService
   fs: FileSystemService
+  process: ProcessService
   lsp: LspService
   debug: DebugService
   ai: AiService
@@ -42,9 +49,34 @@ export interface ExtensionContext {
   env: ExtensionEnv
 }
 
+export interface ProcessRunOptions {
+  /** Allowlisted program — basename must be `git` (or absolute path to git). */
+  program: string
+  args: string[]
+  /** Absolute working directory. */
+  cwd: string
+  /** Kill after this many ms (default 30000, max 120000). */
+  timeoutMs?: number
+}
+
+export interface ProcessRunResult {
+  stdout: string
+  stderr: string
+  exitCode: number
+}
+
+export interface ProcessService {
+  run(options: ProcessRunOptions): Promise<ProcessRunResult>
+}
+
 export interface ExtensionEnv {
   discoverTool4d(): Promise<{ path: string | null; version?: string }>
   validateTool4dPath(path: string): Promise<boolean>
+  /**
+   * WebView-safe URL for a local file (Tauri asset protocol).
+   * Returns null when unavailable (e.g. browser-only shell).
+   */
+  getFileUrl(path: string): Promise<string | null>
 }
 
 export interface CommandsService {
@@ -81,6 +113,8 @@ export interface WindowService {
    */
   setStatusBarItem(id: string, text: string, options?: StatusBarItemOptions): Disposable
   showPanel(id: string): void
+  /** Register explorer / tree file decorations (git status, etc.). */
+  registerFileDecorationProvider(provider: FileDecorationProvider): Disposable
 }
 
 export type StatusBarAlignment = 'left' | 'right'
@@ -92,6 +126,8 @@ export interface StatusBarItemOptions {
   priority?: number
   severity?: StatusBarSeverity
   tooltip?: string
+  /** When set, the status item is clickable and runs this command id. */
+  command?: string
 }
 
 /** Snapshot stored by the workbench for rendering. */
@@ -102,6 +138,7 @@ export interface StatusBarItem {
   priority: number
   severity: StatusBarSeverity
   tooltip?: string
+  command?: string
 }
 
 export interface OpenDocumentOptions {
@@ -113,6 +150,8 @@ export interface OpenDocumentOptions {
   editorId?: string
   /** Target editor group id (defaults to the active group). */
   groupId?: string
+  /** When set, open with this buffer instead of (or if) reading from disk fails. */
+  content?: string
 }
 
 export interface EditorPaneProps {
@@ -132,7 +171,10 @@ export interface ViewPaneProps {
 export interface DocumentService {
   onDidChange: Event<DocumentChangeEvent>
   get(uri: Uri): EditorDocument | undefined
-  open(uri: Uri, options?: Pick<OpenDocumentOptions, 'languageId'>): Promise<EditorDocument>
+  open(
+    uri: Uri,
+    options?: Pick<OpenDocumentOptions, 'languageId' | 'content'>
+  ): Promise<EditorDocument>
   /** Change the language mode of an open document. */
   setLanguageId(uri: Uri, languageId: string): Promise<void>
   save(uri: Uri): Promise<void>
@@ -155,7 +197,13 @@ export interface EditorDocument {
   version: number
   /** True when the buffer is open but the file no longer exists on disk. */
   deletedFromDisk?: boolean
+  /**
+   * True when the buffer was opened with explicit content (not loaded from disk),
+   * e.g. git diffs / untitled-style editors. Skip disk existence checks.
+   */
+  virtual?: boolean
 }
+
 
 export interface DocumentChangeEvent {
   uri: Uri

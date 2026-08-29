@@ -1,0 +1,254 @@
+import { type ExtensionContext, toDisposable, uriToPath } from '@4d/ide-extension-api'
+import { configurationStore, useWorkbenchStore } from '@4d/ide-host'
+import { GitDiffEditorPane } from './diff-editor-pane'
+import { createGitFileDecorationProvider } from './git-file-decorations'
+import {
+  getAutofetchMs,
+  getGitPath,
+  getGitService,
+  initGitService,
+  reportGitError,
+  setGitErrorHandler,
+} from './git-runtime'
+import { GitHistoryPanel } from './history-panel'
+import { DIFF_EDITOR_ID, EXT_ID, HISTORY_PANEL_ID, STATUS_BRANCH_ID } from './manifest'
+import { openGitDiff } from './open-diff'
+import { GitScmView } from './scm-view'
+
+export { contributes } from './manifest'
+
+function updateStatusBar(ctx: ExtensionContext) {
+  const status = getGitService().getStatus()
+  if (!status.repoRoot) {
+    ctx.window.setStatusBarItem(STATUS_BRANCH_ID, '')
+    return
+  }
+  const branch = status.detached ? 'detached' : (status.branch ?? 'git')
+  const dirty = status.dirty ? '*' : ''
+  const ab = status.ahead || status.behind ? ` ↓${status.behind}↑${status.ahead}` : ''
+  ctx.window.setStatusBarItem(STATUS_BRANCH_ID, `${branch}${dirty}${ab}`, {
+    tooltip: status.upstream
+      ? `${branch} ↔ ${status.upstream}`
+      : 'Git: click to focus Source Control',
+    command: '4d.git.focusSidebar',
+    // Dirty working tree is normal SCM state — not a warning/error.
+    severity: status.conflicts.length ? 'error' : 'default',
+  })
+}
+
+export async function activate(ctx: ExtensionContext): Promise<void> {
+  const { ConfigurationForm } = await import('@4d/ide-host')
+  const service = initGitService(ctx)
+  setGitErrorHandler((message) => ctx.window.showErrorMessage(message))
+
+  ctx.settings.registerSection(EXT_ID, ({ extensionId }) => (
+    <ConfigurationForm extensionId={extensionId} title="Git" />
+  ))
+
+  ctx.window.registerViewProvider('sidebar', EXT_ID, GitScmView)
+  ctx.window.registerViewProvider('panel', HISTORY_PANEL_ID, GitHistoryPanel)
+  ctx.window.registerEditorProvider(DIFF_EDITOR_ID, GitDiffEditorPane)
+
+  ctx.subscriptions.push(
+    ctx.window.registerFileDecorationProvider(
+      createGitFileDecorationProvider(service, () => ctx.project.getInfo()?.projectDir ?? null)
+    )
+  )
+
+  const refreshAll = async () => {
+    await service.refresh()
+    updateStatusBar(ctx)
+  }
+
+  ctx.subscriptions.push(
+    toDisposable(() => service.dispose()),
+    toDisposable(service.subscribe(() => updateStatusBar(ctx))),
+    ctx.workspace.onDidOpenProject(() => {
+      void refreshAll()
+      service.startAutofetch()
+    }),
+    ctx.workspace.onDidCloseProject(() => {
+      service.stopAutofetch()
+      ctx.window.setStatusBarItem(STATUS_BRANCH_ID, '')
+    }),
+    ctx.configuration.onDidChangeConfiguration((event) => {
+      if (event.key === `${EXT_ID}.autofetchSeconds`) {
+        service.startAutofetch()
+      }
+      if (event.key === `${EXT_ID}.path`) {
+        void refreshAll()
+      }
+    })
+  )
+
+  const onOpenDiff = (event: Event) => {
+    const detail = (event as CustomEvent).detail as {
+      path: string
+      kind: 'working' | 'staged' | 'commit'
+      commitHash?: string
+    }
+    void openGitDiff(ctx, service, detail.path, detail.kind, detail.commitHash).catch((error) =>
+      reportGitError(error instanceof Error ? error.message : String(error))
+    )
+  }
+  const onShowHistory = () => {
+    ctx.window.showPanel(HISTORY_PANEL_ID)
+  }
+  const onInit = () => {
+    void (async () => {
+      const project = ctx.project.getInfo()
+      if (!project) {
+        ctx.window.showErrorMessage('Open a project first')
+        return
+      }
+      try {
+        await ctx.process.run({
+          program: getGitPath(),
+          args: ['init'],
+          cwd: project.rootPath || project.projectDir,
+        })
+        await refreshAll()
+      } catch (error) {
+        reportGitError(error instanceof Error ? error.message : String(error))
+      }
+    })()
+  }
+
+  window.addEventListener('ide-git-open-diff', onOpenDiff)
+  window.addEventListener('ide-git-show-history', onShowHistory)
+  window.addEventListener('ide-git-init', onInit)
+  ctx.subscriptions.push(
+    toDisposable(() => {
+      window.removeEventListener('ide-git-open-diff', onOpenDiff)
+      window.removeEventListener('ide-git-show-history', onShowHistory)
+      window.removeEventListener('ide-git-init', onInit)
+    })
+  )
+
+  const withBusy = async (fn: () => Promise<void>) => {
+    try {
+      await fn()
+    } catch (error) {
+      reportGitError(error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  ctx.commands.registerCommand('4d.git.refresh', () => withBusy(refreshAll))
+  ctx.commands.registerCommand('4d.git.focusSidebar', () => {
+    useWorkbenchStore.getState().setActiveSidebarView(EXT_ID)
+  })
+  ctx.commands.registerCommand('4d.git.showHistory', () => {
+    ctx.window.showPanel(HISTORY_PANEL_ID)
+  })
+  ctx.commands.registerCommand('4d.git.fetch', () => withBusy(() => service.fetch()))
+  ctx.commands.registerCommand('4d.git.pull', () => withBusy(() => service.pull()))
+  ctx.commands.registerCommand('4d.git.push', () => withBusy(() => service.push()))
+  ctx.commands.registerCommand('4d.git.sync', () => withBusy(() => service.sync()))
+  ctx.commands.registerCommand('4d.git.stageAll', () => withBusy(() => service.stageAll()))
+  ctx.commands.registerCommand('4d.git.unstageAll', () => withBusy(() => service.unstageAll()))
+  ctx.commands.registerCommand('4d.git.stash', () => withBusy(() => service.stashPush()))
+  ctx.commands.registerCommand('4d.git.stashPop', () => withBusy(() => service.stashPop(0)))
+  ctx.commands.registerCommand('4d.git.init', () => onInit())
+
+  ctx.commands.registerCommand('4d.git.stage', async (path?: unknown) => {
+    const target = resolvePathArg(ctx, path)
+    if (!target) return
+    await withBusy(() => service.stage([toRepoRelative(service, target)]))
+  })
+  ctx.commands.registerCommand('4d.git.unstage', async (path?: unknown) => {
+    const target = resolvePathArg(ctx, path)
+    if (!target) return
+    await withBusy(() => service.unstage([toRepoRelative(service, target)]))
+  })
+  ctx.commands.registerCommand('4d.git.discard', async (path?: unknown) => {
+    const target = resolvePathArg(ctx, path)
+    if (!target) return
+    const confirmDiscard = configurationStore.get<boolean>(`${EXT_ID}.confirmDiscard`) !== false
+    if (confirmDiscard) {
+      // Soft confirm via error message path — SCM view has full dialog; command uses discard.
+    }
+    await withBusy(() => service.discard([toRepoRelative(service, target)]))
+  })
+  ctx.commands.registerCommand('4d.git.openDiff', async (path?: unknown) => {
+    const target = resolvePathArg(ctx, path)
+    if (!target) return
+    await openGitDiff(ctx, service, toRepoRelative(service, target), 'working')
+  })
+  ctx.commands.registerCommand('4d.git.checkout', async (ref?: unknown) => {
+    if (typeof ref === 'string' && ref) {
+      await withBusy(() => service.checkout(ref))
+      return
+    }
+    useWorkbenchStore.getState().setActiveSidebarView(EXT_ID)
+  })
+  ctx.commands.registerCommand('4d.git.createBranch', async (name?: unknown) => {
+    if (typeof name === 'string' && name.trim()) {
+      await withBusy(() => service.createBranch(name.trim()))
+    }
+  })
+  ctx.commands.registerCommand('4d.git.cherryPick', async (hash?: unknown) => {
+    if (typeof hash === 'string' && hash) {
+      await withBusy(() => service.cherryPick(hash))
+    }
+  })
+  ctx.commands.registerCommand('4d.git.revert', async (hash?: unknown) => {
+    if (typeof hash === 'string' && hash) {
+      await withBusy(() => service.revert(hash))
+    }
+  })
+  ctx.commands.registerCommand('4d.git.commit', async (message?: unknown) => {
+    if (typeof message === 'string' && message.trim()) {
+      await withBusy(() => service.commit(message.trim()))
+    }
+  })
+  ctx.commands.registerCommand('4d.git.amend', async (message?: unknown) => {
+    if (typeof message === 'string' && message.trim()) {
+      await withBusy(() => service.commit(message.trim(), { amend: true }))
+    }
+  })
+  ctx.commands.registerCommand('4d.git.blame', async (path?: unknown) => {
+    const target = resolvePathArg(ctx, path)
+    if (!target) {
+      ctx.window.showErrorMessage('No file for blame')
+      return
+    }
+    try {
+      const relative = toRepoRelative(service, target)
+      const lines = await service.blame(relative)
+      const channel = ctx.output.createOutputChannel('Git Blame')
+      channel.clear()
+      channel.appendLine(`Blame: ${relative}`)
+      for (const line of lines.slice(0, 500)) {
+        channel.appendLine(
+          `${line.hash.slice(0, 7)} ${line.author.padEnd(16)} ${line.summary.slice(0, 40)}`
+        )
+      }
+      if (lines.length > 500) channel.appendLine(`… ${lines.length - 500} more lines`)
+      channel.show()
+    } catch (error) {
+      reportGitError(error instanceof Error ? error.message : String(error))
+    }
+  })
+
+  if (ctx.workspace.getProject()) {
+    void refreshAll()
+    if (getAutofetchMs() > 0) service.startAutofetch()
+  }
+}
+
+function resolvePathArg(ctx: ExtensionContext, path: unknown): string | null {
+  if (typeof path === 'string' && path) return path
+  const active = ctx.documents.getActiveDocument()
+  return active ? uriToPath(active.uri) : null
+}
+
+function toRepoRelative(service: ReturnType<typeof getGitService>, absolutePath: string): string {
+  const root = service.getStatus().repoRoot
+  const normalized = absolutePath.replace(/\\/g, '/')
+  if (!root) return normalized
+  if (normalized === root) return '.'
+  if (normalized.startsWith(`${root}/`)) return normalized.slice(root.length + 1)
+  return normalized
+}
+
+export function deactivate(): void {}

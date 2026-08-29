@@ -16,6 +16,8 @@ export interface NativeBridge {
   validateTool4dPath(path: string): Promise<boolean>
   readTextFile(path: string): Promise<string>
   writeTextFile(path: string, content: string): Promise<void>
+  /** Local file → WebView URL (`convertFileSrc`). Null when not supported. */
+  getFileUrl(path: string): Promise<string | null>
   exists(path: string): Promise<boolean>
   listDir(path: string): Promise<Array<{ name: string; kind: 'file' | 'directory' }>>
   mkdir(path: string, options?: { recursive?: boolean }): Promise<void>
@@ -39,6 +41,12 @@ export interface NativeBridge {
   dapStop(sessionId: string): Promise<void>
   dapSend(sessionId: string, message: string): Promise<void>
   dapSubscribe(sessionId: string, handler: (message: string) => void): () => void
+  runProcess(options: {
+    program: string
+    args: string[]
+    cwd: string
+    timeoutMs?: number
+  }): Promise<{ stdout: string; stderr: string; exitCode: number }>
 }
 
 export interface IdeHostOptions {

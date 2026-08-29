@@ -2,11 +2,14 @@ import type { ProjectTreeNode, ViewPaneProps } from '@4d/ide-extension-api'
 import {
   ExplorerFileIcon,
   endEditorDrag,
+  fileDecorationColorClass,
   setEditorDragData,
+  useFileDecoration,
   useIdeTranslation,
   useWorkbenchStore,
 } from '@4d/ide-host'
 import { cn } from '@4d/ui'
+import { useVirtualizer } from '@tanstack/react-virtual'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { canCreateUnder, getExplorerCapabilities } from './explorer-capabilities'
@@ -15,12 +18,19 @@ import { type ExplorerCreateKind, ExplorerCreateRow } from './explorer-create-ro
 import { ExplorerInlineNameInput } from './explorer-inline-rename'
 import { joinPath, parentPath } from './explorer-templates'
 import { ExplorerToolbar } from './explorer-toolbar'
+import {
+  type ExplorerFlatRow,
+  findExplorerFlatRowIndex,
+  flattenVisibleExplorerRows,
+} from './flatten-explorer-rows'
 
 type ExplorerSelection = { path: string; kind: 'file' | 'directory' }
 
 type InlineEdit =
   | { type: 'rename'; path: string }
   | { type: 'create'; parentPath: string; kind: ExplorerCreateKind }
+
+const ROW_HEIGHT_PX = 24
 
 function runCommand(id: string, ...args: unknown[]) {
   window.dispatchEvent(new CustomEvent('ide-command', { detail: { id, args } }))
@@ -74,6 +84,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
   const pendingCreateRef = useRef<Extract<InlineEdit, { type: 'create' }> | null>(null)
   const revealedPath = useWorkbenchStore((state) => state.explorerRevealedPath)
   const clearExplorerReveal = useWorkbenchStore((state) => state.clearExplorerReveal)
+  const expandedPaths = useWorkbenchStore((state) => state.explorerExpandedPaths)
   const sourcesPath = useWorkbenchStore((state) => state.project?.sourcesPath ?? null)
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -96,17 +107,6 @@ export function ExplorerView({ project }: ViewPaneProps) {
     handler()
     return () => window.removeEventListener('ide-explorer-refresh', handler)
   }, [])
-
-  useEffect(() => {
-    if (!revealedPath || tree.length === 0) return
-    const timer = window.setTimeout(() => clearExplorerReveal(), 2500)
-    requestAnimationFrame(() => {
-      const container = scrollRef.current
-      const target = container?.querySelector(`[data-explorer-path="${CSS.escape(revealedPath)}"]`)
-      target?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-    })
-    return () => window.clearTimeout(timer)
-  }, [revealedPath, tree, clearExplorerReveal])
 
   useEffect(() => {
     const pending = pendingCreateRef.current
@@ -178,14 +178,34 @@ export function ExplorerView({ project }: ViewPaneProps) {
     [inlineEdit]
   )
 
+  const inlineCreate = inlineEdit?.type === 'create' ? inlineEdit : null
+  const flatRows = useMemo(
+    () => flattenVisibleExplorerRows(tree, expandedPaths, inlineCreate, project?.projectDir),
+    [tree, expandedPaths, inlineCreate, project?.projectDir]
+  )
+
+  const rowVirtualizer = useVirtualizer({
+    count: flatRows.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => ROW_HEIGHT_PX,
+    overscan: 16,
+    getItemKey: (index) => flatRows[index]?.key ?? index,
+  })
+
+  useEffect(() => {
+    if (!revealedPath || flatRows.length === 0) return
+    const index = findExplorerFlatRowIndex(flatRows, revealedPath)
+    if (index < 0) return
+    const timer = window.setTimeout(() => clearExplorerReveal(), 2500)
+    rowVirtualizer.scrollToIndex(index, { align: 'auto' })
+    return () => window.clearTimeout(timer)
+  }, [revealedPath, flatRows, clearExplorerReveal, rowVirtualizer])
+
   if (!project) {
     return <div className="p-3 text-muted-foreground text-xs">{t('explorer.noProject')}</div>
   }
 
-  const rootCreate =
-    inlineEdit?.type === 'create' && inlineEdit.parentPath === project.projectDir
-      ? inlineEdit
-      : null
+  const virtualRows = rowVirtualizer.getVirtualItems()
 
   return (
     <div className="flex h-full flex-col">
@@ -221,32 +241,35 @@ export function ExplorerView({ project }: ViewPaneProps) {
           })
         }}
       >
-        {rootCreate ? (
-          <ExplorerCreateRow
-            depth={0}
-            kind={rootCreate.kind}
-            ariaLabel={t('explorer.newFile')}
-            onSubmit={submitCreate}
-            onCancel={cancelInline}
-          />
-        ) : null}
-        {tree.map((node) => (
-          <TreeNode
-            key={node.id}
-            node={node}
-            depth={0}
-            projectDir={project.projectDir}
-            sourcesPath={sourcesPath}
-            selection={selection}
-            inlineEdit={inlineEdit}
-            onSelect={setSelection}
-            onContextMenu={setContextTarget}
-            onStartRename={(path) => setInlineEdit({ type: 'rename', path })}
-            onCancelInline={cancelInline}
-            onSubmitCreate={submitCreate}
-            createAriaLabel={t('explorer.newFile')}
-          />
-        ))}
+        <div className="relative w-full" style={{ height: rowVirtualizer.getTotalSize() }}>
+          {virtualRows.map((virtualRow) => {
+            const row = flatRows[virtualRow.index]
+            if (!row) return null
+            return (
+              <div
+                key={virtualRow.key}
+                data-index={virtualRow.index}
+                ref={rowVirtualizer.measureElement}
+                className="absolute top-0 right-0 left-0"
+                style={{ transform: `translateY(${virtualRow.start}px)` }}
+              >
+                <ExplorerFlatRowView
+                  row={row}
+                  projectDir={project.projectDir}
+                  sourcesPath={sourcesPath}
+                  selection={selection}
+                  inlineEdit={inlineEdit}
+                  onSelect={setSelection}
+                  onContextMenu={setContextTarget}
+                  onStartRename={(path) => setInlineEdit({ type: 'rename', path })}
+                  onCancelInline={cancelInline}
+                  onSubmitCreate={submitCreate}
+                  createAriaLabel={t('explorer.newFile')}
+                />
+              </div>
+            )
+          })}
+        </div>
       </div>
       <ExplorerContextMenu
         target={contextTarget}
@@ -258,9 +281,8 @@ export function ExplorerView({ project }: ViewPaneProps) {
   )
 }
 
-function TreeNode({
-  node,
-  depth,
+function ExplorerFlatRowView({
+  row,
   projectDir,
   sourcesPath,
   selection,
@@ -272,8 +294,7 @@ function TreeNode({
   onSubmitCreate,
   createAriaLabel,
 }: {
-  node: ProjectTreeNode
-  depth: number
+  row: ExplorerFlatRow
   projectDir: string
   sourcesPath: string | null
   selection: ExplorerSelection | null
@@ -284,6 +305,57 @@ function TreeNode({
   onCancelInline: () => void
   onSubmitCreate: (name: string) => void
   createAriaLabel: string
+}) {
+  if (row.type === 'create') {
+    return (
+      <ExplorerCreateRow
+        depth={row.depth}
+        kind={row.kind}
+        ariaLabel={createAriaLabel}
+        onSubmit={onSubmitCreate}
+        onCancel={onCancelInline}
+      />
+    )
+  }
+
+  return (
+    <ExplorerTreeRow
+      node={row.node}
+      depth={row.depth}
+      projectDir={projectDir}
+      sourcesPath={sourcesPath}
+      selection={selection}
+      inlineEdit={inlineEdit}
+      onSelect={onSelect}
+      onContextMenu={onContextMenu}
+      onStartRename={onStartRename}
+      onCancelInline={onCancelInline}
+    />
+  )
+}
+
+function ExplorerTreeRow({
+  node,
+  depth,
+  projectDir,
+  sourcesPath,
+  selection,
+  inlineEdit,
+  onSelect,
+  onContextMenu,
+  onStartRename,
+  onCancelInline,
+}: {
+  node: ProjectTreeNode
+  depth: number
+  projectDir: string
+  sourcesPath: string | null
+  selection: ExplorerSelection | null
+  inlineEdit: InlineEdit | null
+  onSelect: (next: ExplorerSelection) => void
+  onContextMenu: (target: ExplorerContextTarget) => void
+  onStartRename: (path: string) => void
+  onCancelInline: () => void
 }) {
   const expandedPaths = useWorkbenchStore((state) => state.explorerExpandedPaths)
   const revealedPath = useWorkbenchStore((state) => state.explorerRevealedPath)
@@ -302,6 +374,8 @@ function TreeNode({
     sourcesPath,
   })
   const [dropActive, setDropActive] = useState(false)
+  const decoration = useFileDecoration(node.id, node.kind)
+  const decorationClass = fileDecorationColorClass(decoration)
 
   const onActivate = useCallback(() => {
     onSelect({ path: node.path, kind: node.kind })
@@ -326,124 +400,121 @@ function TreeNode({
   }, [])
 
   return (
-    <div>
-      <button
-        type="button"
-        data-explorer-path={node.id}
-        draggable={!isRenaming}
-        className={cn(
-          'flex w-full items-center gap-1 rounded px-1 py-0.5 text-left text-xs hover:bg-muted',
-          !isRenaming && 'cursor-grab active:cursor-grabbing',
-          isSelected && !isRevealed && 'bg-muted',
-          isRevealed && 'bg-accent text-accent-foreground ring-1 ring-primary/40',
-          dropActive && 'bg-primary/10 ring-1 ring-primary/50'
-        )}
-        style={{ paddingLeft: depth * 12 + 4 }}
-        onClick={onActivate}
-        onDoubleClick={() => {
-          if (!isDir && caps.canRename) onStartRename(node.path)
-        }}
-        onContextMenu={(event) => {
-          event.preventDefault()
-          event.stopPropagation()
-          onSelect({ path: node.path, kind: node.kind })
-          onContextMenu({
-            path: node.path,
-            name: node.name,
-            kind: node.kind,
-            x: event.clientX,
-            y: event.clientY,
-          })
-        }}
-        onDragStart={isRenaming ? undefined : onDragStart}
-        onDragEnd={isRenaming ? undefined : onDragEnd}
-        onDragOver={
-          isDir
-            ? (event) => {
-                if (!event.dataTransfer.types.includes('application/x-4d-explorer-path')) return
-                event.preventDefault()
-                event.dataTransfer.dropEffect = 'move'
-                setDropActive(true)
-              }
-            : undefined
-        }
-        onDragLeave={
-          isDir
-            ? () => {
-                setDropActive(false)
-              }
-            : undefined
-        }
-        onDrop={
-          isDir
-            ? (event) => {
-                event.preventDefault()
-                setDropActive(false)
-                const from =
-                  event.dataTransfer.getData('application/x-4d-explorer-path') ||
-                  event.dataTransfer.getData('text/plain')
-                if (!from || from === node.path || node.path.startsWith(`${from}/`)) return
-                runCommand('4d.explorer.move', from, node.path)
-              }
-            : undefined
-        }
-      >
-        {isDir ? (
-          open ? (
-            <ChevronDown className="size-3 shrink-0" />
-          ) : (
-            <ChevronRight className="size-3 shrink-0" />
-          )
+    <button
+      type="button"
+      data-explorer-path={node.id}
+      draggable={!isRenaming}
+      className={cn(
+        'flex w-full items-center gap-1 rounded px-1 py-0.5 text-left text-xs hover:bg-muted',
+        !isRenaming && 'cursor-grab active:cursor-grabbing',
+        isSelected && !isRevealed && 'bg-muted',
+        isRevealed && 'bg-accent text-accent-foreground ring-1 ring-primary/40',
+        dropActive && 'bg-primary/10 ring-1 ring-primary/50'
+      )}
+      style={{ paddingLeft: depth * 12 + 4 }}
+      title={decoration?.tooltip}
+      onClick={onActivate}
+      onDoubleClick={() => {
+        if (!isDir && caps.canRename) onStartRename(node.path)
+      }}
+      onContextMenu={(event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        onSelect({ path: node.path, kind: node.kind })
+        onContextMenu({
+          path: node.path,
+          name: node.name,
+          kind: node.kind,
+          x: event.clientX,
+          y: event.clientY,
+        })
+      }}
+      onDragStart={isRenaming ? undefined : onDragStart}
+      onDragEnd={isRenaming ? undefined : onDragEnd}
+      onDragOver={
+        isDir
+          ? (event) => {
+              if (!event.dataTransfer.types.includes('application/x-4d-explorer-path')) return
+              event.preventDefault()
+              event.dataTransfer.dropEffect = 'move'
+              setDropActive(true)
+            }
+          : undefined
+      }
+      onDragLeave={
+        isDir
+          ? () => {
+              setDropActive(false)
+            }
+          : undefined
+      }
+      onDrop={
+        isDir
+          ? (event) => {
+              event.preventDefault()
+              setDropActive(false)
+              const from =
+                event.dataTransfer.getData('application/x-4d-explorer-path') ||
+                event.dataTransfer.getData('text/plain')
+              if (!from || from === node.path || node.path.startsWith(`${from}/`)) return
+              runCommand('4d.explorer.move', from, node.path)
+            }
+          : undefined
+      }
+    >
+      {isDir ? (
+        open ? (
+          <ChevronDown className="size-3 shrink-0" />
         ) : (
-          <span className="inline-block size-3 shrink-0" />
-        )}
-        <ExplorerFileIcon relativePath={node.id} kind={node.kind} />
-        {isRenaming ? (
-          <ExplorerInlineNameInput
-            initialName={node.name}
-            ariaLabel="Rename"
-            selectStem={!isDir}
-            onCancel={onCancelInline}
-            onSubmit={(next) => {
-              onCancelInline()
-              runCommand('4d.explorer.rename', node.path, next, node.kind)
-            }}
+          <ChevronRight className="size-3 shrink-0" />
+        )
+      ) : (
+        <span className="inline-block size-3 shrink-0" />
+      )}
+      <ExplorerFileIcon relativePath={node.id} kind={node.kind} />
+      {isRenaming ? (
+        <ExplorerInlineNameInput
+          initialName={node.name}
+          ariaLabel="Rename"
+          selectStem={!isDir}
+          onCancel={onCancelInline}
+          onSubmit={(next) => {
+            onCancelInline()
+            runCommand('4d.explorer.rename', node.path, next, node.kind)
+          }}
+        />
+      ) : (
+        <span
+          className={cn(
+            'min-w-0 flex-1 truncate',
+            decorationClass && !isRevealed && decorationClass
+          )}
+        >
+          {node.name}
+        </span>
+      )}
+      {!isRenaming && decoration ? (
+        decoration.propagated || !decoration.badge ? (
+          <span
+            className={cn(
+              'ml-auto size-1.5 shrink-0 rounded-full bg-current opacity-90',
+              decorationClass
+            )}
+            aria-hidden
           />
         ) : (
-          <span className="truncate">{node.name}</span>
-        )}
-      </button>
-      {isDir && open ? (
-        <>
-          {createHere && inlineEdit.type === 'create' ? (
-            <ExplorerCreateRow
-              depth={depth + 1}
-              kind={inlineEdit.kind}
-              ariaLabel={createAriaLabel}
-              onSubmit={onSubmitCreate}
-              onCancel={onCancelInline}
-            />
-          ) : null}
-          {node.children?.map((child) => (
-            <TreeNode
-              key={child.id}
-              node={child}
-              depth={depth + 1}
-              projectDir={projectDir}
-              sourcesPath={sourcesPath}
-              selection={selection}
-              inlineEdit={inlineEdit}
-              onSelect={onSelect}
-              onContextMenu={onContextMenu}
-              onStartRename={onStartRename}
-              onCancelInline={onCancelInline}
-              onSubmitCreate={onSubmitCreate}
-              createAriaLabel={createAriaLabel}
-            />
-          ))}
-        </>
+          <span
+            className={cn(
+              'ml-auto w-3 shrink-0 text-right font-mono text-[10px] leading-none',
+              decorationClass
+            )}
+            title={decoration.tooltip}
+          >
+            {decoration.badge}
+          </span>
+        )
       ) : null}
-    </div>
+    </button>
   )
 }
 

@@ -1,5 +1,10 @@
 export { CODE_EDITOR_COMMAND_PALETTE_EVENT } from './code-editor-events'
 export {
+  CodeDiffEditor,
+  type CodeDiffEditorInstance,
+  type CodeDiffEditorProps,
+} from './components/code-diff-editor'
+export {
   CodeEditor,
   type CodeEditorInstance,
   type CodeEditorProps,

@@ -112,3 +112,8 @@ commands.allow = ["ai_chat"]
 identifier = "allow-take-opened-project-paths"
 description = "Allow reading project paths opened via the OS (dock / Open With)"
 commands.allow = ["take_opened_project_paths"]
+
+[[permission]]
+identifier = "allow-run-process"
+description = "Allow running allowlisted processes (git) with argv + cwd"
+commands.allow = ["run_process"]

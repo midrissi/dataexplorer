@@ -4,6 +4,7 @@ mod commands;
 mod fs_watch;
 mod lsp;
 mod open_project;
+mod process;
 mod state;
 mod tool4d;
 mod unpacked_extension;
@@ -53,6 +54,7 @@ fn main() {
             commands::dap_stop,
             commands::dap_send,
             commands::ai_chat,
+            process::run_process,
             open_project::take_opened_project_paths,
         ])
         .setup(|app| {

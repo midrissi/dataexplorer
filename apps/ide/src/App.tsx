@@ -5,6 +5,7 @@ import {
   IdeI18nProvider,
   IdeNativeBridgeProvider,
   type IdeServices,
+  IdeSplashScreen,
   IdeWorkbench,
   reconcileOpenDocumentsWithDisk,
   useWorkbenchStore,
@@ -18,7 +19,9 @@ export function IdeApp() {
   const bridge = useMemo(() => createTauriBridge(), [])
   const hostRef = useRef<ExtensionHost | null>(null)
   const servicesRef = useRef<IdeServices | null>(null)
-  const [ready, setReady] = useState(false)
+  const [hostReady, setHostReady] = useState(false)
+  const [bootstrapped, setBootstrapped] = useState(false)
+  const isRestoringSession = useWorkbenchStore((s) => s.isRestoringSession)
   const [lspRegistry, setLspRegistry] = useState<IdeServices['lspRegistry'] | undefined>()
   const [_servicesEpoch, setServicesEpoch] = useState(0)
   const [documentsRevision, setDocumentsRevision] = useState(0)
@@ -54,7 +57,7 @@ export function IdeApp() {
       servicesRef.current = services
       setLspRegistry(services.lspRegistry)
       setServicesEpoch((epoch) => epoch + 1)
-      setReady(true)
+      setHostReady(true)
     })
 
     const cleanup = wireIdeEvents({
@@ -74,7 +77,7 @@ export function IdeApp() {
   }, [bridge, bumpDocuments])
 
   useEffect(() => {
-    if (!ready || !servicesRef.current) return
+    if (!hostReady || !servicesRef.current) return
     let cancelled = false
     let unlistenOpened: (() => void) | undefined
 
@@ -89,45 +92,49 @@ export function IdeApp() {
       const services = servicesRef.current
       if (!services) return
 
-      let openedFromOs = false
       try {
-        const { invoke } = await import('@tauri-apps/api/core')
-        const pending = await invoke<string[]>('take_opened_project_paths')
-        openedFromOs = await openFromOsPaths(pending)
-      } catch {
-        // Web / non-Tauri shell — ignore
-      }
+        let openedFromOs = false
+        try {
+          const { invoke } = await import('@tauri-apps/api/core')
+          const pending = await invoke<string[]>('take_opened_project_paths')
+          openedFromOs = await openFromOsPaths(pending)
+        } catch {
+          // Web / non-Tauri shell — ignore
+        }
 
-      if (!openedFromOs && !cancelled) {
-        const { project, tabs: openTabs } = useWorkbenchStore.getState()
+        if (!openedFromOs && !cancelled) {
+          const { project, tabs: openTabs } = useWorkbenchStore.getState()
 
-        if (project) {
-          for (const tab of openTabs) {
-            await services.documentManager.open(tab.uri, { languageId: tab.languageId })
-          }
-          if (!cancelled) bumpDocuments()
-          await services.workspace.openProject(project.projectFilePath)
-          if (!cancelled) bumpDocuments()
-        } else {
-          const reopenLast =
-            configurationStore.get<boolean>('4d.preferences.reopenLastProject') ?? true
-          if (reopenLast) {
-            const last = getLastRecentProject()
-            if (last && (await bridge.exists(last.projectFilePath))) {
-              await services.workspace.openProject(last.projectFilePath)
-              if (!cancelled) bumpDocuments()
+          if (project) {
+            for (const tab of openTabs) {
+              await services.documentManager.open(tab.uri, { languageId: tab.languageId })
+            }
+            if (!cancelled) bumpDocuments()
+            await services.workspace.openProject(project.projectFilePath)
+            if (!cancelled) bumpDocuments()
+          } else {
+            const reopenLast =
+              configurationStore.get<boolean>('4d.preferences.reopenLastProject') ?? true
+            if (reopenLast) {
+              const last = getLastRecentProject()
+              if (last && (await bridge.exists(last.projectFilePath))) {
+                await services.workspace.openProject(last.projectFilePath)
+                if (!cancelled) bumpDocuments()
+              }
             }
           }
         }
-      }
 
-      try {
-        const { listen } = await import('@tauri-apps/api/event')
-        unlistenOpened = await listen<string[]>('ide-open-project', (event) => {
-          void openFromOsPaths(event.payload)
-        })
-      } catch {
-        // Web / non-Tauri shell — ignore
+        try {
+          const { listen } = await import('@tauri-apps/api/event')
+          unlistenOpened = await listen<string[]>('ide-open-project', (event) => {
+            void openFromOsPaths(event.payload)
+          })
+        } catch {
+          // Web / non-Tauri shell — ignore
+        }
+      } finally {
+        if (!cancelled) setBootstrapped(true)
       }
     })()
 
@@ -135,11 +142,11 @@ export function IdeApp() {
       cancelled = true
       unlistenOpened?.()
     }
-  }, [ready, bridge, bumpDocuments, openProjectByPath])
+  }, [hostReady, bridge, bumpDocuments, openProjectByPath])
 
   useEffect(() => {
     const services = servicesRef.current
-    if (!ready || !services || tabs.length === 0) return
+    if (!hostReady || !bootstrapped || !services || tabs.length === 0) return
     let cancelled = false
 
     void (async () => {
@@ -152,7 +159,7 @@ export function IdeApp() {
     return () => {
       cancelled = true
     }
-  }, [ready, tabs, bumpDocuments])
+  }, [hostReady, bootstrapped, tabs, bumpDocuments])
 
   const openProject = useCallback(async () => {
     try {
@@ -236,7 +243,7 @@ export function IdeApp() {
   }, [bumpDocuments])
 
   useEffect(() => {
-    if (!ready) return
+    if (!hostReady || !bootstrapped) return
 
     const reconcile = () => {
       const services = servicesRef.current
@@ -264,30 +271,29 @@ export function IdeApp() {
       window.removeEventListener('focus', onFocus)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [ready, bridge, bumpDocuments])
+  }, [hostReady, bootstrapped, bridge, bumpDocuments])
 
-  if (!ready) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-background text-muted-foreground">
-        Loading 4D IDE…
-      </div>
-    )
-  }
+  const showSplash = !hostReady || !bootstrapped || isRestoringSession
+  const splashKey = !hostReady || !bootstrapped ? 'splash.starting' : 'splash.restoring'
 
   return (
     <IdeNativeBridgeProvider bridge={bridge}>
       <IdeI18nProvider>
-        <IdeWorkbench
-          onOpenProject={() => void openProject()}
-          onOpenProjectPath={(path) => void openProjectByPath(path)}
-          onSaveAll={() => void onSaveAll()}
-          getDocument={getDocument}
-          documentsRevision={documentsRevision}
-          ensureDocumentOpen={ensureDocumentOpen}
-          lspRegistry={lspRegistry}
-          onChange={onChange}
-          onSaveDocument={onSaveDocument}
-        />
+        {showSplash ? (
+          <IdeSplashScreen messageKey={splashKey} />
+        ) : (
+          <IdeWorkbench
+            onOpenProject={() => void openProject()}
+            onOpenProjectPath={(path) => void openProjectByPath(path)}
+            onSaveAll={() => void onSaveAll()}
+            getDocument={getDocument}
+            documentsRevision={documentsRevision}
+            ensureDocumentOpen={ensureDocumentOpen}
+            lspRegistry={lspRegistry}
+            onChange={onChange}
+            onSaveDocument={onSaveDocument}
+          />
+        )}
       </IdeI18nProvider>
     </IdeNativeBridgeProvider>
   )

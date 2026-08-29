@@ -53,24 +53,30 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
     const sameProject = current?.projectFilePath === projectFilePath
 
     if (!sameProject) {
-      if (current) persistCurrentProjectSession(store, documentManager)
+      store.getState().setRestoringSession(true)
+      try {
+        if (current) persistCurrentProjectSession(store, documentManager)
 
-      await lspRegistry.notifyProjectClosed()
+        await lspRegistry.notifyProjectClosed()
 
-      const savedSession = loadProjectSession(projectFilePath)
-      const info = await projectManager.openProject(projectFilePath)
-      addRecentProject(info.projectFilePath, info.name)
-      store.getState().setProject(info, { clearTabs: !savedSession })
+        const savedSession = loadProjectSession(projectFilePath)
+        const info = await projectManager.openProject(projectFilePath)
+        addRecentProject(info.projectFilePath, info.name)
+        // Clear tabs while splash is up; restore fills them when a session exists.
+        store.getState().setProject(info, { clearTabs: true })
 
-      if (savedSession) {
-        await restoreProjectSession(savedSession, {
-          store,
-          documentManager,
-          bridge,
-        })
+        if (savedSession) {
+          await restoreProjectSession(savedSession, {
+            store,
+            documentManager,
+            bridge,
+          })
+        }
+
+        window.dispatchEvent(new CustomEvent('ide-explorer-refresh'))
+      } finally {
+        store.getState().setRestoringSession(false)
       }
-
-      window.dispatchEvent(new CustomEvent('ide-explorer-refresh'))
     } else if (lspRegistry.isConnected('4d') && current) {
       return current
     }

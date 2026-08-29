@@ -1,4 +1,8 @@
 export { ExtensionHost, type LoadedExtension } from './extension-host'
+export {
+  fileDecorationColorClass,
+  useFileDecoration,
+} from './hooks/use-file-decoration'
 export { useRecentProjects } from './hooks/use-recent-projects'
 export { IdeI18nProvider, useIdeTranslation } from './i18n/provider'
 export type { EditorDragPayload, EditorDropZone } from './lib/editor-dnd'
@@ -60,6 +64,10 @@ export {
   uninstallUserExtension,
 } from './services/extension-state-store'
 export {
+  FILE_DECORATION_COLOR_CLASS,
+  fileDecorationRegistry,
+} from './services/file-decoration-registry'
+export {
   listContributedKeybindings,
   matchKeybinding,
   type ParsedKeybinding,
@@ -93,15 +101,22 @@ export {
   shouldLogOutput,
 } from './services/output-verbosity'
 export {
+  isLikelyBinaryPath,
+  looksLikeBinaryContent,
+  shouldTreatAsBinary,
+} from '@4d/ide-project'
+export {
   refreshUnpackedExtensionsFromDisk,
   startUnpackedExtensionWatcher,
 } from './services/unpacked-extension-watcher'
 export { AppearanceControls } from './workbench/appearance-controls'
+export { BinaryFileNotice } from './workbench/binary-file-notice'
 export { CommandPalette } from './workbench/command-palette'
 export { ConfigurationForm } from './workbench/configuration-form'
 export { EditorArea } from './workbench/editor-area'
 export { ExplorerFileIcon, resolveExplorerIconComponent } from './workbench/explorer-file-icon'
 export { ExtensionManagerSettings } from './workbench/extension-manager-settings'
+export { IdeSplashScreen } from './workbench/ide-splash-screen'
 export { IdeWorkbench } from './workbench/ide-workbench'
 export { OutputPanelView, registerOutputPanel } from './workbench/output-panel'
 export { OutputVerbositySettings } from './workbench/output-verbosity-settings'

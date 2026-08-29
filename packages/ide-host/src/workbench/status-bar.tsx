@@ -28,6 +28,7 @@ export function StatusBar({ onOpenPalette }: StatusBarProps) {
   const project = useWorkbenchStore((s) => s.project)
   const panelVisible = useWorkbenchStore((s) => s.panelVisible)
   const togglePanel = useWorkbenchStore((s) => s.togglePanel)
+  const executeCommand = useWorkbenchStore((s) => s.executeCommand)
 
   const { leftItems, rightItems } = useMemo(() => {
     const items = [...statusItems.values()]
@@ -37,6 +38,32 @@ export function StatusBar({ onOpenPalette }: StatusBarProps) {
     const right = items.filter((item) => item.alignment === 'right').sort(byPriority)
     return { leftItems: left, rightItems: right }
   }, [statusItems])
+
+  const renderItem = (item: (typeof leftItems)[number]) => {
+    const className = cn(
+      'truncate',
+      severityClass(item.severity),
+      item.command && 'cursor-pointer rounded px-1 hover:bg-muted hover:text-foreground'
+    )
+    if (item.command) {
+      return (
+        <button
+          key={item.id}
+          type="button"
+          className={className}
+          title={item.tooltip ?? item.text}
+          onClick={() => void executeCommand(item.command!)}
+        >
+          {item.text}
+        </button>
+      )
+    }
+    return (
+      <span key={item.id} className={className} title={item.tooltip ?? item.text}>
+        {item.text}
+      </span>
+    )
+  }
 
   return (
     <footer className="grid h-8 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-border border-t bg-muted/30 px-2 text-[11px] text-muted-foreground">
@@ -52,29 +79,13 @@ export function StatusBar({ onOpenPalette }: StatusBarProps) {
           <PanelBottom className="size-3" />
         </Button>
         <span className="truncate">{project ? project.name : t('status.ready')}</span>
-        {leftItems.map((item) => (
-          <span
-            key={item.id}
-            className={cn('truncate', severityClass(item.severity))}
-            title={item.tooltip ?? item.text}
-          >
-            {item.text}
-          </span>
-        ))}
+        {leftItems.map(renderItem)}
       </div>
 
       <span className="px-3 text-center">{t('status.version')}</span>
 
       <div className="flex items-center justify-end gap-1">
-        {rightItems.map((item) => (
-          <span
-            key={item.id}
-            className={cn('truncate', severityClass(item.severity))}
-            title={item.tooltip ?? item.text}
-          >
-            {item.text}
-          </span>
-        ))}
+        {rightItems.map(renderItem)}
         <Button
           type="button"
           variant="ghost"

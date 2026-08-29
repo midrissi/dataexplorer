@@ -68,6 +68,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
   const closeOtherTabs = useWorkbenchStore((s) => s.closeOtherTabs)
   const closeTabsToLeft = useWorkbenchStore((s) => s.closeTabsToLeft)
   const closeAllTabs = useWorkbenchStore((s) => s.closeAllTabs)
+  const closeSavedTabs = useWorkbenchStore((s) => s.closeSavedTabs)
   const closeTabsToRight = useWorkbenchStore((s) => s.closeTabsToRight)
   const togglePinTab = useWorkbenchStore((s) => s.togglePinTab)
   const pinAllTabs = useWorkbenchStore((s) => s.pinAllTabs)
@@ -280,7 +281,9 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                           tabIndex={0}
                           aria-selected={isActive}
                           aria-label={
-                            isDeleted ? `${tab.label} (${t('editor.deletedTabHint')})` : tab.label
+                            isDeleted
+                              ? `${relativePath} (${t('editor.deletedTabHint')})`
+                              : relativePath
                           }
                           onPointerDown={(event) => handleTabPointerDown(event, tab, index)}
                           onClick={() => {
@@ -317,19 +320,26 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                           ) : null}
                         </div>
                       </TooltipTrigger>
-                      <TooltipContent side="bottom" className="flex items-center gap-2">
-                        <span className={cn('font-medium', isDeleted && 'line-through')}>
-                          {tab.label}
-                        </span>
-                        {isDeleted ? (
-                          <span className="text-destructive text-xs">
-                            {t('editor.deletedTabHint')}
+                      <TooltipContent side="bottom" className="max-w-sm">
+                        <div className="flex flex-col gap-0.5">
+                          <span
+                            className={cn(
+                              'break-all font-medium text-xs',
+                              isDeleted && 'line-through'
+                            )}
+                          >
+                            {relativePath}
                           </span>
-                        ) : (
-                          <span className="text-muted-foreground text-xs">
-                            {t('workbench.pinned')}
-                          </span>
-                        )}
+                          {isDeleted ? (
+                            <span className="text-destructive text-xs">
+                              {t('editor.deletedTabHint')}
+                            </span>
+                          ) : (
+                            <span className="text-muted-foreground text-xs">
+                              {t('workbench.pinned')}
+                            </span>
+                          )}
+                        </div>
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
@@ -352,9 +362,15 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                   tabIndex={0}
                   aria-selected={isActive}
                   aria-label={
-                    isDeleted ? `${tab.label} (${t('editor.deletedTabHint')})` : tab.label
+                    isDeleted
+                      ? `${relativePath} (${t('editor.deletedTabHint')})`
+                      : relativePath
                   }
-                  title={isDeleted ? `${tab.label} — ${t('editor.deletedTitle')}` : tab.label}
+                  title={
+                    isDeleted
+                      ? `${relativePath} — ${t('editor.deletedTitle')}`
+                      : relativePath
+                  }
                   onPointerDown={(event) => handleTabPointerDown(event, tab, index)}
                   onClick={() => {
                     if (suppressClickRef.current) return
@@ -638,6 +654,28 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                 }}
               >
                 {t('workbench.closeTabsToLeft')}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                disabled={
+                  !tabs.some((tab) => {
+                    if (tab.isPinned) return false
+                    const dirty = getDocument?.(tab.uri)?.isDirty ?? tab.isDirty
+                    return !dirty
+                  })
+                }
+                onClick={() => {
+                  closeSavedTabs({
+                    ...scope,
+                    isDirty: (path) => {
+                      const tab = tabs.find((entry) => entry.uri.path === path)
+                      if (!tab) return false
+                      return Boolean(getDocument?.(tab.uri)?.isDirty ?? tab.isDirty)
+                    },
+                  })
+                  closeContextMenu()
+                }}
+              >
+                {t('workbench.closeSavedTabs')}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem

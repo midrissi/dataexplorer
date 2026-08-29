@@ -41,4 +41,21 @@ describe('reconcileOpenDocumentsWithDisk', () => {
     expect(manager.get(uri)?.deletedFromDisk).toBe(true)
     expect(events[0]?.deletedFromDisk).toBe(true)
   })
+
+  it('skips virtual documents', async () => {
+    const manager = new DocumentManager(memoryFs(new Map()))
+    const uri = createUri('/repo/.git/4d-ide-diffs/x.json')
+    await manager.open(uri, { content: '{"path":"x"}' })
+    expect(manager.get(uri)?.virtual).toBe(true)
+
+    const events: unknown[] = []
+    await reconcileOpenDocumentsWithDisk({
+      documentManager: manager,
+      exists: async () => false,
+      onChange: (event) => events.push(event),
+    })
+
+    expect(manager.get(uri)?.deletedFromDisk).toBeUndefined()
+    expect(events).toHaveLength(0)
+  })
 })

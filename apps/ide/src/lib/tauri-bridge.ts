@@ -64,6 +64,10 @@ export function createTauriBridge(): NativeBridge & {
     validateTool4dPath: (path) => invoke<boolean>('validate_tool4d_path', { path }),
     readTextFile: (path) => fs.readTextFile(path),
     writeTextFile: (path, content) => fs.writeTextFile(path, content),
+    getFileUrl: async (path) => {
+      const { convertFileSrc } = await import('@tauri-apps/api/core')
+      return convertFileSrc(path)
+    },
     exists: (path) => fs.exists(path),
     listDir: (path) => fs.listDir(path),
     mkdir: (path, options) => fs.mkdir(path, options),
@@ -189,6 +193,15 @@ export function createTauriBridge(): NativeBridge & {
     },
     dapSend: (sessionId, message) => invoke<void>('dap_send', { sessionId, message }),
     dapSubscribe: (sessionId, handler) => dapMessageHub.subscribe(sessionId, handler),
+    runProcess: (options) =>
+      invoke<{ stdout: string; stderr: string; exitCode: number }>('run_process', {
+        options: {
+          program: options.program,
+          args: options.args,
+          cwd: options.cwd,
+          timeoutMs: options.timeoutMs,
+        },
+      }),
     aiChat: (messages) => invoke<string>('ai_chat', { messages }),
   }
 }
@@ -203,6 +216,7 @@ function createWebFallbackBridge(fs: FsAdapter): NativeBridge & {
     validateTool4dPath: async (path) => path.trim().length === 0,
     readTextFile: (path) => fs.readTextFile(path),
     writeTextFile: (path, content) => fs.writeTextFile(path, content),
+    getFileUrl: async () => null,
     exists: (path) => fs.exists(path),
     listDir: (path) => fs.listDir(path),
     mkdir: (path, options) => fs.mkdir(path, options),
@@ -224,6 +238,9 @@ function createWebFallbackBridge(fs: FsAdapter): NativeBridge & {
     dapStop: async () => {},
     dapSend: async () => {},
     dapSubscribe: () => () => {},
+    runProcess: async () => {
+      throw new Error('Running git requires the desktop IDE')
+    },
     aiChat: async (messages) => {
       const last = (messages as Array<{ content?: string }>).at(-1)?.content ?? ''
       return `Web stub: ${last.slice(0, 80)}`
