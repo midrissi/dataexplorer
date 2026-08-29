@@ -19,8 +19,8 @@ export type {
 
 export interface OutputChannel {
   readonly name: string
-  append(value: string): void
-  appendLine(value: string): void
+  append(value: string, kind?: string, payload?: unknown): void
+  appendLine(value: string, kind?: string, payload?: unknown): void
   clear(): void
   show(): void
 }

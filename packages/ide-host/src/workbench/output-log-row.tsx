@@ -1,15 +1,15 @@
 import { cn } from '@4d/ui'
 import { ChevronRight } from 'lucide-react'
-import { memo, useEffect, useState } from 'react'
+import { memo, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
-import type { OutputLine } from '../services/output-channel-service'
+import type { OutputDisplayLine, OutputLine } from '../services/output-channel-service'
 import { formatOutputTimestamp } from '../services/output-format'
 import { OutputJsonTree } from './output-json-tree'
 import { OutputLineIcon } from './output-line-icon'
 
 /** Shared grid: expand gutter | kind icon | message | timestamp */
 const ROW_GRID =
-  'grid h-4 grid-cols-[0.625rem_0.625rem_minmax(0,1fr)_auto] items-center gap-x-0.5 px-1.5 leading-none'
+  'grid h-5 grid-cols-[0.625rem_0.625rem_minmax(0,1fr)_auto] items-center gap-x-0.5 px-1.5 leading-snug'
 
 /** Payload aligns with message column — no extra chrome. */
 const PAYLOAD_INDENT = 'pb-0.5 pl-[1.625rem] pr-1.5'
@@ -17,19 +17,16 @@ const PAYLOAD_INDENT = 'pb-0.5 pl-[1.625rem] pr-1.5'
 export const OutputLogRow = memo(function OutputLogRow({
   line,
   isLast,
-  collapseEpoch,
+  showChannel,
 }: {
-  line: OutputLine
+  line: OutputLine | OutputDisplayLine
   isLast: boolean
-  collapseEpoch: number
+  showChannel?: boolean
 }) {
   const { t } = useIdeTranslation()
   const [open, setOpen] = useState(false)
   const hasPayload = line.payload !== undefined
-
-  useEffect(() => {
-    setOpen(false)
-  }, [])
+  const channelName = showChannel && 'channelName' in line ? line.channelName : null
 
   const toggle = () => {
     if (!hasPayload) return
@@ -39,7 +36,7 @@ export const OutputLogRow = memo(function OutputLogRow({
   return (
     <div
       className={cn(
-        'border-border/40 border-b font-mono text-[11px] leading-none',
+        'border-border/40 border-b font-mono text-[11px] leading-snug',
         line.kind === 'error' && 'bg-destructive/5',
         line.kind === 'warn' && 'bg-amber-500/5',
         isLast && !open && 'border-b-0'
@@ -82,7 +79,14 @@ export const OutputLogRow = memo(function OutputLogRow({
         <span className="flex size-2.5 items-center justify-center" aria-hidden>
           <OutputLineIcon kind={line.kind} />
         </span>
-        <span className="min-w-0 select-text truncate">{line.text}</span>
+        <span className="min-w-0 select-text truncate">
+          {channelName ? (
+            <span className="mr-1.5 text-muted-foreground" title={channelName}>
+              [{channelName}]
+            </span>
+          ) : null}
+          {line.text}
+        </span>
         <time
           dateTime={new Date(line.timestamp).toISOString()}
           className="text-[10px] text-muted-foreground tabular-nums"
@@ -92,7 +96,7 @@ export const OutputLogRow = memo(function OutputLogRow({
       </div>
       {open && hasPayload ? (
         <section className={PAYLOAD_INDENT} aria-label={t('output.payload')}>
-          <OutputJsonTree key={collapseEpoch} value={line.payload} />
+          <OutputJsonTree value={line.payload} />
         </section>
       ) : null}
     </div>

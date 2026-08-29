@@ -185,6 +185,9 @@ function JsonTreeNode({
   }
 
   const display = primitiveText(value)
+  const fullTitle =
+    typeof value === 'string' ? value : display.text.length > 48 ? display.text : undefined
+
   return (
     <div className={cn(depth > 0 && NEST_INDENT)}>
       <div className={TREE_ROW}>
@@ -194,7 +197,9 @@ function JsonTreeNode({
           <span className="shrink-0 font-medium text-sky-700 dark:text-sky-300">{label}</span>
         ) : null}
         {label !== undefined ? <span className="text-muted-foreground/60">:</span> : null}
-        <span className={cn('min-w-0 truncate', display.className)}>{display.text}</span>
+        <span className={cn('min-w-0 truncate', display.className)} title={fullTitle}>
+          {display.text}
+        </span>
       </div>
     </div>
   )

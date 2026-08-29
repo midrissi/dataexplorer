@@ -14,9 +14,9 @@ export const OUTPUT_VERBOSITY_LABELS: Record<OutputVerbosity, string> = {
 
 export const OUTPUT_VERBOSITY_DESCRIPTIONS: Record<OutputVerbosity, string> = {
   off: 'No output',
-  info: 'Connection events and errors only',
-  verbose: 'Summarized LSP messages',
-  trace: 'Full LSP traffic including raw payloads',
+  info: 'High-level events and errors',
+  verbose: 'Every command / message with expandable details',
+  trace: 'Full traffic including raw payloads',
 }
 
 export const OUTPUT_VERBOSITY_PROPERTY = 'outputVerbosity'

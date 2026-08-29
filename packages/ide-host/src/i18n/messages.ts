@@ -114,6 +114,7 @@ const en: Messages = {
   'output.title': 'Output',
   'output.clear': 'Clear output',
   'output.channelPlaceholder': 'Output channel',
+  'output.channelsSelected': '{count} channels',
   'output.emptyTitle': 'No output yet',
   'output.empty': 'Extension logs will appear here when extensions write to an output channel.',
   'output.settingsTitle': 'Output',
@@ -302,6 +303,10 @@ const fr: Messages = {
   'splash.hintStarting': 'Chargement des extensions et des services…',
   'splash.hintRestoring': 'Réouverture des onglets, éditeurs et de la dernière disposition…',
   'status.ready': 'Prêt',
+  'output.clear': 'Effacer la sortie',
+  'output.channelPlaceholder': 'Canal de sortie',
+  'output.channelsSelected': '{count} canaux',
+  'output.collapseAll': 'Tout réduire',
   'editor.deletedTitle': 'Fichier supprimé sur le disque',
   'editor.deletedBody':
     'Ce fichier a été retiré. Enregistrez pour le recréer avec le contenu actuel.',

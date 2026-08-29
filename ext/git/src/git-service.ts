@@ -1,5 +1,6 @@
 import type { ExtensionContext } from '@4d/ide-extension-api'
 import { createGitRunner, type GitRunner, gitExec, gitText } from './git-cli'
+import { logGitCommand, logGitEvent } from './git-output-log'
 import {
   categorizeChanges,
   languageFromPath,
@@ -33,7 +34,6 @@ export class GitService {
   private refreshTimer: ReturnType<typeof setTimeout> | null = null
   private autofetchTimer: ReturnType<typeof setInterval> | null = null
   private watchDisposables: Array<{ dispose: () => void }> = []
-  private output: ReturnType<ExtensionContext['output']['createOutputChannel']>
   private getGitPath: () => string
   private getAutofetchMs: () => number
 
@@ -46,7 +46,6 @@ export class GitService {
   ) {
     this.getGitPath = options.getGitPath
     this.getAutofetchMs = options.getAutofetchMs
-    this.output = ctx.output.createOutputChannel('Git')
     this.runner = createGitRunner(
       ctx,
       () => this.getGitPath(),
@@ -73,7 +72,7 @@ export class GitService {
   }
 
   private log(line: string) {
-    this.output.appendLine(line)
+    logGitEvent(this.ctx.output, line)
   }
 
   async discoverRepo(): Promise<string | null> {
@@ -83,12 +82,22 @@ export class GitService {
       return null
     }
     const candidates = [project.rootPath, project.projectDir].filter(Boolean)
+    const program = this.getGitPath()
+    const args = ['rev-parse', '--show-toplevel']
     for (const start of candidates) {
       try {
+        const started = performance.now()
         const result = await this.ctx.process.run({
-          program: this.getGitPath(),
-          args: ['rev-parse', '--show-toplevel'],
+          program,
+          args,
           cwd: start,
+        })
+        logGitCommand(this.ctx.output, {
+          program,
+          args,
+          cwd: start,
+          result,
+          durationMs: Math.round(performance.now() - started),
         })
         if (result.exitCode === 0) {
           this.repoRoot = result.stdout.trim().replace(/\\/g, '/')
