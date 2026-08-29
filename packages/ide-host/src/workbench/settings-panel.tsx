@@ -33,10 +33,7 @@ export function SettingsPanel() {
 
   return (
     <div className="flex min-w-0 flex-1">
-      <nav
-        className="flex shrink-0 flex-col border-border border-r bg-sidebar/50"
-        style={{ width: settingsNavWidth }}
-      >
+      <nav className="flex shrink-0 flex-col bg-sidebar/50" style={{ width: settingsNavWidth }}>
         <div className="border-border border-b px-3 py-2 font-medium text-muted-foreground text-xs uppercase tracking-wide">
           Settings
         </div>

@@ -95,9 +95,10 @@ export function ResizableHandle({
       aria-label={ariaLabel}
       className={cn(
         'group relative z-30 shrink-0 touch-none select-none bg-border p-0 transition-colors hover:bg-primary/50 focus:outline-none focus-visible:bg-primary/50',
+        // Match 1px workbench borders; expand hit target with ::before only.
         isHorizontal
-          ? "flex w-1 cursor-col-resize items-center justify-center self-stretch before:absolute before:-inset-x-1.5 before:inset-y-0 before:content-['']"
-          : "flex h-1 cursor-row-resize items-center justify-center self-stretch before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-['']",
+          ? "flex w-px cursor-col-resize items-center justify-center self-stretch before:absolute before:-inset-x-1.5 before:inset-y-0 before:content-['']"
+          : "flex h-px cursor-row-resize items-center justify-center self-stretch before:absolute before:inset-x-0 before:-inset-y-1.5 before:content-['']",
         isResizing && 'bg-primary',
         className
       )}

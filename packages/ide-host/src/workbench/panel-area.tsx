@@ -27,10 +27,7 @@ export function PanelArea() {
   if (!View) return null
 
   return (
-    <section
-      className="flex shrink-0 flex-col border-border border-t bg-background"
-      style={{ height: panelHeight }}
-    >
+    <section className="flex shrink-0 flex-col bg-background" style={{ height: panelHeight }}>
       <div className="flex h-8 shrink-0 items-end gap-0 border-border border-b px-1">
         {tabs.map((tab) => (
           <button
