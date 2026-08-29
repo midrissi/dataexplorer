@@ -140,7 +140,7 @@ export function create4dLspProvider(ctx: ExtensionContext): LspLanguageProvider 
     lastActivation = context
     const { project, openDocuments, activeDocument } = context
     const projectFilePath = project.projectFilePath
-    const autoStart = configurationStore.get<boolean>('4d.preferences.autoStartLsp') ?? true
+    const autoStart = configurationStore.get<boolean>('4d.lsp.autoStartLsp') ?? true
     if (!autoStart) {
       logLspEvent(`LSP auto-start disabled for ${projectFilePath}`)
       statusDisposable?.dispose()
@@ -149,7 +149,7 @@ export function create4dLspProvider(ctx: ExtensionContext): LspLanguageProvider 
     }
 
     try {
-      const configuredTool4d = configurationStore.get<string>('4d.preferences.tool4dPath')?.trim()
+      const configuredTool4d = configurationStore.get<string>('4d.lsp.tool4dPath')?.trim()
       logLspEvent(`Starting LSP for ${projectFilePath} tool4d=${configuredTool4d ?? 'auto'}`)
       getLspOutputChannel().show()
 

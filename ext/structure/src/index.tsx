@@ -1,9 +1,15 @@
 import type { ExtensionContext, ExtensionManifest } from '@4d/ide-extension-api'
+import readme from '../README.md?raw'
 import { StructureEditorPane } from './structure-editor-pane'
 
 export const contributes: ExtensionManifest = {
   id: '4d.structure',
   displayName: 'Structure Editor',
+  description: 'Editor for catalog.4DCatalog structure documents.',
+  version: '0.1.0',
+  publisher: '4D',
+  icon: 'database',
+  readme,
   contributes: {
     editors: [
       {

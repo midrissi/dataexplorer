@@ -9,6 +9,7 @@ import { AppearanceControls } from './appearance-controls'
 import { CommandPalette, type PaletteCommand, type PaletteMode } from './command-palette'
 import type { EditorAreaProps } from './editor-area'
 import { EditorGroupsArea } from './editor-groups-area'
+import { ExtensionManagerSettings } from './extension-manager-settings'
 import { OpenProjectMenu } from './open-project-menu'
 import { PanelArea } from './panel-area'
 import { ResizableHandle } from './resizable-handle'
@@ -310,6 +311,10 @@ export function IdeWorkbench({
           <ActivityBar />
           {activeSidebarView === '4d.preferences' ? (
             <SettingsPanel />
+          ) : activeSidebarView === '4d.extensions' ? (
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+              <ExtensionManagerSettings />
+            </div>
           ) : (
             <>
               <SidebarArea />

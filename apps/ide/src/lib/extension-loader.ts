@@ -28,5 +28,7 @@ function wrap(mod: {
     manifest: mod.contributes,
     activate: mod.activate,
     deactivate: mod.deactivate,
+    readme: mod.contributes.readme,
+    builtin: true,
   }
 }

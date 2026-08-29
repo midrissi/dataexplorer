@@ -1,24 +1,35 @@
 import type { ExtensionContext, ExtensionManifest } from '@4d/ide-extension-api'
-import {
-  ConfigurationForm,
-  OutputVerbositySettings,
-  Tool4dSessionsSettings,
-  useWorkbenchStore,
-} from '@4d/ide-host'
+import { ConfigurationForm, OutputVerbositySettings, useWorkbenchStore } from '@4d/ide-host'
+import readme from '../README.md?raw'
 
 export const contributes: ExtensionManifest = {
   id: '4d.preferences',
   displayName: 'IDE Preferences',
+  description: 'Settings UI and tooling preferences for the 4D IDE.',
+  version: '0.1.0',
+  publisher: '4D',
+  icon: 'settings-2',
+  readme,
   contributes: {
     views: {
-      sidebar: [{ id: '4d.preferences', title: 'Settings', icon: 'settings' }],
+      sidebar: [
+        { id: '4d.preferences', title: 'Settings', icon: 'settings' },
+        { id: '4d.extensions', title: 'Extensions', icon: 'blocks' },
+      ],
     },
-    commands: [{ id: '4d.preferences.open', title: 'Open Settings', category: 'Preferences' }],
+    commands: [
+      { id: '4d.preferences.open', title: 'Open Settings', category: 'Preferences' },
+      {
+        id: '4d.extensions.open',
+        title: 'Extensions: Show Extensions',
+        category: 'Extensions',
+      },
+    ],
     settings: [
       {
         id: '4d.preferences.general',
         title: 'General',
-        description: 'Appearance, language, and tooling',
+        description: 'Editor behavior and file associations',
         order: 0,
       },
       {
@@ -27,47 +38,28 @@ export const contributes: ExtensionManifest = {
         description: 'Extension logging verbosity',
         order: 10,
       },
-      {
-        id: '4d.preferences.tool4d',
-        title: 'tool4d',
-        description: 'Language server processes',
-        order: 20,
-      },
     ],
     configuration: {
       title: 'General',
       properties: {
-        tool4dPath: {
-          type: 'string',
-          default: '',
-          description: 'Custom path to tool4d or tool4d.app (leave empty for auto-discovery)',
-          order: 0,
-          editor: 'executable-path',
-        },
-        autoStartLsp: {
-          type: 'boolean',
-          default: true,
-          description: 'Start the language server when a project is opened',
-          order: 1,
-        },
         confirmCloseDirtyTab: {
           type: 'boolean',
           default: true,
           description: 'Ask for confirmation before closing tabs with unsaved changes',
-          order: 2,
+          order: 0,
         },
         reopenLastProject: {
           type: 'boolean',
           default: true,
           description: 'Reopen the last project when the IDE starts',
-          order: 3,
+          order: 1,
         },
         fileAssociations: {
           type: 'array',
           default: ['*.4DProject=json'],
           description:
             'Map glob patterns to language modes (one per line: pattern=languageId). Example: *.4DProject=json',
-          order: 4,
+          order: 2,
         },
       },
     },
@@ -81,10 +73,12 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
 
   ctx.settings.registerSection('4d.preferences.output', () => <OutputVerbositySettings />)
 
-  ctx.settings.registerSection('4d.preferences.tool4d', () => <Tool4dSessionsSettings />)
-
   ctx.commands.registerCommand('4d.preferences.open', () => {
     useWorkbenchStore.getState().setActiveSidebarView('4d.preferences')
+  })
+
+  ctx.commands.registerCommand('4d.extensions.open', () => {
+    useWorkbenchStore.getState().setActiveSidebarView('4d.extensions')
   })
 }
 

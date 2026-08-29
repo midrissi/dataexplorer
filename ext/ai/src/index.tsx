@@ -1,9 +1,15 @@
 import type { ExtensionContext, ExtensionManifest } from '@4d/ide-extension-api'
+import readme from '../README.md?raw'
 import { AiChatView } from './ai-chat-view'
 
 export const contributes: ExtensionManifest = {
   id: '4d.ai',
   displayName: 'AI Assistant',
+  description: 'Sidebar chat for code generation and patch suggestions.',
+  version: '0.1.0',
+  publisher: '4D',
+  icon: 'sparkles',
+  readme,
   contributes: {
     views: {
       sidebar: [{ id: '4d.ai', title: 'AI', icon: 'sparkles' }],

@@ -1,5 +1,6 @@
 import type { ExtensionContext, ExtensionManifest } from '@4d/ide-extension-api'
 import type { LspClient } from '@4d/ide-protocol'
+import readme from '../README.md?raw'
 import { DebugPanel } from './debug-panel'
 import { MethodEditorPane } from './method-editor-pane'
 import { registerFourDLspProviders } from './monaco-lsp-4d'
@@ -7,6 +8,11 @@ import { registerFourDLspProviders } from './monaco-lsp-4d'
 export const contributes: ExtensionManifest = {
   id: '4d.method',
   displayName: '4D Method Editor',
+  description: 'Monaco editor for .4dm methods with LSP integration.',
+  version: '0.1.0',
+  publisher: '4D',
+  icon: 'code-2',
+  readme,
   contributes: {
     editors: [
       {
