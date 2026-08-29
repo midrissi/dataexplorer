@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { DisposableStore, toDisposable } from './disposable'
+import { defineExtensionMessages, isExtensionLocale, readmeLocalesFromFiles } from './messages'
 import { createUri, monacoModelUri, uriEquals, uriToPath } from './uri'
 
 describe('uri', () => {
@@ -37,5 +38,31 @@ describe('disposable', () => {
     store.add(toDisposable(() => order.push(2)))
     store.dispose()
     expect(order).toEqual([2, 1])
+  })
+})
+
+describe('extension messages', () => {
+  test('defineExtensionMessages merges locale overrides onto English', () => {
+    const catalog = defineExtensionMessages(
+      { 'meta.displayName': 'Git', 'views.sidebar': 'Source Control' },
+      { fr: { 'views.sidebar': 'Contrôle de source' } }
+    )
+    expect(catalog.fr?.['meta.displayName']).toBe('Git')
+    expect(catalog.fr?.['views.sidebar']).toBe('Contrôle de source')
+    expect(catalog.nl?.['views.sidebar']).toBe('Source Control')
+  })
+
+  test('readmeLocalesFromFiles picks README.<locale>.md', () => {
+    expect(isExtensionLocale('nl')).toBe(true)
+    expect(isExtensionLocale('pt')).toBe(false)
+    const locales = readmeLocalesFromFiles({
+      'README.md': '# En',
+      'README.fr.md': '# Fr',
+      'docs/readme.nl.md': '# Nl',
+      'CHANGELOG.md': 'skip',
+    })
+    expect(locales.fr).toBe('# Fr')
+    expect(locales.nl).toBe('# Nl')
+    expect(locales.en).toBeUndefined()
   })
 })

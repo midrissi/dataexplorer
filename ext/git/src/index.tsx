@@ -64,7 +64,7 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   setGitErrorHandler((message) => ctx.window.showErrorMessage(message))
 
   ctx.settings.registerSection(EXT_ID, ({ extensionId }) => (
-    <ConfigurationForm extensionId={extensionId} title="Git" />
+    <ConfigurationForm extensionId={extensionId} title="settings.section.4d.git" />
   ))
 
   ctx.window.registerViewProvider('sidebar', EXT_ID, GitScmView)

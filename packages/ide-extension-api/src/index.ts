@@ -73,4 +73,10 @@ export type {
 export type { Disposable } from './disposable'
 export { DisposableStore, toDisposable } from './disposable'
 export type { LanguageServerContribution } from './lsp'
+export {
+  defineExtensionMessages,
+  EXTENSION_LOCALES,
+  isExtensionLocale,
+  readmeLocalesFromFiles,
+} from './messages'
 export { createUri, monacoModelUri, type Uri, uriEquals, uriToPath } from './uri'

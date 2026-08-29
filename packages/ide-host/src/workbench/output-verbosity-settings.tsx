@@ -2,9 +2,8 @@ import { ScrollText } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import { configurationStore } from '../services/configuration-store'
+import { resolveContributionLabel, resolveExtensionText } from '../services/extension-i18n'
 import {
-  OUTPUT_VERBOSITY_DESCRIPTIONS,
-  OUTPUT_VERBOSITY_LABELS,
   OUTPUT_VERBOSITY_LEVELS,
   OUTPUT_VERBOSITY_PROPERTY,
   type OutputVerbosity,
@@ -30,7 +29,7 @@ function levelDotClass(level: OutputVerbosity): string {
 }
 
 export function OutputVerbositySettings() {
-  const { t } = useIdeTranslation()
+  const { t, locale } = useIdeTranslation()
   const manifests = useWorkbenchStore((state) => state.manifests)
   const [, bump] = useState(0)
 
@@ -38,23 +37,24 @@ export function OutputVerbositySettings() {
     return configurationStore.onDidChangeConfiguration(() => bump((value) => value + 1))
   }, [])
 
-  const entries = useMemo<OutputVerbosityLineEntry[]>(
-    () =>
-      manifests.flatMap((manifest) => {
-        const schema = manifest.contributes.configuration?.properties?.[OUTPUT_VERBOSITY_PROPERTY]
-        if (!schema) return []
-        return [
-          {
-            key: `${manifest.id}.${OUTPUT_VERBOSITY_PROPERTY}`,
-            extensionId: manifest.id,
-            displayName: manifest.displayName,
-            version: manifest.version,
-            description: schema.description,
-          },
-        ]
-      }),
-    [manifests]
-  )
+  const entries = useMemo<OutputVerbosityLineEntry[]>(() => {
+    void locale
+    return manifests.flatMap((manifest) => {
+      const schema = manifest.contributes.configuration?.properties?.[OUTPUT_VERBOSITY_PROPERTY]
+      if (!schema) return []
+      return [
+        {
+          key: `${manifest.id}.${OUTPUT_VERBOSITY_PROPERTY}`,
+          extensionId: manifest.id,
+          displayName: resolveExtensionText(manifest.id, manifest.displayName),
+          version: manifest.version,
+          description: schema.description
+            ? resolveContributionLabel(manifest.id, schema.description)
+            : undefined,
+        },
+      ]
+    })
+  }, [manifests, locale])
 
   if (entries.length === 0) {
     return <p className="text-muted-foreground text-sm">{t('output.settingsEmpty')}</p>
@@ -79,9 +79,9 @@ export function OutputVerbositySettings() {
                 aria-hidden
               />
               <span className="font-medium font-mono text-foreground/80 uppercase tracking-wider">
-                {OUTPUT_VERBOSITY_LABELS[level]}
+                {t(`output.verbosity.${level}`)}
               </span>
-              <span className="truncate">{OUTPUT_VERBOSITY_DESCRIPTIONS[level]}</span>
+              <span className="truncate">{t(`output.verbosity.${level}.description`)}</span>
             </li>
           ))}
         </ul>

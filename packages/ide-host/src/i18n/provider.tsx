@@ -1,6 +1,10 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { getStoredLocale, saveLocale } from '../lib/ide-storage'
+import { LanguageSwitchOverlay } from './language-switch-overlay'
 import { getIdeLocale, type IdeLocale, setIdeLocale, t } from './messages'
+
+/** Same delay as Data Explorer’s language switch overlay. */
+export const LANGUAGE_SWITCH_DELAY_MS = 2000
 
 interface I18nContextValue {
   locale: IdeLocale
@@ -16,12 +20,29 @@ export function IdeI18nProvider({ children }: { children: React.ReactNode }) {
     setIdeLocale(stored)
     return stored
   })
+  const [pendingLocale, setPendingLocale] = useState<IdeLocale | null>(null)
 
-  const setLocale = useCallback((next: IdeLocale) => {
-    setIdeLocale(next)
-    saveLocale(next)
-    setLocaleState(next)
-  }, [])
+  const setLocale = useCallback(
+    (next: IdeLocale) => {
+      if (next === locale) {
+        setPendingLocale(null)
+        return
+      }
+      setPendingLocale(next)
+    },
+    [locale]
+  )
+
+  useEffect(() => {
+    if (pendingLocale === null) return
+    const timer = setTimeout(() => {
+      setIdeLocale(pendingLocale)
+      saveLocale(pendingLocale)
+      setLocaleState(pendingLocale)
+      setPendingLocale(null)
+    }, LANGUAGE_SWITCH_DELAY_MS)
+    return () => clearTimeout(timer)
+  }, [pendingLocale])
 
   const value = useMemo<I18nContextValue>(
     () => ({
@@ -32,7 +53,12 @@ export function IdeI18nProvider({ children }: { children: React.ReactNode }) {
     [locale, setLocale]
   )
 
-  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
+  return (
+    <I18nContext.Provider value={value}>
+      {children}
+      {pendingLocale !== null ? <LanguageSwitchOverlay /> : null}
+    </I18nContext.Provider>
+  )
 }
 
 export function useIdeTranslation() {

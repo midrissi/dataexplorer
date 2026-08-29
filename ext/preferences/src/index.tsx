@@ -5,7 +5,7 @@ export { contributes } from './manifest'
 
 export async function activate(ctx: ExtensionContext): Promise<void> {
   ctx.settings.registerSection('4d.preferences.general', ({ extensionId }) => (
-    <ConfigurationForm extensionId={extensionId} title="General" />
+    <ConfigurationForm extensionId={extensionId} title="settings.section.4d.preferences.general" />
   ))
 
   ctx.settings.registerSection('4d.preferences.output', () => <OutputVerbositySettings />)

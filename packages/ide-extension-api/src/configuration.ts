@@ -5,8 +5,10 @@ export type ConfigurationPropertyEditor = 'text' | 'executable-path'
 export interface ConfigurationPropertySchema {
   type: ConfigurationPropertyType
   default?: unknown
+  /** Settings description (or message key). */
   description?: string
   enum?: unknown[]
+  /** Select labels (or message keys), parallel to `enum`. */
   enumLabels?: string[]
   order?: number
   editor?: ConfigurationPropertyEditor
@@ -19,7 +21,9 @@ export interface ConfigurationContribution {
 
 export interface SettingsSectionContribution {
   id: string
+  /** Settings nav title (or message key). */
   title: string
+  /** Settings nav subtitle (or message key). */
   description?: string
   order?: number
 }

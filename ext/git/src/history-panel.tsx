@@ -8,13 +8,15 @@ import { HistoryCommitRow } from './history-commit-row'
 import { HistoryDetailPane } from './history-detail-pane'
 import { layoutCommitGraph } from './history-graph'
 import type { ScmCommitLink } from './scm-remote-url'
+import { useGitT } from './use-git-t'
 
 export function GitHistoryPanel(_props: ViewPaneProps) {
+  const t = useGitT()
   const service = tryGetGitService()
   if (!service) {
     return (
       <div className="flex h-full items-center justify-center p-4" role="status">
-        <p className="text-[11px] text-muted-foreground">Git is starting…</p>
+        <p className="text-[11px] text-muted-foreground">{t('ui.starting')}</p>
       </div>
     )
   }
@@ -27,6 +29,7 @@ function GitHistoryPanelBody({
 }: {
   service: NonNullable<ReturnType<typeof tryGetGitService>>
 }) {
+  const t = useGitT()
   const [commits, setCommits] = useState<GitCommitEntry[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [files, setFiles] = useState<GitCommitFile[]>([])
@@ -110,7 +113,7 @@ function GitHistoryPanelBody({
         <div className="flex shrink-0 items-center justify-between gap-2 border-border border-b bg-muted/10 px-2.5 py-1.5">
           <div className="flex min-w-0 items-center gap-2">
             <span className="font-semibold text-[10px] text-muted-foreground uppercase tracking-wider">
-              Commits
+              {t('ui.commits')}
             </span>
             {loaded ? (
               <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
@@ -124,11 +127,11 @@ function GitHistoryPanelBody({
             size="sm"
             className="h-7 gap-1.5 px-2 text-[11px]"
             disabled={busy}
-            aria-label="Refresh commit history"
+            aria-label={t('ui.refreshHistory')}
             onClick={() => void load()}
           >
             <RefreshCw className={busy ? 'size-3.5 animate-spin' : 'size-3.5'} aria-hidden />
-            Refresh
+            {t('ui.refresh')}
           </Button>
         </div>
 
@@ -149,9 +152,9 @@ function GitHistoryPanelBody({
               ))}
             </div>
           ) : commits.length === 0 ? (
-            <p className="p-6 text-center text-[11px] text-muted-foreground">No commits yet</p>
+            <p className="p-6 text-center text-[11px] text-muted-foreground">{t('ui.noCommits')}</p>
           ) : (
-            <div role="listbox" aria-label="Commit history">
+            <div role="listbox" aria-label={t('ui.commitHistory')}>
               {commits.map((commit) => (
                 <HistoryCommitRow
                   key={commit.hash}

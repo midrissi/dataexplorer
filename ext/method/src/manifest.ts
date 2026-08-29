@@ -1,19 +1,21 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
 import readme from '../README.md?raw'
+import { methodMessages } from './messages'
 
 export const contributes: ExtensionManifest = {
   id: '4d.method',
-  displayName: '4D Method Editor',
-  description: 'Monaco editor for .4dm methods with LSP integration.',
+  displayName: 'meta.displayName',
+  description: 'meta.description',
   version: '0.1.0',
   publisher: '4D',
   icon: 'code-2',
   readme,
+  messages: methodMessages,
   contributes: {
     editors: [
       {
         id: '4d.method',
-        label: '4D Method',
+        label: 'editors.method',
         languages: ['4d'],
         filenamePatterns: ['**/*.4dm'],
         priority: 10,
@@ -21,31 +23,31 @@ export const contributes: ExtensionManifest = {
     ],
     languages: [{ id: '4d', extensions: ['.4dm'], aliases: ['4D', '4dm'] }],
     commands: [
-      { id: '4d.method.format', title: 'Format Document', category: '4D' },
-      { id: '4d.debug.start', title: 'Start Debugging', category: 'Debug' },
-      { id: '4d.debug.stop', title: 'Stop Debugging', category: 'Debug' },
+      { id: '4d.method.format', title: 'commands.format', category: 'commands.category' },
+      { id: '4d.debug.start', title: 'commands.debugStart', category: 'commands.debugCategory' },
+      { id: '4d.debug.stop', title: 'commands.debugStop', category: 'commands.debugCategory' },
     ],
     views: {
-      panel: [{ id: '4d.debug', title: 'Debug' }],
+      panel: [{ id: '4d.debug', title: 'views.debug' }],
     },
-    debug: [{ type: '4d', label: '4D Debugger' }],
-    settings: [{ id: '4d.method', title: 'Method Editor', order: 20 }],
+    debug: [{ type: '4d', label: 'debug.label' }],
+    settings: [{ id: '4d.method', title: 'settings.title', order: 20 }],
     configuration: {
       properties: {
         formatOnSave: {
           type: 'boolean',
           default: false,
-          description: 'Format .4dm files automatically on save',
+          description: 'config.formatOnSave.description',
         },
         minimap: {
           type: 'boolean',
           default: true,
-          description: 'Show the editor minimap',
+          description: 'config.minimap.description',
         },
         wordWrap: {
           type: 'boolean',
           default: false,
-          description: 'Wrap long lines in the method editor',
+          description: 'config.wordWrap.description',
         },
       },
     },

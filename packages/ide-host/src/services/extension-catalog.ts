@@ -12,6 +12,7 @@ export type ExtensionCatalogEntry = {
   required: boolean
   enabled: boolean
   readme?: string
+  readmeLocales?: import('@4d/ide-extension-api').ExtensionManifest['readmeLocales']
   contributes: ExtensionContributes
   /** Absolute folder path when loaded as an unpacked (dev) extension. */
   unpackedPath?: string
@@ -58,6 +59,7 @@ export function toCatalogEntry(
     required: options.required,
     enabled: options.enabled,
     readme: options.readme ?? manifest.readme,
+    readmeLocales: manifest.readmeLocales,
     unpackedPath: options.unpackedPath,
   }
 }

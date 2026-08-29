@@ -21,6 +21,7 @@ import {
   MoreHorizontal,
   RefreshCw,
 } from 'lucide-react'
+import { useGitT } from './use-git-t'
 
 export function ScmBranchHeader({
   branchLabel,
@@ -53,6 +54,7 @@ export function ScmBranchHeader({
   onCreateBranch: () => void
   onShowHistory: () => void
 }) {
+  const t = useGitT()
   return (
     <div className="flex shrink-0 items-center gap-0.5 border-border border-b bg-muted/10 px-1.5 py-1.5">
       <button
@@ -62,8 +64,8 @@ export function ScmBranchHeader({
           'outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring'
         )}
         onClick={onToggleBranches}
-        title="Switch branch"
-        aria-label={`Current branch ${branchLabel}. Switch branch`}
+        title={t('ui.switchBranch')}
+        aria-label={t('ui.currentBranchAria', { branch: branchLabel })}
       >
         <GitBranch className="size-3.5 shrink-0 text-primary" aria-hidden />
         <span className="min-w-0 truncate font-semibold">{branchLabel}</span>
@@ -78,13 +80,13 @@ export function ScmBranchHeader({
           className="h-7 gap-1 px-1.5 font-mono text-[10px] tabular-nums"
           disabled={busy}
           title={[
-            behind > 0 ? `${behind} to pull` : null,
-            ahead > 0 ? `${ahead} to push` : null,
-            'Click to sync',
+            behind > 0 ? t('ui.toPull', { count: String(behind) }) : null,
+            ahead > 0 ? t('ui.toPush', { count: String(ahead) }) : null,
+            t('ui.clickToSync'),
           ]
             .filter(Boolean)
             .join(' · ')}
-          aria-label={`Sync changes. ${behind} behind, ${ahead} ahead`}
+          aria-label={t('ui.syncAria', { behind: String(behind), ahead: String(ahead) })}
           onClick={onSync}
         >
           {behind > 0 ? (
@@ -108,8 +110,8 @@ export function ScmBranchHeader({
         size="icon"
         className="size-7"
         disabled={busy}
-        title="Refresh"
-        aria-label="Refresh source control"
+        title={t('ui.refresh')}
+        aria-label={t('ui.refreshScm')}
         onClick={onRefresh}
       >
         <RefreshCw className={cn('size-3.5', busy && 'animate-spin')} aria-hidden />
@@ -122,34 +124,34 @@ export function ScmBranchHeader({
             variant="ghost"
             size="icon"
             className="size-7"
-            title="More actions"
-            aria-label="More source control actions"
+            title={t('ui.moreActions')}
+            aria-label={t('ui.moreScm')}
           >
             <MoreHorizontal className="size-3.5" aria-hidden />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">
           <DropdownMenuItem onClick={onFetch}>
-            <CloudDownload className="size-3.5" aria-hidden /> Fetch
+            <CloudDownload className="size-3.5" aria-hidden /> {t('ui.fetch')}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={onPull}>
-            <ArrowDownUp className="size-3.5" aria-hidden /> Pull
+            <ArrowDownUp className="size-3.5" aria-hidden /> {t('ui.pull')}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={onPush}>
-            <CloudUpload className="size-3.5" aria-hidden /> Push
+            <CloudUpload className="size-3.5" aria-hidden /> {t('ui.push')}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={onSync}>
-            <ArrowDownUp className="size-3.5" aria-hidden /> Sync
+            <ArrowDownUp className="size-3.5" aria-hidden /> {t('ui.sync')}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={onStash}>Stash</DropdownMenuItem>
-          <DropdownMenuItem onClick={onPopStash}>Pop Stash</DropdownMenuItem>
+          <DropdownMenuItem onClick={onStash}>{t('ui.stash')}</DropdownMenuItem>
+          <DropdownMenuItem onClick={onPopStash}>{t('ui.popStash')}</DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={onCreateBranch}>
-            <FilePlus2 className="size-3.5" aria-hidden /> Create Branch…
+            <FilePlus2 className="size-3.5" aria-hidden /> {t('ui.createBranch')}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={onShowHistory}>
-            <History className="size-3.5" aria-hidden /> Show History
+            <History className="size-3.5" aria-hidden /> {t('ui.showHistory')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -170,13 +172,14 @@ export function ScmCreateBranchRow({
   onCreate: () => void
   onCancel: () => void
 }) {
+  const t = useGitT()
   return (
     <div className="flex shrink-0 items-center gap-1.5 border-border border-b bg-muted/15 p-2">
       <Input
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="New branch name"
-        aria-label="New branch name"
+        placeholder={t('ui.newBranch')}
+        aria-label={t('ui.newBranch')}
         className="h-8 text-xs"
         onKeyDown={(event) => {
           if (event.key === 'Enter' && value.trim()) onCreate()
@@ -190,10 +193,10 @@ export function ScmCreateBranchRow({
         disabled={!value.trim() || busy}
         onClick={onCreate}
       >
-        Create
+        {t('ui.create')}
       </Button>
       <Button type="button" size="sm" variant="ghost" className="h-8" onClick={onCancel}>
-        Cancel
+        {t('ui.cancel')}
       </Button>
     </div>
   )

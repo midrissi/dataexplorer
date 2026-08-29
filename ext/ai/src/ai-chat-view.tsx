@@ -1,4 +1,5 @@
 import type { ViewPaneProps } from '@4d/ide-extension-api'
+import { useExtensionTranslation } from '@4d/ide-host'
 import { Button, Textarea } from '@4d/ui'
 import { useState } from 'react'
 
@@ -9,6 +10,7 @@ interface ChatMessage {
 }
 
 export function AiChatView(_props: ViewPaneProps) {
+  const t = useExtensionTranslation('4d.ai')
   const [input, setInput] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -50,7 +52,7 @@ export function AiChatView(_props: ViewPaneProps) {
   return (
     <div className="flex h-full flex-col">
       <div className="border-border border-b px-3 py-2 font-medium text-muted-foreground text-xs uppercase tracking-wide">
-        AI Assistant
+        {t('ui.title')}
       </div>
       <div className="min-h-0 flex-1 space-y-2 overflow-auto p-3">
         {messages.map((msg) => (
@@ -73,15 +75,15 @@ export function AiChatView(_props: ViewPaneProps) {
         <Textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask to generate or update 4D code…"
+          placeholder={t('ui.placeholder')}
           rows={3}
         />
         <div className="flex gap-2">
           <Button type="button" size="sm" onClick={() => void send()} disabled={busy}>
-            Send
+            {t('ui.send')}
           </Button>
           <Button type="button" size="sm" variant="secondary" onClick={applyLastPatch}>
-            Apply last
+            {t('ui.applyLast')}
           </Button>
         </div>
       </div>

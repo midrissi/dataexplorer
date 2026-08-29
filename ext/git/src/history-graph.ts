@@ -95,17 +95,26 @@ export function layoutCommitGraph(commits: GitCommitEntry[]): HistoryGraphLayout
   }
 }
 
-export function formatCommitWhen(iso: string, now = Date.now()): string {
+export function formatCommitWhen(
+  iso: string,
+  now = Date.now(),
+  t?: (key: string, params?: Record<string, string>) => string
+): string {
+  const label = (key: string, fallback: string, params?: Record<string, string>) => {
+    if (!t) return fallback
+    const resolved = t(key, params)
+    return resolved === key ? fallback : resolved
+  }
   const time = Date.parse(iso)
   if (Number.isNaN(time)) return iso.slice(0, 10)
   const deltaSec = Math.round((now - time) / 1000)
-  if (deltaSec < 60) return 'just now'
+  if (deltaSec < 60) return label('time.justNow', 'just now')
   const mins = Math.round(deltaSec / 60)
-  if (mins < 60) return `${mins}m ago`
+  if (mins < 60) return label('time.minutesAgo', `${mins}m ago`, { count: String(mins) })
   const hours = Math.round(mins / 60)
-  if (hours < 48) return `${hours}h ago`
+  if (hours < 48) return label('time.hoursAgo', `${hours}h ago`, { count: String(hours) })
   const days = Math.round(hours / 24)
-  if (days < 14) return `${days}d ago`
+  if (days < 14) return label('time.daysAgo', `${days}d ago`, { count: String(days) })
   return new Date(time).toLocaleDateString(undefined, {
     year: 'numeric',
     month: 'short',

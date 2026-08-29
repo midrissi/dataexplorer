@@ -14,9 +14,16 @@ import {
 } from '@4d/ui'
 import { FolderOpen, SlidersHorizontal } from 'lucide-react'
 import { useCallback, useEffect, useId, useState } from 'react'
+import { translateOr } from '../i18n/messages'
 import { useIdeTranslation } from '../i18n/provider'
 import { useNativeBridge } from '../providers/native-bridge-context'
 import { configurationStore } from '../services/configuration-store'
+import {
+  extensionHasMessage,
+  resolveContributionLabel,
+  resolveExtensionText,
+  translateExtensionMessage,
+} from '../services/extension-i18n'
 import { SettingsChrome, SettingsChromeRow } from './settings-chrome'
 
 interface ConfigurationFormProps {
@@ -65,11 +72,21 @@ export function ConfigurationForm({
   }
 
   const headingVisible = showHeading ?? Boolean(title)
+  const headingText = title
+    ? t(title) !== title
+      ? t(title)
+      : resolveExtensionText(extensionId, title)
+    : undefined
+  const descriptionText = description
+    ? t(description) !== description
+      ? t(description)
+      : resolveExtensionText(extensionId, description)
+    : undefined
 
   return (
     <SettingsChrome
-      heading={headingVisible ? title : undefined}
-      description={headingVisible ? description : undefined}
+      heading={headingVisible ? headingText : undefined}
+      description={headingVisible ? descriptionText : undefined}
       icon={SlidersHorizontal}
       panelTitle={t('settings.options')}
       count={keys.length}
@@ -77,6 +94,7 @@ export function ConfigurationForm({
       {keys.map((key) => (
         <SettingsChromeRow key={key}>
           <ConfigurationField
+            extensionId={extensionId}
             configKey={key}
             label={key.slice(extensionId.length + 1)}
             schema={configurationStore.getSchema(key)}
@@ -88,10 +106,12 @@ export function ConfigurationForm({
 }
 
 function ConfigurationField({
+  extensionId,
   configKey,
   label,
   schema,
 }: {
+  extensionId: string
   configKey: string
   label: string
   schema: ConfigurationPropertySchema | undefined
@@ -109,14 +129,25 @@ function ConfigurationField({
 
   if (!schema) return null
 
-  const title = label.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase())
+  const humanized = label.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase())
+  const configKeyName = `config.${label}`
+  const title = extensionHasMessage(extensionId, configKeyName)
+    ? translateExtensionMessage(extensionId, configKeyName)
+    : translateOr(`settings.field.${configKey}`, humanized)
+  const description = schema.description
+    ? resolveContributionLabel(
+        extensionId,
+        schema.description,
+        `settings.field.${configKey}.description`
+      )
+    : undefined
 
   if (schema.editor === 'executable-path') {
     return (
       <ExecutablePathField
         fieldId={fieldId}
         title={title}
-        description={schema.description}
+        description={description}
         value={String(value ?? '')}
         onChange={onChange}
       />
@@ -131,7 +162,7 @@ function ConfigurationField({
         : ''
     return (
       <div className="space-y-1.5">
-        <FieldHeader fieldId={fieldId} title={title} description={schema.description} />
+        <FieldHeader fieldId={fieldId} title={title} description={description} />
         <Textarea
           id={fieldId}
           className="max-w-2xl font-mono text-xs"
@@ -152,7 +183,7 @@ function ConfigurationField({
   }
 
   if (schema.type === 'boolean') {
-    const descriptionId = schema.description ? `${fieldId}-desc` : undefined
+    const descriptionId = description ? `${fieldId}-desc` : undefined
     return (
       <div className="flex items-start gap-2.5">
         <Checkbox
@@ -166,9 +197,9 @@ function ConfigurationField({
           <Label htmlFor={fieldId} className="font-medium text-[11px] leading-normal">
             {title}
           </Label>
-          {schema.description ? (
+          {description ? (
             <p id={descriptionId} className="text-[10px] text-muted-foreground leading-snug">
-              {schema.description}
+              {description}
             </p>
           ) : null}
         </div>
@@ -179,7 +210,7 @@ function ConfigurationField({
   if (schema.enum) {
     return (
       <div className="space-y-1.5">
-        <FieldHeader fieldId={fieldId} title={title} description={schema.description} />
+        <FieldHeader fieldId={fieldId} title={title} description={description} />
         <Select value={String(value ?? schema.default ?? '')} onValueChange={onChange}>
           <SelectTrigger id={fieldId} className="max-w-md">
             <SelectValue />
@@ -187,7 +218,9 @@ function ConfigurationField({
           <SelectContent>
             {schema.enum.map((option, index) => (
               <SelectItem key={String(option)} value={String(option)}>
-                {schema.enumLabels?.[index] ?? String(option)}
+                {schema.enumLabels?.[index]
+                  ? resolveContributionLabel(extensionId, schema.enumLabels[index])
+                  : String(option)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -198,7 +231,7 @@ function ConfigurationField({
 
   return (
     <div className="space-y-1.5">
-      <FieldHeader fieldId={fieldId} title={title} description={schema.description} />
+      <FieldHeader fieldId={fieldId} title={title} description={description} />
       <Input
         id={fieldId}
         className="max-w-md"

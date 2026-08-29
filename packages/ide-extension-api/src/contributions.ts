@@ -9,8 +9,14 @@ export type ExtensionMessageCatalog = Partial<Record<ExtensionLocale, Record<str
 
 export interface ExtensionManifest {
   id: string
+  /**
+   * Name in the Extension Manager. May be a message key resolved via `messages`
+   * (falls back to this string when the catalog has no entry).
+   */
   displayName: string
-  /** Short summary shown in the Extension Manager. */
+  /**
+   * Short summary shown in the Extension Manager. May be a message key.
+   */
   description?: string
   /** Semver-ish version string (display only). */
   version?: string
@@ -24,6 +30,11 @@ export interface ExtensionManifest {
   /** Markdown README shown in the Extension Manager (builtins typically import `README.md?raw`). */
   readme?: string
   /**
+   * Optional localized README bodies. The host picks `locale → en → readme`.
+   * Packed folders may also ship `README.<locale>.md` in `files` (same precedence).
+   */
+  readmeLocales?: Partial<Record<ExtensionLocale, string>>
+  /**
    * Bundled text assets keyed by package-relative path (e.g. `media/icon.svg`, `CHANGELOG.md`).
    * Used by packed `.4dext` user packages; builtins prefer Vite imports.
    */
@@ -34,8 +45,9 @@ export interface ExtensionManifest {
    */
   main?: string
   /**
-   * Extension-owned UI strings (command palette submodes, view labels, etc.).
-   * Prefer this over putting copy in the host `messages.ts` catalog.
+   * Optional per-locale strings for this extension’s assets: display name, README,
+   * view/command/settings titles, configuration descriptions, and in-extension UI.
+   * Contribution fields may be keys into this catalog; missing keys keep the literal.
    */
   messages?: ExtensionMessageCatalog
   contributes: ExtensionContributes
@@ -105,6 +117,7 @@ export type { LanguageServerContribution } from './lsp'
 
 export interface EditorContribution {
   id: string
+  /** Editor picker label (or message key). */
   label: string
   languages?: string[]
   filenamePatterns?: string[]
@@ -113,13 +126,16 @@ export interface EditorContribution {
 
 export interface ViewContribution {
   id: string
+  /** Activity bar / panel tab title (or message key). */
   title: string
   icon?: string
 }
 
 export interface CommandContribution {
   id: string
+  /** Palette / menu title (or message key). */
   title: string
+  /** Palette category (or message key). */
   category?: string
 }
 

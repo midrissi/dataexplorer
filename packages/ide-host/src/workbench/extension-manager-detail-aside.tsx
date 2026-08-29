@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import type { ExtensionCatalogEntry } from '../services/extension-catalog'
-import type { ContributeChip } from './extension-contribute-summary'
+import { type ContributeChip, contributeChipLabel } from './extension-contribute-summary'
 
 function MetaRow({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -94,7 +94,7 @@ export function ExtensionManagerDetailAside({
               {chips.map((chip) => (
                 <li key={chip.key}>
                   <span className="inline-flex h-4 items-center rounded border border-border/70 bg-muted/50 px-1.5 font-medium text-[9px] text-muted-foreground uppercase tracking-wide">
-                    {chip.label}
+                    {contributeChipLabel(t, chip)}
                   </span>
                 </li>
               ))}

@@ -1,34 +1,36 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
 import readme from '../README.md?raw'
+import { aiMessages } from './messages'
 
 export const contributes: ExtensionManifest = {
   id: '4d.ai',
-  displayName: 'AI Assistant',
-  description: 'Sidebar chat for code generation and patch suggestions.',
+  displayName: 'meta.displayName',
+  description: 'meta.description',
   version: '0.1.0',
   publisher: '4D',
   icon: 'sparkles',
   readme,
+  messages: aiMessages,
   contributes: {
     views: {
-      sidebar: [{ id: '4d.ai', title: 'AI', icon: 'sparkles' }],
+      sidebar: [{ id: '4d.ai', title: 'views.sidebar', icon: 'sparkles' }],
     },
     commands: [
-      { id: '4d.ai.generate', title: 'Generate Code', category: 'AI' },
-      { id: '4d.ai.applyPatch', title: 'Apply AI Patch', category: 'AI' },
+      { id: '4d.ai.generate', title: 'commands.generate', category: 'commands.category' },
+      { id: '4d.ai.applyPatch', title: 'commands.applyPatch', category: 'commands.category' },
     ],
-    settings: [{ id: '4d.ai', title: 'AI Assistant', order: 40 }],
+    settings: [{ id: '4d.ai', title: 'settings.title', order: 40 }],
     configuration: {
       properties: {
         enabled: {
           type: 'boolean',
           default: true,
-          description: 'Enable the AI assistant sidebar',
+          description: 'config.enabled.description',
         },
         includeCatalogContext: {
           type: 'boolean',
           default: true,
-          description: 'Include catalog summary in AI prompts by default',
+          description: 'config.includeCatalogContext.description',
         },
       },
     },

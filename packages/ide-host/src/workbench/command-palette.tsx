@@ -129,7 +129,7 @@ export function CommandPalette({
   extraCommands = [],
   initialMode = 'home',
 }: CommandPaletteProps) {
-  const { t } = useIdeTranslation()
+  const { t, locale } = useIdeTranslation()
   const manifests = useWorkbenchStore((s) => s.manifests)
   const executeCommand = useWorkbenchStore((s) => s.executeCommand)
   const tabs = useWorkbenchStore((s) => s.tabs)
@@ -173,17 +173,18 @@ export function CommandPalette({
   }, [open, updateAnchor])
 
   const extensionCommands = useMemo<PaletteCommand[]>(() => {
+    void locale
     return manifests.flatMap((manifest) =>
       (manifest.contributes.commands ?? []).map((cmd) => ({
         id: cmd.id,
         title: translateExtensionMessage(manifest.id, cmd.title),
         category: cmd.category
           ? translateExtensionMessage(manifest.id, cmd.category)
-          : manifest.displayName,
+          : translateExtensionMessage(manifest.id, manifest.displayName),
         run: () => void executeCommand(cmd.id),
       }))
     )
-  }, [manifests, executeCommand])
+  }, [manifests, executeCommand, locale])
 
   const allCommands = useMemo(
     () => [...extraCommands, ...extensionCommands].filter((cmd) => cmd.when?.() ?? true),
@@ -192,10 +193,16 @@ export function CommandPalette({
 
   const languages = useMemo(() => listLanguages(manifests), [manifests])
 
-  const sidebarViewEntries = useMemo(
-    () => manifests.flatMap((m) => m.contributes.views?.sidebar ?? []),
-    [manifests]
-  )
+  const sidebarViewEntries = useMemo(() => {
+    void locale
+    return manifests.flatMap((m) =>
+      (m.contributes.views?.sidebar ?? []).map((view) => ({
+        ...view,
+        extensionId: m.id,
+        title: translateExtensionMessage(m.id, view.title),
+      }))
+    )
+  }, [manifests, locale])
 
   const contributedPaletteModes = useMemo(
     () =>

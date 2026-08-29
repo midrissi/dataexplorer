@@ -17,6 +17,7 @@ import {
   setExtensionCatalog,
   toCatalogEntry,
 } from '../services/extension-catalog'
+import { resolveExtensionText } from '../services/extension-i18n'
 import {
   clearUnpackedExtension,
   installUserExtension,
@@ -34,7 +35,7 @@ import { useWorkbenchStore } from './workbench-store'
 type StatusFilter = 'all' | 'enabled' | 'disabled'
 
 export function ExtensionManagerSettings() {
-  const { t } = useIdeTranslation()
+  const { t, locale } = useIdeTranslation()
   const bridge = useNativeBridge()
   const { confirm, ConfirmDialog } = useConfirm()
   const catalog = useExtensionCatalog()
@@ -49,23 +50,28 @@ export function ExtensionManagerSettings() {
   const selected = catalog.find((entry) => entry.id === selectedId) ?? catalog[0] ?? null
 
   const filtered = useMemo(() => {
+    void locale
     const q = query.trim().toLowerCase()
     const matched = catalog.filter((entry) => {
       if (statusFilter === 'enabled' && !entry.enabled) return false
       if (statusFilter === 'disabled' && entry.enabled) return false
       if (!q) return true
+      const name = resolveExtensionText(entry.id, entry.displayName)
+      const description = entry.description ? resolveExtensionText(entry.id, entry.description) : ''
       return (
-        entry.displayName.toLowerCase().includes(q) ||
+        name.toLowerCase().includes(q) ||
         entry.id.toLowerCase().includes(q) ||
-        (entry.description?.toLowerCase().includes(q) ?? false)
+        description.toLowerCase().includes(q)
       )
     })
     return [...matched].sort((a, b) => {
       if (a.required !== b.required) return a.required ? -1 : 1
       if (a.enabled !== b.enabled) return a.enabled ? -1 : 1
-      return a.displayName.localeCompare(b.displayName)
+      return resolveExtensionText(a.id, a.displayName).localeCompare(
+        resolveExtensionText(b.id, b.displayName)
+      )
     })
-  }, [catalog, query, statusFilter])
+  }, [catalog, query, statusFilter, locale])
 
   const counts = useMemo(() => {
     let enabled = 0
@@ -93,7 +99,9 @@ export function ExtensionManagerSettings() {
     void (async () => {
       const ok = await confirm({
         title: t('extensions.uninstallConfirmTitle'),
-        description: t('extensions.uninstallConfirmDescription', { name: entry.displayName }),
+        description: t('extensions.uninstallConfirmDescription', {
+          name: resolveExtensionText(entry.id, entry.displayName),
+        }),
         confirmText: t('extensions.uninstall'),
         cancelText: t('explorer.cancel'),
         variant: 'destructive',

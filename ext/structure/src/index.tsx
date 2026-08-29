@@ -6,7 +6,7 @@ export { contributes } from './manifest'
 export async function activate(ctx: ExtensionContext): Promise<void> {
   const { ConfigurationForm } = await import('@4d/ide-host')
   ctx.settings.registerSection('4d.structure', ({ extensionId }) => (
-    <ConfigurationForm extensionId={extensionId} title="Structure" />
+    <ConfigurationForm extensionId={extensionId} title="settings.section.4d.structure" />
   ))
 
   ctx.window.registerEditorProvider('4d.structure', StructureEditorPane)

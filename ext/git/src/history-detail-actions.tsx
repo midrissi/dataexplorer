@@ -1,5 +1,6 @@
 import { Button } from '@4d/ui'
 import { Cherry, RotateCcw, Undo2 } from 'lucide-react'
+import { useGitT } from './use-git-t'
 
 export function HistoryDetailActions({
   busy,
@@ -12,6 +13,7 @@ export function HistoryDetailActions({
   onCherryPick: () => void
   onRevert: () => void
 }) {
+  const t = useGitT()
   return (
     <div className="flex flex-wrap gap-1.5">
       <Button
@@ -23,7 +25,7 @@ export function HistoryDetailActions({
         onClick={onCheckout}
       >
         <Undo2 className="size-3.5" aria-hidden />
-        Checkout
+        {t('ui.checkout')}
       </Button>
       <Button
         type="button"
@@ -34,7 +36,7 @@ export function HistoryDetailActions({
         onClick={onCherryPick}
       >
         <Cherry className="size-3.5" aria-hidden />
-        Cherry-pick
+        {t('ui.cherryPick')}
       </Button>
       <Button
         type="button"
@@ -45,7 +47,7 @@ export function HistoryDetailActions({
         onClick={onRevert}
       >
         <RotateCcw className="size-3.5" aria-hidden />
-        Revert
+        {t('ui.revert')}
       </Button>
     </div>
   )

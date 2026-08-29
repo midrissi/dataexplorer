@@ -4,6 +4,7 @@ export {
   shouldTreatAsBinary,
 } from '@4d/ide-project'
 export { ExtensionHost, type LoadedExtension } from './extension-host'
+export { useExtensionTranslation, useLocalizedExtension } from './hooks/use-extension-translation'
 export {
   fileDecorationColorClass,
   useFileDecoration,
@@ -51,7 +52,12 @@ export {
   resolveEditor,
 } from './services/editor-registry'
 export {
+  extensionHasMessage,
   registerExtensionMessages,
+  resolveContributionLabel,
+  resolveExtensionReadme,
+  resolveExtensionText,
+  setManifestMessages,
   translateExtensionMessage,
   unregisterExtensionMessages,
 } from './services/extension-i18n'

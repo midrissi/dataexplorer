@@ -19,6 +19,7 @@ import {
   scmStatusLetter,
   splitRepoPath,
 } from './scm-change-meta'
+import { useGitT } from './use-git-t'
 
 function resolveAbsolutePath(repoRelative: string): string | null {
   const root = tryGetGitService()?.getStatus().repoRoot
@@ -42,6 +43,7 @@ export function ScmChangeRow({
   onUnstage: () => void
   onDiscard: () => void
 }) {
+  const t = useGitT()
   const kind = scmStatusKind(change)
   const letter = scmStatusLetter(change)
   const label = scmStatusLabel(change)
@@ -116,24 +118,24 @@ export function ScmChangeRow({
       >
         <div className={cn('pointer-events-auto flex items-center gap-px bg-muted pr-0.5 pl-5')}>
           {staged ? (
-            <RowIconButton label="Unstage" onClick={onUnstage}>
+            <RowIconButton label={t('ui.unstage')} onClick={onUnstage}>
               <Minus className="size-3" aria-hidden />
             </RowIconButton>
           ) : (
-            <RowIconButton label="Stage" onClick={onStage}>
+            <RowIconButton label={t('ui.stage')} onClick={onStage}>
               <Plus className="size-3" aria-hidden />
             </RowIconButton>
           )}
           {showDiscard ? (
             <RowIconButton
-              label="Discard"
+              label={t('ui.discard')}
               className="text-muted-foreground hover:text-destructive"
               onClick={onDiscard}
             >
               <RotateCcw className="size-3" aria-hidden />
             </RowIconButton>
           ) : null}
-          <RowIconButton label="Open changes" onClick={onOpen}>
+          <RowIconButton label={t('ui.openChanges')} onClick={onOpen}>
             <Diff className="size-3" aria-hidden />
           </RowIconButton>
 
@@ -144,8 +146,8 @@ export function ScmChangeRow({
                 variant="ghost"
                 size="icon"
                 className="size-5"
-                title="More actions"
-                aria-label={`More actions for ${name}`}
+                title={t('ui.moreActions')}
+                aria-label={t('ui.moreActionsFor', { name })}
                 onClick={(event) => event.stopPropagation()}
               >
                 <MoreHorizontal className="size-3" aria-hidden />
@@ -219,26 +221,27 @@ function ScmChangeMenuItems({
   onDiscard: () => void
   onReveal: () => void
 }) {
+  const t = useGitT()
   return (
     <>
-      <DropdownMenuItem onSelect={onOpen}>Open Changes</DropdownMenuItem>
+      <DropdownMenuItem onSelect={onOpen}>{t('ui.openChanges')}</DropdownMenuItem>
       <DropdownMenuItem disabled={!canOpenFile} onSelect={onOpenFile}>
-        Open File
+        {t('ui.openFile')}
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       {staged ? (
-        <DropdownMenuItem onSelect={onUnstage}>Unstage Changes</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onUnstage}>{t('ui.unstageChanges')}</DropdownMenuItem>
       ) : (
-        <DropdownMenuItem onSelect={onStage}>Stage Changes</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onStage}>{t('ui.stageChanges')}</DropdownMenuItem>
       )}
       {showDiscard ? (
         <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={onDiscard}>
-          Discard Changes
+          {t('ui.discardChanges')}
         </DropdownMenuItem>
       ) : null}
       <DropdownMenuSeparator />
       <DropdownMenuItem disabled={!canOpenFile} onSelect={onReveal}>
-        Reveal in Explorer View
+        {t('ui.revealInExplorer')}
       </DropdownMenuItem>
     </>
   )

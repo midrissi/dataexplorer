@@ -7,6 +7,7 @@ import { configurationStore } from './services/configuration-store'
 import { createExtensionContext } from './services/create-extension-context'
 import { createIdeServices, type IdeServices } from './services/create-ide-services'
 import { setExtensionCatalog, toCatalogEntry } from './services/extension-catalog'
+import { setManifestMessages, translateExtensionMessage } from './services/extension-i18n'
 import {
   getUnpackedFolderPath,
   isExtensionEnabled,
@@ -114,6 +115,14 @@ export class ExtensionHost {
       (ext) => REQUIRED_EXTENSION_IDS.has(ext.manifest.id) || isExtensionEnabled(ext.manifest.id)
     )
 
+    setManifestMessages(BUILTIN_EXTENSION_MANIFEST.id, BUILTIN_EXTENSION_MANIFEST.messages)
+    for (const ext of allCodeExtensions) {
+      setManifestMessages(ext.manifest.id, ext.manifest.messages)
+    }
+    for (const pkg of userPackages) {
+      setManifestMessages(pkg.id, pkg.messages)
+    }
+
     for (const ext of enabledCodeExtensions) {
       configurationStore.registerManifest(ext.manifest)
       fileIconRegistry.registerManifest(ext.manifest)
@@ -146,7 +155,7 @@ export class ExtensionHost {
         useWorkbenchStore.getState().setToast({
           type: 'error',
           message: t('extensions.activateFailed', {
-            name: ext.manifest.displayName ?? ext.manifest.id,
+            name: translateExtensionMessage(ext.manifest.id, ext.manifest.displayName),
           }),
         })
         continue
@@ -192,7 +201,7 @@ export class ExtensionHost {
         useWorkbenchStore.getState().setToast({
           type: 'error',
           message: t('extensions.activateFailed', {
-            name: pkg.displayName ?? pkg.id,
+            name: translateExtensionMessage(pkg.id, pkg.displayName),
           }),
         })
         continue

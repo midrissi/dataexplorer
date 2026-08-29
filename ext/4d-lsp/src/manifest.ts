@@ -1,20 +1,22 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
 import readme from '../README.md?raw'
+import { lspMessages } from './messages'
 
 export const contributes: ExtensionManifest = {
   id: '4d.lsp',
-  displayName: '4D Language Server',
-  description: 'Connects the IDE to tool4d for IntelliSense and diagnostics.',
+  displayName: 'meta.displayName',
+  description: 'meta.description',
   version: '0.1.0',
   publisher: '4D',
   icon: 'server',
   readme,
+  messages: lspMessages,
   contributes: {
     languageServers: [
       {
         id: '4d.tool4d',
         languages: ['4d'],
-        label: '4D Language Server (tool4d)',
+        label: 'lsp.label',
       },
     ],
     statusBar: [
@@ -27,37 +29,37 @@ export const contributes: ExtensionManifest = {
     commands: [
       {
         id: '4d.lsp.openTool4dSettings',
-        title: 'Open tool4d Settings',
-        category: 'Language Server',
+        title: 'commands.openSettings',
+        category: 'commands.category',
       },
       {
         id: '4d.lsp.startSession',
-        title: 'Start tool4d Session',
-        category: 'Language Server',
+        title: 'commands.startSession',
+        category: 'commands.category',
       },
     ],
     settings: [
       {
         id: '4d.lsp.tool4d',
-        title: 'tool4d',
-        description: 'Binary path and language server processes',
+        title: 'settings.title',
+        description: 'settings.description',
         order: 20,
       },
     ],
     configuration: {
-      title: 'Language Server',
+      title: 'config.title',
       properties: {
         tool4dPath: {
           type: 'string',
           default: '',
-          description: 'Custom path to tool4d or tool4d.app (leave empty for auto-discovery)',
+          description: 'config.tool4dPath.description',
           order: 0,
           editor: 'executable-path',
         },
         autoStartLsp: {
           type: 'boolean',
           default: true,
-          description: 'Start the language server when a project is opened',
+          description: 'config.autoStartLsp.description',
           order: 1,
         },
         outputVerbosity: {
@@ -65,7 +67,7 @@ export const contributes: ExtensionManifest = {
           enum: ['off', 'info', 'verbose', 'trace'],
           enumLabels: ['Off', 'Info', 'Verbose', 'Trace'],
           default: 'info',
-          description: 'How much LSP traffic is written to the Output panel',
+          description: 'config.outputVerbosity.description',
           order: 10,
         },
       },

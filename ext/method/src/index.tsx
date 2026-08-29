@@ -11,7 +11,7 @@ let monacoBridge: { dispose: () => void; refresh: () => void } | null = null
 export async function activate(ctx: ExtensionContext): Promise<void> {
   const { ConfigurationForm } = await import('@4d/ide-host')
   ctx.settings.registerSection('4d.method', ({ extensionId }) => (
-    <ConfigurationForm extensionId={extensionId} title="Method Editor" />
+    <ConfigurationForm extensionId={extensionId} title="settings.section.4d.method" />
   ))
 
   ctx.window.registerEditorProvider('4d.method', MethodEditorPane)
