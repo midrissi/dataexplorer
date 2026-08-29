@@ -21,6 +21,11 @@ function laneColor(lane: number): string {
   return LANE_STROKE[lane % LANE_STROKE.length] ?? LANE_STROKE[0]
 }
 
+/** Cross-lane edges take the branch (higher) lane’s color — fork and rejoin stay orange. */
+function linkColor(fromLane: number, toLane: number): string {
+  return laneColor(Math.max(fromLane, toLane))
+}
+
 export function HistoryCommitRow({
   commit,
   selected,
@@ -38,6 +43,7 @@ export function HistoryCommitRow({
   const parentLanes = row?.parentLanes ?? []
   const hasIncoming = row?.hasIncoming ?? false
   const isMerge = parentLanes.length > 1
+  const sameLaneParent = parentLanes.includes(lane)
   const graphWidth = Math.max(layout.laneWidth, layout.laneCount * layout.laneWidth)
   const midY = ROW_H / 2
   const cx = (laneIndex: number) => laneIndex * layout.laneWidth + layout.laneWidth / 2
@@ -47,7 +53,7 @@ export function HistoryCommitRow({
     <button
       type="button"
       className={cn(
-        'group flex w-full min-w-0 items-center gap-1.5 border-border/40 border-b px-1.5 py-0.5 text-left',
+        'group flex w-full min-w-0 items-center gap-1.5 border-border/40 border-b px-1.5 text-left',
         'outline-none transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
         selected && 'bg-primary/10 hover:bg-primary/15'
       )}
@@ -72,38 +78,58 @@ export function HistoryCommitRow({
             y2={ROW_H}
             stroke={laneColor(throughLane)}
             strokeWidth={1.5}
+            // Side through-lanes stay dashed (pass-by, e.g. orange at edf34bd);
+            // main-lane through-lines stay solid so the trunk reads continuous.
             strokeDasharray={throughLane === 0 ? undefined : '2.5 2'}
           />
         ))}
 
-        {hasIncoming ? (
-          <line x1={cx(lane)} y1={0} x2={cx(lane)} y2={midY} stroke={color} strokeWidth={1.5} />
-        ) : null}
-
-        {parentLanes.map((parentLane) => {
-          const linkColor = laneColor(parentLane === lane ? lane : parentLane)
-          if (parentLane === lane) {
-            return (
+        {/* Continuous vertical on this commit’s lane when it continues on the same lane. */}
+        {hasIncoming && sameLaneParent ? (
+          <line
+            x1={cx(lane)}
+            y1={0}
+            x2={cx(lane)}
+            y2={ROW_H}
+            stroke={color}
+            strokeWidth={1.5}
+          />
+        ) : (
+          <>
+            {hasIncoming ? (
               <line
-                key={`down-${commit.hash}-${parentLane}`}
+                x1={cx(lane)}
+                y1={0}
+                x2={cx(lane)}
+                y2={midY}
+                stroke={color}
+                strokeWidth={1.5}
+              />
+            ) : null}
+            {sameLaneParent ? (
+              <line
                 x1={cx(lane)}
                 y1={midY}
                 x2={cx(lane)}
                 y2={ROW_H}
-                stroke={linkColor}
+                stroke={color}
                 strokeWidth={1.5}
               />
-            )
-          }
-          // Elbow: mid → parent lane, then down (GitHub-style merge fork)
+            ) : null}
+          </>
+        )}
+
+        {parentLanes.map((parentLane) => {
+          if (parentLane === lane) return null
           const x0 = cx(lane)
           const x1 = cx(parentLane)
+          // Downward elbow: works for fork (→) and rejoin (←)
           return (
             <path
               key={`link-${commit.hash}-${parentLane}`}
-              d={`M ${x0} ${midY} C ${x0} ${ROW_H * 0.85}, ${x1} ${ROW_H * 0.15}, ${x1} ${ROW_H}`}
+              d={`M ${x0} ${midY} C ${x0} ${ROW_H}, ${x1} ${midY}, ${x1} ${ROW_H}`}
               fill="none"
-              stroke={linkColor}
+              stroke={linkColor(lane, parentLane)}
               strokeWidth={1.5}
             />
           )
@@ -146,7 +172,7 @@ export function HistoryCommitRow({
       <span className="hidden max-w-[6.5rem] shrink-0 truncate text-[10px] text-muted-foreground md:inline">
         {commit.author}
       </span>
-      <span className="hidden w-14 shrink-0 text-right text-[10px] text-muted-foreground tabular-nums lg:inline">
+      <span className="hidden w-[4.75rem] shrink-0 text-right text-[10px] text-muted-foreground tabular-nums whitespace-nowrap lg:inline">
         {formatCommitWhen(commit.date)}
       </span>
     </button>
