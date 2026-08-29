@@ -50,14 +50,15 @@ export function ExtensionManagerSettings() {
   const selected = catalog.find((entry) => entry.id === selectedId) ?? catalog[0] ?? null
 
   const filtered = useMemo(() => {
-    void locale
     const q = query.trim().toLowerCase()
     const matched = catalog.filter((entry) => {
       if (statusFilter === 'enabled' && !entry.enabled) return false
       if (statusFilter === 'disabled' && entry.enabled) return false
       if (!q) return true
-      const name = resolveExtensionText(entry.id, entry.displayName)
-      const description = entry.description ? resolveExtensionText(entry.id, entry.description) : ''
+      const name = resolveExtensionText(entry.id, entry.displayName, undefined, locale)
+      const description = entry.description
+        ? resolveExtensionText(entry.id, entry.description, undefined, locale)
+        : ''
       return (
         name.toLowerCase().includes(q) ||
         entry.id.toLowerCase().includes(q) ||
@@ -67,8 +68,8 @@ export function ExtensionManagerSettings() {
     return [...matched].sort((a, b) => {
       if (a.required !== b.required) return a.required ? -1 : 1
       if (a.enabled !== b.enabled) return a.enabled ? -1 : 1
-      return resolveExtensionText(a.id, a.displayName).localeCompare(
-        resolveExtensionText(b.id, b.displayName)
+      return resolveExtensionText(a.id, a.displayName, undefined, locale).localeCompare(
+        resolveExtensionText(b.id, b.displayName, undefined, locale)
       )
     })
   }, [catalog, query, statusFilter, locale])

@@ -37,24 +37,25 @@ export function OutputVerbositySettings() {
     return configurationStore.onDidChangeConfiguration(() => bump((value) => value + 1))
   }, [])
 
-  const entries = useMemo<OutputVerbosityLineEntry[]>(() => {
-    void locale
-    return manifests.flatMap((manifest) => {
-      const schema = manifest.contributes.configuration?.properties?.[OUTPUT_VERBOSITY_PROPERTY]
-      if (!schema) return []
-      return [
-        {
-          key: `${manifest.id}.${OUTPUT_VERBOSITY_PROPERTY}`,
-          extensionId: manifest.id,
-          displayName: resolveExtensionText(manifest.id, manifest.displayName),
-          version: manifest.version,
-          description: schema.description
-            ? resolveContributionLabel(manifest.id, schema.description)
-            : undefined,
-        },
-      ]
-    })
-  }, [manifests, locale])
+  const entries = useMemo<OutputVerbosityLineEntry[]>(
+    () =>
+      manifests.flatMap((manifest) => {
+        const schema = manifest.contributes.configuration?.properties?.[OUTPUT_VERBOSITY_PROPERTY]
+        if (!schema) return []
+        return [
+          {
+            key: `${manifest.id}.${OUTPUT_VERBOSITY_PROPERTY}`,
+            extensionId: manifest.id,
+            displayName: resolveExtensionText(manifest.id, manifest.displayName, undefined, locale),
+            version: manifest.version,
+            description: schema.description
+              ? resolveContributionLabel(manifest.id, schema.description, undefined, locale)
+              : undefined,
+          },
+        ]
+      }),
+    [manifests, locale]
+  )
 
   if (entries.length === 0) {
     return <p className="text-muted-foreground text-sm">{t('output.settingsEmpty')}</p>

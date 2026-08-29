@@ -54,15 +54,20 @@ export function unregisterExtensionMessages(extensionId: string): void {
   runtimeCatalogs.delete(extensionId)
 }
 
+function activeLocale(locale?: ExtensionLocale): ExtensionLocale {
+  return locale ?? (getIdeLocale() as ExtensionLocale)
+}
+
 export function translateExtensionMessage(
   extensionId: string,
   key: string,
-  params?: Record<string, string>
+  params?: Record<string, string>,
+  locale?: ExtensionLocale
 ): string {
-  const locale = getIdeLocale() as ExtensionLocale
+  const resolvedLocale = activeLocale(locale)
   const resolved =
-    lookupKey(runtimeCatalogs.get(extensionId), locale, key) ??
-    lookupKey(manifestCatalogs.get(extensionId), locale, key) ??
+    lookupKey(runtimeCatalogs.get(extensionId), resolvedLocale, key) ??
+    lookupKey(manifestCatalogs.get(extensionId), resolvedLocale, key) ??
     key
   if (!params) return resolved
   return Object.entries(params).reduce(
@@ -71,11 +76,15 @@ export function translateExtensionMessage(
   )
 }
 
-export function extensionHasMessage(extensionId: string, key: string): boolean {
-  const locale = getIdeLocale() as ExtensionLocale
+export function extensionHasMessage(
+  extensionId: string,
+  key: string,
+  locale?: ExtensionLocale
+): boolean {
+  const resolvedLocale = activeLocale(locale)
   return (
-    lookupKey(runtimeCatalogs.get(extensionId), locale, key) !== undefined ||
-    lookupKey(manifestCatalogs.get(extensionId), locale, key) !== undefined
+    lookupKey(runtimeCatalogs.get(extensionId), resolvedLocale, key) !== undefined ||
+    lookupKey(manifestCatalogs.get(extensionId), resolvedLocale, key) !== undefined
   )
 }
 
@@ -83,27 +92,31 @@ export function extensionHasMessage(extensionId: string, key: string): boolean {
 export function resolveExtensionText(
   extensionId: string,
   value: string | undefined,
-  params?: Record<string, string>
+  params?: Record<string, string>,
+  locale?: ExtensionLocale
 ): string {
   if (!value) return ''
-  return translateExtensionMessage(extensionId, value, params)
+  return translateExtensionMessage(extensionId, value, params, locale)
 }
 
-export function resolveExtensionReadme(entry: {
-  id: string
-  readme?: string
-  readmeLocales?: Partial<Record<ExtensionLocale, string>>
-  files?: Record<string, string>
-}): string | undefined {
-  const locale = getIdeLocale() as ExtensionLocale
-  if (extensionHasMessage(entry.id, 'readme')) {
-    return translateExtensionMessage(entry.id, 'readme')
+export function resolveExtensionReadme(
+  entry: {
+    id: string
+    readme?: string
+    readmeLocales?: Partial<Record<ExtensionLocale, string>>
+    files?: Record<string, string>
+  },
+  locale?: ExtensionLocale
+): string | undefined {
+  const resolvedLocale = activeLocale(locale)
+  if (extensionHasMessage(entry.id, 'readme', resolvedLocale)) {
+    return translateExtensionMessage(entry.id, 'readme', undefined, resolvedLocale)
   }
   const merged = {
     ...readmeLocalesFromFiles(entry.files),
     ...entry.readmeLocales,
   }
-  const localized = merged[locale] ?? merged.en
+  const localized = merged[resolvedLocale] ?? merged.en
   if (localized?.trim()) return localized
   return entry.readme
 }
@@ -114,10 +127,11 @@ export function resolveExtensionReadme(entry: {
 export function resolveContributionLabel(
   extensionId: string,
   value: string,
-  hostKey?: string
+  hostKey?: string,
+  locale?: ExtensionLocale
 ): string {
-  if (extensionHasMessage(extensionId, value)) {
-    return translateExtensionMessage(extensionId, value)
+  if (extensionHasMessage(extensionId, value, locale)) {
+    return translateExtensionMessage(extensionId, value, undefined, locale)
   }
   if (hostKey) return translateOr(hostKey, value)
   return value
