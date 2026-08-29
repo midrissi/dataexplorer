@@ -85,7 +85,8 @@ function ConfigurationField({
   label: string
   schema: ConfigurationPropertySchema | undefined
 }) {
-  const fieldId = useId()
+  const reactId = useId()
+  const fieldId = `setting-${configKey.replace(/[^a-zA-Z0-9_-]/g, '-')}-${reactId.replace(/:/g, '')}`
   const value = configurationStore.get(configKey)
 
   const onChange = useCallback(
@@ -145,19 +146,24 @@ function ConfigurationField({
   }
 
   if (schema.type === 'boolean') {
+    const descriptionId = schema.description ? `${fieldId}-desc` : undefined
     return (
       <div className="flex items-start gap-3">
         <Checkbox
           id={fieldId}
           checked={Boolean(value)}
           onCheckedChange={(checked) => onChange(checked === true)}
+          className="mt-0.5"
+          aria-describedby={descriptionId}
         />
         <div className="space-y-0.5">
-          <Label htmlFor={fieldId} className="font-medium text-sm">
+          <Label htmlFor={fieldId} className="font-medium text-sm leading-normal">
             {title}
           </Label>
           {schema.description ? (
-            <p className="text-muted-foreground text-xs">{schema.description}</p>
+            <p id={descriptionId} className="text-muted-foreground text-xs">
+              {schema.description}
+            </p>
           ) : null}
         </div>
       </div>
