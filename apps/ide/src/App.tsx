@@ -245,12 +245,13 @@ export function IdeApp() {
   useEffect(() => {
     if (!hostReady || !bootstrapped) return
 
-    const reconcile = () => {
+    const reconcile = (paths?: readonly string[]) => {
       const services = servicesRef.current
       if (!services) return
       void reconcileOpenDocumentsWithDisk({
         documentManager: services.documentManager,
         exists: (path) => bridge.exists(path),
+        paths,
         onChange: (event) => {
           useWorkbenchStore.getState().onDocumentChange(event)
           bumpDocuments()
@@ -272,6 +273,44 @@ export function IdeApp() {
       document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [hostReady, bootstrapped, bridge, bumpDocuments])
+
+  const projectRoot = useWorkbenchStore((s) => s.project?.rootPath ?? s.project?.projectDir ?? null)
+
+  useEffect(() => {
+    if (!hostReady || !bootstrapped || !projectRoot) return
+
+    let timer: ReturnType<typeof setTimeout> | null = null
+    const pending = new Set<string>()
+
+    const flush = () => {
+      timer = null
+      const paths = [...pending]
+      pending.clear()
+      const services = servicesRef.current
+      if (!services) return
+      void reconcileOpenDocumentsWithDisk({
+        documentManager: services.documentManager,
+        exists: (path) => bridge.exists(path),
+        paths: paths.length > 0 ? paths : undefined,
+        onChange: (event) => {
+          useWorkbenchStore.getState().onDocumentChange(event)
+          bumpDocuments()
+        },
+      })
+      window.dispatchEvent(new CustomEvent('ide-explorer-refresh'))
+    }
+
+    const unwatch = bridge.watch(projectRoot, (event) => {
+      pending.add(event.path)
+      if (timer) clearTimeout(timer)
+      timer = setTimeout(flush, 150)
+    })
+
+    return () => {
+      unwatch()
+      if (timer) clearTimeout(timer)
+    }
+  }, [hostReady, bootstrapped, projectRoot, bridge, bumpDocuments])
 
   const showSplash = !hostReady || !bootstrapped || isRestoringSession
   const splashKey = !hostReady || !bootstrapped ? 'splash.starting' : 'splash.restoring'

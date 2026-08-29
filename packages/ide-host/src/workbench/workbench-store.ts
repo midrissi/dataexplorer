@@ -151,9 +151,7 @@ export interface WorkbenchActions {
   closeTabsToLeft: (uri: Uri, options?: GroupScopedOptions) => void
   closeAllTabs: (options?: GroupScopedOptions) => void
   /** Close unpinned tabs that are not dirty (VS Code “Close Saved”). */
-  closeSavedTabs: (
-    options?: GroupScopedOptions & { isDirty?: (path: string) => boolean }
-  ) => void
+  closeSavedTabs: (options?: GroupScopedOptions & { isDirty?: (path: string) => boolean }) => void
   closeTabsToRight: (uri: Uri, options?: GroupScopedOptions) => void
   pinTab: (uri: Uri, options?: GroupScopedOptions) => void
   unpinTab: (uri: Uri, options?: GroupScopedOptions) => void

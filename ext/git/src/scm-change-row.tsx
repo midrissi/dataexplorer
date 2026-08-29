@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@4d/ui'
 import { Diff, Minus, MoreHorizontal, Plus, RotateCcw } from 'lucide-react'
-import { useMemo, useState, type ReactNode } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { getGitService } from './git-runtime'
 import type { GitChange } from './git-types'
 import {
@@ -69,10 +69,11 @@ export function ScmChangeRow({
   const actionsVisible = menuOpen || contextPos != null
 
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: row shell hosts context menu; primary actions are buttons
     <div
       className={cn(
         'group relative flex min-h-6 items-center gap-1 rounded-sm px-1 py-0.5',
-        'transition-colors hover:bg-muted/70 focus-within:bg-muted/70',
+        'transition-colors focus-within:bg-muted/70 hover:bg-muted/70',
         actionsVisible && 'bg-muted/70'
       )}
       onContextMenu={(event) => {
@@ -84,11 +85,10 @@ export function ScmChangeRow({
     >
       <span
         className={cn(
-          'inline-flex size-4 shrink-0 items-center justify-center rounded-[3px] font-mono text-[9px] font-semibold',
+          'inline-flex size-4 shrink-0 items-center justify-center rounded-[3px] font-mono font-semibold text-[9px]',
           scmStatusBadgeClass(kind)
         )}
         title={label}
-        aria-label={label}
       >
         {letter}
       </span>
@@ -103,25 +103,18 @@ export function ScmChangeRow({
         title={`${change.path} — ${label}`}
       >
         <span className="font-medium text-foreground">{name}</span>
-        {dir ? (
-          <span className="ml-1 text-[10px] text-muted-foreground">{dir}</span>
-        ) : null}
+        {dir ? <span className="ml-1 text-[10px] text-muted-foreground">{dir}</span> : null}
       </button>
 
       <div
         className={cn(
           'pointer-events-none absolute inset-y-0 right-0 flex items-center',
           'opacity-0 transition-opacity duration-100',
-          'group-hover:opacity-100 group-focus-within:opacity-100',
+          'group-focus-within:opacity-100 group-hover:opacity-100',
           actionsVisible && 'opacity-100'
         )}
       >
-        <div
-          className={cn(
-            'pointer-events-auto flex items-center gap-px pr-0.5 pl-5',
-            'bg-gradient-to-l from-muted from-55% to-transparent'
-          )}
-        >
+        <div className={cn('pointer-events-auto flex items-center gap-px bg-muted pr-0.5 pl-5')}>
           {staged ? (
             <RowIconButton label="Unstage" onClick={onUnstage}>
               <Minus className="size-3" aria-hidden />
@@ -239,10 +232,7 @@ function ScmChangeMenuItems({
         <DropdownMenuItem onSelect={onStage}>Stage Changes</DropdownMenuItem>
       )}
       {showDiscard ? (
-        <DropdownMenuItem
-          className="text-destructive focus:text-destructive"
-          onSelect={onDiscard}
-        >
+        <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={onDiscard}>
           Discard Changes
         </DropdownMenuItem>
       ) : null}

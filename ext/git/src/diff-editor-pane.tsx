@@ -1,9 +1,11 @@
 import type { EditorPaneProps } from '@4d/ide-extension-api'
-import { BinaryFileNotice, shouldTreatAsBinary, useNativeBridge, useWorkbenchStore } from '@4d/ide-host'
 import {
-  CodeDiffEditor,
-  type CodeDiffEditorInstance,
-} from '@4d/ui/code-editor'
+  BinaryFileNotice,
+  shouldTreatAsBinary,
+  useNativeBridge,
+  useWorkbenchStore,
+} from '@4d/ide-host'
+import { CodeDiffEditor, type CodeDiffEditorInstance } from '@4d/ui/code-editor'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DiffEditorToolbar } from './diff-editor-toolbar'
 import { getGitService } from './git-runtime'

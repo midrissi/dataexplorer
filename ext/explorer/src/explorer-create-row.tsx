@@ -50,14 +50,13 @@ export function ExplorerCreateRow({
   onCancel: () => void
 }) {
   return (
-    <div
+    <fieldset
       className={cn(
-        'mx-0.5 flex w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs',
+        'mx-0.5 flex w-full items-center gap-1.5 rounded-md border-0 px-1.5 py-1 text-left text-xs',
         'bg-primary/5 shadow-sm ring-1 ring-primary/30 ring-inset',
-        'animate-in fade-in-0 zoom-in-95 duration-150'
+        'fade-in-0 zoom-in-95 animate-in duration-150'
       )}
       style={{ paddingLeft: depth * 12 + 6 }}
-      role="group"
       aria-label={KIND_HINT[kind]}
     >
       <CreateLeadingIcon kind={kind} />
@@ -78,7 +77,7 @@ export function ExplorerCreateRow({
           onCancel={onCancel}
         />
       </div>
-    </div>
+    </fieldset>
   )
 }
 

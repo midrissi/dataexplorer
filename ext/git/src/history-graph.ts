@@ -1,60 +1,94 @@
 import type { GitCommitEntry } from './git-types'
 
 const MAX_LANES = 8
-const LANE_WIDTH = 12
+const LANE_WIDTH = 11
+
+export interface HistoryGraphRow {
+  /** Lane of this commit’s node. */
+  lane: number
+  /** True when a child already reserved this lane (draw line from row top into the node). */
+  hasIncoming: boolean
+  /**
+   * Other active lanes that pass through this row (full-height verticals).
+   */
+  throughLanes: number[]
+  /** Parent lane indices this commit links to (first parent first). */
+  parentLanes: number[]
+}
 
 export interface HistoryGraphLayout {
-  /** Lane index per commit hash (and parent placeholders). */
+  rowsByHash: Map<string, HistoryGraphRow>
   laneByHash: Map<string, number>
   laneCount: number
   laneWidth: number
 }
 
 /**
- * Compact lane assignment for a newest-first commit list.
- * Caps lanes so the graph never swallows the message column.
+ * Newest-first lane layout with geometry for a real commit graph
+ * (through-lines for active branches + parent links for merges).
  */
 export function layoutCommitGraph(commits: GitCommitEntry[]): HistoryGraphLayout {
-  const laneByHash = new Map<string, number>()
   const active: Array<string | null> = []
+  const rowsByHash = new Map<string, HistoryGraphRow>()
+  const laneByHash = new Map<string, number>()
 
-  const allocLane = (hash: string): number => {
-    const existing = laneByHash.get(hash)
-    if (existing !== undefined) return existing
-
-    let lane = active.findIndex((occupant) => occupant === null)
-    if (lane < 0) {
-      if (active.length >= MAX_LANES) {
-        lane = active.length - 1
-      } else {
-        lane = active.length
-        active.push(hash)
-      }
-    } else {
-      active[lane] = hash
-    }
-    laneByHash.set(hash, lane)
-    return lane
+  const allocEmptyLane = (): number => {
+    const empty = active.findIndex((slot) => slot == null)
+    if (empty >= 0) return empty
+    if (active.length >= MAX_LANES) return Math.max(0, active.length - 1)
+    active.push(null)
+    return active.length - 1
   }
 
   for (const commit of commits) {
-    const lane = allocLane(commit.hash)
-    const firstParent = commit.parents[0]
-
-    active[lane] = firstParent ?? null
-    if (firstParent) {
-      if (!laneByHash.has(firstParent)) laneByHash.set(firstParent, lane)
+    let lane = active.indexOf(commit.hash)
+    const hasIncoming = lane >= 0
+    if (lane < 0) {
+      lane = allocEmptyLane()
+      active[lane] = commit.hash
     }
 
-    for (let i = 1; i < commit.parents.length; i++) {
-      const parent = commit.parents[i]
-      if (!parent || laneByHash.has(parent)) continue
-      allocLane(parent)
+    const throughLanes = active
+      .map((slot, index) => (slot != null && index !== lane ? index : -1))
+      .filter((index) => index >= 0)
+
+    const parents = commit.parents.filter(Boolean)
+    const parentLanes: number[] = []
+
+    active[lane] = null
+
+    for (let parentIndex = 0; parentIndex < parents.length; parentIndex++) {
+      const parent = parents[parentIndex]
+      if (!parent) continue
+
+      let parentLane = active.indexOf(parent)
+      if (parentLane < 0) {
+        parentLane = parentIndex === 0 ? lane : allocEmptyLane()
+        active[parentLane] = parent
+      }
+      parentLanes.push(parentLane)
+      laneByHash.set(parent, parentLane)
     }
+
+    laneByHash.set(commit.hash, lane)
+    rowsByHash.set(commit.hash, {
+      lane,
+      hasIncoming,
+      throughLanes,
+      parentLanes,
+    })
   }
 
-  const used = Math.max(1, ...[...laneByHash.values()].map((n) => n + 1), 1)
+  let used = 1
+  for (const lane of laneByHash.values()) used = Math.max(used, lane + 1)
+  for (const row of rowsByHash.values()) {
+    used = Math.max(used, row.lane + 1)
+    for (const lane of row.throughLanes) used = Math.max(used, lane + 1)
+    for (const lane of row.parentLanes) used = Math.max(used, lane + 1)
+  }
+
   return {
+    rowsByHash,
     laneByHash,
     laneCount: Math.min(MAX_LANES, used),
     laneWidth: LANE_WIDTH,

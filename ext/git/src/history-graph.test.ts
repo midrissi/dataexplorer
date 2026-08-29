@@ -1,12 +1,8 @@
 import { describe, expect, test } from 'bun:test'
-import { formatCommitWhen, layoutCommitGraph } from './history-graph'
 import type { GitCommitEntry } from './git-types'
+import { formatCommitWhen, layoutCommitGraph } from './history-graph'
 
-function commit(
-  hash: string,
-  parents: string[],
-  subject = 'msg'
-): GitCommitEntry {
+function commit(hash: string, parents: string[], subject = 'msg'): GitCommitEntry {
   return {
     hash,
     shortHash: hash.slice(0, 7),
@@ -21,28 +17,44 @@ function commit(
 
 describe('layoutCommitGraph', () => {
   test('keeps linear history on a single lane', () => {
-    const commits = [
-      commit('c3', ['c2']),
-      commit('c2', ['c1']),
-      commit('c1', []),
-    ]
+    const commits = [commit('c3', ['c2']), commit('c2', ['c1']), commit('c1', [])]
     const layout = layoutCommitGraph(commits)
     expect(layout.laneByHash.get('c3')).toBe(0)
     expect(layout.laneByHash.get('c2')).toBe(0)
     expect(layout.laneByHash.get('c1')).toBe(0)
     expect(layout.laneCount).toBe(1)
+    expect(layout.rowsByHash.get('c3')?.parentLanes).toEqual([0])
+    expect(layout.rowsByHash.get('c3')?.hasIncoming).toBe(false)
+    expect(layout.rowsByHash.get('c2')?.hasIncoming).toBe(true)
+  })
+
+  test('places a side branch on a second lane with a merge link', () => {
+    // newest first: merge M (parents main + side), then side tip, then main tip, …
+    const commits = [
+      commit('merge', ['main1', 'side1']),
+      commit('side1', ['side0']),
+      commit('main1', ['main0']),
+      commit('side0', ['base']),
+      commit('main0', ['base']),
+      commit('base', []),
+    ]
+    const layout = layoutCommitGraph(commits)
+    expect(layout.rowsByHash.get('merge')?.lane).toBe(0)
+    expect(layout.rowsByHash.get('merge')?.parentLanes.length).toBe(2)
+    expect(layout.rowsByHash.get('merge')?.parentLanes[0]).toBe(0)
+    expect(layout.rowsByHash.get('merge')?.parentLanes[1]).not.toBe(0)
+    expect(layout.laneCount).toBeGreaterThanOrEqual(2)
   })
 
   test('caps lane count for long histories', () => {
     const commits = Array.from({ length: 80 }, (_, i) => {
       const hash = `h${i}`
       const parent = i < 79 ? `h${i + 1}` : ''
-      // Force many “side” parents so naive algorithms explode
       return commit(hash, parent ? [parent, `side-${i}`] : [])
     })
     const layout = layoutCommitGraph(commits)
     expect(layout.laneCount).toBeLessThanOrEqual(8)
-    expect(layout.laneCount * layout.laneWidth).toBeLessThanOrEqual(96)
+    expect(layout.laneCount * layout.laneWidth).toBeLessThanOrEqual(88)
   })
 })
 

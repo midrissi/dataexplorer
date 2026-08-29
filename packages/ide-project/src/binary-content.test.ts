@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import {
-  isLikelyBinaryPath,
-  looksLikeBinaryContent,
-  shouldTreatAsBinary,
-} from './binary-content'
+import { isLikelyBinaryPath, looksLikeBinaryContent, shouldTreatAsBinary } from './binary-content'
 
 describe('looksLikeBinaryContent', () => {
   test('detects NUL bytes', () => {

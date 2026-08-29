@@ -42,6 +42,45 @@ describe('reconcileOpenDocumentsWithDisk', () => {
     expect(events[0]?.deletedFromDisk).toBe(true)
   })
 
+  it('reloads clean buffers when disk content changes', async () => {
+    const files = new Map([['/a.txt', 'old']])
+    const manager = new DocumentManager(memoryFs(files))
+    const uri = createUri('/a.txt')
+    await manager.open(uri)
+    files.set('/a.txt', 'new')
+
+    const events: Array<{ content: string }> = []
+    await reconcileOpenDocumentsWithDisk({
+      documentManager: manager,
+      exists: async (path) => files.has(path),
+      onChange: (event) => events.push({ content: event.content }),
+    })
+
+    expect(manager.get(uri)?.content).toBe('new')
+    expect(manager.get(uri)?.isDirty).toBe(false)
+    expect(events[0]?.content).toBe('new')
+  })
+
+  it('does not overwrite dirty buffers', async () => {
+    const files = new Map([['/a.txt', 'old']])
+    const manager = new DocumentManager(memoryFs(files))
+    const uri = createUri('/a.txt')
+    await manager.open(uri)
+    manager.update(uri, 'edited')
+    files.set('/a.txt', 'from-disk')
+
+    await reconcileOpenDocumentsWithDisk({
+      documentManager: manager,
+      exists: async (path) => files.has(path),
+      onChange: () => {
+        throw new Error('should not change dirty doc')
+      },
+    })
+
+    expect(manager.get(uri)?.content).toBe('edited')
+    expect(manager.get(uri)?.isDirty).toBe(true)
+  })
+
   it('skips virtual documents', async () => {
     const manager = new DocumentManager(memoryFs(new Map()))
     const uri = createUri('/repo/.git/4d-ide-diffs/x.json')

@@ -2,41 +2,82 @@ import type { DocumentChangeEvent, EditorDocument } from '@4d/ide-extension-api'
 import type { DocumentManager } from '@4d/ide-project'
 
 /**
- * Sync open buffers with disk existence (VS Code-style deleted tabs).
- * Missing files are marked deleted; files that reappear clear the flag.
+ * Sync open buffers with disk (VS Code-style):
+ * - Missing files → mark deleted
+ * - Files that reappear / change on disk → reload clean (non-dirty) buffers
  */
 export async function reconcileOpenDocumentsWithDisk(options: {
   documentManager: DocumentManager
   exists: (path: string) => Promise<boolean>
+  readTextFile?: (path: string) => Promise<string>
   onChange: (event: DocumentChangeEvent) => void
+  /** When set, only reconcile documents at/under these paths. */
+  paths?: readonly string[]
 }): Promise<EditorDocument[]> {
   const changed: EditorDocument[] = []
+  const pathFilter = options.paths?.map((path) => path.replace(/\\/g, '/'))
+
   for (const doc of options.documentManager.listOpen()) {
     if (doc.virtual) continue
+    if (pathFilter && !pathMatchesAny(doc.uri.path, pathFilter)) continue
+
     const onDisk = await options.exists(doc.uri.path)
-    if (!onDisk && !doc.deletedFromDisk) {
-      const updated = options.documentManager.markDeletedFromDisk(doc.uri)
-      if (updated) {
-        changed.push(updated)
-        options.onChange({
-          uri: updated.uri,
-          content: updated.content,
-          isDirty: updated.isDirty,
-          deletedFromDisk: true,
-        })
+    if (!onDisk) {
+      if (!doc.deletedFromDisk) {
+        const updated = options.documentManager.markDeletedFromDisk(doc.uri)
+        if (updated) {
+          changed.push(updated)
+          options.onChange({
+            uri: updated.uri,
+            content: updated.content,
+            isDirty: updated.isDirty,
+            deletedFromDisk: true,
+          })
+        }
       }
-    } else if (onDisk && doc.deletedFromDisk) {
-      const updated = options.documentManager.clearDeletedFromDisk(doc.uri)
-      if (updated) {
-        changed.push(updated)
-        options.onChange({
-          uri: updated.uri,
-          content: updated.content,
-          isDirty: updated.isDirty,
-          deletedFromDisk: false,
-        })
+      continue
+    }
+
+    if (doc.isDirty) {
+      if (doc.deletedFromDisk) {
+        const updated = options.documentManager.clearDeletedFromDisk(doc.uri)
+        if (updated) {
+          changed.push(updated)
+          options.onChange({
+            uri: updated.uri,
+            content: updated.content,
+            isDirty: updated.isDirty,
+            deletedFromDisk: false,
+          })
+        }
       }
+      continue
+    }
+
+    const reloaded = await options.documentManager.reloadFromDisk(doc.uri)
+    if (reloaded) {
+      changed.push(reloaded)
+      options.onChange({
+        uri: reloaded.uri,
+        content: reloaded.content,
+        isDirty: reloaded.isDirty,
+        deletedFromDisk: false,
+      })
     }
   }
   return changed
+}
+
+function pathMatchesAny(docPath: string, filters: readonly string[]): boolean {
+  const normalized = docPath.replace(/\\/g, '/')
+  for (const filter of filters) {
+    if (
+      normalized === filter ||
+      normalized.startsWith(`${filter}/`) ||
+      filter.startsWith(`${normalized}/`)
+    ) {
+      return true
+    }
+  }
+  return false
 }

@@ -1,6 +1,6 @@
 import { Button, cn } from '@4d/ui'
 import { ChevronDown } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 
 export function ScmChangeSection({
   title,
@@ -47,10 +47,7 @@ export function ScmChangeSection({
             aria-hidden
           />
           <span
-            className={cn(
-              'truncate font-semibold text-[10px] uppercase tracking-wider',
-              toneClass
-            )}
+            className={cn('truncate font-semibold text-[10px] uppercase tracking-wider', toneClass)}
           >
             {title}
           </span>
@@ -65,9 +62,7 @@ export function ScmChangeSection({
         </button>
         {actions ? <div className="shrink-0 pr-0.5">{actions}</div> : null}
       </div>
-      {open ? (
-        <div className="mt-px border-border/50 border-l ml-2 pl-1">{children}</div>
-      ) : null}
+      {open ? <div className="mt-px ml-2 border-border/50 border-l pl-1">{children}</div> : null}
     </section>
   )
 }

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'bun:test'
-import { categorizeChanges, parseCommitLog, parsePorcelainV2, parseStashList } from './git-parse'
+import {
+  categorizeChanges,
+  parseCommitLog,
+  parseCommitNameStatus,
+  parsePorcelainV2,
+  parseStashList,
+} from './git-parse'
 
 describe('parsePorcelainV2', () => {
   it('parses branch and modified files', () => {
@@ -26,7 +32,7 @@ describe('parsePorcelainV2', () => {
 describe('parseCommitLog', () => {
   it('parses record format', () => {
     const line = [
-      'abc123',
+      'abc1234',
       'parent1',
       'Ada',
       'ada@ex.com',
@@ -35,9 +41,53 @@ describe('parseCommitLog', () => {
       'Body',
     ].join('\x1f')
     const [commit] = parseCommitLog(line)
-    expect(commit.hash).toBe('abc123')
+    expect(commit.hash).toBe('abc1234')
     expect(commit.subject).toBe('Hello')
     expect(commit.body).toBe('Body')
+  })
+
+  it('keeps multiline bodies as one commit', () => {
+    const a = [
+      'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+      'Ada',
+      'ada@ex.com',
+      '2024-01-01T00:00:00Z',
+      'feat: subject',
+      '- Error handling\n- Update docs\n\nThese fixes land together',
+    ].join('\x1f')
+    const b = [
+      'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+      '',
+      'Ada',
+      'ada@ex.com',
+      '2024-01-02T00:00:00Z',
+      'chore: next',
+      '',
+    ].join('\x1f')
+    const commits = parseCommitLog(`${a}\x1e${b}\x1e`)
+    expect(commits).toHaveLength(2)
+    expect(commits[0]?.subject).toBe('feat: subject')
+    expect(commits[0]?.body).toContain('- Error handling')
+    expect(commits[0]?.body).toContain('These fixes land together')
+    expect(commits[1]?.subject).toBe('chore: next')
+  })
+})
+
+describe('parseCommitNameStatus', () => {
+  it('parses status letters and renames', () => {
+    const files = parseCommitNameStatus(
+      ['M\tapps/ide/package.json', 'A\text/git/src/a.ts', 'R100\told.ts\tnew.ts'].join('\n')
+    )
+    expect(files).toHaveLength(3)
+    expect(files[0]).toMatchObject({ path: 'apps/ide/package.json', statusLetter: 'M' })
+    expect(files[1]).toMatchObject({ path: 'ext/git/src/a.ts', status: 'added' })
+    expect(files[2]).toMatchObject({
+      path: 'new.ts',
+      origPath: 'old.ts',
+      status: 'renamed',
+      statusLetter: 'R',
+    })
   })
 })
 

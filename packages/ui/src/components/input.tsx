@@ -9,7 +9,7 @@ const inputVariants = cva(
       size: {
         default: 'h-7 px-2.5 py-1 text-sm',
         inline:
-          'h-4 min-h-4 rounded-sm border-0 bg-transparent px-0.5 py-0 text-[11px] leading-4 shadow-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring/50',
+          'h-4 min-h-4 rounded-sm border-0 bg-transparent px-0.5 py-0 text-[11px] leading-4 shadow-none focus-visible:ring-1 focus-visible:ring-ring/50 focus-visible:ring-inset',
       },
     },
     defaultVariants: {

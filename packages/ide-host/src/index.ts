@@ -1,3 +1,8 @@
+export {
+  isLikelyBinaryPath,
+  looksLikeBinaryContent,
+  shouldTreatAsBinary,
+} from '@4d/ide-project'
 export { ExtensionHost, type LoadedExtension } from './extension-host'
 export {
   fileDecorationColorClass,
@@ -100,11 +105,6 @@ export {
   type OutputVerbosity,
   shouldLogOutput,
 } from './services/output-verbosity'
-export {
-  isLikelyBinaryPath,
-  looksLikeBinaryContent,
-  shouldTreatAsBinary,
-} from '@4d/ide-project'
 export {
   refreshUnpackedExtensionsFromDisk,
   startUnpackedExtensionWatcher,

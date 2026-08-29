@@ -3,11 +3,7 @@ import { Alert, AlertDescription, ScrollArea, useConfirm } from '@4d/ui'
 import { useEffect, useState } from 'react'
 import { getGitService, reportGitError } from './git-runtime'
 import type { GitStatusSnapshot } from './git-types'
-import {
-  ScmBranchHeader,
-  ScmBranchPicker,
-  ScmCreateBranchRow,
-} from './scm-branch-chrome'
+import { ScmBranchHeader, ScmBranchPicker, ScmCreateBranchRow } from './scm-branch-chrome'
 import { ScmChangeRow } from './scm-change-row'
 import { ScmChangeSection, ScmSectionAction } from './scm-change-section'
 import { ScmCommitBox } from './scm-commit-box'
