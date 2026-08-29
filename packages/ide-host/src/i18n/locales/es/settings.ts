@@ -1,0 +1,50 @@
+/** Settings, Output panel, and tool4d sessions. */
+export const settings: Record<string, string> = {
+  'output.title': 'Salida',
+  'output.verbosity.off': 'Desactivado',
+  'output.verbosity.info': 'Info',
+  'output.verbosity.verbose': 'Detallado',
+  'output.verbosity.trace': 'Traza',
+  'output.verbosity.off.description': 'Sin salida',
+  'output.verbosity.info.description': 'Eventos de alto nivel y errores',
+  'output.verbosity.verbose.description': 'Cada comando / mensaje con detalles expandibles',
+  'output.verbosity.trace.description': 'Tráfico completo, incluidas las cargas útiles',
+  'output.channel.lsp': 'Servidor de lenguaje 4D',
+  'settings.browse': 'Examinar…',
+  'settings.options': 'Opciones',
+  'settings.navTitle': 'Ajustes',
+  'settings.selectSection': 'Seleccione una sección de ajustes.',
+  'settings.section.4d.preferences.general': 'General',
+  'settings.section.4d.preferences.general.description':
+    'Comportamiento del editor y asociaciones de archivos',
+  'settings.section.4d.preferences.output': 'Salida',
+  'settings.section.4d.preferences.output.description':
+    'Verbosidad de los registros de extensiones',
+  'settings.section.4d.explorer': 'Explorador',
+  'settings.section.4d.explorer.description': 'Explorador de proyecto',
+  'settings.section.4d.lsp.tool4d': 'tool4d',
+  'settings.section.4d.lsp.tool4d.description':
+    'Ruta del binario y procesos del servidor de lenguaje',
+  'settings.section.4d.method': 'Editor de métodos',
+  'settings.section.4d.method.description': 'Editor de métodos 4D',
+  'settings.section.4d.git': 'Git',
+  'settings.section.4d.git.description': 'Git',
+  'settings.section.4d.structure': 'Estructura',
+  'settings.section.4d.structure.description': 'Editor de estructura',
+  'settings.section.4d.ai': 'Asistente de IA',
+  'settings.section.4d.ai.description': 'Asistente de IA',
+  'settings.field.4d.lsp.tool4dPath': 'Ruta de tool4d',
+  'settings.field.4d.lsp.tool4dPath.description':
+    'Ruta personalizada a tool4d o tool4d.app (dejar vacío para el descubrimiento automático)',
+  'settings.field.4d.lsp.autoStartLsp': 'Iniciar LSP automáticamente',
+  'settings.field.4d.lsp.autoStartLsp.description':
+    'Iniciar el servidor de lenguaje al abrir un proyecto',
+  'tool4d.sessionsTitle': 'tool4d',
+  'tool4d.sessionsDescription':
+    'Se reutiliza un proceso tool4d por proyecto. Detenga las instancias huérfanas tras recargar o si crece el uso de memoria.',
+  'tool4d.sessionsPanel': 'Sesiones',
+  'tool4d.sessionsStop': 'Detener',
+  'tool4d.sessionsCurrent': 'Proyecto actual',
+  'tool4d.sessionsRunning': 'En ejecución',
+  'tool4d.sessionsPort': 'Puerto {port}',
+}
