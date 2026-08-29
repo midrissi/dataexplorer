@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@4d/ide-extension-api": "workspace:*",
+    "@4d/ide-extension-pack": "workspace:*",
     "@4d/ide-project": "workspace:*",
     "@4d/ide-protocol": "workspace:*",
     "@4d/ui": "workspace:*",

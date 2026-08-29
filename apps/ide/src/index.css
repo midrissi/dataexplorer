@@ -25,3 +25,24 @@ html.ide-editor-dragging * {
 html.ide-editor-dragging [data-editor-pane] {
   pointer-events: none;
 }
+
+/* Keep sash drags alive once the pointer leaves the 4px handle onto Monaco. */
+html.ide-panel-resizing,
+html.ide-panel-resizing * {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html.ide-panel-resizing-x,
+html.ide-panel-resizing-x * {
+  cursor: col-resize;
+}
+
+html.ide-panel-resizing-y,
+html.ide-panel-resizing-y * {
+  cursor: row-resize;
+}
+
+html.ide-panel-resizing [data-editor-pane] {
+  pointer-events: none;
+}

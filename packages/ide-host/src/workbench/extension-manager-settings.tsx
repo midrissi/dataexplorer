@@ -10,7 +10,7 @@ import {
 } from '../services/extension-catalog'
 import {
   installUserExtension,
-  parseUserExtensionPackage,
+  parseUserExtensionPackageBytes,
   setExtensionEnabled,
   uninstallUserExtension,
 } from '../services/extension-state-store'
@@ -84,8 +84,8 @@ export function ExtensionManagerSettings() {
   const onInstallFile = async (file: File) => {
     setInstallError(null)
     try {
-      const text = await file.text()
-      const pkg = parseUserExtensionPackage(text)
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      const pkg = await parseUserExtensionPackageBytes(bytes)
       if (getExtensionCatalog().some((entry) => entry.id === pkg.id && entry.builtin)) {
         throw new Error(t('extensions.cannotOverwriteBuiltin'))
       }
@@ -197,7 +197,7 @@ export function ExtensionManagerSettings() {
           <input
             ref={fileInputRef}
             type="file"
-            accept="application/json,.json,.4dext.json"
+            accept=".4dext,application/gzip"
             className="hidden"
             onChange={(event) => {
               const file = event.target.files?.[0]

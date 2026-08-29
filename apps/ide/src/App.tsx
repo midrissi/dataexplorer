@@ -64,38 +64,8 @@ export function IdeApp() {
       onDocumentsOpened: bumpDocuments,
     })
 
-    const refreshTool4dStatus = async () => {
-      const configured = configurationStore.get<string>('4d.lsp.tool4dPath')?.trim()
-      if (configured) {
-        const valid = await bridge.validateTool4dPath(configured)
-        useWorkbenchStore
-          .getState()
-          .setStatusItem(
-            'right.4d.tool4d',
-            valid ? `tool4d: ${configured}` : 'tool4d: invalid path'
-          )
-        return
-      }
-
-      const result = await bridge.discoverTool4d()
-      useWorkbenchStore
-        .getState()
-        .setStatusItem(
-          'right.4d.tool4d',
-          result.path ? `tool4d: ${result.version ?? 'ready'}` : 'tool4d: not found'
-        )
-    }
-
-    void refreshTool4dStatus()
-
-    const onConfigChange = (event: { key: string }) => {
-      if (event.key === '4d.lsp.tool4dPath') void refreshTool4dStatus()
-    }
-    const unsubscribe = configurationStore.onDidChangeConfiguration(onConfigChange)
-
     return () => {
       cancelled = true
-      unsubscribe()
       cleanup()
       host.dispose()
       servicesRef.current = null

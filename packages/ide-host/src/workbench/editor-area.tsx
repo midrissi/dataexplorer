@@ -1,5 +1,4 @@
 import type { createUri } from '@4d/ide-extension-api'
-import { Button } from '@4d/ui'
 import { useEffect } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import { viewStateKey } from '../lib/editor-groups'
@@ -65,7 +64,7 @@ export function EditorArea({
 
   return (
     <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-      <div className="min-h-0 flex-1 overflow-hidden">
+      <div className="relative min-h-0 flex-1 overflow-hidden">
         {activeTab ? (
           (() => {
             const doc = getDocument(activeTab.uri)
@@ -91,23 +90,25 @@ export function EditorArea({
             }
             const Editor = resolved.component
             return (
-              <Editor
-                key={`${resolvedGroupId}:${activeTab.uri.path}:${resolved.editorId}:${doc.languageId}`}
-                document={{
-                  uri: activeTab.uri,
-                  languageId: doc.languageId,
-                  content: doc.content,
-                  isDirty: doc.isDirty,
-                  version: doc.version,
-                }}
-                groupId={resolvedGroupId}
-                onChange={(value) => onChange(activeTab.uri, value)}
-                onSave={() => void onSaveDocument(activeTab.uri)}
-                viewState={stateKey ? editorViewStates[stateKey] : undefined}
-                onViewStateChange={(state) => {
-                  if (stateKey) setEditorViewState(stateKey, state)
-                }}
-              />
+              <div className="absolute inset-0 flex min-h-0 flex-col">
+                <Editor
+                  key={`${resolvedGroupId}:${activeTab.uri.path}:${resolved.editorId}:${doc.languageId}`}
+                  document={{
+                    uri: activeTab.uri,
+                    languageId: doc.languageId,
+                    content: doc.content,
+                    isDirty: doc.isDirty,
+                    version: doc.version,
+                  }}
+                  groupId={resolvedGroupId}
+                  onChange={(value) => onChange(activeTab.uri, value)}
+                  onSave={() => void onSaveDocument(activeTab.uri)}
+                  viewState={stateKey ? editorViewStates[stateKey] : undefined}
+                  onViewStateChange={(state) => {
+                    if (stateKey) setEditorViewState(stateKey, state)
+                  }}
+                />
+              </div>
             )
           })()
         ) : (
@@ -116,18 +117,6 @@ export function EditorArea({
           </div>
         )}
       </div>
-      {activeTab && isFocusedGroup ? (
-        <div className="flex h-8 shrink-0 items-center justify-end border-border border-t px-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            onClick={() => void onSaveDocument(activeTab.uri)}
-          >
-            {t('workbench.save')}
-          </Button>
-        </div>
-      ) : null}
     </main>
   )
 }

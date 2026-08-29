@@ -119,3 +119,92 @@ export async function readFileNodeText(node: EntriesFileNode): Promise<string> {
   }
   return ''
 }
+
+/** Ensure directory path exists under root; returns the dir node. */
+export function ensureDir(root: EntriesDirNode, relative: string): EntriesDirNode {
+  if (!relative) return root
+  let current = root
+  for (const part of relative.split('/').filter(Boolean)) {
+    if (part === '.' || part === '..') {
+      throw new Error(`Invalid path segment: ${part}`)
+    }
+    let child = current.children.get(part)
+    if (!child) {
+      child = createDirNode()
+      current.children.set(part, child)
+    } else if (child.kind !== 'directory') {
+      throw new Error(`Not a directory: ${part}`)
+    }
+    current = child
+  }
+  return current
+}
+
+/** Write / create a text file under root (creates parent dirs). */
+export function writeFileNode(root: EntriesDirNode, relative: string, content: string): void {
+  const parts = relative.split('/').filter(Boolean)
+  const fileName = parts.at(-1)
+  if (!fileName) throw new Error('Invalid file path')
+  const parentRel = parts.slice(0, -1).join('/')
+  const parent = ensureDir(root, parentRel)
+  parent.children.set(fileName, { kind: 'file', content })
+}
+
+export function removeNode(root: EntriesDirNode, relative: string): boolean {
+  if (!relative) throw new Error('Cannot remove project root')
+  const parts = relative.split('/').filter(Boolean)
+  const name = parts.at(-1)
+  if (!name) return false
+  const parentRel = parts.slice(0, -1).join('/')
+  const parent = walkDir(root, parentRel)
+  if (!parent) return false
+  return parent.children.delete(name)
+}
+
+export function renameNode(root: EntriesDirNode, fromRel: string, toRel: string): void {
+  if (!fromRel || !toRel) throw new Error('Invalid rename paths')
+  if (fromRel === toRel) return
+  if (toRel.startsWith(`${fromRel}/`)) {
+    throw new Error('Cannot move a folder into itself')
+  }
+  const node = walkNode(root, fromRel)
+  if (!node) throw new Error(`Not found: ${fromRel}`)
+  const cloned = cloneNode(node)
+  if (!removeNode(root, fromRel)) throw new Error(`Failed to remove: ${fromRel}`)
+  const parts = toRel.split('/').filter(Boolean)
+  const name = parts.at(-1)
+  if (!name) throw new Error(`Invalid rename target: ${toRel}`)
+  const parentRel = parts.slice(0, -1).join('/')
+  const parent = ensureDir(root, parentRel)
+  if (parent.children.has(name)) {
+    throw new Error(`Already exists: ${toRel}`)
+  }
+  parent.children.set(name, cloned)
+}
+
+export function copyNode(root: EntriesDirNode, fromRel: string, toRel: string): void {
+  if (!fromRel || !toRel) throw new Error('Invalid copy paths')
+  const node = walkNode(root, fromRel)
+  if (!node) throw new Error(`Not found: ${fromRel}`)
+  const cloned = cloneNode(node)
+  const parts = toRel.split('/').filter(Boolean)
+  const name = parts.at(-1)
+  if (!name) throw new Error(`Invalid copy target: ${toRel}`)
+  const parentRel = parts.slice(0, -1).join('/')
+  const parent = ensureDir(root, parentRel)
+  if (parent.children.has(name)) {
+    throw new Error(`Already exists: ${toRel}`)
+  }
+  parent.children.set(name, cloned)
+}
+
+function cloneNode(node: EntriesNode): EntriesNode {
+  if (node.kind === 'file') {
+    return { kind: 'file', content: node.content ?? '' }
+  }
+  const children = new Map<string, EntriesNode>()
+  for (const [name, child] of node.children) {
+    children.set(name, cloneNode(child))
+  }
+  return { kind: 'directory', children }
+}

@@ -24,6 +24,13 @@ export function useIdeShortcuts(options: {
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
+      if (event.key === 'F1') {
+        event.preventDefault()
+        event.stopPropagation()
+        options.onOpenPalette('commands')
+        return
+      }
+
       if (!isModKey(event)) return
 
       const key = event.key.toLowerCase()

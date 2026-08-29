@@ -1,3 +1,4 @@
+export { CODE_EDITOR_COMMAND_PALETTE_EVENT } from './code-editor-events'
 export {
   CodeEditor,
   type CodeEditorInstance,

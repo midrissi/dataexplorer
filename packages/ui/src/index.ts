@@ -1,5 +1,6 @@
 // Hooks
 
+export { CODE_EDITOR_COMMAND_PALETTE_EVENT } from './code-editor-events'
 // Components
 export { Alert, AlertDescription, AlertTitle, alertVariants } from './components/alert'
 export { Badge, type BadgeProps, badgeVariants } from './components/badge'

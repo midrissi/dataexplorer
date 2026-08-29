@@ -16,7 +16,7 @@ import { LspClient, Tool4dManager } from '@4d/ide-protocol'
 
 const PROVIDER_ID = '4d.tool4d'
 const LANGUAGE_ID = '4d'
-const STATUS_ITEM_ID = 'right.4d.lsp'
+const STATUS_ITEM_ID = '4d.lsp'
 const HEALTH_PROBE_TIMEOUT_MS = 8_000
 const MAX_RECOVERY_ATTEMPTS = 2
 
@@ -122,7 +122,11 @@ export function create4dLspProvider(ctx: ExtensionContext): LspLanguageProvider 
     recoveryTask = (async () => {
       logLspEvent(`LSP session errored (${reason}); restarting tool4d (${recoveryAttempts})`)
       statusDisposable?.dispose()
-      statusDisposable = ctx.window.setStatusBarItem(STATUS_ITEM_ID, 'LSP recovering…')
+      statusDisposable = ctx.window.setStatusBarItem(STATUS_ITEM_ID, 'LSP recovering…', {
+        alignment: 'right',
+        priority: 90,
+        severity: 'warning',
+      })
       await tearDownSession()
       // Allow activateProject early-return to see disconnected state
       await doActivateProject(activation, { force: true, isRecovery: true })
@@ -144,7 +148,10 @@ export function create4dLspProvider(ctx: ExtensionContext): LspLanguageProvider 
     if (!autoStart) {
       logLspEvent(`LSP auto-start disabled for ${projectFilePath}`)
       statusDisposable?.dispose()
-      statusDisposable = ctx.window.setStatusBarItem(STATUS_ITEM_ID, 'LSP disabled')
+      statusDisposable = ctx.window.setStatusBarItem(STATUS_ITEM_ID, 'LSP disabled', {
+        alignment: 'right',
+        priority: 90,
+      })
       return
     }
 
@@ -245,7 +252,10 @@ export function create4dLspProvider(ctx: ExtensionContext): LspLanguageProvider 
         await lspClient.notifyActiveEditor(activeDocument.uri)
       }
       statusDisposable?.dispose()
-      statusDisposable = ctx.window.setStatusBarItem(STATUS_ITEM_ID, 'LSP connected')
+      statusDisposable = ctx.window.setStatusBarItem(STATUS_ITEM_ID, 'LSP connected', {
+        alignment: 'right',
+        priority: 90,
+      })
       if (!options?.isRecovery) recoveryAttempts = 0
     } catch (error) {
       const message =
@@ -256,7 +266,11 @@ export function create4dLspProvider(ctx: ExtensionContext): LspLanguageProvider 
       await tearDownSession()
       ctx.window.showErrorMessage(`Project opened without LSP: ${message}`)
       statusDisposable?.dispose()
-      statusDisposable = ctx.window.setStatusBarItem(STATUS_ITEM_ID, 'LSP unavailable')
+      statusDisposable = ctx.window.setStatusBarItem(STATUS_ITEM_ID, 'LSP unavailable', {
+        alignment: 'right',
+        priority: 90,
+        severity: 'warning',
+      })
     }
   }
 

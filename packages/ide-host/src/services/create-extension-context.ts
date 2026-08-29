@@ -61,11 +61,15 @@ export function createExtensionContext(
         documentManager.setActive(uri)
         emitDocumentChange({ uri, content: doc.content, isDirty: doc.isDirty })
       },
-      setStatusBarItem: (id, text) => {
-        store.getState().setStatusItem(id, text)
+      setStatusBarItem: (id, text, options) => {
+        store.getState().setStatusItem(id, text, options)
         return toDisposable(() => store.getState().removeStatusItem(id))
       },
       showPanel: (id) => store.getState().setActivePanel(id),
+    },
+    env: {
+      discoverTool4d: () => bridge.discoverTool4d(),
+      validateTool4dPath: (path) => bridge.validateTool4dPath(path),
     },
     commands: {
       registerCommand: (id, handler) => {
@@ -121,6 +125,10 @@ export function createExtensionContext(
       readTextFile: (path) => bridge.readTextFile(path),
       writeTextFile: (path, content) => bridge.writeTextFile(path, content),
       exists: (path) => bridge.exists(path),
+      mkdir: (path, options) => bridge.mkdir(path, options),
+      remove: (path, options) => bridge.remove(path, options),
+      rename: (from, to) => bridge.rename(from, to),
+      copy: (from, to) => bridge.copy(from, to),
       watch: (path, callback) => toDisposable(bridge.watch(path, callback)),
     },
     lsp: {

@@ -65,6 +65,10 @@ export function createTauriBridge(): NativeBridge & {
     writeTextFile: (path, content) => fs.writeTextFile(path, content),
     exists: (path) => fs.exists(path),
     listDir: (path) => fs.listDir(path),
+    mkdir: (path, options) => fs.mkdir(path, options),
+    remove: (path, options) => fs.remove(path, options),
+    rename: (from, to) => fs.rename(from, to),
+    copy: (from, to) => fs.copy(from, to),
     watch: (path, callback) => {
       let cancelled = false
       void invoke<number>('watch_path', { path }).then((_watchId) => {
@@ -180,6 +184,10 @@ function createWebFallbackBridge(fs: FsAdapter): NativeBridge & {
     writeTextFile: (path, content) => fs.writeTextFile(path, content),
     exists: (path) => fs.exists(path),
     listDir: (path) => fs.listDir(path),
+    mkdir: (path, options) => fs.mkdir(path, options),
+    remove: (path, options) => fs.remove(path, options),
+    rename: (from, to) => fs.rename(from, to),
+    copy: (from, to) => fs.copy(from, to),
     watch: () => () => {},
     discoverTool4d: async () => ({ path: null }),
     lspStart: async () => ({ sessionId: 'web-mock', port: 0 }),

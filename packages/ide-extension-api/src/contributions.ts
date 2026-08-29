@@ -19,7 +19,7 @@ export interface ExtensionManifest {
   readme?: string
   /**
    * Bundled text assets keyed by package-relative path (e.g. `media/icon.svg`, `CHANGELOG.md`).
-   * Used by user `.4dext.json` packages; builtins prefer Vite imports.
+   * Used by packed `.4dext` user packages; builtins prefer Vite imports.
    */
   files?: Record<string, string>
   contributes: ExtensionContributes
@@ -40,6 +40,20 @@ export interface ExtensionContributes {
   configuration?: ConfigurationContribution
   /** Project-relative glob patterns mapped to explorer icons. */
   fileIcons?: FileIconContribution[]
+  /**
+   * Status bar slots this extension may publish.
+   * Runtime text comes from `window.setStatusBarItem`; disabled extensions never activate so their items stay absent.
+   */
+  statusBar?: StatusBarItemContribution[]
+}
+
+/** Declares a status-bar slot (alignment / priority). Text is set at runtime. */
+export interface StatusBarItemContribution {
+  id: string
+  /** @default 'left' */
+  alignment?: 'left' | 'right'
+  /** Higher shows farther toward the outer edge. @default 0 */
+  priority?: number
 }
 
 export type {

@@ -7,6 +7,7 @@ Starts and talks to the 4D Language Server (tool4d) for IntelliSense, diagnostic
 - Auto-start LSP when a project opens (configurable)
 - Session reuse per project
 - Output channel logging for LSP traffic
+- Status bar: tool4d discovery (`right`) and LSP connection state
 
 ## Requirements
 
@@ -22,4 +23,4 @@ When this extension is enabled, **Settings → tool4d** exposes:
 
 **Settings → Output** still controls LSP log verbosity.
 
-Disable this extension in the Extensions view to hide the tool4d settings section.
+Disable this extension in the Extensions view to hide the tool4d settings section and status-bar warnings (e.g. `tool4d: not found`).

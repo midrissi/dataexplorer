@@ -5,6 +5,8 @@ import type {
   OpenDocumentOptions,
   ProjectInfo,
   SettingsSectionProps,
+  StatusBarItem,
+  StatusBarItemOptions,
   Uri,
   ViewPaneProps,
 } from '@4d/ide-extension-api'
@@ -92,7 +94,7 @@ export interface WorkbenchState {
   explorerExpandedPaths: string[]
   /** Project-relative path highlighted after Reveal in Explorer. */
   explorerRevealedPath: string | null
-  statusItems: Map<string, string>
+  statusItems: Map<string, StatusBarItem>
   toast: { type: 'info' | 'error'; message: string } | null
   commandHandlers: Map<string, (...args: unknown[]) => unknown>
   documentListeners: Set<(event: DocumentChangeEvent) => void>
@@ -128,8 +130,11 @@ export interface WorkbenchActions {
     explorerExpandedPaths: string[]
   }) => void
   setExplorerPathExpanded: (relativePath: string, expanded: boolean) => void
+  collapseAllExplorer: () => void
   revealInExplorer: (absolutePath: string) => boolean
   clearExplorerReveal: () => void
+  /** Close tabs whose path equals or is under `absolutePath` (file or folder). */
+  closeTabsMatchingPath: (absolutePath: string) => void
   setEditorViewState: (path: string, state: unknown) => void
   openTab: (
     uri: Uri,
@@ -175,7 +180,7 @@ export interface WorkbenchActions {
   registerSettingsSection: (id: string, component: ComponentType<SettingsSectionProps>) => void
   unregisterSettingsSection: (id: string) => void
   setActiveSettingsSection: (id: string | null) => void
-  setStatusItem: (id: string, text: string) => void
+  setStatusItem: (id: string, text: string, options?: StatusBarItemOptions) => void
   removeStatusItem: (id: string) => void
   setToast: (toast: WorkbenchState['toast']) => void
   registerCommand: (id: string, handler: (...args: unknown[]) => unknown) => void
@@ -422,6 +427,24 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       explorerRevealedPath: relative,
     })
     return true
+  },
+
+  collapseAllExplorer: () => {
+    set({ explorerExpandedPaths: [], explorerRevealedPath: null })
+  },
+
+  closeTabsMatchingPath: (absolutePath) => {
+    const normalized = absolutePath.replace(/\\/g, '/')
+    const prefix = `${normalized}/`
+    const state = get()
+    for (const group of state.editorGroups) {
+      for (const tab of [...group.tabs]) {
+        const path = tab.uri.path.replace(/\\/g, '/')
+        if (path === normalized || path.startsWith(prefix)) {
+          get().closeTab(tab.uri, { groupId: group.id })
+        }
+      }
+    }
   },
 
   clearExplorerReveal: () => set({ explorerRevealedPath: null }),
@@ -990,9 +1013,28 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
 
   setActiveSettingsSection: (id) => set({ activeSettingsSection: id }),
 
-  setStatusItem: (id, text) => {
+  setStatusItem: (id, text, options) => {
+    const trimmed = text.trim()
+    if (!trimmed) {
+      get().removeStatusItem(id)
+      return
+    }
+    const contribution = get()
+      .manifests.flatMap((m) => m.contributes.statusBar ?? [])
+      .find((item) => item.id === id)
+    const alignment =
+      options?.alignment ?? contribution?.alignment ?? (id.startsWith('right.') ? 'right' : 'left')
+    const priority = options?.priority ?? contribution?.priority ?? 0
+    const severity = options?.severity ?? 'default'
     const statusItems = new Map(get().statusItems)
-    statusItems.set(id, text)
+    statusItems.set(id, {
+      id,
+      text: trimmed,
+      alignment,
+      priority,
+      severity,
+      tooltip: options?.tooltip,
+    })
     set({ statusItems })
   },
 

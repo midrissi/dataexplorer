@@ -3,7 +3,7 @@
  * @see https://developer.mozilla.org/en-US/docs/Web/API/File_and_Directory_Entries_API
  *
  * Directory snapshots are persisted in IndexedDB so refresh can reopen the last project.
- * Disk writes are not available; edits stay in memory (+ IDB overrides).
+ * Mutations (write/mkdir/remove/rename/copy) update the in-memory tree + IDB.
  */
 
 import {
@@ -16,12 +16,17 @@ import {
 } from './entries-idb'
 import {
   buildTreeFromFileList,
+  copyNode,
   type EntriesDirNode,
+  ensureDir,
   findFourDProjectRelative,
   listDirEntries,
   readFileNodeText,
+  removeNode,
+  renameNode,
   walkDir,
   walkNode,
+  writeFileNode,
 } from './entries-tree'
 import { normalizePath, resolveUnderRoots, sanitizeSegment } from './path-utils'
 import type { DirEntry, FsAdapter } from './types'
@@ -121,6 +126,14 @@ export function createEntriesFsAdapter(): FsAdapter {
     await saveSerializedRoot(payload)
   }
 
+  const requireResolved = (path: string) => {
+    const resolved = resolveUnderRoots(normalizePath(path), roots.keys())
+    if (!resolved) throw new Error(`Path outside project: ${path}`)
+    const root = roots.get(resolved.rootPath)
+    if (!root) throw new Error(`Path outside project: ${path}`)
+    return { ...resolved, root }
+  }
+
   return {
     id: 'entries',
 
@@ -143,7 +156,6 @@ export function createEntriesFsAdapter(): FsAdapter {
         )
       }
 
-      // Stable virtual root so recent-project paths survive refresh.
       const virtualRoot = `/browser/${sanitizeSegment(rootName)}`
       roots.set(virtualRoot, root)
       rootNames.set(virtualRoot, rootName)
@@ -198,10 +210,97 @@ export function createEntriesFsAdapter(): FsAdapter {
       await ensureHydrated()
       const normalized = normalizePath(path)
       memoryOverrides.set(normalized, content)
-      const resolved = resolveUnderRoots(normalized, roots.keys())
-      if (resolved) {
-        await persistRoot(resolved.rootPath)
+      const { root, rootPath, relative } = requireResolved(normalized)
+      if (relative) {
+        writeFileNode(root, relative, content)
       }
+      await persistRoot(rootPath)
+    },
+
+    async mkdir(path, options) {
+      await ensureHydrated()
+      const { root, rootPath, relative } = requireResolved(path)
+      if (!relative) return
+      if (!options?.recursive && walkDir(root, relative)) {
+        return
+      }
+      if (!options?.recursive) {
+        const parts = relative.split('/').filter(Boolean)
+        const parentRel = parts.slice(0, -1).join('/')
+        if (parentRel && !walkDir(root, parentRel)) {
+          throw new Error(`Parent directory missing: ${path}`)
+        }
+      }
+      ensureDir(root, relative)
+      await persistRoot(rootPath)
+    },
+
+    async remove(path) {
+      await ensureHydrated()
+      const normalized = normalizePath(path)
+      memoryOverrides.delete(normalized)
+      const prefix = `${normalized}/`
+      for (const key of [...memoryOverrides.keys()]) {
+        if (key.startsWith(prefix)) memoryOverrides.delete(key)
+      }
+      const { root, rootPath, relative } = requireResolved(normalized)
+      if (relative) removeNode(root, relative)
+      await persistRoot(rootPath)
+    },
+
+    async rename(from, to) {
+      await ensureHydrated()
+      const fromNorm = normalizePath(from)
+      const toNorm = normalizePath(to)
+      const fromResolved = requireResolved(fromNorm)
+      const toResolved = requireResolved(toNorm)
+      if (fromResolved.rootPath !== toResolved.rootPath) {
+        throw new Error('Cannot rename across projects')
+      }
+      if (!fromResolved.relative || !toResolved.relative) {
+        throw new Error('Cannot rename project root')
+      }
+      renameNode(fromResolved.root, fromResolved.relative, toResolved.relative)
+
+      const remap = new Map<string, string>()
+      for (const [key, value] of memoryOverrides) {
+        if (key === fromNorm) {
+          remap.set(key, toNorm)
+          memoryOverrides.set(toNorm, value)
+        } else if (key.startsWith(`${fromNorm}/`)) {
+          const next = `${toNorm}${key.slice(fromNorm.length)}`
+          remap.set(key, next)
+          memoryOverrides.set(next, value)
+        }
+      }
+      for (const key of remap.keys()) memoryOverrides.delete(key)
+
+      await persistRoot(fromResolved.rootPath)
+    },
+
+    async copy(from, to) {
+      await ensureHydrated()
+      const fromNorm = normalizePath(from)
+      const toNorm = normalizePath(to)
+      const fromResolved = requireResolved(fromNorm)
+      const toResolved = requireResolved(toNorm)
+      if (fromResolved.rootPath !== toResolved.rootPath) {
+        throw new Error('Cannot copy across projects')
+      }
+      if (!fromResolved.relative || !toResolved.relative) {
+        throw new Error('Cannot copy project root')
+      }
+      copyNode(fromResolved.root, fromResolved.relative, toResolved.relative)
+
+      for (const [key, value] of memoryOverrides) {
+        if (key === fromNorm) {
+          memoryOverrides.set(toNorm, value)
+        } else if (key.startsWith(`${fromNorm}/`)) {
+          memoryOverrides.set(`${toNorm}${key.slice(fromNorm.length)}`, value)
+        }
+      }
+
+      await persistRoot(fromResolved.rootPath)
     },
   }
 }

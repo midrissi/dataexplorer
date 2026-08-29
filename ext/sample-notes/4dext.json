@@ -5,10 +5,6 @@
   "publisher": "Local",
   "description": "Example user extension package (metadata only — no activate).",
   "icon": "sticky-note",
-  "readme": "# Sample Notes\n\nInstall this file via the **Extensions** activity-bar view → **Install from file**.\n\nUser packages currently contribute manifest metadata (icon, README, files, contributes). Runtime `activate` for third-party code is not supported yet.\n",
-  "files": {
-    "CHANGELOG.md": "# Changelog\n\n## 0.1.0\n\n- Initial sample package\n"
-  },
   "contributes": {
     "commands": [
       {
@@ -17,5 +13,9 @@
         "category": "Sample"
       }
     ]
+  },
+  "4dext": {
+    "readme": "README.md",
+    "files": ["CHANGELOG.md"]
   }
 }

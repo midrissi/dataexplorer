@@ -1,4 +1,5 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
+import { decodeExtensionPackage, isExtensionManifest } from '@4d/ide-extension-pack'
 
 const DISABLED_KEY = '4d-ide:disabled-extensions'
 const USER_EXTENSIONS_KEY = '4d-ide:user-extensions'
@@ -75,29 +76,15 @@ export function uninstallUserExtension(id: string): void {
 }
 
 function isUserExtensionPackage(value: unknown): value is UserExtensionPackage {
-  if (!value || typeof value !== 'object') return false
-  const pkg = value as Record<string, unknown>
-  return (
-    typeof pkg.id === 'string' &&
-    pkg.id.length > 0 &&
-    typeof pkg.displayName === 'string' &&
-    pkg.contributes != null &&
-    typeof pkg.contributes === 'object'
-  )
+  return isExtensionManifest(value)
 }
 
-export function parseUserExtensionPackage(raw: string): UserExtensionPackage {
-  const parsed = JSON.parse(raw) as unknown
-  if (!isUserExtensionPackage(parsed)) {
-    throw new Error(
-      'Invalid extension package. Expected JSON with id, displayName, and contributes.'
-    )
-  }
-  if (!parsed.id.startsWith('user.')) {
-    parsed.id = `user.${parsed.id}`
-  }
+/** Normalize a decoded manifest for local install (user. prefix, defaults). */
+export function normalizeUserExtensionPackage(parsed: ExtensionManifest): UserExtensionPackage {
+  const id = parsed.id.startsWith('user.') ? parsed.id : `user.${parsed.id}`
   return {
     ...parsed,
+    id,
     version: typeof parsed.version === 'string' ? parsed.version : '0.0.0',
     publisher: typeof parsed.publisher === 'string' ? parsed.publisher : 'Local',
     description: typeof parsed.description === 'string' ? parsed.description : undefined,
@@ -106,6 +93,17 @@ export function parseUserExtensionPackage(raw: string): UserExtensionPackage {
     files: isStringRecord(parsed.files) ? parsed.files : undefined,
     contributes: parsed.contributes ?? {},
   }
+}
+
+/** Parse an installable gzip `.4dext` file. */
+export async function parseUserExtensionPackageBytes(
+  bytes: Uint8Array
+): Promise<UserExtensionPackage> {
+  const decoded = await decodeExtensionPackage(bytes)
+  if (!decoded.ok) {
+    throw new Error(decoded.error)
+  }
+  return normalizeUserExtensionPackage(decoded.package)
 }
 
 function isStringRecord(value: unknown): value is Record<string, string> {

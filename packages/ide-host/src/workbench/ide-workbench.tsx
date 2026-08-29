@@ -1,3 +1,4 @@
+import { CODE_EDITOR_COMMAND_PALETTE_EVENT } from '@4d/ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useIdeShortcuts } from '../hooks/use-ide-shortcuts'
 import { useRecentProjects } from '../hooks/use-recent-projects'
@@ -68,9 +69,20 @@ export function IdeWorkbench({
   }, [])
 
   useEffect(() => {
+    const showCommands = () => openPalette('commands')
     useWorkbenchStore.getState().registerCommand('workbench.reload', reloadIde)
-    return () => useWorkbenchStore.getState().unregisterCommand('workbench.reload')
-  }, [])
+    useWorkbenchStore.getState().registerCommand('workbench.showCommandPalette', showCommands)
+    const onEditorPalette = (event: Event) => {
+      event.preventDefault()
+      showCommands()
+    }
+    window.addEventListener(CODE_EDITOR_COMMAND_PALETTE_EVENT, onEditorPalette)
+    return () => {
+      useWorkbenchStore.getState().unregisterCommand('workbench.reload')
+      useWorkbenchStore.getState().unregisterCommand('workbench.showCommandPalette')
+      window.removeEventListener(CODE_EDITOR_COMMAND_PALETTE_EVENT, onEditorPalette)
+    }
+  }, [openPalette])
 
   const saveActive = useCallback(() => {
     const active = tabs.find((tab) => tab.uri.path === activeTabUri)
@@ -84,6 +96,13 @@ export function IdeWorkbench({
 
   const workbenchCommands = useMemo<PaletteCommand[]>(
     () => [
+      {
+        id: 'workbench.showCommandPalette',
+        title: t('workbench.commandPalette'),
+        category: t('commands.workbench'),
+        shortcut: 'F1',
+        run: () => openPalette('commands'),
+      },
       {
         id: 'workbench.openProject',
         title: t('app.openProject'),
@@ -229,6 +248,7 @@ export function IdeWorkbench({
     ],
     [
       t,
+      openPalette,
       onOpenProject,
       onSaveAll,
       saveActive,

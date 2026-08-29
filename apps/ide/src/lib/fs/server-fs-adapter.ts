@@ -15,5 +15,9 @@ export function createServerFsAdapter(): FsAdapter {
     writeTextFile: async () => notImplemented('writeTextFile'),
     exists: async () => notImplemented('exists'),
     listDir: async () => notImplemented('listDir'),
+    mkdir: async () => notImplemented('mkdir'),
+    remove: async () => notImplemented('remove'),
+    rename: async () => notImplemented('rename'),
+    copy: async () => notImplemented('copy'),
   }
 }
