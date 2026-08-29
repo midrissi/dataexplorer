@@ -325,6 +325,7 @@ export function IdeApp() {
             onOpenProject={() => void openProject()}
             onOpenProjectPath={(path) => void openProjectByPath(path)}
             onSaveAll={() => void onSaveAll()}
+            appVersion={__APP_VERSION__}
             getDocument={getDocument}
             documentsRevision={documentsRevision}
             ensureDocumentOpen={ensureDocumentOpen}

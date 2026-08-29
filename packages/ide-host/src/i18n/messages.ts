@@ -130,6 +130,8 @@ const en: Messages = {
     'One tool4d process is reused per project. Stop stray instances after reload or if memory usage grows.',
   'tool4d.sessionsUnavailable': 'tool4d session management requires the desktop app.',
   'tool4d.sessionsRefresh': 'Refresh',
+  'tool4d.sessionsStart': 'Start',
+  'tool4d.sessionsStartHint': 'Open a project to start tool4d.',
   'tool4d.sessionsStopAll': 'Stop all',
   'tool4d.sessionsStop': 'Stop',
   'tool4d.sessionsEmpty': 'No tool4d processes are running.',

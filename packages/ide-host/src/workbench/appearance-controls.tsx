@@ -14,6 +14,7 @@ import { Languages, Moon, Palette, Sun } from 'lucide-react'
 import { IDE_LOCALES, type IdeLocale } from '../i18n/messages'
 import { useIdeTranslation } from '../i18n/provider'
 import { useIdeTheme, useIdeThemeName } from '../providers/theme-provider'
+import { LocaleFlag } from './locale-flag'
 
 const THEME_SWATCHES: Record<string, string> = {
   slate: '#334155',
@@ -68,9 +69,13 @@ export function AppearanceControls({ className }: { className?: string }) {
             <DropdownMenuItem
               key={id}
               onClick={() => setLocale(id)}
-              className={cn(locale === id && 'bg-primary text-primary-foreground')}
+              className={cn(
+                'flex items-center gap-2',
+                locale === id && 'bg-primary text-primary-foreground'
+              )}
             >
-              {LOCALE_LABELS[id]}
+              <LocaleFlag locale={id} />
+              <span className="min-w-0 flex-1">{LOCALE_LABELS[id]}</span>
               {locale === id ? <span className="ml-auto text-xs">✓</span> : null}
             </DropdownMenuItem>
           ))}

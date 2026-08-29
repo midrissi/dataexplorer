@@ -24,12 +24,15 @@ export interface IdeWorkbenchProps extends EditorAreaProps {
   onOpenProject: () => void
   onOpenProjectPath: (path: string) => void
   onSaveAll: () => void
+  /** Shown in the status bar center (from the app package version). */
+  appVersion?: string
 }
 
 export function IdeWorkbench({
   onOpenProject,
   onOpenProjectPath,
   onSaveAll,
+  appVersion,
   getDocument,
   documentsRevision,
   ensureDocumentOpen,
@@ -402,7 +405,7 @@ export function IdeWorkbench({
         </div>
       </div>
 
-      <StatusBar onOpenPalette={() => openPalette('home')} />
+      <StatusBar appVersion={appVersion} onOpenPalette={() => openPalette('home')} />
       <WorkbenchToastBridge />
       <CommandPalette
         open={paletteOpen}

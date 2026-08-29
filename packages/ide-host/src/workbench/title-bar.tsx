@@ -11,16 +11,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@4d/ui'
-import {
-  ChevronLeft,
-  ChevronRight,
-  MoreVertical,
-  PanelBottom,
-  RefreshCw,
-  Save,
-  Settings,
-  Sparkles,
-} from 'lucide-react'
+import { ChevronLeft, ChevronRight, MoreVertical, RefreshCw, Save, Settings } from 'lucide-react'
 import { useMemo } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import { reloadIde } from '../lib/reload-ide'
@@ -92,10 +83,7 @@ export function TitleBar({
   const tabs = useWorkbenchStore((s) => s.tabs)
   const activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
   const setActiveTab = useWorkbenchStore((s) => s.setActiveTab)
-  const togglePanel = useWorkbenchStore((s) => s.togglePanel)
-  const panelVisible = useWorkbenchStore((s) => s.panelVisible)
   const setActiveSidebarView = useWorkbenchStore((s) => s.setActiveSidebarView)
-  const project = useWorkbenchStore((s) => s.project)
 
   const activeIndex = useMemo(
     () => tabs.findIndex((tab) => tab.uri.path === activeTabUri),
@@ -110,14 +98,11 @@ export function TitleBar({
       style={{ height: TITLE_BAR_HEIGHT_PX }}
       className={cn(
         'relative flex shrink-0 items-center border-border border-b bg-background',
-        isMac ? 'pr-1 pl-[72px]' : 'px-1.5'
+        isMac ? 'pr-1 pl-[88px]' : 'px-1.5'
       )}
     >
       <div className="z-10 flex h-full items-center gap-px">
         <OpenProjectMenu onBrowse={onOpenProject} onOpenPath={onOpenProjectPath} />
-        <TitleBarIconButton label={t('workbench.togglePanel')} onClick={() => togglePanel()}>
-          <PanelBottom className={cn('size-3.5', panelVisible && 'text-foreground')} />
-        </TitleBarIconButton>
         <TitleBarIconButton
           label={t('workbench.previousTab')}
           disabled={!canGoBack}
@@ -150,20 +135,6 @@ export function TitleBar({
       </div>
 
       <div className="z-10 ml-auto flex h-full items-center gap-px">
-        {project ? (
-          <span className="mr-1 hidden max-w-[100px] truncate text-[10px] text-muted-foreground leading-none sm:inline">
-            {project.name}
-          </span>
-        ) : null}
-        <TitleBarIconButton label={t('workbench.ai')} onClick={() => setActiveSidebarView('4d.ai')}>
-          <Sparkles className="size-3.5" />
-        </TitleBarIconButton>
-        <TitleBarIconButton
-          label={`${t('workbench.reload')} (${isMac ? '⇧⌘R' : 'Ctrl+Shift+R'})`}
-          onClick={() => void reloadIde()}
-        >
-          <RefreshCw className="size-3.5" />
-        </TitleBarIconButton>
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <button

@@ -19,14 +19,21 @@ export const contributes: ExtensionManifest = {
     ],
     statusBar: [
       {
-        id: '4d.lsp.tool4d',
+        id: '4d.lsp',
         alignment: 'right',
         priority: 100,
       },
+    ],
+    commands: [
       {
-        id: '4d.lsp',
-        alignment: 'right',
-        priority: 90,
+        id: '4d.lsp.openTool4dSettings',
+        title: 'Open tool4d Settings',
+        category: 'Language Server',
+      },
+      {
+        id: '4d.lsp.startSession',
+        title: 'Start tool4d Session',
+        category: 'Language Server',
       },
     ],
     settings: [
