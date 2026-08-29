@@ -10,7 +10,7 @@ import {
 } from '@4d/ui'
 import { Diff, Minus, MoreHorizontal, Plus, RotateCcw } from 'lucide-react'
 import { type ReactNode, useMemo, useState } from 'react'
-import { getGitService } from './git-runtime'
+import { tryGetGitService } from './git-runtime'
 import type { GitChange } from './git-types'
 import {
   scmStatusBadgeClass,
@@ -21,7 +21,7 @@ import {
 } from './scm-change-meta'
 
 function resolveAbsolutePath(repoRelative: string): string | null {
-  const root = getGitService().getStatus().repoRoot
+  const root = tryGetGitService()?.getStatus().repoRoot
   if (!root) return null
   const rel = repoRelative.replace(/\\/g, '/').replace(/^\/+/, '')
   return `${root.replace(/\\/g, '/').replace(/\/+$/, '')}/${rel}`

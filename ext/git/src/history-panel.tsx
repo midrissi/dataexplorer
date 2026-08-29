@@ -2,7 +2,7 @@ import type { ViewPaneProps } from '@4d/ide-extension-api'
 import { Button, ScrollArea, Skeleton } from '@4d/ui'
 import { RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { getGitService, reportGitError } from './git-runtime'
+import { reportGitError, tryGetGitService } from './git-runtime'
 import type { GitCommitEntry, GitCommitFile, GitCommitStats } from './git-types'
 import { HistoryCommitRow } from './history-commit-row'
 import { HistoryDetailPane } from './history-detail-pane'
@@ -10,7 +10,19 @@ import { layoutCommitGraph } from './history-graph'
 import type { ScmCommitLink } from './scm-remote-url'
 
 export function GitHistoryPanel(_props: ViewPaneProps) {
-  const service = getGitService()
+  const service = tryGetGitService()
+  if (!service) {
+    return (
+      <div className="flex h-full items-center justify-center p-4" role="status">
+        <p className="text-[11px] text-muted-foreground">Git is starting…</p>
+      </div>
+    )
+  }
+
+  return <GitHistoryPanelBody service={service} />
+}
+
+function GitHistoryPanelBody({ service }: { service: NonNullable<ReturnType<typeof tryGetGitService>> }) {
   const [commits, setCommits] = useState<GitCommitEntry[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [files, setFiles] = useState<GitCommitFile[]>([])

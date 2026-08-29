@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { isPathExcluded, matchGlob, normalizeExcludeGlobs } from './path-exclusion'
 
 describe('isPathExcluded', () => {
-  const globs = ['**/.git/**', '**/node_modules/**', '**/DerivedData/**']
+  const globs = ['**/.git/**', '**/node_modules/**', '**/DerivedData/**', '**/.DS_Store']
 
   test('excludes node_modules directory and descendants', () => {
     expect(isPathExcluded('node_modules', globs)).toBe(true)
@@ -14,6 +14,12 @@ describe('isPathExcluded', () => {
     expect(isPathExcluded('.git/config', globs)).toBe(true)
     expect(isPathExcluded('Project/DerivedData', globs)).toBe(true)
     expect(isPathExcluded('Project/DerivedData/cache.db', globs)).toBe(true)
+  })
+
+  test('excludes .DS_Store at root and nested', () => {
+    expect(isPathExcluded('.DS_Store', globs)).toBe(true)
+    expect(isPathExcluded('Notes/.DS_Store', globs)).toBe(true)
+    expect(isPathExcluded('Sources/Classes/.DS_Store', globs)).toBe(true)
   })
 
   test('keeps normal project sources visible', () => {
@@ -36,5 +42,11 @@ describe('normalizeExcludeGlobs', () => {
 describe('matchGlob', () => {
   test('matches ** segments', () => {
     expect(matchGlob('**/node_modules/**', 'src/node_modules/pkg/file.js')).toBe(true)
+  })
+
+  test('**/file matches at project root', () => {
+    expect(matchGlob('**/.DS_Store', '.DS_Store')).toBe(true)
+    expect(matchGlob('**/.DS_Store', 'a/.DS_Store')).toBe(true)
+    expect(matchGlob('**/foo.txt', 'foo.txt')).toBe(true)
   })
 })

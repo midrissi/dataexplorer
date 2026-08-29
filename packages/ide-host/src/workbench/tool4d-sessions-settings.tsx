@@ -1,8 +1,10 @@
 import type { LspSessionInfo } from '@4d/ide-extension-api'
-import { Button } from '@4d/ui'
+import { Button, cn } from '@4d/ui'
+import { Cpu } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import { useNativeBridge } from '../providers/native-bridge-context'
+import { SettingsChrome, SettingsChromeRow } from './settings-chrome'
 import { useWorkbenchStore } from './workbench-store'
 
 const START_TOOL4D_SESSION = '4d.lsp.startSession'
@@ -17,7 +19,12 @@ function basename(path: string): string {
   return index >= 0 ? normalized.slice(index + 1) : normalized
 }
 
-export function Tool4dSessionsSettings() {
+export function Tool4dSessionsSettings({
+  showHeading = true,
+}: {
+  /** When false, omit page heading (nested under tool4d settings). */
+  showHeading?: boolean
+}) {
   const { t } = useIdeTranslation()
   const bridge = useNativeBridge()
   const project = useWorkbenchStore((state) => state.project)
@@ -83,95 +90,114 @@ export function Tool4dSessionsSettings() {
     return <p className="text-muted-foreground text-sm">{t('tool4d.sessionsUnavailable')}</p>
   }
 
-  return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="font-semibold text-lg">{t('tool4d.sessionsTitle')}</h2>
-        <p className="mt-1 text-muted-foreground text-sm">{t('tool4d.sessionsDescription')}</p>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
+  const actions = (
+    <div className="flex shrink-0 items-center gap-1">
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="h-6 px-2 text-[11px] text-muted-foreground"
+        disabled={loading}
+        onClick={() => void refresh()}
+      >
+        {t('tool4d.sessionsRefresh')}
+      </Button>
+      {canStart ? (
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           size="sm"
-          disabled={loading}
-          onClick={() => void refresh()}
+          className="h-6 px-2 text-[11px]"
+          disabled={loading || !project}
+          title={!project ? t('tool4d.sessionsStartHint') : undefined}
+          onClick={() => void startSession()}
         >
-          {t('tool4d.sessionsRefresh')}
+          {t('tool4d.sessionsStart')}
         </Button>
-        {canStart ? (
-          <Button
-            type="button"
-            size="sm"
-            disabled={loading || !project}
-            title={!project ? t('tool4d.sessionsStartHint') : undefined}
-            onClick={() => void startSession()}
-          >
-            {t('tool4d.sessionsStart')}
-          </Button>
-        ) : null}
-        <Button
-          type="button"
-          variant="destructive"
-          size="sm"
-          disabled={loading || sessions.length === 0}
-          onClick={() => void stopAll()}
-        >
-          {t('tool4d.sessionsStopAll')}
-        </Button>
-      </div>
-
-      {error ? <p className="text-destructive text-sm">{error}</p> : null}
-
-      {sessions.length === 0 ? (
-        <p className="text-muted-foreground text-sm">{t('tool4d.sessionsEmpty')}</p>
-      ) : (
-        <ul className="divide-y rounded-md border">
-          {sessions.map((session) => {
-            const isCurrent =
-              currentProjectPath !== null &&
-              normalizeProjectPath(session.projectFilePath) ===
-                normalizeProjectPath(currentProjectPath)
-            return (
-              <li key={session.sessionId} className="flex items-start gap-3 px-3 py-2 text-sm">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{basename(session.projectFilePath)}</span>
-                    {isCurrent ? (
-                      <span className="rounded bg-primary/10 px-1.5 py-0.5 text-primary text-xs">
-                        {t('tool4d.sessionsCurrent')}
-                      </span>
-                    ) : null}
-                    <span
-                      className={
-                        session.alive ? 'text-muted-foreground text-xs' : 'text-destructive text-xs'
-                      }
-                    >
-                      {session.alive ? t('tool4d.sessionsRunning') : t('tool4d.sessionsDead')}
-                    </span>
-                  </div>
-                  <p className="truncate text-muted-foreground text-xs">
-                    {session.projectFilePath}
-                  </p>
-                  <p className="text-muted-foreground text-xs">
-                    {t('tool4d.sessionsPort', { port: String(session.port) })}
-                  </p>
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={loading}
-                  onClick={() => void stopSession(session.sessionId)}
-                >
-                  {t('tool4d.sessionsStop')}
-                </Button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
+      ) : null}
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="h-6 px-2 text-[11px] text-destructive hover:text-destructive"
+        disabled={loading || sessions.length === 0}
+        onClick={() => void stopAll()}
+      >
+        {t('tool4d.sessionsStopAll')}
+      </Button>
     </div>
+  )
+
+  return (
+    <SettingsChrome
+      heading={showHeading ? t('tool4d.sessionsTitle') : undefined}
+      description={showHeading ? t('tool4d.sessionsDescription') : undefined}
+      icon={Cpu}
+      panelTitle={t('tool4d.sessionsPanel')}
+      count={sessions.length}
+      headerExtra={actions}
+      footer={error ? <p className="text-[11px] text-destructive">{error}</p> : undefined}
+    >
+      {sessions.length === 0 ? (
+        <p className="px-2 py-3 text-[11px] text-muted-foreground">{t('tool4d.sessionsEmpty')}</p>
+      ) : (
+        sessions.map((session) => {
+          const isCurrent =
+            currentProjectPath !== null &&
+            normalizeProjectPath(session.projectFilePath) ===
+              normalizeProjectPath(currentProjectPath)
+          return (
+            <SettingsChromeRow
+              key={session.sessionId}
+              className="flex items-start gap-2 hover:bg-muted/35"
+            >
+              <span
+                className={cn(
+                  'mt-1 h-8 w-0.5 shrink-0 rounded-full',
+                  session.alive ? 'bg-primary' : 'bg-destructive/70'
+                )}
+                aria-hidden
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="truncate font-medium text-[11px]">
+                    {basename(session.projectFilePath)}
+                  </span>
+                  {isCurrent ? (
+                    <span className="inline-flex h-4 items-center rounded border border-primary/30 bg-primary/10 px-1 font-semibold text-[9px] text-primary uppercase tracking-wide">
+                      {t('tool4d.sessionsCurrent')}
+                    </span>
+                  ) : null}
+                  <span
+                    className={cn(
+                      'text-[10px]',
+                      session.alive ? 'text-muted-foreground' : 'text-destructive'
+                    )}
+                  >
+                    {session.alive ? t('tool4d.sessionsRunning') : t('tool4d.sessionsDead')}
+                  </span>
+                </div>
+                <p className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground/80">
+                  {session.projectFilePath}
+                </p>
+                <p className="text-[10px] text-muted-foreground">
+                  {t('tool4d.sessionsPort', { port: String(session.port) })}
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-6 shrink-0 px-2 text-[11px]"
+                disabled={loading}
+                onClick={() => void stopSession(session.sessionId)}
+              >
+                {t('tool4d.sessionsStop')}
+              </Button>
+            </SettingsChromeRow>
+          )
+        })
+      )}
+    </SettingsChrome>
   )
 }

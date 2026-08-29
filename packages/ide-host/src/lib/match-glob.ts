@@ -14,12 +14,20 @@ export function expandGlobBraces(pattern: string): string[] {
 export function matchGlob(pattern: string, path: string): boolean {
   const normalized = path.replace(/\\/g, '/')
   return expandGlobBraces(pattern).some((expanded) => {
-    const regexBody = expanded
+    let regexBody = expanded
       .replace(/\*\*/g, '\0GLOBSTAR\0')
       .replace(/\*/g, '\0STAR\0')
       .replace(/\./g, '\\.')
-      .replace(/\0GLOBSTAR\0/g, '.*')
-      .replace(/\0STAR\0/g, '[^/]*')
+      .replace(/\?/g, '.')
+
+    // `**/foo` must also match `foo` at the project root (no leading slash).
+    regexBody = regexBody.replace(/^\0GLOBSTAR\0\//, '(?:.*\\/)?')
+    // `foo/**` must also match the directory itself.
+    regexBody = regexBody.replace(/\/\0GLOBSTAR\0$/, '(?:\\/.*)?')
+    regexBody = regexBody.replace(/\/\0GLOBSTAR\0\//g, '(?:\\/.*)?\\/')
+    regexBody = regexBody.replace(/\0GLOBSTAR\0/g, '.*')
+    regexBody = regexBody.replace(/\0STAR\0/g, '[^/]*')
+
     return new RegExp(`^${regexBody}$`, 'i').test(normalized)
   })
 }

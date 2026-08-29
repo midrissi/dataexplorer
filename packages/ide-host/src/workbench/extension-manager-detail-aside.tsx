@@ -1,4 +1,3 @@
-import { Badge } from '@4d/ui'
 import type { ReactNode } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import type { ExtensionCatalogEntry } from '../services/extension-catalog'
@@ -6,9 +5,13 @@ import type { ContributeChip } from './extension-contribute-summary'
 
 function MetaRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="space-y-0.5 py-2">
-      <dt className="text-muted-foreground text-xs">{label}</dt>
-      <dd className="text-sm leading-snug [overflow-wrap:anywhere]">{children}</dd>
+    <div className="flex items-baseline justify-between gap-3 border-border/40 border-b px-2 py-1.5 last:border-b-0">
+      <dt className="shrink-0 font-medium text-[9px] text-muted-foreground uppercase tracking-wider">
+        {label}
+      </dt>
+      <dd className="min-w-0 text-right text-[11px] leading-snug [overflow-wrap:anywhere]">
+        {children}
+      </dd>
     </div>
   )
 }
@@ -27,82 +30,101 @@ export function ExtensionManagerDetailAside({
 
   return (
     <aside
-      className="w-full shrink-0 border-border border-t bg-muted/10 px-5 py-5 md:w-64 md:border-t-0 md:border-l lg:w-72"
+      className="flex w-full shrink-0 flex-col gap-3 md:w-60 lg:w-64"
       aria-label={t('extensions.details')}
     >
-      <div className="flex flex-col gap-6">
-        <section>
-          <h3 className="mb-1 font-medium text-muted-foreground text-xs uppercase tracking-wide">
-            {t('extensions.installation')}
-          </h3>
-          <dl>
-            <MetaRow label={t('extensions.identifier')}>
-              <span className="font-mono text-xs">{entry.id}</span>
+      <div className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
+        <div className="flex items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1.5">
+          <p className="min-w-0 flex-1 font-medium text-xs">{t('extensions.installation')}</p>
+        </div>
+        <dl className="bg-background/40">
+          <MetaRow label={t('extensions.identifier')}>
+            <span className="font-mono text-[10px]">{entry.id}</span>
+          </MetaRow>
+          <MetaRow label={t('extensions.version')}>
+            <span className="font-mono tabular-nums">{entry.version ?? '—'}</span>
+          </MetaRow>
+          <MetaRow label={t('extensions.publisher')}>{publisher}</MetaRow>
+          <MetaRow label={t('extensions.status')}>
+            {entry.required
+              ? t('extensions.required')
+              : entry.enabled
+                ? t('extensions.enabled')
+                : t('extensions.disabled')}
+          </MetaRow>
+          <MetaRow label={t('extensions.source')}>
+            {entry.builtin
+              ? t('extensions.native')
+              : entry.unpackedPath
+                ? t('extensions.dev')
+                : t('extensions.local')}
+          </MetaRow>
+          {entry.unpackedPath ? (
+            <MetaRow label={t('extensions.unpackedFolder')}>
+              <span className="font-mono text-[10px]" title={entry.unpackedPath}>
+                {entry.unpackedPath}
+              </span>
             </MetaRow>
-            <MetaRow label={t('extensions.version')}>{entry.version ?? '—'}</MetaRow>
-            <MetaRow label={t('extensions.publisher')}>{publisher}</MetaRow>
-            <MetaRow label={t('extensions.status')}>
-              {entry.required
-                ? t('extensions.required')
-                : entry.enabled
-                  ? t('extensions.enabled')
-                  : t('extensions.disabled')}
+          ) : null}
+          {entry.icon ? (
+            <MetaRow label={t('extensions.icon')}>
+              <span className="font-mono text-[10px]">{entry.icon}</span>
             </MetaRow>
-            <MetaRow label={t('extensions.source')}>
-              {entry.builtin
-                ? t('extensions.native')
-                : entry.unpackedPath
-                  ? t('extensions.dev')
-                  : t('extensions.local')}
-            </MetaRow>
-            {entry.unpackedPath ? (
-              <MetaRow label={t('extensions.unpackedFolder')}>
-                <span className="font-mono text-xs" title={entry.unpackedPath}>
-                  {entry.unpackedPath}
-                </span>
-                <p className="mt-1 text-muted-foreground text-xs leading-snug">
-                  {t('extensions.unpackedHint')}
-                </p>
-              </MetaRow>
-            ) : null}
-            {entry.icon ? <MetaRow label={t('extensions.icon')}>{entry.icon}</MetaRow> : null}
-          </dl>
-        </section>
+          ) : null}
+        </dl>
+        {entry.unpackedPath ? (
+          <p className="border-border/50 border-t bg-muted/15 px-2 py-1.5 text-[10px] text-muted-foreground leading-snug">
+            {t('extensions.unpackedHint')}
+          </p>
+        ) : null}
+      </div>
 
-        <section>
-          <h3 className="mb-2.5 font-medium text-muted-foreground text-xs uppercase tracking-wide">
-            {t('extensions.contributions')}
-          </h3>
+      <div className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
+        <div className="flex items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1.5">
+          <p className="min-w-0 flex-1 font-medium text-xs">{t('extensions.contributions')}</p>
           {chips.length > 0 ? (
-            <ul className="flex flex-wrap gap-1.5">
+            <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[9px] text-muted-foreground tabular-nums">
+              {chips.length}
+            </span>
+          ) : null}
+        </div>
+        <div className="bg-background/40 px-2 py-1.5">
+          {chips.length > 0 ? (
+            <ul className="flex flex-wrap gap-1">
               {chips.map((chip) => (
                 <li key={chip.key}>
-                  <Badge variant="secondary" className="font-normal">
+                  <span className="inline-flex h-4 items-center rounded border border-border/70 bg-muted/50 px-1.5 font-medium text-[9px] text-muted-foreground uppercase tracking-wide">
                     {chip.label}
-                  </Badge>
+                  </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-muted-foreground text-sm">{t('extensions.noContributions')}</p>
+            <p className="text-[10px] text-muted-foreground">{t('extensions.noContributions')}</p>
           )}
-        </section>
-
-        {fileKeys.length > 0 ? (
-          <section>
-            <h3 className="mb-2.5 font-medium text-muted-foreground text-xs uppercase tracking-wide">
-              {t('extensions.files')}
-            </h3>
-            <ul className="space-y-1">
-              {fileKeys.map((path) => (
-                <li key={path} className="truncate font-mono text-muted-foreground text-xs">
-                  {path}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+        </div>
       </div>
+
+      {fileKeys.length > 0 ? (
+        <div className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
+          <div className="flex items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1.5">
+            <p className="min-w-0 flex-1 font-medium text-xs">{t('extensions.files')}</p>
+            <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[9px] text-muted-foreground tabular-nums">
+              {fileKeys.length}
+            </span>
+          </div>
+          <ul className="bg-background/40">
+            {fileKeys.map((path) => (
+              <li
+                key={path}
+                className="truncate border-border/40 border-b px-2 py-1 font-mono text-[10px] text-muted-foreground last:border-b-0"
+              >
+                {path}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </aside>
   )
 }

@@ -7,6 +7,7 @@ import {
   getGitPath,
   getGitService,
   initGitService,
+  disposeGitService,
   reportGitError,
   setGitErrorHandler,
 } from './git-runtime'
@@ -17,6 +18,7 @@ import {
   EXT_ID,
   HISTORY_PANEL_ID,
   STATUS_BRANCH_ID,
+  STATUS_SYNC_ID,
 } from './manifest'
 import { openGitDiff } from './open-diff'
 import { GitScmView } from './scm-view'
@@ -27,17 +29,33 @@ function updateStatusBar(ctx: ExtensionContext) {
   const status = getGitService().getStatus()
   if (!status.repoRoot) {
     ctx.window.setStatusBarItem(STATUS_BRANCH_ID, '')
+    ctx.window.setStatusBarItem(STATUS_SYNC_ID, '')
     return
   }
   const branch = status.detached ? 'detached' : (status.branch ?? 'git')
   const dirty = status.dirty ? '*' : ''
-  const ab = status.ahead || status.behind ? ` ↓${status.behind}↑${status.ahead}` : ''
-  ctx.window.setStatusBarItem(STATUS_BRANCH_ID, `${branch}${dirty}${ab}`, {
+  ctx.window.setStatusBarItem(STATUS_BRANCH_ID, `${branch}${dirty}`, {
     tooltip: status.upstream ? `${branch} ↔ ${status.upstream}` : 'Git: click to checkout a branch',
     command: '4d.git.checkout',
     // Dirty working tree is normal SCM state — not a warning/error.
     severity: status.conflicts.length ? 'error' : 'default',
   })
+
+  if (status.ahead > 0 || status.behind > 0) {
+    const syncLabel = `↓${status.behind}↑${status.ahead}`
+    const parts: string[] = []
+    if (status.behind > 0) parts.push(`${status.behind} to pull`)
+    if (status.ahead > 0) parts.push(`${status.ahead} to push`)
+    ctx.window.setStatusBarItem(STATUS_SYNC_ID, syncLabel, {
+      tooltip: status.upstream
+        ? `Sync with ${status.upstream} (${parts.join(', ')})`
+        : `Sync (${parts.join(', ')})`,
+      command: '4d.git.sync',
+      severity: status.behind > 0 ? 'warning' : 'info',
+    })
+  } else {
+    ctx.window.setStatusBarItem(STATUS_SYNC_ID, '')
+  }
 }
 
 export async function activate(ctx: ExtensionContext): Promise<void> {
@@ -65,7 +83,7 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   }
 
   ctx.subscriptions.push(
-    toDisposable(() => service.dispose()),
+    toDisposable(() => disposeGitService()),
     toDisposable(service.subscribe(() => updateStatusBar(ctx))),
     ctx.workspace.onDidOpenProject(() => {
       void refreshAll()
@@ -74,6 +92,7 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
     ctx.workspace.onDidCloseProject(() => {
       service.stopAutofetch()
       ctx.window.setStatusBarItem(STATUS_BRANCH_ID, '')
+      ctx.window.setStatusBarItem(STATUS_SYNC_ID, '')
     }),
     ctx.configuration.onDidChangeConfiguration((event) => {
       if (event.key === `${EXT_ID}.autofetchSeconds`) {
@@ -279,4 +298,6 @@ function toRepoRelative(service: ReturnType<typeof getGitService>, absolutePath:
   return normalized
 }
 
-export function deactivate(): void {}
+export function deactivate(): void {
+  disposeGitService()
+}

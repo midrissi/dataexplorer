@@ -5,6 +5,7 @@ export const EXT_ID = '4d.git'
 export const DIFF_EDITOR_ID = '4d.git.diff'
 export const HISTORY_PANEL_ID = '4d.git.history'
 export const STATUS_BRANCH_ID = '4d.git.branch'
+export const STATUS_SYNC_ID = '4d.git.syncStatus'
 export const BRANCHES_PALETTE_MODE_ID = '4d.git.branches'
 
 export const contributes: ExtensionManifest = {
@@ -33,6 +34,11 @@ export const contributes: ExtensionManifest = {
         id: STATUS_BRANCH_ID,
         alignment: 'left',
         priority: 100,
+      },
+      {
+        id: STATUS_SYNC_ID,
+        alignment: 'left',
+        priority: 95,
       },
     ],
     paletteModes: [

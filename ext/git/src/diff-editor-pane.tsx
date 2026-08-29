@@ -8,13 +8,13 @@ import {
 import { CodeDiffEditor, type CodeDiffEditorInstance } from '@4d/ui/code-editor'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DiffEditorToolbar } from './diff-editor-toolbar'
-import { getGitService } from './git-runtime'
+import { tryGetGitService } from './git-runtime'
 import type { GitDiffPayload } from './git-types'
 
 export type DiffMeta = GitDiffPayload
 
 function resolveAbsolutePath(repoRelative: string): string | null {
-  const root = getGitService().getStatus().repoRoot
+  const root = tryGetGitService()?.getStatus().repoRoot
   if (!root) return null
   const rel = repoRelative.replace(/\\/g, '/').replace(/^\/+/, '')
   return `${root.replace(/\\/g, '/').replace(/\/+$/, '')}/${rel}`

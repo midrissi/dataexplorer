@@ -1,4 +1,4 @@
-import { cn, SegmentedControl, Tooltip, TooltipContent, TooltipTrigger } from '@4d/ui'
+import { cn, SegmentedControl } from '@4d/ui'
 import {
   OUTPUT_VERBOSITY_DESCRIPTIONS,
   OUTPUT_VERBOSITY_LABELS,
@@ -86,26 +86,18 @@ export function OutputVerbosityMatrixLine({
         )}
       </div>
 
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <div className="shrink-0">
-            <SegmentedControl
-              size="sm"
-              value={value}
-              aria-label={`${entry.displayName} verbosity`}
-              options={OUTPUT_VERBOSITY_LEVELS.map((level) => ({
-                value: level,
-                label: OUTPUT_VERBOSITY_LABELS[level],
-                ariaLabel: `${OUTPUT_VERBOSITY_LABELS[level]} — ${OUTPUT_VERBOSITY_DESCRIPTIONS[level]}`,
-              }))}
-              onValueChange={(next) => onChange(next)}
-            />
-          </div>
-        </TooltipTrigger>
-        <TooltipContent side="top" className="max-w-xs text-xs">
-          {OUTPUT_VERBOSITY_DESCRIPTIONS[value]}
-        </TooltipContent>
-      </Tooltip>
+      <SegmentedControl
+        size="sm"
+        value={value}
+        aria-label={`${entry.displayName} verbosity`}
+        className="shrink-0"
+        options={OUTPUT_VERBOSITY_LEVELS.map((level) => ({
+          value: level,
+          label: OUTPUT_VERBOSITY_LABELS[level],
+          ariaLabel: `${OUTPUT_VERBOSITY_LABELS[level]} — ${OUTPUT_VERBOSITY_DESCRIPTIONS[level]}`,
+        }))}
+        onValueChange={(next) => onChange(next)}
+      />
     </div>
   )
 }

@@ -1,8 +1,9 @@
 import type { ViewPaneProps } from '@4d/ide-extension-api'
 import { useWorkbenchStore } from '@4d/ide-host'
-import { Alert, AlertDescription, ScrollArea, useConfirm } from '@4d/ui'
+import { Alert, AlertDescription, Button, ScrollArea, useConfirm } from '@4d/ui'
 import { useEffect, useState } from 'react'
-import { getGitService, reportGitError } from './git-runtime'
+import { reportGitError, tryGetGitService } from './git-runtime'
+import type { GitService } from './git-service'
 import type { GitStatusSnapshot } from './git-types'
 import { ScmBranchHeader, ScmCreateBranchRow } from './scm-branch-chrome'
 import { ScmChangeRow } from './scm-change-row'
@@ -11,7 +12,30 @@ import { ScmCommitBox } from './scm-commit-box'
 import { ScmCleanState, ScmNoRepoState } from './scm-empty-state'
 
 export function GitScmView(_props: ViewPaneProps) {
-  const service = getGitService()
+  const service = tryGetGitService()
+  if (!service) {
+    return (
+      <div className="flex h-full flex-col items-start justify-center gap-2 p-4" role="status">
+        <p className="text-[11px] text-muted-foreground">Git is starting…</p>
+        <p className="text-[10px] text-muted-foreground/80">
+          If this persists, reload the IDE to re-activate the Git extension.
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          className="h-7 text-[11px]"
+          onClick={() => void useWorkbenchStore.getState().executeCommand('workbench.reload')}
+        >
+          Reload IDE
+        </Button>
+      </div>
+    )
+  }
+  return <GitScmViewBody service={service} />
+}
+
+function GitScmViewBody({ service }: { service: GitService }) {
   const [status, setStatus] = useState<GitStatusSnapshot>(() => service.getStatus())
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -72,6 +96,7 @@ export function GitScmView(_props: ViewPaneProps) {
   }
 
   const branchLabel = status.detached ? 'Detached HEAD' : (status.branch ?? 'Git')
+  const workingChanges = [...status.changes, ...status.untracked]
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -183,32 +208,18 @@ export function GitScmView(_props: ViewPaneProps) {
 
           <ScmChangeSection
             title="Changes"
-            count={status.changes.length}
+            count={workingChanges.length}
             actions={
-              status.changes.length > 0 ? (
+              workingChanges.length > 0 ? (
                 <ScmSectionAction onClick={() => void run(() => service.stageAll())}>
                   Stage All
                 </ScmSectionAction>
               ) : null
             }
           >
-            {status.changes.map((change) => (
+            {workingChanges.map((change) => (
               <ScmChangeRow
                 key={`w-${change.path}`}
-                change={change}
-                staged={false}
-                onOpen={() => openDiff(change.path, 'working')}
-                onStage={() => void run(() => service.stage([change.path]))}
-                onUnstage={() => undefined}
-                onDiscard={() => void discard(change.path)}
-              />
-            ))}
-          </ScmChangeSection>
-
-          <ScmChangeSection title="Untracked" count={status.untracked.length} tone="success">
-            {status.untracked.map((change) => (
-              <ScmChangeRow
-                key={`u-${change.path}`}
                 change={change}
                 staged={false}
                 onOpen={() => openDiff(change.path, 'working')}
