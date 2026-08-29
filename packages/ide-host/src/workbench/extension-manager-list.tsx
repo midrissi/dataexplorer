@@ -25,12 +25,16 @@ function ListSection({
   if (entries.length === 0) return null
 
   return (
-    <section className="mb-3">
-      <h2 className="sticky top-0 z-10 bg-sidebar/95 px-2 py-1.5 font-medium text-[10px] text-muted-foreground uppercase tracking-wider backdrop-blur-sm">
-        {title}
-        <span className="ml-1.5 text-muted-foreground/70 tabular-nums">{entries.length}</span>
-      </h2>
-      <ul className="space-y-0.5 px-1.5">
+    <section>
+      <div className="sticky top-0 z-10 flex items-center gap-1.5 border-border/50 border-b bg-muted/25 px-2 py-1 backdrop-blur-sm">
+        <h2 className="min-w-0 flex-1 font-medium text-[10px] text-muted-foreground uppercase tracking-wider">
+          {title}
+        </h2>
+        <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[9px] text-muted-foreground tabular-nums">
+          {entries.length}
+        </span>
+      </div>
+      <ul className="bg-background/40">
         {entries.map((entry) => (
           <ExtensionManagerListItem
             key={entry.id}
@@ -92,24 +96,22 @@ export function ExtensionManagerList({
   return (
     <ScrollArea className="min-h-0 flex-1">
       <TooltipProvider delayDuration={400}>
-        <div className="py-1.5">
-          <ListSection
-            title={t('extensions.sectionRequired')}
-            entries={required}
-            selectedId={selectedId}
-            onSelect={onSelect}
-            onToggle={onToggle}
-            onUninstall={onUninstall}
-          />
-          <ListSection
-            title={t('extensions.sectionInstalled')}
-            entries={optional}
-            selectedId={selectedId}
-            onSelect={onSelect}
-            onToggle={onToggle}
-            onUninstall={onUninstall}
-          />
-        </div>
+        <ListSection
+          title={t('extensions.sectionRequired')}
+          entries={required}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          onToggle={onToggle}
+          onUninstall={onUninstall}
+        />
+        <ListSection
+          title={t('extensions.sectionInstalled')}
+          entries={optional}
+          selectedId={selectedId}
+          onSelect={onSelect}
+          onToggle={onToggle}
+          onUninstall={onUninstall}
+        />
       </TooltipProvider>
     </ScrollArea>
   )

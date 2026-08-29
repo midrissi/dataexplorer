@@ -1,10 +1,12 @@
 import type { SettingsSectionProps } from '@4d/ide-extension-api'
 import { cn } from '@4d/ui'
 import { useMemo } from 'react'
+import { useIdeTranslation } from '../i18n/provider'
 import { ResizableHandle } from './resizable-handle'
 import { useWorkbenchStore } from './workbench-store'
 
 export function SettingsPanel() {
+  const { t } = useIdeTranslation()
   const manifests = useWorkbenchStore((s) => s.manifests)
   const activeSettingsSection = useWorkbenchStore((s) => s.activeSettingsSection)
   const setActiveSettingsSection = useWorkbenchStore((s) => s.setActiveSettingsSection)
@@ -33,28 +35,36 @@ export function SettingsPanel() {
 
   return (
     <div className="flex min-w-0 flex-1">
-      <nav className="flex shrink-0 flex-col bg-sidebar/50" style={{ width: settingsNavWidth }}>
-        <div className="border-border border-b px-3 py-2 font-medium text-muted-foreground text-xs uppercase tracking-wide">
-          Settings
+      <nav
+        className="flex shrink-0 flex-col border-border/70 border-r bg-muted/10"
+        style={{ width: settingsNavWidth }}
+      >
+        <div className="flex items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1.5">
+          <p className="min-w-0 flex-1 font-medium text-xs">{t('settings.navTitle')}</p>
+          {sections.length > 0 ? (
+            <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+              {sections.length}
+            </span>
+          ) : null}
         </div>
-        <div className="flex-1 overflow-y-auto p-2">
+        <div className="flex-1 overflow-y-auto bg-background/40 p-1">
           {sections.map((section) => (
             <button
               key={section.id}
               type="button"
               className={cn(
-                'mb-0.5 flex w-full flex-col rounded-md px-2 py-1.5 text-left text-sm transition-colors',
+                'mb-0.5 flex w-full flex-col rounded-sm px-2 py-1.5 text-left transition-colors',
                 active?.id === section.id
-                  ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  ? 'bg-muted text-foreground'
+                  : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
               )}
               onClick={() => setActiveSettingsSection(section.id)}
             >
-              <span className="font-medium">{section.title}</span>
+              <span className="font-medium text-[11px]">{section.title}</span>
               {section.description ? (
-                <span className="text-[11px] opacity-80">{section.description}</span>
+                <span className="text-[10px] leading-snug opacity-80">{section.description}</span>
               ) : (
-                <span className="text-[11px] opacity-60">{section.displayName}</span>
+                <span className="text-[10px] opacity-60">{section.displayName}</span>
               )}
             </button>
           ))}
@@ -66,11 +76,11 @@ export function SettingsPanel() {
         onDoubleClick={resetSettingsNavWidth}
         ariaLabel="Resize settings sidebar"
       />
-      <div className="min-w-0 flex-1 overflow-y-auto p-6">
+      <div className="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6">
         {active && ActiveComponent ? (
           <ActiveComponent extensionId={active.extensionId} />
         ) : (
-          <p className="text-muted-foreground text-sm">Select a settings section.</p>
+          <p className="text-muted-foreground text-sm">{t('settings.selectSection')}</p>
         )}
       </div>
     </div>

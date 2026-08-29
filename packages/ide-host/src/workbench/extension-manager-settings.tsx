@@ -1,4 +1,12 @@
-import { Alert, AlertDescription, AlertTitle, Button, cn, Input, useConfirm } from '@4d/ui'
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Button,
+  Input,
+  SegmentedControl,
+  useConfirm,
+} from '@4d/ui'
 import { Blocks, FolderCode, FolderOpen, RefreshCw, Search } from 'lucide-react'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
@@ -161,23 +169,61 @@ export function ExtensionManagerSettings() {
     }
   }
 
-  const filters: { id: StatusFilter; label: string; count: number }[] = [
-    { id: 'all', label: t('extensions.filterAll'), count: counts.all },
-    { id: 'enabled', label: t('extensions.filterEnabled'), count: counts.enabled },
-    { id: 'disabled', label: t('extensions.filterDisabled'), count: counts.disabled },
-  ]
-
   return (
     <div className="flex h-full min-h-0 overflow-hidden bg-background">
       <ConfirmDialog />
       <nav
-        className="flex w-[min(22rem,40%)] min-w-0 shrink-0 flex-col border-border border-r bg-sidebar/50"
+        className="flex w-[min(22rem,40%)] min-w-0 shrink-0 flex-col border-border/70 border-r bg-muted/10"
         aria-label={t('extensions.title')}
       >
-        <div className="min-w-0 shrink-0 space-y-2 border-border border-b px-2 py-2">
+        <div className="flex items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1.5">
+          <Blocks className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+          <p className="min-w-0 flex-1 font-medium text-xs">{t('extensions.title')}</p>
+          {counts.all > 0 ? (
+            <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+              {counts.all}
+            </span>
+          ) : null}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".4dext,application/gzip"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0]
+              event.target.value = ''
+              if (file) void onInstallFile(file)
+            }}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-6 shrink-0 text-muted-foreground"
+            aria-label={t('extensions.installFromFile')}
+            title={t('extensions.installFromFile')}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <FolderOpen className="size-3.5" aria-hidden />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-6 shrink-0 text-muted-foreground"
+            aria-label={t('extensions.loadUnpacked')}
+            title={t('extensions.loadUnpacked')}
+            disabled={installingUnpacked || !bridge}
+            onClick={() => void onLoadUnpacked()}
+          >
+            <FolderCode className="size-3.5" aria-hidden />
+          </Button>
+        </div>
+
+        <div className="space-y-1.5 border-border/50 border-b bg-muted/15 px-2 py-1.5">
           <div className="relative">
             <Search
-              className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute top-1/2 left-1.5 size-3 -translate-y-1/2 text-muted-foreground"
               aria-hidden
             />
             <Input
@@ -185,84 +231,57 @@ export function ExtensionManagerSettings() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t('extensions.searchPlaceholder')}
-              className="h-8 bg-background pl-8"
+              className="h-6 border-border/60 bg-background/80 pl-6 text-[11px]"
               aria-label={t('extensions.searchPlaceholder')}
             />
           </div>
-
-          <div className="flex items-center gap-1.5">
-            <fieldset
-              className="m-0 flex min-w-0 flex-1 rounded-md border border-border bg-background p-0.5"
-              aria-label={t('extensions.filterGroup')}
-            >
-              <legend className="sr-only">{t('extensions.filterGroup')}</legend>
-              {filters.map((filter) => (
-                <Button
-                  key={filter.id}
-                  type="button"
-                  size="xs"
-                  variant="ghost"
-                  className={cn(
-                    'min-w-0 flex-1 gap-1 px-1.5',
-                    statusFilter === filter.id && 'bg-muted text-foreground'
-                  )}
-                  aria-pressed={statusFilter === filter.id}
-                  onClick={() => setStatusFilter(filter.id)}
-                >
-                  <span className="truncate">{filter.label}</span>
-                  <span className="shrink-0 text-muted-foreground tabular-nums">
-                    {filter.count}
+          <SegmentedControl
+            size="sm"
+            fullWidth
+            value={statusFilter}
+            aria-label={t('extensions.filterGroup')}
+            options={[
+              {
+                value: 'all',
+                label: (
+                  <span className="flex items-center gap-1">
+                    <span className="truncate">{t('extensions.filterAll')}</span>
+                    <span className="tabular-nums opacity-70">{counts.all}</span>
                   </span>
-                </Button>
-              ))}
-            </fieldset>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".4dext,application/gzip"
-              className="hidden"
-              onChange={(event) => {
-                const file = event.target.files?.[0]
-                event.target.value = ''
-                if (file) void onInstallFile(file)
-              }}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              className="size-8 shrink-0 bg-background"
-              aria-label={t('extensions.installFromFile')}
-              title={t('extensions.installFromFile')}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <FolderOpen className="size-3.5" aria-hidden />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              className="size-8 shrink-0 bg-background"
-              aria-label={t('extensions.loadUnpacked')}
-              title={t('extensions.loadUnpacked')}
-              disabled={installingUnpacked || !bridge}
-              onClick={() => void onLoadUnpacked()}
-            >
-              <FolderCode className="size-3.5" aria-hidden />
-            </Button>
-          </div>
+                ),
+              },
+              {
+                value: 'enabled',
+                label: (
+                  <span className="flex items-center gap-1">
+                    <span className="truncate">{t('extensions.filterEnabled')}</span>
+                    <span className="tabular-nums opacity-70">{counts.enabled}</span>
+                  </span>
+                ),
+              },
+              {
+                value: 'disabled',
+                label: (
+                  <span className="flex items-center gap-1">
+                    <span className="truncate">{t('extensions.filterDisabled')}</span>
+                    <span className="tabular-nums opacity-70">{counts.disabled}</span>
+                  </span>
+                ),
+              },
+            ]}
+            onValueChange={(next) => setStatusFilter(next)}
+          />
 
           {reloadNeeded ? (
-            <Alert variant="warning" className="py-2">
+            <Alert variant="warning" className="py-1.5">
               <RefreshCw aria-hidden />
-              <AlertTitle className="text-xs">{t('extensions.reloadTitle')}</AlertTitle>
-              <AlertDescription className="flex flex-col gap-1.5 text-xs">
+              <AlertTitle className="text-[11px]">{t('extensions.reloadTitle')}</AlertTitle>
+              <AlertDescription className="flex flex-col gap-1 text-[10px]">
                 <span>{t('extensions.reloadRequired')}</span>
                 <Button
                   type="button"
                   size="sm"
-                  className="h-7 w-fit"
+                  className="h-6 w-fit text-[11px]"
                   onClick={() =>
                     void useWorkbenchStore.getState().executeCommand('workbench.reload')
                   }
@@ -274,9 +293,9 @@ export function ExtensionManagerSettings() {
           ) : null}
 
           {installError ? (
-            <Alert variant="destructive" className="min-w-0 py-2">
-              <AlertTitle className="text-xs">{t('extensions.installFailed')}</AlertTitle>
-              <AlertDescription className="min-w-0 overflow-hidden break-words text-xs [overflow-wrap:anywhere]">
+            <Alert variant="destructive" className="min-w-0 py-1.5">
+              <AlertTitle className="text-[11px]">{t('extensions.installFailed')}</AlertTitle>
+              <AlertDescription className="min-w-0 overflow-hidden break-words text-[10px] [overflow-wrap:anywhere]">
                 {installError}
               </AlertDescription>
             </Alert>
@@ -315,13 +334,13 @@ export function ExtensionManagerSettings() {
         ) : (
           <div className="relative flex h-full items-center justify-center overflow-hidden px-6">
             <div className="fade-in-0 flex max-w-sm animate-in flex-col items-center text-center duration-200">
-              <div className="mb-3 flex size-12 items-center justify-center rounded-2xl border border-border/60 bg-muted/40 shadow-sm">
-                <Blocks className="size-5 text-muted-foreground" aria-hidden />
+              <div className="mb-3 flex size-10 items-center justify-center rounded-md border border-border/60 bg-muted/25 shadow-xs">
+                <Blocks className="size-4 text-muted-foreground" aria-hidden />
               </div>
-              <h3 className="font-medium text-foreground text-sm">
+              <h3 className="font-medium text-foreground text-xs">
                 {t('extensions.selectHintTitle')}
               </h3>
-              <p className="mt-1 text-muted-foreground text-xs leading-relaxed">
+              <p className="mt-1 text-[11px] text-muted-foreground leading-relaxed">
                 {t('extensions.selectHintBody')}
               </p>
             </div>

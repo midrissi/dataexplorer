@@ -12,15 +12,19 @@ import {
   SelectValue,
   Textarea,
 } from '@4d/ui'
-import { FolderOpen } from 'lucide-react'
+import { FolderOpen, SlidersHorizontal } from 'lucide-react'
 import { useCallback, useEffect, useId, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import { useNativeBridge } from '../providers/native-bridge-context'
 import { configurationStore } from '../services/configuration-store'
+import { SettingsChrome, SettingsChromeRow } from './settings-chrome'
 
 interface ConfigurationFormProps {
   extensionId: string
   title?: string
+  description?: string
+  /** When false, omit the page heading (useful when nesting panels). Default true if title set. */
+  showHeading?: boolean
   /** Short property names (without extension id prefix) to include. */
   includeKeys?: string[]
   /** Short property names to hide. */
@@ -30,9 +34,12 @@ interface ConfigurationFormProps {
 export function ConfigurationForm({
   extensionId,
   title,
+  description,
+  showHeading,
   includeKeys,
   excludeKeys,
 }: ConfigurationFormProps) {
+  const { t } = useIdeTranslation()
   const keys = configurationStore
     .listKeys(extensionId)
     .filter((key) => {
@@ -54,25 +61,29 @@ export function ConfigurationForm({
   }, [])
 
   if (keys.length === 0) {
-    return (
-      <p className="text-muted-foreground text-sm">No configurable options for this section.</p>
-    )
+    return <p className="text-muted-foreground text-sm">{t('settings.empty')}</p>
   }
 
+  const headingVisible = showHeading ?? Boolean(title)
+
   return (
-    <div className="space-y-6">
-      {title ? <h2 className="font-semibold text-lg">{title}</h2> : null}
-      <div className="space-y-4">
-        {keys.map((key) => (
+    <SettingsChrome
+      heading={headingVisible ? title : undefined}
+      description={headingVisible ? description : undefined}
+      icon={SlidersHorizontal}
+      panelTitle={t('settings.options')}
+      count={keys.length}
+    >
+      {keys.map((key) => (
+        <SettingsChromeRow key={key}>
           <ConfigurationField
-            key={key}
             configKey={key}
             label={key.slice(extensionId.length + 1)}
             schema={configurationStore.getSchema(key)}
           />
-        ))}
-      </div>
-    </div>
+        </SettingsChromeRow>
+      ))}
+    </SettingsChrome>
   )
 }
 
@@ -120,16 +131,11 @@ function ConfigurationField({
         : ''
     return (
       <div className="space-y-1.5">
-        <Label htmlFor={fieldId} className="font-medium text-sm">
-          {title}
-        </Label>
-        {schema.description ? (
-          <p className="text-muted-foreground text-xs">{schema.description}</p>
-        ) : null}
+        <FieldHeader fieldId={fieldId} title={title} description={schema.description} />
         <Textarea
           id={fieldId}
           className="max-w-2xl font-mono text-xs"
-          rows={6}
+          rows={5}
           spellCheck={false}
           value={lines}
           placeholder={'**/.git/**\n**/node_modules/**'}
@@ -148,7 +154,7 @@ function ConfigurationField({
   if (schema.type === 'boolean') {
     const descriptionId = schema.description ? `${fieldId}-desc` : undefined
     return (
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-2.5">
         <Checkbox
           id={fieldId}
           checked={Boolean(value)}
@@ -156,12 +162,12 @@ function ConfigurationField({
           className="mt-0.5"
           aria-describedby={descriptionId}
         />
-        <div className="space-y-0.5">
-          <Label htmlFor={fieldId} className="font-medium text-sm leading-normal">
+        <div className="min-w-0 space-y-0.5">
+          <Label htmlFor={fieldId} className="font-medium text-[11px] leading-normal">
             {title}
           </Label>
           {schema.description ? (
-            <p id={descriptionId} className="text-muted-foreground text-xs">
+            <p id={descriptionId} className="text-[10px] text-muted-foreground leading-snug">
               {schema.description}
             </p>
           ) : null}
@@ -173,12 +179,7 @@ function ConfigurationField({
   if (schema.enum) {
     return (
       <div className="space-y-1.5">
-        <Label htmlFor={fieldId} className="font-medium text-sm">
-          {title}
-        </Label>
-        {schema.description ? (
-          <p className="text-muted-foreground text-xs">{schema.description}</p>
-        ) : null}
+        <FieldHeader fieldId={fieldId} title={title} description={schema.description} />
         <Select value={String(value ?? schema.default ?? '')} onValueChange={onChange}>
           <SelectTrigger id={fieldId} className="max-w-md">
             <SelectValue />
@@ -197,12 +198,7 @@ function ConfigurationField({
 
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={fieldId} className="font-medium text-sm">
-        {title}
-      </Label>
-      {schema.description ? (
-        <p className="text-muted-foreground text-xs">{schema.description}</p>
-      ) : null}
+      <FieldHeader fieldId={fieldId} title={title} description={schema.description} />
       <Input
         id={fieldId}
         className="max-w-md"
@@ -214,6 +210,27 @@ function ConfigurationField({
         }}
       />
     </div>
+  )
+}
+
+function FieldHeader({
+  fieldId,
+  title,
+  description,
+}: {
+  fieldId: string
+  title: string
+  description?: string
+}) {
+  return (
+    <>
+      <Label htmlFor={fieldId} className="font-medium text-[11px]">
+        {title}
+      </Label>
+      {description ? (
+        <p className="text-[10px] text-muted-foreground leading-snug">{description}</p>
+      ) : null}
+    </>
   )
 }
 
@@ -269,10 +286,7 @@ function ExecutablePathField({
 
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={fieldId} className="font-medium text-sm">
-        {title}
-      </Label>
-      {description ? <p className="text-muted-foreground text-xs">{description}</p> : null}
+      <FieldHeader fieldId={fieldId} title={title} description={description} />
       <div className="flex max-w-2xl gap-2">
         <Input
           id={fieldId}
@@ -283,8 +297,8 @@ function ExecutablePathField({
           placeholder="/Applications/4D.app or tool4d.app"
           onChange={(event) => onChange(event.target.value)}
         />
-        <Button type="button" variant="outline" onClick={browse} disabled={!bridge}>
-          <FolderOpen className="mr-2 size-4" />
+        <Button type="button" variant="outline" size="sm" onClick={browse} disabled={!bridge}>
+          <FolderOpen className="mr-1.5 size-3.5" />
           {t('settings.browse')}
         </Button>
       </div>

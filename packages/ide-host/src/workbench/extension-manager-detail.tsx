@@ -1,4 +1,5 @@
-import { Badge, Button, Markdown, ScrollArea, Switch } from '@4d/ui'
+import { Button, Markdown, ScrollArea, Switch } from '@4d/ui'
+import { BookOpen, FileText } from 'lucide-react'
 import { useIdeTranslation } from '../i18n/provider'
 import type { ExtensionCatalogEntry } from '../services/extension-catalog'
 import { contributeChips, extensionInitials } from './extension-contribute-summary'
@@ -24,66 +25,68 @@ export function ExtensionManagerDetail({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="shrink-0 border-border border-b px-6 py-4">
-        <div className="flex flex-wrap items-start gap-4">
+      <header className="shrink-0 border-border/60 border-b bg-muted/25 px-3 py-2 sm:px-4">
+        <div className="flex flex-wrap items-center gap-2.5">
           <div
-            className="flex size-14 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/5 text-primary"
+            className="flex size-9 shrink-0 items-center justify-center rounded-sm border border-primary/25 bg-primary/10 text-primary"
             aria-hidden
           >
             {hasLucideIcon ? (
-              <Icon className="size-7" />
+              <Icon className="size-4" />
             ) : (
-              <span className="font-semibold text-base tracking-wide">
+              <span className="font-semibold text-[11px] tracking-wide">
                 {extensionInitials(entry.displayName)}
               </span>
             )}
           </div>
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="font-semibold text-xl tracking-tight">{entry.displayName}</h2>
+
+          <div className="min-w-0 flex-1">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              <h2 className="truncate font-semibold text-sm tracking-tight">{entry.displayName}</h2>
               {entry.version ? (
-                <Badge variant="outline" className="font-normal">
+                <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
                   v{entry.version}
-                </Badge>
+                </span>
               ) : null}
               {entry.builtin ? (
-                <Badge variant="outline" className="font-normal text-muted-foreground">
+                <span className="inline-flex h-4 items-center rounded border border-border/70 bg-muted/60 px-1 font-semibold text-[9px] text-muted-foreground uppercase tracking-wide">
                   {t('extensions.native')}
-                </Badge>
+                </span>
               ) : entry.unpackedPath ? (
-                <Badge
-                  variant="outline"
-                  className="border-sky-500/40 font-normal text-sky-700 dark:text-sky-300"
-                >
+                <span className="inline-flex h-4 items-center rounded border border-sky-500/35 bg-sky-500/10 px-1 font-semibold text-[9px] text-sky-700 uppercase tracking-wide dark:text-sky-300">
                   {t('extensions.dev')}
-                </Badge>
+                </span>
               ) : (
-                <Badge variant="secondary">{t('extensions.local')}</Badge>
+                <span className="inline-flex h-4 items-center rounded border border-primary/25 bg-primary/10 px-1 font-semibold text-[9px] text-primary uppercase tracking-wide">
+                  {t('extensions.local')}
+                </span>
               )}
               {entry.required ? (
-                <Badge variant="secondary">{t('extensions.required')}</Badge>
+                <span className="inline-flex h-4 items-center rounded border border-border/70 bg-muted/60 px-1 font-semibold text-[9px] text-muted-foreground uppercase tracking-wide">
+                  {t('extensions.required')}
+                </span>
               ) : null}
             </div>
-            <p className="text-muted-foreground text-sm">
-              <span className="text-foreground/80">{publisher}</span>
-              <span className="mx-1.5 text-border">·</span>
-              <span className="font-mono text-xs">{entry.id}</span>
-            </p>
             {entry.description ? (
-              <p className="max-w-3xl text-muted-foreground text-sm leading-relaxed">
+              <p className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground leading-snug">
                 {entry.description}
               </p>
-            ) : null}
+            ) : (
+              <p className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground/80">
+                {entry.id}
+              </p>
+            )}
           </div>
-          <div className="flex shrink-0 flex-col items-end gap-2">
-            <div className="flex items-center gap-2.5 rounded-md border border-border bg-muted/30 px-3 py-1.5">
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex items-center gap-1.5 rounded-sm border border-border/70 bg-background/80 px-2 py-1">
               <Switch
                 checked={entry.enabled}
                 disabled={entry.required}
                 onCheckedChange={onToggle}
                 aria-label={t('extensions.enable')}
               />
-              <span className="min-w-[4.5rem] text-sm">
+              <span className="text-[11px] text-muted-foreground">
                 {entry.required
                   ? t('extensions.required')
                   : entry.enabled
@@ -92,7 +95,13 @@ export function ExtensionManagerDetail({
               </span>
             </div>
             {!entry.builtin ? (
-              <Button type="button" variant="destructive" size="sm" onClick={onUninstall}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-7 text-[11px] text-destructive hover:text-destructive"
+                onClick={onUninstall}
+              >
                 {t('extensions.uninstall')}
               </Button>
             ) : null}
@@ -101,16 +110,26 @@ export function ExtensionManagerDetail({
       </header>
 
       <ScrollArea className="min-h-0 flex-1">
-        <div className="flex min-h-full flex-col md:flex-row">
-          <article className="min-w-0 flex-1 px-6 py-5">
-            {hasReadme ? (
-              <Markdown className="max-w-none text-sm md:max-w-3xl xl:max-w-4xl">
-                {entry.readme ?? ''}
-              </Markdown>
-            ) : (
-              <p className="text-muted-foreground text-sm">{t('extensions.noReadme')}</p>
-            )}
-          </article>
+        <div className="flex min-h-full flex-col gap-3 p-3 sm:p-4 md:flex-row md:items-start">
+          <div className="min-w-0 flex-1 overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
+            <div className="flex items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1.5">
+              {hasReadme ? (
+                <BookOpen className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+              ) : (
+                <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+              )}
+              <p className="min-w-0 flex-1 font-medium text-xs">{t('extensions.readme')}</p>
+            </div>
+            <article className="bg-background/40 px-3 py-3 sm:px-4">
+              {hasReadme ? (
+                <Markdown className="max-w-none text-sm md:max-w-3xl xl:max-w-4xl">
+                  {entry.readme ?? ''}
+                </Markdown>
+              ) : (
+                <p className="text-[11px] text-muted-foreground">{t('extensions.noReadme')}</p>
+              )}
+            </article>
+          </div>
 
           <ExtensionManagerDetailAside entry={entry} publisher={publisher} chips={chips} />
         </div>

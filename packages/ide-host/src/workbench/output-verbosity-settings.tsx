@@ -13,6 +13,7 @@ import {
   type OutputVerbosityLineEntry,
   OutputVerbosityMatrixLine,
 } from './output-verbosity-matrix-line'
+import { SettingsChrome } from './settings-chrome'
 import { useWorkbenchStore } from './workbench-store'
 
 function levelDotClass(level: OutputVerbosity): string {
@@ -60,38 +61,14 @@ export function OutputVerbositySettings() {
   }
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h2 className="font-semibold text-lg tracking-tight">{t('output.settingsTitle')}</h2>
-        <p className="mt-1 max-w-xl text-muted-foreground text-sm leading-relaxed">
-          {t('output.settingsDescription')}
-        </p>
-      </div>
-
-      <div className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
-        <div className="flex items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1.5">
-          <ScrollText className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-          <p className="min-w-0 flex-1 font-medium text-xs">{t('output.matrixLine')}</p>
-          <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
-            {entries.length}
-          </span>
-        </div>
-
-        <div className="bg-background/40">
-          {entries.map((entry) => {
-            const value = configurationStore.get<OutputVerbosity>(entry.key) ?? 'info'
-            return (
-              <OutputVerbosityMatrixLine
-                key={entry.key}
-                entry={entry}
-                value={value}
-                onChange={(next) => void configurationStore.update(entry.key, next)}
-              />
-            )
-          })}
-        </div>
-
-        <ul className="flex flex-wrap gap-x-3 gap-y-1 border-border/50 border-t bg-muted/15 px-2 py-1.5">
+    <SettingsChrome
+      heading={t('output.settingsTitle')}
+      description={t('output.settingsDescription')}
+      icon={ScrollText}
+      panelTitle={t('output.matrixLine')}
+      count={entries.length}
+      footer={
+        <ul className="flex flex-wrap gap-x-3 gap-y-1">
           {OUTPUT_VERBOSITY_LEVELS.map((level) => (
             <li
               key={level}
@@ -108,7 +85,19 @@ export function OutputVerbositySettings() {
             </li>
           ))}
         </ul>
-      </div>
-    </div>
+      }
+    >
+      {entries.map((entry) => {
+        const value = configurationStore.get<OutputVerbosity>(entry.key) ?? 'info'
+        return (
+          <OutputVerbosityMatrixLine
+            key={entry.key}
+            entry={entry}
+            value={value}
+            onChange={(next) => void configurationStore.update(entry.key, next)}
+          />
+        )
+      })}
+    </SettingsChrome>
   )
 }

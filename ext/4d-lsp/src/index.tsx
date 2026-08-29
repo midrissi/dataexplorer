@@ -4,6 +4,7 @@ import {
   ConfigurationForm,
   configurationStore,
   Tool4dSessionsSettings,
+  useIdeTranslation,
   useWorkbenchStore,
 } from '@4d/ide-host'
 import { create4dLspProvider } from './create-4d-lsp-provider'
@@ -36,14 +37,21 @@ function migrateLegacyPreferences(): void {
 }
 
 function Tool4dSettings() {
+  const { t } = useIdeTranslation()
   return (
-    <div className="space-y-10">
+    <div className="space-y-4">
+      <div>
+        <h2 className="font-semibold text-lg tracking-tight">{t('tool4d.sessionsTitle')}</h2>
+        <p className="mt-1 max-w-xl text-muted-foreground text-sm leading-relaxed">
+          {t('tool4d.sessionsDescription')}
+        </p>
+      </div>
       <ConfigurationForm
         extensionId="4d.lsp"
-        title="tool4d"
+        showHeading={false}
         includeKeys={['tool4dPath', 'autoStartLsp']}
       />
-      <Tool4dSessionsSettings />
+      <Tool4dSessionsSettings showHeading={false} />
     </div>
   )
 }
