@@ -128,6 +128,15 @@ export const contributes: ExtensionManifest = {
           description: 'Confirm before force-with-lease push.',
           order: 30,
         },
+        outputVerbosity: {
+          type: 'string',
+          enum: ['off', 'info', 'verbose', 'trace'],
+          enumLabels: ['Off', 'Info', 'Verbose', 'Trace'],
+          default: 'info',
+          description:
+            'How much Git CLI activity is written to the Output panel. Verbose logs every command with expandable stdout/stderr.',
+          order: 40,
+        },
       },
     },
   },

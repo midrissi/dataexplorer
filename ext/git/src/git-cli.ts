@@ -1,4 +1,5 @@
 import type { ExtensionContext, ProcessRunResult } from '@4d/ide-extension-api'
+import { logGitCommand } from './git-output-log'
 
 export class GitCliError extends Error {
   readonly result: ProcessRunResult
@@ -24,11 +25,20 @@ export function createGitRunner(
       if (!cwd) {
         throw new Error('No Git repository')
       }
+      const program = getProgram()
+      const started = performance.now()
       const result = await ctx.process.run({
-        program: getProgram(),
+        program,
         args,
         cwd,
         timeoutMs: options?.timeoutMs,
+      })
+      logGitCommand(ctx.output, {
+        program,
+        args,
+        cwd,
+        result,
+        durationMs: Math.round(performance.now() - started),
       })
       return result
     },

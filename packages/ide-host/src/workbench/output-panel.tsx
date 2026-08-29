@@ -1,17 +1,17 @@
 import {
   Button,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
+  cn,
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@4d/ui'
-import { ChevronsDownUp, Trash2 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { ChevronDown, ChevronsDownUp, Trash2 } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import {
   LSP_OUTPUT_CHANNEL_ID,
@@ -24,15 +24,25 @@ import { useWorkbenchStore } from './workbench-store'
 
 export function OutputPanelView() {
   const { t } = useIdeTranslation()
-  const { channels, activeChannelId } = useOutputChannelState()
+  const { channels, selectedChannelIds } = useOutputChannelState()
   const scrollRef = useRef<HTMLDivElement>(null)
   const stickToBottomRef = useRef(true)
   const [collapseEpoch, setCollapseEpoch] = useState(0)
-  const activeId = activeChannelId ?? channels.keys().next().value ?? null
-  const activeChannel = activeId ? channels.get(activeId) : undefined
-  const lines = activeChannel?.lines ?? []
   const channelEntries = [...channels.entries()]
+  const selectedSet = useMemo(() => new Set(selectedChannelIds), [selectedChannelIds])
+
+  // Fresh merge each render — store subscription already re-renders on append/selection.
+  const lines = outputChannelService.getMergedLines()
   const hasPayloadLines = lines.some((line) => line.payload !== undefined)
+  const showChannel = selectedChannelIds.length > 1
+
+  const triggerLabel = (() => {
+    if (selectedChannelIds.length === 0) return t('output.channelPlaceholder')
+    if (selectedChannelIds.length === 1) {
+      return channels.get(selectedChannelIds[0])?.name ?? t('output.channelPlaceholder')
+    }
+    return t('output.channelsSelected', { count: String(selectedChannelIds.length) })
+  })()
 
   useEffect(() => {
     if (!stickToBottomRef.current || lines.length === 0) return
@@ -45,21 +55,38 @@ export function OutputPanelView() {
     <section className="flex h-full min-h-0 flex-col bg-background" aria-label={t('output.title')}>
       <div className="flex h-8 shrink-0 items-center justify-between gap-2 bg-muted/20 px-2">
         <div className="flex min-w-0 items-center gap-2">
-          <Select
-            value={activeId ?? undefined}
-            onValueChange={(value) => outputChannelService.setActiveChannel(value)}
-          >
-            <SelectTrigger className="h-6 max-w-56 text-xs">
-              <SelectValue placeholder={t('output.channelPlaceholder')} />
-            </SelectTrigger>
-            <SelectContent>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className={cn(
+                  'h-6 max-w-56 justify-between gap-1 px-2 font-normal text-xs',
+                  'border-border/80 bg-background shadow-none'
+                )}
+                aria-label={t('output.channelPlaceholder')}
+              >
+                <span className="min-w-0 truncate">{triggerLabel}</span>
+                <ChevronDown className="size-3 shrink-0 opacity-60" aria-hidden />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="min-w-48">
               {channelEntries.map(([id, channel]) => (
-                <SelectItem key={id} value={id} className="text-xs">
+                <DropdownMenuCheckboxItem
+                  key={id}
+                  checked={selectedSet.has(id)}
+                  onCheckedChange={(checked) => {
+                    outputChannelService.setChannelSelected(id, checked === true)
+                  }}
+                  onSelect={(event) => event.preventDefault()}
+                  className="text-xs"
+                >
                   {channel.name}
-                </SelectItem>
+                </DropdownMenuCheckboxItem>
               ))}
-            </SelectContent>
-          </Select>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <span className="rounded bg-muted px-1.5 py-px text-[10px] text-muted-foreground tabular-nums">
             {lines.length}
           </span>
@@ -89,11 +116,8 @@ export function OutputPanelView() {
                   variant="ghost"
                   size="icon"
                   className="size-6"
-                  disabled={!activeId || lines.length === 0}
-                  onClick={() => {
-                    if (!activeId) return
-                    outputChannelService.getChannel(activeId)?.clear()
-                  }}
+                  disabled={selectedChannelIds.length === 0 || lines.length === 0}
+                  onClick={() => outputChannelService.clearSelectedChannels()}
                   aria-label={t('output.clear')}
                 >
                   <Trash2 className="size-3.5" aria-hidden />
@@ -118,10 +142,10 @@ export function OutputPanelView() {
           <div className="pb-px">
             {lines.map((line, index) => (
               <OutputLogRow
-                key={line.id}
+                key={`${line.channelId}:${line.id}:${collapseEpoch}`}
                 line={line}
                 isLast={index === lines.length - 1}
-                collapseEpoch={collapseEpoch}
+                showChannel={showChannel}
               />
             ))}
           </div>

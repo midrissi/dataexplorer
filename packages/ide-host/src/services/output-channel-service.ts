@@ -13,6 +13,11 @@ export interface OutputLine {
   payload?: unknown
 }
 
+export interface OutputDisplayLine extends OutputLine {
+  channelId: string
+  channelName: string
+}
+
 export interface OutputChannelApi {
   readonly name: string
   append(value: string, kind?: OutputLineKind, payload?: unknown): void
@@ -55,7 +60,8 @@ class OutputChannelService {
   private channelApis = new Map<string, OutputChannelApi>()
   private listeners = new Set<OutputListener>()
   private revision = 0
-  private activeChannelId: string | null = null
+  /** Channels whose lines are shown in the Output panel (multi-select). */
+  private selectedChannelIds = new Set<string>()
 
   subscribe = (listener: OutputListener): (() => void) => {
     this.listeners.add(listener)
@@ -73,13 +79,36 @@ class OutputChannelService {
     return this.channels
   }
 
+  getSelectedChannelIds(): readonly string[] {
+    return [...this.selectedChannelIds]
+  }
+
+  /** @deprecated Prefer getSelectedChannelIds — kept for single-channel call sites. */
   getActiveChannelId(): string | null {
-    return this.activeChannelId
+    return this.selectedChannelIds.values().next().value ?? null
   }
 
   setActiveChannel(id: string): void {
     if (!this.channels.has(id)) return
-    this.activeChannelId = id
+    this.selectedChannelIds = new Set([id])
+    this.bump()
+  }
+
+  toggleChannelSelection(id: string): void {
+    if (!this.channels.has(id)) return
+    const next = new Set(this.selectedChannelIds)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    this.selectedChannelIds = next
+    this.bump()
+  }
+
+  setChannelSelected(id: string, selected: boolean): void {
+    if (!this.channels.has(id)) return
+    const next = new Set(this.selectedChannelIds)
+    if (selected) next.add(id)
+    else next.delete(id)
+    this.selectedChannelIds = next
     this.bump()
   }
 
@@ -89,7 +118,9 @@ class OutputChannelService {
 
     if (!this.channels.has(id)) {
       this.channels.set(id, { name, lines: [] })
-      if (!this.activeChannelId) this.activeChannelId = id
+      if (this.selectedChannelIds.size === 0) {
+        this.selectedChannelIds.add(id)
+      }
     }
 
     const api: OutputChannelApi = {
@@ -106,6 +137,34 @@ class OutputChannelService {
 
   getChannel(id: string): OutputChannelApi | undefined {
     return this.channelApis.get(id)
+  }
+
+  clearSelectedChannels(): void {
+    for (const id of this.selectedChannelIds) {
+      const channel = this.channels.get(id)
+      if (channel) channel.lines = []
+    }
+    this.bump()
+  }
+
+  getMergedLines(): OutputDisplayLine[] {
+    const merged: OutputDisplayLine[] = []
+    for (const id of this.selectedChannelIds) {
+      const channel = this.channels.get(id)
+      if (!channel) continue
+      for (const line of channel.lines) {
+        merged.push({
+          ...line,
+          channelId: id,
+          channelName: channel.name,
+        })
+      }
+    }
+    merged.sort((a, b) => {
+      if (a.timestamp !== b.timestamp) return a.timestamp - b.timestamp
+      return Number(a.id) - Number(b.id)
+    })
+    return merged
   }
 
   private append(
@@ -150,7 +209,8 @@ class OutputChannelService {
   }
 
   private show(channelId: string): void {
-    this.activeChannelId = channelId
+    if (!this.channels.has(channelId)) return
+    this.selectedChannelIds.add(channelId)
     useWorkbenchStore.getState().setActivePanel('workbench.output')
     this.bump()
   }
@@ -160,6 +220,7 @@ export const outputChannelService = new OutputChannelService()
 
 export function useOutputChannelState(): {
   channels: ReadonlyMap<string, ChannelRecord>
+  selectedChannelIds: readonly string[]
   activeChannelId: string | null
 } {
   useSyncExternalStore(
@@ -169,6 +230,7 @@ export function useOutputChannelState(): {
   )
   return {
     channels: outputChannelService.getChannels(),
+    selectedChannelIds: outputChannelService.getSelectedChannelIds(),
     activeChannelId: outputChannelService.getActiveChannelId(),
   }
 }
