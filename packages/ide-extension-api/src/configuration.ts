@@ -1,6 +1,6 @@
 export type ConfigurationPropertyType = 'string' | 'number' | 'boolean' | 'array' | 'object'
 
-export type ConfigurationPropertyEditor = 'text' | 'executable-path'
+export type ConfigurationPropertyEditor = 'text' | 'executable-path' | 'file-associations'
 
 export interface ConfigurationPropertySchema {
   type: ConfigurationPropertyType

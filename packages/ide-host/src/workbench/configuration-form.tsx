@@ -1,23 +1,27 @@
 import type { ConfigurationPropertySchema } from '@4d/ide-extension-api'
 import {
+  associationLinesFromPairs,
   Button,
   Checkbox,
   cn,
   Input,
   Label,
+  pairsFromAssociationLines,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Textarea,
+  StringListEditor,
+  StringPairListEditor,
 } from '@4d/ui'
 import { FolderOpen, SlidersHorizontal } from 'lucide-react'
-import { useCallback, useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import { translateOr } from '../i18n/messages'
 import { useIdeTranslation } from '../i18n/provider'
 import { useNativeBridge } from '../providers/native-bridge-context'
 import { configurationStore } from '../services/configuration-store'
+import { listLanguages } from '../services/editor-registry'
 import {
   extensionHasMessage,
   resolveContributionLabel,
@@ -25,6 +29,7 @@ import {
   translateExtensionMessage,
 } from '../services/extension-i18n'
 import { SettingsChrome, SettingsChromeRow } from './settings-chrome'
+import { useWorkbenchStore } from './workbench-store'
 
 interface ConfigurationFormProps {
   extensionId: string
@@ -119,6 +124,7 @@ function ConfigurationField({
   const reactId = useId()
   const fieldId = `setting-${configKey.replace(/[^a-zA-Z0-9_-]/g, '-')}-${reactId.replace(/:/g, '')}`
   const value = configurationStore.get(configKey)
+  const { t } = useIdeTranslation()
 
   const onChange = useCallback(
     (next: unknown) => {
@@ -154,29 +160,43 @@ function ConfigurationField({
     )
   }
 
+  if (schema.editor === 'file-associations') {
+    return (
+      <FileAssociationsField
+        fieldId={fieldId}
+        title={title}
+        description={description}
+        value={value}
+        schemaDefault={schema.default}
+        onChange={onChange}
+      />
+    )
+  }
+
   if (schema.type === 'array') {
-    const lines = Array.isArray(value)
-      ? value.filter((entry): entry is string => typeof entry === 'string').join('\n')
+    const items = Array.isArray(value)
+      ? value.filter((entry): entry is string => typeof entry === 'string')
       : Array.isArray(schema.default)
-        ? schema.default.filter((entry): entry is string => typeof entry === 'string').join('\n')
-        : ''
+        ? schema.default.filter((entry): entry is string => typeof entry === 'string')
+        : []
+    const descriptionId = description ? `${fieldId}-desc` : undefined
     return (
       <div className="space-y-1.5">
-        <FieldHeader fieldId={fieldId} title={title} description={description} />
-        <Textarea
+        <FieldHeader
+          fieldId={fieldId}
+          title={title}
+          description={description}
+          descriptionId={descriptionId}
+        />
+        <StringListEditor
           id={fieldId}
-          className="max-w-2xl font-mono text-xs"
-          rows={5}
-          spellCheck={false}
-          value={lines}
-          placeholder={'**/.git/**\n**/node_modules/**'}
-          onChange={(event) => {
-            const patterns = event.target.value
-              .split('\n')
-              .map((line) => line.trim())
-              .filter(Boolean)
-            onChange(patterns)
-          }}
+          value={items}
+          onChange={onChange}
+          placeholder={'**/.git/**'}
+          addLabel={t('settings.addItem')}
+          removeLabel={t('settings.removeItem')}
+          aria-label={title}
+          aria-describedby={descriptionId}
         />
       </div>
     )
@@ -250,10 +270,12 @@ function FieldHeader({
   fieldId,
   title,
   description,
+  descriptionId,
 }: {
   fieldId: string
   title: string
   description?: string
+  descriptionId?: string
 }) {
   return (
     <>
@@ -261,9 +283,73 @@ function FieldHeader({
         {title}
       </Label>
       {description ? (
-        <p className="text-[10px] text-muted-foreground leading-snug">{description}</p>
+        <p id={descriptionId} className="text-[10px] text-muted-foreground leading-snug">
+          {description}
+        </p>
       ) : null}
     </>
+  )
+}
+
+function asStringArray(value: unknown, fallback: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.filter((entry): entry is string => typeof entry === 'string')
+  }
+  if (Array.isArray(fallback)) {
+    return fallback.filter((entry): entry is string => typeof entry === 'string')
+  }
+  return []
+}
+
+function FileAssociationsField({
+  fieldId,
+  title,
+  description,
+  value,
+  schemaDefault,
+  onChange,
+}: {
+  fieldId: string
+  title: string
+  description?: string
+  value: unknown
+  schemaDefault: unknown
+  onChange: (next: unknown) => void
+}) {
+  const { t } = useIdeTranslation()
+  const manifests = useWorkbenchStore((s) => s.manifests)
+  const languages = useMemo(() => listLanguages(manifests), [manifests])
+  const suggestions = useMemo(
+    () => languages.map((language) => ({ id: language.id, label: language.label })),
+    [languages]
+  )
+  const lines = asStringArray(value, schemaDefault)
+  const pairs = useMemo(() => pairsFromAssociationLines(lines), [lines])
+  const descriptionId = description ? `${fieldId}-desc` : undefined
+
+  return (
+    <div className="space-y-1.5">
+      <FieldHeader
+        fieldId={fieldId}
+        title={title}
+        description={description}
+        descriptionId={descriptionId}
+      />
+      <StringPairListEditor
+        id={fieldId}
+        value={pairs}
+        onChange={(next) => onChange(associationLinesFromPairs(next))}
+        valueSuggestions={suggestions}
+        keyPlaceholder="*.4DProject"
+        valuePlaceholder="json"
+        keyColumnLabel={t('settings.fileAssociation.path')}
+        valueColumnLabel={t('settings.fileAssociation.language')}
+        addLabel={t('settings.addItem')}
+        removeLabel={t('settings.removeItem')}
+        aria-label={title}
+        aria-describedby={descriptionId}
+      />
+    </div>
   )
 }
 

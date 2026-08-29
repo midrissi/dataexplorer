@@ -78,8 +78,8 @@ export const contributes: ExtensionManifest = {
         fileAssociations: {
           type: 'array',
           default: ['*.4DProject=json'],
-          description:
-            'Map glob patterns to language modes (one per line: pattern=languageId). Example: *.4DProject=json',
+          description: 'Map glob patterns to language modes',
+          editor: 'file-associations',
           order: 3,
         },
       },

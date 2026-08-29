@@ -1,6 +1,10 @@
 /** Settings, Output panel, and tool4d sessions. */
 export const settings: Record<string, string> = {
   'settings.browse': 'Parcourir…',
+  'settings.addItem': 'Ajouter un élément',
+  'settings.removeItem': 'Supprimer l’élément',
+  'settings.fileAssociation.path': 'Chemin',
+  'settings.fileAssociation.language': 'Langage',
   'settings.invalidTool4dPath': 'Le chemin n’existe pas ou n’est pas un binaire tool4d valide',
   'settings.validTool4dPath': 'Binaire tool4d valide',
   'settings.validatingPath': 'Vérification du chemin…',
@@ -44,7 +48,7 @@ export const settings: Record<string, string> = {
     'Rouvrir le dernier projet au démarrage de l’IDE',
   'settings.field.4d.preferences.fileAssociations': 'Associations de fichiers',
   'settings.field.4d.preferences.fileAssociations.description':
-    'Associer des motifs glob à des modes de langage (un par ligne : motif=languageId). Exemple : *.4DProject=json',
+    'Associer des motifs glob à des modes de langage',
   'settings.field.4d.explorer.excludeGlobs': 'Globs exclus',
   'settings.field.4d.explorer.excludeGlobs.description':
     'Motifs glob des fichiers et dossiers masqués dans l’arbre du projet (un par ligne).',
