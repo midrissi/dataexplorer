@@ -1,4 +1,4 @@
-import { Bug, FolderTree, Settings, Sparkles } from 'lucide-react'
+import { Blocks, Bug, FolderTree, Settings, Sparkles } from 'lucide-react'
 import { useIdeTranslation } from '../i18n/provider'
 import { useWorkbenchStore } from './workbench-store'
 
@@ -7,6 +7,7 @@ const VIEW_ICONS: Record<string, typeof FolderTree> = {
   '4d.ai': Sparkles,
   '4d.debug': Bug,
   '4d.preferences': Settings,
+  '4d.extensions': Blocks,
 }
 
 export function ActivityBar() {

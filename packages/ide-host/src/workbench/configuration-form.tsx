@@ -21,15 +21,32 @@ import { configurationStore } from '../services/configuration-store'
 interface ConfigurationFormProps {
   extensionId: string
   title?: string
+  /** Short property names (without extension id prefix) to include. */
+  includeKeys?: string[]
+  /** Short property names to hide. */
+  excludeKeys?: string[]
 }
 
-export function ConfigurationForm({ extensionId, title }: ConfigurationFormProps) {
-  const keys = configurationStore.listKeys(extensionId).sort((a, b) => {
-    const orderA = configurationStore.getSchema(a)?.order ?? 999
-    const orderB = configurationStore.getSchema(b)?.order ?? 999
-    if (orderA !== orderB) return orderA - orderB
-    return a.localeCompare(b)
-  })
+export function ConfigurationForm({
+  extensionId,
+  title,
+  includeKeys,
+  excludeKeys,
+}: ConfigurationFormProps) {
+  const keys = configurationStore
+    .listKeys(extensionId)
+    .filter((key) => {
+      const short = key.slice(extensionId.length + 1)
+      if (includeKeys && !includeKeys.includes(short)) return false
+      if (excludeKeys?.includes(short)) return false
+      return true
+    })
+    .sort((a, b) => {
+      const orderA = configurationStore.getSchema(a)?.order ?? 999
+      const orderB = configurationStore.getSchema(b)?.order ?? 999
+      if (orderA !== orderB) return orderA - orderB
+      return a.localeCompare(b)
+    })
   const [, bump] = useState(0)
 
   useEffect(() => {

@@ -1,12 +1,18 @@
 import type { ExtensionContext, ExtensionManifest } from '@4d/ide-extension-api'
 import { createUri } from '@4d/ide-extension-api'
 import { useWorkbenchStore } from '@4d/ide-host'
+import readme from '../README.md?raw'
 import { ExplorerView } from './explorer-view'
 import { FOURD_PROJECT_FILE_ICONS } from './fourd-file-icons'
 
 export const contributes: ExtensionManifest = {
   id: '4d.explorer',
   displayName: 'Project Explorer',
+  description: 'Browse and open files in the active 4D project.',
+  version: '0.1.0',
+  publisher: '4D',
+  icon: 'folder-tree',
+  readme,
   contributes: {
     views: {
       sidebar: [{ id: '4d.explorer', title: 'Explorer', icon: 'folder' }],

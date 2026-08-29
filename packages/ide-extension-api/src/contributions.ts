@@ -4,6 +4,24 @@ import type { LanguageServerContribution } from './lsp'
 export interface ExtensionManifest {
   id: string
   displayName: string
+  /** Short summary shown in the Extension Manager. */
+  description?: string
+  /** Semver-ish version string (display only). */
+  version?: string
+  /** Publisher / author label. */
+  publisher?: string
+  /**
+   * Extension Manager icon — Lucide id in kebab-case (`folder-tree`) or PascalCase (`FolderTree`).
+   * User packages may also use a data URL (`data:image/…`).
+   */
+  icon?: string
+  /** Markdown README shown in the Extension Manager (builtins typically import `README.md?raw`). */
+  readme?: string
+  /**
+   * Bundled text assets keyed by package-relative path (e.g. `media/icon.svg`, `CHANGELOG.md`).
+   * Used by user `.4dext.json` packages; builtins prefer Vite imports.
+   */
+  files?: Record<string, string>
   contributes: ExtensionContributes
 }
 

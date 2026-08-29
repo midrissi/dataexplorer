@@ -1,10 +1,16 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
+import readme from '../../README.md?raw'
 import { TextEditorPane } from './text-editor-pane'
 import type { WorkbenchStore } from './workbench-store'
 
 export const BUILTIN_EXTENSION_MANIFEST: ExtensionManifest = {
   id: 'workbench',
   displayName: 'Workbench',
+  description: 'Core IDE shell: editors, tabs, splits, and command palette.',
+  version: '0.1.0',
+  publisher: '4D',
+  icon: 'layout-template',
+  readme,
   contributes: {
     editors: [
       {

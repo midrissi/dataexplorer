@@ -5,6 +5,12 @@ import { shouldPreserveLspOnUnload } from './lib/preserve-lsp-on-reload'
 import { configurationStore } from './services/configuration-store'
 import { createExtensionContext } from './services/create-extension-context'
 import { createIdeServices, type IdeServices } from './services/create-ide-services'
+import { setExtensionCatalog, toCatalogEntry } from './services/extension-catalog'
+import {
+  isExtensionEnabled,
+  loadUserExtensions,
+  REQUIRED_EXTENSION_IDS,
+} from './services/extension-state-store'
 import { fileIconRegistry } from './services/file-icon-registry'
 import type { NativeBridge } from './services/native-bridge'
 import { registerWorkbenchDocumentCommands } from './services/workbench-document-commands'
@@ -20,6 +26,12 @@ export interface LoadedExtension {
   manifest: ExtensionManifest
   activate: (ctx: ReturnType<typeof createExtensionContext>) => Promise<void>
   deactivate?: () => void
+  /**
+   * @deprecated Prefer `manifest.readme`. Kept as a load-time override.
+   */
+  readme?: string
+  /** Built-in workspace extension (cannot uninstall). */
+  builtin?: boolean
 }
 
 export class ExtensionHost {
@@ -66,7 +78,6 @@ export class ExtensionHost {
         useWorkbenchStore.getState().subscribeDocumentChange((event) => {
           const doc = documentManager.get(event.uri)
           if (!doc) return
-          // Save clears isDirty without bumping version — skip redundant LSP sync.
           const lastVersion = documentSyncVersions.get(event.uri.path)
           if (lastVersion === doc.version) return
           documentSyncVersions.set(event.uri.path, doc.version)
@@ -75,12 +86,24 @@ export class ExtensionHost {
       )
     )
 
-    for (const ext of this.extensions) {
+    const userPackages = loadUserExtensions()
+    const enabledUserPackages = userPackages.filter((pkg) => isExtensionEnabled(pkg.id))
+
+    const allCodeExtensions = this.extensions
+    const enabledCodeExtensions = allCodeExtensions.filter(
+      (ext) => REQUIRED_EXTENSION_IDS.has(ext.manifest.id) || isExtensionEnabled(ext.manifest.id)
+    )
+
+    for (const ext of enabledCodeExtensions) {
       configurationStore.registerManifest(ext.manifest)
       fileIconRegistry.registerManifest(ext.manifest)
     }
+    for (const pkg of enabledUserPackages) {
+      configurationStore.registerManifest(pkg)
+      fileIconRegistry.registerManifest(pkg)
+    }
 
-    for (const ext of this.extensions) {
+    for (const ext of enabledCodeExtensions) {
       if (this.disposed) return services
       const ctx = createExtensionContext(
         services,
@@ -98,9 +121,38 @@ export class ExtensionHost {
       this.disposables.add(toDisposable(() => ext.deactivate?.()))
     }
     if (this.disposed) return services
+
     useWorkbenchStore
       .getState()
-      .registerExtensions([BUILTIN_EXTENSION_MANIFEST, ...this.extensions.map((e) => e.manifest)])
+      .registerExtensions([
+        BUILTIN_EXTENSION_MANIFEST,
+        ...enabledCodeExtensions.map((e) => e.manifest),
+        ...enabledUserPackages,
+      ])
+
+    setExtensionCatalog([
+      toCatalogEntry(BUILTIN_EXTENSION_MANIFEST, {
+        builtin: true,
+        required: true,
+        enabled: true,
+      }),
+      ...allCodeExtensions.map((ext) =>
+        toCatalogEntry(ext.manifest, {
+          builtin: ext.builtin !== false,
+          required: REQUIRED_EXTENSION_IDS.has(ext.manifest.id),
+          enabled: isExtensionEnabled(ext.manifest.id),
+          readme: ext.readme,
+        })
+      ),
+      ...userPackages.map((pkg) =>
+        toCatalogEntry(pkg, {
+          builtin: false,
+          required: false,
+          enabled: isExtensionEnabled(pkg.id),
+        })
+      ),
+    ])
+
     const stopPersistence = startProjectSessionPersistence(useWorkbenchStore, documentManager)
     this.disposables.add(toDisposable(stopPersistence))
     return services
