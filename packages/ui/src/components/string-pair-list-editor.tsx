@@ -239,7 +239,15 @@ export function StringPairListEditor({
           aria-label={keyColumnLabel ?? addLabel}
           onChange={(event) => setDraft((prev) => ({ ...prev, key: event.target.value }))}
           onKeyDown={(event) => handleDraftKeyDown('key', event)}
-          onBlur={() => {
+          onBlur={(event) => {
+            const nextTarget = event.relatedTarget as Node | null
+            if (
+              nextTarget &&
+              (draftValueRef.current?.contains(nextTarget) ||
+                (nextTarget instanceof Element && nextTarget.closest('[role="listbox"]')))
+            ) {
+              return
+            }
             commitDraft()
           }}
         />
@@ -255,7 +263,11 @@ export function StringPairListEditor({
           inputClassName={cn(inputClassName, 'w-full min-w-0 text-xs')}
           onChange={(nextValue) => setDraft((prev) => ({ ...prev, value: nextValue }))}
           onKeyDown={(event) => handleDraftKeyDown('value', event)}
-          onBlur={() => {
+          onBlur={(event) => {
+            const nextTarget = event.relatedTarget as Node | null
+            if (nextTarget instanceof Element && nextTarget.closest('[role="listbox"]')) {
+              return
+            }
             commitDraft()
           }}
         />

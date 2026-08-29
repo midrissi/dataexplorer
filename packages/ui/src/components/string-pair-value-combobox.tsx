@@ -55,15 +55,60 @@ export const SuggestionCombobox = React.forwardRef<HTMLInputElement, SuggestionC
     const [open, setOpen] = React.useState(false)
     const [activeIndex, setActiveIndex] = React.useState(0)
     const listId = React.useId()
+    const anchorRef = React.useRef<HTMLDivElement>(null)
+    const closeTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
 
     const filtered = React.useMemo(
       () => filterSuggestions(suggestions, value),
       [suggestions, value]
     )
 
+    const clearCloseTimer = React.useCallback(() => {
+      if (closeTimerRef.current != null) {
+        clearTimeout(closeTimerRef.current)
+        closeTimerRef.current = null
+      }
+    }, [])
+
+    React.useEffect(() => () => clearCloseTimer(), [clearCloseTimer])
+
+    React.useEffect(() => {
+      if (!open) return
+      document.getElementById(`${listId}-opt-${activeIndex}`)?.scrollIntoView({ block: 'nearest' })
+    }, [activeIndex, open, listId])
+
+    const isInsideCombobox = React.useCallback(
+      (node: Node | null) => {
+        if (!node) return false
+        if (anchorRef.current?.contains(node)) return true
+        return Boolean(document.getElementById(listId)?.contains(node))
+      },
+      [listId]
+    )
+
     const pick = (option: SuggestionOption) => {
+      clearCloseTimer()
       onChange(option.id)
       setOpen(false)
+    }
+
+    const handleOpenChange = (next: boolean) => {
+      if (!next && isInsideCombobox(document.activeElement)) return
+      setOpen(next)
+    }
+
+    const handleBlur = (event: React.FocusEvent<HTMLInputElement>) => {
+      const related = event.relatedTarget as Node | null
+      if (isInsideCombobox(related)) return
+
+      clearCloseTimer()
+      // Defer so option mousedown (preventDefault) and focus moves settle first.
+      closeTimerRef.current = setTimeout(() => {
+        closeTimerRef.current = null
+        if (isInsideCombobox(document.activeElement)) return
+        setOpen(false)
+        onBlur?.(event)
+      }, 0)
     }
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -100,10 +145,22 @@ export const SuggestionCombobox = React.forwardRef<HTMLInputElement, SuggestionC
       onKeyDown?.(event)
     }
 
+    const preventOutsideDismissOnAnchor = (
+      event: CustomEvent<{ originalEvent: Event }> | Event
+    ) => {
+      const target =
+        'detail' in event && event.detail?.originalEvent
+          ? (event.detail.originalEvent.target as Node | null)
+          : ((event as Event).target as Node | null)
+      if (target && anchorRef.current?.contains(target)) {
+        event.preventDefault()
+      }
+    }
+
     return (
-      <Popover open={open && !disabled} onOpenChange={setOpen}>
+      <Popover modal={false} open={open && !disabled} onOpenChange={handleOpenChange}>
         <PopoverAnchor asChild>
-          <div className={cn('w-full min-w-0', className)}>
+          <div ref={anchorRef} className={cn('w-full min-w-0', className)}>
             <Input
               ref={ref}
               id={id}
@@ -126,11 +183,12 @@ export const SuggestionCombobox = React.forwardRef<HTMLInputElement, SuggestionC
                 setOpen(true)
               }}
               onFocus={(event) => {
+                clearCloseTimer()
                 setActiveIndex(0)
                 setOpen(true)
                 onFocus?.(event)
               }}
-              onBlur={onBlur}
+              onBlur={handleBlur}
               onKeyDown={handleKeyDown}
             />
           </div>
@@ -143,6 +201,9 @@ export const SuggestionCombobox = React.forwardRef<HTMLInputElement, SuggestionC
           className="max-h-56 min-w-[10rem] overflow-y-auto p-1"
           onOpenAutoFocus={(event) => event.preventDefault()}
           onCloseAutoFocus={(event) => event.preventDefault()}
+          onPointerDownOutside={preventOutsideDismissOnAnchor}
+          onFocusOutside={preventOutsideDismissOnAnchor}
+          onInteractOutside={preventOutsideDismissOnAnchor}
         >
           {filtered.length === 0
             ? null
