@@ -52,6 +52,29 @@ pub async fn pick_project_file(app: tauri::AppHandle) -> Result<Option<String>, 
 }
 
 #[tauri::command]
+pub async fn pick_directory(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("Select extension folder")
+        .blocking_pick_folder();
+    Ok(picked.map(|p| {
+        let fallback = p.to_string();
+        p.into_path()
+            .map(|path| path.to_string_lossy().into_owned())
+            .unwrap_or(fallback)
+    }))
+}
+
+/// Load an unpacked extension folder from disk (manifest + dist/extension.js).
+/// Does not invoke the pack CLI — rebuild with `4dext build` in the folder when sources change.
+#[tauri::command]
+pub async fn prepare_unpacked_extension(path: String) -> Result<String, String> {
+    let folder = Path::new(&path);
+    crate::unpacked_extension::load_unpacked_extension_json(folder)
+}
+
+#[tauri::command]
 pub async fn pick_tool4d_file(app: tauri::AppHandle) -> Result<Option<String>, String> {
     let picked = {
         #[cfg(target_os = "macos")]

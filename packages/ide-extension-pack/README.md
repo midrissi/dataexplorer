@@ -17,66 +17,51 @@ A `.4dext` file is a **gzip** stream whose payload is:
     "version": "0.1.0",
     "publisher": "Local",
     "icon": "sticky-note",
+    "main": "dist/extension.js",
     "readme": "# …",
-    "files": { "CHANGELOG.md": "…" },
+    "files": { "CHANGELOG.md": "…", "dist/extension.js": "…" },
     "contributes": { }
   }
 }
 ```
 
-The IDE installs **only** gzip `.4dext` files (not plain JSON).
+The IDE installs **only** gzip `.4dext` files (not plain JSON). When `main` is set, the host evaluates that CommonJS bundle and calls `activate`.
 
-## Authoring layout
+## Authoring a React extension
 
 ```
 my-ext/
-  4dext.json          # preferred (or extension.json / package.json)
-  README.md           # inlined as readme
-  CHANGELOG.md        # inlined into files
+  src/runtime.tsx      # export activate / deactivate
+  src/manifest.ts      # or 4dext.json with contributes
+  README.md
+  CHANGELOG.md
 ```
 
-Example `4dext.json`:
-
-```json
-{
-  "id": "user.my-ext",
-  "displayName": "My Ext",
-  "version": "0.1.0",
-  "publisher": "Local",
-  "description": "…",
-  "icon": "sticky-note",
-  "contributes": {
-    "commands": [{ "id": "user.my-ext.hello", "title": "Hello" }]
-  },
-  "4dext": {
-    "readme": "README.md",
-    "files": ["CHANGELOG.md"]
-  }
-}
+```bash
+4dext pack .           # bundles runtime → dist/extension.js, then packs .4dext
+4dext build .          # bundle only
+4dext pack . --no-build
 ```
+
+Peers are **external** (provided by the IDE): `react`, `@4d/ide-extension-api`, `@4d/ide-host`, `@4d/ui`, `lucide-react`.
+
+Override the entry with `"4dext": { "entry": "src/activate.tsx" }` in `package.json` / `4dext.json`.
+
+## Metadata-only packages
+
+Omit `src/runtime.tsx` and pack contributes/README only (no `main`).
 
 ## CLI
 
 ```bash
-# Pack (from any ext/* package)
-bun run pack
-# → 4d-ide-<ext>_<version>.4dext in the package directory (default)
-
-# Or via CLI
+bun run --filter @4d/ide-sample-notes pack
+# or
 bun packages/ide-extension-pack/src/cli.ts pack ./ext/sample-notes
-
-# Custom output
-4dext pack . -o dist/my-ext.4dext
-
-# Inspect
-bun packages/ide-extension-pack/src/cli.ts inspect ./ext/sample-notes/4d-ide-sample-notes_0.1.0.4dext
 ```
 
-Default `-o` is `{{name}}_{{version}}.4dext` (Mustache). Override with `-o`; tags: `{{name}}`, `{{version}}`, `{{id}}`, `{{displayName}}`.
+Default `-o` is `{{name}}_{{version}}.4dext` (Mustache).
 
-Install in the IDE: **Extensions** → **Install from file** → choose the `.4dext`.
-
-Sample authoring folder: [`ext/sample-notes`](../../ext/sample-notes). Built-in `ext/*` packages pack from their `src/manifest` `contributes` export.
+Install: **Extensions** → **Install from file**.
 
 ## Library
 
@@ -87,7 +72,5 @@ import {
 } from '@4d/ide-extension-pack'
 /** Bun/CLI only — do not import from the Vite app bundle. */
 import { packExtensionDir } from '@4d/ide-extension-pack/pack-dir'
-
-const bytes = await encodeExtensionPackage(manifest)
-const result = await decodeExtensionPackage(bytes)
+import { buildExtensionRuntime } from '@4d/ide-extension-pack/build-runtime'
 ```

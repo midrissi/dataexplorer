@@ -22,6 +22,11 @@ export interface ExtensionManifest {
    * Used by packed `.4dext` user packages; builtins prefer Vite imports.
    */
   files?: Record<string, string>
+  /**
+   * Path within `files` to a CommonJS entry that exports `activate` / `deactivate`.
+   * Peer deps (`react`, `@4d/ide-extension-api`, `@4d/ide-host`, `@4d/ui`, `lucide-react`) are provided by the host.
+   */
+  main?: string
   contributes: ExtensionContributes
 }
 
@@ -45,6 +50,8 @@ export interface ExtensionContributes {
    * Runtime text comes from `window.setStatusBarItem`; disabled extensions never activate so their items stay absent.
    */
   statusBar?: StatusBarItemContribution[]
+  /** Context / title menus keyed by menu id (e.g. `explorer/context`). */
+  menus?: MenusContribution
 }
 
 /** Declares a status-bar slot (alignment / priority). Text is set at runtime. */
@@ -82,6 +89,25 @@ export interface CommandContribution {
   id: string
   title: string
   category?: string
+}
+
+/** Declares a command entry in a workbench menu. */
+export interface MenuItemContribution {
+  command: string
+  /**
+   * Optional when-clause. Supported tokens (combinable with `&&`, prefix `!` to negate):
+   * - `explorerResourceIsFolder`
+   * - `resourceExtname == .ext`
+   */
+  when?: string
+  /** Menu group id (extensions usually use `navigation` or `1_notes`). */
+  group?: string
+  /** Lower sorts earlier within the group. @default 0 */
+  order?: number
+}
+
+export interface MenusContribution {
+  'explorer/context'?: MenuItemContribution[]
 }
 
 export interface LanguageContribution {

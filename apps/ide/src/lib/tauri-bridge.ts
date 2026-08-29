@@ -59,6 +59,7 @@ export function createTauriBridge(): NativeBridge & {
 
   return {
     pickProjectFile: () => fs.pickProjectFile(),
+    pickDirectory: () => invoke<string | null>('pick_directory'),
     pickTool4dFile: () => invoke<string | null>('pick_tool4d_file'),
     validateTool4dPath: (path) => invoke<boolean>('validate_tool4d_path', { path }),
     readTextFile: (path) => fs.readTextFile(path),
@@ -71,20 +72,39 @@ export function createTauriBridge(): NativeBridge & {
     copy: (from, to) => fs.copy(from, to),
     watch: (path, callback) => {
       let cancelled = false
-      void invoke<number>('watch_path', { path }).then((_watchId) => {
-        void (async () => {
+      let unlisten: (() => void) | undefined
+      let watchId: number | undefined
+      void (async () => {
+        try {
+          watchId = await invoke<number>('watch_path', { path })
           const { listen } = await import('@tauri-apps/api/event')
-          const unlisten = await listen<FileChangeEvent>('ide-fs-change', (event) => {
+          unlisten = await listen<{ path: string; type: string }>('ide-fs-change', (event) => {
             if (cancelled) return
-            if (event.payload.path.startsWith(path)) callback(event.payload)
+            const changed = event.payload.path.replace(/\\/g, '/')
+            const root = path.replace(/\\/g, '/')
+            if (changed === root || changed.startsWith(`${root}/`)) {
+              callback({
+                path: event.payload.path,
+                type: event.payload.type as FileChangeEvent['type'],
+              })
+            }
           })
-          if (cancelled) unlisten()
-        })()
-      })
+          if (cancelled) {
+            unlisten()
+            if (watchId != null) void invoke('unwatch_path', { watchId })
+          }
+        } catch (error) {
+          console.warn('[ide] watch_path failed:', error)
+        }
+      })()
       return () => {
         cancelled = true
+        unlisten?.()
+        if (watchId != null) void invoke('unwatch_path', { watchId })
       }
     },
+    prepareUnpackedExtension: (folderPath) =>
+      invoke<string>('prepare_unpacked_extension', { path: folderPath }),
     discoverTool4d: () => invoke<{ path: string | null; version?: string }>('discover_tool4d'),
     lspStart: async (options: LspStartOptions) => {
       await lspMessageHub.whenReady()
@@ -178,6 +198,7 @@ function createWebFallbackBridge(fs: FsAdapter): NativeBridge & {
 } {
   return {
     pickProjectFile: () => fs.pickProjectFile(),
+    pickDirectory: async () => null,
     pickTool4dFile: async () => null,
     validateTool4dPath: async (path) => path.trim().length === 0,
     readTextFile: (path) => fs.readTextFile(path),
@@ -189,6 +210,9 @@ function createWebFallbackBridge(fs: FsAdapter): NativeBridge & {
     rename: (from, to) => fs.rename(from, to),
     copy: (from, to) => fs.copy(from, to),
     watch: () => () => {},
+    prepareUnpackedExtension: async () => {
+      throw new Error('Loading unpacked extensions requires the desktop IDE')
+    },
     discoverTool4d: async () => ({ path: null }),
     lspStart: async () => ({ sessionId: 'web-mock', port: 0 }),
     lspStop: async () => {},

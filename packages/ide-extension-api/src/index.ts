@@ -52,6 +52,8 @@ export type {
   FileIconContribution,
   KeybindingContribution,
   LanguageContribution,
+  MenuItemContribution,
+  MenusContribution,
   SettingsSectionContribution,
   StatusBarItemContribution,
   ViewContribution,

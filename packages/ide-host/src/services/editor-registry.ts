@@ -193,10 +193,14 @@ export function listLanguages(manifests: ExtensionManifest[]): LanguageDescripto
   }
   for (const manifest of manifests) {
     for (const language of manifest.contributes.languages ?? []) {
+      const existing = byId.get(language.id)
+      const extensions = existing
+        ? [...new Set([...existing.extensions, ...language.extensions])]
+        : language.extensions
       byId.set(language.id, {
         id: language.id,
-        label: language.aliases?.[0] ?? language.id,
-        extensions: language.extensions,
+        label: language.aliases?.[0] ?? existing?.label ?? language.id,
+        extensions,
       })
     }
   }

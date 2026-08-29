@@ -68,24 +68,38 @@ describe('packExtensionDir', () => {
     try {
       const result = await packExtensionDir(sampleDir, { outPath })
       expect(result.package.id).toBe('user.sample-notes')
-      expect(result.package.readme).toContain('Sample Notes')
-      expect(result.package.files?.['CHANGELOG.md']).toContain('0.1.0')
+      expect(result.package.readme).toContain('Daylane')
+      expect(result.package.files?.['CHANGELOG.md']).toContain('0.3')
+      expect(result.package.main).toBe('dist/extension.js')
+      expect(result.package.files?.['dist/extension.js']?.length).toBeGreaterThan(100)
       expect(isGzipBytes(result.bytes)).toBe(true)
 
       const roundTrip = await decodeExtensionPackage(result.bytes)
       expect(roundTrip.ok).toBe(true)
       if (!roundTrip.ok) return
-      expect(roundTrip.package.displayName).toBe('Sample Notes')
+      expect(roundTrip.package.displayName).toBe('Daylane')
+      expect(roundTrip.package.main).toBe('dist/extension.js')
     } finally {
       await Bun.$`rm -f ${outPath}`.quiet()
     }
   })
 
   it('defaults to {{name}}_{{version}}.4dext when -o is omitted', async () => {
+    const pkg = (await Bun.file(resolve(sampleDir, 'package.json')).json()) as {
+      name: string
+      version: string
+    }
     const result = await packExtensionDir(sampleDir)
     try {
-      expect(result.outPath.endsWith('4d-ide-sample-notes_0.1.0.4dext')).toBe(true)
+      const expected = expandPackOutPath('{{name}}_{{version}}.4dext', {
+        name: pkg.name,
+        version: pkg.version,
+        id: result.package.id,
+        displayName: result.package.displayName,
+      })
+      expect(result.outPath.endsWith(expected)).toBe(true)
       expect(await Bun.file(result.outPath).exists()).toBe(true)
+      expect(result.package.main).toBe('dist/extension.js')
     } finally {
       await Bun.$`rm -f ${result.outPath}`.quiet()
     }

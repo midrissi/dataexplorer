@@ -50,6 +50,13 @@ export function ExtensionManagerDetail({
                 <Badge variant="outline" className="font-normal text-muted-foreground">
                   {t('extensions.native')}
                 </Badge>
+              ) : entry.unpackedPath ? (
+                <Badge
+                  variant="outline"
+                  className="border-sky-500/40 font-normal text-sky-700 dark:text-sky-300"
+                >
+                  {t('extensions.dev')}
+                </Badge>
               ) : (
                 <Badge variant="secondary">{t('extensions.local')}</Badge>
               )}

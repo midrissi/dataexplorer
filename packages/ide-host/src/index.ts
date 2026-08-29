@@ -35,13 +35,36 @@ export { IdeThemeProvider, useIdeTheme, useIdeThemeName } from './providers/them
 export { configurationStore } from './services/configuration-store'
 export { createExtensionContext } from './services/create-extension-context'
 export { createIdeServices, type IdeServices } from './services/create-ide-services'
+export { reconcileOpenDocumentsWithDisk } from './services/document-disk-reconcile'
 export {
   inferDefaultLanguageId,
   listEditorsForFile,
   listLanguages,
   resolveEditor,
 } from './services/editor-registry'
-export { fileIconRegistry } from './services/file-icon-registry'
+export {
+  clearUnpackedExtension,
+  getUnpackedFolderPath,
+  installUserExtension,
+  isExtensionEnabled,
+  loadUnpackedExtensions,
+  loadUserExtensions,
+  normalizeUserExtensionPackage,
+  parsePreparedExtensionJson,
+  parseUserExtensionPackageBytes,
+  REQUIRED_EXTENSION_IDS,
+  setExtensionEnabled,
+  setUnpackedExtension,
+  type UnpackedExtensionRef,
+  type UserExtensionPackage,
+  uninstallUserExtension,
+} from './services/extension-state-store'
+export {
+  listContributedKeybindings,
+  matchKeybinding,
+  type ParsedKeybinding,
+  parseKeybindingKey,
+} from './services/keybinding-registry'
 export {
   createLoggingLspTransport,
   logLspEvent,
@@ -50,6 +73,11 @@ export {
 } from './services/lsp-output-log'
 export { createLspRegistry, type LspRegistry } from './services/lsp-registry'
 export { createLspDiagnosticsHandler } from './services/lsp-service'
+export {
+  listExplorerContextMenuCommands,
+  matchMenuWhen,
+  type ResolvedMenuCommand,
+} from './services/menu-registry'
 export type { IdeHostOptions, NativeBridge } from './services/native-bridge'
 export {
   formatLspPayload,
@@ -64,6 +92,10 @@ export {
   type OutputVerbosity,
   shouldLogOutput,
 } from './services/output-verbosity'
+export {
+  refreshUnpackedExtensionsFromDisk,
+  startUnpackedExtensionWatcher,
+} from './services/unpacked-extension-watcher'
 export { AppearanceControls } from './workbench/appearance-controls'
 export { CommandPalette } from './workbench/command-palette'
 export { ConfigurationForm } from './workbench/configuration-form'

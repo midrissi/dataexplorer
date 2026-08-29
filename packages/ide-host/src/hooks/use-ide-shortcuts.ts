@@ -1,10 +1,15 @@
 import { useCallback, useEffect } from 'react'
 import { useIdeTheme } from '../providers/theme-provider'
+import { listContributedKeybindings, matchKeybinding } from '../services/keybinding-registry'
 import type { PaletteMode } from '../workbench/command-palette'
 import { useWorkbenchStore } from '../workbench/workbench-store'
 
 function isModKey(event: KeyboardEvent): boolean {
   return event.metaKey || event.ctrlKey
+}
+
+function isMacPlatform(): boolean {
+  return typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 }
 
 export function useIdeShortcuts(options: {
@@ -19,6 +24,7 @@ export function useIdeShortcuts(options: {
   const tabs = useWorkbenchStore((s) => s.tabs)
   const setActiveTab = useWorkbenchStore((s) => s.setActiveTab)
   const togglePanel = useWorkbenchStore((s) => s.togglePanel)
+  const manifests = useWorkbenchStore((s) => s.manifests)
 
   const togglePinTab = useWorkbenchStore((s) => s.togglePinTab)
 
@@ -28,6 +34,16 @@ export function useIdeShortcuts(options: {
         event.preventDefault()
         event.stopPropagation()
         options.onOpenPalette('commands')
+        return
+      }
+
+      const isMac = isMacPlatform()
+      const contributed = listContributedKeybindings(manifests)
+      for (const binding of contributed) {
+        if (!matchKeybinding(event, binding, isMac)) continue
+        event.preventDefault()
+        event.stopPropagation()
+        void useWorkbenchStore.getState().executeCommand(binding.command)
         return
       }
 
@@ -119,7 +135,17 @@ export function useIdeShortcuts(options: {
         if (next) setActiveTab(next.uri)
       }
     },
-    [closeTab, activeTabUri, tabs, setActiveTab, togglePanel, toggleTheme, togglePinTab, options]
+    [
+      closeTab,
+      activeTabUri,
+      tabs,
+      setActiveTab,
+      togglePanel,
+      toggleTheme,
+      togglePinTab,
+      manifests,
+      options,
+    ]
   )
 
   useEffect(() => {

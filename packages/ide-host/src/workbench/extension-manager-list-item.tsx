@@ -78,6 +78,13 @@ export function ExtensionManagerListItem({
                 >
                   {t('extensions.native')}
                 </Badge>
+              ) : entry.unpackedPath ? (
+                <Badge
+                  variant="outline"
+                  className="shrink-0 border-sky-500/40 px-1 py-0 text-[9px] text-sky-700 leading-tight dark:text-sky-300"
+                >
+                  {t('extensions.dev')}
+                </Badge>
               ) : (
                 <Badge variant="secondary" className="shrink-0 px-1 py-0 text-[9px] leading-tight">
                   {t('extensions.local')}
@@ -102,26 +109,29 @@ export function ExtensionManagerListItem({
               {t('extensions.required')}
             </Badge>
           )}
-          {!entry.builtin ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="iconXs"
-                  className="text-muted-foreground hover:text-destructive"
-                  aria-label={t('extensions.uninstall')}
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    onUninstall()
-                  }}
-                >
-                  <Trash2 aria-hidden />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="left">{t('extensions.uninstall')}</TooltipContent>
-            </Tooltip>
-          ) : null}
+          {/* Fixed slot so enable toggles stay column-aligned with/without uninstall. */}
+          <div className="flex size-7 shrink-0 items-center justify-center">
+            {!entry.builtin ? (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="iconXs"
+                    className="text-muted-foreground hover:text-destructive"
+                    aria-label={t('extensions.uninstall')}
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      onUninstall()
+                    }}
+                  >
+                    <Trash2 aria-hidden />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="left">{t('extensions.uninstall')}</TooltipContent>
+              </Tooltip>
+            ) : null}
+          </div>
         </div>
       </div>
     </li>

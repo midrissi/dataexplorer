@@ -10,6 +10,8 @@ import type {
 
 export interface NativeBridge {
   pickProjectFile(): Promise<string | null>
+  /** Open a folder picker (desktop). Used for unpacked extension development. */
+  pickDirectory(): Promise<string | null>
   pickTool4dFile(): Promise<string | null>
   validateTool4dPath(path: string): Promise<boolean>
   readTextFile(path: string): Promise<string>
@@ -21,6 +23,11 @@ export interface NativeBridge {
   rename(from: string, to: string): Promise<void>
   copy(from: string, to: string): Promise<void>
   watch(path: string, callback: (event: FileChangeEvent) => void): () => void
+  /**
+   * Read an unpacked extension folder from disk (manifest + dist/extension.js).
+   * Does not run the pack CLI — rebuild with `4dext build` when sources change.
+   */
+  prepareUnpackedExtension(folderPath: string): Promise<string>
   discoverTool4d(): Promise<{ path: string | null; version?: string }>
   lspStart(options: LspStartOptions): Promise<LspSession>
   lspStop(sessionId: string): Promise<void>

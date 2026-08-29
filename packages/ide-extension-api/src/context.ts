@@ -140,6 +140,11 @@ export interface DocumentService {
   applyEdit(uri: Uri, newContent: string): Promise<void>
   getActiveDocument(): EditorDocument | undefined
   setActiveDocument(uri: Uri): void
+  /**
+   * Mark open documents under `path` (file or directory) as deleted from disk.
+   * Tabs stay open so Save can recreate the file(s).
+   */
+  markDeletedMatchingPath(path: string): void
 }
 
 export interface EditorDocument {
@@ -148,12 +153,15 @@ export interface EditorDocument {
   content: string
   isDirty: boolean
   version: number
+  /** True when the buffer is open but the file no longer exists on disk. */
+  deletedFromDisk?: boolean
 }
 
 export interface DocumentChangeEvent {
   uri: Uri
   content: string
   isDirty: boolean
+  deletedFromDisk?: boolean
 }
 
 export interface ProjectService {
