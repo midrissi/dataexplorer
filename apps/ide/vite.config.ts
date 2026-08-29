@@ -22,6 +22,7 @@ const extAliases = [
   { find: '@4d/ide-git', file: 'git/src/index.tsx' },
   { find: '@4d/ide-4d-lsp', file: '4d-lsp/src/index.tsx' },
   { find: '@4d/ide-method', file: 'method/src/index.tsx' },
+  { find: '@4d/ide-core', file: 'core/src/index.tsx' },
   { find: '@4d/ide-structure', file: 'structure/src/index.tsx' },
   { find: '@4d/ide-ai', file: 'ai/src/index.tsx' },
   { find: '@4d/ide-preferences', file: 'preferences/src/index.tsx' },

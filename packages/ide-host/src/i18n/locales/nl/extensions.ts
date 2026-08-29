@@ -13,4 +13,12 @@ export const extensions: Record<string, string> = {
   'extensions.unsupportedHostHint':
     'Deze extensie ondersteunt de huidige IDE-omgeving niet en kan niet worden ingeschakeld.',
   'extensions.environments': 'Omgevingen',
+  'extensions.dependsOn': 'Hangt af van',
+  'extensions.dependencyCycle':
+    'Extensie “{id}” zit in een afhankelijkheidslus en is niet geactiveerd.',
+  'extensions.dependencyBlocked':
+    'Extensie “{id}” is niet geactiveerd omdat een vereiste afhankelijkheid ontbreekt of is uitgeschakeld.',
+  'extensions.disableDependentsTitle': 'Afhankelijke extensies uitschakelen?',
+  'extensions.disableDependentsDescription':
+    '“{name}” uitschakelen schakelt ook uit: {dependents}. Herlaad de IDE om toe te passen.',
 }

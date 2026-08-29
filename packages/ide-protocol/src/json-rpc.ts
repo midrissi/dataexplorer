@@ -73,7 +73,11 @@ export class JsonRpcTransport {
       if (!pending) return
       this.pending.delete(message.id)
       if (message.error) {
-        pending.reject(new Error(message.error.message))
+        const detail = message.error.message?.trim()
+        const code = message.error.code
+        pending.reject(
+          new Error(detail || (code != null ? `LSP error ${code}` : 'LSP request failed'))
+        )
       } else {
         pending.resolve(message.result)
       }

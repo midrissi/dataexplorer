@@ -19,6 +19,8 @@ export type ExtensionCatalogEntry = {
   /** False when the current host is not in `environments`. */
   hostSupported: boolean
   environments: ExtensionEnvironment[]
+  /** Other extension ids this package depends on. */
+  extensionDependencies?: string[]
   readme?: string
   readmeLocales?: import('@4d/ide-extension-api').ExtensionManifest['readmeLocales']
   contributes: ExtensionContributes
@@ -71,6 +73,7 @@ export function toCatalogEntry(
     enabled: options.enabled,
     hostSupported,
     environments,
+    extensionDependencies: manifest.extensionDependencies,
     readme: options.readme ?? manifest.readme,
     readmeLocales: manifest.readmeLocales,
     unpackedPath: options.unpackedPath,

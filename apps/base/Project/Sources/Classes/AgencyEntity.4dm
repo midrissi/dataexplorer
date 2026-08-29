@@ -76,6 +76,9 @@ Function _computeVector()
 	Catch
 		// Leave vector unset on embedding failure; save continues.
 	End try
+
+exposed function sayHello()
+	return "hello"
 	
 Function _embeddingClient()->$client : cs.AIKit.OpenAI
 	var $providers : cs.AIKit.OpenAIProviders

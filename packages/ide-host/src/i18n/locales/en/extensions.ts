@@ -83,4 +83,12 @@ export const extensions: Record<string, string> = {
   'extensions.unsupportedHostHint':
     'This extension does not support the current IDE environment and cannot be enabled.',
   'extensions.environments': 'Environments',
+  'extensions.dependsOn': 'Depends on',
+  'extensions.dependencyCycle':
+    'Extension “{id}” is in a dependency cycle and was not activated.',
+  'extensions.dependencyBlocked':
+    'Extension “{id}” was not activated because a required dependency is missing or disabled.',
+  'extensions.disableDependentsTitle': 'Disable dependent extensions?',
+  'extensions.disableDependentsDescription':
+    'Disabling “{name}” will also disable: {dependents}. Reload the IDE to apply.',
 }

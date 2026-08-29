@@ -1,0 +1,46 @@
+{
+	"forceLogin": true,
+	"restrictedByDefault": true,
+	"permissions": {
+		"allowed": [
+			{
+				"applyTo": "Agency.sayHello",
+				"type": "method",
+				"execute": [
+					"Privilege1"
+				]
+			}
+		]
+	},
+	"privileges": [
+		{
+			"id": "priv-1788041596025",
+			"privilege": "Privilege1",
+			"includes": []
+		},
+		{
+			"id": "priv-1788041598057",
+			"privilege": "Privilege2",
+			"includes": []
+		},
+		{
+			"id": "priv-1788041598475",
+			"privilege": "Privilege3",
+			"includes": [
+				"Privilege1",
+				"Privilege2"
+			]
+		}
+	],
+	"roles": [
+		{
+			"id": "npwWExPgkX9WAWYvSgfv3Y",
+			"role": "admin",
+			"privileges": [
+				"Privilege1",
+				"Privilege2",
+				"Privilege3"
+			]
+		}
+	]
+}

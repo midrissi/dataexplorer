@@ -61,6 +61,15 @@ export {
   resolveEditor,
 } from './services/editor-registry'
 export {
+  collectDependentsToDisable,
+  collectDepsToEnable,
+  findDependents,
+  isDependencySatisfied,
+  topoSortExtensions,
+  type ExtensionDepNode,
+  type TopoSortResult,
+} from './services/extension-dependencies'
+export {
   extensionSupportsHostEnvironment,
   getIdeHostEnvironment,
   resolveExtensionEnvironments,

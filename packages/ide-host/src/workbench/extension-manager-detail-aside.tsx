@@ -58,6 +58,13 @@ export function ExtensionManagerDetailAside({
           <MetaRow label={t('extensions.environments')}>
             <span className="font-mono text-[10px]">{entry.environments.join(', ')}</span>
           </MetaRow>
+          {entry.extensionDependencies && entry.extensionDependencies.length > 0 ? (
+            <MetaRow label={t('extensions.dependsOn')}>
+              <span className="font-mono text-[10px]">
+                {entry.extensionDependencies.join(', ')}
+              </span>
+            </MetaRow>
+          ) : null}
           <MetaRow label={t('extensions.source')}>
             {entry.builtin
               ? t('extensions.native')
