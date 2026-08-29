@@ -14,6 +14,7 @@ export type {
   EditorDocument,
   EditorPaneProps,
   ExtensionContext,
+  ExtensionEnv,
   FileChangeEvent,
   FileChangeType,
   FileSystemService,
@@ -32,6 +33,10 @@ export type {
   ProjectTreeNode,
   SettingsSectionProps,
   SettingsService,
+  StatusBarAlignment,
+  StatusBarItem,
+  StatusBarItemOptions,
+  StatusBarSeverity,
   ViewPaneProps,
   WindowService,
   WorkspaceService,
@@ -48,6 +53,7 @@ export type {
   KeybindingContribution,
   LanguageContribution,
   SettingsSectionContribution,
+  StatusBarItemContribution,
   ViewContribution,
 } from './contributions'
 export type { Disposable } from './disposable'

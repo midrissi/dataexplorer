@@ -51,7 +51,17 @@ export function wireIdeEvents(options: WireIdeEventsOptions): () => void {
   const onCommandWithOpen = (event: Event) => {
     const detail = (event as CustomEvent).detail as { id: string; args?: unknown[] }
     if (detail.id === '4d.explorer.openFile' && typeof detail.args?.[0] === 'string') {
-      void onOpenFile(detail.args[0])
+      const path = detail.args[0]
+      const openArg = detail.args[1]
+      const openOptions =
+        openArg && typeof openArg === 'object'
+          ? (openArg as { editorId?: string; languageId?: string; groupId?: string })
+          : undefined
+      if (openOptions?.editorId) {
+        void options.executeCommand('4d.explorer.openFile', path, openOptions)
+        return
+      }
+      void onOpenFile(path)
       return
     }
     void options.executeCommand(detail.id, ...(detail.args ?? []))

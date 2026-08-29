@@ -127,6 +127,72 @@ pub fn list_dir(path: String) -> Result<Vec<DirEntry>, String> {
     Ok(entries)
 }
 
+#[tauri::command]
+pub fn mkdir_path(path: String, recursive: bool) -> Result<(), String> {
+    if recursive {
+        fs::create_dir_all(&path).map_err(|e| format!("mkdir {path}: {e}"))
+    } else {
+        fs::create_dir(&path).map_err(|e| format!("mkdir {path}: {e}"))
+    }
+}
+
+#[tauri::command]
+pub fn remove_path(path: String, recursive: bool) -> Result<(), String> {
+    let p = Path::new(&path);
+    if !p.exists() {
+        return Ok(());
+    }
+    if p.is_dir() {
+        if recursive {
+            fs::remove_dir_all(p).map_err(|e| format!("remove {path}: {e}"))
+        } else {
+            fs::remove_dir(p).map_err(|e| format!("remove {path}: {e}"))
+        }
+    } else {
+        fs::remove_file(p).map_err(|e| format!("remove {path}: {e}"))
+    }
+}
+
+#[tauri::command]
+pub fn rename_path(from: String, to: String) -> Result<(), String> {
+    if let Some(parent) = Path::new(&to).parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    fs::rename(&from, &to).map_err(|e| format!("rename {from} → {to}: {e}"))
+}
+
+#[tauri::command]
+pub fn copy_path(from: String, to: String) -> Result<(), String> {
+    let src = Path::new(&from);
+    let dst = Path::new(&to);
+    if let Some(parent) = dst.parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    if src.is_dir() {
+        copy_dir_recursive(src, dst)
+    } else {
+        fs::copy(src, dst)
+            .map(|_| ())
+            .map_err(|e| format!("copy {from} → {to}: {e}"))
+    }
+}
+
+fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), String> {
+    fs::create_dir_all(dst).map_err(|e| format!("copy mkdir {}: {e}", dst.display()))?;
+    for entry in fs::read_dir(src).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let file_type = entry.file_type().map_err(|e| e.to_string())?;
+        let target = dst.join(entry.file_name());
+        if file_type.is_dir() {
+            copy_dir_recursive(&entry.path(), &target)?;
+        } else {
+            fs::copy(entry.path(), &target)
+                .map_err(|e| format!("copy {}: {e}", entry.path().display()))?;
+        }
+    }
+    Ok(())
+}
+
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Tool4dDiscovery {

@@ -13,5 +13,11 @@ export function createTauriFsAdapter(): FsAdapter {
     writeTextFile: (path, content) => invoke<void>('write_text_file', { path, content }),
     exists: (path) => invoke<boolean>('path_exists', { path }),
     listDir: (path) => invoke<DirEntry[]>('list_dir', { path }),
+    mkdir: (path, options) =>
+      invoke<void>('mkdir_path', { path, recursive: options?.recursive ?? true }),
+    remove: (path, options) =>
+      invoke<void>('remove_path', { path, recursive: options?.recursive ?? true }),
+    rename: (from, to) => invoke<void>('rename_path', { from, to }),
+    copy: (from, to) => invoke<void>('copy_path', { from, to }),
   }
 }

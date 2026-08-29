@@ -6,13 +6,18 @@ export function TextEditorPane({ document, onChange, groupId }: EditorPaneProps)
   const handleChange = useCallback((value: string) => onChange(value), [onChange])
 
   return (
-    <CodeEditor
-      className="h-full min-h-0"
-      language={document.languageId}
-      value={document.content}
-      onChange={handleChange}
-      path={monacoModelUri(document.uri.path, groupId)}
-      showLineNumbers
-    />
+    <div className="relative min-h-0 flex-1">
+      <div className="absolute inset-0">
+        <CodeEditor
+          className="h-full rounded-none border-0"
+          language={document.languageId}
+          value={document.content}
+          onChange={handleChange}
+          path={monacoModelUri(document.uri.path, groupId)}
+          showLineNumbers
+          height="100%"
+        />
+      </div>
+    </div>
   )
 }

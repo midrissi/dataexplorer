@@ -1,0 +1,12 @@
+{
+  "name": "@4d/ide-sample-notes",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Example user extension package (pack to .4dext)",
+  "scripts": {
+    "pack": "4dext pack ."
+  },
+  "devDependencies": {
+    "@4d/ide-extension-pack": "workspace:*"
+  }
+}

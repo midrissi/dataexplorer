@@ -16,6 +16,7 @@ import {
   type EditorLayoutNode,
   equalGroupSizes,
   MAX_EDITOR_GROUPS,
+  splitGridTracks,
   updateBranchSizes,
 } from '../lib/editor-groups'
 import type { EditorAreaProps } from './editor-area'
@@ -231,18 +232,21 @@ function LayoutBranch({
   const adjustEditorGroupSize = useWorkbenchStore((s) => s.adjustEditorGroupSize)
   const containerRef = useRef<HTMLDivElement>(null)
   const isRow = node.direction === 'horizontal'
+  const tracks = splitGridTracks(node.sizes)
 
   return (
     <div
       ref={containerRef}
-      className={cn('flex min-h-0 min-w-0 flex-1 overflow-hidden', isRow ? 'flex-row' : 'flex-col')}
+      className="min-h-0 min-w-0 flex-1 overflow-hidden"
+      style={{
+        display: 'grid',
+        gridTemplateColumns: isRow ? tracks : 'minmax(0, 1fr)',
+        gridTemplateRows: isRow ? 'minmax(0, 1fr)' : tracks,
+      }}
     >
       {node.children.map((child, index) => (
         <Fragment key={child.type === 'leaf' ? child.groupId : child.id}>
-          <div
-            className="flex min-h-0 min-w-0 flex-col overflow-hidden"
-            style={{ flexGrow: node.sizes[index] ?? 1, flexBasis: 0, flexShrink: 1 }}
-          >
+          <div className="flex min-h-0 min-w-0 flex-col overflow-hidden">
             <LayoutNodeView
               node={child}
               dropZones={dropZones}
@@ -254,6 +258,7 @@ function LayoutBranch({
           {index < node.children.length - 1 ? (
             <ResizableHandle
               axis={isRow ? 'horizontal' : 'vertical'}
+              className="h-full w-full"
               ariaLabel="Resize editor group"
               onResize={(delta) => {
                 const size = isRow

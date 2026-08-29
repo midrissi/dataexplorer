@@ -38,6 +38,13 @@ export interface ExtensionContext {
   configuration: ConfigurationService
   settings: SettingsService
   output: OutputService
+  /** Host / desktop environment helpers (may be no-ops in the browser shell). */
+  env: ExtensionEnv
+}
+
+export interface ExtensionEnv {
+  discoverTool4d(): Promise<{ path: string | null; version?: string }>
+  validateTool4dPath(path: string): Promise<boolean>
 }
 
 export interface CommandsService {
@@ -68,8 +75,33 @@ export interface WindowService {
   openEditor(uri: Uri, options?: OpenDocumentOptions): Promise<void>
   /** Re-open an already open document with a different editor and/or language. */
   reopenEditor(uri: Uri, options?: OpenDocumentOptions): Promise<void>
-  setStatusBarItem(id: string, text: string): Disposable
+  /**
+   * Publish or update a status-bar item. Empty `text` removes the item.
+   * Prefer declaring the slot in `contributes.statusBar` for alignment/priority defaults.
+   */
+  setStatusBarItem(id: string, text: string, options?: StatusBarItemOptions): Disposable
   showPanel(id: string): void
+}
+
+export type StatusBarAlignment = 'left' | 'right'
+export type StatusBarSeverity = 'default' | 'info' | 'warning' | 'error'
+
+export interface StatusBarItemOptions {
+  alignment?: StatusBarAlignment
+  /** Higher shows farther toward the outer edge. */
+  priority?: number
+  severity?: StatusBarSeverity
+  tooltip?: string
+}
+
+/** Snapshot stored by the workbench for rendering. */
+export interface StatusBarItem {
+  id: string
+  text: string
+  alignment: StatusBarAlignment
+  priority: number
+  severity: StatusBarSeverity
+  tooltip?: string
 }
 
 export interface OpenDocumentOptions {
@@ -153,6 +185,10 @@ export interface FileSystemService {
   readTextFile(path: string): Promise<string>
   writeTextFile(path: string, content: string): Promise<void>
   exists(path: string): Promise<boolean>
+  mkdir(path: string, options?: { recursive?: boolean }): Promise<void>
+  remove(path: string, options?: { recursive?: boolean }): Promise<void>
+  rename(from: string, to: string): Promise<void>
+  copy(from: string, to: string): Promise<void>
   watch(path: string, callback: (event: FileChangeEvent) => void): Disposable
 }
 

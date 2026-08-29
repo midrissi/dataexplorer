@@ -10,7 +10,8 @@
   },
   "scripts": {
     "lint": "biome lint ./src",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "pack": "4dext pack ."
   },
   "dependencies": {
     "@4d/ide-extension-api": "workspace:*",
@@ -21,7 +22,8 @@
   },
   "devDependencies": {
     "@types/react": "19.2.17",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "@4d/ide-extension-pack": "workspace:*"
   },
   "peerDependencies": {
     "react": "19.2.7"

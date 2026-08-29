@@ -17,6 +17,10 @@ import type * as Monaco from 'monaco-editor'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ensureFourDMonacoReady } from '../lib/monaco-4d'
 import { cn } from '../lib/utils'
+import {
+  dispatchCodeEditorCommandPalette,
+  installMonacoCommandPaletteBridge,
+} from '../monaco-command-palette-bridge'
 import { installMonacoContextMenuPasteFix } from '../monaco-context-menu-paste'
 import { ensureMonacoLoaderConfigured } from '../monaco-loader'
 import { Button } from './button'
@@ -1203,7 +1207,7 @@ export function CodeEditor({
         // Opaque surface so Monaco’s transparent chrome (scrollbar / minimap)
         // never reveals a black ancestor gap on the right edge.
         'flex flex-col overflow-hidden rounded-md border border-input bg-background [&_.monaco-editor]:bg-transparent! [&_.monaco-editor_.monaco-editor-background]:bg-transparent!',
-        needsFlexHeight && 'h-full',
+        needsFlexHeight && 'h-full min-h-0',
         !showLineNumbers && '[&_.monaco-editor_.margin]:w-0!',
         error && 'border-destructive',
         className
@@ -1218,7 +1222,7 @@ export function CodeEditor({
     >
       {toolbarPosition === 'top' && toolbar}
       <div
-        className={cn('relative w-full min-w-0', needsFlexHeight && 'flex-1')}
+        className={cn('relative w-full min-w-0', needsFlexHeight && 'min-h-0 flex-1')}
         style={
           needsFlexHeight
             ? { minHeight: MIN_FLEX_EDITOR_BODY_PX }
@@ -1229,6 +1233,7 @@ export function CodeEditor({
       >
         <Editor
           height={needsFlexHeight ? '100%' : resolvedHeight}
+          className={needsFlexHeight ? 'absolute inset-0 h-full' : undefined}
           language={language}
           theme={monacoTheme}
           value={displayValue}
@@ -1264,6 +1269,7 @@ export function CodeEditor({
             syncAnnotations(editor, monaco, annotationsRef.current)
             registerSchemaProvider(schemaRef.current)
             installMonacoContextMenuPasteFix(editor)
+            installMonacoCommandPaletteBridge(editor, monaco, dispatchCodeEditorCommandPalette)
             // Alt+Space triggers the autocomplete/suggest widget (in addition
             // to Monaco's default Ctrl/Cmd+Space, which some OSes intercept).
             editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.Space, () => {

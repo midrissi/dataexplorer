@@ -28,6 +28,10 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
     writeTextFile: (path: string, content: string) => bridge.writeTextFile(path, content),
     exists: (path: string) => bridge.exists(path),
     listDir: (path: string) => bridge.listDir(path),
+    mkdir: (path: string, options?: { recursive?: boolean }) => bridge.mkdir(path, options),
+    remove: (path: string, options?: { recursive?: boolean }) => bridge.remove(path, options),
+    rename: (from: string, to: string) => bridge.rename(from, to),
+    copy: (from: string, to: string) => bridge.copy(from, to),
     watch: (path: string, callback: (event: FileChangeEvent) => void) =>
       toDisposable(bridge.watch(path, callback)),
   }

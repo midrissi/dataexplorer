@@ -7,6 +7,7 @@
     "dev": "vite --port 3006",
     "build": "tsc && vite build",
     "typecheck": "tsc --noEmit",
+    "pack:extension": "bun run --filter @4d/ide-sample-notes pack",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"
   },
@@ -19,6 +20,7 @@
     "@4d/ide-project-settings": "workspace:*",
     "@4d/ide-structure": "workspace:*",
     "@4d/ide-extension-api": "workspace:*",
+    "@4d/ide-extension-pack": "workspace:*",
     "@4d/ide-host": "workspace:*",
     "@4d/ide-project": "workspace:*",
     "@4d/ide-protocol": "workspace:*",

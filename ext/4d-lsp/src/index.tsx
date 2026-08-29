@@ -1,60 +1,11 @@
-import type { ExtensionContext, ExtensionManifest } from '@4d/ide-extension-api'
+import type { Disposable, ExtensionContext } from '@4d/ide-extension-api'
+import { toDisposable } from '@4d/ide-extension-api'
 import { ConfigurationForm, configurationStore, Tool4dSessionsSettings } from '@4d/ide-host'
-import readme from '../README.md?raw'
 import { create4dLspProvider } from './create-4d-lsp-provider'
 
-export const contributes: ExtensionManifest = {
-  id: '4d.lsp',
-  displayName: '4D Language Server',
-  description: 'Connects the IDE to tool4d for IntelliSense and diagnostics.',
-  version: '0.1.0',
-  publisher: '4D',
-  icon: 'server',
-  readme,
-  contributes: {
-    languageServers: [
-      {
-        id: '4d.tool4d',
-        languages: ['4d'],
-        label: '4D Language Server (tool4d)',
-      },
-    ],
-    settings: [
-      {
-        id: '4d.lsp.tool4d',
-        title: 'tool4d',
-        description: 'Binary path and language server processes',
-        order: 20,
-      },
-    ],
-    configuration: {
-      title: 'Language Server',
-      properties: {
-        tool4dPath: {
-          type: 'string',
-          default: '',
-          description: 'Custom path to tool4d or tool4d.app (leave empty for auto-discovery)',
-          order: 0,
-          editor: 'executable-path',
-        },
-        autoStartLsp: {
-          type: 'boolean',
-          default: true,
-          description: 'Start the language server when a project is opened',
-          order: 1,
-        },
-        outputVerbosity: {
-          type: 'string',
-          enum: ['off', 'info', 'verbose', 'trace'],
-          enumLabels: ['Off', 'Info', 'Verbose', 'Trace'],
-          default: 'info',
-          description: 'How much LSP traffic is written to the Output panel',
-          order: 10,
-        },
-      },
-    },
-  },
-}
+export { contributes } from './manifest'
+
+const TOOL4D_STATUS_ID = '4d.lsp.tool4d'
 
 function migrateLegacyPreferences(): void {
   try {
@@ -87,9 +38,54 @@ function Tool4dSettings() {
   )
 }
 
+function publishTool4dStatus(ctx: ExtensionContext): Disposable {
+  let item: Disposable | undefined
+
+  const set = (text: string, severity: 'default' | 'warning' = 'default', tooltip?: string) => {
+    item?.dispose()
+    item = ctx.window.setStatusBarItem(TOOL4D_STATUS_ID, text, {
+      alignment: 'right',
+      priority: 100,
+      severity,
+      tooltip,
+    })
+  }
+
+  const refresh = async () => {
+    const configured = configurationStore.get<string>('4d.lsp.tool4dPath')?.trim()
+    if (configured) {
+      const valid = await ctx.env.validateTool4dPath(configured)
+      set(
+        valid ? `tool4d: ${configured}` : 'tool4d: invalid path',
+        valid ? 'default' : 'warning',
+        configured
+      )
+      return
+    }
+
+    const result = await ctx.env.discoverTool4d()
+    if (result.path) {
+      set(`tool4d: ${result.version ?? 'ready'}`, 'default', result.path)
+      return
+    }
+    set('tool4d: not found', 'warning')
+  }
+
+  void refresh()
+  const unsubscribe = configurationStore.onDidChangeConfiguration((event) => {
+    if (event.key === '4d.lsp.tool4dPath') void refresh()
+  })
+
+  return toDisposable(() => {
+    unsubscribe()
+    item?.dispose()
+  })
+}
+
 export async function activate(ctx: ExtensionContext): Promise<void> {
   migrateLegacyPreferences()
   ctx.settings.registerSection('4d.lsp.tool4d', () => <Tool4dSettings />)
+  ctx.subscriptions.push(publishTool4dStatus(ctx))
   ctx.subscriptions.push(ctx.lsp.registerProvider(create4dLspProvider(ctx)))
 }
 

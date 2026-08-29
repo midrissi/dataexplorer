@@ -16,6 +16,10 @@ export interface NativeBridge {
   writeTextFile(path: string, content: string): Promise<void>
   exists(path: string): Promise<boolean>
   listDir(path: string): Promise<Array<{ name: string; kind: 'file' | 'directory' }>>
+  mkdir(path: string, options?: { recursive?: boolean }): Promise<void>
+  remove(path: string, options?: { recursive?: boolean }): Promise<void>
+  rename(from: string, to: string): Promise<void>
+  copy(from: string, to: string): Promise<void>
   watch(path: string, callback: (event: FileChangeEvent) => void): () => void
   discoverTool4d(): Promise<{ path: string | null; version?: string }>
   lspStart(options: LspStartOptions): Promise<LspSession>

@@ -94,25 +94,28 @@ export function MethodEditorPane({
   )
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       {diagnostics.length > 0 ? (
-        <div className="max-h-24 overflow-auto border-destructive/30 border-b bg-destructive/5 px-3 py-1 text-destructive text-xs">
+        <div className="max-h-24 shrink-0 overflow-auto border-destructive/30 border-b bg-destructive/5 px-3 py-1 text-destructive text-xs">
           {diagnostics.map((msg) => (
             <div key={msg}>{msg}</div>
           ))}
         </div>
       ) : null}
-      <div className="min-h-0 flex-1">
-        <CodeEditor
-          value={document.content}
-          language="4d"
-          path={monacoModelUri(document.uri.path, groupId)}
-          wordBasedSuggestions="off"
-          showLineNumbers
-          onChange={handleChange}
-          onMount={handleMount}
-          height="100%"
-        />
+      <div className="relative min-h-0 flex-1">
+        <div className="absolute inset-0">
+          <CodeEditor
+            value={document.content}
+            language="4d"
+            path={monacoModelUri(document.uri.path, groupId)}
+            wordBasedSuggestions="off"
+            showLineNumbers
+            onChange={handleChange}
+            onMount={handleMount}
+            height="100%"
+            className="h-full rounded-none border-0"
+          />
+        </div>
       </div>
     </div>
   )

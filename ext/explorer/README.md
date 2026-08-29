@@ -5,7 +5,9 @@ Browse and open files in the active 4D project.
 ## Features
 
 - Project tree with folder expansion and reveal-active-file
-- Open files into editor groups (including drag-and-drop)
+- Open files into editor groups (including drag-and-drop onto editors and folders)
+- New file / folder / method / class, rename, delete, cut / copy / paste
+- Open With… from the context menu
 - Configurable exclude globs, folder-first sorting, and auto-reveal
 - 4D-aware file icons for methods, classes, forms, and catalogs
 
