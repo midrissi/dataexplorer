@@ -108,10 +108,12 @@ export function EntityOrbitTabView() {
 
   if (!orbitTab?.dataclassName || !orbitTab.entityKey) {
     return (
-      <EntityOrbitEmpty
-        canUseSelection={hasSelection}
-        onUseSelection={() => openEntityOrbitTab()}
-      />
+      <div className="h-full min-h-0" data-testid="entity-orbit-empty">
+        <EntityOrbitEmpty
+          canUseSelection={hasSelection}
+          onUseSelection={() => openEntityOrbitTab()}
+        />
+      </div>
     )
   }
 

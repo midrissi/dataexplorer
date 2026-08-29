@@ -7,6 +7,7 @@ import { BasePage } from './base.page'
 import { CommandPalettePage } from './command-palette.page'
 import { ConsolePage } from './console.page'
 import { DataclassViewPage } from './dataclass-view.page'
+import { EntityOrbitPage } from './entity-orbit.page'
 import { FlowsPage } from './flows.page'
 import { HeaderFooterPage } from './header-footer.page'
 import { HomePage } from './home.page'
@@ -37,6 +38,7 @@ export class AppPage extends BasePage {
   readonly tabs: TabBarPage
   readonly home: HomePage
   readonly dataclassView: DataclassViewPage
+  readonly entityOrbit: EntityOrbitPage
   readonly settings: SettingsPage
   readonly headerFooter: HeaderFooterPage
   readonly assistant: AssistantPage
@@ -59,6 +61,7 @@ export class AppPage extends BasePage {
     this.tabs = new TabBarPage(page)
     this.home = new HomePage(page)
     this.dataclassView = new DataclassViewPage(page)
+    this.entityOrbit = new EntityOrbitPage(page)
     this.settings = new SettingsPage(page)
     this.headerFooter = new HeaderFooterPage(page)
     this.assistant = new AssistantPage(page)
