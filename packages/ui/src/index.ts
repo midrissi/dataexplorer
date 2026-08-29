@@ -123,7 +123,7 @@ export {
   markdownComponents,
 } from './components/markdown'
 export { PasswordInput, type PasswordInputProps } from './components/password-input'
-export { Popover, PopoverContent, PopoverTrigger } from './components/popover'
+export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from './components/popover'
 export { RadioGroup, RadioGroupItem } from './components/radio-group'
 export {
   RestoreDbModal,
@@ -150,6 +150,38 @@ export {
   SelectValue,
 } from './components/select'
 export { Skeleton } from './components/skeleton'
+export {
+  StringListEditor,
+  type StringListEditorProps,
+} from './components/string-list-editor'
+export {
+  applyPasteAtIndex,
+  commitStringListDraft,
+  compactStringList,
+  removeStringListItem,
+  splitStringListLines,
+  updateStringListItem,
+} from './components/string-list-editor-utils'
+export {
+  StringPairListEditor,
+  type StringPairListEditorProps,
+} from './components/string-pair-list-editor'
+export {
+  associationLinesFromPairs,
+  commitStringPairDraft,
+  compactStringPairs,
+  formatAssociationLine,
+  pairsFromAssociationLines,
+  parseAssociationLine,
+  removeStringPair,
+  type StringPair,
+  updateStringPair,
+} from './components/string-pair-list-editor-utils'
+export {
+  SuggestionCombobox,
+  type SuggestionComboboxProps,
+  type SuggestionOption,
+} from './components/string-pair-value-combobox'
 export { Switch } from './components/switch'
 export { Tabs, TabsContent, TabsList, TabsTrigger } from './components/tabs'
 export {

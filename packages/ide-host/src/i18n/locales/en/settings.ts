@@ -1,6 +1,10 @@
 /** Settings, Output panel, and tool4d sessions. */
 export const settings: Record<string, string> = {
   'settings.browse': 'Browse…',
+  'settings.addItem': 'Add item',
+  'settings.removeItem': 'Remove item',
+  'settings.fileAssociation.path': 'Path',
+  'settings.fileAssociation.language': 'Language',
   'settings.invalidTool4dPath': 'Path does not exist or is not a valid tool4d binary',
   'settings.validTool4dPath': 'Valid tool4d binary',
   'settings.validatingPath': 'Checking path…',
@@ -41,7 +45,7 @@ export const settings: Record<string, string> = {
     'Reopen the last project when the IDE starts',
   'settings.field.4d.preferences.fileAssociations': 'File Associations',
   'settings.field.4d.preferences.fileAssociations.description':
-    'Map glob patterns to language modes (one per line: pattern=languageId). Example: *.4DProject=json',
+    'Map glob patterns to language modes',
   'settings.field.4d.explorer.excludeGlobs': 'Exclude Globs',
   'settings.field.4d.explorer.excludeGlobs.description':
     'Glob patterns for files and folders hidden in the project tree (one pattern per line).',

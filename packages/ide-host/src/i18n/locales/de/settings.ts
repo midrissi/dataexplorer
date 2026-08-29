@@ -11,6 +11,10 @@ export const settings: Record<string, string> = {
   'output.verbosity.trace.description': 'Gesamter Verkehr einschließlich Rohdaten',
   'output.channel.lsp': '4D-Sprachserver',
   'settings.browse': 'Durchsuchen…',
+  'settings.addItem': 'Eintrag hinzufügen',
+  'settings.removeItem': 'Eintrag entfernen',
+  'settings.fileAssociation.path': 'Pfad',
+  'settings.fileAssociation.language': 'Sprache',
   'settings.invalidTool4dPath': 'Pfad existiert nicht oder ist kein gültiges tool4d-Binary',
   'settings.validTool4dPath': 'Gültiges tool4d-Binary',
   'settings.validatingPath': 'Pfad wird geprüft…',
@@ -51,8 +55,7 @@ export const settings: Record<string, string> = {
   'settings.field.4d.preferences.reopenLastProject.description':
     'Letztes Projekt beim Start der IDE erneut öffnen',
   'settings.field.4d.preferences.fileAssociations': 'Dateizuordnungen',
-  'settings.field.4d.preferences.fileAssociations.description':
-    'Glob-Muster Sprachmodi zuordnen (eine Zeile: muster=languageId). Beispiel: *.4DProject=json',
+  'settings.field.4d.preferences.fileAssociations.description': 'Glob-Muster Sprachmodi zuordnen',
   'settings.field.4d.explorer.excludeGlobs': 'Ausgeschlossene Globs',
   'settings.field.4d.explorer.excludeGlobs.description':
     'Glob-Muster für Dateien und Ordner, die im Projektbaum ausgeblendet sind (ein Muster pro Zeile).',
