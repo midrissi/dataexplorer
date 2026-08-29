@@ -109,15 +109,15 @@ export function resolveExtensionReadme(
   locale?: ExtensionLocale
 ): string | undefined {
   const resolvedLocale = activeLocale(locale)
-  if (extensionHasMessage(entry.id, 'readme', resolvedLocale)) {
-    return translateExtensionMessage(entry.id, 'readme', undefined, resolvedLocale)
-  }
   const merged = {
     ...readmeLocalesFromFiles(entry.files),
     ...entry.readmeLocales,
   }
   const localized = merged[resolvedLocale] ?? merged.en
   if (localized?.trim()) return localized
+  if (extensionHasMessage(entry.id, 'readme', resolvedLocale)) {
+    return translateExtensionMessage(entry.id, 'readme', undefined, resolvedLocale)
+  }
   return entry.readme
 }
 

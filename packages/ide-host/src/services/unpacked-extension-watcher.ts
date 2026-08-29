@@ -26,7 +26,8 @@ function shouldReloadForPath(path: string): boolean {
     base === 'extension.json' ||
     base === 'package.json' ||
     base === 'README.md' ||
-    base === 'readme.md'
+    base === 'readme.md' ||
+    /^readme\.[a-z]{2}\.md$/i.test(base)
   ) {
     return true
   }

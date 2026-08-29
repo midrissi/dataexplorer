@@ -25,13 +25,15 @@ describe('extension i18n', () => {
     expect(resolveExtensionText('demo.ext', 'Source Control')).toBe('Source Control')
   })
 
-  test('resolveExtensionReadme prefers locale README then English', () => {
-    setManifestMessages('demo.ext', {
-      en: {},
-      nl: { readme: '# Nederlands' },
-    })
+  test('resolveExtensionReadme prefers locale README files then English', () => {
     setIdeLocale('nl')
-    expect(resolveExtensionReadme({ id: 'demo.ext', readme: '# English' })).toBe('# Nederlands')
+    expect(
+      resolveExtensionReadme({
+        id: 'demo.ext',
+        readme: '# English',
+        readmeLocales: { nl: '# Nederlands' },
+      })
+    ).toBe('# Nederlands')
     setIdeLocale('de')
     expect(
       resolveExtensionReadme({
@@ -48,5 +50,21 @@ describe('extension i18n', () => {
         files: { 'README.fr.md': '# Français' },
       })
     ).toBe('# Français')
+  })
+
+  test('resolveExtensionReadme falls back to catalog readme when no files', () => {
+    setManifestMessages('demo.ext', {
+      en: { readme: '# Catalog EN' },
+      fr: { readme: '# Catalog FR' },
+    })
+    setIdeLocale('fr')
+    expect(resolveExtensionReadme({ id: 'demo.ext' })).toBe('# Catalog FR')
+    expect(
+      resolveExtensionReadme({
+        id: 'demo.ext',
+        readme: '# File EN',
+        readmeLocales: { fr: '# File FR' },
+      })
+    ).toBe('# File FR')
   })
 })

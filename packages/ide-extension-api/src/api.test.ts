@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'bun:test'
 import { DisposableStore, toDisposable } from './disposable'
-import { defineExtensionMessages, isExtensionLocale, readmeLocalesFromFiles } from './messages'
+import {
+  defineExtensionMessages,
+  defineExtensionReadme,
+  isExtensionLocale,
+  readmeLocalesFromFiles,
+} from './messages'
 import { createUri, monacoModelUri, uriEquals, uriToPath } from './uri'
 
 describe('uri', () => {
@@ -64,5 +69,13 @@ describe('extension messages', () => {
     expect(locales.fr).toBe('# Fr')
     expect(locales.nl).toBe('# Nl')
     expect(locales.en).toBeUndefined()
+  })
+
+  test('defineExtensionReadme omits empty locale bags', () => {
+    expect(defineExtensionReadme('# En')).toEqual({ readme: '# En' })
+    expect(defineExtensionReadme('# En', { fr: '# Fr', nl: '  ' })).toEqual({
+      readme: '# En',
+      readmeLocales: { fr: '# Fr' },
+    })
   })
 })

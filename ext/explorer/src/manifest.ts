@@ -1,8 +1,21 @@
-import type { ExtensionManifest } from '@4d/ide-extension-api'
+import { defineExtensionReadme, type ExtensionManifest } from '@4d/ide-extension-api'
+import readmeDe from '../README.de.md?raw'
+import readmeEs from '../README.es.md?raw'
+import readmeFr from '../README.fr.md?raw'
+import readmeIt from '../README.it.md?raw'
 import readme from '../README.md?raw'
+import readmeNl from '../README.nl.md?raw'
 import { FOURD_PROJECT_FILE_ICONS } from './fourd-file-icons'
 import { MEDIA_FILE_ICONS } from './media-file-icons'
 import { explorerMessages } from './messages'
+
+const docs = defineExtensionReadme(readme, {
+  de: readmeDe,
+  es: readmeEs,
+  fr: readmeFr,
+  it: readmeIt,
+  nl: readmeNl,
+})
 
 export const contributes: ExtensionManifest = {
   id: '4d.explorer',
@@ -11,7 +24,7 @@ export const contributes: ExtensionManifest = {
   version: '0.1.0',
   publisher: '4D',
   icon: 'folder-tree',
-  readme,
+  ...docs,
   messages: explorerMessages,
   contributes: {
     views: {

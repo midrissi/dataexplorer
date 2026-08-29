@@ -25,7 +25,7 @@ and sets manifest.main automatically — no custom Vite/Bun script needed.
   my-ext/
     src/runtime.tsx     # export activate / deactivate (optional)
     src/manifest.ts     # or 4dext.json
-    README.md
+    README.md           # English; optional README.fr.md, README.de.md, …
     CHANGELOG.md
 
 Peers left external (provided by the IDE host):

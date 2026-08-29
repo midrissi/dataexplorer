@@ -80,12 +80,6 @@ const en = {
   'time.daysAgo': '{count}d ago',
   'meta.displayName': 'Git',
   'meta.description': 'Source Control — changes, branches, history, stash, and remotes.',
-  readme: `# Git (Source Control)
-
-Builtin IDE extension for Git: changes, staging, commit, branches, remotes, history graph, stash, cherry-pick, and blame.
-
-Requires the desktop IDE (\`git\` on PATH or configured via settings).
-`,
   'views.sidebar': 'Source Control',
   'views.history': 'Git History',
   'editors.diff': 'Git Diff',
@@ -222,12 +216,6 @@ export const gitMessages: ExtensionMessageCatalog = {
     'meta.displayName': 'Git',
     'meta.description':
       'Contrôle de source — modifications, branches, historique, stash et distants.',
-    readme: `# Git (contrôle de source)
-
-Extension IDE intégrée pour Git : modifications, indexation, commit, branches, distants, graphe d’historique, stash, cherry-pick et blame.
-
-Nécessite l’IDE de bureau (\`git\` dans le PATH ou configuré via les réglages).
-`,
     'views.sidebar': 'Contrôle de source',
     'views.history': 'Historique Git',
     'editors.diff': 'Diff Git',
@@ -357,12 +345,6 @@ Nécessite l’IDE de bureau (\`git\` dans le PATH ou configuré via les réglag
     'time.hoursAgo': '{count}u geleden',
     'time.daysAgo': '{count}d geleden',
     'meta.description': 'Bronbeheer — wijzigingen, branches, geschiedenis, stash en remotes.',
-    readme: `# Git (bronbeheer)
-
-Ingebouwde IDE-extensie voor Git: wijzigingen, staging, commit, branches, remotes, geschiedenisgrafiek, stash, cherry-pick en blame.
-
-Vereist de desktop-IDE (\`git\` op PATH of geconfigureerd via instellingen).
-`,
     'views.sidebar': 'Bronbeheer',
     'views.history': 'Git-geschiedenis',
     'editors.diff': 'Git-diff',
@@ -493,12 +475,6 @@ Vereist de desktop-IDE (\`git\` op PATH of geconfigureerd via instellingen).
     'time.hoursAgo': 'vor {count} Std.',
     'time.daysAgo': 'vor {count} Tg.',
     'meta.description': 'Quellcodeverwaltung — Änderungen, Branches, Verlauf, Stash und Remotes.',
-    readme: `# Git (Quellcodeverwaltung)
-
-Integrierte IDE-Erweiterung für Git: Änderungen, Staging, Commit, Branches, Remotes, Verlaufsgraph, Stash, Cherry-Pick und Blame.
-
-Erfordert die Desktop-IDE (\`git\` im PATH oder über Einstellungen konfiguriert).
-`,
     'views.sidebar': 'Quellcodeverwaltung',
     'views.history': 'Git-Verlauf',
     'editors.diff': 'Git-Diff',
@@ -627,12 +603,6 @@ Erfordert die Desktop-IDE (\`git\` im PATH oder über Einstellungen konfiguriert
     'time.hoursAgo': 'hace {count} h',
     'time.daysAgo': 'hace {count} d',
     'meta.description': 'Control de código fuente — cambios, ramas, historial, stash y remotos.',
-    readme: `# Git (control de código fuente)
-
-Extensión IDE integrada para Git: cambios, staging, commit, ramas, remotos, gráfico de historial, stash, cherry-pick y blame.
-
-Requiere el IDE de escritorio (\`git\` en el PATH o configurado en los ajustes).
-`,
     'views.sidebar': 'Control de código fuente',
     'views.history': 'Historial de Git',
     'editors.diff': 'Diff de Git',
@@ -762,12 +732,6 @@ Requiere el IDE de escritorio (\`git\` en el PATH o configurado en los ajustes).
     'time.daysAgo': '{count} g fa',
     'meta.description':
       'Controllo del codice sorgente — modifiche, branch, cronologia, stash e remote.',
-    readme: `# Git (controllo del codice sorgente)
-
-Estensione IDE integrata per Git: modifiche, stage, commit, branch, remote, grafo della cronologia, stash, cherry-pick e blame.
-
-Richiede l’IDE desktop (\`git\` nel PATH o configurato tramite impostazioni).
-`,
     'views.sidebar': 'Controllo del codice sorgente',
     'views.history': 'Cronologia Git',
     'editors.diff': 'Diff Git',

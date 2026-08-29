@@ -3,19 +3,6 @@ import { defineExtensionMessages } from '@4d/ide-extension-api'
 const en = {
   'meta.displayName': 'IDE Preferences',
   'meta.description': 'Settings UI and tooling preferences for the 4D IDE.',
-  readme: `# IDE Preferences
-
-Application settings UI for the 4D IDE (editor behavior, output verbosity, Extensions view).
-
-## Features
-
-- Full-width Settings panel (activity bar → Settings)
-- General preferences (dirty-tab confirm, reopen last project, file associations)
-- Output verbosity across extensions
-- Extensions activity-bar view (Extension Manager)
-
-Language-server / tool4d settings live in the **4D Language Server** extension (\`4d.lsp\`), not here.
-`,
   'views.settings': 'Settings',
   'views.extensions': 'Extensions',
   'commands.category': 'Preferences',
@@ -32,19 +19,6 @@ export const preferencesMessages = defineExtensionMessages(en, {
   fr: {
     'meta.displayName': 'Préférences de l’IDE',
     'meta.description': 'Interface des réglages et préférences d’outils de l’IDE 4D.',
-    readme: `# Préférences de l’IDE
-
-Interface des réglages de l’IDE 4D (comportement de l’éditeur, verbosité de sortie, vue Extensions).
-
-## Fonctionnalités
-
-- Panneau Réglages pleine largeur (barre d’activités → Réglages)
-- Préférences générales (confirmation des onglets modifiés, réouverture du dernier projet, associations de fichiers)
-- Verbosité de sortie des extensions
-- Vue Extensions dans la barre d’activités (gestionnaire d’extensions)
-
-Les réglages du serveur de langage / tool4d se trouvent dans l’extension **Serveur de langage 4D** (\`4d.lsp\`).
-`,
     'views.settings': 'Réglages',
     'views.extensions': 'Extensions',
     'commands.category': 'Préférences',
@@ -58,19 +32,6 @@ Les réglages du serveur de langage / tool4d se trouvent dans l’extension **Se
   nl: {
     'meta.displayName': 'IDE-voorkeuren',
     'meta.description': 'Instellingen-UI en toolvoorkeuren voor de 4D-IDE.',
-    readme: `# IDE-voorkeuren
-
-Toepassingsinstellingen voor de 4D-IDE (editorgedrag, uitvoeruitgebreidheid, Extensies-weergave).
-
-## Functies
-
-- Instellingenpaneel over de volle breedte (activiteitenbalk → Instellingen)
-- Algemene voorkeuren
-- Uitvoeruitgebreidheid van extensies
-- Extensies-weergave in de activiteitenbalk
-
-Language-server- / tool4d-instellingen staan in de extensie **4D-taalserver** (\`4d.lsp\`).
-`,
     'views.settings': 'Instellingen',
     'views.extensions': 'Extensies',
     'commands.category': 'Voorkeuren',
@@ -84,19 +45,6 @@ Language-server- / tool4d-instellingen staan in de extensie **4D-taalserver** (\
   de: {
     'meta.displayName': 'IDE-Einstellungen',
     'meta.description': 'Einstellungsoberfläche und Werkzeugpräferenzen der 4D-IDE.',
-    readme: `# IDE-Einstellungen
-
-Anwendungseinstellungen der 4D-IDE (Editorverhalten, Ausgabeausführlichkeit, Erweiterungsansicht).
-
-## Funktionen
-
-- Einstellungsbereich über die volle Breite (Aktivitätsleiste → Einstellungen)
-- Allgemeine Einstellungen
-- Ausgabeausführlichkeit der Erweiterungen
-- Erweiterungsansicht in der Aktivitätsleiste
-
-Language-Server- / tool4d-Einstellungen befinden sich in der Erweiterung **4D-Sprachserver** (\`4d.lsp\`).
-`,
     'views.settings': 'Einstellungen',
     'views.extensions': 'Erweiterungen',
     'commands.category': 'Einstellungen',
@@ -110,19 +58,6 @@ Language-Server- / tool4d-Einstellungen befinden sich in der Erweiterung **4D-Sp
   es: {
     'meta.displayName': 'Preferencias del IDE',
     'meta.description': 'Interfaz de ajustes y preferencias de herramientas del IDE 4D.',
-    readme: `# Preferencias del IDE
-
-Ajustes de la aplicación del IDE 4D (comportamiento del editor, verbosidad de salida, vista Extensiones).
-
-## Características
-
-- Panel de ajustes a ancho completo (barra de actividades → Ajustes)
-- Preferencias generales
-- Verbosidad de salida de las extensiones
-- Vista Extensiones en la barra de actividades
-
-Los ajustes del servidor de lenguaje / tool4d están en la extensión **Servidor de lenguaje 4D** (\`4d.lsp\`).
-`,
     'views.settings': 'Ajustes',
     'views.extensions': 'Extensiones',
     'commands.category': 'Preferencias',
@@ -136,19 +71,6 @@ Los ajustes del servidor de lenguaje / tool4d están en la extensión **Servidor
   it: {
     'meta.displayName': 'Preferenze IDE',
     'meta.description': 'UI delle impostazioni e preferenze degli strumenti dell’IDE 4D.',
-    readme: `# Preferenze IDE
-
-Impostazioni dell’applicazione dell’IDE 4D (comportamento dell’editor, verbosità di output, vista Estensioni).
-
-## Funzionalità
-
-- Pannello Impostazioni a tutta larghezza (barra delle attività → Impostazioni)
-- Preferenze generali
-- Verbosità di output delle estensioni
-- Vista Estensioni nella barra delle attività
-
-Le impostazioni del language server / tool4d sono nell’estensione **Language server 4D** (\`4d.lsp\`).
-`,
     'views.settings': 'Impostazioni',
     'views.extensions': 'Estensioni',
     'commands.category': 'Preferenze',

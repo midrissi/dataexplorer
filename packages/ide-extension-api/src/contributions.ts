@@ -45,7 +45,7 @@ export interface ExtensionManifest {
    */
   main?: string
   /**
-   * Optional per-locale strings for this extension’s assets: display name, README,
+   * Optional per-locale strings for this extension’s assets: display name,
    * view/command/settings titles, configuration descriptions, and in-extension UI.
    * Contribution fields may be keys into this catalog; missing keys keep the literal.
    */

@@ -75,6 +75,7 @@ export { DisposableStore, toDisposable } from './disposable'
 export type { LanguageServerContribution } from './lsp'
 export {
   defineExtensionMessages,
+  defineExtensionReadme,
   EXTENSION_LOCALES,
   isExtensionLocale,
   readmeLocalesFromFiles,

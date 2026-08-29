@@ -3,22 +3,6 @@ import { defineExtensionMessages } from '@4d/ide-extension-api'
 const en = {
   'meta.displayName': 'AI Assistant',
   'meta.description': 'Sidebar chat for code generation and patch suggestions.',
-  readme: `# AI Assistant
-
-Sidebar chat for code generation and patch suggestions in the 4D IDE.
-
-## Features
-
-- AI chat view in the activity bar
-- Optional catalog context in prompts
-- Commands to generate code and apply patches
-
-## Settings
-
-**Settings → AI Assistant** — enable the feature and catalog context.
-
-Browser / desktop stubs may return placeholder replies until a backend is configured.
-`,
   'views.sidebar': 'AI',
   'commands.category': 'AI',
   'commands.generate': 'Generate Code',
@@ -36,22 +20,6 @@ export const aiMessages = defineExtensionMessages(en, {
   fr: {
     'meta.displayName': 'Assistant IA',
     'meta.description': 'Chat latéral pour la génération de code et les suggestions de correctifs.',
-    readme: `# Assistant IA
-
-Chat latéral pour générer du code et proposer des correctifs dans l’IDE 4D.
-
-## Fonctionnalités
-
-- Vue de chat IA dans la barre d’activités
-- Contexte catalogue optionnel dans les invites
-- Commandes pour générer du code et appliquer des correctifs
-
-## Réglages
-
-**Réglages → Assistant IA** — activer la fonction et le contexte catalogue.
-
-Les stubs navigateur / bureau peuvent renvoyer des réponses factices tant qu’un backend n’est pas configuré.
-`,
     'views.sidebar': 'IA',
     'commands.generate': 'Générer du code',
     'commands.applyPatch': 'Appliquer le correctif IA',
@@ -67,22 +35,6 @@ Les stubs navigateur / bureau peuvent renvoyer des réponses factices tant qu’
   nl: {
     'meta.displayName': 'AI-assistent',
     'meta.description': 'Zijbalkchat voor codegeneratie en patchesuggesties.',
-    readme: `# AI-assistent
-
-Zijbalkchat voor codegeneratie en patchesuggesties in de 4D-IDE.
-
-## Functies
-
-- AI-chatweergave in de activiteitenbalk
-- Optionele cataloguscontext in prompts
-- Opdrachten om code te genereren en patches toe te passen
-
-## Instellingen
-
-**Instellingen → AI-assistent** — schakel de functie en cataloguscontext in.
-
-Browser- / desktopstubs kunnen tijdelijke antwoorden teruggeven totdat een backend is geconfigureerd.
-`,
     'views.sidebar': 'AI',
     'commands.generate': 'Code genereren',
     'commands.applyPatch': 'AI-patch toepassen',
@@ -98,22 +50,6 @@ Browser- / desktopstubs kunnen tijdelijke antwoorden teruggeven totdat een backe
   de: {
     'meta.displayName': 'KI-Assistent',
     'meta.description': 'Seitenleisten-Chat für Codegenerierung und Patch-Vorschläge.',
-    readme: `# KI-Assistent
-
-Seitenleisten-Chat für Codegenerierung und Patch-Vorschläge in der 4D-IDE.
-
-## Funktionen
-
-- KI-Chat in der Aktivitätsleiste
-- Optionaler Katalogkontext in Prompts
-- Befehle zum Generieren von Code und Anwenden von Patches
-
-## Einstellungen
-
-**Einstellungen → KI-Assistent** — Funktion und Katalogkontext aktivieren.
-
-Browser-/Desktop-Stubs können Platzhalterantworten liefern, bis ein Backend konfiguriert ist.
-`,
     'views.sidebar': 'KI',
     'commands.generate': 'Code generieren',
     'commands.applyPatch': 'KI-Patch anwenden',
@@ -129,22 +65,6 @@ Browser-/Desktop-Stubs können Platzhalterantworten liefern, bis ein Backend kon
   es: {
     'meta.displayName': 'Asistente de IA',
     'meta.description': 'Chat lateral para generación de código y sugerencias de parches.',
-    readme: `# Asistente de IA
-
-Chat lateral para generar código y sugerir parches en el IDE 4D.
-
-## Características
-
-- Vista de chat de IA en la barra de actividades
-- Contexto de catálogo opcional en las indicaciones
-- Comandos para generar código y aplicar parches
-
-## Ajustes
-
-**Ajustes → Asistente de IA** — active la función y el contexto de catálogo.
-
-Los stubs de navegador / escritorio pueden devolver respuestas de marcador hasta que se configure un backend.
-`,
     'views.sidebar': 'IA',
     'commands.generate': 'Generar código',
     'commands.applyPatch': 'Aplicar parche de IA',
@@ -160,22 +80,6 @@ Los stubs de navegador / escritorio pueden devolver respuestas de marcador hasta
   it: {
     'meta.displayName': 'Assistente IA',
     'meta.description': 'Chat laterale per generazione di codice e suggerimenti di patch.',
-    readme: `# Assistente IA
-
-Chat laterale per generazione di codice e suggerimenti di patch nell’IDE 4D.
-
-## Funzionalità
-
-- Vista chat IA nella barra delle attività
-- Contesto catalogo opzionale nei prompt
-- Comandi per generare codice e applicare patch
-
-## Impostazioni
-
-**Impostazioni → Assistente IA** — attiva la funzione e il contesto catalogo.
-
-Gli stub browser / desktop possono restituire risposte segnaposto finché non è configurato un backend.
-`,
     'views.sidebar': 'IA',
     'commands.generate': 'Genera codice',
     'commands.applyPatch': 'Applica patch IA',
