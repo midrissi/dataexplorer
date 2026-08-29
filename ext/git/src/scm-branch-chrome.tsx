@@ -1,5 +1,4 @@
 import {
-  Badge,
   Button,
   cn,
   DropdownMenu,
@@ -68,30 +67,40 @@ export function ScmBranchHeader({
       >
         <GitBranch className="size-3.5 shrink-0 text-primary" aria-hidden />
         <span className="min-w-0 truncate font-semibold">{branchLabel}</span>
-        {(ahead > 0 || behind > 0) && (
-          <span className="ml-auto flex shrink-0 items-center gap-1">
-            {behind > 0 ? (
-              <Badge
-                variant="muted"
-                className="gap-0.5 px-1 py-0 font-mono text-[10px] tabular-nums"
-              >
-                <ArrowDown className="size-2.5" aria-hidden />
-                {behind}
-              </Badge>
-            ) : null}
-            {ahead > 0 ? (
-              <Badge
-                variant="muted"
-                className="gap-0.5 px-1 py-0 font-mono text-[10px] tabular-nums"
-              >
-                <ArrowUp className="size-2.5" aria-hidden />
-                {ahead}
-              </Badge>
-            ) : null}
-          </span>
-        )}
         <ChevronDown className="size-3 shrink-0 text-muted-foreground" aria-hidden />
       </button>
+
+      {ahead > 0 || behind > 0 ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="h-7 gap-1 px-1.5 font-mono text-[10px] tabular-nums"
+          disabled={busy}
+          title={[
+            behind > 0 ? `${behind} to pull` : null,
+            ahead > 0 ? `${ahead} to push` : null,
+            'Click to sync',
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+          aria-label={`Sync changes. ${behind} behind, ${ahead} ahead`}
+          onClick={onSync}
+        >
+          {behind > 0 ? (
+            <span className="inline-flex items-center gap-0.5">
+              <ArrowDown className="size-2.5" aria-hidden />
+              {behind}
+            </span>
+          ) : null}
+          {ahead > 0 ? (
+            <span className="inline-flex items-center gap-0.5">
+              <ArrowUp className="size-2.5" aria-hidden />
+              {ahead}
+            </span>
+          ) : null}
+        </Button>
+      ) : null}
 
       <Button
         type="button"
@@ -129,7 +138,9 @@ export function ScmBranchHeader({
           <DropdownMenuItem onClick={onPush}>
             <CloudUpload className="size-3.5" aria-hidden /> Push
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={onSync}>Sync</DropdownMenuItem>
+          <DropdownMenuItem onClick={onSync}>
+            <ArrowDownUp className="size-3.5" aria-hidden /> Sync
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={onStash}>Stash</DropdownMenuItem>
           <DropdownMenuItem onClick={onPopStash}>Pop Stash</DropdownMenuItem>

@@ -22,7 +22,11 @@ export function GitHistoryPanel(_props: ViewPaneProps) {
   return <GitHistoryPanelBody service={service} />
 }
 
-function GitHistoryPanelBody({ service }: { service: NonNullable<ReturnType<typeof tryGetGitService>> }) {
+function GitHistoryPanelBody({
+  service,
+}: {
+  service: NonNullable<ReturnType<typeof tryGetGitService>>
+}) {
   const [commits, setCommits] = useState<GitCommitEntry[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [files, setFiles] = useState<GitCommitFile[]>([])
