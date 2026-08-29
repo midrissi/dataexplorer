@@ -7,6 +7,7 @@ export type ExplorerMenuContext = {
 
 export type ResolvedMenuCommand = {
   commandId: string
+  extensionId: string
   title: string
   category?: string
   group: string
@@ -76,6 +77,7 @@ export function listExplorerContextMenuCommands(
       if (!meta) continue
       items.push({
         commandId: entry.command,
+        extensionId: manifest.id,
         title: meta.title,
         category: meta.category,
         group: entry.group ?? 'navigation',

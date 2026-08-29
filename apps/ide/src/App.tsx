@@ -23,7 +23,7 @@ export function IdeApp() {
   const [bootstrapped, setBootstrapped] = useState(false)
   const isRestoringSession = useWorkbenchStore((s) => s.isRestoringSession)
   const [lspRegistry, setLspRegistry] = useState<IdeServices['lspRegistry'] | undefined>()
-  const [_servicesEpoch, setServicesEpoch] = useState(0)
+  const [servicesEpoch, setServicesEpoch] = useState(0)
   const [documentsRevision, setDocumentsRevision] = useState(0)
   const tabs = useWorkbenchStore((s) => s.tabs)
 
@@ -34,16 +34,11 @@ export function IdeApp() {
   const openProjectByPath = useCallback(
     async (path: string) => {
       const services = servicesRef.current
-      if (!services) return
-      try {
-        await services.workspace.openProject(path)
-        bumpDocuments()
-      } catch (error) {
-        useWorkbenchStore.getState().setToast({
-          type: 'error',
-          message: error instanceof Error ? error.message : String(error),
-        })
+      if (!services) {
+        throw new Error('IDE services are not ready yet')
       }
+      await services.workspace.openProject(path)
+      bumpDocuments()
     },
     [bumpDocuments]
   )
@@ -53,7 +48,10 @@ export function IdeApp() {
     const host = new ExtensionHost(bridge, loadBuiltInExtensions())
     hostRef.current = host
     void host.start().then((services) => {
-      if (cancelled) return
+      if (cancelled) {
+        host.dispose()
+        return
+      }
       servicesRef.current = services
       setLspRegistry(services.lspRegistry)
       setServicesEpoch((epoch) => epoch + 1)
@@ -72,31 +70,68 @@ export function IdeApp() {
       cancelled = true
       cleanup()
       host.dispose()
-      servicesRef.current = null
+      if (hostRef.current === host) {
+        hostRef.current = null
+        servicesRef.current = null
+      }
     }
   }, [bridge, bumpDocuments])
 
   useEffect(() => {
-    if (!hostReady || !servicesRef.current) return
+    if (!hostReady || servicesEpoch === 0) return
+    const services = servicesRef.current
+    if (!services) return
+
     let cancelled = false
     let unlistenOpened: (() => void) | undefined
+    setBootstrapped(false)
 
     const openFromOsPaths = async (paths: string[]) => {
       const projectPath = paths.find((path) => /\.4dproject$/i.test(path))
       if (!projectPath || cancelled) return false
-      await openProjectByPath(projectPath)
-      return true
+      try {
+        await services.workspace.openProject(projectPath)
+        bumpDocuments()
+        return useWorkbenchStore.getState().project != null
+      } catch (error) {
+        console.warn('[ide] failed to open project from OS:', error)
+        return false
+      }
+    }
+
+    const openLastRecentProject = async () => {
+      const reopenLast = configurationStore.get<boolean>('4d.preferences.reopenLastProject') ?? true
+      if (!reopenLast) return false
+
+      const last = getLastRecentProject()
+      if (!last) return false
+
+      // Retry exists once — Tauri FS can briefly fail during early startup.
+      let exists = await bridge.exists(last.projectFilePath).catch(() => false)
+      if (!exists) {
+        await new Promise((resolve) => setTimeout(resolve, 50))
+        if (cancelled) return false
+        exists = await bridge.exists(last.projectFilePath).catch(() => false)
+      }
+      if (!exists || cancelled) return false
+
+      try {
+        await services.workspace.openProject(last.projectFilePath)
+        bumpDocuments()
+        return useWorkbenchStore.getState().project != null
+      } catch (error) {
+        console.warn('[ide] failed to reopen last project:', error)
+        return false
+      }
     }
 
     void (async () => {
-      const services = servicesRef.current
-      if (!services) return
-
       try {
         let openedFromOs = false
         try {
           const { invoke } = await import('@tauri-apps/api/core')
           const pending = await invoke<string[]>('take_opened_project_paths')
+          if (cancelled) return
           openedFromOs = await openFromOsPaths(pending)
         } catch {
           // Web / non-Tauri shell — ignore
@@ -106,22 +141,21 @@ export function IdeApp() {
           const { project, tabs: openTabs } = useWorkbenchStore.getState()
 
           if (project) {
+            // Store still has a project (e.g. Strict Mode remount) — rebind to this host.
             for (const tab of openTabs) {
               await services.documentManager.open(tab.uri, { languageId: tab.languageId })
             }
             if (!cancelled) bumpDocuments()
-            await services.workspace.openProject(project.projectFilePath)
-            if (!cancelled) bumpDocuments()
-          } else {
-            const reopenLast =
-              configurationStore.get<boolean>('4d.preferences.reopenLastProject') ?? true
-            if (reopenLast) {
-              const last = getLastRecentProject()
-              if (last && (await bridge.exists(last.projectFilePath))) {
-                await services.workspace.openProject(last.projectFilePath)
-                if (!cancelled) bumpDocuments()
-              }
+            try {
+              await services.workspace.openProject(project.projectFilePath)
+              if (!cancelled) bumpDocuments()
+            } catch (error) {
+              console.warn('[ide] failed to rebind open project:', error)
+              useWorkbenchStore.getState().setProject(null)
+              if (!cancelled) await openLastRecentProject()
             }
+          } else {
+            await openLastRecentProject()
           }
         }
 
@@ -142,7 +176,7 @@ export function IdeApp() {
       cancelled = true
       unlistenOpened?.()
     }
-  }, [hostReady, bridge, bumpDocuments, openProjectByPath])
+  }, [hostReady, servicesEpoch, bridge, bumpDocuments])
 
   useEffect(() => {
     const services = servicesRef.current
@@ -323,7 +357,14 @@ export function IdeApp() {
         ) : (
           <IdeWorkbench
             onOpenProject={() => void openProject()}
-            onOpenProjectPath={(path) => void openProjectByPath(path)}
+            onOpenProjectPath={(path) => {
+              void openProjectByPath(path).catch((error) => {
+                useWorkbenchStore.getState().setToast({
+                  type: 'error',
+                  message: error instanceof Error ? error.message : String(error),
+                })
+              })
+            }}
             onSaveAll={() => void onSaveAll()}
             appVersion={__APP_VERSION__}
             getDocument={getDocument}

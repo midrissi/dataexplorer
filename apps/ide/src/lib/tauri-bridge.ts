@@ -72,6 +72,10 @@ export function createTauriBridge(): NativeBridge & {
       const { openUrl } = await import('@tauri-apps/plugin-opener')
       await openUrl(url)
     },
+    revealInFileManager: async (path) => {
+      const { revealItemInDir } = await import('@tauri-apps/plugin-opener')
+      await revealItemInDir(path)
+    },
     exists: (path) => fs.exists(path),
     listDir: (path) => fs.listDir(path),
     mkdir: (path, options) => fs.mkdir(path, options),
@@ -223,6 +227,9 @@ function createWebFallbackBridge(fs: FsAdapter): NativeBridge & {
     getFileUrl: async () => null,
     openExternalUrl: async (url) => {
       window.open(url, '_blank', 'noopener,noreferrer')
+    },
+    revealInFileManager: async () => {
+      throw new Error('Reveal in file manager requires the desktop IDE')
     },
     exists: (path) => fs.exists(path),
     listDir: (path) => fs.listDir(path),

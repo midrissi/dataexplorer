@@ -20,6 +20,8 @@ export interface NativeBridge {
   getFileUrl(path: string): Promise<string | null>
   /** Open http(s)/mailto URL in the system default browser. */
   openExternalUrl(url: string): Promise<void>
+  /** Reveal a local path in the OS file manager (Finder / Explorer / Files). */
+  revealInFileManager(path: string): Promise<void>
   exists(path: string): Promise<boolean>
   listDir(path: string): Promise<Array<{ name: string; kind: 'file' | 'directory' }>>
   mkdir(path: string, options?: { recursive?: boolean }): Promise<void>

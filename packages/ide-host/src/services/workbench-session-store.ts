@@ -251,19 +251,37 @@ export async function restoreProjectSession(
       ? snapshot.activeTabPath
       : (restoredTabs.at(-1)?.uri.path ?? null)
 
-  const sidebarViews = options.store.getState().sidebarViews
+  const state = options.store.getState()
+  const contributedSidebarIds = new Set(
+    state.manifests.flatMap(
+      (manifest) => manifest.contributes.views?.sidebar?.map((v) => v.id) ?? []
+    )
+  )
+  const contributedSettingsIds = new Set(
+    state.manifests.flatMap((manifest) => manifest.contributes.settings?.map((s) => s.id) ?? [])
+  )
+
+  // Prefer contributed view ids: settings/extensions are workbench-hosted and never
+  // appear in `sidebarViews` (only explorer-style providers register React views).
   const activeSidebarView =
-    snapshot.activeSidebarView && sidebarViews.has(snapshot.activeSidebarView)
+    snapshot.activeSidebarView &&
+    (state.sidebarViews.has(snapshot.activeSidebarView) ||
+      contributedSidebarIds.has(snapshot.activeSidebarView))
       ? snapshot.activeSidebarView
-      : (sidebarViews.keys().next().value ?? null)
+      : (contributedSidebarIds.values().next().value ??
+        state.sidebarViews.keys().next().value ??
+        null)
 
-  const settingsSections = options.store.getState().settingsSections
   const activeSettingsSection =
-    snapshot.activeSettingsSection && settingsSections.has(snapshot.activeSettingsSection)
+    snapshot.activeSettingsSection &&
+    (state.settingsSections.has(snapshot.activeSettingsSection) ||
+      contributedSettingsIds.has(snapshot.activeSettingsSection))
       ? snapshot.activeSettingsSection
-      : (settingsSections.keys().next().value ?? null)
+      : (contributedSettingsIds.values().next().value ??
+        state.settingsSections.keys().next().value ??
+        null)
 
-  const panelViews = options.store.getState().panelViews
+  const panelViews = state.panelViews
   const activePanel =
     snapshot.activePanel && panelViews.has(snapshot.activePanel) ? snapshot.activePanel : null
   const panelVisible = snapshot.panelVisible && activePanel !== null
@@ -285,6 +303,23 @@ export async function restoreProjectSession(
 }
 
 let persistTimer: ReturnType<typeof setTimeout> | null = null
+let flushPendingSession: (() => void) | null = null
+
+/** Flush any debounced session write (e.g. before IDE reload). */
+export function flushPendingProjectSession(): void {
+  flushPendingSession?.()
+}
+
+export function flushProjectSessionPersist(
+  store: WorkbenchStore,
+  documentManager: DocumentManager
+): void {
+  if (persistTimer) {
+    clearTimeout(persistTimer)
+    persistTimer = null
+  }
+  persistCurrentProjectSession(store, documentManager)
+}
 
 export function scheduleProjectSessionPersist(
   store: WorkbenchStore,
@@ -301,6 +336,8 @@ export function startProjectSessionPersistence(
   store: WorkbenchStore,
   documentManager: DocumentManager
 ): () => void {
+  flushPendingSession = () => flushProjectSessionPersist(store, documentManager)
+
   const unsubscribe = store.subscribe(() => {
     if (store.getState().project) scheduleProjectSessionPersist(store, documentManager)
   })
@@ -309,17 +346,17 @@ export function startProjectSessionPersistence(
     if (store.getState().project) scheduleProjectSessionPersist(store, documentManager)
   })
 
-  const flush = () => persistCurrentProjectSession(store, documentManager)
+  const flush = () => flushProjectSessionPersist(store, documentManager)
   window.addEventListener('beforeunload', flush)
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') flush()
   })
 
   return () => {
+    flushPendingSession = null
     unsubscribe()
     unsubscribeDocuments.dispose()
     window.removeEventListener('beforeunload', flush)
-    if (persistTimer) clearTimeout(persistTimer)
     flush()
   }
 }
