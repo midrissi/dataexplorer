@@ -1,5 +1,19 @@
-import type { ExtensionManifest } from '@4d/ide-extension-api'
+import { defineExtensionReadme, type ExtensionManifest } from '@4d/ide-extension-api'
+import readmeDe from '../README.de.md?raw'
+import readmeEs from '../README.es.md?raw'
+import readmeFr from '../README.fr.md?raw'
+import readmeIt from '../README.it.md?raw'
+import readme from '../README.md?raw'
+import readmeNl from '../README.nl.md?raw'
 import { gitMessages } from './messages'
+
+const docs = defineExtensionReadme(readme, {
+  de: readmeDe,
+  es: readmeEs,
+  fr: readmeFr,
+  it: readmeIt,
+  nl: readmeNl,
+})
 
 export const EXT_ID = '4d.git'
 export const DIFF_EDITOR_ID = '4d.git.diff'
@@ -16,6 +30,7 @@ export const contributes: ExtensionManifest = {
   version: '0.1.0',
   publisher: '4D',
   icon: 'git-branch',
+  ...docs,
   messages: gitMessages,
   contributes: {
     views: {

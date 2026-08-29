@@ -34,6 +34,7 @@ my-ext/
   src/runtime.tsx      # export activate / deactivate
   src/manifest.ts      # or 4dext.json with contributes
   README.md
+  README.fr.md         # optional localized README (also de, es, it, nl)
   CHANGELOG.md
 ```
 

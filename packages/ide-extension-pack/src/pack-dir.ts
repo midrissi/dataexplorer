@@ -328,6 +328,7 @@ export async function prepareExtensionDir(
  * my-ext/
  *   4dext.json | extension.json | package.json   # manifest
  *   README.md                                    # → readme
+ *   README.fr.md                                 # → readmeLocales.fr (also de, es, it, nl)
  *   CHANGELOG.md, …                              # → files
  * ```
  *

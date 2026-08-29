@@ -30,6 +30,21 @@ export function defineExtensionMessages(
   return catalog
 }
 
+/** English README plus optional `README.<locale>.md` bodies for the Extension Manager. */
+export function defineExtensionReadme(
+  readme: string,
+  locales?: Partial<Record<Exclude<ExtensionLocale, 'en'>, string>>
+): { readme: string; readmeLocales?: Partial<Record<ExtensionLocale, string>> } {
+  if (!locales) return { readme }
+  const readmeLocales: Partial<Record<ExtensionLocale, string>> = {}
+  for (const [locale, body] of Object.entries(locales) as Array<
+    [Exclude<ExtensionLocale, 'en'>, string | undefined]
+  >) {
+    if (body?.trim()) readmeLocales[locale] = body
+  }
+  return Object.keys(readmeLocales).length > 0 ? { readme, readmeLocales } : { readme }
+}
+
 /** Collect `README.<locale>.md` (any folder) from a packed `files` map. */
 export function readmeLocalesFromFiles(
   files: Record<string, string> | undefined
