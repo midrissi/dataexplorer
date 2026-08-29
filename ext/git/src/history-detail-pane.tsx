@@ -1,13 +1,16 @@
 import { cn, ScrollArea } from '@4d/ui'
 import { Files, GitCommitHorizontal } from 'lucide-react'
-import type { GitCommitEntry, GitCommitFile } from './git-types'
+import type { GitCommitEntry, GitCommitFile, GitCommitStats } from './git-types'
 import { HistoryDetailActions } from './history-detail-actions'
 import { HistoryDetailFileRow } from './history-detail-file-row'
 import { HistoryDetailHeader } from './history-detail-header'
+import type { ScmCommitLink } from './scm-remote-url'
 
 export function HistoryDetailPane({
   commit,
   files,
+  stats,
+  scmLinks,
   busy,
   onCheckout,
   onCherryPick,
@@ -16,6 +19,8 @@ export function HistoryDetailPane({
 }: {
   commit: GitCommitEntry | null
   files: GitCommitFile[]
+  stats: GitCommitStats | null
+  scmLinks: ScmCommitLink[]
   busy: boolean
   onCheckout: () => void
   onCherryPick: () => void
@@ -50,7 +55,12 @@ export function HistoryDetailPane({
       className="fade-in-0 slide-in-from-right-1 flex h-full min-h-0 animate-in flex-col duration-200"
     >
       <div className="shrink-0 space-y-3 border-border border-b p-3">
-        <HistoryDetailHeader commit={commit} />
+        <HistoryDetailHeader
+          commit={commit}
+          stats={stats}
+          fileCount={files.length}
+          scmLinks={scmLinks}
+        />
         <HistoryDetailActions
           busy={busy}
           onCheckout={onCheckout}

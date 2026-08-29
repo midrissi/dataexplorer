@@ -1,9 +1,10 @@
 import type { ViewPaneProps } from '@4d/ide-extension-api'
+import { useWorkbenchStore } from '@4d/ide-host'
 import { Alert, AlertDescription, ScrollArea, useConfirm } from '@4d/ui'
 import { useEffect, useState } from 'react'
 import { getGitService, reportGitError } from './git-runtime'
 import type { GitStatusSnapshot } from './git-types'
-import { ScmBranchHeader, ScmBranchPicker, ScmCreateBranchRow } from './scm-branch-chrome'
+import { ScmBranchHeader, ScmCreateBranchRow } from './scm-branch-chrome'
 import { ScmChangeRow } from './scm-change-row'
 import { ScmChangeSection, ScmSectionAction } from './scm-change-section'
 import { ScmCommitBox } from './scm-commit-box'
@@ -16,8 +17,6 @@ export function GitScmView(_props: ViewPaneProps) {
   const [busy, setBusy] = useState(false)
   const [branchName, setBranchName] = useState('')
   const [showBranchCreate, setShowBranchCreate] = useState(false)
-  const [branches, setBranches] = useState<Awaited<ReturnType<typeof service.listBranches>>>([])
-  const [showBranches, setShowBranches] = useState(false)
   const { confirm, ConfirmDialog } = useConfirm()
 
   useEffect(() => {
@@ -55,16 +54,6 @@ export function GitScmView(_props: ViewPaneProps) {
     await run(() => service.discard([path]))
   }
 
-  const loadBranches = async () => {
-    if (showBranches) {
-      setShowBranches(false)
-      return
-    }
-    const list = await service.listBranches()
-    setBranches(list)
-    setShowBranches(true)
-  }
-
   if (status.error && !status.repoRoot) {
     return (
       <div className="h-full">
@@ -94,7 +83,9 @@ export function GitScmView(_props: ViewPaneProps) {
         behind={status.behind}
         busy={busy}
         onRefresh={() => void run(() => service.refresh().then(() => undefined))}
-        onToggleBranches={() => void loadBranches()}
+        onToggleBranches={() => {
+          void useWorkbenchStore.getState().executeCommand('4d.git.checkout')
+        }}
         onFetch={() => void run(() => service.fetch())}
         onPull={() => void run(() => service.pull())}
         onPush={() => void run(() => service.push())}
@@ -104,20 +95,6 @@ export function GitScmView(_props: ViewPaneProps) {
         onCreateBranch={() => setShowBranchCreate(true)}
         onShowHistory={() => void window.dispatchEvent(new CustomEvent('ide-git-show-history'))}
       />
-
-      {showBranches ? (
-        <ScmBranchPicker
-          branches={branches}
-          busy={busy}
-          onClose={() => setShowBranches(false)}
-          onCheckout={(name) =>
-            void run(async () => {
-              await service.checkout(name)
-              setShowBranches(false)
-            })
-          }
-        />
-      ) : null}
 
       {showBranchCreate ? (
         <ScmCreateBranchRow

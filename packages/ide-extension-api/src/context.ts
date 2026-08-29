@@ -45,8 +45,33 @@ export interface ExtensionContext {
   configuration: ConfigurationService
   settings: SettingsService
   output: OutputService
+  /** Extension-local message catalog (`manifest.messages` + runtime register). */
+  i18n: ExtensionI18nService
   /** Host / desktop environment helpers (may be no-ops in the browser shell). */
   env: ExtensionEnv
+}
+
+export interface ExtensionI18nService {
+  /** Translate a key from this extension’s message catalog (falls back to `en`, then the key). */
+  t(key: string, params?: Record<string, string>): string
+  /** Merge additional messages (e.g. lazy-loaded locales). */
+  register(catalog: import('./contributions').ExtensionMessageCatalog): Disposable
+}
+
+/** One row in an extension-owned command-palette submode. */
+export interface PalettePickItem {
+  id: string
+  label: string
+  description?: string
+  /** Group header (e.g. Local / Remotes). */
+  group?: string
+  /** Lucide icon id (`check`, `git-branch`). */
+  icon?: string
+}
+
+export interface PaletteModeProvider {
+  provideItems(query: string): PalettePickItem[] | Promise<PalettePickItem[]>
+  accept(item: PalettePickItem): void | Promise<void>
 }
 
 export interface ProcessRunOptions {
@@ -77,6 +102,8 @@ export interface ExtensionEnv {
    * Returns null when unavailable (e.g. browser-only shell).
    */
   getFileUrl(path: string): Promise<string | null>
+  /** Open an http(s)/mailto link in the OS default browser. */
+  openExternalUrl(url: string): Promise<void>
 }
 
 export interface CommandsService {
@@ -115,6 +142,11 @@ export interface WindowService {
   showPanel(id: string): void
   /** Register explorer / tree file decorations (git status, etc.). */
   registerFileDecorationProvider(provider: FileDecorationProvider): Disposable
+  /**
+   * Bind a provider for a `contributes.paletteModes` id.
+   * Opens via `workbench.openPaletteMode` with that id.
+   */
+  registerPaletteMode(modeId: string, provider: PaletteModeProvider): Disposable
 }
 
 export type StatusBarAlignment = 'left' | 'right'

@@ -4,6 +4,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
   Tooltip,
   TooltipContent,
@@ -15,6 +16,7 @@ import {
   ChevronRight,
   MoreVertical,
   PanelBottom,
+  RefreshCw,
   Save,
   Settings,
   Sparkles,
@@ -156,6 +158,12 @@ export function TitleBar({
         <TitleBarIconButton label={t('workbench.ai')} onClick={() => setActiveSidebarView('4d.ai')}>
           <Sparkles className="size-3.5" />
         </TitleBarIconButton>
+        <TitleBarIconButton
+          label={`${t('workbench.reload')} (${isMac ? '⇧⌘R' : 'Ctrl+Shift+R'})`}
+          onClick={() => void reloadIde()}
+        >
+          <RefreshCw className="size-3.5" />
+        </TitleBarIconButton>
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <button
@@ -180,7 +188,9 @@ export function TitleBar({
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => void reloadIde()}>
+              <RefreshCw className="mr-2 size-3.5" />
               {t('workbench.reload')}
+              <DropdownMenuShortcut>{isMac ? '⇧⌘R' : 'Ctrl+Shift+R'}</DropdownMenuShortcut>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

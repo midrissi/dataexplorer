@@ -3,6 +3,7 @@ import type {
   EditorPaneProps,
   ExtensionManifest,
   OpenDocumentOptions,
+  PaletteModeProvider,
   ProjectInfo,
   SettingsSectionProps,
   StatusBarItem,
@@ -95,6 +96,8 @@ export interface WorkbenchState {
   /** Project-relative path highlighted after Reveal in Explorer. */
   explorerRevealedPath: string | null
   statusItems: Map<string, StatusBarItem>
+  /** Extension-owned command-palette submode providers (keyed by mode id). */
+  paletteModeProviders: Map<string, PaletteModeProvider>
   toast: { type: 'info' | 'error'; message: string } | null
   commandHandlers: Map<string, (...args: unknown[]) => unknown>
   documentListeners: Set<(event: DocumentChangeEvent) => void>
@@ -187,6 +190,8 @@ export interface WorkbenchActions {
   setActiveSettingsSection: (id: string | null) => void
   setStatusItem: (id: string, text: string, options?: StatusBarItemOptions) => void
   removeStatusItem: (id: string) => void
+  registerPaletteMode: (modeId: string, provider: PaletteModeProvider) => void
+  unregisterPaletteMode: (modeId: string) => void
   setToast: (toast: WorkbenchState['toast']) => void
   registerCommand: (id: string, handler: (...args: unknown[]) => unknown) => void
   unregisterCommand: (id: string) => void
@@ -288,6 +293,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   explorerExpandedPaths: [],
   explorerRevealedPath: null,
   statusItems: new Map(),
+  paletteModeProviders: new Map(),
   toast: null,
   commandHandlers: new Map(),
   documentListeners: new Set(),
@@ -1089,6 +1095,18 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     const statusItems = new Map(get().statusItems)
     statusItems.delete(id)
     set({ statusItems })
+  },
+
+  registerPaletteMode: (modeId, provider) => {
+    const paletteModeProviders = new Map(get().paletteModeProviders)
+    paletteModeProviders.set(modeId, provider)
+    set({ paletteModeProviders })
+  },
+
+  unregisterPaletteMode: (modeId) => {
+    const paletteModeProviders = new Map(get().paletteModeProviders)
+    paletteModeProviders.delete(modeId)
+    set({ paletteModeProviders })
   },
 
   setToast: (toast) => set({ toast }),

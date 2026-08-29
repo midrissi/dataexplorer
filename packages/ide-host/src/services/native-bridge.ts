@@ -18,6 +18,8 @@ export interface NativeBridge {
   writeTextFile(path: string, content: string): Promise<void>
   /** Local file → WebView URL (`convertFileSrc`). Null when not supported. */
   getFileUrl(path: string): Promise<string | null>
+  /** Open http(s)/mailto URL in the system default browser. */
+  openExternalUrl(url: string): Promise<void>
   exists(path: string): Promise<boolean>
   listDir(path: string): Promise<Array<{ name: string; kind: 'file' | 'directory' }>>
   mkdir(path: string, options?: { recursive?: boolean }): Promise<void>

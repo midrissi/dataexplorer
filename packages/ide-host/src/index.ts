@@ -42,7 +42,6 @@ export {
 export { IdeNativeBridgeProvider, useNativeBridge } from './providers/native-bridge-context'
 export { IdeThemeProvider, useIdeTheme, useIdeThemeName } from './providers/theme-provider'
 export { configurationStore } from './services/configuration-store'
-export { createExtensionContext } from './services/create-extension-context'
 export { createIdeServices, type IdeServices } from './services/create-ide-services'
 export { reconcileOpenDocumentsWithDisk } from './services/document-disk-reconcile'
 export {
@@ -51,6 +50,11 @@ export {
   listLanguages,
   resolveEditor,
 } from './services/editor-registry'
+export {
+  registerExtensionMessages,
+  translateExtensionMessage,
+  unregisterExtensionMessages,
+} from './services/extension-i18n'
 export {
   clearUnpackedExtension,
   getUnpackedFolderPath,

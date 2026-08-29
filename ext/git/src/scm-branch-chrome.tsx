@@ -13,7 +13,6 @@ import {
   ArrowDown,
   ArrowDownUp,
   ArrowUp,
-  Check,
   ChevronDown,
   CloudDownload,
   CloudUpload,
@@ -23,7 +22,6 @@ import {
   MoreHorizontal,
   RefreshCw,
 } from 'lucide-react'
-import type { GitBranchInfo } from './git-types'
 
 export function ScmBranchHeader({
   branchLabel,
@@ -144,82 +142,6 @@ export function ScmBranchHeader({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-    </div>
-  )
-}
-
-export function ScmBranchPicker({
-  branches,
-  busy,
-  onCheckout,
-  onClose,
-}: {
-  branches: GitBranchInfo[]
-  busy: boolean
-  onCheckout: (name: string) => void
-  onClose: () => void
-}) {
-  const local = branches.filter((branch) => !branch.remote)
-  const remotes = branches.filter((branch) => branch.remote)
-
-  return (
-    <div className="max-h-48 shrink-0 overflow-auto border-border border-b bg-muted/25 p-1.5">
-      <div className="mb-1 flex items-center justify-between px-1.5">
-        <span className="font-semibold text-[10px] text-muted-foreground uppercase tracking-wider">
-          Local
-        </span>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-5 px-1 text-[10px]"
-          onClick={onClose}
-        >
-          Close
-        </Button>
-      </div>
-      {local.map((branch) => (
-        <button
-          key={branch.name}
-          type="button"
-          disabled={busy}
-          className={cn(
-            'flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[11px]',
-            'outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring',
-            branch.current && 'bg-primary/10 font-medium text-primary'
-          )}
-          onClick={() => onCheckout(branch.name)}
-        >
-          {branch.current ? (
-            <Check className="size-3 shrink-0" aria-hidden />
-          ) : (
-            <span className="size-3 shrink-0" aria-hidden />
-          )}
-          <span className="truncate">{branch.name}</span>
-        </button>
-      ))}
-      {remotes.length > 0 ? (
-        <>
-          <div className="mt-2 mb-1 px-1.5 font-semibold text-[10px] text-muted-foreground uppercase tracking-wider">
-            Remotes
-          </div>
-          {remotes.slice(0, 40).map((branch) => (
-            <button
-              key={branch.name}
-              type="button"
-              disabled={busy}
-              className={cn(
-                'flex w-full items-center gap-1.5 rounded-md px-2 py-1.5 text-left text-[11px]',
-                'outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring'
-              )}
-              onClick={() => onCheckout(branch.name)}
-            >
-              <span className="size-3 shrink-0" aria-hidden />
-              <span className="truncate">{branch.name}</span>
-            </button>
-          ))}
-        </>
-      ) : null}
     </div>
   )
 }

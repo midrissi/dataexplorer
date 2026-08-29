@@ -1,7 +1,10 @@
-import { ClickToCopy, cn } from '@4d/ui'
-import { GitCommitHorizontal } from 'lucide-react'
-import type { GitCommitEntry } from './git-types'
+import { useNativeBridge } from '@4d/ide-host'
+import { ClickToCopy, cn, Markdown } from '@4d/ui'
+import { ExternalLink, Files, GitCommitHorizontal, Minus, Plus } from 'lucide-react'
+import type { GitCommitEntry, GitCommitStats } from './git-types'
 import { formatCommitWhen } from './history-graph'
+import { ScmProviderIcon } from './scm-provider-icon'
+import type { ScmCommitLink } from './scm-remote-url'
 
 function authorInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -10,13 +13,70 @@ function authorInitials(name: string): string {
   return `${parts[0][0] ?? ''}${parts[parts.length - 1]?.[0] ?? ''}`.toUpperCase()
 }
 
-export function HistoryDetailHeader({ commit }: { commit: GitCommitEntry }) {
+function ScmRemoteRow({ link, showRemoteName }: { link: ScmCommitLink; showRemoteName: boolean }) {
+  const bridge = useNativeBridge()
+
+  const open = () => {
+    void (
+      bridge?.openExternalUrl(link.url) ??
+      Promise.resolve(window.open(link.url, '_blank', 'noopener,noreferrer'))
+    )
+  }
+
+  const title =
+    showRemoteName && link.remoteName
+      ? `${link.remoteName} · ${link.providerLabel}: ${link.repoLabel}`
+      : `${link.providerLabel}: ${link.repoLabel}`
+
+  return (
+    <button
+      type="button"
+      className={cn(
+        'group flex w-full min-w-0 items-center gap-2 rounded-md px-1.5 py-1 text-left text-[11px]',
+        'outline-none transition-colors hover:bg-muted/60',
+        'focus-visible:ring-2 focus-visible:ring-ring'
+      )}
+      title={title}
+      onClick={open}
+    >
+      <ScmProviderIcon provider={link.provider} className="size-3.5 shrink-0 text-foreground/80" />
+      <span className="min-w-0 flex-1 truncate">
+        {showRemoteName && link.remoteName ? (
+          <span className="text-muted-foreground">{link.remoteName} · </span>
+        ) : null}
+        <span className="font-medium text-foreground/90">{link.providerLabel}</span>
+        <span className="text-muted-foreground"> {link.repoLabel}</span>
+      </span>
+      <ExternalLink
+        className="size-3 shrink-0 text-muted-foreground opacity-60 transition-opacity group-hover:opacity-100"
+        aria-hidden
+      />
+    </button>
+  )
+}
+
+export function HistoryDetailHeader({
+  commit,
+  stats,
+  fileCount,
+  scmLinks,
+}: {
+  commit: GitCommitEntry
+  stats: GitCommitStats | null
+  fileCount: number
+  scmLinks: ScmCommitLink[]
+}) {
   const when = formatCommitWhen(commit.date)
   const absolute = (() => {
     const time = Date.parse(commit.date)
     if (Number.isNaN(time)) return commit.date
     return new Date(time).toLocaleString()
   })()
+
+  const changedFiles = stats?.filesChanged ?? fileCount
+  const showStats = stats != null || fileCount > 0
+  const showSummary = showStats || scmLinks.length > 0
+  const showRemoteNames = scmLinks.length > 1
 
   return (
     <div className="space-y-3">
@@ -68,14 +128,54 @@ export function HistoryDetailHeader({ commit }: { commit: GitCommitEntry }) {
         <div
           className={cn(
             'relative rounded-md border border-border/60 bg-muted/20',
-            'px-3 py-2.5 text-[11px] text-muted-foreground leading-relaxed'
+            'px-3 py-2.5 text-muted-foreground'
           )}
         >
           <div
             className="absolute top-2 bottom-2 left-0 w-0.5 rounded-full bg-border"
             aria-hidden
           />
-          <p className="whitespace-pre-wrap pl-2">{commit.body}</p>
+          <Markdown density="compact" className="pl-2">
+            {commit.body}
+          </Markdown>
+        </div>
+      ) : null}
+
+      {showSummary ? (
+        <div className="space-y-1.5">
+          {showStats ? (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1.5 text-[11px]">
+              {stats ? (
+                <span className="inline-flex items-center gap-2 font-mono tabular-nums">
+                  <span className="inline-flex items-center gap-0.5 text-success">
+                    <Plus className="size-3" aria-hidden />
+                    {stats.insertions}
+                  </span>
+                  <span className="inline-flex items-center gap-0.5 text-destructive">
+                    <Minus className="size-3" aria-hidden />
+                    {stats.deletions}
+                  </span>
+                </span>
+              ) : null}
+              <span className="inline-flex items-center gap-1 text-muted-foreground tabular-nums">
+                <Files className="size-3" aria-hidden />
+                {changedFiles} {changedFiles === 1 ? 'file' : 'files'}
+              </span>
+            </div>
+          ) : null}
+
+          {scmLinks.length > 0 ? (
+            <div
+              className={cn(
+                'flex flex-col gap-0.5',
+                showStats ? 'border-border/50 border-t pt-1.5' : null
+              )}
+            >
+              {scmLinks.map((link) => (
+                <ScmRemoteRow key={link.url} link={link} showRemoteName={showRemoteNames} />
+              ))}
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>

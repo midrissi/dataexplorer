@@ -69,6 +69,12 @@ export interface GitCommitFile {
   statusLetter: string
 }
 
+export interface GitCommitStats {
+  filesChanged: number
+  insertions: number
+  deletions: number
+}
+
 export interface GitStashEntry {
   index: number
   message: string

@@ -1,4 +1,4 @@
-import type { ProjectTreeNode } from '@4d/ide-extension-api'
+import type { PalettePickItem, ProjectTreeNode } from '@4d/ide-extension-api'
 import { cn, Dialog, DialogContent, DialogTitle } from '@4d/ui'
 import {
   Code2,
@@ -23,7 +23,9 @@ import {
 import { useIdeTranslation } from '../i18n/provider'
 import { dispatchEditorReveal, setPendingEditorReveal } from '../lib/pending-editor-reveal'
 import { listLanguages } from '../services/editor-registry'
+import { translateExtensionMessage } from '../services/extension-i18n'
 import { resolveConfiguredLanguageId } from '../services/language-bindings'
+import { resolveManifestIcon } from './extension-manager-icons'
 import { useWorkbenchStore } from './workbench-store'
 
 export interface PaletteCommand {
@@ -36,7 +38,8 @@ export interface PaletteCommand {
   icon?: ReactNode
 }
 
-export type PaletteMode = 'home' | 'commands' | 'files' | 'tabs' | 'languages' | 'views'
+/** Built-in modes plus extension `contributes.paletteModes` ids. */
+export type PaletteMode = string
 
 /** Shared with the title-bar search trigger so both match in width. */
 export const COMMAND_PALETTE_WIDTH_CLASS = 'w-full max-w-[min(560px,calc(100vw-4rem))]'
@@ -134,11 +137,13 @@ export function CommandPalette({
   const setActiveTab = useWorkbenchStore((s) => s.setActiveTab)
   const project = useWorkbenchStore((s) => s.project)
   const setActiveSidebarView = useWorkbenchStore((s) => s.setActiveSidebarView)
+  const paletteModeProviders = useWorkbenchStore((s) => s.paletteModeProviders)
 
   const [mode, setMode] = useState<PaletteMode>(initialMode)
   const [search, setSearch] = useState('')
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [projectFiles, setProjectFiles] = useState<Array<{ path: string; name: string }>>([])
+  const [extensionPicks, setExtensionPicks] = useState<PalettePickItem[]>([])
   const [anchorRect, setAnchorRect] = useState<{
     top: number
     left: number
@@ -171,8 +176,10 @@ export function CommandPalette({
     return manifests.flatMap((manifest) =>
       (manifest.contributes.commands ?? []).map((cmd) => ({
         id: cmd.id,
-        title: cmd.title,
-        category: cmd.category ?? manifest.displayName,
+        title: translateExtensionMessage(manifest.id, cmd.title),
+        category: cmd.category
+          ? translateExtensionMessage(manifest.id, cmd.category)
+          : manifest.displayName,
         run: () => void executeCommand(cmd.id),
       }))
     )
@@ -187,6 +194,17 @@ export function CommandPalette({
 
   const sidebarViewEntries = useMemo(
     () => manifests.flatMap((m) => m.contributes.views?.sidebar ?? []),
+    [manifests]
+  )
+
+  const contributedPaletteModes = useMemo(
+    () =>
+      manifests.flatMap((manifest) =>
+        (manifest.contributes.paletteModes ?? []).map((modeContribution) => ({
+          extensionId: manifest.id,
+          ...modeContribution,
+        }))
+      ),
     [manifests]
   )
 
@@ -243,6 +261,30 @@ export function CommandPalette({
     if (mode === 'home' && search.trim() && !search.startsWith('>')) return 'files'
     return mode
   }, [mode, search])
+
+  const activeExtensionMode = useMemo(
+    () => contributedPaletteModes.find((entry) => entry.id === effectiveMode) ?? null,
+    [contributedPaletteModes, effectiveMode]
+  )
+
+  useEffect(() => {
+    if (!open || !activeExtensionMode) {
+      setExtensionPicks([])
+      return
+    }
+    const provider = paletteModeProviders.get(activeExtensionMode.id)
+    if (!provider) {
+      setExtensionPicks([])
+      return
+    }
+    let cancelled = false
+    void Promise.resolve(provider.provideItems(search.trim())).then((items) => {
+      if (!cancelled) setExtensionPicks(items)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [open, activeExtensionMode, paletteModeProviders, search])
 
   const queryText = useMemo(() => {
     if (effectiveMode === 'commands' && search.startsWith('>')) return search.slice(1).trim()
@@ -319,6 +361,21 @@ export function CommandPalette({
             setSearch('')
           },
         },
+        ...contributedPaletteModes.map((modeContribution) => {
+          const Icon = resolveManifestIcon(modeContribution.icon)
+          return {
+            id: `quick.ext:${modeContribution.id}`,
+            title: translateExtensionMessage(modeContribution.extensionId, modeContribution.title),
+            subtitle: modeContribution.hint
+              ? translateExtensionMessage(modeContribution.extensionId, modeContribution.hint)
+              : undefined,
+            icon: <Icon className="size-4 shrink-0" />,
+            run: () => {
+              setMode(modeContribution.id)
+              setSearch('')
+            },
+          }
+        }),
         {
           id: 'quick.settings',
           title: t('palette.openSettings'),
@@ -494,6 +551,24 @@ export function CommandPalette({
         }))
     }
 
+    if (activeExtensionMode) {
+      const provider = paletteModeProviders.get(activeExtensionMode.id)
+      return extensionPicks.map((pick) => {
+        const Icon = resolveManifestIcon(pick.icon)
+        return {
+          id: `ext-pick:${activeExtensionMode.id}:${pick.id}`,
+          title: pick.label,
+          subtitle: pick.description,
+          category: pick.group,
+          icon: <Icon className="size-4 shrink-0 text-muted-foreground" />,
+          run: async () => {
+            close()
+            await provider?.accept(pick)
+          },
+        }
+      })
+    }
+
     return []
   }, [
     effectiveMode,
@@ -503,6 +578,10 @@ export function CommandPalette({
     activeTabUri,
     allCommands,
     projectFiles,
+    extensionPicks,
+    activeExtensionMode,
+    paletteModeProviders,
+    contributedPaletteModes,
     project,
     languages,
     sidebarViewEntries,
@@ -533,6 +612,18 @@ export function CommandPalette({
       }
       return [...map.entries()]
     }
+    if (activeExtensionMode) {
+      const map = new Map<string, PaletteItem[]>()
+      for (const item of items) {
+        const key =
+          item.category ??
+          translateExtensionMessage(activeExtensionMode.extensionId, activeExtensionMode.title)
+        const list = map.get(key) ?? []
+        list.push(item)
+        map.set(key, list)
+      }
+      return [...map.entries()]
+    }
     const label =
       effectiveMode === 'files'
         ? t('palette.files')
@@ -542,7 +633,7 @@ export function CommandPalette({
             ? t('palette.languages')
             : t('palette.views')
     return items.length ? [[label, items] as [string, PaletteItem[]]] : []
-  }, [effectiveMode, queryText, items, t])
+  }, [effectiveMode, queryText, items, t, activeExtensionMode])
 
   const flat = useMemo(() => grouped.flatMap(([, list]) => list), [grouped])
 
@@ -594,7 +685,12 @@ export function CommandPalette({
             ? t('palette.placeholderLanguages')
             : effectiveMode === 'views'
               ? t('palette.placeholderViews')
-              : t('palette.placeholderHome')
+              : activeExtensionMode
+                ? translateExtensionMessage(
+                    activeExtensionMode.extensionId,
+                    activeExtensionMode.placeholder ?? activeExtensionMode.title
+                  )
+                : t('palette.placeholderHome')
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

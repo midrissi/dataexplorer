@@ -7,6 +7,7 @@ import {
   parseCommitLog,
   parseCommitNameStatus,
   parsePorcelainV2,
+  parseShortstat,
   parseStashList,
 } from './git-parse'
 import {
@@ -15,10 +16,12 @@ import {
   type GitBranchInfo,
   type GitCommitEntry,
   type GitCommitFile,
+  type GitCommitStats,
   type GitDiffPayload,
   type GitStashEntry,
   type GitStatusSnapshot,
 } from './git-types'
+import { resolveScmCommitLinks, type ScmCommitLink } from './scm-remote-url'
 
 const LOG_FORMAT = '%H%x1f%P%x1f%an%x1f%ae%x1f%aI%x1f%s%x1f%b%x1e'
 
@@ -422,6 +425,18 @@ export class GitService {
       { allowFailure: true }
     )
     return parseCommitNameStatus(text)
+  }
+
+  async commitStats(hash: string): Promise<GitCommitStats | null> {
+    const text = await gitText(this.runner, ['show', '--format=', '--shortstat', hash], {
+      allowFailure: true,
+    })
+    return parseShortstat(text)
+  }
+
+  async resolveCommitWebLinks(hash: string): Promise<ScmCommitLink[]> {
+    const remoteV = await gitText(this.runner, ['remote', '-v'], { allowFailure: true })
+    return resolveScmCommitLinks(remoteV, hash)
   }
 }
 

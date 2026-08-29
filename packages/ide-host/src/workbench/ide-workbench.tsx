@@ -71,9 +71,14 @@ export function IdeWorkbench({
   useEffect(() => {
     const showCommands = () => openPalette('commands')
     const goToFile = () => openPalette('files')
+    const openPaletteMode = (modeId?: unknown) => {
+      if (typeof modeId === 'string' && modeId) openPalette(modeId)
+      else openPalette('home')
+    }
     useWorkbenchStore.getState().registerCommand('workbench.reload', reloadIde)
     useWorkbenchStore.getState().registerCommand('workbench.showCommandPalette', showCommands)
     useWorkbenchStore.getState().registerCommand('workbench.goToFile', goToFile)
+    useWorkbenchStore.getState().registerCommand('workbench.openPaletteMode', openPaletteMode)
     const onEditorPalette = (event: Event) => {
       event.preventDefault()
       showCommands()
@@ -83,6 +88,7 @@ export function IdeWorkbench({
       useWorkbenchStore.getState().unregisterCommand('workbench.reload')
       useWorkbenchStore.getState().unregisterCommand('workbench.showCommandPalette')
       useWorkbenchStore.getState().unregisterCommand('workbench.goToFile')
+      useWorkbenchStore.getState().unregisterCommand('workbench.openPaletteMode')
       window.removeEventListener(CODE_EDITOR_COMMAND_PALETTE_EVENT, onEditorPalette)
     }
   }, [openPalette])
@@ -105,6 +111,13 @@ export function IdeWorkbench({
         category: t('commands.workbench'),
         shortcut: 'F1',
         run: () => openPalette('commands'),
+      },
+      {
+        id: 'workbench.goToFile',
+        title: t('palette.goToFile'),
+        category: t('commands.workbench'),
+        shortcut: '⌘P',
+        run: () => openPalette('files'),
       },
       {
         id: 'workbench.openProject',
@@ -259,6 +272,7 @@ export function IdeWorkbench({
         id: 'workbench.reload',
         title: t('workbench.reload'),
         category: t('commands.workbench'),
+        shortcut: '⇧⌘R',
         run: reloadIde,
       },
       {

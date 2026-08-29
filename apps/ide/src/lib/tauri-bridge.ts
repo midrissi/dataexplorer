@@ -68,6 +68,10 @@ export function createTauriBridge(): NativeBridge & {
       const { convertFileSrc } = await import('@tauri-apps/api/core')
       return convertFileSrc(path)
     },
+    openExternalUrl: async (url) => {
+      const { openUrl } = await import('@tauri-apps/plugin-opener')
+      await openUrl(url)
+    },
     exists: (path) => fs.exists(path),
     listDir: (path) => fs.listDir(path),
     mkdir: (path, options) => fs.mkdir(path, options),
@@ -217,6 +221,9 @@ function createWebFallbackBridge(fs: FsAdapter): NativeBridge & {
     readTextFile: (path) => fs.readTextFile(path),
     writeTextFile: (path, content) => fs.writeTextFile(path, content),
     getFileUrl: async () => null,
+    openExternalUrl: async (url) => {
+      window.open(url, '_blank', 'noopener,noreferrer')
+    },
     exists: (path) => fs.exists(path),
     listDir: (path) => fs.listDir(path),
     mkdir: (path, options) => fs.mkdir(path, options),

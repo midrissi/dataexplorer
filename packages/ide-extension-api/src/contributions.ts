@@ -1,6 +1,12 @@
 import type { ConfigurationContribution, SettingsSectionContribution } from './configuration'
 import type { LanguageServerContribution } from './lsp'
 
+/** Locales supported by the IDE shell (carya_min LOV). */
+export type ExtensionLocale = 'en' | 'fr' | 'nl' | 'de' | 'es' | 'it'
+
+/** Per-locale message bags. Keys are resolved via `ctx.i18n.t`. */
+export type ExtensionMessageCatalog = Partial<Record<ExtensionLocale, Record<string, string>>>
+
 export interface ExtensionManifest {
   id: string
   displayName: string
@@ -27,6 +33,11 @@ export interface ExtensionManifest {
    * Peer deps (`react`, `@4d/ide-extension-api`, `@4d/ide-host`, `@4d/ui`, `lucide-react`) are provided by the host.
    */
   main?: string
+  /**
+   * Extension-owned UI strings (command palette submodes, view labels, etc.).
+   * Prefer this over putting copy in the host `messages.ts` catalog.
+   */
+  messages?: ExtensionMessageCatalog
   contributes: ExtensionContributes
 }
 
@@ -37,6 +48,11 @@ export interface ExtensionContributes {
     panel?: ViewContribution[]
   }
   commands?: CommandContribution[]
+  /**
+   * Command-palette submodes (quick picks) owned by this extension.
+   * Runtime items come from `window.registerPaletteMode`.
+   */
+  paletteModes?: PaletteModeContribution[]
   languages?: LanguageContribution[]
   languageServers?: LanguageServerContribution[]
   keybindings?: KeybindingContribution[]
@@ -52,6 +68,22 @@ export interface ExtensionContributes {
   statusBar?: StatusBarItemContribution[]
   /** Context / title menus keyed by menu id (e.g. `explorer/context`). */
   menus?: MenusContribution
+}
+
+/**
+ * Declares a command-palette submode (e.g. git branch picker).
+ * `title` / `hint` / `placeholder` may be extension message keys (resolved via `messages`).
+ */
+export interface PaletteModeContribution {
+  id: string
+  /** Quick-action title (or message key). */
+  title: string
+  /** Optional subtitle under the quick action (or message key). */
+  hint?: string
+  /** Search input placeholder when the mode is open (or message key). */
+  placeholder?: string
+  /** Lucide icon id (`git-branch`). */
+  icon?: string
 }
 
 /** Declares a status-bar slot (alignment / priority). Text is set at runtime. */
