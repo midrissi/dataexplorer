@@ -20,6 +20,7 @@ import {
   useIsAssistantMetadataTabActive,
   useIsEnvironmentsTabActive,
   useIsFlowsTabActive,
+  useIsEntityOrbitTabActive,
   useIsGraphTabActive,
   useIsHomeTabActive,
   useIsListsTabActive,
@@ -38,6 +39,9 @@ const EntityList = lazy(() => import('./EntityList').then((m) => ({ default: m.E
 const EntityViewer = lazy(() => import('./EntityViewer').then((m) => ({ default: m.EntityViewer })))
 const DataclassGraph = lazy(() =>
   import('./DataclassGraph').then((m) => ({ default: m.DataclassGraph }))
+)
+const EntityOrbitTabView = lazy(() =>
+  import('./EntityOrbit').then((m) => ({ default: m.EntityOrbitTabView }))
 )
 const SettingsPage = lazy(() => import('./SettingsPage').then((m) => ({ default: m.SettingsPage })))
 const StaticTabView = lazy(() =>
@@ -218,6 +222,7 @@ export function DataclassView() {
   const isHomeTabActive = useIsHomeTabActive()
   const isSettingsTabActive = useIsSettingsTabActive()
   const isGraphTabActive = useIsGraphTabActive()
+  const isEntityOrbitTabActive = useIsEntityOrbitTabActive()
   const isStaticTabActive = useIsStaticTabActive()
   const isSchemaBuilderTabActive = useIsSchemaBuilderTabActive()
   const isAssistantMetadataTabActive = useIsAssistantMetadataTabActive()
@@ -377,6 +382,12 @@ export function DataclassView() {
     overlay = (
       <Suspense fallback={<OverlayFallback label={loadingLabel} />}>
         <DataclassGraph />
+      </Suspense>
+    )
+  } else if (isEntityOrbitTabActive) {
+    overlay = (
+      <Suspense fallback={<OverlayFallback label={loadingLabel} />}>
+        <EntityOrbitTabView />
       </Suspense>
     )
   } else if (isStaticTabActive) {

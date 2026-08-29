@@ -132,6 +132,7 @@ export function Layout({
   const openSettingsTab = useTabsStore((state) => state.openSettingsTab)
   const openHomeTab = useTabsStore((state) => state.openHomeTab)
   const openGraphTab = useTabsStore((state) => state.openGraphTab)
+  const openEntityOrbitTab = useTabsStore((state) => state.openEntityOrbitTab)
   const openStaticTab = useTabsStore((state) => state.openStaticTab)
   const openSchemaBuilderTab = useTabsStore((state) => state.openSchemaBuilderTab)
   const openAssistantMetadataTab = useTabsStore((state) => state.openAssistantMetadataTab)
@@ -296,6 +297,9 @@ export function Layout({
                 }
               })
             }),
+            registerShortcutHandler('open-entity-orbit', () => {
+              openEntityOrbitTab()
+            }),
           ]),
       registerShortcutHandler('open-assistant-metadata', openAssistantMetadataTab),
       registerShortcutHandler('tab-next', () => {
@@ -342,6 +346,7 @@ export function Layout({
     setAssistantOpen,
     openHomeTab,
     openGraphTab,
+    openEntityOrbitTab,
     openAssistantMetadataTab,
     closeTab,
     togglePinTab,

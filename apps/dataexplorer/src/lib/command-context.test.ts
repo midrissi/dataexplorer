@@ -59,6 +59,7 @@ describe('lib/command-context', () => {
     ctx.openAllDataclasses(['Employee'])
     ctx.openHomeTab()
     void ctx.openGraphTab()
+    ctx.openEntityOrbitTab()
     ctx.setIsEditing(true)
     ctx.setViewMode('table')
     const tabId = useTabsStore.getState().activeTabId

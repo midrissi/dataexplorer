@@ -7,6 +7,7 @@ import { assistant } from './assistant'
 import { commands } from './commands'
 import { desktop } from './desktop'
 import { entity } from './entity'
+import { entityOrbit } from './entityOrbit'
 import { entityIo } from './entityIo'
 import { environments } from './environments'
 import { files } from './files'
@@ -39,4 +40,5 @@ export const en = {
   ...query,
   ...assistant,
   ...sharing,
+  ...entityOrbit,
 }

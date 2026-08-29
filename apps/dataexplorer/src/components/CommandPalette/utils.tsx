@@ -9,6 +9,7 @@ import {
   Home,
   List,
   Network,
+  Orbit,
   Play,
   Send,
   Settings,
@@ -21,6 +22,7 @@ import {
   isDataclassTab,
   isEnvironmentsTab,
   isFlowsTab,
+  isEntityOrbitTab,
   isGraphTab,
   isHomeTab,
   isHttpClientTab,
@@ -44,6 +46,7 @@ export function getTabDisplayName(tab: Tab, t: TFunction): string {
   if (isHomeTab(tab)) return t('tabs.home')
   if (isSettingsTab(tab)) return t('tabs.settings')
   if (isGraphTab(tab)) return t('tabs.structure')
+  if (isEntityOrbitTab(tab)) return t('tabs.entityOrbit')
   if (isSchemaBuilderTab(tab)) return t('tabs.schemaBuilder')
   if (isAssistantMetadataTab(tab)) return t('tabs.assistantMetadata')
   if (isMethodExecutorTab(tab)) {
@@ -72,6 +75,7 @@ export function getTabIcon(tab: Tab): ReactNode {
   if (isHomeTab(tab)) return <Home className="h-4 w-4" />
   if (isSettingsTab(tab)) return <Settings className="h-4 w-4" />
   if (isGraphTab(tab)) return <Network className="h-4 w-4" />
+  if (isEntityOrbitTab(tab)) return <Orbit className="h-4 w-4" />
   if (isSchemaBuilderTab(tab)) return <Braces className="h-4 w-4" />
   if (isAssistantMetadataTab(tab)) return <BookText className="h-4 w-4" />
   if (isMethodExecutorTab(tab)) return <Play className="h-4 w-4" />

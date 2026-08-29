@@ -26,6 +26,7 @@ import {
   Home,
   List,
   Network,
+  Orbit,
   Pin,
   Play,
   Send,
@@ -58,6 +59,7 @@ import {
   isDataclassTab,
   isEnvironmentsTab,
   isFlowsTab,
+  isEntityOrbitTab,
   isGraphTab,
   isHomeTab,
   isHttpClientTab,
@@ -124,6 +126,7 @@ export function TabBar() {
       if (isHomeTab(tab)) return t('tabs.home')
       if (isSettingsTab(tab)) return t('tabs.settings')
       if (isGraphTab(tab)) return t('tabs.structure')
+      if (isEntityOrbitTab(tab)) return t('tabs.entityOrbit')
       if (isSchemaBuilderTab(tab)) return t('tabs.schemaBuilder')
       if (isAssistantMetadataTab(tab)) return t('tabs.assistantMetadata')
       if (isMethodExecutorTab(tab)) {
@@ -405,6 +408,7 @@ export function TabBar() {
         isHomeTab(tab) ||
         isSettingsTab(tab) ||
         isGraphTab(tab) ||
+        isEntityOrbitTab(tab) ||
         isStaticTab(tab) ||
         isSchemaBuilderTab(tab) ||
         isAssistantMetadataTab(tab) ||
@@ -491,6 +495,7 @@ export function TabBar() {
       if (isHomeTab(tab)) return <Home className={className} />
       if (isSettingsTab(tab)) return <Settings className={className} />
       if (isGraphTab(tab)) return <Network className={className} />
+      if (isEntityOrbitTab(tab)) return <Orbit className={className} />
       if (isSchemaBuilderTab(tab)) return <Braces className={className} />
       if (isAssistantMetadataTab(tab)) return <BookText className={className} />
       if (isMethodExecutorTab(tab)) return <Play className={className} />
@@ -553,6 +558,7 @@ export function TabBar() {
               const isHome = isHomeTab(tab)
               const isSettings = isSettingsTab(tab)
               const isGraph = isGraphTab(tab)
+              const isEntityOrbit = isEntityOrbitTab(tab)
               const isStatic = isStaticTab(tab)
               const isSchemaBuilder = isSchemaBuilderTab(tab)
               const isAssistantMetadata = isAssistantMetadataTab(tab)
@@ -568,6 +574,7 @@ export function TabBar() {
                 !isHome &&
                 !isSettings &&
                 !isGraph &&
+                !isEntityOrbit &&
                 !isStatic &&
                 !isSchemaBuilder &&
                 !isAssistantMetadata &&
