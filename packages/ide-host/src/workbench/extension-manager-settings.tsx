@@ -87,8 +87,8 @@ export function ExtensionManagerSettings() {
   const markReload = useCallback(() => setReloadNeeded(true), [])
 
   const onToggle = (entry: ExtensionCatalogEntry, enabled: boolean) => {
-    if (entry.required) return
-    setExtensionEnabled(entry.id, enabled)
+    if (entry.required || !entry.hostSupported) return
+    if (!setExtensionEnabled(entry.id, enabled)) return
     setExtensionCatalog(
       getExtensionCatalog().map((item) => (item.id === entry.id ? { ...item, enabled } : item))
     )

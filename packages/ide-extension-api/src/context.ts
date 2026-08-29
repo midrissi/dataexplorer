@@ -230,6 +230,8 @@ export interface DocumentService {
    * Tabs stay open so Save can recreate the file(s).
    */
   markDeletedMatchingPath(path: string): void
+  /** Drop open buffers under `path` (file or directory). */
+  closeMatchingPath(path: string): void
 }
 
 export interface EditorDocument {
@@ -277,6 +279,13 @@ export interface ProjectTreeNode {
   path: string
   kind: 'file' | 'directory'
   children?: ProjectTreeNode[]
+  /**
+   * When `false`, the path does not exist on disk yet (ghost / placeholder).
+   * Undefined or `true` means the entry exists.
+   */
+  exists?: boolean
+  /** Optional i18n key for the displayed label (falls back to `name`). */
+  labelKey?: string
 }
 
 export interface FileSystemService {

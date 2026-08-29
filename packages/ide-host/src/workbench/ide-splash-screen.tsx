@@ -8,10 +8,15 @@ import { useIdeTranslation } from '../i18n/provider'
 export function IdeSplashScreen({
   messageKey = 'splash.restoring',
 }: {
-  messageKey?: 'splash.starting' | 'splash.restoring'
+  messageKey?: 'splash.starting' | 'splash.restoring' | 'splash.opening'
 }) {
   const { t } = useIdeTranslation()
-  const hintKey = messageKey === 'splash.starting' ? 'splash.hintStarting' : 'splash.hintRestoring'
+  const hintKey =
+    messageKey === 'splash.starting'
+      ? 'splash.hintStarting'
+      : messageKey === 'splash.opening'
+        ? 'splash.hintOpening'
+        : 'splash.hintRestoring'
 
   return (
     <div

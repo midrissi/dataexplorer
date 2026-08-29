@@ -339,7 +339,15 @@ export function EditorGroupsArea(props: EditorAreaProps) {
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
       const payload = peekEditorDrag()
-      if (!payload?.sourceGroupId) return
+      if (!payload) return
+      // Explorer folder targets own the pointer while over the tree.
+      if (
+        !payload.sourceGroupId &&
+        document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-explorer-abs-path]')
+      ) {
+        clearDropZones()
+        return
+      }
       const next: Record<string, EditorDropZone> = {}
       const nodes = document.querySelectorAll<HTMLElement>('[data-editor-group-id]')
       for (const el of nodes) {
@@ -366,7 +374,17 @@ export function EditorGroupsArea(props: EditorAreaProps) {
     }
 
     const onUp = (event: PointerEvent) => {
-      if (!peekEditorDrag()?.sourceGroupId) return
+      const payload = peekEditorDrag()
+      if (!payload) return
+      // Explorer move finishes first when dropping on a folder (capture listener there).
+      if (
+        !payload.sourceGroupId &&
+        document
+          .elementFromPoint(event.clientX, event.clientY)
+          ?.closest('[data-explorer-kind="directory"][data-explorer-abs-path]')
+      ) {
+        return
+      }
       finishPointerDrop(event.clientX, event.clientY)
       clearDropZones()
     }

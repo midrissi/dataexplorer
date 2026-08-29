@@ -1,4 +1,9 @@
-import type { ExtensionContributes, ExtensionManifest } from '@4d/ide-extension-api'
+import type {
+  ExtensionContributes,
+  ExtensionEnvironment,
+  ExtensionManifest,
+} from '@4d/ide-extension-api'
+import { resolveExtensionEnvironments } from './extension-environment'
 
 export type ExtensionCatalogEntry = {
   id: string
@@ -11,6 +16,9 @@ export type ExtensionCatalogEntry = {
   builtin: boolean
   required: boolean
   enabled: boolean
+  /** False when the current host is not in `environments`. */
+  hostSupported: boolean
+  environments: ExtensionEnvironment[]
   readme?: string
   readmeLocales?: import('@4d/ide-extension-api').ExtensionManifest['readmeLocales']
   contributes: ExtensionContributes
@@ -41,11 +49,14 @@ export function toCatalogEntry(
     builtin: boolean
     required: boolean
     enabled: boolean
+    hostSupported?: boolean
     /** Overrides `manifest.readme` when the host loads README separately. */
     readme?: string
     unpackedPath?: string
   }
 ): ExtensionCatalogEntry {
+  const environments = resolveExtensionEnvironments(manifest)
+  const hostSupported = options.hostSupported ?? true
   return {
     id: manifest.id,
     displayName: manifest.displayName,
@@ -58,6 +69,8 @@ export function toCatalogEntry(
     builtin: options.builtin,
     required: options.required,
     enabled: options.enabled,
+    hostSupported,
+    environments,
     readme: options.readme ?? manifest.readme,
     readmeLocales: manifest.readmeLocales,
     unpackedPath: options.unpackedPath,

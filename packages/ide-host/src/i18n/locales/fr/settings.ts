@@ -36,6 +36,9 @@ export const settings: Record<string, string> = {
     'Confirmer la fermeture des onglets modifiés',
   'settings.field.4d.preferences.confirmCloseDirtyTab.description':
     'Demander confirmation avant de fermer des onglets avec des modifications non enregistrées',
+  'settings.field.4d.preferences.enablePreview': 'Éditeurs en aperçu',
+  'settings.field.4d.preferences.enablePreview.description':
+    'Ouvrir les fichiers depuis l’explorateur en aperçu (simple clic) ; double-cliquer pour conserver l’onglet',
   'settings.field.4d.preferences.reopenLastProject': 'Rouvrir le dernier projet',
   'settings.field.4d.preferences.reopenLastProject.description':
     'Rouvrir le dernier projet au démarrage de l’IDE',
@@ -51,6 +54,12 @@ export const settings: Record<string, string> = {
   'settings.field.4d.explorer.sortFoldersFirst': 'Dossiers en premier',
   'settings.field.4d.explorer.sortFoldersFirst.description':
     'Trier les dossiers avant les fichiers dans l’arbre',
+  'settings.field.4d.explorer.indentGuides': 'Guides d’indentation',
+  'settings.field.4d.explorer.indentGuides.description':
+    'Afficher les guides d’indentation verticaux dans l’arbre du projet',
+  'settings.field.4d.explorer.indentSize': 'Taille d’indentation',
+  'settings.field.4d.explorer.indentSize.description':
+    'Espacement horizontal entre les niveaux imbriqués dans l’arbre du projet',
   'settings.field.4d.method.formatOnSave': 'Formater à l’enregistrement',
   'settings.field.4d.method.formatOnSave.description':
     'Formater automatiquement les fichiers .4dm à l’enregistrement',

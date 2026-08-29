@@ -11,11 +11,23 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@4d/ui'
-import { ChevronLeft, ChevronRight, MoreVertical, RefreshCw, Save, Settings } from 'lucide-react'
-import { useMemo } from 'react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  FolderX,
+  MoreVertical,
+  RefreshCw,
+  Save,
+  Settings,
+} from 'lucide-react'
 import { useIdeTranslation } from '../i18n/provider'
 import { reloadIde } from '../lib/reload-ide'
 import { useIdeTheme } from '../providers/theme-provider'
+import {
+  navigateEditorBack,
+  navigateEditorForward,
+  useEditorNavigationState,
+} from '../services/editor-navigation'
 import { COMMAND_PALETTE_WIDTH_CLASS, CommandPaletteTrigger } from './command-palette'
 import { OpenProjectMenu } from './open-project-menu'
 import { useWorkbenchStore } from './workbench-store'
@@ -33,6 +45,7 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(n
 interface TitleBarProps {
   onOpenProject: () => void
   onOpenProjectPath: (path: string) => void
+  onCloseProject: () => void
   onOpenPalette: () => void
   onSaveAll: () => void
 }
@@ -75,22 +88,14 @@ function TitleBarIconButton({
 export function TitleBar({
   onOpenProject,
   onOpenProjectPath,
+  onCloseProject,
   onOpenPalette,
   onSaveAll,
 }: TitleBarProps) {
   const { t } = useIdeTranslation()
   const { toggleTheme, theme } = useIdeTheme()
-  const tabs = useWorkbenchStore((s) => s.tabs)
-  const activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
-  const setActiveTab = useWorkbenchStore((s) => s.setActiveTab)
   const setActiveSidebarView = useWorkbenchStore((s) => s.setActiveSidebarView)
-
-  const activeIndex = useMemo(
-    () => tabs.findIndex((tab) => tab.uri.path === activeTabUri),
-    [tabs, activeTabUri]
-  )
-  const canGoBack = activeIndex > 0
-  const canGoForward = activeIndex >= 0 && activeIndex < tabs.length - 1
+  const { canGoBack, canGoForward } = useEditorNavigationState()
 
   return (
     <header
@@ -102,23 +107,25 @@ export function TitleBar({
       )}
     >
       <div className="z-10 flex h-full items-center gap-px">
-        <OpenProjectMenu onBrowse={onOpenProject} onOpenPath={onOpenProjectPath} />
+        <OpenProjectMenu
+          onBrowse={onOpenProject}
+          onOpenPath={onOpenProjectPath}
+          onCloseProject={onCloseProject}
+        />
         <TitleBarIconButton
-          label={t('workbench.previousTab')}
+          label={t('workbench.navigateBack')}
           disabled={!canGoBack}
           onClick={() => {
-            const prev = tabs[activeIndex - 1]
-            if (prev) setActiveTab(prev.uri)
+            void navigateEditorBack()
           }}
         >
           <ChevronLeft className="size-3.5" />
         </TitleBarIconButton>
         <TitleBarIconButton
-          label={t('workbench.nextTab')}
+          label={t('workbench.navigateForward')}
           disabled={!canGoForward}
           onClick={() => {
-            const next = tabs[activeIndex + 1]
-            if (next) setActiveTab(next.uri)
+            void navigateEditorForward()
           }}
         >
           <ChevronRight className="size-3.5" />
@@ -149,6 +156,10 @@ export function TitleBar({
             <DropdownMenuItem onClick={onSaveAll}>
               <Save className="mr-2 size-3.5" />
               {t('workbench.saveAll')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={onCloseProject}>
+              <FolderX className="mr-2 size-3.5" />
+              {t('app.closeProject')}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setActiveSidebarView('4d.preferences')}>
               <Settings className="mr-2 size-3.5" />

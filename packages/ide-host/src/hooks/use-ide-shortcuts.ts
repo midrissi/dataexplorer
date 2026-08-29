@@ -17,6 +17,7 @@ export function useIdeShortcuts(options: {
   onOpenProject: () => void
   onSaveAll: () => void
   onSaveActive?: () => void
+  onCloseActiveTab?: () => void
 }) {
   const { toggleTheme } = useIdeTheme()
   const closeTab = useWorkbenchStore((s) => s.closeTab)
@@ -47,7 +48,22 @@ export function useIdeShortcuts(options: {
         return
       }
 
-      if (!isModKey(event)) return
+      if (!isModKey(event)) {
+        // VS Code / Visual Studio: Alt+← / Alt+→ navigate history (Windows default).
+        if (event.altKey && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
+          if (event.key === 'ArrowLeft') {
+            event.preventDefault()
+            void useWorkbenchStore.getState().executeCommand('workbench.navigateBack')
+            return
+          }
+          if (event.key === 'ArrowRight') {
+            event.preventDefault()
+            void useWorkbenchStore.getState().executeCommand('workbench.navigateForward')
+            return
+          }
+        }
+        return
+      }
 
       const key = event.key.toLowerCase()
 
@@ -95,8 +111,22 @@ export function useIdeShortcuts(options: {
 
       if (key === 'w') {
         event.preventDefault()
+        if (options.onCloseActiveTab) {
+          options.onCloseActiveTab()
+          return
+        }
         const active = tabs.find((t) => t.uri.path === activeTabUri)
         if (active && !active.isPinned) closeTab(active.uri)
+        return
+      }
+
+      if (key === '-' || key === '_') {
+        event.preventDefault()
+        if (event.shiftKey) {
+          void useWorkbenchStore.getState().executeCommand('workbench.navigateForward')
+        } else {
+          void useWorkbenchStore.getState().executeCommand('workbench.navigateBack')
+        }
         return
       }
 

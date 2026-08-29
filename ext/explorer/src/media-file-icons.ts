@@ -22,4 +22,10 @@ export const MEDIA_FILE_ICONS: NonNullable<ExtensionManifest['contributes']['fil
     color: 'text-teal-600 dark:text-teal-400',
     priority: MEDIA_ICON_PRIORITY,
   },
+  {
+    pattern: '**/*.{md,markdown,mdown}',
+    icon: 'file-text',
+    color: 'text-sky-600 dark:text-sky-400',
+    priority: MEDIA_ICON_PRIORITY,
+  },
 ]

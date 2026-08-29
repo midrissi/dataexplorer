@@ -181,6 +181,9 @@ export function create4dLspProvider(ctx: ExtensionContext) {
         })
 
       let session = await startSession()
+      if (!session.port || session.port <= 0) {
+        throw new Error('LSP session returned an invalid port (desktop shell required)')
+      }
       logLspEvent(
         `tool4d connected session=${session.sessionId.slice(0, 8)} port=${session.port}${session.reused ? ' (reused)' : ''}`
       )

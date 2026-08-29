@@ -7,6 +7,10 @@ import { configurationStore } from './services/configuration-store'
 import { createExtensionContext } from './services/create-extension-context'
 import { createIdeServices, type IdeServices } from './services/create-ide-services'
 import { setExtensionCatalog, toCatalogEntry } from './services/extension-catalog'
+import {
+  extensionSupportsHostEnvironment,
+  getIdeHostEnvironment,
+} from './services/extension-environment'
 import { setManifestMessages, translateExtensionMessage } from './services/extension-i18n'
 import {
   getUnpackedFolderPath,
@@ -107,12 +111,17 @@ export class ExtensionHost {
       })
     }
 
+    const hostEnvironment = getIdeHostEnvironment()
     const userPackages = loadUserExtensions()
-    const enabledUserPackages = userPackages.filter((pkg) => isExtensionEnabled(pkg.id))
+    const enabledUserPackages = userPackages.filter(
+      (pkg) => isExtensionEnabled(pkg.id) && extensionSupportsHostEnvironment(pkg, hostEnvironment)
+    )
 
     const allCodeExtensions = this.extensions
     const enabledCodeExtensions = allCodeExtensions.filter(
-      (ext) => REQUIRED_EXTENSION_IDS.has(ext.manifest.id) || isExtensionEnabled(ext.manifest.id)
+      (ext) =>
+        (REQUIRED_EXTENSION_IDS.has(ext.manifest.id) || isExtensionEnabled(ext.manifest.id)) &&
+        extensionSupportsHostEnvironment(ext.manifest, hostEnvironment)
     )
 
     setManifestMessages(BUILTIN_EXTENSION_MANIFEST.id, BUILTIN_EXTENSION_MANIFEST.messages)
@@ -228,23 +237,31 @@ export class ExtensionHost {
         builtin: true,
         required: true,
         enabled: true,
+        hostSupported: extensionSupportsHostEnvironment(
+          BUILTIN_EXTENSION_MANIFEST,
+          hostEnvironment
+        ),
       }),
-      ...allCodeExtensions.map((ext) =>
-        toCatalogEntry(ext.manifest, {
+      ...allCodeExtensions.map((ext) => {
+        const hostSupported = extensionSupportsHostEnvironment(ext.manifest, hostEnvironment)
+        return toCatalogEntry(ext.manifest, {
           builtin: ext.builtin !== false,
           required: REQUIRED_EXTENSION_IDS.has(ext.manifest.id),
-          enabled: isExtensionEnabled(ext.manifest.id),
+          enabled: hostSupported && isExtensionEnabled(ext.manifest.id),
+          hostSupported,
           readme: ext.readme,
         })
-      ),
-      ...userPackages.map((pkg) =>
-        toCatalogEntry(pkg, {
+      }),
+      ...userPackages.map((pkg) => {
+        const hostSupported = extensionSupportsHostEnvironment(pkg, hostEnvironment)
+        return toCatalogEntry(pkg, {
           builtin: false,
           required: false,
-          enabled: isExtensionEnabled(pkg.id),
+          enabled: hostSupported && isExtensionEnabled(pkg.id),
+          hostSupported,
           unpackedPath: getUnpackedFolderPath(pkg.id),
         })
-      ),
+      }),
     ])
 
     this.disposables.add(toDisposable(startUnpackedExtensionWatcher(this.bridge)))

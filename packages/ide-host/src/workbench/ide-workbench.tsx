@@ -1,10 +1,20 @@
 import { CODE_EDITOR_COMMAND_PALETTE_EVENT } from '@4d/ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  ConfirmCloseDirtyTabProvider,
+  useConfirmCloseDirtyTab,
+} from '../hooks/use-confirm-close-dirty-tab'
 import { useIdeShortcuts } from '../hooks/use-ide-shortcuts'
 import { useRecentProjects } from '../hooks/use-recent-projects'
 import { useIdeTranslation } from '../i18n/provider'
 import { reloadIde } from '../lib/reload-ide'
 import { useIdeTheme } from '../providers/theme-provider'
+import {
+  clearEditorNavigationHistory,
+  navigateEditorBack,
+  navigateEditorForward,
+  recordTabNavigation,
+} from '../services/editor-navigation'
 import { ActivityBar } from './activity-bar'
 import { AppWelcomeScreen } from './app-welcome-screen'
 import { CommandPalette, type PaletteCommand, type PaletteMode } from './command-palette'
@@ -23,14 +33,24 @@ import { useWorkbenchStore } from './workbench-store'
 export interface IdeWorkbenchProps extends EditorAreaProps {
   onOpenProject: () => void
   onOpenProjectPath: (path: string) => void
+  onCloseProject: () => void
   onSaveAll: () => void
   /** Shown in the status bar center (from the app package version). */
   appVersion?: string
 }
 
-export function IdeWorkbench({
+export function IdeWorkbench(props: IdeWorkbenchProps) {
+  return (
+    <ConfirmCloseDirtyTabProvider getDocument={props.getDocument}>
+      <IdeWorkbenchInner {...props} />
+    </ConfirmCloseDirtyTabProvider>
+  )
+}
+
+function IdeWorkbenchInner({
   onOpenProject,
   onOpenProjectPath,
+  onCloseProject,
   onSaveAll,
   appVersion,
   getDocument,
@@ -42,6 +62,13 @@ export function IdeWorkbench({
 }: IdeWorkbenchProps) {
   const { t } = useIdeTranslation()
   const { toggleTheme } = useIdeTheme()
+  const {
+    requestCloseTab,
+    requestCloseOtherTabs,
+    requestCloseTabsToLeft,
+    requestCloseTabsToRight,
+    requestCloseAllTabs,
+  } = useConfirmCloseDirtyTab()
   const project = useWorkbenchStore((s) => s.project)
   const activeSidebarView = useWorkbenchStore((s) => s.activeSidebarView)
   const activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
@@ -52,11 +79,6 @@ export function IdeWorkbench({
   const adjustPanelHeight = useWorkbenchStore((s) => s.adjustPanelHeight)
   const resetSidebarWidth = useWorkbenchStore((s) => s.resetSidebarWidth)
   const resetPanelHeight = useWorkbenchStore((s) => s.resetPanelHeight)
-  const closeTab = useWorkbenchStore((s) => s.closeTab)
-  const closeOtherTabs = useWorkbenchStore((s) => s.closeOtherTabs)
-  const closeTabsToLeft = useWorkbenchStore((s) => s.closeTabsToLeft)
-  const closeTabsToRight = useWorkbenchStore((s) => s.closeTabsToRight)
-  const closeAllTabs = useWorkbenchStore((s) => s.closeAllTabs)
   const closeSavedTabs = useWorkbenchStore((s) => s.closeSavedTabs)
   const togglePinTab = useWorkbenchStore((s) => s.togglePinTab)
   const pinAllTabs = useWorkbenchStore((s) => s.pinAllTabs)
@@ -78,23 +100,39 @@ export function IdeWorkbench({
       if (typeof modeId === 'string' && modeId) openPalette(modeId)
       else openPalette('home')
     }
-    useWorkbenchStore.getState().registerCommand('workbench.reload', reloadIde)
-    useWorkbenchStore.getState().registerCommand('workbench.showCommandPalette', showCommands)
-    useWorkbenchStore.getState().registerCommand('workbench.goToFile', goToFile)
-    useWorkbenchStore.getState().registerCommand('workbench.openPaletteMode', openPaletteMode)
+    const store = useWorkbenchStore.getState()
+    store.registerCommand('workbench.reload', reloadIde)
+    store.registerCommand('workbench.showCommandPalette', showCommands)
+    store.registerCommand('workbench.goToFile', goToFile)
+    store.registerCommand('workbench.openPaletteMode', openPaletteMode)
+    store.registerCommand('workbench.navigateBack', () => void navigateEditorBack())
+    store.registerCommand('workbench.navigateForward', () => void navigateEditorForward())
     const onEditorPalette = (event: Event) => {
       event.preventDefault()
       showCommands()
     }
     window.addEventListener(CODE_EDITOR_COMMAND_PALETTE_EVENT, onEditorPalette)
     return () => {
-      useWorkbenchStore.getState().unregisterCommand('workbench.reload')
-      useWorkbenchStore.getState().unregisterCommand('workbench.showCommandPalette')
-      useWorkbenchStore.getState().unregisterCommand('workbench.goToFile')
-      useWorkbenchStore.getState().unregisterCommand('workbench.openPaletteMode')
+      const next = useWorkbenchStore.getState()
+      next.unregisterCommand('workbench.reload')
+      next.unregisterCommand('workbench.showCommandPalette')
+      next.unregisterCommand('workbench.goToFile')
+      next.unregisterCommand('workbench.openPaletteMode')
+      next.unregisterCommand('workbench.navigateBack')
+      next.unregisterCommand('workbench.navigateForward')
       window.removeEventListener(CODE_EDITOR_COMMAND_PALETTE_EVENT, onEditorPalette)
     }
   }, [openPalette])
+
+  useEffect(() => {
+    if (!activeTabUri) return
+    recordTabNavigation(activeTabUri)
+  }, [activeTabUri])
+
+  useEffect(() => {
+    if (project) return
+    clearEditorNavigationHistory()
+  }, [project])
 
   const saveActive = useCallback(() => {
     const active = tabs.find((tab) => tab.uri.path === activeTabUri)
@@ -129,6 +167,13 @@ export function IdeWorkbench({
         run: onOpenProject,
       },
       {
+        id: 'workbench.closeProject',
+        title: t('app.closeProject'),
+        category: t('commands.workbench'),
+        run: onCloseProject,
+        when: () => useWorkbenchStore.getState().project != null,
+      },
+      {
         id: 'workbench.saveAll',
         title: t('workbench.saveAll'),
         category: t('commands.workbench'),
@@ -153,11 +198,25 @@ export function IdeWorkbench({
         when: () => activeTabUri !== null,
       },
       {
+        id: 'workbench.navigateBack',
+        title: t('workbench.navigateBack'),
+        category: t('commands.editor'),
+        shortcut: '⌃-',
+        run: () => void navigateEditorBack(),
+      },
+      {
+        id: 'workbench.navigateForward',
+        title: t('workbench.navigateForward'),
+        category: t('commands.editor'),
+        shortcut: '⌃⇧-',
+        run: () => void navigateEditorForward(),
+      },
+      {
         id: 'workbench.closeTab',
         title: t('workbench.closeTab'),
         category: t('commands.editor'),
         run: () => {
-          if (activeTab && !activeTab.isPinned) closeTab(activeTab.uri)
+          if (activeTab && !activeTab.isPinned) void requestCloseTab(activeTab.uri)
         },
         when: () => activeTab !== null && !activeTab.isPinned,
       },
@@ -166,7 +225,7 @@ export function IdeWorkbench({
         title: t('workbench.closeOtherTabs'),
         category: t('commands.editor'),
         run: () => {
-          if (activeTab) closeOtherTabs(activeTab.uri)
+          if (activeTab) void requestCloseOtherTabs(activeTab.uri)
         },
         when: () => activeTab !== null && tabs.length > 1,
       },
@@ -175,7 +234,7 @@ export function IdeWorkbench({
         title: t('workbench.closeTabsToRight'),
         category: t('commands.editor'),
         run: () => {
-          if (activeTab) closeTabsToRight(activeTab.uri)
+          if (activeTab) void requestCloseTabsToRight(activeTab.uri)
         },
         when: () => activeTab !== null && tabs.length > 1,
       },
@@ -184,7 +243,7 @@ export function IdeWorkbench({
         title: t('workbench.closeTabsToLeft'),
         category: t('commands.editor'),
         run: () => {
-          if (activeTab) closeTabsToLeft(activeTab.uri)
+          if (activeTab) void requestCloseTabsToLeft(activeTab.uri)
         },
         when: () => activeTab !== null && tabs.length > 1,
       },
@@ -212,7 +271,7 @@ export function IdeWorkbench({
         id: 'workbench.closeAllTabs',
         title: t('workbench.closeAllTabs'),
         category: t('commands.editor'),
-        run: closeAllTabs,
+        run: () => void requestCloseAllTabs(),
         when: () => tabs.some((tab) => !tab.isPinned),
       },
       {
@@ -290,16 +349,17 @@ export function IdeWorkbench({
       t,
       openPalette,
       onOpenProject,
+      onCloseProject,
       onSaveAll,
       saveActive,
       tabs,
       activeTab,
       activeTabUri,
-      closeTab,
-      closeOtherTabs,
-      closeTabsToLeft,
-      closeTabsToRight,
-      closeAllTabs,
+      requestCloseTab,
+      requestCloseOtherTabs,
+      requestCloseTabsToLeft,
+      requestCloseTabsToRight,
+      requestCloseAllTabs,
       closeSavedTabs,
       togglePinTab,
       pinAllTabs,
@@ -333,6 +393,9 @@ export function IdeWorkbench({
     onOpenProject,
     onSaveAll,
     onSaveActive: saveActive,
+    onCloseActiveTab: () => {
+      if (activeTab && !activeTab.isPinned) void requestCloseTab(activeTab.uri)
+    },
   })
 
   if (!project) {
@@ -355,6 +418,7 @@ export function IdeWorkbench({
       <TitleBar
         onOpenProject={onOpenProject}
         onOpenProjectPath={onOpenProjectPath}
+        onCloseProject={onCloseProject}
         onOpenPalette={() => openPalette('home')}
         onSaveAll={onSaveAll}
       />

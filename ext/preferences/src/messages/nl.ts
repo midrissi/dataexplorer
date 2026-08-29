@@ -10,4 +10,7 @@ export const nl: Record<string, string> = {
   'settings.generalDescription': 'Editorgedrag en bestandskoppelingen',
   'settings.output': 'Uitvoer',
   'settings.outputDescription': 'Uitgebreidheid van extensielogboeken',
+  'config.enablePreview': 'Voorbeeldeditors',
+  'config.enablePreview.description':
+    'Open bestanden vanuit de verkenner als voorbeeldtab (enkele klik); dubbelklik om te behouden',
 }

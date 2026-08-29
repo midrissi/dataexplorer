@@ -21,6 +21,7 @@ import {
   ensureDir,
   findFourDProjectRelative,
   listDirEntries,
+  readFileNodeBytes,
   readFileNodeText,
   removeNode,
   renameNode,
@@ -204,6 +205,22 @@ export function createEntriesFsAdapter(): FsAdapter {
         throw new Error(`File not found: ${path}`)
       }
       return readFileNodeText(node)
+    },
+
+    async readFileBytes(path) {
+      await ensureHydrated()
+      const normalized = normalizePath(path)
+      const resolved = resolveUnderRoots(normalized, roots.keys())
+      if (!resolved?.relative) {
+        throw new Error(`File not found: ${path}`)
+      }
+      const root = roots.get(resolved.rootPath)
+      if (!root) throw new Error(`File not found: ${path}`)
+      const node = walkNode(root, resolved.relative)
+      if (node?.kind !== 'file') {
+        throw new Error(`File not found: ${path}`)
+      }
+      return readFileNodeBytes(node)
     },
 
     async writeTextFile(path, content) {

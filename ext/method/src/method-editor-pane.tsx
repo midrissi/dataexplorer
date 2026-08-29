@@ -1,5 +1,10 @@
 import { type EditorPaneProps, monacoModelUri } from '@4d/ide-extension-api'
-import { configurationStore, consumePendingEditorReveal, revealEditorPosition } from '@4d/ide-host'
+import {
+  attachEditorNavigationTracking,
+  configurationStore,
+  consumePendingEditorReveal,
+  revealEditorPosition,
+} from '@4d/ide-host'
 import { CodeEditor, type CodeEditorInstance, type EditorPrefs } from '@4d/ui/code-editor'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -26,6 +31,7 @@ export function MethodEditorPane({
   const [diagnostics, setDiagnostics] = useState<string[]>([])
   const [settingPrefs, setSettingPrefs] = useState(readMethodEditorPrefs)
   const editorRef = useRef<CodeEditorInstance | null>(null)
+  const navDisposeRef = useRef<(() => void) | null>(null)
   const savedRef = useRef(viewState as MethodEditorViewState | undefined)
   savedRef.current = viewState as MethodEditorViewState | undefined
   const persistTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -84,6 +90,8 @@ export function MethodEditorPane({
       if (saved) editor.restoreViewState(saved)
       editor.onDidChangeCursorSelection(() => schedulePersist(editor))
       editor.onDidScrollChange(() => schedulePersist(editor))
+      navDisposeRef.current?.()
+      navDisposeRef.current = attachEditorNavigationTracking(editor, document.uri.path)
       const pending = consumePendingEditorReveal(document.uri.path)
       if (pending) {
         requestAnimationFrame(() => {
@@ -97,6 +105,8 @@ export function MethodEditorPane({
   useEffect(
     () => () => {
       if (persistTimerRef.current) clearTimeout(persistTimerRef.current)
+      navDisposeRef.current?.()
+      navDisposeRef.current = null
       editorRef.current = null
     },
     []

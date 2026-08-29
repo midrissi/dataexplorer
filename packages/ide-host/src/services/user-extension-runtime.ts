@@ -5,6 +5,7 @@ import * as Lucide from 'lucide-react'
 import * as React from 'react'
 import * as JsxDevRuntime from 'react/jsx-dev-runtime'
 import * as JsxRuntime from 'react/jsx-runtime'
+import { IdeNativeBridgeProvider, useNativeBridge } from '../providers/native-bridge-context'
 import { ConfigurationForm } from '../workbench/configuration-form'
 import { useWorkbenchStore } from '../workbench/workbench-store'
 import { configurationStore } from './configuration-store'
@@ -19,6 +20,8 @@ const IdeHostPeer = {
   configurationStore,
   ConfigurationForm,
   useWorkbenchStore,
+  useNativeBridge,
+  IdeNativeBridgeProvider,
 }
 
 const REQUIRE_MAP: Record<string, unknown> = {

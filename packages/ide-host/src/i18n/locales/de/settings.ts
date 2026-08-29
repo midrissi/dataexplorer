@@ -44,6 +44,9 @@ export const settings: Record<string, string> = {
   'settings.field.4d.preferences.confirmCloseDirtyTab': 'Schließen ungespeicherter Tabs bestätigen',
   'settings.field.4d.preferences.confirmCloseDirtyTab.description':
     'Vor dem Schließen von Tabs mit ungespeicherten Änderungen nachfragen',
+  'settings.field.4d.preferences.enablePreview': 'Vorschau-Editoren',
+  'settings.field.4d.preferences.enablePreview.description':
+    'Dateien aus dem Explorer als Vorschau öffnen (Einfachklick); Doppelklick behält den Tab',
   'settings.field.4d.preferences.reopenLastProject': 'Letztes Projekt erneut öffnen',
   'settings.field.4d.preferences.reopenLastProject.description':
     'Letztes Projekt beim Start der IDE erneut öffnen',
@@ -57,6 +60,12 @@ export const settings: Record<string, string> = {
   'settings.field.4d.explorer.autoReveal.description': 'Die aktive Datei im Projektbaum anzeigen',
   'settings.field.4d.explorer.sortFoldersFirst': 'Ordner zuerst',
   'settings.field.4d.explorer.sortFoldersFirst.description': 'Ordner vor Dateien im Baum sortieren',
+  'settings.field.4d.explorer.indentGuides': 'Einrückungslinien',
+  'settings.field.4d.explorer.indentGuides.description':
+    'Vertikale Einrückungslinien im Projektbaum anzeigen',
+  'settings.field.4d.explorer.indentSize': 'Einrückungsgröße',
+  'settings.field.4d.explorer.indentSize.description':
+    'Horizontaler Abstand zwischen verschachtelten Ebenen im Projektbaum',
   'settings.field.4d.method.formatOnSave': 'Beim Speichern formatieren',
   'settings.field.4d.method.formatOnSave.description':
     '.4dm-Dateien beim Speichern automatisch formatieren',

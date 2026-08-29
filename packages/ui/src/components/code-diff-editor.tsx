@@ -93,6 +93,7 @@ export function CodeDiffEditor({
           fontSize: 13,
           lineNumbers: 'on',
           wordWrap: 'off',
+          find: { addExtraSpaceOnTop: false },
           hideUnchangedRegions: hideUnchangedRegions
             ? {
                 enabled: true,

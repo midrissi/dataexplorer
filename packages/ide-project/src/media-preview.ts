@@ -17,6 +17,21 @@ const BINARY_PREVIEW_EXTENSIONS = new Set([
 /** Extensions that use a dedicated preview editor but load as text. */
 const TEXT_PREVIEW_EXTENSIONS = new Set(['csv', 'tsv'])
 
+const MIME_BY_EXT: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  bmp: 'image/bmp',
+  ico: 'image/x-icon',
+  svg: 'image/svg+xml',
+  tif: 'image/tiff',
+  tiff: 'image/tiff',
+  avif: 'image/avif',
+  pdf: 'application/pdf',
+}
+
 export function fileExtLower(path: string): string {
   const normalized = path.replace(/\\/g, '/')
   const base = normalized.slice(normalized.lastIndexOf('/') + 1)
@@ -40,4 +55,9 @@ export function isImagePreviewPath(path: string): boolean {
 
 export function isPdfPreviewPath(path: string): boolean {
   return fileExtLower(path) === 'pdf'
+}
+
+/** MIME type for binary preview paths (blob URLs / object URLs). */
+export function mimeTypeForPath(path: string): string {
+  return MIME_BY_EXT[fileExtLower(path)] ?? 'application/octet-stream'
 }

@@ -4,6 +4,7 @@ import {
   isImagePreviewPath,
   isPdfPreviewPath,
   isTextPreviewPath,
+  mimeTypeForPath,
 } from './media-preview'
 
 describe('media-preview', () => {
@@ -19,5 +20,11 @@ describe('media-preview', () => {
     expect(isTextPreviewPath('/p/a.csv')).toBe(true)
     expect(isTextPreviewPath('/p/a.tsv')).toBe(true)
     expect(isTextPreviewPath('/p/a.png')).toBe(false)
+  })
+
+  test('resolves mime types for preview paths', () => {
+    expect(mimeTypeForPath('/p/a.JPG')).toBe('image/jpeg')
+    expect(mimeTypeForPath('/p/a.pdf')).toBe('application/pdf')
+    expect(mimeTypeForPath('/p/a.unknown')).toBe('application/octet-stream')
   })
 })

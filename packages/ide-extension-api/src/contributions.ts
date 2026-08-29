@@ -7,6 +7,9 @@ export type ExtensionLocale = 'en' | 'fr' | 'nl' | 'de' | 'es' | 'it'
 /** Per-locale message bags. Keys are resolved via `ctx.i18n.t`. */
 export type ExtensionMessageCatalog = Partial<Record<ExtensionLocale, Record<string, string>>>
 
+/** Hosts where an extension is allowed to activate. */
+export type ExtensionEnvironment = 'browser' | 'desktop'
+
 export interface ExtensionManifest {
   id: string
   /**
@@ -22,6 +25,11 @@ export interface ExtensionManifest {
   version?: string
   /** Publisher / author label. */
   publisher?: string
+  /**
+   * Host environments this extension supports. Must be declared explicitly.
+   * Unsupported environments never activate the extension and cannot enable it.
+   */
+  environments: ExtensionEnvironment[]
   /**
    * Extension Manager icon — Lucide id in kebab-case (`folder-tree`) or PascalCase (`FolderTree`).
    * User packages may also use a data URL (`data:image/…`).

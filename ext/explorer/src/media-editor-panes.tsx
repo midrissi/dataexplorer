@@ -1,258 +1,344 @@
 import type { EditorPaneProps } from '@4d/ide-extension-api'
-import { useNativeBridge } from '@4d/ide-host'
-import { useEffect, useState } from 'react'
+import { useExtensionTranslation, useNativeBridge } from '@4d/ide-host'
+import {
+  cn,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Switch,
+} from '@4d/ui'
+import { useEffect, useMemo, useState } from 'react'
+import { buildCsvTableModel, type CsvDelimiter, type CsvDelimiterMode } from './csv-preview'
+import {
+  ImageOff,
+  MediaPreviewChrome,
+  MediaPreviewError,
+  MediaPreviewLoading,
+} from './media-preview-state'
 
 function fileName(path: string): string {
   const normalized = path.replace(/\\/g, '/')
   return normalized.slice(normalized.lastIndexOf('/') + 1)
 }
 
-export function ImageEditorPane({ document }: EditorPaneProps) {
+function useMediaObjectUrl(path: string, kind: 'image' | 'pdf') {
   const bridge = useNativeBridge()
+  const t = useExtensionTranslation('4d.explorer')
   const [url, setUrl] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const path = document.uri.path
+  const [errorTitle, setErrorTitle] = useState<string | null>(null)
+  const [errorDescription, setErrorDescription] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
-    setError(null)
+    let objectUrl: string | null = null
     setUrl(null)
+    setErrorTitle(null)
+    setErrorDescription(null)
+
     if (!bridge) {
-      setError('Image preview requires the desktop IDE.')
+      setErrorTitle(
+        t(kind === 'image' ? 'preview.imageUnavailableTitle' : 'preview.pdfUnavailableTitle')
+      )
+      setErrorDescription(t('preview.unavailableDescription'))
       return
     }
+
     void bridge
       .getFileUrl(path)
       .then((src) => {
-        if (cancelled) return
-        if (!src) {
-          setError('Image preview requires the desktop IDE.')
+        if (cancelled) {
+          if (src?.startsWith('blob:')) URL.revokeObjectURL(src)
           return
         }
+        if (!src) {
+          setErrorTitle(
+            t(kind === 'image' ? 'preview.imageUnavailableTitle' : 'preview.pdfUnavailableTitle')
+          )
+          setErrorDescription(t('preview.unavailableDescription'))
+          return
+        }
+        objectUrl = src
         setUrl(src)
       })
       .catch((err) => {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Failed to load image.')
+        if (cancelled) return
+        const message = err instanceof Error ? err.message : String(err)
+        if (message === 'BINARY_NEEDS_REOPEN') {
+          setErrorTitle(t('preview.reopenTitle'))
+          setErrorDescription(t('preview.reopenDescription'))
+          return
         }
+        setErrorTitle(t(kind === 'image' ? 'preview.imageFailedTitle' : 'preview.pdfFailedTitle'))
+        setErrorDescription(message || t('preview.failedDescription'))
       })
+
     return () => {
       cancelled = true
+      if (objectUrl?.startsWith('blob:')) URL.revokeObjectURL(objectUrl)
     }
-  }, [bridge, path])
+  }, [bridge, path, kind, t])
+
+  const markDisplayFailed = () => {
+    setUrl(null)
+    setErrorTitle(t(kind === 'image' ? 'preview.imageFailedTitle' : 'preview.pdfFailedTitle'))
+    setErrorDescription(t('preview.failedDescription'))
+  }
+
+  return {
+    url,
+    errorTitle,
+    errorDescription,
+    markDisplayFailed,
+    loadingLabel: t('preview.loading'),
+  }
+}
+
+export function ImageEditorPane({ document }: EditorPaneProps) {
+  const path = document.uri.path
+  const { url, errorTitle, errorDescription, markDisplayFailed, loadingLabel } = useMediaObjectUrl(
+    path,
+    'image'
+  )
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex shrink-0 items-center border-border border-b px-3 py-1.5 text-muted-foreground text-xs">
-        {fileName(path)}
-      </div>
-      <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-4">
-        {error ? (
-          <p className="text-destructive text-sm" role="alert">
-            {error}
-          </p>
+    <MediaPreviewChrome title={fileName(path)}>
+      <div className="flex h-full min-h-0 items-center justify-center overflow-auto p-4">
+        {errorTitle && errorDescription ? (
+          <MediaPreviewError title={errorTitle} description={errorDescription} icon={ImageOff} />
         ) : url ? (
           <img
             src={url}
             alt={fileName(path)}
-            className="max-h-full max-w-full object-contain"
-            onError={() => setError('Could not display this image.')}
+            className="max-h-full max-w-full rounded-sm object-contain shadow-sm"
+            onError={markDisplayFailed}
           />
         ) : (
-          <p className="text-muted-foreground text-sm">Loading…</p>
+          <MediaPreviewLoading label={loadingLabel} />
         )}
       </div>
-    </div>
+    </MediaPreviewChrome>
   )
 }
 
 export function PdfEditorPane({ document }: EditorPaneProps) {
-  const bridge = useNativeBridge()
-  const [url, setUrl] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
   const path = document.uri.path
-
-  useEffect(() => {
-    let cancelled = false
-    setError(null)
-    setUrl(null)
-    if (!bridge) {
-      setError('PDF preview requires the desktop IDE.')
-      return
-    }
-    void bridge
-      .getFileUrl(path)
-      .then((src) => {
-        if (cancelled) return
-        if (!src) {
-          setError('PDF preview requires the desktop IDE.')
-          return
-        }
-        setUrl(src)
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Failed to load PDF.')
-        }
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [bridge, path])
+  const { url, errorTitle, errorDescription, loadingLabel } = useMediaObjectUrl(path, 'pdf')
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex shrink-0 items-center border-border border-b px-3 py-1.5 text-muted-foreground text-xs">
-        {fileName(path)}
-      </div>
-      <div className="min-h-0 flex-1">
-        {error ? (
-          <div className="flex h-full items-center justify-center p-4">
-            <p className="text-destructive text-sm" role="alert">
-              {error}
-            </p>
-          </div>
-        ) : url ? (
-          <iframe title={fileName(path)} src={url} className="h-full w-full border-0 bg-muted" />
-        ) : (
-          <div className="flex h-full items-center justify-center">
-            <p className="text-muted-foreground text-sm">Loading…</p>
-          </div>
-        )}
-      </div>
-    </div>
+    <MediaPreviewChrome title={fileName(path)}>
+      {errorTitle && errorDescription ? (
+        <MediaPreviewError title={errorTitle} description={errorDescription} />
+      ) : url ? (
+        <iframe title={fileName(path)} src={url} className="h-full w-full border-0 bg-muted/30" />
+      ) : (
+        <MediaPreviewLoading label={loadingLabel} />
+      )}
+    </MediaPreviewChrome>
   )
-}
-
-function parseDelimited(text: string, delimiter: string): string[][] {
-  const rows: string[][] = []
-  let row: string[] = []
-  let cell = ''
-  let inQuotes = false
-
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i] ?? ''
-    if (inQuotes) {
-      if (ch === '"') {
-        if (text[i + 1] === '"') {
-          cell += '"'
-          i++
-        } else {
-          inQuotes = false
-        }
-      } else {
-        cell += ch
-      }
-      continue
-    }
-    if (ch === '"') {
-      inQuotes = true
-      continue
-    }
-    if (ch === delimiter) {
-      row.push(cell)
-      cell = ''
-      continue
-    }
-    if (ch === '\n' || (ch === '\r' && text[i + 1] === '\n')) {
-      if (ch === '\r') i++
-      row.push(cell)
-      rows.push(row)
-      row = []
-      cell = ''
-      continue
-    }
-    if (ch === '\r') {
-      row.push(cell)
-      rows.push(row)
-      row = []
-      cell = ''
-      continue
-    }
-    cell += ch
-  }
-  if (cell.length > 0 || row.length > 0) {
-    row.push(cell)
-    rows.push(row)
-  }
-  return rows.filter((r) => r.some((c) => c.length > 0) || r.length > 1)
 }
 
 const MAX_CSV_ROWS = 500
 const MAX_CSV_COLS = 50
 
-export function CsvEditorPane({ document }: EditorPaneProps) {
-  const path = document.uri.path
-  const delimiter = path.toLowerCase().endsWith('.tsv') ? '\t' : ','
-  const rows = parseDelimited(document.content, delimiter)
-  const displayRows = rows.slice(0, MAX_CSV_ROWS)
-  const colCount = Math.min(
-    MAX_CSV_COLS,
-    displayRows.reduce((max, r) => Math.max(max, r.length), 0)
-  )
-  const truncated = rows.length > MAX_CSV_ROWS || rows.some((r) => r.length > MAX_CSV_COLS)
+type CsvViewPrefs = {
+  delimiterMode: CsvDelimiterMode
+  headerRow: boolean
+}
 
-  if (displayRows.length === 0) {
+/** Remember preview options per file path for the session. */
+const csvViewPrefsByPath = new Map<string, CsvViewPrefs>()
+
+type DelimiterSelectValue = 'auto' | 'comma' | 'semicolon' | 'tab' | 'pipe'
+
+function modeToSelectValue(mode: CsvDelimiterMode): DelimiterSelectValue {
+  switch (mode) {
+    case 'auto':
+      return 'auto'
+    case ',':
+      return 'comma'
+    case ';':
+      return 'semicolon'
+    case '\t':
+      return 'tab'
+    case '|':
+      return 'pipe'
+  }
+}
+
+function selectValueToMode(value: string): CsvDelimiterMode {
+  switch (value) {
+    case 'comma':
+      return ','
+    case 'semicolon':
+      return ';'
+    case 'tab':
+      return '\t'
+    case 'pipe':
+      return '|'
+    default:
+      return 'auto'
+  }
+}
+
+function delimiterLabel(delimiter: CsvDelimiter, t: (key: string) => string): string {
+  switch (delimiter) {
+    case ',':
+      return t('preview.csvDelimiterComma')
+    case ';':
+      return t('preview.csvDelimiterSemicolon')
+    case '\t':
+      return t('preview.csvDelimiterTab')
+    case '|':
+      return t('preview.csvDelimiterPipe')
+  }
+}
+
+export function CsvEditorPane({ document }: EditorPaneProps) {
+  const t = useExtensionTranslation('4d.explorer')
+  const path = document.uri.path
+  const stored = csvViewPrefsByPath.get(path)
+  const [delimiterMode, setDelimiterMode] = useState<CsvDelimiterMode>(
+    () => stored?.delimiterMode ?? 'auto'
+  )
+  const [headerRow, setHeaderRow] = useState(() => stored?.headerRow ?? true)
+
+  useEffect(() => {
+    csvViewPrefsByPath.set(path, { delimiterMode, headerRow })
+  }, [path, delimiterMode, headerRow])
+
+  useEffect(() => {
+    const next = csvViewPrefsByPath.get(path)
+    setDelimiterMode(next?.delimiterMode ?? 'auto')
+    setHeaderRow(next?.headerRow ?? true)
+  }, [path])
+
+  const model = useMemo(
+    () =>
+      buildCsvTableModel(document.content, {
+        delimiterMode,
+        headerRow,
+        path,
+        maxRows: MAX_CSV_ROWS,
+        maxCols: MAX_CSV_COLS,
+      }),
+    [document.content, delimiterMode, headerRow, path]
+  )
+
+  const truncated =
+    model.totalRows > MAX_CSV_ROWS ||
+    model.body.some((row) => row.length >= MAX_CSV_COLS) ||
+    model.columnCount >= MAX_CSV_COLS
+
+  if (model.columnCount === 0) {
     return (
-      <div className="flex h-full items-center justify-center text-muted-foreground text-sm">
-        Empty file
-      </div>
+      <MediaPreviewChrome title={fileName(path)}>
+        <MediaPreviewError title={t('preview.csvEmptyTitle')} description={t('preview.csvEmpty')} />
+      </MediaPreviewChrome>
     )
   }
 
-  const [header = [], ...body] = displayRows
-  const columns = Array.from({ length: colCount }, (_, index) => ({
+  const headerId = `csv-header-${path}`
+  const delimiterId = `csv-delimiter-${path}`
+  const columns = model.headers.map((label, index) => ({
     id: `col-${index}`,
-    label: header[index] ?? '',
+    label,
+    number: index + 1,
   }))
-  const bodyRows = body.map((row, index) => ({
-    id: `row-${index}`,
+  const bodyRows = model.body.map((cells, rowIndex) => ({
+    id: `row-${rowIndex}`,
     cells: columns.map((column, columnIndex) => ({
-      id: `${column.id}-r${index}`,
-      value: row[columnIndex] ?? '',
+      id: `${column.id}-r${rowIndex}`,
+      value: cells[columnIndex] ?? '',
     })),
   }))
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex shrink-0 items-center justify-between gap-2 border-border border-b px-3 py-1.5 text-muted-foreground text-xs">
-        <span>{fileName(path)}</span>
-        <span>
-          {rows.length} row{rows.length === 1 ? '' : 's'}
-          {truncated ? ` (showing ${displayRows.length}×${colCount})` : ''}
-        </span>
-      </div>
-      <div className="min-h-0 flex-1 overflow-auto">
-        <table className="w-max min-w-full border-collapse text-left text-xs">
-          <thead className="sticky top-0 z-10 bg-muted">
-            <tr>
-              {columns.map((column) => (
-                <th
-                  key={column.id}
-                  className="whitespace-nowrap border-border border-r border-b px-2 py-1.5 font-medium text-foreground"
-                >
-                  {column.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {bodyRows.map((row) => (
-              <tr key={row.id} className="odd:bg-muted/30">
-                {row.cells.map((cell) => (
-                  <td
-                    key={cell.id}
-                    className="max-w-xs truncate whitespace-nowrap border-border border-r border-b px-2 py-1"
-                    title={cell.value}
+    <MediaPreviewChrome title={fileName(path)}>
+      <div className="absolute inset-0 flex flex-col">
+        <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-border/50 border-b px-3 py-1.5 text-[11px] text-muted-foreground">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Label htmlFor={delimiterId} className="shrink-0 text-[11px] text-muted-foreground">
+              {t('preview.csvDelimiter')}
+            </Label>
+            <Select
+              value={modeToSelectValue(delimiterMode)}
+              onValueChange={(value) => setDelimiterMode(selectValueToMode(value))}
+            >
+              <SelectTrigger id={delimiterId} className="h-7 w-[10.5rem] text-[11px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="auto">
+                  {t('preview.csvDelimiterAuto', {
+                    detected: delimiterLabel(model.delimiter, t),
+                  })}
+                </SelectItem>
+                <SelectItem value="comma">{t('preview.csvDelimiterComma')}</SelectItem>
+                <SelectItem value="semicolon">{t('preview.csvDelimiterSemicolon')}</SelectItem>
+                <SelectItem value="tab">{t('preview.csvDelimiterTab')}</SelectItem>
+                <SelectItem value="pipe">{t('preview.csvDelimiterPipe')}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Switch
+              id={headerId}
+              checked={headerRow}
+              onCheckedChange={setHeaderRow}
+              className="scale-90"
+            />
+            <Label htmlFor={headerId} className="cursor-pointer text-[11px] text-muted-foreground">
+              {t('preview.csvHeaderRow')}
+            </Label>
+          </div>
+          <span className="ml-auto tabular-nums">
+            {t('preview.csvRows', { count: String(model.totalRows) })}
+            {truncated
+              ? ` ${t('preview.csvTruncated', {
+                  rows: String(headerRow ? model.body.length + 1 : model.body.length),
+                  cols: String(model.columnCount),
+                })}`
+              : ''}
+          </span>
+        </div>
+        <div className="min-h-0 flex-1 overflow-auto">
+          <table className="w-max min-w-full border-collapse text-left text-xs">
+            <thead className="sticky top-0 z-10 bg-muted">
+              <tr>
+                {columns.map((column) => (
+                  <th
+                    key={column.id}
+                    className={cn(
+                      'whitespace-nowrap border-border border-r border-b px-2 py-1.5 font-medium text-foreground',
+                      !column.label && 'text-muted-foreground'
+                    )}
                   >
-                    {cell.value}
-                  </td>
+                    {column.label || t('preview.csvColumn', { n: String(column.number) })}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {bodyRows.map((row) => (
+                <tr key={row.id} className="odd:bg-muted/30">
+                  {row.cells.map((cell) => (
+                    <td
+                      key={cell.id}
+                      className="max-w-xs truncate whitespace-nowrap border-border border-r border-b px-2 py-1"
+                      title={cell.value}
+                    >
+                      {cell.value}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </MediaPreviewChrome>
   )
 }

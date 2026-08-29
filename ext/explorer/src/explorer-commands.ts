@@ -1,12 +1,14 @@
 import type { ExtensionContext } from '@4d/ide-extension-api'
 import { createUri } from '@4d/ide-extension-api'
 import { useWorkbenchStore } from '@4d/ide-host'
+import { defaultContentForPath } from '@4d/ide-project'
 import { canCreateUnder, explorerTreeRoot, getExplorerCapabilities } from './explorer-capabilities'
 import {
   clearExplorerClipboard,
   getExplorerClipboard,
   setExplorerClipboard,
 } from './explorer-clipboard'
+import { topLevelExplorerPaths } from './explorer-selection'
 import {
   baseName,
   classTemplate,
@@ -27,6 +29,37 @@ function projectDir(): string | null {
 
 function sourcesPath(): string | null {
   return useWorkbenchStore.getState().project?.sourcesPath ?? null
+}
+
+function asPathList(pathOrPaths: unknown): string[] | null {
+  if (typeof pathOrPaths === 'string' && pathOrPaths.length > 0) return [pathOrPaths]
+  if (
+    Array.isArray(pathOrPaths) &&
+    pathOrPaths.length > 0 &&
+    pathOrPaths.every((entry) => typeof entry === 'string' && entry.length > 0)
+  ) {
+    return pathOrPaths as string[]
+  }
+  return null
+}
+
+function kindMapFromArg(kindOrKinds: unknown, paths: string[]): Map<string, 'file' | 'directory'> {
+  const map = new Map<string, 'file' | 'directory'>()
+  if (kindOrKinds === 'directory' || kindOrKinds === 'file') {
+    for (const path of paths) map.set(path, kindOrKinds)
+    return map
+  }
+  if (Array.isArray(kindOrKinds)) {
+    for (let i = 0; i < paths.length; i++) {
+      const path = paths[i]
+      if (!path) continue
+      const kind = kindOrKinds[i]
+      map.set(path, kind === 'directory' ? 'directory' : 'file')
+    }
+    return map
+  }
+  for (const path of paths) map.set(path, 'file')
+  return map
 }
 
 function capsFor(path: string, kind: 'file' | 'directory') {
@@ -89,16 +122,62 @@ export function registerExplorerCommands(ctx: ExtensionContext): void {
     }
   })
 
-  ctx.commands.registerCommand('4d.explorer.copy', (path: unknown) => {
-    if (typeof path !== 'string') return
-    setExplorerClipboard({ mode: 'copy', paths: [path] })
-  })
-
-  ctx.commands.registerCommand('4d.explorer.cut', (path: unknown, kind?: unknown) => {
+  /**
+   * Create a missing virtual-explorer entry (file or directory), then open files.
+   */
+  ctx.commands.registerCommand('4d.explorer.ensureEntry', async (path: unknown, kind?: unknown) => {
     if (typeof path !== 'string') return
     const nodeKind = kind === 'directory' ? 'directory' : 'file'
-    if (!capsFor(path, nodeKind)?.canCut) return
-    setExplorerClipboard({ mode: 'cut', paths: [path] })
+    const project = useWorkbenchStore.getState().project
+    try {
+      if (await ctx.fs.exists(path)) {
+        if (nodeKind === 'file') {
+          const isMethod = /\.4dm$/i.test(path)
+          await ctx.window.openEditor(
+            createUri(path),
+            isMethod ? { editorId: '4d.method', languageId: '4d' } : undefined
+          )
+        }
+        useWorkbenchStore.getState().revealInExplorer(path)
+        return
+      }
+
+      if (nodeKind === 'directory') {
+        await ctx.fs.mkdir(path, { recursive: true })
+        await refresh(ctx)
+        useWorkbenchStore.getState().revealInExplorer(path)
+        return
+      }
+
+      const parent = parentPath(path)
+      if (parent) await ctx.fs.mkdir(parent, { recursive: true })
+      const content = defaultContentForPath(path, project?.name ?? 'Untitled')
+      await ctx.fs.writeTextFile(path, content)
+      await refresh(ctx)
+      const isMethod = /\.4dm$/i.test(path)
+      await ctx.window.openEditor(
+        createUri(path),
+        isMethod ? { editorId: '4d.method', languageId: '4d' } : undefined
+      )
+      useWorkbenchStore.getState().revealInExplorer(path)
+    } catch (error) {
+      ctx.window.showErrorMessage(error instanceof Error ? error.message : String(error))
+    }
+  })
+
+  ctx.commands.registerCommand('4d.explorer.copy', (pathOrPaths: unknown) => {
+    const paths = asPathList(pathOrPaths)
+    if (!paths) return
+    setExplorerClipboard({ mode: 'copy', paths: [...paths] })
+  })
+
+  ctx.commands.registerCommand('4d.explorer.cut', (pathOrPaths: unknown, kindOrKinds?: unknown) => {
+    const paths = asPathList(pathOrPaths)
+    if (!paths) return
+    const kinds = kindMapFromArg(kindOrKinds, paths)
+    const cuttable = paths.filter((path) => capsFor(path, kinds.get(path) ?? 'file')?.canCut)
+    if (cuttable.length === 0) return
+    setExplorerClipboard({ mode: 'cut', paths: cuttable })
   })
 
   ctx.commands.registerCommand(
@@ -113,7 +192,7 @@ export function registerExplorerCommands(ctx: ExtensionContext): void {
       if (!destDir) return
 
       try {
-        for (const source of clip.paths) {
+        for (const source of topLevelExplorerPaths(clip.paths)) {
           const dest = await uniqueDest(ctx, destDir, baseName(source))
           if (clip.mode === 'cut') {
             useWorkbenchStore.getState().closeTabsMatchingPath(source)
@@ -132,14 +211,21 @@ export function registerExplorerCommands(ctx: ExtensionContext): void {
 
   ctx.commands.registerCommand(
     '4d.explorer.delete',
-    async (path: unknown, confirmed?: unknown, kind?: unknown) => {
-      if (typeof path !== 'string') return
+    async (pathOrPaths: unknown, confirmed?: unknown, kindOrKinds?: unknown) => {
+      const paths = asPathList(pathOrPaths)
+      if (!paths) return
       if (confirmed !== true) return
-      const nodeKind = kind === 'directory' ? 'directory' : 'file'
-      if (!capsFor(path, nodeKind)?.canDelete) return
+      const kinds = kindMapFromArg(kindOrKinds, paths)
+      const deletable = topLevelExplorerPaths(paths).filter(
+        (path) => capsFor(path, kinds.get(path) ?? 'file')?.canDelete
+      )
+      if (deletable.length === 0) return
       try {
-        await ctx.fs.remove(path, { recursive: true })
-        ctx.documents.markDeletedMatchingPath(path)
+        for (const path of deletable) {
+          await ctx.fs.remove(path, { recursive: true })
+          useWorkbenchStore.getState().closeTabsMatchingPath(path, { force: true })
+          ctx.documents.closeMatchingPath(path)
+        }
         await refresh(ctx)
       } catch (error) {
         ctx.window.showErrorMessage(error instanceof Error ? error.message : String(error))
@@ -267,23 +353,38 @@ export function registerExplorerCommands(ctx: ExtensionContext): void {
     }
   )
 
-  ctx.commands.registerCommand('4d.explorer.move', async (from: unknown, toDir: unknown) => {
-    if (typeof from !== 'string' || typeof toDir !== 'string') return
-    const dest = joinPath(toDir, baseName(from))
-    if (dest === from || dest.startsWith(`${from}/`)) return
-    try {
-      if (await ctx.fs.exists(dest)) {
-        ctx.window.showErrorMessage(`Already exists: ${baseName(from)}`)
-        return
+  ctx.commands.registerCommand(
+    '4d.explorer.move',
+    async (fromOrFroms: unknown, toDir: unknown, kindOrKinds?: unknown) => {
+      if (typeof toDir !== 'string') return
+      const sources = asPathList(fromOrFroms)
+      if (!sources) return
+      const kinds = kindMapFromArg(kindOrKinds, sources)
+      const moving = topLevelExplorerPaths(sources).filter((from) => {
+        if (from === toDir || toDir.startsWith(`${from}/`)) return false
+        const kind = kinds.get(from) ?? 'file'
+        return Boolean(capsFor(from, kind)?.canCut)
+      })
+      if (moving.length === 0) return
+      try {
+        for (const from of moving) {
+          const dest = joinPath(toDir, baseName(from))
+          if (dest === from || dest.startsWith(`${from}/`)) continue
+          if (await ctx.fs.exists(dest)) {
+            ctx.window.showErrorMessage(`Already exists: ${baseName(from)}`)
+            continue
+          }
+          useWorkbenchStore.getState().closeTabsMatchingPath(from)
+          await ctx.fs.rename(from, dest)
+        }
+        await refresh(ctx)
+        const last = moving[moving.length - 1]
+        if (last) useWorkbenchStore.getState().revealInExplorer(joinPath(toDir, baseName(last)))
+      } catch (error) {
+        ctx.window.showErrorMessage(error instanceof Error ? error.message : String(error))
       }
-      useWorkbenchStore.getState().closeTabsMatchingPath(from)
-      await ctx.fs.rename(from, dest)
-      await refresh(ctx)
-      useWorkbenchStore.getState().revealInExplorer(dest)
-    } catch (error) {
-      ctx.window.showErrorMessage(error instanceof Error ? error.message : String(error))
     }
-  })
+  )
 
   ctx.commands.registerCommand('4d.explorer.openWith', async (path: unknown, editorId: unknown) => {
     if (typeof path !== 'string') return

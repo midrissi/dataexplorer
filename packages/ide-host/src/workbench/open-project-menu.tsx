@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@4d/ui'
-import { Clock, FolderOpen, X } from 'lucide-react'
+import { Clock, FolderOpen, FolderX, X } from 'lucide-react'
 import { useRecentProjects } from '../hooks/use-recent-projects'
 import { useIdeTranslation } from '../i18n/provider'
 import { removeRecentProject } from '../lib/ide-storage'
@@ -15,12 +15,14 @@ import { removeRecentProject } from '../lib/ide-storage'
 interface OpenProjectMenuProps {
   onBrowse: () => void
   onOpenPath: (path: string) => void
+  onCloseProject?: () => void
   variant?: 'header' | 'welcome'
 }
 
 export function OpenProjectMenu({
   onBrowse,
   onOpenPath,
+  onCloseProject,
   variant = 'header',
 }: OpenProjectMenuProps) {
   const { t } = useIdeTranslation()
@@ -74,6 +76,12 @@ export function OpenProjectMenu({
           <FolderOpen className="mr-2 size-4" />
           {t('app.openProject')}
         </DropdownMenuItem>
+        {onCloseProject ? (
+          <DropdownMenuItem onClick={onCloseProject}>
+            <FolderX className="mr-2 size-4" />
+            {t('app.closeProject')}
+          </DropdownMenuItem>
+        ) : null}
         {recents.length > 0 ? (
           <>
             <DropdownMenuSeparator />

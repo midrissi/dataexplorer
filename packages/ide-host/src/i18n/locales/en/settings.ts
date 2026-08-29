@@ -33,6 +33,9 @@ export const settings: Record<string, string> = {
   'settings.field.4d.preferences.confirmCloseDirtyTab': 'Confirm Close Dirty Tab',
   'settings.field.4d.preferences.confirmCloseDirtyTab.description':
     'Ask for confirmation before closing tabs with unsaved changes',
+  'settings.field.4d.preferences.enablePreview': 'Enable Preview Editors',
+  'settings.field.4d.preferences.enablePreview.description':
+    'Open files from the explorer as preview tabs (single-click); double-click to keep open',
   'settings.field.4d.preferences.reopenLastProject': 'Reopen Last Project',
   'settings.field.4d.preferences.reopenLastProject.description':
     'Reopen the last project when the IDE starts',
@@ -47,6 +50,12 @@ export const settings: Record<string, string> = {
   'settings.field.4d.explorer.sortFoldersFirst': 'Sort Folders First',
   'settings.field.4d.explorer.sortFoldersFirst.description':
     'Sort folders before files in the tree',
+  'settings.field.4d.explorer.indentGuides': 'Tree Indent Guides',
+  'settings.field.4d.explorer.indentGuides.description':
+    'Show vertical indent guides in the project tree',
+  'settings.field.4d.explorer.indentSize': 'Tree Indent Size',
+  'settings.field.4d.explorer.indentSize.description':
+    'Horizontal spacing between nested levels in the project tree',
   'settings.field.4d.method.formatOnSave': 'Format On Save',
   'settings.field.4d.method.formatOnSave.description': 'Format .4dm files automatically on save',
   'settings.field.4d.method.minimap': 'Minimap',

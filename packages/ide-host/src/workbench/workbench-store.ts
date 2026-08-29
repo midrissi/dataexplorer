@@ -36,6 +36,7 @@ import {
   updateBranchSizes,
   updateTabsInAllGroups,
 } from '../lib/editor-groups'
+import { collapseDeepestExplorerLevel } from '../lib/explorer-collapse'
 import { mergeExpandedPaths, projectRelativePath } from '../lib/explorer-reveal'
 import {
   DEFAULT_WORKBENCH_LAYOUT,
@@ -44,8 +45,10 @@ import {
   WORKBENCH_LAYOUT_LIMITS,
 } from '../lib/workbench-layout-storage'
 import {
-  insertTabAfterPinned,
+  confirmPreviewTabInList,
+  insertTabBesideActive,
   moveTabInList,
+  openPreviewTabInList,
   pinTabAtIndex,
   resolveActiveTabAfterBulkClose,
   resolveActiveTabAfterClose,
@@ -61,6 +64,8 @@ export interface EditorTab {
   /** When set, overrides automatic editor selection for this tab. */
   editorId?: string | null
   isPinned?: boolean
+  /** VS Code-style preview (single-click) tab — italic; replaced by the next preview. */
+  isPreview?: boolean
   isDirty?: boolean
 }
 
@@ -126,6 +131,8 @@ export interface WorkbenchState {
   textEditorAddons: Map<string, ComponentType<TextEditorAddonProps>>
   /** True while opening a project and restoring its session (show splash). */
   isRestoringSession: boolean
+  /** Splash copy while `isRestoringSession` (ignored during host boot). */
+  splashMessageKey: 'splash.opening' | 'splash.restoring'
 }
 
 type GroupScopedOptions = { groupId?: string }
@@ -143,7 +150,10 @@ export interface WorkbenchActions {
   ) => void
   unregisterView: (location: 'sidebar' | 'panel', id: string) => void
   setProject: (project: ProjectInfo | null, options?: { clearTabs?: boolean }) => void
-  setRestoringSession: (restoring: boolean) => void
+  setRestoringSession: (
+    restoring: boolean,
+    messageKey?: 'splash.opening' | 'splash.restoring'
+  ) => void
   applyRestoredSession: (session: {
     tabs: EditorTab[]
     activeTabUri: string | null
@@ -163,16 +173,18 @@ export interface WorkbenchActions {
   revealInExplorer: (absolutePath: string) => boolean
   clearExplorerReveal: () => void
   /** Close tabs whose path equals or is under `absolutePath` (file or folder). */
-  closeTabsMatchingPath: (absolutePath: string) => void
+  closeTabsMatchingPath: (absolutePath: string, options?: { force?: boolean }) => void
   setEditorViewState: (path: string, state: unknown) => void
   openTab: (
     uri: Uri,
     languageId: string,
     options?: OpenDocumentOptions & GroupScopedOptions
   ) => void
+  /** Turn a preview tab into a permanent editor (double-click / edit). */
+  confirmTab: (uri: Uri, options?: GroupScopedOptions) => void
   setTabEditor: (uri: Uri, editorId: string | null) => void
   updateTabLanguage: (uri: Uri, languageId: string) => void
-  closeTab: (uri: Uri, options?: GroupScopedOptions) => void
+  closeTab: (uri: Uri, options?: GroupScopedOptions & { force?: boolean }) => void
   closeOtherTabs: (uri: Uri, options?: GroupScopedOptions) => void
   closeTabsToLeft: (uri: Uri, options?: GroupScopedOptions) => void
   closeAllTabs: (options?: GroupScopedOptions) => void
@@ -331,9 +343,17 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   projectCloseListeners: new Set(),
   textEditorAddons: new Map(),
   isRestoringSession: false,
+  splashMessageKey: 'splash.restoring',
 
-  setRestoringSession: (restoring) => {
-    set({ isRestoringSession: restoring })
+  setRestoringSession: (restoring, messageKey) => {
+    set({
+      isRestoringSession: restoring,
+      ...(messageKey !== undefined
+        ? { splashMessageKey: messageKey }
+        : restoring
+          ? { splashMessageKey: 'splash.restoring' }
+          : {}),
+    })
   },
 
   registerExtensions: (manifests) => {
@@ -409,8 +429,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
         ? {
             ...emptyGroupsState(),
             editorViewStates: {},
-            explorerExpandedPaths:
-              project && project.rootPath !== project.projectDir ? ['Project'] : [],
+            explorerExpandedPaths: [],
             explorerRevealedPath: null,
           }
         : {}),
@@ -490,10 +509,11 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   },
 
   collapseAllExplorer: () => {
-    set({ explorerExpandedPaths: [], explorerRevealedPath: null })
+    const next = collapseDeepestExplorerLevel(get().explorerExpandedPaths)
+    set({ explorerExpandedPaths: next, explorerRevealedPath: null })
   },
 
-  closeTabsMatchingPath: (absolutePath) => {
+  closeTabsMatchingPath: (absolutePath, options) => {
     const normalized = absolutePath.replace(/\\/g, '/')
     const prefix = `${normalized}/`
     const state = get()
@@ -501,7 +521,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       for (const tab of [...group.tabs]) {
         const path = tab.uri.path.replace(/\\/g, '/')
         if (path === normalized || path.startsWith(prefix)) {
-          get().closeTab(tab.uri, { groupId: group.id })
+          get().closeTab(tab.uri, { groupId: group.id, force: options?.force })
         }
       }
     }
@@ -521,38 +541,85 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
 
     const existingIndex = group.tabs.findIndex((tab) => tab.uri.path === uri.path)
     const editorId = options?.editorId
+    const asPreview = options?.preview === true
 
     let tabs: EditorTab[]
+    let activationOrder = group.tabActivationOrder
+
     if (existingIndex >= 0) {
-      tabs = group.tabs.map((tab, index) =>
-        index === existingIndex
-          ? {
-              ...tab,
-              languageId,
-              ...(editorId !== undefined ? { editorId } : {}),
-            }
-          : tab
-      )
-    } else {
-      tabs = insertTabAfterPinned(group.tabs, {
-        uri,
-        languageId,
-        label: fileName(uri.path),
-        isPinned: false,
-        editorId: editorId ?? null,
+      tabs = group.tabs.map((tab, index) => {
+        if (index !== existingIndex) return tab
+        return {
+          ...tab,
+          languageId,
+          ...(editorId !== undefined ? { editorId } : {}),
+          // Permanent open confirms; preview open keeps current preview/permanent state.
+          ...(asPreview ? {} : { isPreview: false }),
+        }
       })
+    } else if (asPreview) {
+      const opened = openPreviewTabInList(
+        group.tabs,
+        {
+          uri,
+          languageId,
+          label: fileName(uri.path),
+          isPinned: false,
+          isPreview: true,
+          editorId: editorId ?? null,
+        },
+        group.activeTabUri
+      )
+      tabs = opened.tabs
+      if (opened.replacedPath) {
+        activationOrder = activationOrder.filter((path) => path !== opened.replacedPath)
+      }
+    } else {
+      tabs = insertTabBesideActive(
+        group.tabs,
+        {
+          uri,
+          languageId,
+          label: fileName(uri.path),
+          isPinned: false,
+          isPreview: false,
+          editorId: editorId ?? null,
+        },
+        group.activeTabUri
+      )
     }
 
     const nextGroup: EditorGroup = {
       ...group,
       tabs,
       activeTabUri: uri.path,
-      tabActivationOrder: updateTabActivationOrder(group.tabActivationOrder, uri.path),
+      tabActivationOrder: updateTabActivationOrder(activationOrder, uri.path),
     }
 
     set(
       syncedFromGroups(
         replaceGroup(state.editorGroups, groupId, nextGroup),
+        groupId,
+        state.editorLayout,
+        state.editorGroupSizes
+      )
+    )
+  },
+
+  confirmTab: (uri, options) => {
+    const state = get()
+    const groupId = resolveGroupId(state, options?.groupId)
+    const group = findGroup(state.editorGroups, groupId)
+    if (!group) return
+    const tab = group.tabs.find((item) => item.uri.path === uri.path)
+    if (!tab?.isPreview) return
+
+    set(
+      syncedFromGroups(
+        replaceGroup(state.editorGroups, groupId, {
+          ...group,
+          tabs: confirmPreviewTabInList(group.tabs, uri.path),
+        }),
         groupId,
         state.editorLayout,
         state.editorGroupSizes
@@ -589,7 +656,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     if (!group) return
     const tabIndex = group.tabs.findIndex((tab) => tab.uri.path === uri.path)
     const tab = group.tabs[tabIndex]
-    if (!tab || tab.isPinned) return
+    if (!tab || (tab.isPinned && !options?.force)) return
 
     const remainingTabs = group.tabs.filter((item) => item.uri.path !== uri.path)
     let groups = replaceGroup(state.editorGroups, groupId, {
@@ -973,7 +1040,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     } else {
       groups = replaceGroup(groups, toGroupId, {
         ...target,
-        tabs: insertTabAfterPinned(target.tabs, { ...tab }),
+        tabs: insertTabBesideActive(target.tabs, { ...tab }, target.activeTabUri),
         activeTabUri: path,
         tabActivationOrder: updateTabActivationOrder(target.tabActivationOrder, path),
       })
@@ -1200,12 +1267,17 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
         if (tab.uri.path !== path) return tab
         const nextDirty = event.isDirty
         const dirtyChanged = tab.isDirty !== nextDirty
+        const confirmPreview = nextDirty && tab.isPreview
         // Force a tab update when disk-deleted state flips so strikethrough refreshes
         // even if the buffer was already dirty.
-        if (!dirtyChanged && event.deletedFromDisk === undefined) return tab
+        if (!dirtyChanged && !confirmPreview && event.deletedFromDisk === undefined) return tab
         groupChanged = true
         changed = true
-        return { ...tab, isDirty: nextDirty }
+        return {
+          ...tab,
+          isDirty: nextDirty,
+          ...(confirmPreview ? { isPreview: false } : {}),
+        }
       })
       return groupChanged ? { ...group, tabs } : group
     })

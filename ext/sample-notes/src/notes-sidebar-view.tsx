@@ -1,4 +1,5 @@
 import type { ProjectTreeNode, ViewPaneProps } from '@4d/ide-extension-api'
+import { useNativeBridge } from '@4d/ide-host'
 import {
   Button,
   cn,
@@ -11,7 +12,7 @@ import {
   useConfirm,
 } from '@4d/ui'
 import { FilePlus, Kanban, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 type NotesFileEntry = {
   path: string
@@ -43,6 +44,35 @@ async function fetchTreeFromHost(): Promise<ProjectTreeNode[]> {
     window.addEventListener('ide-tree-response', handler)
     window.dispatchEvent(new CustomEvent('ide-tree-request', { detail: { requestId } }))
   })
+}
+
+/** Boards are created under Project/Notes, which the virtual explorer used to hide. */
+async function listNotesDirBoards(
+  listDir: (path: string) => Promise<Array<{ name: string; kind: 'file' | 'directory' }>>,
+  projectDir: string
+): Promise<NotesFileEntry[]> {
+  const notesDir = `${projectDir.replace(/\\/g, '/').replace(/\/+$/, '')}/Notes`
+  try {
+    const entries = await listDir(notesDir)
+    return entries
+      .filter((entry) => entry.kind === 'file' && entry.name.toLowerCase().endsWith('.4dnotes'))
+      .map((entry) => ({
+        path: `${notesDir}/${entry.name}`,
+        name: entry.name,
+      }))
+  } catch {
+    return []
+  }
+}
+
+function mergeBoardEntries(...groups: NotesFileEntry[][]): NotesFileEntry[] {
+  const byPath = new Map<string, NotesFileEntry>()
+  for (const group of groups) {
+    for (const entry of group) {
+      byPath.set(entry.path.replace(/\\/g, '/'), entry)
+    }
+  }
+  return [...byPath.values()].sort((a, b) => a.name.localeCompare(b.name))
 }
 
 function ensureNotesExtension(name: string): string {
@@ -107,13 +137,27 @@ function BoardInlineRename({
 }
 
 export function NotesSidebarView({ project }: ViewPaneProps) {
+  const bridge = useNativeBridge()
   const [tree, setTree] = useState<ProjectTreeNode[]>([])
+  const [diskBoards, setDiskBoards] = useState<NotesFileEntry[]>([])
   const [renamingPath, setRenamingPath] = useState<string | null>(null)
   const { confirm, ConfirmDialog } = useConfirm()
+
+  const refreshBoards = useCallback(async () => {
+    const nodes = await fetchTreeFromHost()
+    setTree(nodes)
+    if (!project?.projectDir || !bridge) {
+      setDiskBoards([])
+      return
+    }
+    const fromDisk = await listNotesDirBoards((path) => bridge.listDir(path), project.projectDir)
+    setDiskBoards(fromDisk)
+  }, [bridge, project?.projectDir])
 
   useEffect(() => {
     if (!project) {
       setTree([])
+      setDiskBoards([])
       return
     }
     window.dispatchEvent(new CustomEvent('ide-explorer-refresh'))
@@ -121,19 +165,19 @@ export function NotesSidebarView({ project }: ViewPaneProps) {
 
   useEffect(() => {
     const handler = () => {
-      void fetchTreeFromHost().then(setTree)
+      void refreshBoards()
     }
     window.addEventListener('ide-explorer-refresh', handler)
     handler()
     return () => window.removeEventListener('ide-explorer-refresh', handler)
-  }, [])
+  }, [refreshBoards])
 
   const files = useMemo(() => {
     if (!project) return [] as NotesFileEntry[]
-    const entries: NotesFileEntry[] = []
-    collectNotesFiles(tree, entries)
-    return entries.sort((a, b) => a.name.localeCompare(b.name))
-  }, [project, tree])
+    const fromTree: NotesFileEntry[] = []
+    collectNotesFiles(tree, fromTree)
+    return mergeBoardEntries(fromTree, diskBoards)
+  }, [diskBoards, project, tree])
 
   const deleteBoard = async (entry: NotesFileEntry) => {
     const ok = await confirm({

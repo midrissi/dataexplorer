@@ -10,4 +10,7 @@ export const es: Record<string, string> = {
   'settings.generalDescription': 'Comportamiento del editor y asociaciones de archivos',
   'settings.output': 'Salida',
   'settings.outputDescription': 'Verbosidad de los registros de extensiones',
+  'config.enablePreview': 'Editores de vista previa',
+  'config.enablePreview.description':
+    'Abrir archivos desde el explorador en vista previa (clic); doble clic para conservar la pestaña',
 }

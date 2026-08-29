@@ -6,6 +6,7 @@ import {
   parseSettingsXml,
   serializeSettingsXml,
 } from './index'
+import { DATABASE_METHODS } from './virtual-explorer-config'
 
 const SAMPLE_SETTINGS = `<?xml version="1.0" encoding="UTF-8"?><preferences stamp="5">
   <com.4d>
@@ -50,90 +51,144 @@ describe('catalog xml', () => {
   })
 })
 
-describe('project paths', () => {
-  test('resolves standard 4D layout with .4DProject inside Project/', async () => {
+function mockFs(options: {
+  exists?: (path: string) => boolean | Promise<boolean>
+  listDir?: (path: string) => Promise<Array<{ name: string; kind: 'file' | 'directory' }>>
+}) {
+  return {
+    readTextFile: async () => '',
+    writeTextFile: async () => {},
+    exists: async (path: string) => {
+      if (options.exists) return options.exists(path)
+      return true
+    },
+    mkdir: async () => {},
+    remove: async () => {},
+    rename: async () => {},
+    copy: async () => {},
+    watch: () => ({ dispose: () => {} }),
+    listDir: options.listDir ?? (async () => []),
+  }
+}
+
+describe('virtual explorer tree', () => {
+  test('shows curated top-level entries and all database methods', async () => {
+    const existing = new Set([
+      '/repo/apps/base/Resources',
+      '/repo/apps/base/WebFolder',
+      '/repo/apps/base/Project/Notes',
+      '/repo/apps/base/Project/Notes/Daylane.4dnotes',
+      '/repo/apps/base/Project/Sources/Methods',
+      '/repo/apps/base/Project/Sources/Classes',
+      '/repo/apps/base/Project/Sources/catalog.4DCatalog',
+      '/repo/apps/base/Project/Sources/dependencies.json',
+      '/repo/apps/base/Project/Sources/settings.4DSettings',
+      '/repo/apps/base/Project/Sources/folders.json',
+      '/repo/apps/base/Project/Sources/Methods/dataInit.4dm',
+      '/repo/apps/base/Project/Sources/Classes/Agency.4dm',
+      '/repo/apps/base/Project/Sources/DatabaseMethods/onStartup.4dm',
+    ])
+
     const manager = new ProjectManager({
-      fs: {
-        readTextFile: async () => '',
-        writeTextFile: async () => {},
-        exists: async () => true,
-        watch: () => ({ dispose: () => {} }),
+      fs: mockFs({
+        exists: (path) => existing.has(path.replace(/\\/g, '/')),
         listDir: async (path) => {
-          if (path.endsWith('/repo/apps/base')) {
+          const p = path.replace(/\\/g, '/')
+          if (p.endsWith('/repo/apps/base')) {
             return [
-              { name: 'Project', kind: 'directory' as const },
-              { name: 'Resources', kind: 'directory' as const },
-              { name: 'WebFolder', kind: 'directory' as const },
-              { name: 'Data', kind: 'directory' as const },
+              { name: 'Project', kind: 'directory' },
+              { name: 'Resources', kind: 'directory' },
+              { name: 'WebFolder', kind: 'directory' },
+              { name: 'Data', kind: 'directory' },
             ]
           }
-          if (path.endsWith('/Project/Sources/Classes')) {
-            return [{ name: 'Agency.4dm', kind: 'file' as const }]
+          if (p.endsWith('/Project/Notes')) {
+            return [{ name: 'Daylane.4dnotes', kind: 'file' }]
           }
-          if (path.endsWith('/Project/Sources')) {
-            return [{ name: 'Classes', kind: 'directory' as const }]
+          if (p.endsWith('/Project/Sources/Classes')) {
+            return [{ name: 'Agency.4dm', kind: 'file' }]
           }
-          if (path.endsWith('/Project')) {
+          if (p.endsWith('/Project/Sources/Methods')) {
+            return [{ name: 'dataInit.4dm', kind: 'file' }]
+          }
+          if (p.endsWith('/Project/Sources')) {
             return [
-              { name: 'Cars.4DProject', kind: 'file' as const },
-              { name: 'Sources', kind: 'directory' as const },
+              { name: 'Classes', kind: 'directory' },
+              { name: 'Methods', kind: 'directory' },
+              { name: 'DatabaseMethods', kind: 'directory' },
+              { name: 'catalog.4DCatalog', kind: 'file' },
+              { name: 'dependencies.json', kind: 'file' },
+              { name: 'settings.4DSettings', kind: 'file' },
+              { name: 'folders.json', kind: 'file' },
             ]
           }
-          if (path.endsWith('/Resources') || path.endsWith('/WebFolder')) {
+          if (p.endsWith('/Resources') || p.endsWith('/WebFolder') || p.endsWith('/Forms')) {
             return []
           }
           return []
         },
-      },
+      }),
     })
 
     const info = await manager.openProject('/repo/apps/base/Project/Cars.4DProject')
     expect(info.rootPath).toBe('/repo/apps/base')
-    expect(info.projectDir).toBe('/repo/apps/base/Project')
-    expect(info.sourcesPath).toBe('/repo/apps/base/Project/Sources')
 
     const tree = manager.getTree()
-    expect(tree.map((node) => node.name)).toEqual(['Project', 'Resources', 'WebFolder'])
-    expect(tree.some((node) => node.name === 'Sources')).toBe(false)
-    const projectFolder = tree.find((node) => node.name === 'Project')
-    expect(projectFolder?.children?.some((node) => node.name === 'Sources')).toBe(true)
+    const names = tree.map((node) => node.name)
+    expect(names).toContain('DatabaseMethods')
+    expect(names).toContain('Methods')
+    expect(names).toContain('Classes')
+    expect(names).toContain('Resources')
+    expect(names).toContain('WebFolder')
+    expect(names).toContain('Notes')
+    expect(names).toContain('catalog.4DCatalog')
+    expect(names).toContain('roles.json')
+    expect(names).toContain('HTTPHandlers.json')
+    expect(names).not.toContain('Project')
+
+    const notes = tree.find((node) => node.name === 'Notes')
+    expect(notes?.children?.map((child) => child.name)).toContain('Daylane.4dnotes')
+
+    const dbMethods = tree.find((node) => node.name === 'DatabaseMethods')
+    expect(dbMethods?.children).toHaveLength(DATABASE_METHODS.length)
+    expect(
+      dbMethods?.children?.every((child) => child.labelKey?.startsWith('explorer.dbMethod.'))
+    ).toBe(true)
+    const onStartup = dbMethods?.children?.find((child) => child.name === 'onStartup.4dm')
+    expect(onStartup?.exists).toBe(true)
+    const onExit = dbMethods?.children?.find((child) => child.name === 'onExit.4dm')
+    expect(onExit?.exists).toBe(false)
+
+    const roles = tree.find((node) => node.name === 'roles.json')
+    expect(roles?.exists).toBe(false)
+
+    const methods = tree.find((node) => node.name === 'Methods')
+    expect(methods?.exists).toBe(true)
+    expect(methods?.children?.map((child) => child.name)).toContain('dataInit.4dm')
   })
 
-  test('hides excluded directories from the tree', async () => {
+  test('hides excluded package-root directories from extras', async () => {
     const manager = new ProjectManager({
-      fs: {
-        readTextFile: async () => '',
-        writeTextFile: async () => {},
-        exists: async () => true,
-        watch: () => ({ dispose: () => {} }),
+      fs: mockFs({
+        exists: () => false,
         listDir: async (path) => {
           if (path.endsWith('/repo/apps/base')) {
             return [
-              { name: 'Project', kind: 'directory' as const },
-              { name: 'node_modules', kind: 'directory' as const },
-              { name: '.git', kind: 'directory' as const },
+              { name: 'Project', kind: 'directory' },
+              { name: 'node_modules', kind: 'directory' },
+              { name: '.git', kind: 'directory' },
             ]
-          }
-          if (path.endsWith('/Project')) {
-            return [
-              { name: 'Sources', kind: 'directory' as const },
-              { name: 'node_modules', kind: 'directory' as const },
-              { name: '.git', kind: 'directory' as const },
-            ]
-          }
-          if (path.endsWith('/Project/Sources')) {
-            return [{ name: 'Agency.4dm', kind: 'file' as const }]
           }
           return []
         },
-      },
+      }),
       getExcludeGlobs: () => ['**/node_modules/**', '**/.git/**'],
     })
 
     await manager.openProject('/repo/apps/base/Project/Cars.4DProject')
     const names = manager.getTree().map((node) => node.name)
-    expect(names).toContain('Project')
     expect(names).not.toContain('node_modules')
     expect(names).not.toContain('.git')
+    expect(names).toContain('Methods')
   })
 })
