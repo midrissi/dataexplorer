@@ -160,6 +160,7 @@ describe('restoreProjectSession', () => {
     } as unknown as DocumentManager
 
     const storeState: Record<string, unknown> = {
+      manifests: [],
       sidebarViews: new Map([['4d.explorer', () => null]]),
       settingsSections: new Map(),
       panelViews: new Map(),
@@ -243,6 +244,7 @@ describe('restoreProjectSession', () => {
     }
 
     const storeState: Record<string, unknown> = {
+      manifests: [],
       sidebarViews: new Map([['4d.explorer', () => null]]),
       settingsSections: new Map(),
       panelViews: new Map(),
@@ -302,6 +304,7 @@ describe('restoreProjectSession', () => {
 
     const opened: Array<{ path: string; content?: string }> = []
     const storeState: Record<string, unknown> = {
+      manifests: [],
       sidebarViews: new Map([['4d.explorer', () => null]]),
       settingsSections: new Map(),
       panelViews: new Map(),
@@ -347,5 +350,58 @@ describe('restoreProjectSession', () => {
     expect(restored.tabs).toHaveLength(1)
     expect(restored.tabs[0]?.uri.path).toBe(diffPath)
     expect(restored.tabs[0]?.editorId).toBe('4d.git.diff')
+  })
+
+  test('restores workbench-hosted sidebar views from manifests', async () => {
+    const snapshot: ProjectSessionSnapshot = {
+      version: 4,
+      tabs: [],
+      activeTabPath: null,
+      activeSidebarView: '4d.preferences',
+      activeSettingsSection: '4d.lsp.tool4d',
+      activePanel: null,
+      panelVisible: false,
+      editorViewStates: {},
+    }
+
+    const storeState: Record<string, unknown> = {
+      manifests: [
+        {
+          id: '4d.preferences',
+          contributes: {
+            views: { sidebar: [{ id: '4d.preferences', title: 'Settings' }] },
+            settings: [{ id: '4d.preferences.general', title: 'General' }],
+          },
+        },
+        {
+          id: '4d.lsp',
+          contributes: {
+            settings: [{ id: '4d.lsp.tool4d', title: 'tool4d' }],
+          },
+        },
+      ],
+      sidebarViews: new Map([['4d.explorer', () => null]]),
+      settingsSections: new Map(),
+      panelViews: new Map(),
+      applyRestoredSession: (session: unknown) => {
+        Object.assign(storeState, { restored: session })
+      },
+    }
+
+    await restoreProjectSession(snapshot, {
+      store: { getState: () => storeState } as unknown as WorkbenchStore,
+      documentManager: {
+        open: async () => undefined,
+        applySessionSnapshot: () => undefined,
+      } as unknown as DocumentManager,
+      bridge: { exists: async () => true },
+    })
+
+    const restored = storeState.restored as {
+      activeSidebarView: string | null
+      activeSettingsSection: string | null
+    }
+    expect(restored.activeSidebarView).toBe('4d.preferences')
+    expect(restored.activeSettingsSection).toBe('4d.lsp.tool4d')
   })
 })

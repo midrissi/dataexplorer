@@ -52,6 +52,11 @@ export const contributes: ExtensionManifest = {
       { id: '4d.explorer.openFile', title: 'Open File', category: 'Explorer' },
       { id: '4d.explorer.reveal', title: 'Reveal in Explorer', category: 'Explorer' },
       {
+        id: '4d.explorer.revealInOs',
+        title: 'Reveal in File Manager',
+        category: 'Explorer',
+      },
+      {
         id: '4d.explorer.collapseAll',
         title: 'Collapse Folders in Explorer',
         category: 'Explorer',

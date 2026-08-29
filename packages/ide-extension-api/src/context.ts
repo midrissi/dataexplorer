@@ -104,6 +104,8 @@ export interface ExtensionEnv {
   getFileUrl(path: string): Promise<string | null>
   /** Open an http(s)/mailto link in the OS default browser. */
   openExternalUrl(url: string): Promise<void>
+  /** Reveal a local path in Finder / File Explorer / Files. */
+  revealInFileManager(path: string): Promise<void>
 }
 
 export interface CommandsService {

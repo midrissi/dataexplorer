@@ -118,9 +118,10 @@ const en: Messages = {
   'output.emptyTitle': 'No output yet',
   'output.empty': 'Extension logs will appear here when extensions write to an output channel.',
   'output.settingsTitle': 'Output',
-  'output.settingsDescription':
-    'Control how much detail each extension writes to the Output panel.',
+  'output.settingsDescription': 'Choose how much each extension writes to the Output panel.',
   'output.settingsEmpty': 'No extensions expose output verbosity settings.',
+  'output.matrixLine': 'Channels',
+  'output.matrixVerbosity': 'Verbosity',
   'output.payload': 'Message payload',
   'output.payloadTooLarge':
     'Payload too large to expand. Switch to Info verbosity or inspect a smaller message.',
@@ -226,6 +227,9 @@ const en: Messages = {
   'explorer.rename': 'Rename…',
   'explorer.delete': 'Delete',
   'explorer.reveal': 'Reveal in Explorer',
+  'explorer.revealInFinder': 'Reveal in Finder',
+  'explorer.revealInFileExplorer': 'Reveal in File Explorer',
+  'explorer.revealInFiles': 'Reveal in Files',
   'explorer.cancel': 'Cancel',
   'explorer.deleteConfirmTitle': 'Delete',
   'explorer.deleteConfirmDescription': 'Permanently delete “{name}”? This cannot be undone.',
@@ -308,6 +312,11 @@ const fr: Messages = {
   'output.clear': 'Effacer la sortie',
   'output.channelPlaceholder': 'Canal de sortie',
   'output.channelsSelected': '{count} canaux',
+  'output.settingsTitle': 'Sortie',
+  'output.settingsDescription':
+    'Choisissez la quantité de trafic de chaque extension dans le panneau Sortie.',
+  'output.settingsEmpty': 'Aucune extension n’expose de réglage de verbosité de sortie.',
+  'output.matrixLine': 'Canaux',
   'output.collapseAll': 'Tout réduire',
   'editor.deletedTitle': 'Fichier supprimé sur le disque',
   'editor.deletedBody':
@@ -405,6 +414,9 @@ const fr: Messages = {
   'explorer.rename': 'Renommer…',
   'explorer.delete': 'Supprimer',
   'explorer.reveal': 'Révéler dans l’explorateur',
+  'explorer.revealInFinder': 'Révéler dans le Finder',
+  'explorer.revealInFileExplorer': 'Révéler dans l’Explorateur de fichiers',
+  'explorer.revealInFiles': 'Révéler dans Fichiers',
   'explorer.cancel': 'Annuler',
   'explorer.deleteConfirmTitle': 'Supprimer',
   'explorer.deleteConfirmDescription':

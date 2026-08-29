@@ -52,11 +52,41 @@ describe('listExplorerContextMenuCommands', () => {
     expect(items).toEqual([
       {
         commandId: 'demo.open',
+        extensionId: 'demo',
         title: 'Open Demo',
         category: 'Demo',
         group: 'navigation',
         order: 1,
       },
     ])
+  })
+
+  it('keeps i18n message keys for the host to translate', () => {
+    const items = listExplorerContextMenuCommands(
+      [
+        {
+          id: '4d.git',
+          displayName: 'Git',
+          contributes: {
+            commands: [
+              { id: '4d.git.discard', title: 'Discard Changes', category: 'commands.category' },
+            ],
+            menus: {
+              'explorer/context': [
+                {
+                  command: '4d.git.discard',
+                  when: '!explorerResourceIsFolder',
+                  group: '1_git',
+                  order: 1,
+                },
+              ],
+            },
+          },
+        },
+      ],
+      { path: '/a.4dm', kind: 'file' }
+    )
+    expect(items[0]?.category).toBe('commands.category')
+    expect(items[0]?.extensionId).toBe('4d.git')
   })
 })

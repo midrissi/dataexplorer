@@ -133,6 +133,7 @@ export function createExtensionContext(
       validateTool4dPath: (path) => bridge.validateTool4dPath(path),
       getFileUrl: (path) => bridge.getFileUrl(path),
       openExternalUrl: (url) => bridge.openExternalUrl(url),
+      revealInFileManager: (path) => bridge.revealInFileManager(path),
     },
     process: {
       run: (options) => bridge.runProcess(options),

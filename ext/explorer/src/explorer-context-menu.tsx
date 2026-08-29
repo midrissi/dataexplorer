@@ -1,6 +1,7 @@
 import {
   listEditorsForFile,
   listExplorerContextMenuCommands,
+  translateExtensionMessage,
   useIdeTranslation,
   useWorkbenchStore,
 } from '@4d/ide-host'
@@ -18,6 +19,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { getExplorerCapabilities, resolveCreateParentPath } from './explorer-capabilities'
 import { getExplorerClipboard, subscribeExplorerClipboard } from './explorer-clipboard'
 import type { ExplorerCreateKind } from './explorer-create-row'
+import { getOsRevealLabelKey } from './os-reveal-label'
 
 export type ExplorerContextTarget = {
   path: string
@@ -167,14 +169,17 @@ export function ExplorerContextMenu({
           {showExtensionMenus ? (
             <>
               {showOpenBlock ? <DropdownMenuSeparator /> : null}
-              {extensionMenuItems.map((item) => (
-                <DropdownMenuItem
-                  key={item.commandId}
-                  onSelect={() => runCommand(item.commandId, target.path, target.kind)}
-                >
-                  {item.category ? `${item.category}: ${item.title}` : item.title}
-                </DropdownMenuItem>
-              ))}
+              {extensionMenuItems.map((item) => {
+                const title = translateExtensionMessage(item.extensionId, item.title)
+                return (
+                  <DropdownMenuItem
+                    key={item.commandId}
+                    onSelect={() => runCommand(item.commandId, target.path, target.kind)}
+                  >
+                    {title}
+                  </DropdownMenuItem>
+                )
+              })}
             </>
           ) : null}
 
@@ -259,8 +264,8 @@ export function ExplorerContextMenu({
             <DropdownMenuSeparator />
           ) : null}
           {caps.canReveal ? (
-            <DropdownMenuItem onSelect={() => runCommand('4d.explorer.reveal', target.path)}>
-              {t('explorer.reveal')}
+            <DropdownMenuItem onSelect={() => runCommand('4d.explorer.revealInOs', target.path)}>
+              {t(getOsRevealLabelKey())}
             </DropdownMenuItem>
           ) : null}
         </DropdownMenuContent>

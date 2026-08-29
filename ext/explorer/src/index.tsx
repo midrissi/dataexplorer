@@ -31,6 +31,16 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
     if (typeof path !== 'string') return
     useWorkbenchStore.getState().revealInExplorer(path)
   })
+  ctx.commands.registerCommand('4d.explorer.revealInOs', async (path: unknown) => {
+    if (typeof path !== 'string') return
+    try {
+      await ctx.env.revealInFileManager(path)
+    } catch (error) {
+      ctx.window.showErrorMessage(
+        error instanceof Error ? error.message : 'Could not reveal in file manager'
+      )
+    }
+  })
 
   registerExplorerCommands(ctx)
 
