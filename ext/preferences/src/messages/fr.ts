@@ -1,0 +1,13 @@
+export const fr: Record<string, string> = {
+  'meta.displayName': 'Préférences de l’IDE',
+  'meta.description': 'Interface des réglages et préférences d’outils de l’IDE 4D.',
+  'views.settings': 'Réglages',
+  'views.extensions': 'Extensions',
+  'commands.category': 'Préférences',
+  'commands.open': 'Ouvrir les réglages',
+  'commands.showExtensions': 'Extensions : afficher les extensions',
+  'settings.general': 'Général',
+  'settings.generalDescription': 'Comportement de l’éditeur et associations de fichiers',
+  'settings.output': 'Sortie',
+  'settings.outputDescription': 'Verbosité des journaux d’extensions',
+}

@@ -1,0 +1,26 @@
+/** Hosted Explorer strings (confirmations, errors). */
+export const explorer: Record<string, string> = {
+  'explorer.noProject': 'Aucun projet ouvert',
+  'explorer.refresh': 'Actualiser',
+  'explorer.collapseAll': 'Tout réduire',
+  'explorer.new': 'Nouveau',
+  'explorer.newFile': 'Nouveau fichier…',
+  'explorer.newFolder': 'Nouveau dossier…',
+  'explorer.newMethod': 'Nouvelle méthode…',
+  'explorer.newClass': 'Nouvelle classe…',
+  'explorer.open': 'Ouvrir',
+  'explorer.openWith': 'Ouvrir avec…',
+  'explorer.cut': 'Couper',
+  'explorer.copy': 'Copier',
+  'explorer.paste': 'Coller',
+  'explorer.rename': 'Renommer…',
+  'explorer.delete': 'Supprimer',
+  'explorer.reveal': 'Révéler dans l’explorateur',
+  'explorer.revealInFinder': 'Révéler dans le Finder',
+  'explorer.revealInFileExplorer': 'Révéler dans l’Explorateur de fichiers',
+  'explorer.revealInFiles': 'Révéler dans Fichiers',
+  'explorer.cancel': 'Annuler',
+  'explorer.deleteConfirmTitle': 'Supprimer',
+  'explorer.deleteConfirmDescription':
+    'Supprimer définitivement « {name} » ? Cette action est irréversible.',
+}
