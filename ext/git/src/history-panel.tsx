@@ -3,16 +3,19 @@ import { Button, ScrollArea, Skeleton } from '@4d/ui'
 import { RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getGitService, reportGitError } from './git-runtime'
-import type { GitCommitEntry, GitCommitFile } from './git-types'
+import type { GitCommitEntry, GitCommitFile, GitCommitStats } from './git-types'
 import { HistoryCommitRow } from './history-commit-row'
 import { HistoryDetailPane } from './history-detail-pane'
 import { layoutCommitGraph } from './history-graph'
+import type { ScmCommitLink } from './scm-remote-url'
 
 export function GitHistoryPanel(_props: ViewPaneProps) {
   const service = getGitService()
   const [commits, setCommits] = useState<GitCommitEntry[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [files, setFiles] = useState<GitCommitFile[]>([])
+  const [stats, setStats] = useState<GitCommitStats | null>(null)
+  const [scmLinks, setScmLinks] = useState<ScmCommitLink[]>([])
   const [busy, setBusy] = useState(false)
   const [loaded, setLoaded] = useState(false)
 
@@ -45,16 +48,27 @@ export function GitHistoryPanel(_props: ViewPaneProps) {
   useEffect(() => {
     if (!selected) {
       setFiles([])
+      setStats(null)
+      setScmLinks([])
       return
     }
     let cancelled = false
-    void service
-      .commitFiles(selected)
-      .then((next) => {
-        if (!cancelled) setFiles(next)
+    void Promise.all([
+      service.commitFiles(selected),
+      service.commitStats(selected),
+      service.resolveCommitWebLinks(selected),
+    ])
+      .then(([nextFiles, nextStats, nextLinks]) => {
+        if (cancelled) return
+        setFiles(nextFiles)
+        setStats(nextStats)
+        setScmLinks(nextLinks)
       })
       .catch(() => {
-        if (!cancelled) setFiles([])
+        if (cancelled) return
+        setFiles([])
+        setStats(null)
+        setScmLinks([])
       })
     return () => {
       cancelled = true
@@ -140,6 +154,8 @@ export function GitHistoryPanel(_props: ViewPaneProps) {
         <HistoryDetailPane
           commit={selectedCommit}
           files={files}
+          stats={stats}
+          scmLinks={scmLinks}
           busy={busy}
           onCheckout={() => {
             if (!selectedCommit) return

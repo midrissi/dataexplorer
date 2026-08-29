@@ -258,6 +258,29 @@ export function parseCommitLog(output: string): GitCommitEntry[] {
   return commits
 }
 
+/** Parse `git show --shortstat` / `git diff-tree --shortstat` summary line. */
+export function parseShortstat(output: string): {
+  filesChanged: number
+  insertions: number
+  deletions: number
+} | null {
+  const line =
+    output
+      .split('\n')
+      .map((entry) => entry.trim())
+      .filter(Boolean)
+      .at(-1) ?? ''
+  const filesMatch = /(\d+)\s+files?\s+changed/.exec(line)
+  if (!filesMatch) return null
+  const insertions = /(\d+)\s+insertions?\(\+\)/.exec(line)
+  const deletions = /(\d+)\s+deletions?\(-\)/.exec(line)
+  return {
+    filesChanged: Number(filesMatch[1]),
+    insertions: insertions ? Number(insertions[1]) : 0,
+    deletions: deletions ? Number(deletions[1]) : 0,
+  }
+}
+
 /** Parse `git diff-tree --name-status -r` lines into commit file rows. */
 export function parseCommitNameStatus(output: string): GitCommitFile[] {
   const files: GitCommitFile[] = []

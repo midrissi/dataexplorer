@@ -4,6 +4,7 @@ import {
   parseCommitLog,
   parseCommitNameStatus,
   parsePorcelainV2,
+  parseShortstat,
   parseStashList,
 } from './git-parse'
 
@@ -87,6 +88,24 @@ describe('parseCommitNameStatus', () => {
       origPath: 'old.ts',
       status: 'renamed',
       statusLetter: 'R',
+    })
+  })
+})
+
+describe('parseShortstat', () => {
+  it('parses insertions and deletions', () => {
+    expect(parseShortstat(' 3 files changed, 40 insertions(+), 12 deletions(-)\n')).toEqual({
+      filesChanged: 3,
+      insertions: 40,
+      deletions: 12,
+    })
+  })
+
+  it('handles insertions-only', () => {
+    expect(parseShortstat(' 1 file changed, 1 insertion(+)\n')).toEqual({
+      filesChanged: 1,
+      insertions: 1,
+      deletions: 0,
     })
   })
 })

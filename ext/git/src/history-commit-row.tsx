@@ -86,25 +86,11 @@ export function HistoryCommitRow({
 
         {/* Continuous vertical on this commit’s lane when it continues on the same lane. */}
         {hasIncoming && sameLaneParent ? (
-          <line
-            x1={cx(lane)}
-            y1={0}
-            x2={cx(lane)}
-            y2={ROW_H}
-            stroke={color}
-            strokeWidth={1.5}
-          />
+          <line x1={cx(lane)} y1={0} x2={cx(lane)} y2={ROW_H} stroke={color} strokeWidth={1.5} />
         ) : (
           <>
             {hasIncoming ? (
-              <line
-                x1={cx(lane)}
-                y1={0}
-                x2={cx(lane)}
-                y2={midY}
-                stroke={color}
-                strokeWidth={1.5}
-              />
+              <line x1={cx(lane)} y1={0} x2={cx(lane)} y2={midY} stroke={color} strokeWidth={1.5} />
             ) : null}
             {sameLaneParent ? (
               <line
@@ -172,7 +158,7 @@ export function HistoryCommitRow({
       <span className="hidden max-w-[6.5rem] shrink-0 truncate text-[10px] text-muted-foreground md:inline">
         {commit.author}
       </span>
-      <span className="hidden w-[4.75rem] shrink-0 text-right text-[10px] text-muted-foreground tabular-nums whitespace-nowrap lg:inline">
+      <span className="hidden w-[4.75rem] shrink-0 whitespace-nowrap text-right text-[10px] text-muted-foreground tabular-nums lg:inline">
         {formatCommitWhen(commit.date)}
       </span>
     </button>

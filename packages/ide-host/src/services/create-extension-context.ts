@@ -16,6 +16,11 @@ import type { WorkbenchStore } from '../workbench/workbench-store'
 import { configurationStore } from './configuration-store'
 import type { IdeServices } from './create-ide-services'
 import { reconcileOpenDocumentsWithDisk } from './document-disk-reconcile'
+import {
+  registerExtensionMessages,
+  translateExtensionMessage,
+  unregisterExtensionMessages,
+} from './extension-i18n'
 import { fileDecorationRegistry } from './file-decoration-registry'
 import type { LspRegistry } from './lsp-registry'
 import type { NativeBridge } from './native-bridge'
@@ -31,6 +36,9 @@ export function createExtensionContext(
   const { projectManager, documentManager, workspace } = services
   const aiTools = new Map<string, AiToolDefinition>()
 
+  if (manifest.messages) {
+    registerExtensionMessages(manifest.id, manifest.messages)
+  }
   const emitDocumentChange = (event: DocumentChangeEvent) => {
     store.getState().onDocumentChange(event)
   }
@@ -102,11 +110,25 @@ export function createExtensionContext(
       showPanel: (id) => store.getState().setActivePanel(id),
       registerFileDecorationProvider: (provider) =>
         fileDecorationRegistry.register(manifest.id, provider),
+      registerPaletteMode: (modeId, provider) => {
+        store.getState().registerPaletteMode(modeId, provider)
+        return toDisposable(() => store.getState().unregisterPaletteMode(modeId))
+      },
+    },
+    i18n: {
+      t: (key, params) => translateExtensionMessage(manifest.id, key, params),
+      register: (catalog) => {
+        registerExtensionMessages(manifest.id, catalog)
+        return toDisposable(() => {
+          // Runtime merges only — full unload clears via deactivate subscriptions.
+        })
+      },
     },
     env: {
       discoverTool4d: () => bridge.discoverTool4d(),
       validateTool4dPath: (path) => bridge.validateTool4dPath(path),
       getFileUrl: (path) => bridge.getFileUrl(path),
+      openExternalUrl: (url) => bridge.openExternalUrl(url),
     },
     process: {
       run: (options) => bridge.runProcess(options),
@@ -273,7 +295,7 @@ export function createExtensionContext(
     },
   }
 
-  void manifest
+  subscriptions.push(toDisposable(() => unregisterExtensionMessages(manifest.id)))
   return ctx
 }
 

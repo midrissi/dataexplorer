@@ -10,6 +10,11 @@
     "window-state:default",
     "dialog:default",
     "fs:default",
+    "opener:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "https://*" }, { "url": "http://*" }, { "url": "mailto:*" }]
+    },
     "allow-pick-project-file",
     "allow-pick-directory",
     "allow-pick-tool4d",

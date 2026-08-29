@@ -11,7 +11,13 @@ import {
   setGitErrorHandler,
 } from './git-runtime'
 import { GitHistoryPanel } from './history-panel'
-import { DIFF_EDITOR_ID, EXT_ID, HISTORY_PANEL_ID, STATUS_BRANCH_ID } from './manifest'
+import {
+  BRANCHES_PALETTE_MODE_ID,
+  DIFF_EDITOR_ID,
+  EXT_ID,
+  HISTORY_PANEL_ID,
+  STATUS_BRANCH_ID,
+} from './manifest'
 import { openGitDiff } from './open-diff'
 import { GitScmView } from './scm-view'
 
@@ -27,10 +33,8 @@ function updateStatusBar(ctx: ExtensionContext) {
   const dirty = status.dirty ? '*' : ''
   const ab = status.ahead || status.behind ? ` ↓${status.behind}↑${status.ahead}` : ''
   ctx.window.setStatusBarItem(STATUS_BRANCH_ID, `${branch}${dirty}${ab}`, {
-    tooltip: status.upstream
-      ? `${branch} ↔ ${status.upstream}`
-      : 'Git: click to focus Source Control',
-    command: '4d.git.focusSidebar',
+    tooltip: status.upstream ? `${branch} ↔ ${status.upstream}` : 'Git: click to checkout a branch',
+    command: '4d.git.checkout',
     // Dirty working tree is normal SCM state — not a warning/error.
     severity: status.conflicts.length ? 'error' : 'default',
   })
@@ -117,13 +121,6 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   window.addEventListener('ide-git-open-diff', onOpenDiff)
   window.addEventListener('ide-git-show-history', onShowHistory)
   window.addEventListener('ide-git-init', onInit)
-  ctx.subscriptions.push(
-    toDisposable(() => {
-      window.removeEventListener('ide-git-open-diff', onOpenDiff)
-      window.removeEventListener('ide-git-show-history', onShowHistory)
-      window.removeEventListener('ide-git-init', onInit)
-    })
-  )
 
   const withBusy = async (fn: () => Promise<void>) => {
     try {
@@ -132,6 +129,35 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
       reportGitError(error instanceof Error ? error.message : String(error))
     }
   }
+
+  ctx.subscriptions.push(
+    toDisposable(() => {
+      window.removeEventListener('ide-git-open-diff', onOpenDiff)
+      window.removeEventListener('ide-git-show-history', onShowHistory)
+      window.removeEventListener('ide-git-init', onInit)
+    }),
+    ctx.window.registerPaletteMode(BRANCHES_PALETTE_MODE_ID, {
+      provideItems: async (query) => {
+        const branches = await service.listBranches()
+        const q = query.trim().toLowerCase()
+        return branches
+          .filter((branch) => !q || branch.name.toLowerCase().includes(q))
+          .map((branch) => ({
+            id: branch.name,
+            label: branch.name,
+            description: branch.current ? ctx.i18n.t('palette.branchCurrent') : branch.upstream,
+            group: branch.remote
+              ? ctx.i18n.t('palette.branchesRemote')
+              : ctx.i18n.t('palette.branchesLocal'),
+            icon: branch.current ? 'check' : 'git-branch',
+          }))
+      },
+      accept: async (item) => {
+        if (item.icon === 'check') return
+        await withBusy(() => service.checkout(item.id))
+      },
+    })
+  )
 
   ctx.commands.registerCommand('4d.git.refresh', () => withBusy(refreshAll))
   ctx.commands.registerCommand('4d.git.focusSidebar', () => {
@@ -179,7 +205,9 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
       await withBusy(() => service.checkout(ref))
       return
     }
-    useWorkbenchStore.getState().setActiveSidebarView(EXT_ID)
+    await useWorkbenchStore
+      .getState()
+      .executeCommand('workbench.openPaletteMode', BRANCHES_PALETTE_MODE_ID)
   })
   ctx.commands.registerCommand('4d.git.createBranch', async (name?: unknown) => {
     if (typeof name === 'string' && name.trim()) {
