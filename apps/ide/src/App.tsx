@@ -6,6 +6,7 @@ import {
   IdeNativeBridgeProvider,
   type IdeServices,
   IdeWorkbench,
+  reconcileOpenDocumentsWithDisk,
   useWorkbenchStore,
 } from '@4d/ide-host'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -194,8 +195,10 @@ export function IdeApp() {
         content: value,
         isDirty: true,
       })
+      // Custom editors (non-Monaco) are controlled from getDocument — re-render them.
+      bumpDocuments()
     },
-    []
+    [bumpDocuments]
   )
 
   const onSaveDocument = useCallback(
@@ -209,10 +212,12 @@ export function IdeApp() {
           uri,
           content: doc.content,
           isDirty: false,
+          deletedFromDisk: false,
         })
       }
+      bumpDocuments()
     },
-    []
+    [bumpDocuments]
   )
 
   const onSaveAll = useCallback(async () => {
@@ -224,9 +229,42 @@ export function IdeApp() {
         uri: doc.uri,
         content: doc.content,
         isDirty: doc.isDirty,
+        deletedFromDisk: doc.deletedFromDisk,
       })
     }
-  }, [])
+    bumpDocuments()
+  }, [bumpDocuments])
+
+  useEffect(() => {
+    if (!ready) return
+
+    const reconcile = () => {
+      const services = servicesRef.current
+      if (!services) return
+      void reconcileOpenDocumentsWithDisk({
+        documentManager: services.documentManager,
+        exists: (path) => bridge.exists(path),
+        onChange: (event) => {
+          useWorkbenchStore.getState().onDocumentChange(event)
+          bumpDocuments()
+        },
+      })
+    }
+
+    const onFocus = () => reconcile()
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') reconcile()
+    }
+
+    window.addEventListener('focus', onFocus)
+    document.addEventListener('visibilitychange', onVisibility)
+    reconcile()
+
+    return () => {
+      window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [ready, bridge, bumpDocuments])
 
   if (!ready) {
     return (

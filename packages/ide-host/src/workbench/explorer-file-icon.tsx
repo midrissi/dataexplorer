@@ -10,6 +10,7 @@ import {
   FolderTree,
   FunctionSquare,
   Globe,
+  Kanban,
   LayoutTemplate,
   Lightbulb,
   List,
@@ -20,6 +21,7 @@ import {
   Settings,
   Shield,
   Sparkles,
+  StickyNote,
   Table,
   Zap,
 } from 'lucide-react'
@@ -47,6 +49,8 @@ const EXPLORER_ICONS: Record<string, LucideIcon> = {
   zap: Zap,
   'file-code': FileCode,
   'file-box': FileBox,
+  kanban: Kanban,
+  'sticky-note': StickyNote,
 }
 
 export function resolveExplorerIconComponent(iconId: string): LucideIcon {

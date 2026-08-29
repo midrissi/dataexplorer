@@ -3,11 +3,18 @@ import { decodeExtensionPackage, isExtensionManifest } from '@4d/ide-extension-p
 
 const DISABLED_KEY = '4d-ide:disabled-extensions'
 const USER_EXTENSIONS_KEY = '4d-ide:user-extensions'
+const UNPACKED_EXTENSIONS_KEY = '4d-ide:unpacked-extensions'
 
 /** Extensions that must stay enabled (settings / host). */
 export const REQUIRED_EXTENSION_IDS = new Set(['workbench', '4d.preferences'])
 
 export type UserExtensionPackage = ExtensionManifest
+
+/** Development folder linked for live reload. */
+export type UnpackedExtensionRef = {
+  id: string
+  folderPath: string
+}
 
 export function getDisabledExtensionIds(): Set<string> {
   try {
@@ -65,6 +72,7 @@ export function installUserExtension(pkg: UserExtensionPackage): void {
 
 export function uninstallUserExtension(id: string): void {
   saveUserExtensions(loadUserExtensions().filter((item) => item.id !== id))
+  clearUnpackedExtension(id)
   const disabled = getDisabledExtensionIds()
   if (disabled.delete(id)) {
     try {
@@ -73,6 +81,54 @@ export function uninstallUserExtension(id: string): void {
       /* ignore */
     }
   }
+}
+
+export function loadUnpackedExtensions(): UnpackedExtensionRef[] {
+  try {
+    const raw = localStorage.getItem(UNPACKED_EXTENSIONS_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw) as unknown
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter(isUnpackedRef)
+  } catch {
+    return []
+  }
+}
+
+function saveUnpackedExtensions(refs: UnpackedExtensionRef[]): void {
+  try {
+    localStorage.setItem(UNPACKED_EXTENSIONS_KEY, JSON.stringify(refs))
+  } catch {
+    /* private browsing */
+  }
+}
+
+export function getUnpackedExtension(id: string): UnpackedExtensionRef | undefined {
+  return loadUnpackedExtensions().find((ref) => ref.id === id)
+}
+
+export function getUnpackedFolderPath(id: string): string | undefined {
+  return getUnpackedExtension(id)?.folderPath
+}
+
+/** Register or update a development folder for an extension id. */
+export function setUnpackedExtension(ref: UnpackedExtensionRef): void {
+  const folderPath = ref.folderPath.replace(/\\/g, '/').replace(/\/+$/, '')
+  const next = loadUnpackedExtensions().filter(
+    (item) => item.id !== ref.id && item.folderPath !== folderPath
+  )
+  next.push({ id: ref.id, folderPath })
+  saveUnpackedExtensions(next)
+}
+
+export function clearUnpackedExtension(id: string): void {
+  saveUnpackedExtensions(loadUnpackedExtensions().filter((item) => item.id !== id))
+}
+
+function isUnpackedRef(value: unknown): value is UnpackedExtensionRef {
+  if (!value || typeof value !== 'object') return false
+  const record = value as Record<string, unknown>
+  return typeof record.id === 'string' && typeof record.folderPath === 'string'
 }
 
 function isUserExtensionPackage(value: unknown): value is UserExtensionPackage {
@@ -104,6 +160,20 @@ export async function parseUserExtensionPackageBytes(
     throw new Error(decoded.error)
   }
   return normalizeUserExtensionPackage(decoded.package)
+}
+
+/** Parse JSON from `4dext prepare` / `prepare_unpacked_extension`. */
+export function parsePreparedExtensionJson(json: string): UserExtensionPackage {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(json)
+  } catch {
+    throw new Error('Invalid extension prepare output (not JSON)')
+  }
+  if (!isExtensionManifest(parsed)) {
+    throw new Error('Invalid extension prepare output (missing id / displayName / contributes)')
+  }
+  return normalizeUserExtensionPackage(parsed)
 }
 
 function isStringRecord(value: unknown): value is Record<string, string> {

@@ -13,6 +13,8 @@ export type ExtensionCatalogEntry = {
   enabled: boolean
   readme?: string
   contributes: ExtensionContributes
+  /** Absolute folder path when loaded as an unpacked (dev) extension. */
+  unpackedPath?: string
 }
 
 let catalog: ExtensionCatalogEntry[] = []
@@ -40,6 +42,7 @@ export function toCatalogEntry(
     enabled: boolean
     /** Overrides `manifest.readme` when the host loads README separately. */
     readme?: string
+    unpackedPath?: string
   }
 ): ExtensionCatalogEntry {
   return {
@@ -55,5 +58,6 @@ export function toCatalogEntry(
     required: options.required,
     enabled: options.enabled,
     readme: options.readme ?? manifest.readme,
+    unpackedPath: options.unpackedPath,
   }
 }

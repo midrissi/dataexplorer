@@ -1,4 +1,9 @@
-import { listEditorsForFile, useIdeTranslation, useWorkbenchStore } from '@4d/ide-host'
+import {
+  listEditorsForFile,
+  listExplorerContextMenuCommands,
+  useIdeTranslation,
+  useWorkbenchStore,
+} from '@4d/ide-host'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -83,6 +88,14 @@ export function ExplorerContextMenu({
     })
   }, [target, caps?.canOpenWith, manifests, editorsMap, project?.projectDir])
 
+  const extensionMenuItems = useMemo(() => {
+    if (!target) return []
+    return listExplorerContextMenuCommands(manifests, {
+      path: target.path,
+      kind: target.kind,
+    })
+  }, [target, manifests])
+
   if (!target || !project || !caps) return null
 
   const isDir = target.kind === 'directory'
@@ -92,6 +105,7 @@ export function ExplorerContextMenu({
   const soleCreate = caps.canCreate.length === 1 ? caps.canCreate[0] : undefined
   const showEdit = caps.canCut || caps.canCopy || (caps.canPaste && hasClipboard) || caps.canPaste
   const showMutate = caps.canRename || caps.canDelete
+  const showExtensionMenus = extensionMenuItems.length > 0
 
   return (
     <>
@@ -131,7 +145,23 @@ export function ExplorerContextMenu({
             </DropdownMenuSub>
           ) : null}
 
-          {showOpenBlock && (showNew || showEdit || showMutate) ? <DropdownMenuSeparator /> : null}
+          {showExtensionMenus ? (
+            <>
+              {showOpenBlock ? <DropdownMenuSeparator /> : null}
+              {extensionMenuItems.map((item) => (
+                <DropdownMenuItem
+                  key={item.commandId}
+                  onSelect={() => runCommand(item.commandId, target.path, target.kind)}
+                >
+                  {item.category ? `${item.category}: ${item.title}` : item.title}
+                </DropdownMenuItem>
+              ))}
+            </>
+          ) : null}
+
+          {(showOpenBlock || showExtensionMenus) && (showNew || showEdit || showMutate) ? (
+            <DropdownMenuSeparator />
+          ) : null}
 
           {soleCreate ? (
             <DropdownMenuItem
@@ -216,7 +246,8 @@ export function ExplorerContextMenu({
             </DropdownMenuItem>
           ) : null}
 
-          {(showOpenBlock || showNew || showEdit || showMutate) && caps.canReveal ? (
+          {(showOpenBlock || showExtensionMenus || showNew || showEdit || showMutate) &&
+          caps.canReveal ? (
             <DropdownMenuSeparator />
           ) : null}
           {caps.canReveal ? (

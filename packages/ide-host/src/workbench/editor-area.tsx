@@ -1,8 +1,9 @@
 import type { createUri } from '@4d/ide-extension-api'
 import { useEffect } from 'react'
-import { useIdeTranslation } from '../i18n/provider'
 import { viewStateKey } from '../lib/editor-groups'
 import type { LspRegistry } from '../services/lsp-registry'
+import { EditorDeletedBanner } from './editor-deleted-banner'
+import { EditorWelcome } from './editor-welcome'
 import { resolveEditorForPath, useWorkbenchStore } from './workbench-store'
 
 export interface EditorAreaProps {
@@ -13,6 +14,7 @@ export interface EditorAreaProps {
         isDirty: boolean
         languageId: string
         version: number
+        deletedFromDisk?: boolean
       }
     | undefined
   documentsRevision?: number
@@ -25,13 +27,12 @@ export interface EditorAreaProps {
 export function EditorArea({
   groupId,
   getDocument,
-  documentsRevision: _documentsRevision,
+  documentsRevision,
   ensureDocumentOpen,
   lspRegistry,
   onChange,
   onSaveDocument,
 }: EditorAreaProps) {
-  const { t } = useIdeTranslation()
   const activeGroupId = useWorkbenchStore((s) => s.activeGroupId)
   const resolvedGroupId = groupId ?? activeGroupId
   const group = useWorkbenchStore((s) => s.editorGroups.find((g) => g.id === resolvedGroupId))
@@ -43,6 +44,9 @@ export function EditorArea({
 
   const activeTab = group?.tabs.find((tab) => tab.uri.path === group.activeTabUri) ?? null
   const isFocusedGroup = resolvedGroupId === activeGroupId
+
+  // Subscribe so custom editors re-read getDocument after content updates.
+  void documentsRevision
 
   useEffect(() => {
     if (!activeTab || !isFocusedGroup) return
@@ -86,11 +90,23 @@ export function EditorArea({
               }
             )
             if (!resolved) {
-              return <pre className="h-full overflow-auto p-4 font-mono text-sm">{doc.content}</pre>
+              return (
+                <div className="absolute inset-0 flex min-h-0 flex-col">
+                  {doc.deletedFromDisk ? (
+                    <EditorDeletedBanner onSave={() => onSaveDocument(activeTab.uri)} />
+                  ) : null}
+                  <pre className="min-h-0 flex-1 overflow-auto p-4 font-mono text-sm">
+                    {doc.content}
+                  </pre>
+                </div>
+              )
             }
             const Editor = resolved.component
             return (
               <div className="absolute inset-0 flex min-h-0 flex-col">
+                {doc.deletedFromDisk ? (
+                  <EditorDeletedBanner onSave={() => onSaveDocument(activeTab.uri)} />
+                ) : null}
                 <Editor
                   key={`${resolvedGroupId}:${activeTab.uri.path}:${resolved.editorId}:${doc.languageId}`}
                   document={{
@@ -99,6 +115,7 @@ export function EditorArea({
                     content: doc.content,
                     isDirty: doc.isDirty,
                     version: doc.version,
+                    deletedFromDisk: doc.deletedFromDisk,
                   }}
                   groupId={resolvedGroupId}
                   onChange={(value) => onChange(activeTab.uri, value)}
@@ -112,9 +129,7 @@ export function EditorArea({
             )
           })()
         ) : (
-          <div className="flex h-full items-center justify-center text-muted-foreground">
-            {t('status.ready')}
-          </div>
+          <EditorWelcome />
         )}
       </div>
     </main>

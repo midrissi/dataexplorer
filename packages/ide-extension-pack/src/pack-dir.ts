@@ -2,19 +2,26 @@ import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { ExtensionManifest } from '@4d/ide-extension-api'
+import { buildExtensionRuntime } from './build-runtime'
 import { encodeExtensionPackage, isExtensionManifest } from './format'
 import { DEFAULT_PACK_OUT_PATH, expandPackOutPath, packOutPathVars } from './out-path'
 
 const DEFAULT_SKIP = new Set(['node_modules', '.git', '.DS_Store', 'dist', 'out'])
 /** When the manifest is loaded from a TS/TSX module, skip shipping source. */
 const MODULE_PACK_SKIP = new Set([
-  ...DEFAULT_SKIP,
+  'node_modules',
+  '.git',
+  '.DS_Store',
+  'out',
   'src',
+  'scripts',
   'tsconfig.json',
   'vite-env.d.ts',
   'bun.lockb',
   'package-lock.json',
 ])
+/** Bundled runtime entry preferred when present under `dist/`. */
+const BUNDLE_MAIN_CANDIDATES = ['dist/extension.js', 'extension.js'] as const
 
 export type PackExtensionDirOptions = {
   /** Override output file path. Mustache template; default `{{name}}_{{version}}.4dext`. */
@@ -23,6 +30,11 @@ export type PackExtensionDirOptions = {
   include?: string[]
   /** Path segments / filenames to skip. */
   skip?: string[]
+  /**
+   * Bundle `src/runtime.tsx` (or `4dext.entry`) before packing.
+   * @default true when an entry exists
+   */
+  build?: boolean
 }
 
 export type PackExtensionDirResult = {
@@ -40,6 +52,7 @@ type SourceManifest = {
   description?: string
   icon?: string
   readme?: string
+  main?: string
   files?: Record<string, string>
   contributes?: ExtensionManifest['contributes']
   /** Packer hints nested under `4dext`. */
@@ -47,6 +60,8 @@ type SourceManifest = {
     readme?: string
     files?: string[]
     skip?: string[]
+    /** Source entry for the React/TS runtime bundle (default `src/runtime.tsx`). */
+    entry?: string
   }
 }
 
@@ -84,6 +99,7 @@ function sourceFromExtensionManifest(manifest: ExtensionManifest): SourceManifes
     description: manifest.description,
     icon: manifest.icon,
     readme: manifest.readme,
+    main: manifest.main,
     files: manifest.files,
     contributes: manifest.contributes,
   }
@@ -197,31 +213,35 @@ async function collectFiles(
   return files
 }
 
+export type PrepareExtensionDirOptions = {
+  /** Bundle runtime entry before resolving `main`. @default true when an entry exists */
+  build?: boolean
+  include?: string[]
+  skip?: string[]
+}
+
 /**
- * Build an `ExtensionManifest` from an authoring folder, then gzip to `.4dext`.
- *
- * Layout:
- * ```
- * my-ext/
- *   4dext.json | extension.json | package.json   # manifest
- *   README.md                                    # → readme
- *   CHANGELOG.md, …                              # → files
- * ```
- *
- * Built-in `ext/*` packages may omit JSON contributes and instead export
- * `contributes: ExtensionManifest` from `src/index.tsx`.
+ * Resolve + optionally build an authoring folder into an installable `ExtensionManifest`.
+ * Used by `4dext pack`, `4dext prepare`, and the IDE “Load unpacked folder” flow.
  */
-export async function packExtensionDir(
+export async function prepareExtensionDir(
   dir: string,
-  options: PackExtensionDirOptions = {}
-): Promise<PackExtensionDirResult> {
+  options: PrepareExtensionDirOptions = {}
+): Promise<ExtensionManifest> {
   const root = resolve(dir)
   if (!existsSync(root)) {
     throw new Error(`Directory not found: ${root}`)
   }
 
-  const { raw, fromModule, packageName } = await resolveSourceManifest(root)
+  const { raw, fromModule } = await resolveSourceManifest(root)
   const hints = raw['4dext'] ?? {}
+
+  if (options.build !== false) {
+    await buildExtensionRuntime(root, {
+      entry: hints.entry,
+      optional: true,
+    })
+  }
 
   const skip = new Set([
     ...(fromModule ? MODULE_PACK_SKIP : DEFAULT_SKIP),
@@ -263,6 +283,59 @@ export async function packExtensionDir(
     files: Object.keys(files).length > 0 ? files : undefined,
     contributes: raw.contributes,
   }
+
+  const mainHint = typeof raw.main === 'string' ? raw.main : undefined
+  const main =
+    (mainHint && files[mainHint] ? mainHint : undefined) ??
+    BUNDLE_MAIN_CANDIDATES.find((candidate) => files[candidate])
+  if (main) extension.main = main
+
+  // Sidecar for IDE “Load unpacked folder” (no pack CLI at runtime).
+  const sidecarDir = join(root, 'dist')
+  if (!existsSync(sidecarDir)) {
+    await Bun.write(join(sidecarDir, '.gitkeep'), '')
+  }
+  const slim: ExtensionManifest = {
+    ...extension,
+    files:
+      extension.main && extension.files?.[extension.main]
+        ? { [extension.main]: extension.files[extension.main] }
+        : undefined,
+  }
+  await Bun.write(join(root, 'dist/extension.manifest.json'), `${JSON.stringify(slim, null, 2)}\n`)
+
+  return extension
+}
+
+/**
+ * Build an `ExtensionManifest` from an authoring folder, then gzip to `.4dext`.
+ *
+ * Layout:
+ * ```
+ * my-ext/
+ *   4dext.json | extension.json | package.json   # manifest
+ *   README.md                                    # → readme
+ *   CHANGELOG.md, …                              # → files
+ * ```
+ *
+ * Built-in `ext/*` packages may omit JSON contributes and instead export
+ * `contributes: ExtensionManifest` from `src/index.tsx`.
+ *
+ * When `src/runtime.tsx` (or `4dext.entry`) exists, pack bundles it to
+ * `dist/extension.js` and sets `main` automatically.
+ */
+export async function packExtensionDir(
+  dir: string,
+  options: PackExtensionDirOptions = {}
+): Promise<PackExtensionDirResult> {
+  const root = resolve(dir)
+  const extension = await prepareExtensionDir(root, {
+    build: options.build,
+    include: options.include,
+    skip: options.skip,
+  })
+  const pkgJson = await tryReadJson(join(root, 'package.json'))
+  const packageName = typeof pkgJson?.name === 'string' ? pkgJson.name : undefined
 
   const bytes = await encodeExtensionPackage(extension)
   const vars = packOutPathVars(extension, packageName)

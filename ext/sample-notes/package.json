@@ -1,12 +1,28 @@
 {
   "name": "@4d/ide-sample-notes",
   "private": true,
-  "version": "0.1.0",
-  "description": "Example user extension package (pack to .4dext)",
+  "version": "0.3.2",
+  "type": "module",
+  "description": "Daylane — daily kanban showcase extension. Pack with bun run pack, install the .4dext in the IDE",
   "scripts": {
+    "lint": "biome lint ./src",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test ./src",
     "pack": "4dext pack ."
   },
+  "dependencies": {
+    "@4d/ide-extension-api": "workspace:*",
+    "@4d/ide-host": "workspace:*",
+    "@4d/ui": "workspace:*",
+    "lucide-react": "1.24.0",
+    "react": "19.2.7"
+  },
   "devDependencies": {
-    "@4d/ide-extension-pack": "workspace:*"
+    "@4d/ide-extension-pack": "workspace:*",
+    "@types/react": "19.2.17",
+    "typescript": "7.0.2"
+  },
+  "peerDependencies": {
+    "react": "19.2.7"
   }
 }

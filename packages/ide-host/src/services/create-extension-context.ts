@@ -11,9 +11,11 @@ import type {
 } from '@4d/ide-extension-api'
 import { toDisposable } from '@4d/ide-extension-api'
 import type { ComponentType } from 'react'
+import { wrapExtensionComponent } from '../workbench/extension-surface'
 import type { WorkbenchStore } from '../workbench/workbench-store'
 import { configurationStore } from './configuration-store'
 import type { IdeServices } from './create-ide-services'
+import { reconcileOpenDocumentsWithDisk } from './document-disk-reconcile'
 import type { LspRegistry } from './lsp-registry'
 import type { NativeBridge } from './native-bridge'
 import { outputChannelService } from './output-channel-service'
@@ -32,6 +34,20 @@ export function createExtensionContext(
     store.getState().onDocumentChange(event)
   }
 
+  const emitDoc = (doc: {
+    uri: DocumentChangeEvent['uri']
+    content: string
+    isDirty: boolean
+    deletedFromDisk?: boolean
+  }) => {
+    emitDocumentChange({
+      uri: doc.uri,
+      content: doc.content,
+      isDirty: doc.isDirty,
+      deletedFromDisk: doc.deletedFromDisk,
+    })
+  }
+
   const subscriptions: ExtensionContext['subscriptions'] = []
 
   const ctx: ExtensionContext = {
@@ -41,11 +57,22 @@ export function createExtensionContext(
       showInformationMessage: (message) => store.getState().setToast({ type: 'info', message }),
       showErrorMessage: (message) => store.getState().setToast({ type: 'error', message }),
       registerEditorProvider: (contributionId, component) => {
-        store.getState().registerEditor(contributionId, component as ComponentType<EditorPaneProps>)
+        store
+          .getState()
+          .registerEditor(
+            contributionId,
+            wrapExtensionComponent(manifest.id, component as ComponentType<EditorPaneProps>)
+          )
         return toDisposable(() => store.getState().unregisterEditor(contributionId))
       },
       registerViewProvider: (location, viewId, component) => {
-        store.getState().registerView(location, viewId, component as ComponentType<ViewPaneProps>)
+        store
+          .getState()
+          .registerView(
+            location,
+            viewId,
+            wrapExtensionComponent(manifest.id, component as ComponentType<ViewPaneProps>)
+          )
         return toDisposable(() => store.getState().unregisterView(location, viewId))
       },
       openEditor: async (uri, options?) => {
@@ -73,7 +100,18 @@ export function createExtensionContext(
     },
     commands: {
       registerCommand: (id, handler) => {
-        store.getState().registerCommand(id, handler)
+        store.getState().registerCommand(id, async (...args) => {
+          try {
+            return await handler(...args)
+          } catch (error) {
+            console.error(`[extensions] command ${id} failed:`, error)
+            store.getState().setToast({
+              type: 'error',
+              message: error instanceof Error ? error.message : `Command “${id}” failed.`,
+            })
+            return undefined
+          }
+        })
         return toDisposable(() => store.getState().unregisterCommand(id))
       },
       executeCommand: (id, ...args) => store.getState().executeCommand(id, ...args),
@@ -84,7 +122,7 @@ export function createExtensionContext(
       open: async (uri, options?) => {
         const doc = await documentManager.open(uri, { languageId: options?.languageId })
         await lspRegistry.didOpen(doc)
-        emitDocumentChange({ uri, content: doc.content, isDirty: doc.isDirty })
+        emitDoc(doc)
         return doc
       },
       setLanguageId: async (uri, languageId) => {
@@ -93,23 +131,28 @@ export function createExtensionContext(
       save: async (uri) => {
         await documentManager.save(uri)
         const doc = documentManager.get(uri)
-        if (doc) emitDocumentChange({ uri, content: doc.content, isDirty: false })
+        if (doc) emitDoc(doc)
       },
       saveAll: async () => {
         await documentManager.saveAll()
         for (const doc of documentManager.listOpen()) {
-          emitDocumentChange({ uri: doc.uri, content: doc.content, isDirty: doc.isDirty })
+          emitDoc(doc)
         }
       },
       applyEdit: async (uri, newContent) => {
         await documentManager.applyEdit(uri, newContent)
         const doc = documentManager.get(uri)
-        if (doc) emitDocumentChange({ uri, content: doc.content, isDirty: doc.isDirty })
+        if (doc) emitDoc(doc)
       },
       getActiveDocument: () => documentManager.getActive(),
       setActiveDocument: (uri) => {
         documentManager.setActive(uri)
         store.getState().setActiveTab(uri)
+      },
+      markDeletedMatchingPath: (path) => {
+        for (const doc of documentManager.markDeletedMatchingPath(path)) {
+          emitDoc(doc)
+        }
       },
     },
     project: {
@@ -117,6 +160,11 @@ export function createExtensionContext(
       getTree: () => projectManager.getTree(),
       refresh: async () => {
         await projectManager.refresh()
+        await reconcileOpenDocumentsWithDisk({
+          documentManager,
+          exists: (path) => bridge.exists(path),
+          onChange: emitDocumentChange,
+        })
         window.dispatchEvent(new CustomEvent('ide-explorer-refresh'))
       },
       resolveRelativePath: (relative) => projectManager.resolveRelativePath(relative),
@@ -191,7 +239,9 @@ export function createExtensionContext(
     },
     settings: {
       registerSection: (sectionId, component) => {
-        store.getState().registerSettingsSection(sectionId, component)
+        store
+          .getState()
+          .registerSettingsSection(sectionId, wrapExtensionComponent(manifest.id, component))
         return toDisposable(() => store.getState().unregisterSettingsSection(sectionId))
       },
     },

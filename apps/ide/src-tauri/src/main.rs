@@ -1,10 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod commands;
+mod fs_watch;
 mod lsp;
 mod open_project;
 mod state;
 mod tool4d;
+mod unpacked_extension;
 
 use tauri::Manager;
 use tauri_plugin_window_state::StateFlags;
@@ -24,8 +26,10 @@ fn main() {
                 .build(),
         )
         .manage(state::AppState::default())
+        .manage(fs_watch::WatchRegistry::default())
         .invoke_handler(tauri::generate_handler![
             commands::pick_project_file,
+            commands::pick_directory,
             commands::pick_tool4d_file,
             commands::validate_tool4d_path,
             commands::read_text_file,
@@ -36,6 +40,9 @@ fn main() {
             commands::remove_path,
             commands::rename_path,
             commands::copy_path,
+            commands::prepare_unpacked_extension,
+            fs_watch::watch_path,
+            fs_watch::unwatch_path,
             commands::discover_tool4d,
             commands::lsp_start,
             commands::lsp_stop,

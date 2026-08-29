@@ -28,18 +28,18 @@ export function OpenProjectMenu({
 
   if (variant === 'welcome') {
     return (
-      <div className="mt-4 w-full max-w-md space-y-3">
-        <Button type="button" onClick={onBrowse} className="w-full">
-          <FolderOpen className="mr-2 size-4" />
+      <div className="w-full space-y-3">
+        <Button type="button" onClick={onBrowse} className="h-11 w-full shadow-sm">
+          <FolderOpen className="mr-2 size-4" aria-hidden />
           {t('app.openProject')}
         </Button>
         {recents.length > 0 ? (
-          <div className="rounded-lg border border-border bg-muted/20 p-3">
-            <p className="mb-2 flex items-center gap-1.5 font-medium text-muted-foreground text-xs uppercase tracking-wide">
-              <Clock className="size-3" />
+          <div className="overflow-hidden rounded-xl border border-border/80 bg-card/70 shadow-xs backdrop-blur-sm">
+            <p className="flex items-center gap-1.5 border-border/60 border-b px-3 py-2 font-medium text-muted-foreground text-xs uppercase tracking-wide">
+              <Clock className="size-3" aria-hidden />
               {t('app.recentProjects')}
             </p>
-            <ul className="space-y-1">
+            <ul className="max-h-56 space-y-0.5 overflow-y-auto p-1.5">
               {recents.map((entry) => (
                 <RecentProjectRow
                   key={entry.projectFilePath}
@@ -49,7 +49,11 @@ export function OpenProjectMenu({
               ))}
             </ul>
           </div>
-        ) : null}
+        ) : (
+          <p className="px-1 text-center text-muted-foreground text-xs leading-relaxed">
+            {t('welcome.noRecents')}
+          </p>
+        )}
       </div>
     )
   }
@@ -117,20 +121,24 @@ function RecentProjectRow({
 
   return (
     <li>
-      <div className="group flex items-center gap-1 rounded-md hover:bg-muted/60">
-        <button type="button" className="min-w-0 flex-1 px-2 py-1.5 text-left" onClick={onOpen}>
+      <div className="group flex items-center gap-1 rounded-lg transition-colors hover:bg-muted/70">
+        <button
+          type="button"
+          className="min-w-0 flex-1 px-2.5 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+          onClick={onOpen}
+        >
           <span className="block truncate font-medium text-sm">{entry.name}</span>
-          <span className="block truncate text-[11px] text-muted-foreground">
+          <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
             {entry.projectFilePath}
           </span>
         </button>
         <button
           type="button"
-          className="mr-1 shrink-0 rounded p-1 opacity-0 hover:bg-muted group-hover:opacity-100"
+          className="mr-1 shrink-0 rounded-md p-1.5 text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100"
           aria-label={t('app.removeRecentProject')}
           onClick={() => removeRecentProject(entry.projectFilePath)}
         >
-          <X className="size-3" />
+          <X className="size-3.5" aria-hidden />
         </button>
       </div>
     </li>

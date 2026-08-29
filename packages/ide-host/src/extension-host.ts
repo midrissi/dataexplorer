@@ -1,18 +1,25 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
 import { DisposableStore, toDisposable } from '@4d/ide-extension-api'
 import type { DocumentManager } from '@4d/ide-project'
+import { t } from './i18n/messages'
 import { shouldPreserveLspOnUnload } from './lib/preserve-lsp-on-reload'
 import { configurationStore } from './services/configuration-store'
 import { createExtensionContext } from './services/create-extension-context'
 import { createIdeServices, type IdeServices } from './services/create-ide-services'
 import { setExtensionCatalog, toCatalogEntry } from './services/extension-catalog'
 import {
+  getUnpackedFolderPath,
   isExtensionEnabled,
   loadUserExtensions,
   REQUIRED_EXTENSION_IDS,
 } from './services/extension-state-store'
 import { fileIconRegistry } from './services/file-icon-registry'
 import type { NativeBridge } from './services/native-bridge'
+import {
+  refreshUnpackedExtensionsFromDisk,
+  startUnpackedExtensionWatcher,
+} from './services/unpacked-extension-watcher'
+import { loadUserExtensionMain } from './services/user-extension-runtime'
 import { registerWorkbenchDocumentCommands } from './services/workbench-document-commands'
 import { startProjectSessionPersistence } from './services/workbench-session-store'
 import {
@@ -86,6 +93,19 @@ export class ExtensionHost {
       )
     )
 
+    // Rebuild unpacked (dev) folders from disk before activating so source edits stick.
+    const unpackedRefresh = await refreshUnpackedExtensionsFromDisk(this.bridge)
+    for (const failure of unpackedRefresh.errors) {
+      console.warn(`[extensions] unpacked prepare failed for ${failure.id}:`, failure.error)
+      useWorkbenchStore.getState().setToast({
+        type: 'error',
+        message: t('extensions.unpackedPrepareFailed', {
+          name: failure.id,
+          error: failure.error,
+        }),
+      })
+    }
+
     const userPackages = loadUserExtensions()
     const enabledUserPackages = userPackages.filter((pkg) => isExtensionEnabled(pkg.id))
 
@@ -112,13 +132,77 @@ export class ExtensionHost {
         useWorkbenchStore,
         lspRegistry
       )
-      await ext.activate(ctx)
+      try {
+        await ext.activate(ctx)
+      } catch (error) {
+        console.error(`[extensions] failed to activate ${ext.manifest.id}:`, error)
+        for (const sub of ctx.subscriptions) {
+          try {
+            sub.dispose()
+          } catch {
+            /* ignore */
+          }
+        }
+        useWorkbenchStore.getState().setToast({
+          type: 'error',
+          message: t('extensions.activateFailed', {
+            name: ext.manifest.displayName ?? ext.manifest.id,
+          }),
+        })
+        continue
+      }
       if (this.disposed) return services
       this.activated.set(ext.manifest.id, ext)
       for (const sub of ctx.subscriptions) {
         this.disposables.add(sub)
       }
       this.disposables.add(toDisposable(() => ext.deactivate?.()))
+    }
+    if (this.disposed) return services
+
+    for (const pkg of enabledUserPackages) {
+      if (this.disposed) return services
+      let runtime: ReturnType<typeof loadUserExtensionMain> = null
+      try {
+        runtime = loadUserExtensionMain(pkg.files, pkg.main)
+      } catch (error) {
+        console.error(`[extensions] failed to load ${pkg.id}:`, error)
+        continue
+      }
+      if (!runtime) continue
+
+      const loaded: LoadedExtension = {
+        manifest: pkg,
+        activate: runtime.activate,
+        deactivate: runtime.deactivate,
+        builtin: false,
+      }
+      const ctx = createExtensionContext(services, this.bridge, pkg, useWorkbenchStore, lspRegistry)
+      try {
+        await loaded.activate(ctx)
+      } catch (error) {
+        console.error(`[extensions] failed to activate ${pkg.id}:`, error)
+        for (const sub of ctx.subscriptions) {
+          try {
+            sub.dispose()
+          } catch {
+            /* ignore dispose errors from a broken activate */
+          }
+        }
+        useWorkbenchStore.getState().setToast({
+          type: 'error',
+          message: t('extensions.activateFailed', {
+            name: pkg.displayName ?? pkg.id,
+          }),
+        })
+        continue
+      }
+      if (this.disposed) return services
+      this.activated.set(pkg.id, loaded)
+      for (const sub of ctx.subscriptions) {
+        this.disposables.add(sub)
+      }
+      this.disposables.add(toDisposable(() => loaded.deactivate?.()))
     }
     if (this.disposed) return services
 
@@ -149,9 +233,12 @@ export class ExtensionHost {
           builtin: false,
           required: false,
           enabled: isExtensionEnabled(pkg.id),
+          unpackedPath: getUnpackedFolderPath(pkg.id),
         })
       ),
     ])
+
+    this.disposables.add(toDisposable(startUnpackedExtensionWatcher(this.bridge)))
 
     const stopPersistence = startProjectSessionPersistence(useWorkbenchStore, documentManager)
     this.disposables.add(toDisposable(stopPersistence))

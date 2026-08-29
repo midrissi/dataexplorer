@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "lists": [
+    {
+      "id": "later",
+      "label": "Later",
+      "hint": "Parking lot",
+      "accent": "muted",
+      "collapsed": false,
+      "countsAsDone": false
+    },
+    {
+      "id": "today",
+      "label": "Today",
+      "hint": "Focus list",
+      "accent": "sky",
+      "collapsed": false,
+      "countsAsDone": false
+    },
+    {
+      "id": "doing",
+      "label": "Doing",
+      "hint": "In flight",
+      "accent": "amber",
+      "collapsed": false,
+      "countsAsDone": false
+    },
+    {
+      "id": "done",
+      "label": "Done",
+      "hint": "Shipped",
+      "accent": "emerald",
+      "collapsed": false,
+      "countsAsDone": true
+    }
+  ],
+  "notes": []
+}

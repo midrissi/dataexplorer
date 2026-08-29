@@ -1071,10 +1071,15 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     const nextGroups = groups.map((group) => {
       let groupChanged = false
       const tabs = group.tabs.map((tab) => {
-        if (tab.uri.path !== path || tab.isDirty === event.isDirty) return tab
+        if (tab.uri.path !== path) return tab
+        const nextDirty = event.isDirty
+        const dirtyChanged = tab.isDirty !== nextDirty
+        // Force a tab update when disk-deleted state flips so strikethrough refreshes
+        // even if the buffer was already dirty.
+        if (!dirtyChanged && event.deletedFromDisk === undefined) return tab
         groupChanged = true
         changed = true
-        return { ...tab, isDirty: event.isDirty }
+        return { ...tab, isDirty: nextDirty }
       })
       return groupChanged ? { ...group, tabs } : group
     })

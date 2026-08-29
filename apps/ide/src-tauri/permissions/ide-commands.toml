@@ -4,6 +4,11 @@ description = "Allow picking a 4D project file"
 commands.allow = ["pick_project_file"]
 
 [[permission]]
+identifier = "allow-pick-directory"
+description = "Allow picking a directory (unpacked extensions)"
+commands.allow = ["pick_directory"]
+
+[[permission]]
 identifier = "allow-pick-tool4d"
 description = "Allow picking the tool4d binary"
 commands.allow = ["pick_tool4d_file"]
@@ -32,6 +37,36 @@ commands.allow = ["path_exists"]
 identifier = "allow-list-dir"
 description = "Allow listing project directories"
 commands.allow = ["list_dir"]
+
+[[permission]]
+identifier = "allow-mkdir-path"
+description = "Allow creating directories"
+commands.allow = ["mkdir_path"]
+
+[[permission]]
+identifier = "allow-remove-path"
+description = "Allow removing files and directories"
+commands.allow = ["remove_path"]
+
+[[permission]]
+identifier = "allow-rename-path"
+description = "Allow renaming files and directories"
+commands.allow = ["rename_path"]
+
+[[permission]]
+identifier = "allow-copy-path"
+description = "Allow copying files and directories"
+commands.allow = ["copy_path"]
+
+[[permission]]
+identifier = "allow-prepare-unpacked-extension"
+description = "Allow reading unpacked extension folders from disk"
+commands.allow = ["prepare_unpacked_extension"]
+
+[[permission]]
+identifier = "allow-watch-path"
+description = "Allow watching directories for file changes"
+commands.allow = ["watch_path", "unwatch_path"]
 
 [[permission]]
 identifier = "allow-discover-tool4d"

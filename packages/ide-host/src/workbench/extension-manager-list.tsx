@@ -1,6 +1,10 @@
 import { ScrollArea, TooltipProvider } from '@4d/ui'
 import { useIdeTranslation } from '../i18n/provider'
 import type { ExtensionCatalogEntry } from '../services/extension-catalog'
+import {
+  type ExtensionListEmptyReason,
+  ExtensionManagerListEmpty,
+} from './extension-manager-list-empty'
 import { ExtensionManagerListItem } from './extension-manager-list-item'
 
 function ListSection({
@@ -48,14 +52,24 @@ export function ExtensionManagerList({
   onSelect,
   onToggle,
   onUninstall,
-  emptyLabel,
+  emptyReason,
+  emptyQuery,
+  emptyFilterLabel,
+  onClearSearch,
+  onClearFilter,
+  onInstall,
 }: {
   entries: ExtensionCatalogEntry[]
   selectedId: string | null
   onSelect: (id: string) => void
   onToggle: (entry: ExtensionCatalogEntry, enabled: boolean) => void
   onUninstall: (entry: ExtensionCatalogEntry) => void
-  emptyLabel: string
+  emptyReason: ExtensionListEmptyReason
+  emptyQuery?: string
+  emptyFilterLabel?: string
+  onClearSearch?: () => void
+  onClearFilter?: () => void
+  onInstall?: () => void
 }) {
   const { t } = useIdeTranslation()
 
@@ -64,9 +78,14 @@ export function ExtensionManagerList({
 
   if (entries.length === 0) {
     return (
-      <div className="flex flex-1 items-center justify-center px-4 py-12 text-center">
-        <p className="text-muted-foreground text-sm">{emptyLabel}</p>
-      </div>
+      <ExtensionManagerListEmpty
+        reason={emptyReason}
+        query={emptyQuery}
+        filterLabel={emptyFilterLabel}
+        onClearSearch={onClearSearch}
+        onClearFilter={onClearFilter}
+        onInstall={onInstall}
+      />
     )
   }
 

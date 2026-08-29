@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "notes": [
+    {
+      "id": "5c4350c6-fa06-4a40-96ce-a0ece70fc97e",
+      "title": "Welcome",
+      "body": "This is a Sample Notes showcase document. Edit cards here, or use the command palette / explorer context menu.",
+      "color": "emerald",
+      "column": "later",
+      "done": false,
+      "pinned": true,
+      "createdAt": "2026-08-29T02:19:18.749Z",
+      "updatedAt": "2026-08-29T02:23:15.561Z"
+    }
+  ]
+}

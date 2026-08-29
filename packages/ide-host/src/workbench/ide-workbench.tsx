@@ -6,12 +6,11 @@ import { useIdeTranslation } from '../i18n/provider'
 import { reloadIde } from '../lib/reload-ide'
 import { useIdeTheme } from '../providers/theme-provider'
 import { ActivityBar } from './activity-bar'
-import { AppearanceControls } from './appearance-controls'
+import { AppWelcomeScreen } from './app-welcome-screen'
 import { CommandPalette, type PaletteCommand, type PaletteMode } from './command-palette'
 import type { EditorAreaProps } from './editor-area'
 import { EditorGroupsArea } from './editor-groups-area'
 import { ExtensionManagerSettings } from './extension-manager-settings'
-import { OpenProjectMenu } from './open-project-menu'
 import { PanelArea } from './panel-area'
 import { ResizableHandle } from './resizable-handle'
 import { SettingsPanel } from './settings-panel'
@@ -70,8 +69,10 @@ export function IdeWorkbench({
 
   useEffect(() => {
     const showCommands = () => openPalette('commands')
+    const goToFile = () => openPalette('files')
     useWorkbenchStore.getState().registerCommand('workbench.reload', reloadIde)
     useWorkbenchStore.getState().registerCommand('workbench.showCommandPalette', showCommands)
+    useWorkbenchStore.getState().registerCommand('workbench.goToFile', goToFile)
     const onEditorPalette = (event: Event) => {
       event.preventDefault()
       showCommands()
@@ -80,6 +81,7 @@ export function IdeWorkbench({
     return () => {
       useWorkbenchStore.getState().unregisterCommand('workbench.reload')
       useWorkbenchStore.getState().unregisterCommand('workbench.showCommandPalette')
+      useWorkbenchStore.getState().unregisterCommand('workbench.goToFile')
       window.removeEventListener(CODE_EDITOR_COMMAND_PALETTE_EVENT, onEditorPalette)
     }
   }, [openPalette])
@@ -296,16 +298,7 @@ export function IdeWorkbench({
   if (!project) {
     return (
       <>
-        <div className="flex h-screen flex-col items-center justify-center gap-4 bg-background text-foreground">
-          <h1 className="font-semibold text-2xl">{t('app.title')}</h1>
-          <p className="text-muted-foreground">{t('app.noProject')}</p>
-          <OpenProjectMenu
-            variant="welcome"
-            onBrowse={onOpenProject}
-            onOpenPath={onOpenProjectPath}
-          />
-          <AppearanceControls className="mt-2" />
-        </div>
+        <AppWelcomeScreen onBrowse={onOpenProject} onOpenPath={onOpenProjectPath} />
         <CommandPalette
           open={paletteOpen}
           onOpenChange={setPaletteOpen}

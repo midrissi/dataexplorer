@@ -10,7 +10,8 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./pack-dir": "./src/pack-dir.ts"
+    "./pack-dir": "./src/pack-dir.ts",
+    "./build-runtime": "./src/build-runtime.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

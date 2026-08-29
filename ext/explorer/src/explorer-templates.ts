@@ -16,12 +16,13 @@ export function sanitizeFourDIdentifier(raw: string): string | null {
 }
 
 export function joinPath(base: string, ...parts: string[]): string {
-  const segments = [base, ...parts]
-    .join('/')
-    .replace(/\\/g, '/')
-    .split('/')
-    .filter((p) => p && p !== '.')
-  return segments.join('/')
+  const raw = [base, ...parts].join('/').replace(/\\/g, '/')
+  // Preserve absolute Unix paths — splitting "/a/b" yields ["", "a", "b"] and
+  // filtering empties would otherwise drop the leading slash (relative cwd escape).
+  const absolute = raw.startsWith('/')
+  const segments = raw.split('/').filter((p) => p && p !== '.')
+  const joined = segments.join('/')
+  return absolute ? `/${joined}` : joined
 }
 
 export function parentPath(path: string): string {

@@ -133,8 +133,8 @@ export function registerExplorerCommands(ctx: ExtensionContext): void {
       const nodeKind = kind === 'directory' ? 'directory' : 'file'
       if (!capsFor(path, nodeKind)?.canDelete) return
       try {
-        useWorkbenchStore.getState().closeTabsMatchingPath(path)
         await ctx.fs.remove(path, { recursive: true })
+        ctx.documents.markDeletedMatchingPath(path)
         await refresh(ctx)
       } catch (error) {
         ctx.window.showErrorMessage(error instanceof Error ? error.message : String(error))

@@ -216,18 +216,55 @@ export class DocumentManager {
     return doc
   }
 
+  /** Mark an open document as missing on disk (keep buffer; Save recreates). */
+  markDeletedFromDisk(uri: Uri): EditorDocument | undefined {
+    const doc = this.documents.get(uri.path)
+    if (!doc || doc.deletedFromDisk) return doc
+    doc.deletedFromDisk = true
+    doc.isDirty = true
+    doc.version += 1
+    return doc
+  }
+
+  /** Mark every open document at or under `absolutePath` as deleted. */
+  markDeletedMatchingPath(absolutePath: string): EditorDocument[] {
+    const normalized = absolutePath.replace(/\\/g, '/').replace(/\/+$/, '')
+    const prefix = `${normalized}/`
+    const affected: EditorDocument[] = []
+    for (const doc of this.documents.values()) {
+      const path = doc.uri.path
+      if (path !== normalized && !path.startsWith(prefix)) continue
+      if (doc.deletedFromDisk) continue
+      doc.deletedFromDisk = true
+      doc.isDirty = true
+      doc.version += 1
+      affected.push(doc)
+    }
+    return affected
+  }
+
+  clearDeletedFromDisk(uri: Uri): EditorDocument | undefined {
+    const doc = this.documents.get(uri.path)
+    if (!doc?.deletedFromDisk) return doc
+    doc.deletedFromDisk = false
+    doc.version += 1
+    return doc
+  }
+
   async save(uri: Uri): Promise<void> {
     const doc = this.documents.get(uri.path)
     if (!doc) throw new Error(`Document not open: ${uri.path}`)
     await this.fs.writeTextFile(uri.path, doc.content)
     doc.isDirty = false
+    doc.deletedFromDisk = false
   }
 
   async saveAll(): Promise<void> {
     for (const doc of this.documents.values()) {
-      if (doc.isDirty) {
+      if (doc.isDirty || doc.deletedFromDisk) {
         await this.fs.writeTextFile(doc.uri.path, doc.content)
         doc.isDirty = false
+        doc.deletedFromDisk = false
       }
     }
   }

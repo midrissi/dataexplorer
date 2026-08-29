@@ -1,5 +1,6 @@
 import { Blocks, Bug, FolderTree, Settings, Sparkles } from 'lucide-react'
 import { useIdeTranslation } from '../i18n/provider'
+import { resolveManifestIcon } from './extension-manager-icons'
 import { useWorkbenchStore } from './workbench-store'
 
 const VIEW_ICONS: Record<string, typeof FolderTree> = {
@@ -21,7 +22,7 @@ export function ActivityBar() {
   return (
     <nav className="flex w-12 shrink-0 flex-col items-center gap-1 border-border border-r bg-sidebar py-2">
       {views.map((view) => {
-        const Icon = VIEW_ICONS[view.id] ?? FolderTree
+        const Icon = VIEW_ICONS[view.id] ?? resolveManifestIcon(view.icon)
         const active = activeSidebarView === view.id
         return (
           <button

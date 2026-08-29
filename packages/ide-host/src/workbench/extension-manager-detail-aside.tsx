@@ -49,8 +49,22 @@ export function ExtensionManagerDetailAside({
                   : t('extensions.disabled')}
             </MetaRow>
             <MetaRow label={t('extensions.source')}>
-              {entry.builtin ? t('extensions.native') : t('extensions.local')}
+              {entry.builtin
+                ? t('extensions.native')
+                : entry.unpackedPath
+                  ? t('extensions.dev')
+                  : t('extensions.local')}
             </MetaRow>
+            {entry.unpackedPath ? (
+              <MetaRow label={t('extensions.unpackedFolder')}>
+                <span className="font-mono text-xs" title={entry.unpackedPath}>
+                  {entry.unpackedPath}
+                </span>
+                <p className="mt-1 text-muted-foreground text-xs leading-snug">
+                  {t('extensions.unpackedHint')}
+                </p>
+              </MetaRow>
+            ) : null}
             {entry.icon ? <MetaRow label={t('extensions.icon')}>{entry.icon}</MetaRow> : null}
           </dl>
         </section>

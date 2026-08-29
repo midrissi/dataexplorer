@@ -24,7 +24,9 @@ import { type EditorTab, useWorkbenchStore } from './workbench-store'
 
 export interface TabBarProps {
   groupId?: string
-  getDocument?: (uri: ReturnType<typeof createUri>) => { isDirty: boolean } | undefined
+  getDocument?: (
+    uri: ReturnType<typeof createUri>
+  ) => { isDirty: boolean; deletedFromDisk?: boolean } | undefined
 }
 
 const TAB_SCROLL_CLASS =
@@ -256,6 +258,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
               draggedTabPath !== null &&
               draggedTabPath !== tab.uri.path
             const isDirty = getDocument?.(tab.uri)?.isDirty ?? tab.isDirty
+            const isDeleted = getDocument?.(tab.uri)?.deletedFromDisk === true
             const relativePath = tabRelativePath(tab, rootPath, projectDir)
 
             if (tab.isPinned) {
@@ -276,7 +279,9 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                           role="tab"
                           tabIndex={0}
                           aria-selected={isActive}
-                          aria-label={tab.label}
+                          aria-label={
+                            isDeleted ? `${tab.label} (${t('editor.deletedTabHint')})` : tab.label
+                          }
                           onPointerDown={(event) => handleTabPointerDown(event, tab, index)}
                           onClick={() => {
                             if (suppressClickRef.current) return
@@ -295,27 +300,36 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                             isActive
                               ? 'z-10 border-b-background bg-background text-foreground'
                               : 'border-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground',
-                            isDragging && 'opacity-50'
+                            isDragging && 'opacity-50',
+                            isDeleted && 'text-destructive/80'
                           )}
                         >
                           <ExplorerFileIcon
                             relativePath={relativePath}
                             kind="file"
-                            className="size-3.5"
+                            className={cn('size-3.5', isDeleted && 'opacity-60')}
                           />
                           {isDirty ? (
                             <span
                               className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-primary"
-                              title={t('workbench.modified')}
+                              title={isDeleted ? t('editor.deletedTitle') : t('workbench.modified')}
                             />
                           ) : null}
                         </div>
                       </TooltipTrigger>
                       <TooltipContent side="bottom" className="flex items-center gap-2">
-                        <span className="font-medium">{tab.label}</span>
-                        <span className="text-muted-foreground text-xs">
-                          {t('workbench.pinned')}
+                        <span className={cn('font-medium', isDeleted && 'line-through')}>
+                          {tab.label}
                         </span>
+                        {isDeleted ? (
+                          <span className="text-destructive text-xs">
+                            {t('editor.deletedTabHint')}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground text-xs">
+                            {t('workbench.pinned')}
+                          </span>
+                        )}
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
@@ -337,8 +351,10 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                   role="tab"
                   tabIndex={0}
                   aria-selected={isActive}
-                  aria-label={tab.label}
-                  title={tab.label}
+                  aria-label={
+                    isDeleted ? `${tab.label} (${t('editor.deletedTabHint')})` : tab.label
+                  }
+                  title={isDeleted ? `${tab.label} — ${t('editor.deletedTitle')}` : tab.label}
                   onPointerDown={(event) => handleTabPointerDown(event, tab, index)}
                   onClick={() => {
                     if (suppressClickRef.current) return
@@ -357,7 +373,8 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                     isActive
                       ? 'z-10 border-b-background bg-background text-foreground'
                       : 'border-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground',
-                    isDragging && 'opacity-50'
+                    isDragging && 'opacity-50',
+                    isDeleted && 'text-destructive/90'
                   )}
                 >
                   <div
@@ -369,12 +386,16 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                       }
                     }}
                   >
-                    <ExplorerFileIcon relativePath={relativePath} kind="file" />
-                    <span className="truncate">{tab.label}</span>
+                    <ExplorerFileIcon
+                      relativePath={relativePath}
+                      kind="file"
+                      className={cn(isDeleted && 'opacity-60')}
+                    />
+                    <span className={cn('truncate', isDeleted && 'line-through')}>{tab.label}</span>
                     {isDirty ? (
                       <span
                         className="size-1.5 shrink-0 rounded-full bg-primary"
-                        title={t('workbench.modified')}
+                        title={isDeleted ? t('editor.deletedTitle') : t('workbench.modified')}
                       />
                     ) : null}
                   </div>
