@@ -1,0 +1,299 @@
+ext/git/src/git-types.ts
+  s_619eb578a186b8::t_2c40948f78fcb8 108-109,112-115
+  s_619eb578a186b8::t_58279d4ab6320a 102-107,110-111,116-117
+ext/git/src/use-merge-session.ts
+  s_619eb578a186b8::t_f7c3e0fe491d9f 1-3,5,7-11,13-14,16-24,32-37,39-42,44-49,51-52,55-60,116-149,156,159-161,163-167,177-182
+  s_619eb578a186b8::t_0502472f59a94f 4,6,12,15,25-30,38,43,50,53-54,61-87,89-103,108-115,150-155,157,168-176
+  s_619eb578a186b8::t_697e100a40407a 104-107
+  s_619eb578a186b8::t_5f692f3a10cade 162
+  s_619eb578a186b8::t_cd6bca6abd4d4a 31,88,158,183
+ext/explorer/src/explorer-commands.ts
+  s_7fdbb7d6952c90::t_921b9b45c3cce2 4
+  s_7fdbb7d6952c90::t_7161e309db8784 19-23
+  s_7fdbb7d6952c90::t_fe841ce87b5d6d 192
+  s_7fdbb7d6952c90::t_a53ab8385ec112 54
+  s_7fdbb7d6952c90::t_5408e14369d9fc 176
+ext/git/src/use-merge-scroll-sync.ts
+  s_619eb578a186b8::t_5ae8f10aa59958 1-28,33-37,41-48
+  s_619eb578a186b8::t_d27a2545e17cc6 29-32,38-40
+packages/ide-project/src/project-manager.ts
+  s_7fdbb7d6952c90::t_991752ac4eb411 76,78
+  s_7fdbb7d6952c90::t_8c635c551d8b8e 38-39
+ext/git/src/history-detail-pane.tsx
+  s_619eb578a186b8::t_4202d1891f3059 55,57,60-75,78-92,94-110,112
+  s_619eb578a186b8::t_8f16f97b10796b 59
+packages/ide-host/src/lib/explorer-reveal.test.ts
+  s_7fdbb7d6952c90::t_08dd82062bd7ce 19-26
+packages/ide-project/src/path-exclusion.test.ts
+  s_7fdbb7d6952c90::t_d2c3b49e172767 44-45
+  s_7fdbb7d6952c90::t_7e1534739bc1bc 5-13
+  s_7fdbb7d6952c90::t_762a952cd5d106 27-34
+packages/ide-host/src/index.ts
+  s_619eb578a186b8::t_cd27c22f687019 137
+ext/git/src/merge-editor-toolbar.tsx
+  s_619eb578a186b8::t_aedbf01a74b548 7,15,23,31,41,46-48,61,71
+  s_619eb578a186b8::t_4a07a99a6e0062 9-13,25-29,64,76
+  s_619eb578a186b8::t_c9ceca38a401e0 2,14,30,40,50,53,68,70,72,74
+  s_619eb578a186b8::t_154794eef3e939 42-45
+  s_619eb578a186b8::t_a20e9a82ed7ad1 1,3-6,8,16-22,24,32-39,49,51-52,54-60,62-63,65-67,69,73,75,77-109
+  s_619eb578a186b8::t_f6dcbf12f84246 110-111
+packages/ui/src/code-editor.ts
+  s_619eb578a186b8::t_9a4afab198407e 10
+ext/git/src/open-diff.ts
+  s_619eb578a186b8::t_c27427c2eb73ad 13-14,22-26,30-32
+  s_619eb578a186b8::t_4e3200749aa4eb 27-29
+  s_619eb578a186b8::t_990a6d0996d9da 6
+  s_619eb578a186b8::t_d799cfb0eaa442 34
+packages/ui/src/components/code-editor.tsx
+  s_619eb578a186b8::t_478c15c3a5c07b 1249
+  s_619eb578a186b8::t_df71afba9aac34 1423-1424
+  s_619eb578a186b8::t_ecfbce0d107d04 1422
+  s_619eb578a186b8::t_1d362ddb0c036f 810
+  s_619eb578a186b8::t_d627f98c5e3ffd 823-824
+  s_619eb578a186b8::t_e2ca073b54bd6b 1350,1362-1364
+  s_619eb578a186b8::t_bdb6316411d0dd 722-731,740-752
+  s_619eb578a186b8::t_227034edea6d5a 1375
+  s_619eb578a186b8::t_44a16b70dc3e75 499-509
+  s_619eb578a186b8::t_6a1f2784edf7be 403-409,412-413
+  s_619eb578a186b8::t_d477e5d90a30c8 718-721,732-739,753-770,772,774-782
+  s_619eb578a186b8::t_f4f4ae03d1232b 826
+  s_619eb578a186b8::t_eb8522c073eecd 806-809,821-822,825
+  s_619eb578a186b8::t_326e0f1d302c21 510-511
+  s_619eb578a186b8::t_3b5542de466ef0 949-969,971-972,978
+  s_619eb578a186b8::t_c9ec91393df582 1237
+  s_619eb578a186b8::t_31529a80329eed 410-411
+  s_619eb578a186b8::t_474e90c75eb7ff 1304
+  s_619eb578a186b8::t_f892ea0f5b5084 1320-1321
+  s_619eb578a186b8::t_e09b6962adc914 771,773
+  s_619eb578a186b8::t_629bb2a062c1e8 1295
+  s_619eb578a186b8::t_182ea0a6f85072 970,973-977
+packages/ide-host/src/workbench/workbench-store.ts
+  s_7fdbb7d6952c90::t_a7f63a6ab20235 412-413
+  s_7fdbb7d6952c90::t_bf7677d03e0bae 482
+  s_619eb578a186b8::t_bcb0b998e2a237 332
+  s_619eb578a186b8::t_03f746c4ade158 69-74
+  s_619eb578a186b8::t_12367a07a5fcaf 125-126
+  s_619eb578a186b8::t_f8d7b9ba80f411 137-138
+  s_619eb578a186b8::t_e71cb77a2518a4 368-379
+  s_619eb578a186b8::t_d52d7abafc55bc 3,16
+packages/ui/src/styles/globals.css
+  s_619eb578a186b8::t_c36b37b0b5cf3a 248
+  s_619eb578a186b8::t_c3f41c55015571 252-253,255-258,260-299,308,316
+  s_619eb578a186b8::t_1f459041c98e26 254,259
+  s_619eb578a186b8::t_978bd2d1968f1e 204-247,249-251
+  s_619eb578a186b8::t_6f840631597dac 300-302,305-307
+  s_619eb578a186b8::t_d06816fe51a648 309-311,313-315
+  s_619eb578a186b8::t_69c0596d08aa37 317-319
+ext/git/src/merge-conflicts.ts
+  s_619eb578a186b8::t_1340d9c76e89cc 137-146
+  s_619eb578a186b8::t_bcedd399232f59 85,89
+  s_619eb578a186b8::t_3950c08a11bcc8 8-9,15-19
+  s_619eb578a186b8::t_16442c08fd570d 56
+  s_619eb578a186b8::t_e4a50fc0578750 67
+  s_619eb578a186b8::t_8f633c3426e32a 1-7,10-14,20-55,57-66,68-84,86-88,90-136
+ext/git/src/merge-side-header.tsx
+  s_619eb578a186b8::t_ec65d1f54d0949 1-12,16-19,21-23
+  s_619eb578a186b8::t_bd44f6e334e944 13-15,20
+ext/explorer/src/explorer-capabilities.test.ts
+  s_7fdbb7d6952c90::t_391c021ee111fd 74-107
+ext/git/src/merge-accept-links.tsx
+  s_619eb578a186b8::t_b997f6c547bb8e 35
+  s_619eb578a186b8::t_d47f182b510b87 1-21,23-34,36-42
+  s_619eb578a186b8::t_24ab92754d0711 22
+ext/git/src/use-editor-hunk-top.ts
+  s_619eb578a186b8::t_9cf5ac5d396824 19-20,23,27,31
+  s_619eb578a186b8::t_e133205ec61e2e 1-18,21-22,24-26,28-30,32-38
+  s_619eb578a186b8::t_06e4ccf478bc04 39
+ext/explorer/README.md
+  s_7fdbb7d6952c90::t_215fa71fcfec1e 7-8
+ext/explorer/src/messages.ts
+  s_7fdbb7d6952c90::t_befa2965c85fbe 46
+  s_7fdbb7d6952c90::t_256721aeb7cfea 77
+  s_7fdbb7d6952c90::t_75f0b18ee4fd81 13
+  s_7fdbb7d6952c90::t_978f52fef92dfb 108
+  s_7fdbb7d6952c90::t_8ec72eee6660b1 139
+  s_7fdbb7d6952c90::t_ae73836f32c5b6 170
+ext/git/src/conflict-inline-highlights.ts
+  s_619eb578a186b8::t_7b791c303fc8ad 1-45
+  s_619eb578a186b8::t_e18024d3cd0683 46
+ext/git/src/conflict-inline-addon.tsx
+  s_619eb578a186b8::t_908030e968ffc7 64
+  s_619eb578a186b8::t_4920e1816d4f12 1-63,65-81
+  s_619eb578a186b8::t_267ec604ca4cd8 82-84
+ext/git/src/merge-editor-pane.tsx
+  s_619eb578a186b8::t_866f16670525a5 119-126,133-134
+  s_619eb578a186b8::t_71698042b56c17 190
+  s_619eb578a186b8::t_2a0ab157f967f3 223
+  s_619eb578a186b8::t_452bf3d253033a 43-47
+  s_619eb578a186b8::t_da5a23fb20b079 172
+  s_619eb578a186b8::t_c6d73486125d84 116
+  s_619eb578a186b8::t_8db8be54dd9b63 8
+  s_619eb578a186b8::t_45e1dfebb6e24c 9,13-14,17,36,67,75,85,104-114,136-139,142-145,152-155,157-163,167-171,173-181,185-189,192-193,196,226
+  s_619eb578a186b8::t_b0ed4000b74b97 16
+  s_619eb578a186b8::t_eb08448f87b42f 1-7,10-12,15,18-35,37-42,48-66,68-74,76-84,86-103,115,117-118,127-132,135,140-141,146-149,191,194-195,227-230
+  s_619eb578a186b8::t_a22d94e9007105 150-151,156,164-166,182-184,197-222,224-225
+ext/explorer/src/explorer-capabilities.ts
+  s_7fdbb7d6952c90::t_210587623f6d3a 139,152-153
+  s_7fdbb7d6952c90::t_8a2cc87ebaa0e6 76-88,95-97
+ext/git/src/messages.ts
+  s_619eb578a186b8::t_22e14b07467cf8 386-393
+  s_619eb578a186b8::t_a03dce89513373 774-790
+  s_619eb578a186b8::t_194a7493f642fb 394-398
+  s_619eb578a186b8::t_b902959e67aa7f 412
+  s_619eb578a186b8::t_5623ed8889ae9d 109-116
+  s_619eb578a186b8::t_a8c57a6b8d71c6 278
+  s_619eb578a186b8::t_f29b668a0d4026 548
+  s_619eb578a186b8::t_ec8fcf505e651d 92-108
+  s_619eb578a186b8::t_bb8afcdccc2a1f 259-263
+  s_619eb578a186b8::t_52cb36f82b71bc 799-803
+  s_619eb578a186b8::t_60323f02ff2323 234-250
+  s_619eb578a186b8::t_ce27037f288eff 251-258
+  s_619eb578a186b8::t_3b7bab358d95f7 639-655
+  s_619eb578a186b8::t_c40608e0dd246a 117-121
+  s_619eb578a186b8::t_10cfd80e519902 656-663
+  s_619eb578a186b8::t_e2d4722b97ca57 505-521
+  s_619eb578a186b8::t_57cbdc5a7593f7 369-385
+  s_619eb578a186b8::t_bab5d679c111ce 682
+  s_619eb578a186b8::t_cae41a6089a2d9 791-798
+  s_619eb578a186b8::t_09f6dee90beea9 138
+  s_619eb578a186b8::t_a4a0821cb86067 522-529
+  s_619eb578a186b8::t_026d1ebc7a2769 530-534
+  s_619eb578a186b8::t_cfe3a37168fa1a 817
+  s_619eb578a186b8::t_fc1ce774f7889d 664-668
+ext/explorer/src/explorer-context-menu.tsx
+  s_7fdbb7d6952c90::t_362a549e55bcda 91
+  s_7fdbb7d6952c90::t_3bf2f7a4577929 86
+packages/ide-host/src/workbench/text-editor-pane.tsx
+  s_619eb578a186b8::t_a1e95d21128d1d 3-4,6,21-23,42-43,46-48
+ext/git/src/conflict-inline-highlights.test.ts
+  s_619eb578a186b8::t_eb75073dcd5893 1-20
+ext/git/src/merge-result-pane.tsx
+  s_619eb578a186b8::t_ab5a0f4e324c4c 1,3,6,8-20,25-27,29-40,45-47,49,61,63-68,70-71,73-78,80-81,87,93-108
+  s_619eb578a186b8::t_02ea616b3eb05f 28
+  s_619eb578a186b8::t_c7d539d7067999 2,5,7,22-24,42-44,50-52,62,72,79,82-85,88-92
+  s_619eb578a186b8::t_fc0736edb89eda 48
+  s_619eb578a186b8::t_06db1cc68bbf04 53-60
+  s_619eb578a186b8::t_eb6a27526eeec8 21,41
+  s_619eb578a186b8::t_ba70f6339f80cd 86
+  s_619eb578a186b8::t_43b19a91402ae1 4
+  s_619eb578a186b8::t_f926fc1ba96377 69
+  s_619eb578a186b8::t_40e7c6bad64e81 109-111
+ext/git/src/merge-hunk-overlay.tsx
+  s_619eb578a186b8::t_43fb35e9236bb9 1-4,6-8,10-16,24-25
+  s_619eb578a186b8::t_27daf01755a08c 5,9,17-23
+ext/explorer/src/fourd-file-icons.ts
+  s_7fdbb7d6952c90::t_c995d578ea76b4 7,14,21,28,35,42
+  s_7fdbb7d6952c90::t_eec0614c427759 109-122
+packages/ide-host/src/services/file-icon-registry.test.ts
+  s_7fdbb7d6952c90::t_e09fd00ee34bb4 10-11
+  s_7fdbb7d6952c90::t_411b6cf98bbd05 28-30,34,36
+  s_7fdbb7d6952c90::t_567cbf84aaac8e 35
+ext/git/src/git-file-decorations.test.ts
+  s_7fdbb7d6952c90::t_f3a030e14e20f8 42-76
+ext/explorer/src/manifest.ts
+  s_7fdbb7d6952c90::t_992d2ddb6aedce 84-92
+packages/ide-project/src/path-exclusion.ts
+  s_7fdbb7d6952c90::t_d51cb6944564a2 1,6-8
+ext/git/src/merge-conflicts.test.ts
+  s_619eb578a186b8::t_48f11d893eb355 1-2,4-25,28-65,75-79,86-103
+  s_619eb578a186b8::t_41b9c8c992c0d3 3
+  s_619eb578a186b8::t_4fd23d039be10e 26-27
+  s_619eb578a186b8::t_0df21fdccc2558 71-72
+  s_619eb578a186b8::t_228043cc5292d8 80-85
+  s_619eb578a186b8::t_165b8d78bf7cfa 66-70,73-74
+ext/git/src/conflict-inline-actions.tsx
+  s_619eb578a186b8::t_9649b7a853c8ec 1-55
+ext/git/src/merge-model.ts
+  s_619eb578a186b8::t_84346b4fe4f3e3 24-39
+  s_619eb578a186b8::t_ae75958c38f720 1-23,40-106,147-150,164,189,191-224
+  s_619eb578a186b8::t_ef9218329b194a 107-146,151-163,165-188,190
+ext/explorer/src/explorer-view.tsx
+  s_7fdbb7d6952c90::t_f83316ef57e93e 156
+  s_7fdbb7d6952c90::t_b081b0be5e2c02 15
+  s_7fdbb7d6952c90::t_3aa321f5fb4397 213-214
+  s_7fdbb7d6952c90::t_f006eb572a011c 90
+  s_7fdbb7d6952c90::t_9b335cc9772687 234
+  s_7fdbb7d6952c90::t_de87b383afa811 194
+  s_7fdbb7d6952c90::t_fa5edcc2479fbe 107-108
+  s_7fdbb7d6952c90::t_9731e0eaeda7e4 144,148
+  s_7fdbb7d6952c90::t_fcbc098f9ad070 187
+  s_7fdbb7d6952c90::t_30d9aa68bec00d 182,186
+  s_7fdbb7d6952c90::t_47b61956224add 297
+  s_7fdbb7d6952c90::t_efaab62eb74af8 143,151
+  s_7fdbb7d6952c90::t_2757d3e70e38ab 166
+  s_7fdbb7d6952c90::t_af0b7a89712fa1 262,267,269
+  s_7fdbb7d6952c90::t_2431de9cd148c9 165
+  s_7fdbb7d6952c90::t_ed84cc5550be23 155,160
+ext/git/src/conflict-merge-button.tsx
+  s_619eb578a186b8::t_1c7b9e163d4cd1 1-18
+packages/ide-project/src/project.test.ts
+  s_7fdbb7d6952c90::t_fbdb75ba339b72 62-69,82-83
+  s_7fdbb7d6952c90::t_89a383a2023bc6 84,110-116
+  s_7fdbb7d6952c90::t_4fbdea1b8a9444 135
+  s_7fdbb7d6952c90::t_49b72db4c6ed3b 96-99
+ext/git/src/git-service.ts
+  s_619eb578a186b8::t_529abc3243f937 392-397
+  s_619eb578a186b8::t_b3c87f2ee04819 451,456,460-473
+  s_619eb578a186b8::t_4b367c36d0f482 22
+  s_619eb578a186b8::t_b6412798e48cfa 370-371,379-391,398-418,421-422,426-430,437-442,445,452
+  s_619eb578a186b8::t_39f5eccc08b17b 419-420,423-425,431-436,443-444,446-450
+  s_619eb578a186b8::t_ea16fb8d0b3e07 453
+packages/ide-extension-api/src/context.ts
+  s_7fdbb7d6952c90::t_c164b33151923d 265
+ext/git/src/manifest.ts
+  s_619eb578a186b8::t_cf71315bebeb86 71
+  s_619eb578a186b8::t_a0e735e52005c8 70
+  s_619eb578a186b8::t_6db64b41a8a7e2 32-37
+  s_619eb578a186b8::t_b253f473230a59 6
+  s_619eb578a186b8::t_cd050d6e5e82d7 72-74
+ext/git/src/index.tsx
+  s_619eb578a186b8::t_a6cac6863e405f 241-247
+  s_619eb578a186b8::t_b6743c9e235294 78-83
+  s_619eb578a186b8::t_d13e3caa13f0b4 77
+  s_7fdbb7d6952c90::t_6324b61beeb6ee 87-90
+  s_619eb578a186b8::t_86a2989942454f 236-240
+  s_619eb578a186b8::t_da4917e7979405 27
+  s_619eb578a186b8::t_7d6a8877d8ab23 3
+ext/git/src/merge-result-header.tsx
+  s_619eb578a186b8::t_c595261a0c8bbe 27-35
+  s_619eb578a186b8::t_ca692b3bf35512 1-9,11-17,19-26,36-50
+  s_619eb578a186b8::t_9690f1dd2b3a03 10,18
+ext/git/src/open-merge.ts
+  s_619eb578a186b8::t_6cd07d58e08815 1-26
+ext/git/src/merge-side-pane.tsx
+  s_619eb578a186b8::t_cc1fdd48a3830e 1,3-4,6,15-17,31-33,41-42,51,53-55,61,65-68,71-81
+  s_619eb578a186b8::t_13acd68ddfffac 5,7-14,19-22,24-30,34-38,40,52,56-60,62-64,70,82-85
+  s_619eb578a186b8::t_11b45fe199cc1d 2,18,23,39,43-50,69
+  s_619eb578a186b8::t_8b5d45de35b716 86-88
+ext/git/src/use-editor-hunk-tops.ts
+  s_619eb578a186b8::t_ad7a66c836a895 1-41
+ext/git/src/merge-model.test.ts
+  s_619eb578a186b8::t_da7567afaf862a 62-94
+  s_619eb578a186b8::t_88ced10b31714d 5,8,11
+  s_619eb578a186b8::t_d99eb49e00ea7c 1-4,6-7,9-10,12-59,61,95
+  s_619eb578a186b8::t_9622b9a17b9c09 60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "82bb7e8e75b9ccbca66b8625da949213b3b2ff96",
+  "prompts": {},
+  "sessions": {
+    "s_619eb578a186b8": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "91f0c3fe-920e-452a-8cb7-f50be40c4767",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    },
+    "s_7fdbb7d6952c90": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "2394aabe-164f-429f-b53a-618ae43b2660",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
