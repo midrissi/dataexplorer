@@ -10,6 +10,7 @@ Browse and open files in the active 4D project.
 ## Features
 
 - Project tree with folder expansion and reveal-active-file
+- Database package folders (Project, Resources, WebFolder)
 - Open files into editor groups (including drag-and-drop onto editors and folders)
 - New file / folder / method / class, rename, delete, cut / copy / paste
 - Open With… from the context menu
@@ -42,6 +43,7 @@ Parcourez et ouvrez les fichiers du projet 4D actif.
 ## Fonctionnalités
 
 - Arborescence avec expansion des dossiers et révélation du fichier actif
+- Dossiers du package base (Project, Resources, WebFolder)
 - Ouverture des fichiers dans des groupes d’éditeurs (y compris glisser-déposer)
 - Nouveau fichier / dossier / méthode / classe, renommer, supprimer, couper / copier / coller
 - Ouvrir avec… depuis le menu contextuel
@@ -72,6 +74,7 @@ Blader door en open bestanden in het actieve 4D-project.
 ## Functies
 
 - Projectboom met mapuitvouwen en actief bestand tonen
+- Databasepakketmappen (Project, Resources, WebFolder)
 - Bestanden openen in editorgroepen (inclusief slepen en neerzetten)
 - Nieuw bestand / map / method / class, hernoemen, verwijderen, knippen / kopiëren / plakken
 - Openen met… vanuit het contextmenu
@@ -102,6 +105,7 @@ Dateien im aktiven 4D-Projekt durchsuchen und öffnen.
 ## Funktionen
 
 - Projektbaum mit Ordnererweiterung und Anzeige der aktiven Datei
+- Datenbankpaket-Ordner (Project, Resources, WebFolder)
 - Dateien in Editorgruppen öffnen (einschließlich Drag-and-Drop)
 - Neue Datei / Ordner / Methode / Klasse, umbenennen, löschen, ausschneiden / kopieren / einfügen
 - Öffnen mit… im Kontextmenü
@@ -132,6 +136,7 @@ Examine y abra archivos del proyecto 4D activo.
 ## Características
 
 - Árbol del proyecto con expansión de carpetas y revelación del archivo activo
+- Carpetas del paquete de base de datos (Project, Resources, WebFolder)
 - Abrir archivos en grupos de editores (incluido arrastrar y soltar)
 - Archivo / carpeta / método / clase nuevo, renombrar, eliminar, cortar / copiar / pegar
 - Abrir con… desde el menú contextual
@@ -162,6 +167,7 @@ Sfoglia e apri i file del progetto 4D attivo.
 ## Funzionalità
 
 - Albero del progetto con espansione delle cartelle e rivelazione del file attivo
+- Cartelle del pacchetto database (Project, Resources, WebFolder)
 - Apertura dei file nei gruppi di editor (incluso il trascinamento)
 - Nuovo file / cartella / metodo / classe, rinomina, elimina, taglia / copia / incolla
 - Apri con… dal menu contestuale

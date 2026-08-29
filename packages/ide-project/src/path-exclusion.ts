@@ -1,8 +1,11 @@
-/** Default explorer hide patterns (VS Code–style globs, project-relative). */
+/** Default explorer hide patterns (VS Code–style globs, package-relative). */
 export const DEFAULT_EXCLUDE_GLOBS = [
   '**/.git/**',
   '**/node_modules/**',
   '**/DerivedData/**',
+  '**/Data/**',
+  '**/Libraries/**',
+  '**/userPreferences.*/**',
   '**/.DS_Store',
 ] as const
 

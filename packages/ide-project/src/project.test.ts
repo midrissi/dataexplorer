@@ -59,6 +59,14 @@ describe('project paths', () => {
         exists: async () => true,
         watch: () => ({ dispose: () => {} }),
         listDir: async (path) => {
+          if (path.endsWith('/repo/apps/base')) {
+            return [
+              { name: 'Project', kind: 'directory' as const },
+              { name: 'Resources', kind: 'directory' as const },
+              { name: 'WebFolder', kind: 'directory' as const },
+              { name: 'Data', kind: 'directory' as const },
+            ]
+          }
           if (path.endsWith('/Project/Sources/Classes')) {
             return [{ name: 'Agency.4dm', kind: 'file' as const }]
           }
@@ -71,6 +79,9 @@ describe('project paths', () => {
               { name: 'Sources', kind: 'directory' as const },
             ]
           }
+          if (path.endsWith('/Resources') || path.endsWith('/WebFolder')) {
+            return []
+          }
           return []
         },
       },
@@ -82,7 +93,10 @@ describe('project paths', () => {
     expect(info.sourcesPath).toBe('/repo/apps/base/Project/Sources')
 
     const tree = manager.getTree()
-    expect(tree.some((node) => node.name === 'Sources')).toBe(true)
+    expect(tree.map((node) => node.name)).toEqual(['Project', 'Resources', 'WebFolder'])
+    expect(tree.some((node) => node.name === 'Sources')).toBe(false)
+    const projectFolder = tree.find((node) => node.name === 'Project')
+    expect(projectFolder?.children?.some((node) => node.name === 'Sources')).toBe(true)
   })
 
   test('hides excluded directories from the tree', async () => {
@@ -93,6 +107,13 @@ describe('project paths', () => {
         exists: async () => true,
         watch: () => ({ dispose: () => {} }),
         listDir: async (path) => {
+          if (path.endsWith('/repo/apps/base')) {
+            return [
+              { name: 'Project', kind: 'directory' as const },
+              { name: 'node_modules', kind: 'directory' as const },
+              { name: '.git', kind: 'directory' as const },
+            ]
+          }
           if (path.endsWith('/Project')) {
             return [
               { name: 'Sources', kind: 'directory' as const },
@@ -111,7 +132,7 @@ describe('project paths', () => {
 
     await manager.openProject('/repo/apps/base/Project/Cars.4DProject')
     const names = manager.getTree().map((node) => node.name)
-    expect(names).toContain('Sources')
+    expect(names).toContain('Project')
     expect(names).not.toContain('node_modules')
     expect(names).not.toContain('.git')
   })

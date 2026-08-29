@@ -83,12 +83,12 @@ export function ExplorerContextMenu({
     return listEditorsForFile({
       path: target.path,
       languageId: '',
-      projectDir: project?.projectDir ?? null,
+      projectDir: project?.rootPath ?? project?.projectDir ?? null,
       manifests,
       registeredEditorIds: editorsMap.keys(),
       ignoreLanguage: true,
     })
-  }, [target, caps?.canOpenWith, manifests, editorsMap, project?.projectDir])
+  }, [target, caps?.canOpenWith, manifests, editorsMap, project?.rootPath, project?.projectDir])
 
   const extensionMenuItems = useMemo(() => {
     if (!target) return []

@@ -1,5 +1,6 @@
 import { type ExtensionContext, toDisposable, uriToPath } from '@4d/ide-extension-api'
 import { configurationStore, useWorkbenchStore } from '@4d/ide-host'
+import { GitConflictInlineAddon } from './conflict-inline-addon'
 import { GitDiffEditorPane } from './diff-editor-pane'
 import { createGitFileDecorationProvider } from './git-file-decorations'
 import {
@@ -17,10 +18,13 @@ import {
   DIFF_EDITOR_ID,
   EXT_ID,
   HISTORY_PANEL_ID,
+  MERGE_EDITOR_ID,
   STATUS_BRANCH_ID,
   STATUS_SYNC_ID,
 } from './manifest'
+import { GitMergeEditorPane } from './merge-editor-pane'
 import { openGitDiff } from './open-diff'
+import { openGitMerge } from './open-merge'
 import { GitScmView } from './scm-view'
 
 export { contributes } from './manifest'
@@ -70,10 +74,20 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   ctx.window.registerViewProvider('sidebar', EXT_ID, GitScmView)
   ctx.window.registerViewProvider('panel', HISTORY_PANEL_ID, GitHistoryPanel)
   ctx.window.registerEditorProvider(DIFF_EDITOR_ID, GitDiffEditorPane)
+  ctx.window.registerEditorProvider(MERGE_EDITOR_ID, GitMergeEditorPane)
+  useWorkbenchStore.getState().registerTextEditorAddon('4d.git.conflicts', GitConflictInlineAddon)
+  ctx.subscriptions.push(
+    toDisposable(() => {
+      useWorkbenchStore.getState().unregisterTextEditorAddon('4d.git.conflicts')
+    })
+  )
 
   ctx.subscriptions.push(
     ctx.window.registerFileDecorationProvider(
-      createGitFileDecorationProvider(service, () => ctx.project.getInfo()?.projectDir ?? null)
+      createGitFileDecorationProvider(
+        service,
+        () => ctx.project.getInfo()?.rootPath ?? ctx.project.getInfo()?.projectDir ?? null
+      )
     )
   )
 
@@ -218,6 +232,18 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
     const target = resolvePathArg(ctx, path)
     if (!target) return
     await openGitDiff(ctx, service, toRepoRelative(service, target), 'working')
+  })
+  ctx.commands.registerCommand('4d.git.openMerge', async (path?: unknown) => {
+    const target = resolvePathArg(ctx, path)
+    if (!target) return
+    await openGitMerge(ctx, service, toRepoRelative(service, target))
+  })
+  ctx.commands.registerCommand('4d.git.compareConflict', async (path?: unknown) => {
+    const target = resolvePathArg(ctx, path)
+    if (!target) return
+    await openGitDiff(ctx, service, toRepoRelative(service, target), 'working', undefined, {
+      compareConflict: true,
+    })
   })
   ctx.commands.registerCommand('4d.git.checkout', async (ref?: unknown) => {
     if (typeof ref === 'string' && ref) {

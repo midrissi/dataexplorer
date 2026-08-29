@@ -1,8 +1,9 @@
 import { type EditorPaneProps, monacoModelUri } from '@4d/ide-extension-api'
 import { shouldTreatAsBinary } from '@4d/ide-project'
-import { CodeEditor } from '@4d/ui/code-editor'
-import { useCallback } from 'react'
+import { CodeEditor, type CodeEditorInstance } from '@4d/ui/code-editor'
+import { useCallback, useState } from 'react'
 import { BinaryFileNotice } from './binary-file-notice'
+import { useWorkbenchStore } from './workbench-store'
 
 type TextViewState = { openBinary?: boolean }
 
@@ -17,6 +18,9 @@ export function TextEditorPane({
   const state = (viewState ?? {}) as TextViewState
   const forceOpen = state.openBinary === true
   const binary = !forceOpen && shouldTreatAsBinary(document.uri.path, document.content)
+  const [editor, setEditor] = useState<CodeEditorInstance | null>(null)
+  const addons = useWorkbenchStore((s) => s.textEditorAddons)
+  const hasConflictMarkers = document.content.includes('<<<<<<<')
 
   if (binary) {
     return (
@@ -35,8 +39,13 @@ export function TextEditorPane({
           path={monacoModelUri(document.uri.path, groupId)}
           showLineNumbers
           height="100%"
+          overviewRuler={hasConflictMarkers}
+          onMount={setEditor}
         />
       </div>
+      {[...addons.entries()].map(([id, Addon]) => (
+        <Addon key={id} document={document} onChange={handleChange} editor={editor} />
+      ))}
     </div>
   )
 }

@@ -81,7 +81,15 @@ export const contributes: ExtensionManifest = {
       properties: {
         excludeGlobs: {
           type: 'array',
-          default: ['**/.git/**', '**/node_modules/**', '**/DerivedData/**', '**/.DS_Store'],
+          default: [
+            '**/.git/**',
+            '**/node_modules/**',
+            '**/DerivedData/**',
+            '**/Data/**',
+            '**/Libraries/**',
+            '**/userPreferences.*/**',
+            '**/.DS_Store',
+          ],
           description: 'config.excludeGlobs.description',
           order: 0,
         },

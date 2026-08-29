@@ -1,5 +1,6 @@
 import type {
   DocumentChangeEvent,
+  EditorDocument,
   EditorPaneProps,
   ExtensionManifest,
   OpenDocumentOptions,
@@ -12,6 +13,7 @@ import type {
   Uri,
   ViewPaneProps,
 } from '@4d/ide-extension-api'
+import type { CodeEditorInstance } from '@4d/ui/code-editor'
 import type { ComponentType } from 'react'
 import { create } from 'zustand'
 import {
@@ -64,6 +66,12 @@ export interface EditorTab {
 
 export type { EditorGroup }
 
+export interface TextEditorAddonProps {
+  document: EditorDocument
+  onChange: (value: string) => void
+  editor: CodeEditorInstance | null
+}
+
 export interface WorkbenchState {
   project: ProjectInfo | null
   /** Editor columns (1–4). Source of truth for open editors. */
@@ -114,6 +122,8 @@ export interface WorkbenchState {
   documentListeners: Set<(event: DocumentChangeEvent) => void>
   projectOpenListeners: Set<(project: ProjectInfo) => void>
   projectCloseListeners: Set<() => void>
+  /** Overlays rendered on top of the built-in text editor (e.g. git merge conflicts). */
+  textEditorAddons: Map<string, ComponentType<TextEditorAddonProps>>
   /** True while opening a project and restoring its session (show splash). */
   isRestoringSession: boolean
 }
@@ -124,6 +134,8 @@ export interface WorkbenchActions {
   registerExtensions: (manifests: ExtensionManifest[]) => void
   registerEditor: (id: string, component: ComponentType<EditorPaneProps>) => void
   unregisterEditor: (id: string) => void
+  registerTextEditorAddon: (id: string, component: ComponentType<TextEditorAddonProps>) => void
+  unregisterTextEditorAddon: (id: string) => void
   registerView: (
     location: 'sidebar' | 'panel',
     id: string,
@@ -317,6 +329,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   documentListeners: new Set(),
   projectOpenListeners: new Set(),
   projectCloseListeners: new Set(),
+  textEditorAddons: new Map(),
   isRestoringSession: false,
 
   setRestoringSession: (restoring) => {
@@ -352,6 +365,18 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     set({ editors })
   },
 
+  registerTextEditorAddon: (id, component) => {
+    const textEditorAddons = new Map(get().textEditorAddons)
+    textEditorAddons.set(id, component)
+    set({ textEditorAddons })
+  },
+
+  unregisterTextEditorAddon: (id) => {
+    const textEditorAddons = new Map(get().textEditorAddons)
+    textEditorAddons.delete(id)
+    set({ textEditorAddons })
+  },
+
   registerView: (location, id, component) => {
     if (location === 'sidebar') {
       const sidebarViews = new Map(get().sidebarViews)
@@ -384,7 +409,8 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
         ? {
             ...emptyGroupsState(),
             editorViewStates: {},
-            explorerExpandedPaths: [],
+            explorerExpandedPaths:
+              project && project.rootPath !== project.projectDir ? ['Project'] : [],
             explorerRevealedPath: null,
           }
         : {}),
@@ -453,7 +479,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   revealInExplorer: (absolutePath) => {
     const project = get().project
     if (!project) return false
-    const relative = projectRelativePath(project.projectDir, absolutePath)
+    const relative = projectRelativePath(project.rootPath || project.projectDir, absolutePath)
     if (relative == null) return false
     set({
       activeSidebarView: '4d.explorer',

@@ -3,6 +3,7 @@ import { gitMessages } from './messages'
 
 export const EXT_ID = '4d.git'
 export const DIFF_EDITOR_ID = '4d.git.diff'
+export const MERGE_EDITOR_ID = '4d.git.merge'
 export const HISTORY_PANEL_ID = '4d.git.history'
 export const STATUS_BRANCH_ID = '4d.git.branch'
 export const STATUS_SYNC_ID = '4d.git.syncStatus'
@@ -26,6 +27,12 @@ export const contributes: ExtensionManifest = {
         id: DIFF_EDITOR_ID,
         label: 'editors.diff',
         filenamePatterns: ['**/.git/4d-ide-diffs/**'],
+        priority: 100,
+      },
+      {
+        id: MERGE_EDITOR_ID,
+        label: 'editors.merge',
+        filenamePatterns: ['**/.git/4d-ide-merges/**'],
         priority: 100,
       },
     ],
@@ -60,6 +67,12 @@ export const contributes: ExtensionManifest = {
       { id: '4d.git.unstageAll', title: 'ui.unstageAll', category: 'commands.category' },
       { id: '4d.git.discard', title: 'ui.discardChanges', category: 'commands.category' },
       { id: '4d.git.openDiff', title: 'ui.openChanges', category: 'commands.category' },
+      { id: '4d.git.openMerge', title: 'commands.openMerge', category: 'commands.category' },
+      {
+        id: '4d.git.compareConflict',
+        title: 'ui.mergeCompareChanges',
+        category: 'commands.category',
+      },
       { id: '4d.git.fetch', title: 'ui.fetch', category: 'commands.category' },
       { id: '4d.git.pull', title: 'ui.pull', category: 'commands.category' },
       { id: '4d.git.push', title: 'ui.push', category: 'commands.category' },

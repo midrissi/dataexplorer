@@ -99,6 +99,22 @@ export interface GitDiffPayload {
   modifiedLabel: string
 }
 
+export interface GitMergePayload {
+  path: string
+  title: string
+  languageId: string
+  current: string
+  incoming: string
+  base: string
+  worktree: string
+  currentLabel: string
+  incomingLabel: string
+  currentHash?: string
+  incomingHash?: string
+  currentRef?: string
+  incomingRef?: string
+}
+
 export const EMPTY_STATUS: GitStatusSnapshot = {
   repoRoot: null,
   branch: null,

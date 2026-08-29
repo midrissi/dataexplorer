@@ -71,4 +71,38 @@ describe('explorer capabilities', () => {
     expect(canCreateUnder(`${sourcesPath}/Methods`, 'file', projectDir, sourcesPath)).toBe(false)
     expect(canCreateUnder(`${sourcesPath}/Methods`, 'method', projectDir, sourcesPath)).toBe(true)
   })
+
+  test('database package root allows create and cannot be deleted', () => {
+    const caps = getExplorerCapabilities({
+      path: '/proj',
+      kind: 'directory',
+      projectDir,
+      sourcesPath,
+    })
+    expect(caps.zone).toBe('projectRoot')
+    expect(caps.canCreate).toEqual(['file', 'directory', 'method', 'class'])
+    expect(caps.canDelete).toBe(false)
+    expect(caps.canRename).toBe(false)
+  })
+
+  test('Resources and WebFolder are regular folders at the package root', () => {
+    const resources = getExplorerCapabilities({
+      path: '/proj/Resources',
+      kind: 'directory',
+      projectDir,
+      sourcesPath,
+    })
+    expect(resources.canCreate).toEqual(['file', 'directory'])
+    expect(resources.canDelete).toBe(true)
+    expect(resources.canRename).toBe(true)
+
+    const webFolder = getExplorerCapabilities({
+      path: '/proj/WebFolder',
+      kind: 'directory',
+      projectDir,
+      sourcesPath,
+    })
+    expect(webFolder.canCreate).toEqual(['file', 'directory'])
+    expect(webFolder.canDelete).toBe(true)
+  })
 })

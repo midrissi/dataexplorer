@@ -7,6 +7,7 @@ export {
 export {
   CodeEditor,
   type CodeEditorInstance,
+  type CodeEditorLineHighlight,
   type CodeEditorProps,
   ensureMonacoJsonSchemaRequest,
   type ToolbarConfig,

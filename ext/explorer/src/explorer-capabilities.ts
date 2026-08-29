@@ -73,12 +73,28 @@ function isProtectedFolder(relativeFromProject: string, kind: 'file' | 'director
   return false
 }
 
+function databaseRootFromProjectDir(projectDir: string): string {
+  const n = normalize(projectDir)
+  return n.endsWith('/Project') ? n.slice(0, -'/Project'.length) : n
+}
+
+/** Explorer tree root: database package folder, or `projectDir` when not a standard layout. */
+export function explorerTreeRoot(project: {
+  rootPath?: string | null
+  projectDir: string
+}): string {
+  return project.rootPath || project.projectDir
+}
+
 /** Classify an absolute path within a 4D project. */
 export function resolveExplorerZone(
   absolutePath: string,
   projectDir: string,
   sourcesPath: string | null
 ): ExplorerZone {
+  const packageRoot = databaseRootFromProjectDir(projectDir)
+  if (relativeTo(packageRoot, absolutePath) === '') return 'projectRoot'
+
   const fromProject = relativeTo(projectDir, absolutePath)
   if (fromProject === '') return 'projectRoot'
   if (fromProject == null) return 'other'
@@ -120,6 +136,7 @@ export function getExplorerCapabilities(input: {
   const { path, kind, projectDir, sourcesPath } = input
   const name = baseName(path)
   const fromProject = relativeTo(projectDir, path)
+  const packageRoot = databaseRootFromProjectDir(projectDir)
   const zone = resolveExplorerZone(
     kind === 'directory' ? path : parentPath(path) || path,
     projectDir,
@@ -132,7 +149,8 @@ export function getExplorerCapabilities(input: {
   const protectedNode =
     isProtectedFile(name) ||
     (fromProject != null && isProtectedFolder(fromProject, kind)) ||
-    (kind === 'directory' && normalize(path) === normalize(projectDir))
+    (kind === 'directory' &&
+      (normalize(path) === normalize(projectDir) || normalize(path) === packageRoot))
 
   const canCreate = createKindsForZone(createZone)
   const canPaste = canCreate.length > 0

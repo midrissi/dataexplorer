@@ -3,13 +3,15 @@ import { createUri } from '@4d/ide-extension-api'
 import type { GitService } from './git-service'
 import type { GitDiffPayload } from './git-types'
 import { DIFF_EDITOR_ID } from './manifest'
+import { openGitMerge } from './open-merge'
 
 export async function openGitDiff(
   ctx: ExtensionContext,
   service: GitService,
   path: string,
   kind: 'working' | 'staged' | 'commit',
-  commitHash?: string
+  commitHash?: string,
+  options?: { compareConflict?: boolean }
 ): Promise<void> {
   const status = service.getStatus()
   const root = status.repoRoot
@@ -17,9 +19,19 @@ export async function openGitDiff(
     ctx.window.showErrorMessage('No Git repository')
     return
   }
-  const payload: GitDiffPayload = await service.getDiffPayload(path, kind, commitHash)
+  if (
+    !options?.compareConflict &&
+    kind === 'working' &&
+    status.conflicts.some((change) => change.path === path)
+  ) {
+    await openGitMerge(ctx, service, path)
+    return
+  }
+  const payload: GitDiffPayload = options?.compareConflict
+    ? await service.getDiffPayload(path, 'conflict')
+    : await service.getDiffPayload(path, kind, commitHash)
   const safe = path.replace(/[\\/]/g, '__')
-  const uriPath = `${root}/.git/4d-ide-diffs/${kind}-${safe}.json`
+  const uriPath = `${root}/.git/4d-ide-diffs/${options?.compareConflict ? 'conflict' : kind}-${safe}.json`
   await ctx.window.openEditor(createUri(uriPath), {
     editorId: DIFF_EDITOR_ID,
     languageId: 'json',

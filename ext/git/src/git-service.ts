@@ -19,9 +19,11 @@ import {
   type GitCommitFile,
   type GitCommitStats,
   type GitDiffPayload,
+  type GitMergePayload,
   type GitStashEntry,
   type GitStatusSnapshot,
 } from './git-types'
+import { replaceAllConflicts } from './merge-conflicts'
 import { resolveScmCommitLinks, type ScmCommitLink } from './scm-remote-url'
 
 const LOG_FORMAT = '%H%x1f%P%x1f%an%x1f%ae%x1f%aI%x1f%s%x1f%b%x1e'
@@ -365,9 +367,8 @@ export class GitService {
   }
 
   async readWorktree(path: string): Promise<string> {
-    const root = this.repoRoot
-    if (!root) return ''
-    const abs = path.startsWith('/') ? path : `${root}/${path}`
+    const abs = this.absolutePath(path)
+    if (!abs) return ''
     try {
       return await this.ctx.fs.readTextFile(abs)
     } catch {
@@ -375,12 +376,101 @@ export class GitService {
     }
   }
 
+  async writeWorktree(path: string, content: string): Promise<void> {
+    const abs = this.absolutePath(path)
+    if (!abs) throw new Error('No Git repository')
+    await this.ctx.fs.writeTextFile(abs, content)
+  }
+
+  private absolutePath(repoRelative: string): string | null {
+    const root = this.repoRoot
+    if (!root) return null
+    if (repoRelative.startsWith('/')) return repoRelative
+    return `${root}/${repoRelative}`
+  }
+
+  private async revShort(ref: string): Promise<string | null> {
+    const short = await gitExec(this.runner, ['rev-parse', '--short', ref], { allowFailure: true })
+    const hash = short.stdout.trim()
+    return short.exitCode === 0 && hash ? hash : null
+  }
+
+  private async revLabel(ref: string): Promise<string | null> {
+    const abbrev = await gitExec(this.runner, ['rev-parse', '--abbrev-ref', ref], {
+      allowFailure: true,
+    })
+    if (abbrev.exitCode === 0) {
+      const name = abbrev.stdout.trim()
+      if (name && name !== 'HEAD') return name
+    }
+    const short = await gitExec(this.runner, ['rev-parse', '--short', ref], { allowFailure: true })
+    const hash = short.stdout.trim()
+    return short.exitCode === 0 && hash ? hash : null
+  }
+
+  private async showStage(stage: 1 | 2 | 3, path: string): Promise<string> {
+    const result = await gitExec(this.runner, ['show', `:${stage}:${path}`], { allowFailure: true })
+    if (result.exitCode !== 0) return ''
+    return result.stdout
+  }
+
+  async getMergePayload(path: string): Promise<GitMergePayload> {
+    const languageId = languageFromPath(path)
+    const worktree = await this.readWorktree(path)
+    const base = await this.showStage(1, path)
+    const ours = await this.showStage(2, path)
+    const theirs = await this.showStage(3, path)
+    const current = ours || replaceAllConflicts(worktree, 'current')
+    const incoming = theirs || replaceAllConflicts(worktree, 'incoming')
+    const incomingRef =
+      (await this.revLabel('MERGE_HEAD')) ??
+      (await this.revLabel('REBASE_HEAD')) ??
+      (await this.revLabel('CHERRY_PICK_HEAD')) ??
+      (await this.revLabel('REVERT_HEAD')) ??
+      'Incoming'
+    const incomingHash =
+      (await this.revShort('MERGE_HEAD')) ??
+      (await this.revShort('REBASE_HEAD')) ??
+      (await this.revShort('CHERRY_PICK_HEAD')) ??
+      (await this.revShort('REVERT_HEAD')) ??
+      undefined
+    return {
+      path,
+      title: path,
+      languageId,
+      current,
+      incoming,
+      base,
+      worktree,
+      currentLabel: this.status.branch ?? 'HEAD',
+      incomingLabel: incomingRef,
+      currentHash: (await this.revShort('HEAD')) ?? undefined,
+      incomingHash,
+      currentRef: this.status.branch ? `refs/heads/${this.status.branch}` : 'HEAD',
+      incomingRef,
+    }
+  }
+
   async getDiffPayload(
     path: string,
-    kind: 'working' | 'staged' | 'commit',
+    kind: 'working' | 'staged' | 'commit' | 'conflict',
     commitHash?: string
   ): Promise<GitDiffPayload> {
     const languageId = languageFromPath(path)
+    if (kind === 'conflict') {
+      const worktree = await this.readWorktree(path)
+      const ours = await this.showStage(2, path)
+      const theirs = await this.showStage(3, path)
+      return {
+        path,
+        title: `${path} (current ↔ incoming)`,
+        languageId,
+        original: ours || replaceAllConflicts(worktree, 'current'),
+        modified: theirs || replaceAllConflicts(worktree, 'incoming'),
+        originalLabel: 'Current',
+        modifiedLabel: 'Incoming',
+      }
+    }
     if (kind === 'staged') {
       const original = await this.showFile('HEAD', path)
       const indexResult = await gitExec(this.runner, ['show', `:${path}`], { allowFailure: true })

@@ -1,7 +1,7 @@
 import type { ExtensionContext } from '@4d/ide-extension-api'
 import { createUri } from '@4d/ide-extension-api'
 import { useWorkbenchStore } from '@4d/ide-host'
-import { canCreateUnder, getExplorerCapabilities } from './explorer-capabilities'
+import { canCreateUnder, explorerTreeRoot, getExplorerCapabilities } from './explorer-capabilities'
 import {
   clearExplorerClipboard,
   getExplorerClipboard,
@@ -15,6 +15,11 @@ import {
   parentPath,
   sanitizeFourDIdentifier,
 } from './explorer-templates'
+
+function treeRoot(): string | null {
+  const project = useWorkbenchStore.getState().project
+  return project ? explorerTreeRoot(project) : null
+}
 
 function projectDir(): string | null {
   return useWorkbenchStore.getState().project?.projectDir ?? null
@@ -46,7 +51,7 @@ async function refresh(ctx: ExtensionContext): Promise<void> {
 }
 
 function targetDir(path: string | undefined, kind: 'file' | 'directory' | undefined): string {
-  const root = projectDir()
+  const root = treeRoot()
   if (!path || !root) return root ?? ''
   if (kind === 'directory') return path
   return parentPath(path)
@@ -168,7 +173,7 @@ export function registerExplorerCommands(ctx: ExtensionContext): void {
   )
 
   ctx.commands.registerCommand('4d.explorer.newFolder', async (parent: unknown, name?: unknown) => {
-    const dir = typeof parent === 'string' ? parent : projectDir()
+    const dir = typeof parent === 'string' ? parent : treeRoot()
     if (!dir) return
     if (!assertCanCreate(dir, 'directory')) return
     const folderName = typeof name === 'string' ? name.trim() : null
@@ -184,7 +189,7 @@ export function registerExplorerCommands(ctx: ExtensionContext): void {
   })
 
   ctx.commands.registerCommand('4d.explorer.newFile', async (parent: unknown, name?: unknown) => {
-    const dir = typeof parent === 'string' ? parent : projectDir()
+    const dir = typeof parent === 'string' ? parent : treeRoot()
     if (!dir) return
     if (!assertCanCreate(dir, 'file')) return
     const fileName = typeof name === 'string' ? name.trim() : null

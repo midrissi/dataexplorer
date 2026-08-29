@@ -400,6 +400,17 @@ function useEditorPrefs(): [EditorPrefs, (update: Partial<EditorPrefs>) => void]
 
 export type CodeEditorInstance = Monaco.editor.IStandaloneCodeEditor
 
+export interface CodeEditorLineHighlight {
+  /** Inclusive 0-based start line. */
+  startLine: number
+  /** Inclusive 0-based end line. */
+  endLine: number
+  active?: boolean
+  resolved?: boolean
+  /** Color treatment. Default is the merge-editor warning outline. */
+  variant?: 'conflict' | 'current' | 'incoming'
+}
+
 export type ToolId =
   | 'format'
   | 'copy'
@@ -485,6 +496,19 @@ export interface CodeEditorProps {
   path?: string
   /** Validation markers shown in the gutter (0-based row/column). */
   annotations?: Array<{ row: number; column: number; text: string; type?: 'error' | 'warning' }>
+  /** Whole-line highlights (0-based inclusive). Used by the merge editor. */
+  lineHighlights?: CodeEditorLineHighlight[]
+  /** 0-based line to scroll into view. Re-runs when `revealKey` changes. */
+  revealLine?: number | null
+  /** Changes to force a new reveal even when `revealLine` is unchanged. */
+  revealKey?: string | number
+  /**
+   * Minimum height for `height="100%"` layouts. Defaults to 160px.
+   * Pass 0 so split panes (merge editor) can shrink instead of overflowing.
+   */
+  minHeight?: number
+  /** Force the overview ruler (conflict markers). Defaults to on when `lineHighlights` is set. */
+  overviewRuler?: boolean
   /** Shows a destructive border when true. */
   error?: boolean
   className?: string
@@ -691,6 +715,71 @@ function zoomPercentFromDelta(delta: number): number {
   return Math.round(100 + (delta * (DEFAULT_ZOOM_PERCENT - 100)) / refDelta)
 }
 
+function lineHighlightClassName(
+  highlight: CodeEditorLineHighlight,
+  edge: 'start' | 'end' | 'both' | 'mid'
+): string {
+  const tone =
+    highlight.variant === 'current'
+      ? 'ide-merge-block-current'
+      : highlight.variant === 'incoming'
+        ? 'ide-merge-block-incoming'
+        : highlight.active
+          ? 'ide-merge-block-active'
+          : highlight.resolved
+            ? 'ide-merge-block-resolved'
+            : 'ide-merge-block-idle'
+  const edges =
+    edge === 'both'
+      ? 'ide-merge-block-start ide-merge-block-end'
+      : edge === 'start'
+        ? 'ide-merge-block-start'
+        : edge === 'end'
+          ? 'ide-merge-block-end'
+          : ''
+  return ['ide-merge-block', tone, edges].filter(Boolean).join(' ')
+}
+
+function lineHighlightGutterClass(highlight: CodeEditorLineHighlight): string {
+  if (highlight.variant === 'current') return 'ide-merge-gutter-current'
+  if (highlight.variant === 'incoming') return 'ide-merge-gutter-incoming'
+  return highlight.active ? 'ide-merge-gutter-active' : 'ide-merge-gutter'
+}
+
+function lineHighlightOverviewColor(highlight: CodeEditorLineHighlight): string {
+  if (highlight.variant === 'current') return 'var(--primary)'
+  if (highlight.variant === 'incoming') return 'var(--success)'
+  return 'var(--warning)'
+}
+
+function lineHighlightDecorations(
+  monaco: typeof Monaco,
+  highlights: readonly CodeEditorLineHighlight[] | undefined
+): Monaco.editor.IModelDeltaDecoration[] {
+  if (!highlights?.length) return []
+  const decorations: Monaco.editor.IModelDeltaDecoration[] = []
+  for (const highlight of highlights) {
+    const start = Math.max(1, highlight.startLine + 1)
+    const end = Math.max(start, highlight.endLine + 1)
+    for (let line = start; line <= end; line++) {
+      const edge = start === end ? 'both' : line === start ? 'start' : line === end ? 'end' : 'mid'
+      decorations.push({
+        range: new monaco.Range(line, 1, line, 1),
+        options: {
+          isWholeLine: true,
+          className: lineHighlightClassName(highlight, edge),
+          linesDecorationsClassName: lineHighlightGutterClass(highlight),
+          overviewRuler: {
+            color: lineHighlightOverviewColor(highlight),
+            position: monaco.editor.OverviewRulerLane.Center,
+          },
+        },
+      })
+    }
+  }
+  return decorations
+}
+
 export function CodeEditor({
   value,
   defaultValue,
@@ -714,6 +803,11 @@ export function CodeEditor({
   onEditorPrefsChange,
   path: pathProp,
   annotations,
+  lineHighlights,
+  revealLine,
+  revealKey,
+  minHeight: minHeightProp,
+  overviewRuler: overviewRulerProp,
   error,
   className,
   highlightActiveLine = false,
@@ -724,6 +818,12 @@ export function CodeEditor({
   const schemaRef = useRef<Record<string, unknown> | undefined>(schema)
   const annotationsRef = useRef(annotations)
   annotationsRef.current = annotations
+  const lineHighlightsRef = useRef(lineHighlights)
+  lineHighlightsRef.current = lineHighlights
+  const revealLineRef = useRef(revealLine)
+  revealLineRef.current = revealLine
+  const decorationsRef = useRef<string[]>([])
+  const showOverviewRuler = overviewRulerProp ?? Boolean(lineHighlights?.length)
   const completionRef = useRef<Monaco.IDisposable | null>(null)
   const registeredSchemaUriRef = useRef<string | null>(null)
   const lastFetchedSchemaUriRef = useRef<string | null>(null)
@@ -845,6 +945,36 @@ export function CodeEditor({
     const monaco = monacoRef.current
     if (editor && monaco) syncAnnotations(editor, monaco, annotations)
   }, [annotations, syncAnnotations])
+
+  const syncLineHighlights = useCallback(
+    (
+      editor: CodeEditorInstance,
+      monaco: typeof Monaco,
+      highlights: CodeEditorProps['lineHighlights']
+    ) => {
+      if (!editor || !monaco) return
+      decorationsRef.current = editor.deltaDecorations(
+        decorationsRef.current,
+        lineHighlightDecorations(monaco, highlights)
+      )
+    },
+    []
+  )
+
+  useEffect(() => {
+    const editor = editorRef.current
+    const monaco = monacoRef.current
+    if (editor && monaco) syncLineHighlights(editor, monaco, lineHighlights)
+  }, [lineHighlights, syncLineHighlights])
+
+  const revealSignal = `${revealKey ?? ''}:${revealLine ?? ''}`
+  useEffect(() => {
+    const editor = editorRef.current
+    const lineText = revealSignal.slice(revealSignal.indexOf(':') + 1)
+    const line = Number(lineText)
+    if (!editor || lineText === '' || !Number.isFinite(line) || line < 0) return
+    editor.revealLineInCenter(line + 1)
+  }, [revealSignal])
 
   /* ---- schema completion provider ---- */
 
@@ -1104,7 +1234,7 @@ export function CodeEditor({
       fontSize: currentFontSize,
       lineNumbers: showLineNumbers ? 'on' : 'off',
       lineNumbersMinChars: 2,
-      lineDecorationsWidth: showLineNumbers ? 8 : 0,
+      lineDecorationsWidth: showLineNumbers || showOverviewRuler ? 12 : 0,
       glyphMargin: false,
       folding: false,
       wordWrap: isWordWrap ? 'on' : 'off',
@@ -1116,7 +1246,7 @@ export function CodeEditor({
       scrollBeyondLastLine: false,
       renderLineHighlight: highlightActiveLine ? 'line' : 'none',
       // Avoid the thin dark overview-ruler gutter on the far right.
-      overviewRulerLanes: 0,
+      overviewRulerLanes: showOverviewRuler ? 2 : 0,
       overviewRulerBorder: false,
       hideCursorInOverviewRuler: true,
       scrollbar: {
@@ -1162,6 +1292,7 @@ export function CodeEditor({
       paddingProp?.top,
       paddingProp?.bottom,
       language,
+      showOverviewRuler,
     ]
   )
 
@@ -1170,6 +1301,7 @@ export function CodeEditor({
     () => () => {
       editorRef.current = null
       monacoRef.current = null
+      decorationsRef.current = []
     },
     []
   )
@@ -1185,6 +1317,8 @@ export function CodeEditor({
   }, [language])
 
   const needsFlexHeight = height === '100%' || height === 'inherit'
+  const flexMinHeight = minHeightProp ?? MIN_FLEX_EDITOR_HEIGHT_PX
+  const flexBodyMinHeight = minHeightProp ?? MIN_FLEX_EDITOR_BODY_PX
   // Compact editors (no toolbar) must honor the caller's pixel height — e.g. the
   // terminal REPL is intentionally 1–12 lines. Only floor flex / toolbar layouts.
   const resolvedHeight =
@@ -1213,6 +1347,7 @@ export function CodeEditor({
   return (
     <div
       data-code-editor
+      data-overview-ruler={showOverviewRuler ? '' : undefined}
       className={cn(
         // Opaque surface so Monaco’s transparent chrome (scrollbar / minimap)
         // never reveals a black ancestor gap on the right edge.
@@ -1224,7 +1359,9 @@ export function CodeEditor({
       )}
       style={
         needsFlexHeight
-          ? { minHeight: MIN_FLEX_EDITOR_HEIGHT_PX }
+          ? flexMinHeight > 0
+            ? { minHeight: flexMinHeight }
+            : { minHeight: 0 }
           : typeof resolvedHeight === 'number'
             ? { minHeight: resolvedHeight + (showToolbar ? 24 : 0) }
             : undefined
@@ -1235,7 +1372,7 @@ export function CodeEditor({
         className={cn('relative w-full min-w-0', needsFlexHeight && 'min-h-0 flex-1')}
         style={
           needsFlexHeight
-            ? { minHeight: MIN_FLEX_EDITOR_BODY_PX }
+            ? { minHeight: flexBodyMinHeight }
             : typeof resolvedHeight === 'number'
               ? { minHeight: resolvedHeight }
               : undefined
@@ -1282,6 +1419,9 @@ export function CodeEditor({
             }
             if (onBlur) editor.onDidBlurEditorText(onBlur)
             syncAnnotations(editor, monaco, annotationsRef.current)
+            syncLineHighlights(editor, monaco, lineHighlightsRef.current)
+            const line = revealLineRef.current
+            if (line != null && line >= 0) editor.revealLineInCenter(line + 1)
             registerSchemaProvider(schemaRef.current)
             installMonacoContextMenuPasteFix(editor)
             installMonacoCommandPaletteBridge(editor, monaco, dispatchCodeEditorCommandPalette)

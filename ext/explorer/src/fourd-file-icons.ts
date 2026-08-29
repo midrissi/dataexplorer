@@ -4,42 +4,42 @@ import type { ExtensionManifest } from '@4d/ide-extension-api'
 export const FOURD_PROJECT_FILE_ICONS: NonNullable<ExtensionManifest['contributes']['fileIcons']> =
   [
     {
-      pattern: 'Sources/Classes/**',
+      pattern: '**/Sources/Classes/**',
       icon: 'braces',
       color: 'text-sky-600 dark:text-sky-400',
       priority: 20,
       when: 'both',
     },
     {
-      pattern: 'Sources/Methods/**',
+      pattern: '**/Sources/Methods/**',
       icon: 'function-square',
       color: 'text-indigo-600 dark:text-indigo-400',
       priority: 20,
       when: 'both',
     },
     {
-      pattern: 'Sources/DatabaseMethods/**',
+      pattern: '**/Sources/DatabaseMethods/**',
       icon: 'database',
       color: 'text-orange-600 dark:text-orange-400',
       priority: 20,
       when: 'both',
     },
     {
-      pattern: 'Sources/Forms/**',
+      pattern: '**/Sources/Forms/**',
       icon: 'layout-template',
       color: 'text-violet-500',
       priority: 15,
       when: 'both',
     },
     {
-      pattern: 'Sources/TableForms/**',
+      pattern: '**/Sources/TableForms/**',
       icon: 'table',
       color: 'text-violet-500',
       priority: 15,
       when: 'both',
     },
     {
-      pattern: 'Sources/Triggers/**',
+      pattern: '**/Sources/Triggers/**',
       icon: 'zap',
       color: 'text-yellow-600 dark:text-yellow-400',
       priority: 15,
@@ -106,4 +106,18 @@ export const FOURD_PROJECT_FILE_ICONS: NonNullable<ExtensionManifest['contribute
       priority: 35,
     },
     { pattern: '**/*.4dm', icon: 'file-code', color: 'text-primary', priority: 1 },
+    {
+      pattern: 'Resources',
+      icon: 'image',
+      color: 'text-emerald-600 dark:text-emerald-400',
+      priority: 18,
+      when: 'directory',
+    },
+    {
+      pattern: 'WebFolder',
+      icon: 'globe',
+      color: 'text-cyan-600 dark:text-cyan-400',
+      priority: 18,
+      when: 'directory',
+    },
   ]
