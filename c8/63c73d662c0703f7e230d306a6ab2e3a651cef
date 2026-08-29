@@ -1,0 +1,36 @@
+packages/ide-host/src/services/extension-i18n.ts
+  s_619eb578a186b8::t_a645f8b6a8f734 57-60,64-65,67,69-70,79-84,86-87,95-96,99,102-113,119,130-131,133-134
+packages/ide-host/src/workbench/command-palette.tsx
+  s_619eb578a186b8::t_24c83076338312 175-188
+  s_619eb578a186b8::t_b5e93069e2035a 197-207
+packages/ide-host/src/workbench/output-verbosity-settings.tsx
+  s_619eb578a186b8::t_79205d570d7098 40-58
+packages/ide-host/src/workbench/extension-manager-settings.tsx
+  s_619eb578a186b8::t_c7deb1e1cfb9bb 58-61,71-72
+ext/git/src/history-panel.tsx
+  s_619eb578a186b8::t_f4ca2c86deb635 172
+  s_619eb578a186b8::t_4fc3f22631fe35 111
+packages/ide-host/src/hooks/use-extension-translation.ts
+  s_619eb578a186b8::t_0995fa14fc7b5e 24-28
+  s_619eb578a186b8::t_1795f7097aa676 14-15
+ext/git/src/history-detail-pane.tsx
+  s_619eb578a186b8::t_8d60af130f8bf7 55,57,59,74-87,89-102,104
+packages/ide-host/src/workbench/panel-area.tsx
+  s_619eb578a186b8::t_9b84500db214a7 72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "c863c73d662c0703f7e230d306a6ab2e3a651cef",
+  "prompts": {},
+  "sessions": {
+    "s_619eb578a186b8": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "91f0c3fe-920e-452a-8cb7-f50be40c4767",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
