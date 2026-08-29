@@ -26,6 +26,7 @@ function createMockContext(overrides: Partial<CommandContext> = {}): CommandCont
     openAllDataclasses: mock(() => {}),
     openHomeTab: mock(() => {}),
     openGraphTab: mock(() => Promise.resolve()),
+    openEntityOrbitTab: mock(() => {}),
     openAssistantMetadataTab: mock(() => {}),
     openMethodExecutorTab: mock(() => 'method-tab'),
     openHttpClientTab: mock(() => 'http-tab'),
@@ -141,6 +142,13 @@ describe('lib/commands', () => {
     getCommandById(commands, 'open-all-dataclasses')?.action()
     expect(ctx.openTab).toHaveBeenCalledWith('Employee')
     expect(ctx.openAllDataclasses).toHaveBeenCalled()
+  })
+
+  it('open-entity-orbit opens the orbit tab', () => {
+    const ctx = createMockContext()
+    getCommandById(buildCommands(ctx), 'open-entity-orbit')?.action()
+    expect(ctx.openEntityOrbitTab).toHaveBeenCalled()
+    expect(ctx.onClose).toHaveBeenCalled()
   })
 
   it('open-structure emits highlight after graph tab opens', async () => {

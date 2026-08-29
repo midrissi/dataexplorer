@@ -36,6 +36,7 @@ import {
   Loader2,
   MousePointerClick,
   Network,
+  Orbit,
   RefreshCw,
   Save,
   Trash2,
@@ -170,6 +171,7 @@ export function EntityViewer(props: EntityViewerProps) {
   const defaultEditMode = useDefaultEditMode()
 
   const highlightInGraph = useHighlightInGraph()
+  const openEntityOrbitTab = useTabsStore((s) => s.openEntityOrbitTab)
 
   // Mobile: prefer the form tab (friendlier than raw tree/hex nodes on a small
   // screen) and hide the tree tab entirely, regardless of the desktop default.
@@ -184,6 +186,7 @@ export function EntityViewer(props: EntityViewerProps) {
   const cancelEditShortcut = useShortcut('cancel-edit')
   const deleteEntityShortcut = useShortcut('delete-entity')
   const openStructureShortcut = useShortcut('open-structure')
+  const openEntityOrbitShortcut = useShortcut('open-entity-orbit')
 
   const resolveDefaultTab = useCallback((): 'tree' | 'json' | 'form' => {
     if (mobile) return defaultEntityViewMode === 'json' ? 'json' : 'form'
@@ -812,6 +815,40 @@ export function EntityViewer(props: EntityViewerProps) {
                       {openStructureShortcut?.enabled && (
                         <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
                           {formatShortcut(openStructureShortcut)}
+                        </kbd>
+                      )}
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              )}
+              {selectedDataclass && selectedEntityId && !mobile && (
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        className="h-6 gap-1 @[32rem]/entity-viewer:px-2 px-1.5"
+                        onClick={() =>
+                          openEntityOrbitTab({
+                            dataclassName: selectedDataclass,
+                            entityKey: String(selectedEntityId),
+                          })
+                        }
+                        disabled={isLoadingDetails}
+                      >
+                        <Orbit className="h-3.5 w-3.5" />
+                        <span className="@[32rem]/entity-viewer:inline hidden">
+                          {t('entity.showInOrbit')}
+                        </span>
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      {t('entity.showRecordInOrbit')}
+                      {openEntityOrbitShortcut?.enabled && (
+                        <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                          {formatShortcut(openEntityOrbitShortcut)}
                         </kbd>
                       )}
                     </TooltipContent>

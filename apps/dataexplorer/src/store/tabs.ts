@@ -201,6 +201,15 @@ export type GraphTab = BaseTab & {
 }
 
 /**
+ * Entity orbit tab — one record in the center, relatedEntities on rings.
+ */
+export type EntityOrbitTab = BaseTab & {
+  type: 'entity-orbit'
+  dataclassName?: string
+  entityKey?: string
+}
+
+/**
  * Static tab - displays static markdown content (e.g. Release Notes).
  * Content is determined by staticId.
  */
@@ -288,6 +297,7 @@ export type Tab =
   | DataclassTab
   | SettingsTab
   | GraphTab
+  | EntityOrbitTab
   | StaticTab
   | SchemaBuilderTab
   | AssistantMetadataTab
@@ -329,6 +339,10 @@ export function isSettingsTab(tab: Tab): tab is SettingsTab {
  */
 export function isGraphTab(tab: Tab): tab is GraphTab {
   return tab.type === 'graph'
+}
+
+export function isEntityOrbitTab(tab: Tab): tab is EntityOrbitTab {
+  return tab.type === 'entity-orbit'
 }
 
 /**
@@ -512,6 +526,14 @@ const createGraphTab = (): GraphTab => ({
   isPinned: false,
 })
 
+const createEntityOrbitTab = (dataclassName?: string, entityKey?: string): EntityOrbitTab => ({
+  id: generateTabId(),
+  type: 'entity-orbit',
+  isPinned: false,
+  dataclassName,
+  entityKey,
+})
+
 /**
  * Creates a new static tab (e.g. release-notes)
  */
@@ -586,6 +608,30 @@ const createTrustedFoldersTab = (): TrustedFoldersTab => ({
   isPinned: false,
 })
 
+function resolveSelectedEntity(
+  tabs: Tab[],
+  activeTabId: string | null,
+  activationOrder: string[]
+): { dataclassName: string; entityKey: string } | null {
+  const fromTab = (tab: Tab | undefined) => {
+    if (tab && isDataclassTab(tab) && tab.selectedEntityId) {
+      return { dataclassName: tab.dataclassName, entityKey: tab.selectedEntityId }
+    }
+    return null
+  }
+  const active = fromTab(tabs.find((tab) => tab.id === activeTabId))
+  if (active) return active
+  for (const id of activationOrder) {
+    const found = fromTab(tabs.find((tab) => tab.id === id))
+    if (found) return found
+  }
+  for (const tab of tabs) {
+    const found = fromTab(tab)
+    if (found) return found
+  }
+  return null
+}
+
 // =============================================================================
 // Store Types
 // =============================================================================
@@ -618,6 +664,9 @@ type TabsState = {
   openHomeTab: () => void
   openSettingsTab: (options?: OpenSettingsTabOptions) => void
   openGraphTab: () => Promise<void>
+  openEntityOrbitTab: (focus?: { dataclassName: string; entityKey: string }) => void
+  /** Open a dataclass tab and select the entity in the existing detail module. */
+  openEntityDetail: (dataclassName: string, entityKey: string) => void
   openStaticTab: (staticId: string) => void
   openSchemaBuilderTab: (options?: { forceNew?: boolean }) => void
   openAssistantMetadataTab: (options?: { forceNew?: boolean }) => void
@@ -978,6 +1027,53 @@ export const useTabsStore = create<TabsState>()(
           const newTabs = [...tabs.slice(0, pinnedCount), graphTab, ...tabs.slice(pinnedCount)]
           set({ tabs: newTabs, activeTabId: graphTab.id })
           return promise
+        },
+
+        openEntityOrbitTab: (focus) => {
+          if (isMobileShell()) return
+          const { tabs, activeTabId, tabActivationOrder } = get()
+          const resolved = focus ?? resolveSelectedEntity(tabs, activeTabId, tabActivationOrder)
+          const dataclassName = resolved?.dataclassName
+          const entityKey = resolved?.entityKey
+          const existing = tabs.find(isEntityOrbitTab)
+          if (existing) {
+            set({
+              activeTabId: existing.id,
+              tabs: tabs.map((tab) =>
+                tab.id === existing.id && isEntityOrbitTab(tab)
+                  ? { ...tab, dataclassName, entityKey }
+                  : tab
+              ),
+            })
+            return
+          }
+          const orbitTab = createEntityOrbitTab(dataclassName, entityKey)
+          const pinnedCount = tabs.filter((tab) => tab.isPinned).length
+          set({
+            tabs: [...tabs.slice(0, pinnedCount), orbitTab, ...tabs.slice(pinnedCount)],
+            activeTabId: orbitTab.id,
+          })
+        },
+
+        openEntityDetail: (dataclassName, entityKey) => {
+          if (!dataclassName || !entityKey) return
+          get().openTab(dataclassName)
+          const { tabs, activeTabId } = get()
+          const tabId =
+            activeTabId &&
+            tabs.some(
+              (tab) =>
+                tab.id === activeTabId &&
+                isDataclassTab(tab) &&
+                tab.dataclassName === dataclassName &&
+                !tab.entitySetId
+            )
+              ? activeTabId
+              : tabs.find(
+                  (tab) =>
+                    isDataclassTab(tab) && tab.dataclassName === dataclassName && !tab.entitySetId
+                )?.id
+          if (tabId) get().setSelectedEntityId(tabId, entityKey)
         },
 
         /**
@@ -1740,6 +1836,16 @@ export const useIsGraphTabActive = () => {
 export const useActiveGraphTab = () => {
   const activeTab = useActiveTab()
   return activeTab && isGraphTab(activeTab) ? activeTab : null
+}
+
+export const useIsEntityOrbitTabActive = () => {
+  const activeTab = useActiveTab()
+  return activeTab ? isEntityOrbitTab(activeTab) : false
+}
+
+export const useActiveEntityOrbitTab = () => {
+  const activeTab = useActiveTab()
+  return activeTab && isEntityOrbitTab(activeTab) ? activeTab : null
 }
 
 /**

@@ -4,6 +4,7 @@ import {
   isAssistantMetadataTab,
   isDataclassTab,
   isEnvironmentsTab,
+  isEntityOrbitTab,
   isGraphTab,
   isHomeTab,
   isHttpClientTab,
@@ -88,6 +89,12 @@ export function getTabOverviewDetails(
   }
   if (isGraphTab(tab)) {
     return { subtitle: t('tabs.structure'), chips: [] }
+  }
+  if (isEntityOrbitTab(tab)) {
+    const chips: string[] = []
+    if (tab.dataclassName) chips.push(tab.dataclassName)
+    if (tab.entityKey) chips.push(tab.entityKey)
+    return { subtitle: t('tabs.entityOrbit'), chips }
   }
   if (isSchemaBuilderTab(tab)) {
     return { subtitle: t('tabs.schemaBuilder'), chips: [] }

@@ -5,6 +5,7 @@ import type { DataclassTab, HomeTab, SettingsTab, Tab } from './tabs'
 import {
   isAssistantMetadataTab,
   isDataclassTab,
+  isEntityOrbitTab,
   isGraphTab,
   isHomeTab,
   isHttpClientTab,
@@ -199,6 +200,18 @@ describe('store/tabs', () => {
       const graphTab: Tab = { id: 'g', type: 'graph', isPinned: false }
       expect(isGraphTab(graphTab)).toBe(true)
       expect(isGraphTab(homeTab)).toBe(false)
+    })
+
+    it('isEntityOrbitTab identifies entity-orbit tab', () => {
+      const orbitTab: Tab = {
+        id: 'o',
+        type: 'entity-orbit',
+        isPinned: false,
+        dataclassName: 'Employee',
+        entityKey: '1',
+      }
+      expect(isEntityOrbitTab(orbitTab)).toBe(true)
+      expect(isEntityOrbitTab(homeTab)).toBe(false)
     })
 
     it('isStaticTab identifies static tab', () => {
@@ -614,6 +627,36 @@ describe('store/tabs', () => {
       await promise
       const { tabs } = useTabsStore.getState()
       expect(tabs.filter(isGraphTab)).toHaveLength(1)
+    })
+
+    it('openEntityOrbitTab uses the selected entity as the center', () => {
+      useTabsStore.getState().openTab('Employee')
+      const tabId = useTabsStore.getState().activeTabId
+      expect(tabId).toBeTruthy()
+      if (tabId) useTabsStore.getState().setSelectedEntityId(tabId, '42')
+      useTabsStore.getState().openEntityOrbitTab()
+      const orbit = useTabsStore.getState().tabs.find(isEntityOrbitTab)
+      expect(orbit).toMatchObject({
+        type: 'entity-orbit',
+        dataclassName: 'Employee',
+        entityKey: '42',
+      })
+    })
+
+    it('openEntityOrbitTab reuses a single tab and updates focus', () => {
+      useTabsStore.getState().openEntityOrbitTab({ dataclassName: 'Company', entityKey: '1' })
+      useTabsStore.getState().openEntityOrbitTab({ dataclassName: 'Employee', entityKey: '9' })
+      const orbits = useTabsStore.getState().tabs.filter(isEntityOrbitTab)
+      expect(orbits).toHaveLength(1)
+      expect(orbits[0]).toMatchObject({ dataclassName: 'Employee', entityKey: '9' })
+    })
+
+    it('openEntityDetail opens the dataclass tab and selects the key', () => {
+      useTabsStore.getState().openEntityDetail('Employee', '7')
+      const { tabs, activeTabId } = useTabsStore.getState()
+      const tab = tabs.find((item) => item.id === activeTabId)
+      expect(tab && isDataclassTab(tab) && tab.dataclassName === 'Employee').toBe(true)
+      expect(tab && isDataclassTab(tab) && tab.selectedEntityId).toBe('7')
     })
 
     it('closeOtherTabs keeps target and pinned', () => {
