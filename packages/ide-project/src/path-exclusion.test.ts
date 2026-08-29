@@ -2,7 +2,15 @@ import { describe, expect, test } from 'bun:test'
 import { isPathExcluded, matchGlob, normalizeExcludeGlobs } from './path-exclusion'
 
 describe('isPathExcluded', () => {
-  const globs = ['**/.git/**', '**/node_modules/**', '**/DerivedData/**', '**/.DS_Store']
+  const globs = [
+    '**/.git/**',
+    '**/node_modules/**',
+    '**/DerivedData/**',
+    '**/Data/**',
+    '**/Libraries/**',
+    '**/userPreferences.*/**',
+    '**/.DS_Store',
+  ]
 
   test('excludes node_modules directory and descendants', () => {
     expect(isPathExcluded('node_modules', globs)).toBe(true)
@@ -16,6 +24,14 @@ describe('isPathExcluded', () => {
     expect(isPathExcluded('Project/DerivedData/cache.db', globs)).toBe(true)
   })
 
+  test('excludes Data, Libraries, and userPreferences at the package root', () => {
+    expect(isPathExcluded('Data', globs)).toBe(true)
+    expect(isPathExcluded('Data/data.4DD', globs)).toBe(true)
+    expect(isPathExcluded('Libraries', globs)).toBe(true)
+    expect(isPathExcluded('userPreferences.Mohamed IDRISSI', globs)).toBe(true)
+    expect(isPathExcluded('userPreferences.Mohamed IDRISSI/workspace.json', globs)).toBe(true)
+  })
+
   test('excludes .DS_Store at root and nested', () => {
     expect(isPathExcluded('.DS_Store', globs)).toBe(true)
     expect(isPathExcluded('Notes/.DS_Store', globs)).toBe(true)
@@ -25,6 +41,8 @@ describe('isPathExcluded', () => {
   test('keeps normal project sources visible', () => {
     expect(isPathExcluded('Sources/Classes/Agency.4dm', globs)).toBe(false)
     expect(isPathExcluded('Project/Sources/Methods/foo.4dm', globs)).toBe(false)
+    expect(isPathExcluded('Resources/dataInit/Agency.csv', globs)).toBe(false)
+    expect(isPathExcluded('WebFolder/index.html', globs)).toBe(false)
   })
 })
 

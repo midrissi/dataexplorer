@@ -4,7 +4,8 @@ Browse and open files in the active 4D project.
 
 ## Features
 
-- Project tree with folder expansion and reveal-active-file
+- Package tree rooted at the database folder (`Project/`, `Resources/`, `WebFolder/`, …)
+- Folder expansion and reveal-active-file
 - Open files into editor groups (including drag-and-drop onto editors and folders)
 - New file / folder / method / class, rename, delete, cut / copy / paste
 - Open With… from the context menu

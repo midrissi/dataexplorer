@@ -35,7 +35,8 @@ export class ProjectManager {
   resolveRelativePath(relativePath: string): string | null {
     if (!this.project) return null
     const normalized = relativePath.replace(/^[/\\]+/, '')
-    return `${this.project.projectDir}/${normalized}`.replace(/\\/g, '/')
+    const treeRoot = this.project.rootPath.replace(/\\/g, '/')
+    return `${treeRoot}/${normalized}`.replace(/\\/g, '/')
   }
 
   async openProject(projectFilePath: string): Promise<ProjectInfo> {
@@ -72,9 +73,9 @@ export class ProjectManager {
       this.tree = []
       return
     }
-    const projectDir = this.project.projectDir.replace(/\\/g, '/')
+    const treeRoot = this.project.rootPath.replace(/\\/g, '/')
     const excludeGlobs = this.getExcludeGlobs()
-    this.tree = await buildTree(this.options.fs, projectDir, projectDir, excludeGlobs)
+    this.tree = await buildTree(this.options.fs, treeRoot, treeRoot, excludeGlobs)
   }
 
   private getExcludeGlobs(): readonly string[] {

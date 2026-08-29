@@ -7,8 +7,8 @@ const explorerManifest: ExtensionManifest = {
   displayName: 'Explorer',
   contributes: {
     fileIcons: [
-      { pattern: 'Sources/Classes/**', icon: 'braces', priority: 20, when: 'both' },
-      { pattern: 'Sources/Methods/**', icon: 'function-square', priority: 20, when: 'both' },
+      { pattern: '**/Sources/Classes/**', icon: 'braces', priority: 20, when: 'both' },
+      { pattern: '**/Sources/Methods/**', icon: 'function-square', priority: 20, when: 'both' },
       { pattern: '**/roles.json', icon: 'shield', priority: 30 },
       { pattern: '**/*.4dm', icon: 'file-code', priority: 1 },
       { pattern: '**/*.4DProject', icon: 'file-box', priority: 35 },
@@ -25,7 +25,13 @@ describe('fileIconRegistry', () => {
 
   it('resolves class method files differently from project methods', () => {
     expect(fileIconRegistry.resolve('Sources/Classes/Person.4dm', 'file')?.icon).toBe('braces')
+    expect(fileIconRegistry.resolve('Project/Sources/Classes/Person.4dm', 'file')?.icon).toBe(
+      'braces'
+    )
     expect(fileIconRegistry.resolve('Sources/Methods/DoWork.4dm', 'file')?.icon).toBe(
+      'function-square'
+    )
+    expect(fileIconRegistry.resolve('Project/Sources/Methods/DoWork.4dm', 'file')?.icon).toBe(
       'function-square'
     )
   })

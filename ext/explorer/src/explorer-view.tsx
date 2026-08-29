@@ -12,7 +12,7 @@ import { cn, useConfirm } from '@4d/ui'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { canCreateUnder, getExplorerCapabilities } from './explorer-capabilities'
+import { canCreateUnder, explorerTreeRoot, getExplorerCapabilities } from './explorer-capabilities'
 import { ExplorerContextMenu, type ExplorerContextTarget } from './explorer-context-menu'
 import { type ExplorerCreateKind, ExplorerCreateRow } from './explorer-create-row'
 import { ExplorerInlineNameInput } from './explorer-inline-rename'
@@ -87,6 +87,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
   const clearExplorerReveal = useWorkbenchStore((state) => state.clearExplorerReveal)
   const expandedPaths = useWorkbenchStore((state) => state.explorerExpandedPaths)
   const sourcesPath = useWorkbenchStore((state) => state.project?.sourcesPath ?? null)
+  const treeRoot = project ? explorerTreeRoot(project) : null
   const scrollRef = useRef<HTMLDivElement>(null)
 
   const selectNode = useCallback((next: ExplorerSelection) => {
@@ -103,7 +104,8 @@ export function ExplorerView({ project }: ViewPaneProps) {
       sourcesPath,
     })
     if (!caps.canDelete) return
-    const name = selection.path === project.projectDir ? project.name : baseName(selection.path)
+    const name =
+      selection.path === explorerTreeRoot(project) ? project.name : baseName(selection.path)
     const ok = await confirm({
       title: t('explorer.deleteConfirmTitle'),
       description: t('explorer.deleteConfirmDescription', { name }),
@@ -138,30 +140,30 @@ export function ExplorerView({ project }: ViewPaneProps) {
 
   useEffect(() => {
     const pending = pendingCreateRef.current
-    if (!pending || !project || tree.length === 0) return
-    if (pending.parentPath !== project.projectDir && !pathInTree(tree, pending.parentPath)) {
+    if (!pending || !project || !treeRoot || tree.length === 0) return
+    if (pending.parentPath !== treeRoot && !pathInTree(tree, pending.parentPath)) {
       return
     }
     pendingCreateRef.current = null
-    expandFolder(project.projectDir, pending.parentPath)
+    expandFolder(treeRoot, pending.parentPath)
     setSelection({ path: pending.parentPath, kind: 'directory' })
     setInlineEdit(pending)
-  }, [tree, project])
+  }, [tree, project, treeRoot])
 
   const beginInlineCreate = useCallback(
     (draft: Extract<InlineEdit, { type: 'create' }>) => {
-      if (!project) return
-      expandFolder(project.projectDir, draft.parentPath)
+      if (!project || !treeRoot) return
+      expandFolder(treeRoot, draft.parentPath)
       selectNode({ path: draft.parentPath, kind: 'directory' })
       setInlineEdit(draft)
     },
-    [project, selectNode]
+    [project, selectNode, treeRoot]
   )
 
   const startCreate = useCallback(
     (kind: ExplorerCreateKind, parentOverride?: string) => {
-      if (!project) return
-      let parent = resolveCreateParent(selection, project.projectDir, parentOverride)
+      if (!project || !treeRoot) return
+      let parent = resolveCreateParent(selection, treeRoot, parentOverride)
       if (kind === 'method' || kind === 'class') {
         if (!sourcesPath) return
         parent = joinPath(sourcesPath, kind === 'method' ? 'Methods' : 'Classes')
@@ -177,19 +179,19 @@ export function ExplorerView({ project }: ViewPaneProps) {
       if (!canCreateUnder(parent, kind, project.projectDir, sourcesPath)) return
       beginInlineCreate({ type: 'create', parentPath: parent, kind })
     },
-    [project, selection, sourcesPath, tree, beginInlineCreate]
+    [project, selection, sourcesPath, tree, beginInlineCreate, treeRoot]
   )
 
   const toolbarCreate = useMemo(() => {
-    if (!project) return [] as ExplorerCreateKind[]
-    const selected = selection ?? { path: project.projectDir, kind: 'directory' as const }
+    if (!project || !treeRoot) return [] as ExplorerCreateKind[]
+    const selected = selection ?? { path: treeRoot, kind: 'directory' as const }
     return getExplorerCapabilities({
       path: selected.path,
       kind: selected.kind,
       projectDir: project.projectDir,
       sourcesPath: sourcesPath,
     }).canCreate
-  }, [project, selection, sourcesPath])
+  }, [project, selection, sourcesPath, treeRoot])
 
   const cancelInline = useCallback(() => setInlineEdit(null), [])
 
@@ -208,8 +210,8 @@ export function ExplorerView({ project }: ViewPaneProps) {
 
   const inlineCreate = inlineEdit?.type === 'create' ? inlineEdit : null
   const flatRows = useMemo(
-    () => flattenVisibleExplorerRows(tree, expandedPaths, inlineCreate, project?.projectDir),
-    [tree, expandedPaths, inlineCreate, project?.projectDir]
+    () => flattenVisibleExplorerRows(tree, expandedPaths, inlineCreate, treeRoot ?? undefined),
+    [tree, expandedPaths, inlineCreate, treeRoot]
   )
 
   const rowVirtualizer = useVirtualizer({
@@ -229,7 +231,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
     return () => window.clearTimeout(timer)
   }, [revealedPath, flatRows, clearExplorerReveal, rowVirtualizer])
 
-  if (!project) {
+  if (!project || !treeRoot) {
     return <div className="p-3 text-muted-foreground text-xs">{t('explorer.noProject')}</div>
   }
 
@@ -257,14 +259,14 @@ export function ExplorerView({ project }: ViewPaneProps) {
         className="min-h-0 flex-1 overflow-auto p-1 outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
         onClick={(event) => {
           if ((event.target as HTMLElement).closest('[data-explorer-path]')) return
-          selectNode({ path: project.projectDir, kind: 'directory' })
+          selectNode({ path: treeRoot, kind: 'directory' })
         }}
         onContextMenu={(event) => {
           if ((event.target as HTMLElement).closest('[data-explorer-path]')) return
           event.preventDefault()
-          selectNode({ path: project.projectDir, kind: 'directory' })
+          selectNode({ path: treeRoot, kind: 'directory' })
           setContextTarget({
-            path: project.projectDir,
+            path: treeRoot,
             name: project.name,
             kind: 'directory',
             x: event.clientX,
@@ -292,7 +294,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
               runCommand('4d.explorer.openFile', selection.path)
               return
             }
-            const relative = projectRelative(project.projectDir, selection.path)
+            const relative = projectRelative(treeRoot, selection.path)
             if (!relative) return
             const expanded = expandedPaths.includes(relative)
             useWorkbenchStore.getState().setExplorerPathExpanded(relative, !expanded)

@@ -52,55 +52,63 @@ export function HistoryDetailPane({
   }
 
   return (
-    <ScrollArea
+    <div
       key={commit.hash}
-      className="fade-in-0 slide-in-from-right-1 h-full min-h-0 animate-in duration-200"
+      className="fade-in-0 slide-in-from-right-1 flex h-full min-h-0 animate-in flex-col overflow-hidden duration-200"
     >
-      <div className="space-y-3 border-border border-b p-3">
-        <HistoryDetailHeader
-          commit={commit}
-          stats={stats}
-          fileCount={files.length}
-          scmLinks={scmLinks}
-        />
-        <HistoryDetailActions
-          busy={busy}
-          onCheckout={onCheckout}
-          onCherryPick={onCherryPick}
-          onRevert={onRevert}
-        />
-      </div>
-
-      <div className="flex items-center gap-2 border-border/60 border-b px-3 py-1.5">
-        <Files className="size-3 text-muted-foreground" aria-hidden />
-        <span className="font-semibold text-[10px] text-muted-foreground uppercase tracking-wider">
-          {t('ui.files')}
-        </span>
-        <span
-          className={cn(
-            'ml-auto inline-flex min-w-5 items-center justify-center rounded-full',
-            'bg-muted px-1.5 py-px font-mono text-[10px] text-muted-foreground tabular-nums'
-          )}
-        >
-          {files.length}
-        </span>
-      </div>
-
-      <div className="space-y-px px-1.5 py-1.5">
-        {files.length === 0 ? (
-          <p className="px-2 py-6 text-center text-[11px] text-muted-foreground">
-            No files in this commit
-          </p>
-        ) : (
-          files.map((file) => (
-            <HistoryDetailFileRow
-              key={`${file.statusLetter}:${file.path}`}
-              file={file}
-              onOpen={() => onOpenFile(file.path)}
+      <div className="max-h-[50%] min-h-0 shrink overflow-hidden">
+        <ScrollArea className="h-full">
+          <div className="space-y-3 border-border border-b p-3">
+            <HistoryDetailHeader
+              commit={commit}
+              stats={stats}
+              fileCount={files.length}
+              scmLinks={scmLinks}
             />
-          ))
-        )}
+            <HistoryDetailActions
+              busy={busy}
+              onCheckout={onCheckout}
+              onCherryPick={onCherryPick}
+              onRevert={onRevert}
+            />
+          </div>
+        </ScrollArea>
       </div>
-    </ScrollArea>
+
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div className="flex shrink-0 items-center gap-2 border-border/60 border-b px-3 py-1.5">
+          <Files className="size-3 text-muted-foreground" aria-hidden />
+          <span className="font-semibold text-[10px] text-muted-foreground uppercase tracking-wider">
+            {t('ui.files')}
+          </span>
+          <span
+            className={cn(
+              'ml-auto inline-flex min-w-5 items-center justify-center rounded-full',
+              'bg-muted px-1.5 py-px font-mono text-[10px] text-muted-foreground tabular-nums'
+            )}
+          >
+            {files.length}
+          </span>
+        </div>
+
+        <ScrollArea className="min-h-0 flex-1">
+          <div className="space-y-px px-1.5 py-1.5">
+            {files.length === 0 ? (
+              <p className="px-2 py-6 text-center text-[11px] text-muted-foreground">
+                No files in this commit
+              </p>
+            ) : (
+              files.map((file) => (
+                <HistoryDetailFileRow
+                  key={`${file.statusLetter}:${file.path}`}
+                  file={file}
+                  onOpen={() => onOpenFile(file.path)}
+                />
+              ))
+            )}
+          </div>
+        </ScrollArea>
+      </div>
+    </div>
   )
 }

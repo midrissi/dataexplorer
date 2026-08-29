@@ -262,7 +262,7 @@ export interface ProjectService {
 }
 
 export interface ProjectInfo {
-  /** Database folder (parent of `Project/` when using standard layout). */
+  /** Database package folder (parent of `Project/` when using standard layout). Explorer tree root. */
   rootPath: string
   /** Folder containing the `.4DProject` file and `Sources/`. */
   projectDir: string

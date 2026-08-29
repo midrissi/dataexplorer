@@ -16,6 +16,14 @@ describe('explorer-reveal', () => {
     expect(projectRelativePath('/proj/Project', '/other/Foo.4dm')).toBeNull()
   })
 
+  test('projectRelativePath resolves from the database package root', () => {
+    expect(projectRelativePath('/proj', '/proj/Project/Sources/Foo.4dm')).toBe(
+      'Project/Sources/Foo.4dm'
+    )
+    expect(projectRelativePath('/proj', '/proj/Resources/logo.png')).toBe('Resources/logo.png')
+    expect(projectRelativePath('/proj', '/proj/WebFolder/index.html')).toBe('WebFolder/index.html')
+  })
+
   test('mergeExpandedPaths keeps existing expansion', () => {
     expect(mergeExpandedPaths(['Logs'], 'Sources/Classes/Foo.4dm')).toEqual([
       'Logs',
