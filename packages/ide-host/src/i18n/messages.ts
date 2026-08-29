@@ -103,6 +103,8 @@ const en: Messages = {
   'welcome.openSettingsHint': 'Preferences, tool4d, and appearance',
   'splash.starting': 'Starting…',
   'splash.restoring': 'Restoring workspace…',
+  'splash.hintStarting': 'Loading extensions and workbench services…',
+  'splash.hintRestoring': 'Reopening tabs, editors, and your last layout…',
   'status.lsp': 'LSP',
   'status.noTool4d': 'tool4d not found',
   'settings.browse': 'Browse…',
@@ -297,6 +299,8 @@ const fr: Messages = {
   'welcome.openSettingsHint': 'Préférences, tool4d et apparence',
   'splash.starting': 'Démarrage…',
   'splash.restoring': 'Restauration de l’espace de travail…',
+  'splash.hintStarting': 'Chargement des extensions et des services…',
+  'splash.hintRestoring': 'Réouverture des onglets, éditeurs et de la dernière disposition…',
   'status.ready': 'Prêt',
   'editor.deletedTitle': 'Fichier supprimé sur le disque',
   'editor.deletedBody':
@@ -405,6 +409,10 @@ const nl: Messages = {
   'app.openProject': 'Project openen',
   'app.noProject': 'Open een 4D-project om te beginnen',
   'workbench.explorer': 'Verkenner',
+  'splash.starting': 'Bezig met starten…',
+  'splash.restoring': 'Werkruimte herstellen…',
+  'splash.hintStarting': 'Extensies en workbench-services laden…',
+  'splash.hintRestoring': 'Tabbladen, editors en de laatste indeling heropenen…',
 }
 
 const de: Messages = {
@@ -412,6 +420,10 @@ const de: Messages = {
   'app.openProject': 'Projekt öffnen',
   'app.noProject': 'Öffnen Sie ein 4D-Projekt',
   'workbench.explorer': 'Explorer',
+  'splash.starting': 'Wird gestartet…',
+  'splash.restoring': 'Arbeitsbereich wird wiederhergestellt…',
+  'splash.hintStarting': 'Erweiterungen und Workbench-Dienste werden geladen…',
+  'splash.hintRestoring': 'Tabs, Editoren und das letzte Layout werden geöffnet…',
 }
 
 const es: Messages = {
@@ -419,6 +431,10 @@ const es: Messages = {
   'app.openProject': 'Abrir proyecto',
   'app.noProject': 'Abra un proyecto 4D para empezar',
   'workbench.explorer': 'Explorador',
+  'splash.starting': 'Iniciando…',
+  'splash.restoring': 'Restaurando el espacio de trabajo…',
+  'splash.hintStarting': 'Cargando extensiones y servicios del workbench…',
+  'splash.hintRestoring': 'Reabriendo pestañas, editores y el último diseño…',
 }
 
 const it: Messages = {
@@ -426,6 +442,10 @@ const it: Messages = {
   'app.openProject': 'Apri progetto',
   'app.noProject': 'Apri un progetto 4D per iniziare',
   'workbench.explorer': 'Explorer',
+  'splash.starting': 'Avvio…',
+  'splash.restoring': 'Ripristino dell’area di lavoro…',
+  'splash.hintStarting': 'Caricamento di estensioni e servizi del workbench…',
+  'splash.hintRestoring': 'Riapertura di schede, editor e ultimo layout…',
 }
 
 const catalogs: Record<IdeLocale, Messages> = { en, fr, nl, de, es, it }

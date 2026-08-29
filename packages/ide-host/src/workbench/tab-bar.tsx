@@ -362,15 +362,9 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                   tabIndex={0}
                   aria-selected={isActive}
                   aria-label={
-                    isDeleted
-                      ? `${relativePath} (${t('editor.deletedTabHint')})`
-                      : relativePath
+                    isDeleted ? `${relativePath} (${t('editor.deletedTabHint')})` : relativePath
                   }
-                  title={
-                    isDeleted
-                      ? `${relativePath} — ${t('editor.deletedTitle')}`
-                      : relativePath
-                  }
+                  title={isDeleted ? `${relativePath} — ${t('editor.deletedTitle')}` : relativePath}
                   onPointerDown={(event) => handleTabPointerDown(event, tab, index)}
                   onClick={() => {
                     if (suppressClickRef.current) return

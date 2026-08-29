@@ -273,6 +273,26 @@ export class DocumentManager {
     return doc
   }
 
+  /**
+   * Re-read disk into an open clean buffer. Skips dirty, virtual, and binary-preview docs.
+   * Returns the doc when content (or deleted flag) changed; otherwise undefined.
+   */
+  async reloadFromDisk(uri: Uri): Promise<EditorDocument | undefined> {
+    const doc = this.documents.get(uri.path)
+    if (!doc || doc.virtual || doc.isDirty || isBinaryPreviewPath(uri.path)) return undefined
+    try {
+      const content = await this.fs.readTextFile(uri.path)
+      if (content === doc.content && !doc.deletedFromDisk) return undefined
+      doc.content = content
+      doc.isDirty = false
+      doc.deletedFromDisk = false
+      doc.version += 1
+      return doc
+    } catch {
+      return undefined
+    }
+  }
+
   async save(uri: Uri): Promise<void> {
     const doc = this.documents.get(uri.path)
     if (!doc) throw new Error(`Document not open: ${uri.path}`)

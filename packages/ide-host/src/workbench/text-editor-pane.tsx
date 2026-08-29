@@ -16,14 +16,11 @@ export function TextEditorPane({
   const handleChange = useCallback((value: string) => onChange(value), [onChange])
   const state = (viewState ?? {}) as TextViewState
   const forceOpen = state.openBinary === true
-  const binary =
-    !forceOpen && shouldTreatAsBinary(document.uri.path, document.content)
+  const binary = !forceOpen && shouldTreatAsBinary(document.uri.path, document.content)
 
   if (binary) {
     return (
-      <BinaryFileNotice
-        onOpenAnyway={() => onViewStateChange?.({ ...state, openBinary: true })}
-      />
+      <BinaryFileNotice onOpenAnyway={() => onViewStateChange?.({ ...state, openBinary: true })} />
     )
   }
 

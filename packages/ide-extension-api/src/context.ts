@@ -204,7 +204,6 @@ export interface EditorDocument {
   virtual?: boolean
 }
 
-
 export interface DocumentChangeEvent {
   uri: Uri
   content: string

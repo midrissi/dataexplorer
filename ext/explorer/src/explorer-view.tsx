@@ -8,7 +8,7 @@ import {
   useIdeTranslation,
   useWorkbenchStore,
 } from '@4d/ide-host'
-import { cn } from '@4d/ui'
+import { cn, useConfirm } from '@4d/ui'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -16,7 +16,7 @@ import { canCreateUnder, getExplorerCapabilities } from './explorer-capabilities
 import { ExplorerContextMenu, type ExplorerContextTarget } from './explorer-context-menu'
 import { type ExplorerCreateKind, ExplorerCreateRow } from './explorer-create-row'
 import { ExplorerInlineNameInput } from './explorer-inline-rename'
-import { joinPath, parentPath } from './explorer-templates'
+import { baseName, joinPath, parentPath } from './explorer-templates'
 import { ExplorerToolbar } from './explorer-toolbar'
 import {
   type ExplorerFlatRow,
@@ -77,6 +77,7 @@ function pathInTree(nodes: ProjectTreeNode[], absPath: string): boolean {
 
 export function ExplorerView({ project }: ViewPaneProps) {
   const { t } = useIdeTranslation()
+  const { confirm, ConfirmDialog } = useConfirm()
   const [tree, setTree] = useState<ProjectTreeNode[]>([])
   const [contextTarget, setContextTarget] = useState<ExplorerContextTarget | null>(null)
   const [selection, setSelection] = useState<ExplorerSelection | null>(null)
@@ -87,6 +88,33 @@ export function ExplorerView({ project }: ViewPaneProps) {
   const expandedPaths = useWorkbenchStore((state) => state.explorerExpandedPaths)
   const sourcesPath = useWorkbenchStore((state) => state.project?.sourcesPath ?? null)
   const scrollRef = useRef<HTMLDivElement>(null)
+
+  const selectNode = useCallback((next: ExplorerSelection) => {
+    setSelection(next)
+    scrollRef.current?.focus({ preventScroll: true })
+  }, [])
+
+  const requestDeleteSelection = useCallback(async () => {
+    if (!project || !selection || inlineEdit) return
+    const caps = getExplorerCapabilities({
+      path: selection.path,
+      kind: selection.kind,
+      projectDir: project.projectDir,
+      sourcesPath,
+    })
+    if (!caps.canDelete) return
+    const name = selection.path === project.projectDir ? project.name : baseName(selection.path)
+    const ok = await confirm({
+      title: t('explorer.deleteConfirmTitle'),
+      description: t('explorer.deleteConfirmDescription', { name }),
+      confirmText: t('explorer.delete'),
+      cancelText: t('explorer.cancel'),
+      variant: 'destructive',
+    })
+    if (!ok) return
+    runCommand('4d.explorer.delete', selection.path, true, selection.kind)
+    setSelection(null)
+  }, [confirm, inlineEdit, project, selection, sourcesPath, t])
 
   useEffect(() => {
     if (!project) {
@@ -124,10 +152,10 @@ export function ExplorerView({ project }: ViewPaneProps) {
     (draft: Extract<InlineEdit, { type: 'create' }>) => {
       if (!project) return
       expandFolder(project.projectDir, draft.parentPath)
-      setSelection({ path: draft.parentPath, kind: 'directory' })
+      selectNode({ path: draft.parentPath, kind: 'directory' })
       setInlineEdit(draft)
     },
-    [project]
+    [project, selectNode]
   )
 
   const startCreate = useCallback(
@@ -209,6 +237,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
 
   return (
     <div className="flex h-full flex-col">
+      <ConfirmDialog />
       <div className="border-border border-b px-3 py-2 font-medium text-muted-foreground text-xs uppercase tracking-wide">
         {project.name}
       </div>
@@ -220,18 +249,20 @@ export function ExplorerView({ project }: ViewPaneProps) {
         onNewMethod={() => startCreate('method')}
         onNewClass={() => startCreate('class')}
       />
-      {/* biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: empty-area selects project root */}
       <div
         ref={scrollRef}
-        className="min-h-0 flex-1 overflow-auto p-1"
+        tabIndex={0}
+        role="tree"
+        aria-label={project.name}
+        className="min-h-0 flex-1 overflow-auto p-1 outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
         onClick={(event) => {
           if ((event.target as HTMLElement).closest('[data-explorer-path]')) return
-          setSelection({ path: project.projectDir, kind: 'directory' })
+          selectNode({ path: project.projectDir, kind: 'directory' })
         }}
         onContextMenu={(event) => {
           if ((event.target as HTMLElement).closest('[data-explorer-path]')) return
           event.preventDefault()
-          setSelection({ path: project.projectDir, kind: 'directory' })
+          selectNode({ path: project.projectDir, kind: 'directory' })
           setContextTarget({
             path: project.projectDir,
             name: project.name,
@@ -239,6 +270,39 @@ export function ExplorerView({ project }: ViewPaneProps) {
             x: event.clientX,
             y: event.clientY,
           })
+        }}
+        onKeyDown={(event) => {
+          if (inlineEdit) return
+          const target = event.target as HTMLElement | null
+          if (target?.closest('input, textarea, [contenteditable="true"]')) return
+          if (event.key === 'F2' && selection && !inlineEdit) {
+            event.preventDefault()
+            const caps = getExplorerCapabilities({
+              path: selection.path,
+              kind: selection.kind,
+              projectDir: project.projectDir,
+              sourcesPath,
+            })
+            if (caps.canRename) setInlineEdit({ type: 'rename', path: selection.path })
+            return
+          }
+          if (event.key === 'Enter' && selection) {
+            event.preventDefault()
+            if (selection.kind === 'file') {
+              runCommand('4d.explorer.openFile', selection.path)
+              return
+            }
+            const relative = projectRelative(project.projectDir, selection.path)
+            if (!relative) return
+            const expanded = expandedPaths.includes(relative)
+            useWorkbenchStore.getState().setExplorerPathExpanded(relative, !expanded)
+            return
+          }
+          if (event.key !== 'Delete' && event.key !== 'Backspace') return
+          if (event.metaKey || event.ctrlKey || event.altKey) return
+          event.preventDefault()
+          event.stopPropagation()
+          void requestDeleteSelection()
         }}
       >
         <div className="relative w-full" style={{ height: rowVirtualizer.getTotalSize() }}>
@@ -259,7 +323,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
                   sourcesPath={sourcesPath}
                   selection={selection}
                   inlineEdit={inlineEdit}
-                  onSelect={setSelection}
+                  onSelect={selectNode}
                   onContextMenu={setContextTarget}
                   onStartRename={(path) => setInlineEdit({ type: 'rename', path })}
                   onCancelInline={cancelInline}
@@ -416,6 +480,17 @@ function ExplorerTreeRow({
       onClick={onActivate}
       onDoubleClick={() => {
         if (!isDir && caps.canRename) onStartRename(node.path)
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault()
+          onActivate()
+          return
+        }
+        if (event.key === 'F2' && caps.canRename) {
+          event.preventDefault()
+          onStartRename(node.path)
+        }
       }}
       onContextMenu={(event) => {
         event.preventDefault()

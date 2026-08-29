@@ -96,7 +96,11 @@ export function ExplorerContextMenu({
     })
   }, [target, manifests])
 
-  if (!target || !project || !caps) return null
+  // Keep ConfirmDialog mounted when the menu closes — otherwise Delete's confirm()
+  // unmounts with `target` and the dialog never appears.
+  if (!target || !project || !caps) {
+    return <ConfirmDialog />
+  }
 
   const isDir = target.kind === 'directory'
   const createParent = resolveCreateParentPath(target.path, target.kind, project.projectDir)
@@ -106,6 +110,21 @@ export function ExplorerContextMenu({
   const showEdit = caps.canCut || caps.canCopy || (caps.canPaste && hasClipboard) || caps.canPaste
   const showMutate = caps.canRename || caps.canDelete
   const showExtensionMenus = extensionMenuItems.length > 0
+
+  const requestDelete = () => {
+    const { path, name, kind } = target
+    const pending = confirm({
+      title: t('explorer.deleteConfirmTitle'),
+      description: t('explorer.deleteConfirmDescription', { name }),
+      confirmText: t('explorer.delete'),
+      cancelText: t('explorer.cancel'),
+      variant: 'destructive',
+    })
+    onClose()
+    void pending.then((ok) => {
+      if (ok) runCommand('4d.explorer.delete', path, true, kind)
+    })
+  }
 
   return (
     <>
@@ -229,18 +248,7 @@ export function ExplorerContextMenu({
           {caps.canDelete ? (
             <DropdownMenuItem
               className="text-destructive focus:text-destructive"
-              onSelect={() => {
-                void (async () => {
-                  const ok = await confirm({
-                    title: t('explorer.deleteConfirmTitle'),
-                    description: t('explorer.deleteConfirmDescription', { name: target.name }),
-                    confirmText: t('explorer.delete'),
-                    cancelText: t('explorer.cancel'),
-                    variant: 'destructive',
-                  })
-                  if (ok) runCommand('4d.explorer.delete', target.path, true, target.kind)
-                })()
-              }}
+              onSelect={requestDelete}
             >
               {t('explorer.delete')}
             </DropdownMenuItem>

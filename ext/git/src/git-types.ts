@@ -61,6 +61,14 @@ export interface GitCommitEntry {
   graph?: string
 }
 
+/** File changed in a commit (`git diff-tree --name-status`). */
+export interface GitCommitFile {
+  path: string
+  origPath?: string
+  status: GitFileStatus
+  statusLetter: string
+}
+
 export interface GitStashEntry {
   index: number
   message: string

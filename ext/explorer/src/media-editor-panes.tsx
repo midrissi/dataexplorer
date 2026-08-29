@@ -43,7 +43,7 @@ export function ImageEditorPane({ document }: EditorPaneProps) {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex shrink-0 items-center border-b border-border px-3 py-1.5 text-muted-foreground text-xs">
+      <div className="flex shrink-0 items-center border-border border-b px-3 py-1.5 text-muted-foreground text-xs">
         {fileName(path)}
       </div>
       <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-4">
@@ -102,7 +102,7 @@ export function PdfEditorPane({ document }: EditorPaneProps) {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex shrink-0 items-center border-b border-border px-3 py-1.5 text-muted-foreground text-xs">
+      <div className="flex shrink-0 items-center border-border border-b px-3 py-1.5 text-muted-foreground text-xs">
         {fileName(path)}
       </div>
       <div className="min-h-0 flex-1">
@@ -131,7 +131,7 @@ function parseDelimited(text: string, delimiter: string): string[][] {
   let inQuotes = false
 
   for (let i = 0; i < text.length; i++) {
-    const ch = text[i]!
+    const ch = text[i] ?? ''
     if (inQuotes) {
       if (ch === '"') {
         if (text[i + 1] === '"') {
@@ -200,12 +200,22 @@ export function CsvEditorPane({ document }: EditorPaneProps) {
     )
   }
 
-  const header = displayRows[0]!
-  const body = displayRows.slice(1)
+  const [header = [], ...body] = displayRows
+  const columns = Array.from({ length: colCount }, (_, index) => ({
+    id: `col-${index}`,
+    label: header[index] ?? '',
+  }))
+  const bodyRows = body.map((row, index) => ({
+    id: `row-${index}`,
+    cells: columns.map((column, columnIndex) => ({
+      id: `${column.id}-r${index}`,
+      value: row[columnIndex] ?? '',
+    })),
+  }))
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border px-3 py-1.5 text-muted-foreground text-xs">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-border border-b px-3 py-1.5 text-muted-foreground text-xs">
         <span>{fileName(path)}</span>
         <span>
           {rows.length} row{rows.length === 1 ? '' : 's'}
@@ -216,26 +226,26 @@ export function CsvEditorPane({ document }: EditorPaneProps) {
         <table className="w-max min-w-full border-collapse text-left text-xs">
           <thead className="sticky top-0 z-10 bg-muted">
             <tr>
-              {Array.from({ length: colCount }, (_, i) => (
+              {columns.map((column) => (
                 <th
-                  key={i}
-                  className="border-border border-b border-r px-2 py-1.5 font-medium text-foreground whitespace-nowrap"
+                  key={column.id}
+                  className="whitespace-nowrap border-border border-r border-b px-2 py-1.5 font-medium text-foreground"
                 >
-                  {header[i] ?? ''}
+                  {column.label}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {body.map((row, ri) => (
-              <tr key={ri} className="odd:bg-muted/30">
-                {Array.from({ length: colCount }, (_, ci) => (
+            {bodyRows.map((row) => (
+              <tr key={row.id} className="odd:bg-muted/30">
+                {row.cells.map((cell) => (
                   <td
-                    key={ci}
-                    className="max-w-xs truncate border-border border-b border-r px-2 py-1 whitespace-nowrap"
-                    title={row[ci]}
+                    key={cell.id}
+                    className="max-w-xs truncate whitespace-nowrap border-border border-r border-b px-2 py-1"
+                    title={cell.value}
                   >
-                    {row[ci] ?? ''}
+                    {cell.value}
                   </td>
                 ))}
               </tr>

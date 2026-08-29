@@ -2,6 +2,7 @@ import type {
   GitBranchInfo,
   GitChange,
   GitCommitEntry,
+  GitCommitFile,
   GitFileStatus,
   GitStashEntry,
 } from './git-types'
@@ -231,22 +232,60 @@ export function parseBranchList(output: string): GitBranchInfo[] {
 
 export function parseCommitLog(output: string): GitCommitEntry[] {
   if (!output.trim()) return []
-  return output
-    .split('\n')
-    .filter(Boolean)
-    .map((line) => {
-      const [hash, parents, author, email, date, subject, ...bodyParts] = line.split('\x1f')
-      return {
-        hash: hash ?? '',
-        shortHash: (hash ?? '').slice(0, 7),
-        parents: (parents ?? '').split(' ').filter(Boolean),
-        author: author ?? '',
-        email: email ?? '',
-        date: date ?? '',
-        subject: subject ?? '',
-        body: bodyParts.join('\x1f'),
-      }
+  // Commits are separated by RS (\x1e). Bodies (%b) may contain newlines, so
+  // never split the log on \n alone.
+  const records = output.includes('\x1e')
+    ? output.split('\x1e')
+    : output.split('\n').filter(Boolean)
+
+  const commits: GitCommitEntry[] = []
+  for (const raw of records) {
+    const record = raw.replace(/^\n+/, '').replace(/\n+$/, '')
+    if (!record) continue
+    const [hash, parents, author, email, date, subject, ...bodyParts] = record.split('\x1f')
+    if (!hash || !/^[0-9a-f]{7,40}$/i.test(hash)) continue
+    commits.push({
+      hash,
+      shortHash: hash.slice(0, 7),
+      parents: (parents ?? '').split(' ').filter(Boolean),
+      author: author ?? '',
+      email: email ?? '',
+      date: date ?? '',
+      subject: subject ?? '',
+      body: bodyParts.join('\x1f').replace(/\n+$/, ''),
     })
+  }
+  return commits
+}
+
+/** Parse `git diff-tree --name-status -r` lines into commit file rows. */
+export function parseCommitNameStatus(output: string): GitCommitFile[] {
+  const files: GitCommitFile[] = []
+  for (const raw of output.split('\n')) {
+    const line = raw.replace(/\r$/, '')
+    if (!line) continue
+    const tab = line.indexOf('\t')
+    if (tab < 0) continue
+    const code = line.slice(0, tab)
+    const rest = line.slice(tab + 1)
+    const letter = code[0] ?? '?'
+    if (letter === 'R' || letter === 'C') {
+      const [origPath, path] = rest.split('\t')
+      files.push({
+        path: path ?? origPath ?? rest,
+        origPath,
+        status: letterStatus(letter),
+        statusLetter: letter,
+      })
+      continue
+    }
+    files.push({
+      path: rest,
+      status: letterStatus(letter),
+      statusLetter: letter === '?' ? 'M' : letter,
+    })
+  }
+  return files
 }
 
 export function parseStashList(output: string): GitStashEntry[] {

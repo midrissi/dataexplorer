@@ -1,9 +1,9 @@
 import type { ViewPaneProps } from '@4d/ide-extension-api'
 import { Button, ScrollArea, Skeleton } from '@4d/ui'
 import { RefreshCw } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getGitService, reportGitError } from './git-runtime'
-import type { GitCommitEntry } from './git-types'
+import type { GitCommitEntry, GitCommitFile } from './git-types'
 import { HistoryCommitRow } from './history-commit-row'
 import { HistoryDetailPane } from './history-detail-pane'
 import { layoutCommitGraph } from './history-graph'
@@ -12,13 +12,13 @@ export function GitHistoryPanel(_props: ViewPaneProps) {
   const service = getGitService()
   const [commits, setCommits] = useState<GitCommitEntry[]>([])
   const [selected, setSelected] = useState<string | null>(null)
-  const [files, setFiles] = useState<string[]>([])
+  const [files, setFiles] = useState<GitCommitFile[]>([])
   const [busy, setBusy] = useState(false)
   const [loaded, setLoaded] = useState(false)
 
   const layout = useMemo(() => layoutCommitGraph(commits), [commits])
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setBusy(true)
     try {
       const list = await service.listCommits(150)
@@ -33,14 +33,14 @@ export function GitHistoryPanel(_props: ViewPaneProps) {
       setBusy(false)
       setLoaded(true)
     }
-  }
+  }, [service])
 
   useEffect(() => {
     void load()
     return service.subscribe(() => {
       void load()
     })
-  }, [service])
+  }, [service, load])
 
   useEffect(() => {
     if (!selected) {
@@ -105,8 +105,17 @@ export function GitHistoryPanel(_props: ViewPaneProps) {
         <ScrollArea className="min-h-0 flex-1">
           {!loaded ? (
             <div className="space-y-2 p-3">
-              {Array.from({ length: 8 }, (_, i) => (
-                <Skeleton key={i} className="h-8 w-full rounded-md" />
+              {[
+                'history-skel-a',
+                'history-skel-b',
+                'history-skel-c',
+                'history-skel-d',
+                'history-skel-e',
+                'history-skel-f',
+                'history-skel-g',
+                'history-skel-h',
+              ].map((id) => (
+                <Skeleton key={id} className="h-8 w-full rounded-md" />
               ))}
             </div>
           ) : commits.length === 0 ? (
@@ -143,10 +152,6 @@ export function GitHistoryPanel(_props: ViewPaneProps) {
           onRevert={() => {
             if (!selectedCommit) return
             void run(() => service.revert(selectedCommit.hash))
-          }}
-          onCopySha={() => {
-            if (!selectedCommit) return
-            void navigator.clipboard.writeText(selectedCommit.hash)
           }}
           onOpenFile={(path) => {
             if (!selectedCommit) return

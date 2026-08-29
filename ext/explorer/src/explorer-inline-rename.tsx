@@ -1,4 +1,4 @@
-import { Input, cn } from '@4d/ui'
+import { cn, Input } from '@4d/ui'
 import { useEffect, useRef } from 'react'
 
 /** Name field that sits in the tree row label slot (same height as the text). */

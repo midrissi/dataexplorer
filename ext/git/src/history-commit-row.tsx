@@ -2,27 +2,24 @@ import { cn } from '@4d/ui'
 import type { GitCommitEntry } from './git-types'
 import { formatCommitWhen, type HistoryGraphLayout } from './history-graph'
 
-const LANE_COLORS = [
-  'bg-primary',
-  'bg-success',
-  'bg-warning',
-  'bg-destructive',
-  'bg-primary/70',
-  'bg-success/70',
-  'bg-warning/70',
-  'bg-destructive/70',
+const ROW_H = 22
+const NODE_R = 3
+const MERGE_R = 4.5
+
+const LANE_STROKE = [
+  'var(--primary)',
+  'var(--warning)',
+  'var(--success)',
+  'var(--destructive)',
+  'color-mix(in oklab, var(--primary) 75%, white)',
+  'color-mix(in oklab, var(--warning) 75%, white)',
+  'color-mix(in oklab, var(--success) 75%, white)',
+  'color-mix(in oklab, var(--destructive) 75%, white)',
 ] as const
 
-const LANE_LINE_COLORS = [
-  'bg-primary/40',
-  'bg-success/40',
-  'bg-warning/40',
-  'bg-destructive/40',
-  'bg-primary/30',
-  'bg-success/30',
-  'bg-warning/30',
-  'bg-destructive/30',
-] as const
+function laneColor(lane: number): string {
+  return LANE_STROKE[lane % LANE_STROKE.length] ?? LANE_STROKE[0]
+}
 
 export function HistoryCommitRow({
   commit,
@@ -35,64 +32,121 @@ export function HistoryCommitRow({
   layout: HistoryGraphLayout
   onSelect: () => void
 }) {
-  const lane = layout.laneByHash.get(commit.hash) ?? 0
-  const graphWidth = layout.laneCount * layout.laneWidth
+  const row = layout.rowsByHash.get(commit.hash)
+  const lane = row?.lane ?? layout.laneByHash.get(commit.hash) ?? 0
+  const throughLanes = row?.throughLanes ?? []
+  const parentLanes = row?.parentLanes ?? []
+  const hasIncoming = row?.hasIncoming ?? false
+  const isMerge = parentLanes.length > 1
+  const graphWidth = Math.max(layout.laneWidth, layout.laneCount * layout.laneWidth)
+  const midY = ROW_H / 2
+  const cx = (laneIndex: number) => laneIndex * layout.laneWidth + layout.laneWidth / 2
+  const color = laneColor(lane)
 
   return (
     <button
       type="button"
       className={cn(
-        'group flex w-full min-w-0 items-center gap-2 border-border/50 border-b px-2 py-1.5 text-left',
-        'outline-none transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+        'group flex w-full min-w-0 items-center gap-1.5 border-border/40 border-b px-1.5 py-0.5 text-left',
+        'outline-none transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
         selected && 'bg-primary/10 hover:bg-primary/15'
       )}
       aria-current={selected ? 'true' : undefined}
       onClick={onSelect}
     >
-      <span
-        className="relative h-5 shrink-0"
-        style={{ width: graphWidth }}
+      <svg
+        className="shrink-0 overflow-visible"
+        width={graphWidth}
+        height={ROW_H}
+        viewBox={`0 0 ${graphWidth} ${ROW_H}`}
+        role="presentation"
+        focusable="false"
         aria-hidden
       >
-        {commit.parents.map((parent) => {
-          const parentLane = layout.laneByHash.get(parent) ?? lane
-          const left = Math.min(lane, parentLane) * layout.laneWidth + layout.laneWidth / 2
-          const width = Math.max(2, Math.abs(lane - parentLane) * layout.laneWidth)
+        {throughLanes.map((throughLane) => (
+          <line
+            key={`through-${commit.hash}-${throughLane}`}
+            x1={cx(throughLane)}
+            y1={0}
+            x2={cx(throughLane)}
+            y2={ROW_H}
+            stroke={laneColor(throughLane)}
+            strokeWidth={1.5}
+            strokeDasharray={throughLane === 0 ? undefined : '2.5 2'}
+          />
+        ))}
+
+        {hasIncoming ? (
+          <line x1={cx(lane)} y1={0} x2={cx(lane)} y2={midY} stroke={color} strokeWidth={1.5} />
+        ) : null}
+
+        {parentLanes.map((parentLane) => {
+          const linkColor = laneColor(parentLane === lane ? lane : parentLane)
+          if (parentLane === lane) {
+            return (
+              <line
+                key={`down-${commit.hash}-${parentLane}`}
+                x1={cx(lane)}
+                y1={midY}
+                x2={cx(lane)}
+                y2={ROW_H}
+                stroke={linkColor}
+                strokeWidth={1.5}
+              />
+            )
+          }
+          // Elbow: mid → parent lane, then down (GitHub-style merge fork)
+          const x0 = cx(lane)
+          const x1 = cx(parentLane)
           return (
-            <span
-              key={`${commit.hash}-${parent}`}
-              className={cn(
-                'absolute top-1/2 h-0.5 -translate-y-1/2 rounded-full',
-                LANE_LINE_COLORS[parentLane % LANE_LINE_COLORS.length]
-              )}
-              style={{ left, width }}
+            <path
+              key={`link-${commit.hash}-${parentLane}`}
+              d={`M ${x0} ${midY} C ${x0} ${ROW_H * 0.85}, ${x1} ${ROW_H * 0.15}, ${x1} ${ROW_H}`}
+              fill="none"
+              stroke={linkColor}
+              strokeWidth={1.5}
             />
           )
         })}
-        <span
-          className={cn(
-            'absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-background',
-            LANE_COLORS[lane % LANE_COLORS.length],
-            selected && 'ring-primary/30'
-          )}
-          style={{ left: lane * layout.laneWidth + layout.laneWidth / 2 }}
-        />
-      </span>
 
-      <span className="w-14 shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
+        {isMerge ? (
+          <>
+            <circle
+              cx={cx(lane)}
+              cy={midY}
+              r={MERGE_R}
+              fill="var(--background)"
+              stroke={color}
+              strokeWidth={1.5}
+            />
+            <circle cx={cx(lane)} cy={midY} r={NODE_R - 0.5} fill={color} />
+          </>
+        ) : (
+          <circle
+            cx={cx(lane)}
+            cy={midY}
+            r={NODE_R}
+            fill={color}
+            stroke="var(--background)"
+            strokeWidth={1.25}
+          />
+        )}
+      </svg>
+
+      <span className="w-12 shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
         {commit.shortHash}
       </span>
 
-      <span className="min-w-0 flex-1 truncate text-xs">
-        <span className={cn('font-medium', selected ? 'text-foreground' : 'text-foreground/90')}>
+      <span className="min-w-0 flex-1 truncate text-[11px] leading-snug">
+        <span className={cn(selected ? 'font-medium text-foreground' : 'text-foreground/90')}>
           {commit.subject || '(no subject)'}
         </span>
       </span>
 
-      <span className="hidden max-w-[7rem] shrink-0 truncate text-[10px] text-muted-foreground md:inline">
+      <span className="hidden max-w-[6.5rem] shrink-0 truncate text-[10px] text-muted-foreground md:inline">
         {commit.author}
       </span>
-      <span className="hidden w-[4.5rem] shrink-0 text-right text-[10px] text-muted-foreground tabular-nums lg:inline">
+      <span className="hidden w-14 shrink-0 text-right text-[10px] text-muted-foreground tabular-nums lg:inline">
         {formatCommitWhen(commit.date)}
       </span>
     </button>

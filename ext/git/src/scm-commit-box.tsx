@@ -1,4 +1,4 @@
-import { Button, Textarea, cn } from '@4d/ui'
+import { Button, cn, Textarea } from '@4d/ui'
 import { GitCommitHorizontal } from 'lucide-react'
 
 export function ScmCommitBox({
@@ -25,9 +25,7 @@ export function ScmCommitBox({
         <GitCommitHorizontal className="size-3.5" aria-hidden />
         <span className="font-medium text-[10px] uppercase tracking-wider">Commit</span>
         {stagedCount > 0 ? (
-          <span className="ml-auto font-mono text-[10px] tabular-nums">
-            {stagedCount} staged
-          </span>
+          <span className="ml-auto font-mono text-[10px] tabular-nums">{stagedCount} staged</span>
         ) : (
           <span className="ml-auto text-[10px]">Stage files to commit</span>
         )}

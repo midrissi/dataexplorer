@@ -1,11 +1,5 @@
 import { Button, cn } from '@4d/ui'
-import {
-  ChevronDown,
-  ChevronUp,
-  FileInput,
-  FoldVertical,
-  UnfoldVertical,
-} from 'lucide-react'
+import { ChevronDown, ChevronUp, FileInput, FoldVertical, UnfoldVertical } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 export function DiffEditorToolbar({
@@ -35,10 +29,7 @@ export function DiffEditorToolbar({
       </div>
 
       <div className="flex shrink-0 items-center gap-0.5">
-        <ToolbarIconButton
-          label="Previous change"
-          onClick={onPreviousChange}
-        >
+        <ToolbarIconButton label="Previous change" onClick={onPreviousChange}>
           <ChevronUp className="size-3.5" aria-hidden />
         </ToolbarIconButton>
         <ToolbarIconButton label="Next change" onClick={onNextChange}>
@@ -55,11 +46,7 @@ export function DiffEditorToolbar({
             <FoldVertical className="size-3.5" aria-hidden />
           )}
         </ToolbarIconButton>
-        <ToolbarIconButton
-          label="Open file"
-          disabled={!canOpenFile}
-          onClick={onOpenFile}
-        >
+        <ToolbarIconButton label="Open file" disabled={!canOpenFile} onClick={onOpenFile}>
           <FileInput className="size-3.5" aria-hidden />
         </ToolbarIconButton>
       </div>

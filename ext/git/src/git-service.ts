@@ -5,6 +5,7 @@ import {
   languageFromPath,
   parseBranchList,
   parseCommitLog,
+  parseCommitNameStatus,
   parsePorcelainV2,
   parseStashList,
 } from './git-parse'
@@ -13,12 +14,13 @@ import {
   type GitBlameLine,
   type GitBranchInfo,
   type GitCommitEntry,
+  type GitCommitFile,
   type GitDiffPayload,
   type GitStashEntry,
   type GitStatusSnapshot,
 } from './git-types'
 
-const LOG_FORMAT = '%H%x1f%P%x1f%an%x1f%ae%x1f%aI%x1f%s%x1f%b'
+const LOG_FORMAT = '%H%x1f%P%x1f%an%x1f%ae%x1f%aI%x1f%s%x1f%b%x1e'
 
 export class GitService {
   private runner: GitRunner
@@ -413,13 +415,13 @@ export class GitService {
     return parseBlamePorcelain(text)
   }
 
-  async commitFiles(hash: string): Promise<string[]> {
+  async commitFiles(hash: string): Promise<GitCommitFile[]> {
     const text = await gitText(
       this.runner,
-      ['diff-tree', '--no-commit-id', '--name-only', '-r', hash],
+      ['diff-tree', '--no-commit-id', '--name-status', '-r', hash],
       { allowFailure: true }
     )
-    return text.split('\n').filter(Boolean)
+    return parseCommitNameStatus(text)
   }
 }
 

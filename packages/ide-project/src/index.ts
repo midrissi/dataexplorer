@@ -1,3 +1,8 @@
+export {
+  isLikelyBinaryPath,
+  looksLikeBinaryContent,
+  shouldTreatAsBinary,
+} from './binary-content'
 export { parseCatalogSummary } from './catalog-summary'
 export {
   type CatalogDocument,
@@ -29,11 +34,6 @@ export {
   isPdfPreviewPath,
   isTextPreviewPath,
 } from './media-preview'
-export {
-  isLikelyBinaryPath,
-  looksLikeBinaryContent,
-  shouldTreatAsBinary,
-} from './binary-content'
 export {
   DEFAULT_EXCLUDE_GLOBS,
   isPathExcluded,

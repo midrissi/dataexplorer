@@ -52,7 +52,10 @@ export function StatusBar({ onOpenPalette }: StatusBarProps) {
           type="button"
           className={className}
           title={item.tooltip ?? item.text}
-          onClick={() => void executeCommand(item.command!)}
+          onClick={() => {
+            const command = item.command
+            if (command) void executeCommand(command)
+          }}
         >
           {item.text}
         </button>
