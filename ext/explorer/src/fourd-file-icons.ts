@@ -13,7 +13,7 @@ export const FOURD_PROJECT_FILE_ICONS: NonNullable<ExtensionManifest['contribute
     {
       pattern: 'Sources/Methods/**',
       icon: 'function-square',
-      color: 'text-amber-600 dark:text-amber-400',
+      color: 'text-indigo-600 dark:text-indigo-400',
       priority: 20,
       when: 'both',
     },

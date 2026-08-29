@@ -78,6 +78,37 @@ describe('captureProjectSession', () => {
     })
     expect(snapshot?.explorerExpandedPaths).toEqual(['Sources', 'Sources/Classes'])
   })
+
+  test('persists virtual editor buffers even when not dirty', () => {
+    const diffPath = '/repo/.git/4d-ide-diffs/working-a__ts.json'
+    const store = createMockStore({
+      projectFilePath: '/proj/Project/Demo.4DProject',
+      tabs: [{ path: diffPath, languageId: 'json', label: 'a.ts (working tree)' }],
+      activeTabPath: diffPath,
+    })
+    const payload = JSON.stringify({ path: 'a.ts', original: 'a', modified: 'b' })
+    const documentManager = {
+      get: (uri: { path: string }) =>
+        uri.path === diffPath
+          ? {
+              uri: createUri(uri.path),
+              languageId: 'json',
+              content: payload,
+              isDirty: false,
+              version: 1,
+              virtual: true,
+            }
+          : undefined,
+    } as unknown as DocumentManager
+
+    const snapshot = captureProjectSession(store, documentManager)
+    expect(snapshot?.documents?.[diffPath]).toEqual({
+      content: payload,
+      isDirty: false,
+      version: 1,
+      virtual: true,
+    })
+  })
 })
 
 describe('restoreProjectSession', () => {
@@ -230,5 +261,91 @@ describe('restoreProjectSession', () => {
     })
 
     expect((storeState.restored as { editorLayout: unknown }).editorLayout).toEqual(editorLayout)
+  })
+
+  test('restores virtual diff tabs without requiring a file on disk', async () => {
+    const diffPath = '/repo/.git/4d-ide-diffs/working-bun__lockb.json'
+    const payload = JSON.stringify({
+      path: 'bun.lockb',
+      title: 'bun.lockb (working tree)',
+      languageId: 'plaintext',
+      original: 'index',
+      modified: 'wt',
+      originalLabel: 'Index',
+      modifiedLabel: 'Working Tree',
+    })
+    const snapshot: ProjectSessionSnapshot = {
+      version: 4,
+      tabs: [
+        {
+          path: diffPath,
+          languageId: 'json',
+          label: 'bun.lockb (working tree)',
+          editorId: '4d.git.diff',
+        },
+      ],
+      activeTabPath: diffPath,
+      activeSidebarView: '4d.explorer',
+      activeSettingsSection: null,
+      activePanel: null,
+      panelVisible: false,
+      editorViewStates: {},
+      documents: {
+        [diffPath]: {
+          content: payload,
+          isDirty: false,
+          version: 1,
+          virtual: true,
+        },
+      },
+    }
+
+    const opened: Array<{ path: string; content?: string }> = []
+    const storeState: Record<string, unknown> = {
+      sidebarViews: new Map([['4d.explorer', () => null]]),
+      settingsSections: new Map(),
+      panelViews: new Map(),
+      applyRestoredSession: (session: unknown) => {
+        Object.assign(storeState, { restored: session })
+      },
+    }
+
+    await restoreProjectSession(snapshot, {
+      store: { getState: () => storeState } as unknown as WorkbenchStore,
+      documentManager: {
+        open: async (uri: { path: string }, options?: { content?: string }) => {
+          opened.push({ path: uri.path, content: options?.content })
+          return {
+            uri: createUri(uri.path),
+            languageId: 'json',
+            content: options?.content ?? '',
+            isDirty: false,
+            version: 1,
+            virtual: true,
+          }
+        },
+        applySessionSnapshot: () => ({
+          uri: createUri(diffPath),
+          languageId: 'json',
+          content: payload,
+          isDirty: false,
+          version: 1,
+          virtual: true,
+        }),
+      } as unknown as DocumentManager,
+      bridge: {
+        exists: async () => {
+          throw new Error('virtual tabs must not require exists()')
+        },
+      },
+    })
+
+    expect(opened).toEqual([{ path: diffPath, content: payload }])
+    const restored = storeState.restored as {
+      tabs: Array<{ uri: { path: string }; editorId?: string | null }>
+    }
+    expect(restored.tabs).toHaveLength(1)
+    expect(restored.tabs[0]?.uri.path).toBe(diffPath)
+    expect(restored.tabs[0]?.editorId).toBe('4d.git.diff')
   })
 })

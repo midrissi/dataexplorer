@@ -1,10 +1,11 @@
-import { Blocks, Bug, FolderTree, Settings, Sparkles } from 'lucide-react'
+import { Blocks, Bug, FolderTree, GitBranch, Settings, Sparkles } from 'lucide-react'
 import { useIdeTranslation } from '../i18n/provider'
 import { resolveManifestIcon } from './extension-manager-icons'
 import { useWorkbenchStore } from './workbench-store'
 
 const VIEW_ICONS: Record<string, typeof FolderTree> = {
   '4d.explorer': FolderTree,
+  '4d.git': GitBranch,
   '4d.ai': Sparkles,
   '4d.debug': Bug,
   '4d.preferences': Settings,

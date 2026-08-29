@@ -2115,6 +2115,12 @@
           "markdownDescription": "Allow renaming files and directories"
         },
         {
+          "description": "Allow running allowlisted processes (git) with argv + cwd",
+          "type": "string",
+          "const": "allow-run-process",
+          "markdownDescription": "Allow running allowlisted processes (git) with argv + cwd"
+        },
+        {
           "description": "Allow reading project paths opened via the OS (dock / Open With)",
           "type": "string",
           "const": "allow-take-opened-project-paths",

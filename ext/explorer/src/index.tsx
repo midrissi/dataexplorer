@@ -3,6 +3,7 @@ import { createUri } from '@4d/ide-extension-api'
 import { useWorkbenchStore } from '@4d/ide-host'
 import { registerExplorerCommands } from './explorer-commands'
 import { ExplorerView } from './explorer-view'
+import { CsvEditorPane, ImageEditorPane, PdfEditorPane } from './media-editor-panes'
 
 export { contributes } from './manifest'
 
@@ -13,6 +14,9 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   ))
 
   ctx.window.registerViewProvider('sidebar', '4d.explorer', ExplorerView)
+  ctx.window.registerEditorProvider('4d.explorer.image', ImageEditorPane)
+  ctx.window.registerEditorProvider('4d.explorer.pdf', PdfEditorPane)
+  ctx.window.registerEditorProvider('4d.explorer.csv', CsvEditorPane)
 
   ctx.commands.registerCommand('4d.explorer.refresh', () => ctx.project.refresh())
   ctx.commands.registerCommand('4d.explorer.openFile', async (path: unknown, options?: unknown) => {

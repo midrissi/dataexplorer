@@ -16,6 +16,7 @@ import type { WorkbenchStore } from '../workbench/workbench-store'
 import { configurationStore } from './configuration-store'
 import type { IdeServices } from './create-ide-services'
 import { reconcileOpenDocumentsWithDisk } from './document-disk-reconcile'
+import { fileDecorationRegistry } from './file-decoration-registry'
 import type { LspRegistry } from './lsp-registry'
 import type { NativeBridge } from './native-bridge'
 import { outputChannelService } from './output-channel-service'
@@ -76,13 +77,19 @@ export function createExtensionContext(
         return toDisposable(() => store.getState().unregisterView(location, viewId))
       },
       openEditor: async (uri, options?) => {
-        const doc = await documentManager.open(uri, { languageId: options?.languageId })
+        const doc = await documentManager.open(uri, {
+          languageId: options?.languageId,
+          content: options?.content,
+        })
         await lspRegistry.didOpen(doc)
         store.getState().openTab(uri, doc.languageId, options)
         documentManager.setActive(uri)
       },
       reopenEditor: async (uri, options?) => {
-        const doc = await documentManager.open(uri, { languageId: options?.languageId })
+        const doc = await documentManager.open(uri, {
+          languageId: options?.languageId,
+          content: options?.content,
+        })
         await lspRegistry.didOpen(doc)
         store.getState().openTab(uri, doc.languageId, options)
         documentManager.setActive(uri)
@@ -93,10 +100,16 @@ export function createExtensionContext(
         return toDisposable(() => store.getState().removeStatusItem(id))
       },
       showPanel: (id) => store.getState().setActivePanel(id),
+      registerFileDecorationProvider: (provider) =>
+        fileDecorationRegistry.register(manifest.id, provider),
     },
     env: {
       discoverTool4d: () => bridge.discoverTool4d(),
       validateTool4dPath: (path) => bridge.validateTool4dPath(path),
+      getFileUrl: (path) => bridge.getFileUrl(path),
+    },
+    process: {
+      run: (options) => bridge.runProcess(options),
     },
     commands: {
       registerCommand: (id, handler) => {
@@ -120,7 +133,10 @@ export function createExtensionContext(
       onDidChange: (listener) => store.getState().subscribeDocumentChange(listener),
       get: (uri) => documentManager.get(uri),
       open: async (uri, options?) => {
-        const doc = await documentManager.open(uri, { languageId: options?.languageId })
+        const doc = await documentManager.open(uri, {
+          languageId: options?.languageId,
+          content: options?.content,
+        })
         await lspRegistry.didOpen(doc)
         emitDoc(doc)
         return doc

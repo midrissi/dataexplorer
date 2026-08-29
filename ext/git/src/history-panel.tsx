@@ -1,0 +1,163 @@
+import type { ViewPaneProps } from '@4d/ide-extension-api'
+import { Button, ScrollArea, Skeleton } from '@4d/ui'
+import { RefreshCw } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { getGitService, reportGitError } from './git-runtime'
+import type { GitCommitEntry } from './git-types'
+import { HistoryCommitRow } from './history-commit-row'
+import { HistoryDetailPane } from './history-detail-pane'
+import { layoutCommitGraph } from './history-graph'
+
+export function GitHistoryPanel(_props: ViewPaneProps) {
+  const service = getGitService()
+  const [commits, setCommits] = useState<GitCommitEntry[]>([])
+  const [selected, setSelected] = useState<string | null>(null)
+  const [files, setFiles] = useState<string[]>([])
+  const [busy, setBusy] = useState(false)
+  const [loaded, setLoaded] = useState(false)
+
+  const layout = useMemo(() => layoutCommitGraph(commits), [commits])
+
+  const load = async () => {
+    setBusy(true)
+    try {
+      const list = await service.listCommits(150)
+      setCommits(list)
+      setSelected((current) => {
+        if (current && list.some((commit) => commit.hash === current)) return current
+        return list[0]?.hash ?? null
+      })
+    } catch (error) {
+      reportGitError(error instanceof Error ? error.message : String(error))
+    } finally {
+      setBusy(false)
+      setLoaded(true)
+    }
+  }
+
+  useEffect(() => {
+    void load()
+    return service.subscribe(() => {
+      void load()
+    })
+  }, [service])
+
+  useEffect(() => {
+    if (!selected) {
+      setFiles([])
+      return
+    }
+    let cancelled = false
+    void service
+      .commitFiles(selected)
+      .then((next) => {
+        if (!cancelled) setFiles(next)
+      })
+      .catch(() => {
+        if (!cancelled) setFiles([])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [selected, service])
+
+  const selectedCommit = commits.find((commit) => commit.hash === selected) ?? null
+
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true)
+    try {
+      await fn()
+      await load()
+    } catch (error) {
+      reportGitError(error instanceof Error ? error.message : String(error))
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="flex h-full min-h-0">
+      <div className="flex min-w-0 flex-1 flex-col border-border border-r">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-border border-b bg-muted/10 px-2.5 py-1.5">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="font-semibold text-[10px] text-muted-foreground uppercase tracking-wider">
+              Commits
+            </span>
+            {loaded ? (
+              <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                {commits.length}
+              </span>
+            ) : null}
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-7 gap-1.5 px-2 text-[11px]"
+            disabled={busy}
+            aria-label="Refresh commit history"
+            onClick={() => void load()}
+          >
+            <RefreshCw className={busy ? 'size-3.5 animate-spin' : 'size-3.5'} aria-hidden />
+            Refresh
+          </Button>
+        </div>
+
+        <ScrollArea className="min-h-0 flex-1">
+          {!loaded ? (
+            <div className="space-y-2 p-3">
+              {Array.from({ length: 8 }, (_, i) => (
+                <Skeleton key={i} className="h-8 w-full rounded-md" />
+              ))}
+            </div>
+          ) : commits.length === 0 ? (
+            <p className="p-6 text-center text-[11px] text-muted-foreground">No commits yet</p>
+          ) : (
+            <div role="listbox" aria-label="Commit history">
+              {commits.map((commit) => (
+                <HistoryCommitRow
+                  key={commit.hash}
+                  commit={commit}
+                  selected={selected === commit.hash}
+                  layout={layout}
+                  onSelect={() => setSelected(commit.hash)}
+                />
+              ))}
+            </div>
+          )}
+        </ScrollArea>
+      </div>
+
+      <div className="flex w-[min(24rem,42%)] shrink-0 flex-col bg-background">
+        <HistoryDetailPane
+          commit={selectedCommit}
+          files={files}
+          busy={busy}
+          onCheckout={() => {
+            if (!selectedCommit) return
+            void run(() => service.checkout(selectedCommit.hash))
+          }}
+          onCherryPick={() => {
+            if (!selectedCommit) return
+            void run(() => service.cherryPick(selectedCommit.hash))
+          }}
+          onRevert={() => {
+            if (!selectedCommit) return
+            void run(() => service.revert(selectedCommit.hash))
+          }}
+          onCopySha={() => {
+            if (!selectedCommit) return
+            void navigator.clipboard.writeText(selectedCommit.hash)
+          }}
+          onOpenFile={(path) => {
+            if (!selectedCommit) return
+            void window.dispatchEvent(
+              new CustomEvent('ide-git-open-diff', {
+                detail: { path, kind: 'commit', commitHash: selectedCommit.hash },
+              })
+            )
+          }}
+        />
+      </div>
+    </div>
+  )
+}

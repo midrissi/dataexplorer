@@ -12,6 +12,7 @@ export async function reconcileOpenDocumentsWithDisk(options: {
 }): Promise<EditorDocument[]> {
   const changed: EditorDocument[] = []
   for (const doc of options.documentManager.listOpen()) {
+    if (doc.virtual) continue
     const onDisk = await options.exists(doc.uri.path)
     if (!onDisk && !doc.deletedFromDisk) {
       const updated = options.documentManager.markDeletedFromDisk(doc.uri)

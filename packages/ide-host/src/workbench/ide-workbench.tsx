@@ -54,6 +54,7 @@ export function IdeWorkbench({
   const closeTabsToLeft = useWorkbenchStore((s) => s.closeTabsToLeft)
   const closeTabsToRight = useWorkbenchStore((s) => s.closeTabsToRight)
   const closeAllTabs = useWorkbenchStore((s) => s.closeAllTabs)
+  const closeSavedTabs = useWorkbenchStore((s) => s.closeSavedTabs)
   const togglePinTab = useWorkbenchStore((s) => s.togglePinTab)
   const pinAllTabs = useWorkbenchStore((s) => s.pinAllTabs)
   const unpinAllTabs = useWorkbenchStore((s) => s.unpinAllTabs)
@@ -172,6 +173,26 @@ export function IdeWorkbench({
         when: () => activeTab !== null && tabs.length > 1,
       },
       {
+        id: 'workbench.closeSavedTabs',
+        title: t('workbench.closeSavedTabs'),
+        category: t('commands.editor'),
+        run: () => {
+          closeSavedTabs({
+            isDirty: (path) => {
+              const tab = tabs.find((entry) => entry.uri.path === path)
+              if (!tab) return false
+              return Boolean(getDocument?.(tab.uri)?.isDirty ?? tab.isDirty)
+            },
+          })
+        },
+        when: () =>
+          tabs.some((tab) => {
+            if (tab.isPinned) return false
+            const dirty = getDocument?.(tab.uri)?.isDirty ?? tab.isDirty
+            return !dirty
+          }),
+      },
+      {
         id: 'workbench.closeAllTabs',
         title: t('workbench.closeAllTabs'),
         category: t('commands.editor'),
@@ -262,6 +283,7 @@ export function IdeWorkbench({
       closeTabsToLeft,
       closeTabsToRight,
       closeAllTabs,
+      closeSavedTabs,
       togglePinTab,
       pinAllTabs,
       unpinAllTabs,
@@ -269,6 +291,7 @@ export function IdeWorkbench({
       toggleTheme,
       executeCommand,
       project,
+      getDocument,
     ]
   )
 

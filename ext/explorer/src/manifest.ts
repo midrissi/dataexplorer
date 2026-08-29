@@ -1,6 +1,7 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
 import readme from '../README.md?raw'
 import { FOURD_PROJECT_FILE_ICONS } from './fourd-file-icons'
+import { MEDIA_FILE_ICONS } from './media-file-icons'
 
 export const contributes: ExtensionManifest = {
   id: '4d.explorer',
@@ -14,6 +15,38 @@ export const contributes: ExtensionManifest = {
     views: {
       sidebar: [{ id: '4d.explorer', title: 'Explorer', icon: 'folder' }],
     },
+    editors: [
+      {
+        id: '4d.explorer.image',
+        label: 'Image Preview',
+        filenamePatterns: [
+          '**/*.png',
+          '**/*.jpg',
+          '**/*.jpeg',
+          '**/*.gif',
+          '**/*.webp',
+          '**/*.bmp',
+          '**/*.ico',
+          '**/*.svg',
+          '**/*.tif',
+          '**/*.tiff',
+          '**/*.avif',
+        ],
+        priority: 40,
+      },
+      {
+        id: '4d.explorer.pdf',
+        label: 'PDF Preview',
+        filenamePatterns: ['**/*.pdf'],
+        priority: 40,
+      },
+      {
+        id: '4d.explorer.csv',
+        label: 'CSV Preview',
+        filenamePatterns: ['**/*.csv', '**/*.tsv'],
+        priority: 40,
+      },
+    ],
     commands: [
       { id: '4d.explorer.refresh', title: 'Refresh Explorer', category: 'Explorer' },
       { id: '4d.explorer.openFile', title: 'Open File', category: 'Explorer' },
@@ -36,7 +69,7 @@ export const contributes: ExtensionManifest = {
       { id: '4d.explorer.openWith', title: 'Open With…', category: 'Explorer' },
     ],
     settings: [{ id: '4d.explorer', title: 'Explorer', order: 10 }],
-    fileIcons: FOURD_PROJECT_FILE_ICONS,
+    fileIcons: [...MEDIA_FILE_ICONS, ...FOURD_PROJECT_FILE_ICONS],
     configuration: {
       properties: {
         excludeGlobs: {

@@ -12,6 +12,8 @@ describe('inferLanguageId', () => {
     expect(inferLanguageId('/a/b.yml')).toBe('yaml')
     expect(inferLanguageId('/a/b.html')).toBe('html')
     expect(inferLanguageId('/a/b.css')).toBe('css')
+    expect(inferLanguageId('/a/b.csv')).toBe('csv')
+    expect(inferLanguageId('/a/b.tsv')).toBe('csv')
     expect(inferLanguageId('/a/b.sql')).toBe('sql')
     expect(inferLanguageId('/a/b.sh')).toBe('shell')
   })

@@ -2,7 +2,7 @@
 	"providers": {
 		"OpenAI": {
 			"baseURL": "https://api.openai.com/v1/",
-			"apiKey": "your-api-key-here"
+			"apiKey": "your-api-key-here-1"
 		}
 	}
 }

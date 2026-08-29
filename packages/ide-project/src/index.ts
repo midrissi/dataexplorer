@@ -23,6 +23,18 @@ export {
   inferLanguageId,
 } from './language-id'
 export {
+  fileExtLower,
+  isBinaryPreviewPath,
+  isImagePreviewPath,
+  isPdfPreviewPath,
+  isTextPreviewPath,
+} from './media-preview'
+export {
+  isLikelyBinaryPath,
+  looksLikeBinaryContent,
+  shouldTreatAsBinary,
+} from './binary-content'
+export {
   DEFAULT_EXCLUDE_GLOBS,
   isPathExcluded,
   matchGlob,

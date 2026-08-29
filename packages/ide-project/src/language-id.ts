@@ -9,6 +9,7 @@ export const BUILTIN_LANGUAGE_EXTENSIONS: Record<string, readonly string[]> = {
   cpp: ['.cpp', '.cc', '.cxx', '.hpp', '.hh', '.hxx'],
   csharp: ['.cs'],
   css: ['.css'],
+  csv: ['.csv', '.tsv'],
   dart: ['.dart'],
   dockerfile: ['.dockerfile'],
   fsharp: ['.fs', '.fsi', '.fsx', '.fsscript'],

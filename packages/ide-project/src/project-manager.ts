@@ -7,6 +7,7 @@ import type {
 } from '@4d/ide-extension-api'
 import { createUri } from '@4d/ide-extension-api'
 import { inferLanguageId } from './language-id'
+import { isBinaryPreviewPath } from './media-preview'
 import { isPathExcluded, normalizeExcludeGlobs } from './path-exclusion'
 
 const SOURCES_DIR = 'Sources'
@@ -159,14 +160,32 @@ export class DocumentManager {
     this.activeUri = uri
   }
 
-  async open(uri: Uri, options?: { languageId?: string }): Promise<EditorDocument> {
+  async open(
+    uri: Uri,
+    options?: { languageId?: string; content?: string }
+  ): Promise<EditorDocument> {
     const existing = this.documents.get(uri.path)
     if (existing) {
       if (options?.languageId) this.applyLanguageId(existing, options.languageId)
+      if (options?.content !== undefined && options.content !== existing.content) {
+        existing.content = options.content
+        existing.version += 1
+      }
+      if (options?.content !== undefined) existing.virtual = true
       return existing
     }
 
-    const content = await this.fs.readTextFile(uri.path)
+    let content: string
+    let virtual = false
+    if (options?.content !== undefined) {
+      content = options.content
+      virtual = true
+    } else if (isBinaryPreviewPath(uri.path)) {
+      // Binary media is previewed via file URL — do not decode as UTF-8.
+      content = ''
+    } else {
+      content = await this.fs.readTextFile(uri.path)
+    }
     const doc: EditorDocument = {
       uri,
       languageId:
@@ -176,6 +195,7 @@ export class DocumentManager {
       content,
       isDirty: false,
       version: 1,
+      virtual: virtual || undefined,
     }
     this.documents.set(uri.path, doc)
     return doc
@@ -184,13 +204,14 @@ export class DocumentManager {
   /** Restore unsaved buffer from a persisted session snapshot. */
   applySessionSnapshot(
     uri: Uri,
-    snapshot: { content: string; isDirty: boolean; version: number }
+    snapshot: { content: string; isDirty: boolean; version: number; virtual?: boolean }
   ): EditorDocument {
     const doc = this.documents.get(uri.path)
     if (!doc) throw new Error(`Document not open: ${uri.path}`)
     doc.content = snapshot.content
     doc.isDirty = snapshot.isDirty
     doc.version = snapshot.version
+    if (snapshot.virtual) doc.virtual = true
     return doc
   }
 
@@ -219,7 +240,7 @@ export class DocumentManager {
   /** Mark an open document as missing on disk (keep buffer; Save recreates). */
   markDeletedFromDisk(uri: Uri): EditorDocument | undefined {
     const doc = this.documents.get(uri.path)
-    if (!doc || doc.deletedFromDisk) return doc
+    if (!doc || doc.deletedFromDisk || doc.virtual) return doc
     doc.deletedFromDisk = true
     doc.isDirty = true
     doc.version += 1
@@ -232,6 +253,7 @@ export class DocumentManager {
     const prefix = `${normalized}/`
     const affected: EditorDocument[] = []
     for (const doc of this.documents.values()) {
+      if (doc.virtual) continue
       const path = doc.uri.path
       if (path !== normalized && !path.startsWith(prefix)) continue
       if (doc.deletedFromDisk) continue
@@ -254,6 +276,11 @@ export class DocumentManager {
   async save(uri: Uri): Promise<void> {
     const doc = this.documents.get(uri.path)
     if (!doc) throw new Error(`Document not open: ${uri.path}`)
+    if (doc.virtual || isBinaryPreviewPath(uri.path)) {
+      // Never write virtual buffers or binary preview placeholders to disk.
+      doc.isDirty = false
+      return
+    }
     await this.fs.writeTextFile(uri.path, doc.content)
     doc.isDirty = false
     doc.deletedFromDisk = false
@@ -261,11 +288,14 @@ export class DocumentManager {
 
   async saveAll(): Promise<void> {
     for (const doc of this.documents.values()) {
-      if (doc.isDirty || doc.deletedFromDisk) {
-        await this.fs.writeTextFile(doc.uri.path, doc.content)
+      if (!doc.isDirty && !doc.deletedFromDisk) continue
+      if (doc.virtual || isBinaryPreviewPath(doc.uri.path)) {
         doc.isDirty = false
-        doc.deletedFromDisk = false
+        continue
       }
+      await this.fs.writeTextFile(doc.uri.path, doc.content)
+      doc.isDirty = false
+      doc.deletedFromDisk = false
     }
   }
 

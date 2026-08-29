@@ -5,11 +5,14 @@ import {
   File,
   FileBox,
   FileCode,
+  FileSpreadsheet,
+  FileText,
   Filter,
   Folder,
   FolderTree,
   FunctionSquare,
   Globe,
+  Image,
   Kanban,
   LayoutTemplate,
   Lightbulb,
@@ -51,6 +54,9 @@ const EXPLORER_ICONS: Record<string, LucideIcon> = {
   'file-box': FileBox,
   kanban: Kanban,
   'sticky-note': StickyNote,
+  image: Image,
+  'file-text': FileText,
+  sheet: FileSpreadsheet,
 }
 
 export function resolveExplorerIconComponent(iconId: string): LucideIcon {

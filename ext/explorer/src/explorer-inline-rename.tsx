@@ -1,4 +1,4 @@
-import { Input } from '@4d/ui'
+import { Input, cn } from '@4d/ui'
 import { useEffect, useRef } from 'react'
 
 /** Name field that sits in the tree row label slot (same height as the text). */
@@ -6,6 +6,9 @@ export function ExplorerInlineNameInput({
   initialName,
   ariaLabel,
   selectStem = false,
+  /** When true, Enter/blur with the default name still submits (create flows). */
+  allowUnchanged = false,
+  className,
   onSubmit,
   onCancel,
 }: {
@@ -13,6 +16,8 @@ export function ExplorerInlineNameInput({
   ariaLabel: string
   /** Select basename without extension (rename files). */
   selectStem?: boolean
+  allowUnchanged?: boolean
+  className?: string
   onSubmit: (next: string) => void
   onCancel: () => void
 }) {
@@ -36,8 +41,15 @@ export function ExplorerInlineNameInput({
     if (doneRef.current) return
     doneRef.current = true
     const value = next?.trim() ?? ''
-    if (value && value !== initialName) onSubmit(value)
-    else onCancel()
+    if (!value) {
+      onCancel()
+      return
+    }
+    if (!allowUnchanged && value === initialName) {
+      onCancel()
+      return
+    }
+    onSubmit(value)
   }
 
   return (
@@ -46,7 +58,7 @@ export function ExplorerInlineNameInput({
       size="inline"
       defaultValue={initialName}
       aria-label={ariaLabel}
-      className="min-w-0 flex-1 text-xs leading-4"
+      className={cn('min-w-0 flex-1 text-xs leading-4', className)}
       onBlur={() => finish(ref.current?.value ?? null)}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
