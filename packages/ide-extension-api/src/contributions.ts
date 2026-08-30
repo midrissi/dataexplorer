@@ -90,6 +90,11 @@ export interface ExtensionContributes {
   /** Project-relative glob patterns mapped to explorer icons. */
   fileIcons?: FileIconContribution[]
   /**
+   * Virtual explorer folders shown at the project tree root (ghost when missing).
+   * Only active when the extension is enabled.
+   */
+  explorerFolders?: ExplorerFolderContribution[]
+  /**
    * Status bar slots this extension may publish.
    * Runtime text comes from `window.setStatusBarItem`; disabled extensions never activate so their items stay absent.
    */
@@ -208,4 +213,30 @@ export interface FileIconContribution {
   priority?: number
   /** Match files, directories, or both. @default 'file' */
   when?: 'file' | 'directory' | 'both'
+}
+
+/**
+ * Declares a top-level virtual explorer folder (4D project tree).
+ * Shown even when missing on disk (`exists: false` / ghost). Prefer this over
+ * hard-coding feature folders in the host when an extension owns the feature.
+ */
+export interface ExplorerFolderContribution {
+  /** Folder basename shown in the tree (also used for path claim checks). */
+  name: string
+  /**
+   * Path relative to `base` (e.g. `Project/Notes` under the package root).
+   */
+  path: string
+  /** Where `path` is rooted. @default 'package' */
+  base?: 'package' | 'sources'
+  /**
+   * Host or extension i18n key for the displayed label
+   * (e.g. `explorer.folder.notes`). Falls back to `name`.
+   */
+  labelKey?: string
+  /**
+   * Insert after this curated folder name (e.g. `WebFolder`).
+   * When omitted, appended after the last curated directory.
+   */
+  after?: string
 }

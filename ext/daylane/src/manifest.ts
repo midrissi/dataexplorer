@@ -91,10 +91,26 @@ export const contributes: ExtensionManifest = {
     },
     fileIcons: [
       {
+        pattern: '**/Notes',
+        icon: 'sticky-note',
+        color: 'text-sky-600 dark:text-sky-400',
+        priority: 30,
+        when: 'directory',
+      },
+      {
         pattern: '**/*.4dnotes',
         icon: 'kanban',
         color: 'text-sky-600 dark:text-sky-400',
         priority: 40,
+      },
+    ],
+    explorerFolders: [
+      {
+        name: 'Notes',
+        path: 'Project/Notes',
+        base: 'package',
+        labelKey: 'explorer.folder.notes',
+        after: 'WebFolder',
       },
     ],
     statusBar: [{ id: 'user.daylane', alignment: 'right', priority: 5 }],

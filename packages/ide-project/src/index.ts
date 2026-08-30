@@ -53,9 +53,15 @@ export {
   type DatabaseMethodSpec,
   databaseMethodLabelKey,
   defaultContentForPath,
+  PACKAGE_PROMOTE_IF_PRESENT,
   VIRTUAL_EXPLORER_ENTRIES,
   type VirtualExplorerEntry,
   type VirtualFileEntry,
   type VirtualFolderEntry,
 } from './virtual-explorer-config'
-export { buildVirtualExplorerTree } from './virtual-explorer-tree'
+export {
+  type BuildVirtualExplorerTreeOptions,
+  buildVirtualExplorerTree,
+  type ContributedVirtualFolder,
+  mergeVirtualExplorerEntries,
+} from './virtual-explorer-tree'

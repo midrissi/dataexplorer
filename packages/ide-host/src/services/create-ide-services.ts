@@ -5,6 +5,7 @@ import { documentHistoryManager } from '../lib/document-history'
 import { addRecentProject } from '../lib/ide-storage'
 import type { WorkbenchStore } from '../workbench/workbench-store'
 import { configurationStore } from './configuration-store'
+import { listContributedExplorerFolders } from './explorer-folder-registry'
 import { resolveConfiguredLanguageId } from './language-bindings'
 import { buildProjectActivationContext, createLspRegistry, type LspRegistry } from './lsp-registry'
 import type { NativeBridge } from './native-bridge'
@@ -24,6 +25,7 @@ export interface IdeServices {
 }
 
 export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): IdeServices {
+  const readFileBytes = bridge.readFileBytes
   const fsWithList = {
     readTextFile: (path: string) => bridge.readTextFile(path),
     writeTextFile: (path: string, content: string) => bridge.writeTextFile(path, content),
@@ -35,11 +37,11 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
     copy: (from: string, to: string) => bridge.copy(from, to),
     watch: (path: string, callback: (event: FileChangeEvent) => void) =>
       toDisposable(bridge.watch(path, callback)),
-    ...(bridge.readFileBytes
+    ...(readFileBytes
       ? {
           getFileSize: async (path: string) => {
-            const result = await bridge.readFileBytes?.(path, { maxBytes: 0 })
-            return result.totalSize
+            const { totalSize } = await readFileBytes(path, { maxBytes: 0 })
+            return totalSize
           },
         }
       : {}),
@@ -48,6 +50,7 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
   const projectManager = new ProjectManager({
     fs: fsWithList,
     getExcludeGlobs: () => configurationStore.get(EXPLORER_EXCLUDE_GLOBS_KEY),
+    getContributedExplorerFolders: () => listContributedExplorerFolders(store.getState().manifests),
   })
   const documentManager = new DocumentManager(fsWithList, {
     resolveLanguageId: resolveConfiguredLanguageId,

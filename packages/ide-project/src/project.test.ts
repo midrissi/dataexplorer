@@ -167,6 +167,43 @@ describe('virtual explorer tree', () => {
     expect(methods?.children?.map((child) => child.name)).toContain('dataInit.4dm')
   })
 
+  test('hides Notes when missing unless an extension contributes it', async () => {
+    const manager = new ProjectManager({
+      fs: mockFs({
+        exists: () => false,
+        listDir: async () => [],
+      }),
+    })
+    await manager.openProject('/repo/apps/base/Project/Cars.4DProject')
+    expect(manager.getTree().map((node) => node.name)).not.toContain('Notes')
+  })
+
+  test('shows contributed Notes as a ghost when missing on disk', async () => {
+    const manager = new ProjectManager({
+      fs: mockFs({
+        exists: () => false,
+        listDir: async () => [],
+      }),
+      getContributedExplorerFolders: () => [
+        {
+          kind: 'directory',
+          name: 'Notes',
+          path: 'Project/Notes',
+          base: 'package',
+          labelKey: 'explorer.folder.notes',
+          after: 'WebFolder',
+        },
+      ],
+    })
+    await manager.openProject('/repo/apps/base/Project/Cars.4DProject')
+    const names = manager.getTree().map((node) => node.name)
+    expect(names).toContain('Notes')
+    const notesIdx = names.indexOf('Notes')
+    const webIdx = names.indexOf('WebFolder')
+    expect(notesIdx).toBe(webIdx + 1)
+    expect(manager.getTree().find((node) => node.name === 'Notes')?.exists).toBe(false)
+  })
+
   test('hides excluded package-root directories from extras', async () => {
     const manager = new ProjectManager({
       fs: mockFs({
