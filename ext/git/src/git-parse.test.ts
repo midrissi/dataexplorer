@@ -11,6 +11,7 @@ import {
 describe('parsePorcelainV2', () => {
   it('parses branch and modified files', () => {
     const output = [
+      '# branch.oid abcdef0123456789abcdef0123456789abcdef01',
       '# branch.head main',
       '# branch.upstream origin/main',
       '# branch.ab +1 -2',
@@ -19,6 +20,7 @@ describe('parsePorcelainV2', () => {
       '? untracked.txt',
     ].join('\n')
     const parsed = parsePorcelainV2(output)
+    expect(parsed.headOid).toBe('abcdef0123456789abcdef0123456789abcdef01')
     expect(parsed.branch).toBe('main')
     expect(parsed.upstream).toBe('origin/main')
     expect(parsed.ahead).toBe(1)

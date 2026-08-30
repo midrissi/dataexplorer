@@ -26,6 +26,7 @@ import {
   matchCommitHash,
   revealCommitInHistory,
 } from './history-reveal'
+import { historyTipKey, sameCommitHashes } from './history-tip-key'
 import { HISTORY_PANEL_ID } from './manifest'
 import type { ScmCommitLink } from './scm-remote-url'
 import { useGitT } from './use-git-t'
@@ -188,9 +189,10 @@ function HistoryBrowser({
   const [busy, setBusy] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const listRef = useRef<HTMLDivElement>(null)
+  const commitsRef = useRef(commits)
+  commitsRef.current = commits
   const appliedRevealIdRef = useRef(0)
   const scrolledRevealIdRef = useRef(0)
-  const scrollBlockRef = useRef<'nearest' | 'center'>('nearest')
 
   const layout = useMemo(() => layoutCommitGraph(commits), [commits])
   const selectedIndex = useMemo(
@@ -199,40 +201,68 @@ function HistoryBrowser({
   )
   const revealRef = useRef(reveal)
   revealRef.current = reveal
+  const expandRevealIdRef = useRef(0)
+  const loadGenRef = useRef(0)
+
+  const selectCommit = useCallback((hash: string) => {
+    // User navigation cancels pending reveal scroll.
+    if (revealRef.current) scrolledRevealIdRef.current = revealRef.current.id
+    setSelected(hash)
+  }, [])
 
   const load = useCallback(async () => {
+    const gen = ++loadGenRef.current
     setBusy(true)
     try {
-      const list =
+      const pending = revealRef.current
+      const needsRevealSelect = Boolean(pending && appliedRevealIdRef.current !== pending.id)
+      let limit = 150
+      // Only expand the window while we still need to land on a reveal target.
+      if (needsRevealSelect && pending) {
+        const after = await service.countCommitsAfter(pending.hash)
+        if (after != null) limit = Math.min(Math.max(150, after + 1), 5000)
+      }
+      let list =
         mode === 'file' && path
-          ? await service.listCommitsForPath(path, 150)
-          : await service.listCommits(150)
-      setCommits(list)
-      setSelected((current) => {
-        const pending = revealRef.current
-        if (pending) {
-          const matched = matchCommitHash(list, pending.hash)
-          if (matched) {
-            appliedRevealIdRef.current = pending.id
-            scrolledRevealIdRef.current = 0
-            scrollBlockRef.current = 'center'
-            return matched
-          }
-        }
-        if (current && list.some((commit) => commit.hash === current)) return current
-        return list[0]?.hash ?? null
-      })
+          ? await service.listCommitsForPath(path, limit)
+          : await service.listCommits(limit)
+      if (needsRevealSelect && pending && !matchCommitHash(list, pending.hash)) {
+        const entry = await service.getCommit(pending.hash)
+        if (entry) list = [...list, entry]
+      }
+      if (gen !== loadGenRef.current) return
+      const matchedPending =
+        needsRevealSelect && pending ? matchCommitHash(list, pending.hash) : null
+      const unchanged = sameCommitHashes(commitsRef.current, list)
+      if (!unchanged) setCommits(list)
+      if (matchedPending && pending) {
+        appliedRevealIdRef.current = pending.id
+        scrolledRevealIdRef.current = 0
+        setSelected(matchedPending)
+      } else if (!unchanged) {
+        setSelected((current) => {
+          if (current && list.some((commit) => commit.hash === current)) return current
+          return list[0]?.hash ?? null
+        })
+      }
     } catch (error) {
+      if (gen !== loadGenRef.current) return
       reportGitError(error instanceof Error ? error.message : String(error))
     } finally {
-      setBusy(false)
-      setLoaded(true)
+      if (gen === loadGenRef.current) {
+        setBusy(false)
+        setLoaded(true)
+      }
     }
   }, [service, mode, path])
 
   useEffect(() => {
     void load()
+    let tip = historyTipKey(service.getStatus())
     return service.subscribe(() => {
+      const next = historyTipKey(service.getStatus())
+      if (next === tip) return
+      tip = next
       void load()
     })
   }, [service, load])
@@ -271,31 +301,36 @@ function HistoryBrowser({
     if (!reveal || !loaded) return
     if (reveal.id === appliedRevealIdRef.current) return
     const matched = matchCommitHash(commits, reveal.hash)
-    if (!matched) return
+    if (!matched) {
+      if (expandRevealIdRef.current !== reveal.id) {
+        expandRevealIdRef.current = reveal.id
+        void load()
+      }
+      return
+    }
     appliedRevealIdRef.current = reveal.id
     scrolledRevealIdRef.current = 0
-    scrollBlockRef.current = 'center'
     setSelected(matched)
-  }, [reveal, loaded, commits])
+  }, [reveal, loaded, commits, load])
 
   useEffect(() => {
-    if (!selected || !loaded) return
-    const revealId = reveal?.id ?? 0
+    if (!selected || !loaded || !reveal) return
+    const revealId = reveal.id
     const revealScroll =
       revealId > 0 &&
       appliedRevealIdRef.current === revealId &&
       scrolledRevealIdRef.current !== revealId
-    const block: ScrollLogicalPosition =
-      revealScroll || scrollBlockRef.current === 'center' ? 'center' : 'nearest'
-    scrollBlockRef.current = 'nearest'
+    if (!revealScroll) return
+    // Wait until selection matches reveal; do not consume scroll on transient races.
+    if (!matchCommitHash([{ hash: selected }], reveal.hash)) return
 
     const run = () => {
       const row = listRef.current?.querySelector<HTMLElement>(
         `[data-commit-hash="${CSS.escape(selected)}"]`
       )
       if (!row) return false
-      row.scrollIntoView({ block, behavior: block === 'center' ? 'smooth' : 'auto' })
-      if (revealScroll) scrolledRevealIdRef.current = revealId
+      row.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      scrolledRevealIdRef.current = revealId
       return true
     }
 
@@ -307,15 +342,15 @@ function HistoryBrowser({
       })
     })
     return () => cancelAnimationFrame(outer)
-  }, [selected, loaded, reveal?.id])
+  }, [selected, loaded, reveal])
 
   const moveSelection = useCallback(
     (nextIndex: number) => {
       const commit = commits[nextIndex]
       if (!commit) return
-      setSelected(commit.hash)
+      selectCommit(commit.hash)
     },
-    [commits]
+    [commits, selectCommit]
   )
 
   const openCommitDiff = useCallback((commitHash: string, filePath: string) => {
@@ -477,7 +512,7 @@ function HistoryBrowser({
                   selected={selected === commit.hash}
                   layout={layout}
                   onSelect={() => {
-                    setSelected(commit.hash)
+                    selectCommit(commit.hash)
                     listRef.current?.focus()
                   }}
                   onOpen={

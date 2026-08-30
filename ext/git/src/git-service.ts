@@ -148,6 +148,7 @@ export class GitService {
       const { staged, working, untracked, conflicts } = categorizeChanges(parsed.changes)
       this.setStatus({
         repoRoot: root,
+        headOid: parsed.headOid,
         branch: parsed.branch,
         upstream: parsed.upstream,
         ahead: parsed.ahead,
@@ -334,6 +335,32 @@ export class GitService {
       { allowFailure: true }
     )
     return parseCommitLog(text)
+  }
+
+  /**
+   * Commits reachable from HEAD after `hash` (exclusive).
+   * Used to size history loads when revealing an older commit.
+   */
+  async countCommitsAfter(hash: string): Promise<number | null> {
+    const trimmed = hash.trim()
+    if (!trimmed) return null
+    const result = await gitExec(this.runner, ['rev-list', '--count', `${trimmed}..HEAD`], {
+      allowFailure: true,
+    })
+    if (result.exitCode !== 0) return null
+    const n = Number(result.stdout.trim())
+    return Number.isFinite(n) ? n : null
+  }
+
+  async getCommit(hash: string): Promise<GitCommitEntry | null> {
+    const trimmed = hash.trim()
+    if (!trimmed) return null
+    const text = await gitText(
+      this.runner,
+      ['log', '-n', '1', `--pretty=format:${LOG_FORMAT}`, trimmed],
+      { allowFailure: true }
+    )
+    return parseCommitLog(text)[0] ?? null
   }
 
   async cherryPick(hash: string) {

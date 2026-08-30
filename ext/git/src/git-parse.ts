@@ -53,6 +53,7 @@ function splitFields(line: string, count: number): { fields: string[]; rest: str
  * Returns raw change rows (a path may appear twice if staged + worktree dirty).
  */
 export function parsePorcelainV2(output: string): {
+  headOid: string | null
   branch: string | null
   upstream: string | null
   ahead: number
@@ -60,6 +61,7 @@ export function parsePorcelainV2(output: string): {
   detached: boolean
   changes: GitChange[]
 } {
+  let headOid: string | null = null
   let branch: string | null = null
   let upstream: string | null = null
   let ahead = 0
@@ -71,6 +73,11 @@ export function parsePorcelainV2(output: string): {
     const line = raw.replace(/\r$/, '')
     if (!line) continue
 
+    if (line.startsWith('# branch.oid ')) {
+      const oid = line.slice('# branch.oid '.length).trim()
+      headOid = !oid || oid === '(initial)' ? null : oid
+      continue
+    }
     if (line.startsWith('# branch.head ')) {
       const head = line.slice('# branch.head '.length).trim()
       if (head === '(detached)') {
@@ -147,7 +154,7 @@ export function parsePorcelainV2(output: string): {
     }
   }
 
-  return { branch, upstream, ahead, behind, detached, changes }
+  return { headOid, branch, upstream, ahead, behind, detached, changes }
 }
 
 function pushXyChanges(
