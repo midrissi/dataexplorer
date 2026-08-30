@@ -4,11 +4,6 @@ export type {
   ConfigurationTarget,
 } from './configuration'
 export type {
-  AiApplyPatchOptions,
-  AiApplyPatchResult,
-  AiService,
-  AiToolDefinition,
-  CatalogSummary,
   ConfigurationService,
   DebugAdapterSession,
   DebugLaunchConfig,

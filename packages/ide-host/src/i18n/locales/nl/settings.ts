@@ -48,8 +48,6 @@ export const settings: Record<string, string> = {
   'settings.section.4d.git.description': 'Git',
   'settings.section.4d.structure': 'Structuur',
   'settings.section.4d.structure.description': 'Structuureditor',
-  'settings.section.4d.ai': 'AI-assistent',
-  'settings.section.4d.ai.description': 'AI-assistent',
   'settings.field.4d.lsp.tool4dPath': 'tool4d-pad',
   'settings.field.4d.lsp.tool4dPath.description':
     'Aangepast pad naar tool4d of tool4d.app (leeg laten voor automatische detectie)',
@@ -109,11 +107,6 @@ export const settings: Record<string, string> = {
     'Hoeveel Git CLI-activiteit naar het Uitvoer-paneel wordt geschreven',
   'settings.field.4d.structure.showFieldTypes': 'Veldtypen tonen',
   'settings.field.4d.structure.showFieldTypes.description': 'Toon veldtypen in de structuureditor',
-  'settings.field.4d.ai.enabled': 'Ingeschakeld',
-  'settings.field.4d.ai.enabled.description': 'Schakel de AI-assistentzijbalk in',
-  'settings.field.4d.ai.includeCatalogContext': 'Cataloguscontext opnemen',
-  'settings.field.4d.ai.includeCatalogContext.description':
-    'Neem standaard een catalogussamenvatting op in AI-prompts',
   'output.title': 'Uitvoer',
   'output.clear': 'Uitvoer wissen',
   'output.channelPlaceholder': 'Uitvoerkanaal',

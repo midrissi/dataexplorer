@@ -45,7 +45,6 @@ export interface ExtensionContext {
   process: ProcessService
   lsp: LspService
   debug: DebugService
-  ai: AiService
   configuration: ConfigurationService
   settings: SettingsService
   output: OutputService
@@ -428,35 +427,6 @@ export interface DebugService {
   stop(sessionId: string): Promise<void>
   sendRequest(sessionId: string, command: string, arguments_?: unknown): Promise<unknown>
   onEvent(sessionId: string, handler: (event: unknown) => void): Disposable
-}
-
-export interface CatalogSummary {
-  tables: Array<{ name: string; fields: string[] }>
-}
-
-export interface AiApplyPatchOptions {
-  uri: Uri
-  patch: string
-  preview?: boolean
-}
-
-export interface AiApplyPatchResult {
-  ok: boolean
-  error?: string
-}
-
-export interface AiToolDefinition {
-  name: string
-  description: string
-  parameters: Record<string, unknown>
-  execute: (args: Record<string, unknown>) => Promise<unknown>
-}
-
-export interface AiService {
-  registerTool(tool: AiToolDefinition): Disposable
-  chat(messages: Array<{ role: 'user' | 'assistant' | 'system'; content: string }>): Promise<string>
-  applyPatch(options: AiApplyPatchOptions): Promise<AiApplyPatchResult>
-  getCatalogSummary(): Promise<CatalogSummary | null>
 }
 
 export interface ConfigurationService {

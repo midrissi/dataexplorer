@@ -49,8 +49,6 @@ export const settings: Record<string, string> = {
   'settings.section.4d.git.description': 'Git',
   'settings.section.4d.structure': 'Struktur',
   'settings.section.4d.structure.description': 'Struktureditor',
-  'settings.section.4d.ai': 'KI-Assistent',
-  'settings.section.4d.ai.description': 'KI-Assistent',
   'settings.field.4d.lsp.tool4dPath': 'tool4d-Pfad',
   'settings.field.4d.lsp.tool4dPath.description':
     'Benutzerdefinierter Pfad zu tool4d oder tool4d.app (leer lassen für automatische Erkennung)',
@@ -110,11 +108,6 @@ export const settings: Record<string, string> = {
     'Wie viel Git-CLI-Aktivität ins Ausgabepanel geschrieben wird',
   'settings.field.4d.structure.showFieldTypes': 'Feldtypen anzeigen',
   'settings.field.4d.structure.showFieldTypes.description': 'Feldtypen im Struktureditor anzeigen',
-  'settings.field.4d.ai.enabled': 'Aktiviert',
-  'settings.field.4d.ai.enabled.description': 'KI-Assistent in der Seitenleiste aktivieren',
-  'settings.field.4d.ai.includeCatalogContext': 'Katalogkontext einbeziehen',
-  'settings.field.4d.ai.includeCatalogContext.description':
-    'Katalogzusammenfassung standardmäßig in KI-Prompts einbeziehen',
   'output.title': 'Ausgabe',
   'output.clear': 'Ausgabe löschen',
   'output.channelPlaceholder': 'Ausgabekanal',

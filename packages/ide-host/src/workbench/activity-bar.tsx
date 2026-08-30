@@ -1,4 +1,4 @@
-import { Bug, FolderTree, GitBranch, Sparkles } from 'lucide-react'
+import { Bug, FolderTree, GitBranch } from 'lucide-react'
 import { useIdeTranslation } from '../i18n/provider'
 import { resolveContributionLabel } from '../services/extension-i18n'
 import { ActivityBarItem } from './activity-bar-item'
@@ -8,13 +8,11 @@ import { useWorkbenchStore } from './workbench-store'
 const VIEW_ICONS: Record<string, typeof FolderTree> = {
   '4d.explorer': FolderTree,
   '4d.git': GitBranch,
-  '4d.ai': Sparkles,
   '4d.debug': Bug,
 }
 
 const SIDEBAR_TITLE_HOST_KEYS: Record<string, string> = {
   '4d.explorer': 'workbench.explorer',
-  '4d.ai': 'workbench.ai',
 }
 
 export function ActivityBar() {

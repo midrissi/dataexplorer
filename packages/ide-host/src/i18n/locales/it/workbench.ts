@@ -4,7 +4,6 @@ export const workbench: Record<string, string> = {
   'workbench.problems': 'Problemi',
   'workbench.debug': 'Debug',
   'workbench.gitHistory': 'Cronologia Git',
-  'workbench.ai': 'IA',
   'workbench.save': 'Salva',
   'workbench.saveAll': 'Salva tutto',
   'workbench.commandPalette': 'Tavolozza comandi',

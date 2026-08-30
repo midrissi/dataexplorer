@@ -56,7 +56,6 @@ fn main() {
             commands::dap_start,
             commands::dap_stop,
             commands::dap_send,
-            commands::ai_chat,
             process::run_process,
             open_project::take_opened_project_paths,
         ])

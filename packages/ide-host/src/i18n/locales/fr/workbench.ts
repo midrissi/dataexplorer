@@ -38,7 +38,6 @@ export const workbench: Record<string, string> = {
   'workbench.more': 'Plus',
   'workbench.openTabsMenu': 'Éditeurs ouverts',
   'workbench.splitEditorRight': 'Diviser l’éditeur à droite',
-  'workbench.ai': 'IA',
   'workbench.commandPalette': 'Palette de commandes',
   'workbench.searchPlaceholder': 'Rechercher des commandes…',
   'workbench.closeOtherTabs': 'Fermer les autres onglets',

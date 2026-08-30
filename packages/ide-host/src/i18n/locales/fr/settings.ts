@@ -50,8 +50,6 @@ export const settings: Record<string, string> = {
   'settings.section.4d.git.description': 'Git',
   'settings.section.4d.structure': 'Structure',
   'settings.section.4d.structure.description': 'Éditeur de structure',
-  'settings.section.4d.ai': 'Assistant IA',
-  'settings.section.4d.ai.description': 'Assistant IA',
   'settings.field.4d.lsp.tool4dPath': 'Chemin tool4d',
   'settings.field.4d.lsp.tool4dPath.description':
     'Chemin personnalisé vers tool4d ou tool4d.app (laisser vide pour la découverte automatique)',
@@ -118,11 +116,6 @@ export const settings: Record<string, string> = {
   'settings.field.4d.structure.showFieldTypes': 'Afficher les types de champs',
   'settings.field.4d.structure.showFieldTypes.description':
     'Afficher les types de champs dans l’éditeur de structure',
-  'settings.field.4d.ai.enabled': 'Activé',
-  'settings.field.4d.ai.enabled.description': 'Activer la barre latérale de l’assistant IA',
-  'settings.field.4d.ai.includeCatalogContext': 'Inclure le contexte du catalogue',
-  'settings.field.4d.ai.includeCatalogContext.description':
-    'Inclure un résumé du catalogue dans les invites IA par défaut',
   'output.title': 'Sortie',
   'output.clear': 'Effacer la sortie',
   'output.channelPlaceholder': 'Canal de sortie',

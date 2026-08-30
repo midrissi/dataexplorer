@@ -48,8 +48,6 @@ export const settings: Record<string, string> = {
   'settings.section.4d.git.description': 'Git',
   'settings.section.4d.structure': 'Structure',
   'settings.section.4d.structure.description': 'Structure Editor',
-  'settings.section.4d.ai': 'AI Assistant',
-  'settings.section.4d.ai.description': 'AI Assistant',
   'settings.field.4d.lsp.tool4dPath': 'tool4d Path',
   'settings.field.4d.lsp.tool4dPath.description':
     'Custom path to tool4d or tool4d.app (leave empty for auto-discovery)',
@@ -134,11 +132,6 @@ export const settings: Record<string, string> = {
   'settings.field.4d.structure.showFieldTypes': 'Show Field Types',
   'settings.field.4d.structure.showFieldTypes.description':
     'Show field types in the structure editor',
-  'settings.field.4d.ai.enabled': 'Enabled',
-  'settings.field.4d.ai.enabled.description': 'Enable the AI assistant sidebar',
-  'settings.field.4d.ai.includeCatalogContext': 'Include Catalog Context',
-  'settings.field.4d.ai.includeCatalogContext.description':
-    'Include catalog summary in AI prompts by default',
   'output.title': 'Output',
   'output.clear': 'Clear output',
   'output.channelPlaceholder': 'Output channel',
