@@ -96,8 +96,9 @@ export function parsePorcelainV2(output: string): {
     if (line.startsWith('#')) continue
 
     if (line.startsWith('? ')) {
+      const path = line.slice(2).replace(/\\/g, '/').replace(/\/+$/, '')
       changes.push({
-        path: line.slice(2),
+        path,
         status: 'untracked',
         index: null,
         worktree: '?',
@@ -340,6 +341,7 @@ export function languageFromPath(path: string): string {
     rs: 'rust',
     py: 'python',
     '4dm': '4d',
+    '4dnotes': 'json',
     xml: 'xml',
     yaml: 'yaml',
     yml: 'yaml',

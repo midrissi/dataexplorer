@@ -12,6 +12,7 @@ import { useNativeBridge } from '../providers/native-bridge-context'
 import { attachEditorNavigationTracking } from '../services/editor-navigation'
 import { BinaryFileNotice } from './binary-file-notice'
 import { LargeFileNotice } from './large-file-notice'
+import { TextEditorAddonsHost } from './text-editor-addons-host'
 import { useWorkbenchStore } from './workbench-store'
 
 type TextViewState = {
@@ -36,7 +37,6 @@ export function TextEditorPane({
   /** Size from a failed “open as text” probe when the document lacked tooLarge metadata. */
   const [probedTooLargeSize, setProbedTooLargeSize] = useState<number | null>(null)
   const [editor, setEditor] = useState<CodeEditorInstance | null>(null)
-  const addons = useWorkbenchStore((s) => s.textEditorAddons)
   const hasConflictMarkers = (textOverride ?? document.content).includes('<<<<<<<')
   const navDisposeRef = useRef<(() => void) | null>(null)
 
@@ -169,9 +169,7 @@ export function TextEditorPane({
           onMount={handleMount}
         />
       </div>
-      {[...addons.entries()].map(([id, Addon]) => (
-        <Addon key={id} document={document} onChange={handleChange} editor={editor} />
-      ))}
+      <TextEditorAddonsHost document={document} onChange={handleChange} editor={editor} />
     </div>
   )
 }

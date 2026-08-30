@@ -4,6 +4,7 @@ import {
   configurationStore,
   consumePendingEditorReveal,
   revealEditorPosition,
+  TextEditorAddonsHost,
 } from '@4d/ide-host'
 import { CodeEditor, type CodeEditorInstance, type EditorPrefs } from '@4d/ui/code-editor'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -30,6 +31,7 @@ export function MethodEditorPane({
 }: EditorPaneProps) {
   const [diagnostics, setDiagnostics] = useState<string[]>([])
   const [settingPrefs, setSettingPrefs] = useState(readMethodEditorPrefs)
+  const [editor, setEditor] = useState<CodeEditorInstance | null>(null)
   const editorRef = useRef<CodeEditorInstance | null>(null)
   const navDisposeRef = useRef<(() => void) | null>(null)
   const savedRef = useRef(viewState as MethodEditorViewState | undefined)
@@ -62,9 +64,9 @@ export function MethodEditorPane({
         column: number
       }
       if (detail.path !== document.uri.path) return
-      const editor = editorRef.current
-      if (!editor) return
-      revealEditorPosition(editor, detail.line, detail.column)
+      const instance = editorRef.current
+      if (!instance) return
+      revealEditorPosition(instance, detail.line, detail.column)
     }
     window.addEventListener('ide-reveal-position', handler)
     return () => window.removeEventListener('ide-reveal-position', handler)
@@ -83,19 +85,20 @@ export function MethodEditorPane({
   )
 
   const handleMount = useCallback(
-    (editor: CodeEditorInstance) => {
-      editorRef.current = editor
-      editor.updateOptions({ 'semanticHighlighting.enabled': true })
+    (instance: CodeEditorInstance) => {
+      editorRef.current = instance
+      setEditor(instance)
+      instance.updateOptions({ 'semanticHighlighting.enabled': true })
       const saved = savedRef.current?.monaco
-      if (saved) editor.restoreViewState(saved)
-      editor.onDidChangeCursorSelection(() => schedulePersist(editor))
-      editor.onDidScrollChange(() => schedulePersist(editor))
+      if (saved) instance.restoreViewState(saved)
+      instance.onDidChangeCursorSelection(() => schedulePersist(instance))
+      instance.onDidScrollChange(() => schedulePersist(instance))
       navDisposeRef.current?.()
-      navDisposeRef.current = attachEditorNavigationTracking(editor, document.uri.path)
+      navDisposeRef.current = attachEditorNavigationTracking(instance, document.uri.path)
       const pending = consumePendingEditorReveal(document.uri.path)
       if (pending) {
         requestAnimationFrame(() => {
-          revealEditorPosition(editor, pending.line, pending.column)
+          revealEditorPosition(instance, pending.line, pending.column)
         })
       }
     },
@@ -108,6 +111,7 @@ export function MethodEditorPane({
       navDisposeRef.current?.()
       navDisposeRef.current = null
       editorRef.current = null
+      setEditor(null)
     },
     []
   )
@@ -163,6 +167,7 @@ export function MethodEditorPane({
             className="h-full rounded-none border-0"
           />
         </div>
+        <TextEditorAddonsHost document={document} onChange={handleChange} editor={editor} />
       </div>
     </div>
   )

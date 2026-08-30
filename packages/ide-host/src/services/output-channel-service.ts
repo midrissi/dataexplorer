@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { useWorkbenchStore } from '../workbench/workbench-store'
 
 const MAX_LINES = 8_000
+const SELECTION_STORAGE_KEY = '4d-ide:output-selected-channels'
 
 export type OutputLineKind = 'info' | 'event' | 'out' | 'in' | 'raw' | 'error' | 'warn'
 
@@ -55,6 +56,26 @@ function inferKind(text: string): OutputLineKind {
   return 'info'
 }
 
+function loadPersistedSelection(): string[] | null {
+  try {
+    const raw = localStorage.getItem(SELECTION_STORAGE_KEY)
+    if (raw == null) return null
+    const parsed = JSON.parse(raw) as unknown
+    if (!Array.isArray(parsed)) return null
+    return parsed.filter((id): id is string => typeof id === 'string' && id.length > 0)
+  } catch {
+    return null
+  }
+}
+
+function persistSelection(ids: readonly string[]): void {
+  try {
+    localStorage.setItem(SELECTION_STORAGE_KEY, JSON.stringify([...ids]))
+  } catch {
+    /* private browsing / quota */
+  }
+}
+
 class OutputChannelService {
   private channels = new Map<string, ChannelRecord>()
   private channelApis = new Map<string, OutputChannelApi>()
@@ -62,6 +83,11 @@ class OutputChannelService {
   private revision = 0
   /** Channels whose lines are shown in the Output panel (multi-select). */
   private selectedChannelIds = new Set<string>()
+  /**
+   * Last persisted selection (null = never saved → default to first channel).
+   * Used when channels are created after refresh so Git isn’t overwritten by LSP.
+   */
+  private preferredSelectedIds: string[] | null = loadPersistedSelection()
 
   subscribe = (listener: OutputListener): (() => void) => {
     this.listeners.add(listener)
@@ -73,6 +99,15 @@ class OutputChannelService {
   private bump(): void {
     this.revision += 1
     for (const listener of this.listeners) listener()
+  }
+
+  private commitSelection(next: Set<string>, options?: { persist?: boolean }): void {
+    this.selectedChannelIds = next
+    if (options?.persist !== false) {
+      this.preferredSelectedIds = [...next]
+      persistSelection(this.preferredSelectedIds)
+    }
+    this.bump()
   }
 
   getChannels(): ReadonlyMap<string, ChannelRecord> {
@@ -90,8 +125,7 @@ class OutputChannelService {
 
   setActiveChannel(id: string): void {
     if (!this.channels.has(id)) return
-    this.selectedChannelIds = new Set([id])
-    this.bump()
+    this.commitSelection(new Set([id]))
   }
 
   toggleChannelSelection(id: string): void {
@@ -99,8 +133,7 @@ class OutputChannelService {
     const next = new Set(this.selectedChannelIds)
     if (next.has(id)) next.delete(id)
     else next.add(id)
-    this.selectedChannelIds = next
-    this.bump()
+    this.commitSelection(next)
   }
 
   setChannelSelected(id: string, selected: boolean): void {
@@ -108,8 +141,7 @@ class OutputChannelService {
     const next = new Set(this.selectedChannelIds)
     if (selected) next.add(id)
     else next.delete(id)
-    this.selectedChannelIds = next
-    this.bump()
+    this.commitSelection(next)
   }
 
   createChannel(name: string, id = slugify(name)): OutputChannelApi {
@@ -118,9 +150,7 @@ class OutputChannelService {
 
     if (!this.channels.has(id)) {
       this.channels.set(id, { name, lines: [] })
-      if (this.selectedChannelIds.size === 0) {
-        this.selectedChannelIds.add(id)
-      }
+      this.applyPreferredSelectionForNewChannel(id)
     }
 
     const api: OutputChannelApi = {
@@ -133,6 +163,24 @@ class OutputChannelService {
     this.channelApis.set(id, api)
     this.bump()
     return api
+  }
+
+  /**
+   * Restore multi-select across reload: only auto-pick the first channel when
+   * the user has never saved a preference. Otherwise wait for preferred ids.
+   */
+  private applyPreferredSelectionForNewChannel(id: string): void {
+    const preferred = this.preferredSelectedIds
+    if (preferred == null) {
+      // No saved preference yet — pick the first channel created.
+      if (this.selectedChannelIds.size === 0) {
+        this.selectedChannelIds.add(id)
+      }
+      return
+    }
+    if (preferred.includes(id)) {
+      this.selectedChannelIds.add(id)
+    }
   }
 
   getChannel(id: string): OutputChannelApi | undefined {
@@ -210,8 +258,12 @@ class OutputChannelService {
 
   private show(channelId: string): void {
     if (!this.channels.has(channelId)) return
-    this.selectedChannelIds.add(channelId)
+    const next = new Set(this.selectedChannelIds)
+    next.add(channelId)
+    this.selectedChannelIds = next
     useWorkbenchStore.getState().setActivePanel('workbench.output')
+    // Do not persist — programmatic show() (LSP start, verbose git) must not
+    // overwrite the user’s saved Output channel selection across refresh.
     this.bump()
   }
 }

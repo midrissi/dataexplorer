@@ -17,7 +17,7 @@ export async function openGitMerge(
   const payload = await service.getMergePayload(path)
   const safe = path.replace(/[\\/]/g, '__')
   const uriPath = `${root}/.git/4d-ide-merges/${safe}.json`
-  await ctx.window.openEditor(createUri(uriPath), {
+  await ctx.window.reopenEditor(createUri(uriPath), {
     editorId: MERGE_EDITOR_ID,
     languageId: 'json',
     content: JSON.stringify(payload),

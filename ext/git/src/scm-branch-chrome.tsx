@@ -18,9 +18,13 @@ import {
   FilePlus2,
   GitBranch,
   History,
+  List,
+  ListTree,
   MoreHorizontal,
   RefreshCw,
 } from 'lucide-react'
+import type { ScmTreeExpandState } from './scm-tree'
+import { ScmTreeExpandToggle } from './scm-tree-expand-toggle'
 import { useGitT } from './use-git-t'
 
 export function ScmBranchHeader({
@@ -28,8 +32,12 @@ export function ScmBranchHeader({
   ahead,
   behind,
   busy,
+  viewAsTree,
+  treeExpandState,
   onRefresh,
   onToggleBranches,
+  onToggleViewMode,
+  onToggleTreeExpand,
   onFetch,
   onPull,
   onPush,
@@ -43,8 +51,13 @@ export function ScmBranchHeader({
   ahead: number
   behind: number
   busy: boolean
+  viewAsTree: boolean
+  /** When set (tree mode with folders), shows global expand/collapse-all. */
+  treeExpandState?: ScmTreeExpandState | null
   onRefresh: () => void
   onToggleBranches: () => void
+  onToggleViewMode: () => void
+  onToggleTreeExpand?: () => void
   onFetch: () => void
   onPull: () => void
   onPush: () => void
@@ -109,6 +122,27 @@ export function ScmBranchHeader({
         variant="ghost"
         size="icon"
         className="size-7"
+        title={viewAsTree ? t('ui.viewAsList') : t('ui.viewAsTree')}
+        aria-label={viewAsTree ? t('ui.viewAsList') : t('ui.viewAsTree')}
+        aria-pressed={viewAsTree}
+        onClick={onToggleViewMode}
+      >
+        {viewAsTree ? (
+          <List className="size-3.5" aria-hidden />
+        ) : (
+          <ListTree className="size-3.5" aria-hidden />
+        )}
+      </Button>
+
+      {viewAsTree && treeExpandState != null && onToggleTreeExpand ? (
+        <ScmTreeExpandToggle state={treeExpandState} onToggle={onToggleTreeExpand} />
+      ) : null}
+
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="size-7"
         disabled={busy}
         title={t('ui.refresh')}
         aria-label={t('ui.refreshScm')}
@@ -131,6 +165,25 @@ export function ScmBranchHeader({
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">
+          <DropdownMenuItem onClick={onToggleViewMode}>
+            {viewAsTree ? (
+              <>
+                <List className="size-3.5" aria-hidden /> {t('ui.viewAsList')}
+              </>
+            ) : (
+              <>
+                <ListTree className="size-3.5" aria-hidden /> {t('ui.viewAsTree')}
+              </>
+            )}
+          </DropdownMenuItem>
+          {viewAsTree && treeExpandState != null && onToggleTreeExpand ? (
+            <DropdownMenuItem onClick={onToggleTreeExpand}>
+              {treeExpandState === 'collapsed'
+                ? t('ui.expandAllFolders')
+                : t('ui.collapseAllFolders')}
+            </DropdownMenuItem>
+          ) : null}
+          <DropdownMenuSeparator />
           <DropdownMenuItem onClick={onFetch}>
             <CloudDownload className="size-3.5" aria-hidden /> {t('ui.fetch')}
           </DropdownMenuItem>

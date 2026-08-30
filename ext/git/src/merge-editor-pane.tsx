@@ -6,7 +6,7 @@ import {
   useWorkbenchStore,
 } from '@4d/ide-host'
 import type { CodeEditorInstance } from '@4d/ui/code-editor'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { reportGitError, tryGetGitService } from './git-runtime'
 import type { GitMergePayload } from './git-types'
 import { MergeEditorToolbar } from './merge-editor-toolbar'
@@ -23,7 +23,7 @@ function resolveAbsolutePath(repoRelative: string): string | null {
   return `${root.replace(/\\/g, '/').replace(/\/+$/, '')}/${rel}`
 }
 
-export function GitMergeEditorPane({ document }: EditorPaneProps) {
+export function GitMergeEditorPane({ document, onChange }: EditorPaneProps) {
   const t = useGitT()
   const payload = useMemo(() => {
     try {
@@ -43,6 +43,8 @@ export function GitMergeEditorPane({ document }: EditorPaneProps) {
   const [incomingEditor, setIncomingEditor] = useState<CodeEditorInstance | null>(null)
   const [currentEditor, setCurrentEditor] = useState<CodeEditorInstance | null>(null)
   const [resultEditor, setResultEditor] = useState<CodeEditorInstance | null>(null)
+  const contentRef = useRef(document.content)
+  contentRef.current = document.content
 
   useMergeScrollSync(incomingEditor, currentEditor, resultEditor)
 
@@ -61,6 +63,49 @@ export function GitMergeEditorPane({ document }: EditorPaneProps) {
       cancelled = true
     }
   }, [absolutePath, bridge])
+
+  // Refresh conflict sides when the worktree / index changes.
+  useEffect(() => {
+    if (!payload) return
+    const service = tryGetGitService()
+    if (!service) return
+
+    let cancelled = false
+    const path = payload.path
+    const watchDir = absolutePath?.replace(/\/[^/]+$/, '') || null
+
+    const refresh = async () => {
+      try {
+        const next = await service.getMergePayload(path)
+        if (cancelled) return
+        const serialized = JSON.stringify(next)
+        if (serialized !== contentRef.current) onChange(serialized)
+      } catch {
+        /* ignore transient git errors while refreshing */
+      }
+    }
+
+    const unsub = service.subscribe(() => {
+      void refresh()
+    })
+
+    const unwatch =
+      watchDir && bridge?.watch
+        ? bridge.watch(watchDir, (event) => {
+            if (!absolutePath) return
+            const changed = event.path.replace(/\\/g, '/')
+            if (changed === absolutePath || changed.startsWith(`${absolutePath}/`)) {
+              void refresh()
+            }
+          })
+        : undefined
+
+    return () => {
+      cancelled = true
+      unsub()
+      unwatch?.()
+    }
+  }, [payload?.path, absolutePath, bridge, onChange, payload])
 
   const complete = useCallback(async () => {
     if (!payload) return

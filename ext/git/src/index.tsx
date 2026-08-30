@@ -1,5 +1,6 @@
 import { type ExtensionContext, toDisposable, uriToPath } from '@4d/ide-extension-api'
-import { configurationStore, useWorkbenchStore } from '@4d/ide-host'
+import { configurationStore, translateExtensionMessage, useWorkbenchStore } from '@4d/ide-host'
+import { GitBlameInlineAddon } from './blame-inline-addon'
 import { GitConflictInlineAddon } from './conflict-inline-addon'
 import { GitDiffEditorPane } from './diff-editor-pane'
 import { createGitFileDecorationProvider } from './git-file-decorations'
@@ -76,9 +77,12 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   ctx.window.registerEditorProvider(DIFF_EDITOR_ID, GitDiffEditorPane)
   ctx.window.registerEditorProvider(MERGE_EDITOR_ID, GitMergeEditorPane)
   useWorkbenchStore.getState().registerTextEditorAddon('4d.git.conflicts', GitConflictInlineAddon)
+  useWorkbenchStore.getState().registerTextEditorAddon('4d.git.blame', GitBlameInlineAddon)
   ctx.subscriptions.push(
     toDisposable(() => {
-      useWorkbenchStore.getState().unregisterTextEditorAddon('4d.git.conflicts')
+      const store = useWorkbenchStore.getState()
+      store.unregisterTextEditorAddon('4d.git.conflicts')
+      store.unregisterTextEditorAddon('4d.git.blame')
     })
   )
 
@@ -279,28 +283,13 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
       await withBusy(() => service.commit(message.trim(), { amend: true }))
     }
   })
-  ctx.commands.registerCommand('4d.git.blame', async (path?: unknown) => {
-    const target = resolvePathArg(ctx, path)
-    if (!target) {
-      ctx.window.showErrorMessage('No file for blame')
-      return
-    }
-    try {
-      const relative = toRepoRelative(service, target)
-      const lines = await service.blame(relative)
-      const channel = ctx.output.createOutputChannel('Git Blame')
-      channel.clear()
-      channel.appendLine(`Blame: ${relative}`)
-      for (const line of lines.slice(0, 500)) {
-        channel.appendLine(
-          `${line.hash.slice(0, 7)} ${line.author.padEnd(16)} ${line.summary.slice(0, 40)}`
-        )
-      }
-      if (lines.length > 500) channel.appendLine(`… ${lines.length - 500} more lines`)
-      channel.show()
-    } catch (error) {
-      reportGitError(error instanceof Error ? error.message : String(error))
-    }
+  ctx.commands.registerCommand('4d.git.blame', async () => {
+    const key = `${EXT_ID}.blameEditorDecoration`
+    const next = configurationStore.get<boolean>(key) !== true
+    await configurationStore.update(key, next)
+    ctx.window.showInformationMessage(
+      translateExtensionMessage(EXT_ID, next ? 'ui.blameEnabled' : 'ui.blameDisabled')
+    )
   })
 
   if (ctx.workspace.getProject()) {

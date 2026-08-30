@@ -1,14 +1,16 @@
 import { Button } from '@4d/ui'
-import { Cherry, RotateCcw, Undo2 } from 'lucide-react'
+import { Cherry, FileDiff, RotateCcw, Undo2 } from 'lucide-react'
 import { useGitT } from './use-git-t'
 
 export function HistoryDetailActions({
   busy,
+  onOpenChanges,
   onCheckout,
   onCherryPick,
   onRevert,
 }: {
   busy: boolean
+  onOpenChanges?: () => void
   onCheckout: () => void
   onCherryPick: () => void
   onRevert: () => void
@@ -16,6 +18,18 @@ export function HistoryDetailActions({
   const t = useGitT()
   return (
     <div className="flex flex-wrap gap-1.5">
+      {onOpenChanges ? (
+        <Button
+          type="button"
+          size="sm"
+          className="h-7 gap-1.5 px-2.5 text-[11px]"
+          disabled={busy}
+          onClick={onOpenChanges}
+        >
+          <FileDiff className="size-3.5" aria-hidden />
+          {t('ui.openChanges')}
+        </Button>
+      ) : null}
       <Button
         type="button"
         size="sm"

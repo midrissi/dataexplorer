@@ -32,7 +32,7 @@ export async function openGitDiff(
     : await service.getDiffPayload(path, kind, commitHash)
   const safe = path.replace(/[\\/]/g, '__')
   const uriPath = `${root}/.git/4d-ide-diffs/${options?.compareConflict ? 'conflict' : kind}-${safe}.json`
-  await ctx.window.openEditor(createUri(uriPath), {
+  await ctx.window.reopenEditor(createUri(uriPath), {
     editorId: DIFF_EDITOR_ID,
     languageId: 'json',
     content: JSON.stringify(payload),

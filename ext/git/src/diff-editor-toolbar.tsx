@@ -7,6 +7,7 @@ export function DiffEditorToolbar({
   subtitle,
   canOpenFile,
   hideUnchanged,
+  mediaMode = false,
   onOpenFile,
   onPreviousChange,
   onNextChange,
@@ -16,6 +17,8 @@ export function DiffEditorToolbar({
   subtitle: string
   canOpenFile: boolean
   hideUnchanged: boolean
+  /** Image/PDF side-by-side: hide text-diff navigation controls. */
+  mediaMode?: boolean
   onOpenFile: () => void
   onPreviousChange: () => void
   onNextChange: () => void
@@ -29,23 +32,27 @@ export function DiffEditorToolbar({
       </div>
 
       <div className="flex shrink-0 items-center gap-0.5">
-        <ToolbarIconButton label="Previous change" onClick={onPreviousChange}>
-          <ChevronUp className="size-3.5" aria-hidden />
-        </ToolbarIconButton>
-        <ToolbarIconButton label="Next change" onClick={onNextChange}>
-          <ChevronDown className="size-3.5" aria-hidden />
-        </ToolbarIconButton>
-        <ToolbarIconButton
-          label={hideUnchanged ? 'Show unchanged regions' : 'Collapse unchanged regions'}
-          pressed={hideUnchanged}
-          onClick={onToggleCollapse}
-        >
-          {hideUnchanged ? (
-            <UnfoldVertical className="size-3.5" aria-hidden />
-          ) : (
-            <FoldVertical className="size-3.5" aria-hidden />
-          )}
-        </ToolbarIconButton>
+        {!mediaMode ? (
+          <>
+            <ToolbarIconButton label="Previous change" onClick={onPreviousChange}>
+              <ChevronUp className="size-3.5" aria-hidden />
+            </ToolbarIconButton>
+            <ToolbarIconButton label="Next change" onClick={onNextChange}>
+              <ChevronDown className="size-3.5" aria-hidden />
+            </ToolbarIconButton>
+            <ToolbarIconButton
+              label={hideUnchanged ? 'Show unchanged regions' : 'Collapse unchanged regions'}
+              pressed={hideUnchanged}
+              onClick={onToggleCollapse}
+            >
+              {hideUnchanged ? (
+                <UnfoldVertical className="size-3.5" aria-hidden />
+              ) : (
+                <FoldVertical className="size-3.5" aria-hidden />
+              )}
+            </ToolbarIconButton>
+          </>
+        ) : null}
         <ToolbarIconButton label="Open file" disabled={!canOpenFile} onClick={onOpenFile}>
           <FileInput className="size-3.5" aria-hidden />
         </ToolbarIconButton>
