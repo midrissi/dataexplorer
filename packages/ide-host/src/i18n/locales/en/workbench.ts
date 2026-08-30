@@ -38,6 +38,7 @@ export const workbench: Record<string, string> = {
   'workbench.automaticEditor': 'Automatic',
   'workbench.revealInExplorer': 'Reveal in Explorer',
   'workbench.togglePanel': 'Toggle Panel',
+  'workbench.closePanel': 'Close Panel',
   'workbench.toggleTheme': 'Toggle Light/Dark Mode',
   'workbench.reload': 'Reload IDE',
   'workbench.previousTab': 'Previous Tab',

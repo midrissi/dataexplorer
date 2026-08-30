@@ -62,6 +62,46 @@ export function createTauriBridge(): NativeBridge & {
     pickDirectory: () => invoke<string | null>('pick_directory'),
     pickTool4dFile: () => invoke<string | null>('pick_tool4d_file'),
     validateTool4dPath: (path) => invoke<boolean>('validate_tool4d_path', { path }),
+    subscribeNativeFileDrop: (handler) => {
+      let cancelled = false
+      let unlisten: (() => void) | undefined
+      void (async () => {
+        try {
+          const { getCurrentWebview } = await import('@tauri-apps/api/webview')
+          const { getCurrentWindow } = await import('@tauri-apps/api/window')
+          const webview = getCurrentWebview()
+          const scaleFactor = await getCurrentWindow().scaleFactor()
+          const toCss = (physical: { x: number; y: number }) => ({
+            x: physical.x / scaleFactor,
+            y: physical.y / scaleFactor,
+          })
+          unlisten = await webview.onDragDropEvent((event) => {
+            if (cancelled) return
+            const payload = event.payload
+            if (payload.type === 'leave') {
+              handler({ type: 'leave' })
+              return
+            }
+            const { x, y } = toCss(payload.position)
+            if (payload.type === 'enter') {
+              handler({ type: 'enter', paths: payload.paths, x, y })
+              return
+            }
+            if (payload.type === 'over') {
+              handler({ type: 'over', x, y })
+              return
+            }
+            handler({ type: 'drop', paths: payload.paths, x, y })
+          })
+        } catch {
+          // Webview may not support native drag-drop.
+        }
+      })()
+      return () => {
+        cancelled = true
+        unlisten?.()
+      }
+    },
     readTextFile: (path) => fs.readTextFile(path),
     writeTextFile: (path, content) => fs.writeTextFile(path, content),
     getFileUrl: async (path) => {
@@ -222,6 +262,7 @@ function createWebFallbackBridge(fs: FsAdapter): NativeBridge & {
     pickDirectory: async () => null,
     pickTool4dFile: async () => null,
     validateTool4dPath: async (path) => path.trim().length === 0,
+    subscribeNativeFileDrop: () => () => {},
     readTextFile: (path) => fs.readTextFile(path),
     writeTextFile: (path, content) => fs.writeTextFile(path, content),
     getFileUrl: async (path) => {

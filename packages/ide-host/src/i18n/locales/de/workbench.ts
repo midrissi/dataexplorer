@@ -11,6 +11,7 @@ export const workbench: Record<string, string> = {
     '{count} Editoren enthalten ungespeicherte Änderungen. Ohne Speichern schließen?',
   'workbench.closeDirtyTabConfirm': 'Ohne Speichern schließen',
   'workbench.cancel': 'Abbrechen',
+  'workbench.closePanel': 'Bereich schließen',
   'workbench.navigateBack': 'Zurück',
   'workbench.navigateForward': 'Vorwärts',
   'workbench.undo': 'Rückgängig',

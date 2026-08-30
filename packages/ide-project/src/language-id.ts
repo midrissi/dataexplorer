@@ -12,6 +12,7 @@ export const BUILTIN_LANGUAGE_EXTENSIONS: Record<string, readonly string[]> = {
   csv: ['.csv', '.tsv'],
   dart: ['.dart'],
   dockerfile: ['.dockerfile'],
+  dotenv: ['.env'],
   fsharp: ['.fs', '.fsi', '.fsx', '.fsscript'],
   go: ['.go'],
   graphql: ['.graphql', '.gql'],
@@ -64,11 +65,16 @@ const KNOWN_BASENAME_LANGUAGE: Record<string, string> = {
   containerfile: 'dockerfile',
 }
 
+function isDotenvBasename(base: string): boolean {
+  return base === '.env' || base.startsWith('.env.') || base.endsWith('.env')
+}
+
 export function inferLanguageId(filePath: string): string {
   const lower = filePath.toLowerCase().replace(/\\/g, '/')
   const base = lower.slice(lower.lastIndexOf('/') + 1)
 
   if (KNOWN_BASENAME_LANGUAGE[base]) return KNOWN_BASENAME_LANGUAGE[base]
+  if (isDotenvBasename(base)) return 'dotenv'
 
   // Prefer longest extension match (e.g. .d.ts → typescript if mapped; else .ts)
   let bestExt = ''

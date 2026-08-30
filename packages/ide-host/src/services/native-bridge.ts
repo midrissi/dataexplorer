@@ -8,12 +8,24 @@ import type {
   LspStartOptions,
 } from '@4d/ide-extension-api'
 
+/** Cursor position is in CSS pixels relative to the webview viewport. */
+export type NativeFileDropEvent =
+  | { type: 'enter'; paths: string[]; x: number; y: number }
+  | { type: 'over'; x: number; y: number }
+  | { type: 'drop'; paths: string[]; x: number; y: number }
+  | { type: 'leave' }
+
 export interface NativeBridge {
   pickProjectFile(): Promise<string | null>
   /** Open a folder picker (desktop). Used for unpacked extension development. */
   pickDirectory(): Promise<string | null>
   pickTool4dFile(): Promise<string | null>
   validateTool4dPath(path: string): Promise<boolean>
+  /**
+   * Desktop: listen for OS file/folder drops (absolute paths + cursor position in CSS px).
+   * HTML5 drag events are suppressed while Tauri handles native drops.
+   */
+  subscribeNativeFileDrop?(handler: (event: NativeFileDropEvent) => void): () => void
   readTextFile(path: string): Promise<string>
   writeTextFile(path: string, content: string): Promise<void>
   /** Local file → WebView URL (`convertFileSrc`). Null when not supported. */

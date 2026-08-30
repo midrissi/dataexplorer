@@ -79,10 +79,13 @@ pub async fn pick_tool4d_file(app: tauri::AppHandle) -> Result<Option<String>, S
     let picked = {
         #[cfg(target_os = "macos")]
         {
+            // `.app` bundles are packages: a folder picker greys them out as "Application".
+            // Pick as a file with an `.app` filter so Finder lets the user select them.
             app.dialog()
                 .file()
                 .set_title("Select tool4d.app")
-                .blocking_pick_folder()
+                .add_filter("Application", &["app"])
+                .blocking_pick_file()
         }
         #[cfg(not(target_os = "macos"))]
         {

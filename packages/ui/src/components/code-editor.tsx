@@ -16,6 +16,7 @@ import {
 import type * as Monaco from 'monaco-editor'
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ensureFourDMonacoReady } from '../lib/monaco-4d'
+import { ensureDotenvMonacoReady } from '../lib/monaco-dotenv'
 import { cn } from '../lib/utils'
 import {
   dispatchCodeEditorCommandPalette,
@@ -284,6 +285,9 @@ function defineTransparentThemes(monaco: typeof Monaco, language?: string): void
   if (language === '4d') {
     ensureFourDMonacoReady(monaco)
   }
+  if (language === 'dotenv') {
+    ensureDotenvMonacoReady(monaco)
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -293,6 +297,16 @@ function defineTransparentThemes(monaco: typeof Monaco, language?: string): void
 let overflowWidgetsContainer: HTMLDivElement | null = null
 let contextViewEscapePatched = false
 let contextViewEscapeObserver: MutationObserver | null = null
+
+function paintOverflowHostTransparent(host: HTMLDivElement): void {
+  // Host uses class `monaco-editor` so child hovers inherit theme tokens, but that
+  // class also sets `background-color: var(--vscode-editor-background)`. After a
+  // DiffEditor (or any editor) calls setTheme('vs'|'vs-dark'), that variable becomes
+  // opaque and this full-viewport host whites out the entire workbench with no
+  // React error. Keep the host visually empty.
+  host.style.setProperty('background', 'transparent', 'important')
+  host.style.setProperty('background-color', 'transparent', 'important')
+}
 
 function getOverflowWidgetsDomNode(theme: 'vs' | 'vs-dark'): HTMLDivElement | undefined {
   if (typeof document === 'undefined') return undefined
@@ -311,10 +325,12 @@ function getOverflowWidgetsDomNode(theme: 'vs' | 'vs-dark'): HTMLDivElement | un
       pointerEvents: 'none',
       overflow: 'visible',
     })
+    paintOverflowHostTransparent(overflowWidgetsContainer)
     document.body.appendChild(overflowWidgetsContainer)
     installContextViewReparentObserver()
   }
   overflowWidgetsContainer.className = `monaco-editor ${theme}`
+  paintOverflowHostTransparent(overflowWidgetsContainer)
   void ensureMonacoContextViewsEscapeEditorOverflow()
   return overflowWidgetsContainer
 }
@@ -1418,6 +1434,8 @@ export function CodeEditor({
     const editor = editorRef.current
     const model = editor?.getModel()
     if (!monaco || !model || !language) return
+    if (language === '4d') ensureFourDMonacoReady(monaco)
+    if (language === 'dotenv') ensureDotenvMonacoReady(monaco)
     if (model.getLanguageId() === language) return
     monaco.editor.setModelLanguage(model, language)
   }, [language])

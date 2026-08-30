@@ -1,5 +1,5 @@
 import type { EditorContribution, EditorPaneProps, ExtensionManifest } from '@4d/ide-extension-api'
-import { BUILTIN_LANGUAGE_EXTENSIONS } from '@4d/ide-project'
+import { BUILTIN_LANGUAGE_EXTENSIONS, inferLanguageId } from '@4d/ide-project'
 import type { ComponentType } from 'react'
 import { matchGlob } from '../lib/match-glob'
 
@@ -34,6 +34,7 @@ const LANGUAGE_LABELS: Record<string, string> = {
   css: 'CSS',
   dart: 'Dart',
   dockerfile: 'Dockerfile',
+  dotenv: 'Dotenv',
   fsharp: 'F#',
   go: 'Go',
   graphql: 'GraphQL',
@@ -224,5 +225,6 @@ export function inferDefaultLanguageId(path: string, manifests: ExtensionManifes
       if (lower.endsWith(extension.toLowerCase())) return language.id
     }
   }
-  return 'plaintext'
+  // Basename-only modes (Dockerfile, .env / .env.*) live in inferLanguageId.
+  return inferLanguageId(path)
 }
