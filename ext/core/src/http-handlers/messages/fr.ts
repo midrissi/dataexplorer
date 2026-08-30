@@ -1,0 +1,22 @@
+export const fr: Partial<Record<string, string>> = {
+  'http.title': 'Gestionnaires HTTP',
+  'http.hint': 'Les gestionnaires sont évalués dans l’ordre de la liste.',
+  'http.add': 'Ajouter un gestionnaire',
+  'http.class': 'Classe',
+  'http.method': 'Méthode',
+  'http.pattern': 'Motif',
+  'http.patternPlaceholder': '/api/…',
+  'http.regex': 'Regex',
+  'http.verbs': 'Verbes',
+  'http.order': 'Ordre',
+  'http.handler': 'Gestionnaire',
+  'http.emptyTitle': 'Aucun gestionnaire',
+  'http.emptyDescription':
+    'Ajoutez un gestionnaire pour acheminer les requêtes HTTP vers une méthode de classe.',
+  'http.missingClass': 'Classe introuvable dans le projet',
+  'http.missingMethod': 'Méthode introuvable sur la classe',
+  'http.patternTrailingSlash': 'Le motif ne doit pas se terminer par /',
+  'http.required': 'Classe, méthode et au moins un verbe sont requis',
+  'http.incomplete': 'Incomplet',
+  'http.editing': 'Édition',
+}

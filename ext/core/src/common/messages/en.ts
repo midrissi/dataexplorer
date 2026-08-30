@@ -1,0 +1,15 @@
+export const en: Record<string, string> = {
+  'common.openAsText': 'Open as text',
+  'common.add': 'Add',
+  'common.delete': 'Delete',
+  'common.duplicate': 'Duplicate',
+  'common.save': 'Save',
+  'common.cancel': 'Cancel',
+  'common.moveUp': 'Move up',
+  'common.moveDown': 'Move down',
+  'common.edit': 'Edit',
+  'common.confirmDeleteTitle': 'Delete?',
+  'common.confirmDeleteDescription': 'This action cannot be undone.',
+  'common.invalidJson': 'Invalid JSON',
+  'common.empty': 'No items yet.',
+}

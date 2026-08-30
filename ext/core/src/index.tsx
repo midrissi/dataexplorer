@@ -1,11 +1,11 @@
 import type { EditorPaneProps, ExtensionContext } from '@4d/ide-extension-api'
 import { createUri } from '@4d/ide-extension-api'
 import { type ComponentType, useEffect, useSyncExternalStore } from 'react'
-import { type CatalogCacheSnapshot, projectCatalogCache } from './catalog-cache'
-import { HttpHandlersEditorPane } from './http-handlers-editor-pane'
+import { type CatalogCacheSnapshot, projectCatalogCache } from './catalog/cache'
+import type { ProjectCatalog } from './catalog/project-catalog'
+import { HttpHandlersEditorPane } from './http-handlers/editor-pane'
 import { contributes, HTTP_HANDLERS_EDITOR_ID, ROLES_EDITOR_ID } from './manifest'
-import type { ProjectCatalog } from './project-catalog'
-import { RolesEditorPane } from './roles-editor-pane'
+import { RolesEditorPane } from './roles/editor-pane'
 
 export { contributes }
 
