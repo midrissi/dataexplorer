@@ -463,6 +463,7 @@ export class GitService {
       const theirs = await this.showStage(3, path)
       return {
         path,
+        kind,
         title: `${path} (current ↔ incoming)`,
         languageId,
         original: ours || replaceAllConflicts(worktree, 'current'),
@@ -477,6 +478,7 @@ export class GitService {
       const modified = indexResult.exitCode === 0 ? indexResult.stdout : ''
       return {
         path,
+        kind,
         title: `${path} (staged)`,
         languageId,
         original,
@@ -490,6 +492,8 @@ export class GitService {
       const modified = await this.showFile(commitHash, path)
       return {
         path,
+        kind,
+        commitHash,
         title: `${path} @ ${commitHash.slice(0, 7)}`,
         languageId,
         original,
@@ -503,6 +507,7 @@ export class GitService {
     const modified = await this.readWorktree(path)
     return {
       path,
+      kind: 'working',
       title: `${path} (working tree)`,
       languageId,
       original: base,
