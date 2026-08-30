@@ -52,10 +52,7 @@ export function HistoryDetailPane({
   }
 
   return (
-    <div
-      key={commit.hash}
-      className="fade-in-0 slide-in-from-right-1 flex h-full min-h-0 animate-in flex-col overflow-hidden duration-200"
-    >
+    <div className="flex h-full min-h-0 flex-col overflow-hidden">
       <div className="max-h-[50%] min-h-0 shrink overflow-hidden">
         <ScrollArea className="h-full">
           <div className="space-y-3 border-border border-b p-3">

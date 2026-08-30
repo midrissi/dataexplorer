@@ -72,7 +72,7 @@ export const en: Record<string, string> = {
   'board.removeListEmpty': 'Remove “{label}” from this board?',
   'board.removeConfirm': 'Remove',
 
-  'card.dragHint': 'Drag to another list · double-click title to edit',
+  'card.dragHint': 'Drag to reorder or another list · double-click title to edit',
   'card.title': 'Task title',
   'card.titleAria': 'Task title',
   'card.notesPlaceholder': 'Notes…',

@@ -53,6 +53,9 @@ yarn-error.log*
 *.4dext
 packages/ide-extension-pack/.tmp-*
 
+# Tauri-generated capability/schema manifests (regenerated on build)
+apps/ide/src-tauri/gen/
+
 # WASM glue occasionally regenerated next to committed pkg/
 packages/base64-decoder/pkg/.gitignore
 packages/base64-decoder/pkg/package.json

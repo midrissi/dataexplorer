@@ -24,10 +24,15 @@ export const de: Record<string, string> = {
   'ui.unstageAll': 'Alle zurücknehmen',
   'ui.stage': 'Vormerken',
   'ui.unstage': 'Zurücknehmen',
+  'ui.stageSelected': '{count} Dateien vormerken',
+  'ui.unstageSelected': '{count} Dateien zurücknehmen',
   'ui.discard': 'Verwerfen',
+  'ui.discardSelected': '{count} Dateien verwerfen',
   'ui.discardTitle': 'Änderungen verwerfen?',
   'ui.discardDescription':
     'Lokale Änderungen an „{path}“ verwerfen? Das kann nicht rückgängig gemacht werden.',
+  'ui.discardSelectedDescription':
+    'Lokale Änderungen an {count} ausgewählten Dateien verwerfen? Das kann nicht rückgängig gemacht werden.',
   'ui.openChanges': 'Änderungen öffnen',
   'ui.openFile': 'Datei öffnen',
   'ui.stageChanges': 'Änderungen vormerken',

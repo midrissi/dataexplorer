@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import type { ConfigurationChangeEvent } from './configuration'
 import type { Disposable } from './disposable'
 import type { FileDecorationProvider } from './file-decoration'
@@ -97,6 +97,8 @@ export interface ProcessService {
 export interface ExtensionEnv {
   discoverTool4d(): Promise<{ path: string | null; version?: string }>
   validateTool4dPath(path: string): Promise<boolean>
+  /** Desktop: open a file picker for the tool4d binary / app bundle. */
+  pickTool4dFile(): Promise<string | null>
   /**
    * WebView-safe URL for a local file (Tauri asset protocol).
    * Returns null when unavailable (e.g. browser-only shell).
@@ -123,7 +125,15 @@ export interface WorkspaceService {
 
 export interface WindowService {
   showInformationMessage(message: string): void
-  showErrorMessage(message: string): void
+  showErrorMessage(
+    message: string,
+    options?: {
+      id?: string
+      /** Auto-dismiss ms; `0` keeps the toast until the user closes it. */
+      duration?: number
+      action?: { label: string; onClick: () => void; icon?: ReactNode }
+    }
+  ): void
   registerEditorProvider(
     contributionId: string,
     component: ComponentType<EditorPaneProps>
@@ -276,6 +286,13 @@ export interface EditorDocument {
    * e.g. git diffs / untitled-style editors. Skip disk existence checks.
    */
   virtual?: boolean
+  /**
+   * True when the on-disk file exceeds the text-editor size limit and content
+   * was not loaded (empty placeholder). Prefer hex / external tools.
+   */
+  tooLargeForText?: boolean
+  /** On-disk byte size when known (e.g. oversized or binary preview). */
+  byteSize?: number
 }
 
 export interface DocumentChangeEvent {
@@ -321,6 +338,8 @@ export interface FileSystemService {
   readTextFile(path: string): Promise<string>
   writeTextFile(path: string, content: string): Promise<void>
   exists(path: string): Promise<boolean>
+  /** Optional: on-disk size in bytes (used to skip loading huge text files). */
+  getFileSize?(path: string): Promise<number>
   mkdir(path: string, options?: { recursive?: boolean }): Promise<void>
   remove(path: string, options?: { recursive?: boolean }): Promise<void>
   rename(from: string, to: string): Promise<void>

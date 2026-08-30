@@ -5,6 +5,11 @@ export const de: Record<string, string> = {
   'commands.category': 'Sprachserver',
   'commands.openSettings': 'tool4d-Einstellungen öffnen',
   'commands.startSession': 'tool4d-Sitzung starten',
+  'commands.chooseTool4d': 'tool4d wählen…',
+  'toast.withoutLsp': 'Projekt ohne LSP geöffnet: {message}',
+  'toast.chooseTool4d': 'tool4d wählen…',
+  'toast.invalidTool4d': 'Dieser Pfad ist keine gültige tool4d-Binärdatei.',
+  'errors.tool4dNotFound': 'tool4d nicht gefunden',
   'settings.description': 'Binärpfad und Language-Server-Prozesse',
   'config.title': 'Sprachserver',
   'config.tool4dPath.description':
@@ -30,6 +35,9 @@ export const de: Record<string, string> = {
   'status.openProjectFirst': 'Öffnen Sie zuerst ein Projekt',
   'status.fixTool4dPath': 'Korrigieren Sie den tool4d-Pfad in den Einstellungen',
   'status.starting': 'Starten…',
+  'status.choosing': 'tool4d wird gewählt…',
   'status.start': 'Language Server starten',
+  'status.restart': 'Language Server neu starten',
+  'status.chooseTool4d': 'tool4d-Datei wählen…',
   'status.openSettings': 'tool4d-Einstellungen öffnen',
 }

@@ -181,7 +181,7 @@ export const contributes: ExtensionManifest = {
 - Configuration keys become `extensionId.propertyName` (e.g. `user.my-ext.defaultColor`).
 - Titles resolve as: extension `config.<property>` → host `settings.field.<fullKey>` → humanized camelCase.
 - Enum select labels may be message keys **or** host keys such as `output.verbosity.info`.
-- `environments` must be explicit. Unsupported hosts never activate the extension.
+- `environments` must be explicit. Unsupported hosts never activate the extension. Effective environments are intersected with `extensionDependencies` (a browser+desktop extension that depends on a desktop-only package becomes desktop-only).
 
 ## Step 2 — Messages (i18n)
 

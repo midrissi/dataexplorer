@@ -20,6 +20,7 @@ import {
   splitRepoPath,
 } from './scm-change-meta'
 import { useGitT } from './use-git-t'
+import type { ScmSelectModifiers } from './use-scm-path-selection'
 
 function resolveAbsolutePath(repoRelative: string): string | null {
   const root = tryGetGitService()?.getStatus().repoRoot
@@ -31,6 +32,10 @@ function resolveAbsolutePath(repoRelative: string): string | null {
 export function ScmChangeRow({
   change,
   staged,
+  selected,
+  showActions,
+  actionCount,
+  onSelect,
   onOpen,
   onStage,
   onUnstage,
@@ -38,6 +43,12 @@ export function ScmChangeRow({
 }: {
   change: GitChange
   staged: boolean
+  selected: boolean
+  /** When true, hover/focus action chrome is visible (VS Code: hovered or first selected). */
+  showActions: boolean
+  /** How many paths stage/unstage/discard will affect (1 = single). */
+  actionCount: number
+  onSelect: (mods: ScmSelectModifiers) => void
   onOpen: () => void
   onStage: () => void
   onUnstage: () => void
@@ -57,6 +68,8 @@ export function ScmChangeRow({
   const absolutePath = useMemo(() => resolveAbsolutePath(change.path), [change.path])
   const canOpenFile = kind !== 'deleted' && absolutePath != null
   const showDiscard = !staged && kind !== 'deleted'
+  const bulk = actionCount > 1
+  const countLabel = String(actionCount)
 
   const openFile = () => {
     if (!canOpenFile || !absolutePath) return
@@ -68,19 +81,37 @@ export function ScmChangeRow({
     revealInExplorer(absolutePath)
   }
 
-  const actionsVisible = menuOpen || contextPos != null
+  const actionsVisible = showActions || menuOpen || contextPos != null
+
+  const stageLabel = bulk ? t('ui.stageSelected', { count: countLabel }) : t('ui.stage')
+  const unstageLabel = bulk ? t('ui.unstageSelected', { count: countLabel }) : t('ui.unstage')
+  const discardLabel = bulk ? t('ui.discardSelected', { count: countLabel }) : t('ui.discard')
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: row shell hosts context menu; primary actions are buttons
+    // biome-ignore lint/a11y/noStaticElementInteractions: row hosts multi-select click + context menu
+    // biome-ignore lint/a11y/useKeyWithClickEvents: keyboard selection via filename button / list ⌘A
     <div
       className={cn(
         'group relative flex min-h-6 items-center gap-1 rounded-sm px-1 py-0.5',
         'transition-colors focus-within:bg-muted/70 hover:bg-muted/70',
-        actionsVisible && 'bg-muted/70'
+        selected && 'bg-primary/10 focus-within:bg-primary/15 hover:bg-primary/15',
+        actionsVisible && !selected && 'bg-muted/70'
       )}
+      data-selected={selected || undefined}
+      onClick={(event) => {
+        if ((event.target as HTMLElement).closest('button')) return
+        onSelect({
+          metaKey: event.metaKey,
+          ctrlKey: event.ctrlKey,
+          shiftKey: event.shiftKey,
+        })
+      }}
       onContextMenu={(event) => {
         event.preventDefault()
         event.stopPropagation()
+        if (!selected) {
+          onSelect({ metaKey: false, ctrlKey: false, shiftKey: false })
+        }
         setMenuOpen(false)
         setContextPos({ x: event.clientX, y: event.clientY })
       }}
@@ -101,7 +132,16 @@ export function ScmChangeRow({
           'min-w-0 flex-1 truncate rounded-sm text-left text-[11px] leading-snug outline-none',
           'focus-visible:ring-2 focus-visible:ring-ring'
         )}
-        onClick={onOpen}
+        onClick={(event) => {
+          event.stopPropagation()
+          const mods = {
+            metaKey: event.metaKey,
+            ctrlKey: event.ctrlKey,
+            shiftKey: event.shiftKey,
+          }
+          onSelect(mods)
+          if (!mods.metaKey && !mods.ctrlKey && !mods.shiftKey) onOpen()
+        }}
         title={`${change.path} — ${label}`}
       >
         <span className="font-medium text-foreground">{name}</span>
@@ -116,28 +156,35 @@ export function ScmChangeRow({
           actionsVisible && 'opacity-100'
         )}
       >
-        <div className={cn('pointer-events-auto flex items-center gap-px bg-muted pr-0.5 pl-5')}>
+        <div
+          className={cn(
+            'pointer-events-auto flex items-center gap-px pr-0.5 pl-5',
+            selected ? 'bg-primary/10' : 'bg-muted'
+          )}
+        >
           {staged ? (
-            <RowIconButton label={t('ui.unstage')} onClick={onUnstage}>
+            <RowIconButton label={unstageLabel} onClick={onUnstage}>
               <Minus className="size-3" aria-hidden />
             </RowIconButton>
           ) : (
-            <RowIconButton label={t('ui.stage')} onClick={onStage}>
+            <RowIconButton label={stageLabel} onClick={onStage}>
               <Plus className="size-3" aria-hidden />
             </RowIconButton>
           )}
           {showDiscard ? (
             <RowIconButton
-              label={t('ui.discard')}
+              label={discardLabel}
               className="text-muted-foreground hover:text-destructive"
               onClick={onDiscard}
             >
               <RotateCcw className="size-3" aria-hidden />
             </RowIconButton>
           ) : null}
-          <RowIconButton label={t('ui.openChanges')} onClick={onOpen}>
-            <Diff className="size-3" aria-hidden />
-          </RowIconButton>
+          {!bulk ? (
+            <RowIconButton label={t('ui.openChanges')} onClick={onOpen}>
+              <Diff className="size-3" aria-hidden />
+            </RowIconButton>
+          ) : null}
 
           <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
             <DropdownMenuTrigger asChild>
@@ -156,8 +203,12 @@ export function ScmChangeRow({
             <DropdownMenuContent align="end" className="min-w-44" sideOffset={4}>
               <ScmChangeMenuItems
                 staged={staged}
-                canOpenFile={canOpenFile}
+                canOpenFile={canOpenFile && !bulk}
                 showDiscard={showDiscard}
+                bulk={bulk}
+                stageLabel={stageLabel}
+                unstageLabel={unstageLabel}
+                discardLabel={discardLabel}
                 onOpen={onOpen}
                 onOpenFile={openFile}
                 onStage={onStage}
@@ -184,8 +235,12 @@ export function ScmChangeRow({
           >
             <ScmChangeMenuItems
               staged={staged}
-              canOpenFile={canOpenFile}
+              canOpenFile={canOpenFile && !bulk}
               showDiscard={showDiscard}
+              bulk={bulk}
+              stageLabel={stageLabel}
+              unstageLabel={unstageLabel}
+              discardLabel={discardLabel}
               onOpen={onOpen}
               onOpenFile={openFile}
               onStage={onStage}
@@ -204,6 +259,10 @@ function ScmChangeMenuItems({
   staged,
   canOpenFile,
   showDiscard,
+  bulk,
+  stageLabel,
+  unstageLabel,
+  discardLabel,
   onOpen,
   onOpenFile,
   onStage,
@@ -214,6 +273,10 @@ function ScmChangeMenuItems({
   staged: boolean
   canOpenFile: boolean
   showDiscard: boolean
+  bulk: boolean
+  stageLabel: string
+  unstageLabel: string
+  discardLabel: string
   onOpen: () => void
   onOpenFile: () => void
   onStage: () => void
@@ -224,25 +287,33 @@ function ScmChangeMenuItems({
   const t = useGitT()
   return (
     <>
-      <DropdownMenuItem onSelect={onOpen}>{t('ui.openChanges')}</DropdownMenuItem>
-      <DropdownMenuItem disabled={!canOpenFile} onSelect={onOpenFile}>
-        {t('ui.openFile')}
-      </DropdownMenuItem>
-      <DropdownMenuSeparator />
+      {!bulk ? (
+        <>
+          <DropdownMenuItem onSelect={onOpen}>{t('ui.openChanges')}</DropdownMenuItem>
+          <DropdownMenuItem disabled={!canOpenFile} onSelect={onOpenFile}>
+            {t('ui.openFile')}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+        </>
+      ) : null}
       {staged ? (
-        <DropdownMenuItem onSelect={onUnstage}>{t('ui.unstageChanges')}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onUnstage}>{unstageLabel}</DropdownMenuItem>
       ) : (
-        <DropdownMenuItem onSelect={onStage}>{t('ui.stageChanges')}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onStage}>{stageLabel}</DropdownMenuItem>
       )}
       {showDiscard ? (
         <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={onDiscard}>
-          {t('ui.discardChanges')}
+          {discardLabel}
         </DropdownMenuItem>
       ) : null}
-      <DropdownMenuSeparator />
-      <DropdownMenuItem disabled={!canOpenFile} onSelect={onReveal}>
-        {t('ui.revealInExplorer')}
-      </DropdownMenuItem>
+      {!bulk ? (
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem disabled={!canOpenFile} onSelect={onReveal}>
+            {t('ui.revealInExplorer')}
+          </DropdownMenuItem>
+        </>
+      ) : null}
     </>
   )
 }

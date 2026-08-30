@@ -1061,7 +1061,7 @@ function ExplorerTreeRow({
       aria-expanded={isDir ? open : undefined}
       aria-current={isFocused ? 'true' : undefined}
       className={cn(
-        'relative flex w-full cursor-pointer items-center gap-0.5 rounded-sm py-0.5 pr-1 text-left text-xs transition-colors',
+        'relative flex w-full cursor-pointer select-none items-center gap-0.5 rounded-sm py-0.5 pr-1 text-left text-xs transition-colors',
         'hover:bg-muted/70',
         missing && 'text-muted-foreground italic opacity-55',
         // Selection = filled accent (multi-select can span many rows).
@@ -1112,7 +1112,10 @@ function ExplorerTreeRow({
         }
         onActivate()
       }}
-      onDoubleClick={() => {
+      onDoubleClick={(event) => {
+        // Prevent native word/label selection from double-click.
+        event.preventDefault()
+        window.getSelection()?.removeAllRanges()
         if (missing) {
           createMissing()
           return

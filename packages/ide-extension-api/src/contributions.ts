@@ -60,8 +60,10 @@ export interface ExtensionManifest {
   messages?: ExtensionMessageCatalog
   /**
    * Other extension ids that must activate before this one (VS Code–style).
-   * Host-supported deps must be enabled; deps that do not support the current
-   * host environment are soft-skipped (dependent may still activate).
+   * Host-supported deps must be enabled. Effective host environments are the
+   * intersection of this extension’s `environments` with those of its
+   * dependencies (e.g. a browser+desktop extension that depends on a
+   * desktop-only package is treated as desktop-only).
    */
   extensionDependencies?: string[]
   contributes: ExtensionContributes

@@ -43,12 +43,12 @@ ctx.subscriptions.push(toDisposable(() => window.removeEventListener('focus', on
 | `id` | Stable id (`user.my-ext`, `4d.git`). Prefix config keys. |
 | `displayName` / `description` | Literal or message key |
 | `version` / `publisher` | Display only |
-| `environments` | `'browser' \| 'desktop'` — required; unsupported hosts never activate |
+| `environments` | `'browser' \| 'desktop'` — required; unsupported hosts never activate. Effective environments are the intersection with `extensionDependencies`. |
 | `icon` | Lucide id (`folder-tree`) or data URL (user packs) |
 | `messages` | `ExtensionMessageCatalog` |
 | `readme` / `readmeLocales` | Extension Manager |
 | `main` | Set by packer to `dist/extension.js` when a runtime exists |
-| `extensionDependencies` | Other extension ids that should activate first |
+| `extensionDependencies` | Other extension ids that should activate first; also constrain effective host environments |
 | `contributes` | See below |
 
 Export the manifest as `contributes` from the extension module (built-ins and `src/manifest.ts`).

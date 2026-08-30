@@ -23,10 +23,15 @@ export const fr: Record<string, string> = {
   'ui.unstageAll': 'Tout désindexer',
   'ui.stage': 'Indexer',
   'ui.unstage': 'Désindexer',
+  'ui.stageSelected': 'Indexer {count} fichiers',
+  'ui.unstageSelected': 'Désindexer {count} fichiers',
   'ui.discard': 'Abandonner',
+  'ui.discardSelected': 'Abandonner {count} fichiers',
   'ui.discardTitle': 'Abandonner les modifications ?',
   'ui.discardDescription':
     'Abandonner les modifications locales de « {path} » ? Cette action est irréversible.',
+  'ui.discardSelectedDescription':
+    'Abandonner les modifications locales de {count} fichiers sélectionnés ? Cette action est irréversible.',
   'ui.openChanges': 'Ouvrir les modifications',
   'ui.openFile': 'Ouvrir le fichier',
   'ui.stageChanges': 'Indexer les modifications',

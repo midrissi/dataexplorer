@@ -24,6 +24,12 @@ const manifests = [
     contributes: {
       editors: [
         {
+          id: 'workbench.hex',
+          label: 'Hex Editor',
+          filenamePatterns: ['**/*'],
+          priority: -1100,
+        },
+        {
           id: 'workbench.text',
           label: 'Text Editor',
           filenamePatterns: ['**/*'],
@@ -38,6 +44,7 @@ describe('editor-registry', () => {
   test('resolveEditor prefers higher priority match', () => {
     const editors = new Map<string, unknown>([
       ['4d.method', 'method'],
+      ['workbench.hex', 'hex'],
       ['workbench.text', 'text'],
     ])
 
@@ -55,6 +62,7 @@ describe('editor-registry', () => {
   test('resolveEditor honors explicit editorId override', () => {
     const editors = new Map<string, unknown>([
       ['4d.method', 'method'],
+      ['workbench.hex', 'hex'],
       ['workbench.text', 'text'],
     ])
 
@@ -76,10 +84,41 @@ describe('editor-registry', () => {
       languageId: 'plaintext',
       projectDir: '/project',
       manifests,
-      registeredEditorIds: ['4d.method', 'workbench.text'],
+      registeredEditorIds: ['4d.method', 'workbench.hex', 'workbench.text'],
       ignoreLanguage: true,
     })
 
-    expect(listed.map((entry) => entry.editorId)).toEqual(['4d.method', 'workbench.text'])
+    expect(listed.map((entry) => entry.editorId)).toEqual([
+      '4d.method',
+      'workbench.text',
+      'workbench.hex',
+    ])
+  })
+
+  test('listEditorsForFile includes hex for any path', () => {
+    const listed = listEditorsForFile({
+      path: '/project/Sources/HTTPHandlers.json',
+      languageId: 'json',
+      projectDir: '/project',
+      manifests,
+      registeredEditorIds: ['workbench.hex', 'workbench.text'],
+    })
+
+    expect(listed.map((entry) => entry.editorId)).toEqual(['workbench.text', 'workbench.hex'])
+  })
+
+  test('resolveEditor keeps text as automatic default over hex', () => {
+    const editors = new Map<string, unknown>([
+      ['workbench.hex', 'hex'],
+      ['workbench.text', 'text'],
+    ])
+    const resolved = resolveEditor({
+      path: '/project/readme.md',
+      languageId: 'markdown',
+      projectDir: '/project',
+      manifests,
+      editors: editors as never,
+    })
+    expect(resolved?.editorId).toBe('workbench.text')
   })
 })

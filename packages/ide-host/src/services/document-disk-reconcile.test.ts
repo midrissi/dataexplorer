@@ -42,6 +42,28 @@ describe('reconcileOpenDocumentsWithDisk', () => {
     expect(events[0]?.deletedFromDisk).toBe(true)
   })
 
+  it('closes missing open files when closeWhenFileRemoved is set', async () => {
+    const files = new Map([['/a.txt', 'x']])
+    const manager = new DocumentManager(memoryFs(files))
+    const uri = createUri('/a.txt')
+    await manager.open(uri)
+    files.delete('/a.txt')
+
+    const closed: string[] = []
+    const events: unknown[] = []
+    await reconcileOpenDocumentsWithDisk({
+      documentManager: manager,
+      exists: async (path) => files.has(path),
+      closeWhenFileRemoved: true,
+      onCloseRemoved: (path) => closed.push(path),
+      onChange: (event) => events.push(event),
+    })
+
+    expect(manager.get(uri)).toBeUndefined()
+    expect(closed).toEqual(['/a.txt'])
+    expect(events).toHaveLength(0)
+  })
+
   it('reloads clean buffers when disk content changes', async () => {
     const files = new Map([['/a.txt', 'old']])
     const manager = new DocumentManager(memoryFs(files))

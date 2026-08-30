@@ -23,10 +23,15 @@ export const nl: Record<string, string> = {
   'ui.unstageAll': 'Alles unstagen',
   'ui.stage': 'Stagen',
   'ui.unstage': 'Unstagen',
+  'ui.stageSelected': '{count} bestanden stagen',
+  'ui.unstageSelected': '{count} bestanden unstagen',
   'ui.discard': 'Verwerpen',
+  'ui.discardSelected': '{count} bestanden verwerpen',
   'ui.discardTitle': 'Wijzigingen verwerpen?',
   'ui.discardDescription':
     'Lokale wijzigingen in “{path}” verwerpen? Dit kan niet ongedaan worden gemaakt.',
+  'ui.discardSelectedDescription':
+    'Lokale wijzigingen in {count} geselecteerde bestanden verwerpen? Dit kan niet ongedaan worden gemaakt.',
   'ui.openChanges': 'Wijzigingen openen',
   'ui.openFile': 'Bestand openen',
   'ui.stageChanges': 'Wijzigingen stagen',

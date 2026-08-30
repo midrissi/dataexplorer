@@ -2,7 +2,9 @@
  * Extension dependency graph helpers (activation order + enable/disable cascade).
  *
  * Soft-skip: a dependency that does not support the current host environment is
- * ignored for activation gates (e.g. `4d.core` on browser while `4d.lsp` is desktop-only).
+ * ignored for activation gates. Prefer computing effective environments
+ * (own ∩ deps) so dependents of desktop-only packages are not host-supported
+ * on browser in the first place.
  */
 
 export type ExtensionDepNode = {

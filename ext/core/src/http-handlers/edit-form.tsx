@@ -12,6 +12,7 @@ import {
   TooltipTrigger,
 } from '@4d/ui'
 import { CircleAlert } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { HTTP_VERBS, type HttpHandler, type HttpVerb, validateHandler } from './document'
 import {
   HTTP_HANDLERS_CONTROL,
@@ -67,9 +68,20 @@ export function HttpHandlersEditForm({
     setDraft({ ...draft, verbs })
   }
 
+  const formRef = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    const form = formRef.current
+    if (!form) return
+    const focusable = form.querySelector<HTMLElement>(
+      'button[role="combobox"], input:not([type="hidden"]), button:not([disabled])'
+    )
+    focusable?.focus()
+  }, [])
+
   return (
     <TooltipProvider delayDuration={200}>
       <form
+        ref={formRef}
         className={cn(HTTP_HANDLERS_GRID, 'min-w-0')}
         onSubmit={(event) => {
           event.preventDefault()
@@ -200,7 +212,14 @@ export function HttpHandlersEditForm({
             <HttpRegexFlag
               active={draft.asRegex}
               label={t('http.regex')}
-              onClick={() => setDraft({ ...draft, asRegex: !draft.asRegex })}
+              onClick={() => {
+                // Keep the visible text when flipping between pattern / regexPattern.
+                setDraft(
+                  draft.asRegex
+                    ? { ...draft, asRegex: false, pattern: draft.regexPattern }
+                    : { ...draft, asRegex: true, regexPattern: draft.pattern }
+                )
+              }}
             />
           </div>
         </div>

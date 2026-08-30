@@ -10,8 +10,11 @@ import {
   createLspDiagnosticsHandler,
   getLspOutputChannel,
   logLspEvent,
+  useWorkbenchStore,
 } from '@4d/ide-host'
 import { LspClient, Tool4dManager } from '@4d/ide-protocol'
+import { FolderOpen } from 'lucide-react'
+import { createElement } from 'react'
 import { patchLspStatus } from './lsp-status-store'
 
 const PROVIDER_ID = '4d.tool4d'
@@ -265,6 +268,7 @@ export function create4dLspProvider(ctx: ExtensionContext) {
         sessionId,
         port: session.port,
       })
+      useWorkbenchStore.getState().dismissToast('4d.lsp.tool4d-missing')
       if (!options?.isRecovery) recoveryAttempts = 0
     } catch (error) {
       const message =
@@ -273,10 +277,28 @@ export function create4dLspProvider(ctx: ExtensionContext) {
           : String(error) || 'Unknown LSP error'
       logLspEvent(`LSP failed: ${message}`)
       await tearDownSession()
-      ctx.window.showErrorMessage(`Project opened without LSP: ${message}`)
+      const tool4dMissing = /tool4d not found/i.test(message)
+      const displayMessage = tool4dMissing ? ctx.i18n.t('errors.tool4dNotFound') : message
+      if (tool4dMissing) {
+        ctx.window.showErrorMessage(ctx.i18n.t('toast.withoutLsp', { message: displayMessage }), {
+          id: '4d.lsp.tool4d-missing',
+          duration: 0,
+          action: {
+            label: ctx.i18n.t('toast.chooseTool4d'),
+            icon: createElement(FolderOpen, { className: 'size-3', 'aria-hidden': true }),
+            onClick: () => {
+              void ctx.commands.executeCommand('4d.lsp.pickTool4dPath')
+            },
+          },
+        })
+      } else {
+        ctx.window.showErrorMessage(ctx.i18n.t('toast.withoutLsp', { message: displayMessage }), {
+          id: '4d.lsp.start-failed',
+        })
+      }
       patchLspStatus({
         connection: 'unavailable',
-        detail: message,
+        detail: displayMessage,
         sessionId: null,
         port: null,
       })

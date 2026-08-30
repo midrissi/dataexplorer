@@ -21,6 +21,7 @@
     "allow-pick-tool4d",
     "allow-validate-tool4d",
     "allow-read-text-file",
+    "allow-read-file-bytes",
     "allow-write-text-file",
     "allow-path-exists",
     "allow-list-dir",

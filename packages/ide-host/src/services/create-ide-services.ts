@@ -35,6 +35,14 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
     copy: (from: string, to: string) => bridge.copy(from, to),
     watch: (path: string, callback: (event: FileChangeEvent) => void) =>
       toDisposable(bridge.watch(path, callback)),
+    ...(bridge.readFileBytes
+      ? {
+          getFileSize: async (path: string) => {
+            const result = await bridge.readFileBytes?.(path, { maxBytes: 0 })
+            return result.totalSize
+          },
+        }
+      : {}),
   }
 
   const projectManager = new ProjectManager({

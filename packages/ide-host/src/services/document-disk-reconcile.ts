@@ -4,7 +4,7 @@ import { documentHistoryManager } from '../lib/document-history'
 
 /**
  * Sync open buffers with disk (VS Code-style):
- * - Missing files → mark deleted
+ * - Missing files → mark deleted (or close when `closeWhenFileRemoved`)
  * - Files that reappear / change on disk → reload clean (non-dirty) buffers
  */
 export async function reconcileOpenDocumentsWithDisk(options: {
@@ -14,9 +14,17 @@ export async function reconcileOpenDocumentsWithDisk(options: {
   onChange: (event: DocumentChangeEvent) => void
   /** When set, only reconcile documents at/under these paths. */
   paths?: readonly string[]
+  /**
+   * When true, close missing files instead of marking them deleted/dirty.
+   * Use `onCloseRemoved` to close workbench tabs (buffer is closed here).
+   */
+  closeWhenFileRemoved?: boolean
+  /** Close editor tab(s) for a path that disappeared from disk. */
+  onCloseRemoved?: (path: string) => void
 }): Promise<EditorDocument[]> {
   const changed: EditorDocument[] = []
   const pathFilter = options.paths?.map((path) => path.replace(/\\/g, '/'))
+  const closeWhenRemoved = options.closeWhenFileRemoved === true
 
   for (const doc of options.documentManager.listOpen()) {
     if (doc.virtual) continue
@@ -24,6 +32,13 @@ export async function reconcileOpenDocumentsWithDisk(options: {
 
     const onDisk = await options.exists(doc.uri.path)
     if (!onDisk) {
+      if (closeWhenRemoved) {
+        const path = doc.uri.path
+        options.onCloseRemoved?.(path)
+        options.documentManager.closeMatchingPath(path)
+        documentHistoryManager.clearMatchingPath(path)
+        continue
+      }
       if (!doc.deletedFromDisk) {
         const updated = options.documentManager.markDeletedFromDisk(doc.uri)
         if (updated) {

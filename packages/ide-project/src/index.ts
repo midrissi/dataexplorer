@@ -44,6 +44,11 @@ export {
 export { DocumentManager, ProjectManager, pathToUri } from './project-manager'
 export { parseSettingsXml, type SettingsDocument, serializeSettingsXml } from './settings-xml'
 export {
+  formatByteSize,
+  isTooLargeForTextEditor,
+  MAX_TEXT_EDITOR_BYTES,
+} from './text-editor-limits'
+export {
   DATABASE_METHODS,
   type DatabaseMethodSpec,
   databaseMethodLabelKey,

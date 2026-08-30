@@ -103,6 +103,15 @@ export function createTauriBridge(): NativeBridge & {
       }
     },
     readTextFile: (path) => fs.readTextFile(path),
+    ...(fs.readFileBytes
+      ? {
+          readFileBytes: (path: string, options?: { maxBytes?: number }) => {
+            const readBytes = fs.readFileBytes
+            if (!readBytes) return Promise.reject(new Error('readFileBytes unavailable'))
+            return readBytes(path, options)
+          },
+        }
+      : {}),
     writeTextFile: (path, content) => fs.writeTextFile(path, content),
     getFileUrl: async (path) => {
       const { convertFileSrc } = await import('@tauri-apps/api/core')
@@ -264,12 +273,21 @@ function createWebFallbackBridge(fs: FsAdapter): NativeBridge & {
     validateTool4dPath: async (path) => path.trim().length === 0,
     subscribeNativeFileDrop: () => () => {},
     readTextFile: (path) => fs.readTextFile(path),
+    ...(fs.readFileBytes
+      ? {
+          readFileBytes: (path: string, options?: { maxBytes?: number }) => {
+            const readBytes = fs.readFileBytes
+            if (!readBytes) return Promise.reject(new Error('readFileBytes unavailable'))
+            return readBytes(path, options)
+          },
+        }
+      : {}),
     writeTextFile: (path, content) => fs.writeTextFile(path, content),
     getFileUrl: async (path) => {
       if (!fs.readFileBytes) return null
       const { mimeTypeForPath } = await import('@4d/ide-project')
       try {
-        const bytes = await fs.readFileBytes(path)
+        const { bytes } = await fs.readFileBytes(path)
         if (bytes.byteLength === 0) return null
         const copy = new Uint8Array(bytes.byteLength)
         copy.set(bytes)

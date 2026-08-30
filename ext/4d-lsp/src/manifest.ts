@@ -51,6 +51,11 @@ export const contributes: ExtensionManifest = {
         title: 'commands.startSession',
         category: 'commands.category',
       },
+      {
+        id: '4d.lsp.pickTool4dPath',
+        title: 'commands.chooseTool4d',
+        category: 'commands.category',
+      },
     ],
     settings: [
       {

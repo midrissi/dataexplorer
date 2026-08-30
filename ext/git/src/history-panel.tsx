@@ -1,7 +1,7 @@
 import type { ViewPaneProps } from '@4d/ide-extension-api'
 import { Button, ScrollArea, Skeleton } from '@4d/ui'
 import { RefreshCw } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { reportGitError, tryGetGitService } from './git-runtime'
 import type { GitCommitEntry, GitCommitFile, GitCommitStats } from './git-types'
 import { HistoryCommitRow } from './history-commit-row'
@@ -9,6 +9,8 @@ import { HistoryDetailPane } from './history-detail-pane'
 import { layoutCommitGraph } from './history-graph'
 import type { ScmCommitLink } from './scm-remote-url'
 import { useGitT } from './use-git-t'
+
+const PAGE_SIZE = 10
 
 export function GitHistoryPanel(_props: ViewPaneProps) {
   const t = useGitT()
@@ -37,8 +39,13 @@ function GitHistoryPanelBody({
   const [scmLinks, setScmLinks] = useState<ScmCommitLink[]>([])
   const [busy, setBusy] = useState(false)
   const [loaded, setLoaded] = useState(false)
+  const listRef = useRef<HTMLDivElement>(null)
 
   const layout = useMemo(() => layoutCommitGraph(commits), [commits])
+  const selectedIndex = useMemo(
+    () => (selected ? commits.findIndex((commit) => commit.hash === selected) : -1),
+    [commits, selected]
+  )
 
   const load = useCallback(async () => {
     setBusy(true)
@@ -93,6 +100,63 @@ function GitHistoryPanelBody({
       cancelled = true
     }
   }, [selected, service])
+
+  useEffect(() => {
+    if (!selected || !listRef.current) return
+    const row = listRef.current.querySelector<HTMLElement>(
+      `[data-commit-hash="${CSS.escape(selected)}"]`
+    )
+    row?.scrollIntoView({ block: 'nearest' })
+  }, [selected])
+
+  const moveSelection = useCallback(
+    (nextIndex: number) => {
+      const commit = commits[nextIndex]
+      if (!commit) return
+      setSelected(commit.hash)
+    },
+    [commits]
+  )
+
+  const onListKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) => {
+      if (commits.length === 0) return
+      const current = selectedIndex < 0 ? 0 : selectedIndex
+      let next = current
+
+      switch (event.key) {
+        case 'ArrowDown':
+          event.preventDefault()
+          next = Math.min(commits.length - 1, current + 1)
+          break
+        case 'ArrowUp':
+          event.preventDefault()
+          next = Math.max(0, current - 1)
+          break
+        case 'Home':
+          event.preventDefault()
+          next = 0
+          break
+        case 'End':
+          event.preventDefault()
+          next = commits.length - 1
+          break
+        case 'PageDown':
+          event.preventDefault()
+          next = Math.min(commits.length - 1, current + PAGE_SIZE)
+          break
+        case 'PageUp':
+          event.preventDefault()
+          next = Math.max(0, current - PAGE_SIZE)
+          break
+        default:
+          return
+      }
+
+      if (next !== selectedIndex) moveSelection(next)
+    },
+    [commits.length, moveSelection, selectedIndex]
+  )
 
   const selectedCommit = commits.find((commit) => commit.hash === selected) ?? null
 
@@ -154,14 +218,25 @@ function GitHistoryPanelBody({
           ) : commits.length === 0 ? (
             <p className="p-6 text-center text-[11px] text-muted-foreground">{t('ui.noCommits')}</p>
           ) : (
-            <div role="listbox" aria-label={t('ui.commitHistory')}>
+            <div
+              ref={listRef}
+              role="listbox"
+              tabIndex={0}
+              aria-label={t('ui.commitHistory')}
+              aria-activedescendant={selected ? `git-commit-${selected}` : undefined}
+              className="outline-none focus-visible:ring-1 focus-visible:ring-ring/40 focus-visible:ring-inset"
+              onKeyDown={onListKeyDown}
+            >
               {commits.map((commit) => (
                 <HistoryCommitRow
                   key={commit.hash}
                   commit={commit}
                   selected={selected === commit.hash}
                   layout={layout}
-                  onSelect={() => setSelected(commit.hash)}
+                  onSelect={() => {
+                    setSelected(commit.hash)
+                    listRef.current?.focus()
+                  }}
                 />
               ))}
             </div>

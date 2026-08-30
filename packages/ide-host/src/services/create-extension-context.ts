@@ -65,7 +65,14 @@ export function createExtensionContext(
     workspace,
     window: {
       showInformationMessage: (message) => store.getState().setToast({ type: 'info', message }),
-      showErrorMessage: (message) => store.getState().setToast({ type: 'error', message }),
+      showErrorMessage: (message, options) =>
+        store.getState().setToast({
+          type: 'error',
+          message,
+          id: options?.id,
+          duration: options?.duration,
+          action: options?.action,
+        }),
       registerEditorProvider: (contributionId, component) => {
         store
           .getState()
@@ -132,6 +139,7 @@ export function createExtensionContext(
     env: {
       discoverTool4d: () => bridge.discoverTool4d(),
       validateTool4dPath: (path) => bridge.validateTool4dPath(path),
+      pickTool4dFile: () => bridge.pickTool4dFile(),
       getFileUrl: (path) => bridge.getFileUrl(path),
       openExternalUrl: (url) => bridge.openExternalUrl(url),
       revealInFileManager: (path) => bridge.revealInFileManager(path),
@@ -212,6 +220,11 @@ export function createExtensionContext(
           documentManager,
           exists: (path) => bridge.exists(path),
           onChange: emitDocumentChange,
+          closeWhenFileRemoved:
+            configurationStore.get<boolean>('4d.preferences.closeTabWhenFileRemoved') === true,
+          onCloseRemoved: (path) => {
+            store.getState().closeTabsMatchingPath(path, { force: true })
+          },
         })
         window.dispatchEvent(new CustomEvent('ide-explorer-refresh'))
       },

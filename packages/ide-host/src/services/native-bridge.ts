@@ -27,6 +27,11 @@ export interface NativeBridge {
    */
   subscribeNativeFileDrop?(handler: (event: NativeFileDropEvent) => void): () => void
   readTextFile(path: string): Promise<string>
+  /** Raw file bytes for binary / hex preview. Optional when unsupported. */
+  readFileBytes?(
+    path: string,
+    options?: { maxBytes?: number }
+  ): Promise<{ bytes: Uint8Array; totalSize: number }>
   writeTextFile(path: string, content: string): Promise<void>
   /** Local file → WebView URL (`convertFileSrc`). Null when not supported. */
   getFileUrl(path: string): Promise<string | null>

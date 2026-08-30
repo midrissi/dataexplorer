@@ -16,8 +16,9 @@ export type ExtensionCatalogEntry = {
   builtin: boolean
   required: boolean
   enabled: boolean
-  /** False when the current host is not in `environments`. */
+  /** False when the current host is not in effective `environments` (own ∩ deps). */
   hostSupported: boolean
+  /** Effective environments after intersecting with extensionDependencies. */
   environments: ExtensionEnvironment[]
   /** Other extension ids this package depends on. */
   extensionDependencies?: string[]
@@ -52,12 +53,14 @@ export function toCatalogEntry(
     required: boolean
     enabled: boolean
     hostSupported?: boolean
+    /** Effective environments (own ∩ dependencies). Defaults to declared. */
+    environments?: ExtensionEnvironment[]
     /** Overrides `manifest.readme` when the host loads README separately. */
     readme?: string
     unpackedPath?: string
   }
 ): ExtensionCatalogEntry {
-  const environments = resolveExtensionEnvironments(manifest)
+  const environments = options.environments ?? resolveExtensionEnvironments(manifest)
   const hostSupported = options.hostSupported ?? true
   return {
     id: manifest.id,

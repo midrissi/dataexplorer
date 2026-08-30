@@ -48,6 +48,10 @@ export const settings: Record<string, string> = {
   'settings.field.4d.preferences.reopenLastProject': 'Riapri l’ultimo progetto',
   'settings.field.4d.preferences.reopenLastProject.description':
     'Riapri l’ultimo progetto all’avvio dell’IDE',
+  'settings.field.4d.preferences.closeTabWhenFileRemoved':
+    'Chiudi la scheda se il file viene rimosso',
+  'settings.field.4d.preferences.closeTabWhenFileRemoved.description':
+    'Chiudi la scheda dell’editor quando un file viene eliminato sul disco, invece di tenerla aperta come modificata',
   'settings.field.4d.preferences.fileAssociations': 'Associazioni di file',
   'settings.field.4d.preferences.fileAssociations.description':
     'Associa pattern glob a modalità di linguaggio',
