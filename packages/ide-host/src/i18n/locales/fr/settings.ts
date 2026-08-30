@@ -36,6 +36,9 @@ export const settings: Record<string, string> = {
   'settings.field.4d.lsp.autoStartLsp': 'Démarrer le LSP automatiquement',
   'settings.field.4d.lsp.autoStartLsp.description':
     'Démarrer le serveur de langage à l’ouverture d’un projet',
+  'settings.field.4d.lsp.outputVerbosity': 'Verbosité de sortie',
+  'settings.field.4d.lsp.outputVerbosity.description':
+    'Volume de trafic LSP écrit dans le panneau Sortie',
   'settings.field.4d.preferences.confirmCloseDirtyTab':
     'Confirmer la fermeture des onglets modifiés',
   'settings.field.4d.preferences.confirmCloseDirtyTab.description':
@@ -83,6 +86,9 @@ export const settings: Record<string, string> = {
     'Confirmer avant d’abandonner les modifications locales.',
   'settings.field.4d.git.confirmForcePush': 'Confirmer le force push',
   'settings.field.4d.git.confirmForcePush.description': 'Confirmer avant un push force-with-lease.',
+  'settings.field.4d.git.outputVerbosity': 'Verbosité de sortie',
+  'settings.field.4d.git.outputVerbosity.description':
+    'Volume d’activité Git CLI écrit dans le panneau Sortie',
   'settings.field.4d.structure.showFieldTypes': 'Afficher les types de champs',
   'settings.field.4d.structure.showFieldTypes.description':
     'Afficher les types de champs dans l’éditeur de structure',

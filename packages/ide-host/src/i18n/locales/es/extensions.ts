@@ -1,5 +1,78 @@
 /** Extension Manager. */
 export const extensions: Record<string, string> = {
+  'extensions.title': 'Extensiones',
+  'extensions.description':
+    'Active o desactive extensiones integradas, instale paquetes locales y lea el README.',
+  'extensions.searchPlaceholder': 'Buscar extensiones…',
+  'extensions.installFromFile': 'Instalar desde archivo…',
+  'extensions.loadUnpacked': 'Cargar carpeta sin empaquetar…',
+  'extensions.installFailed': 'Error de instalación',
+  'extensions.unpackedPrepareFailed':
+    'No se pudo construir la extensión sin empaquetar «{name}»: {error}',
+  'extensions.dev': 'Dev',
+  'extensions.unpackedFolder': 'Carpeta',
+  'extensions.unpackedHint':
+    'Vigilando dist/ — reconstruya con `4dext build` (o pack) tras modificar las fuentes.',
+  'extensions.unpackedDesktopOnly':
+    'Cargar extensiones sin empaquetar requiere el IDE de escritorio.',
+  'extensions.unpackedMissingBuild':
+    'Falta dist/extension.js. Construya una vez la carpeta y vuelva a cargar.',
+  'extensions.reloadTitle': 'Recarga necesaria',
+  'extensions.reloadRequired': 'Recargue el IDE para aplicar los cambios de extensiones.',
+  'extensions.reloadNow': 'Recargar',
+  'extensions.empty': 'Ninguna extensión coincide con su búsqueda.',
+  'extensions.emptySearchTitle': 'Sin resultados',
+  'extensions.emptySearch': 'Nada coincide con «{query}». Pruebe otro término o borre la búsqueda.',
+  'extensions.emptyFilterTitle': 'Nada en este filtro',
+  'extensions.emptyFilter': 'No hay extensiones {filter} por ahora. Pase a Todas para verlo todo.',
+  'extensions.emptyCatalogTitle': 'Sin extensiones',
+  'extensions.emptyCatalog':
+    'Instale un paquete .4dext o cargue una carpeta sin empaquetar para añadir capacidades al IDE.',
+  'extensions.clearSearch': 'Borrar búsqueda',
+  'extensions.clearFilter': 'Mostrar todas',
+  'extensions.selectHint': 'Seleccione una extensión para ver los detalles.',
+  'extensions.selectHintTitle': 'Elegir una extensión',
+  'extensions.selectHintBody':
+    'Seleccione una de la lista para leer su README, contribuciones y ajustes.',
+  'extensions.readme': 'README',
+  'extensions.details': 'Detalles',
+  'extensions.contributions': 'Contribuciones',
+  'extensions.noContributions': 'Esta extensión no declara contribuciones.',
+  'extensions.noReadme': 'No hay README disponible para esta extensión.',
+  'extensions.surfaceCrashTitle': 'La extensión «{id}» se bloqueó',
+  'extensions.surfaceCrashBody':
+    'Esta contribución falló al renderizarse. El resto del IDE no se ve afectado.',
+  'extensions.surfaceCrashRetry': 'Reintentar',
+  'extensions.activateFailed': 'La extensión «{name}» no pudo activarse.',
+  'extensions.builtin': 'Integrada',
+  'extensions.native': 'Nativo',
+  'extensions.enable': 'Activar extensión',
+  'extensions.disable': 'Desactivar extensión',
+  'extensions.enabled': 'Activada',
+  'extensions.disabled': 'Desactivada',
+  'extensions.required': 'Obligatoria',
+  'extensions.uninstall': 'Desinstalar',
+  'extensions.uninstallConfirmTitle': 'Desinstalar extensión',
+  'extensions.uninstallConfirmDescription':
+    '¿Desinstalar «{name}»? Tendrá que reinstalar el paquete para usarla de nuevo.',
+  'extensions.cannotOverwriteBuiltin':
+    'No se puede reemplazar una extensión integrada con el mismo id.',
+  'extensions.filterAll': 'Todas',
+  'extensions.filterEnabled': 'Activadas',
+  'extensions.filterDisabled': 'Desactivadas',
+  'extensions.filterGroup': 'Filtrar por estado',
+  'extensions.count': '{count} mostrada(s)',
+  'extensions.publisher': 'Editor',
+  'extensions.version': 'Versión',
+  'extensions.local': 'Local',
+  'extensions.sectionRequired': 'Obligatorias',
+  'extensions.sectionInstalled': 'Instaladas',
+  'extensions.status': 'Estado',
+  'extensions.source': 'Origen',
+  'extensions.icon': 'Icono',
+  'extensions.files': 'Archivos',
+  'extensions.installation': 'Instalación',
+  'extensions.identifier': 'Identificador',
   'extensions.chip.sidebar': '{count} barra lateral',
   'extensions.chip.panel': '{count} panel',
   'extensions.chip.editors': '{count} editor',
@@ -15,10 +88,10 @@ export const extensions: Record<string, string> = {
   'extensions.environments': 'Entornos',
   'extensions.dependsOn': 'Depende de',
   'extensions.dependencyCycle':
-    'La extensión “{id}” está en un ciclo de dependencias y no se activó.',
+    'La extensión «{id}» está en un ciclo de dependencias y no se activó.',
   'extensions.dependencyBlocked':
-    'La extensión “{id}” no se activó porque falta o está deshabilitada una dependencia requerida.',
+    'La extensión «{id}» no se activó porque falta o está deshabilitada una dependencia requerida.',
   'extensions.disableDependentsTitle': '¿Deshabilitar extensiones dependientes?',
   'extensions.disableDependentsDescription':
-    'Deshabilitar “{name}” también deshabilitará: {dependents}. Recargue el IDE para aplicar.',
+    'Deshabilitar «{name}» también deshabilitará: {dependents}. Recargue el IDE para aplicar.',
 }

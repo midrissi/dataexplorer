@@ -13,6 +13,7 @@ import {
 } from '@4d/ui'
 import { FilePlus, Kanban, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type DaylaneT, useDaylaneT } from './use-daylane-t'
 
 type NotesFileEntry = {
   path: string
@@ -85,10 +86,12 @@ function BoardInlineRename({
   initialName,
   onSubmit,
   onCancel,
+  t,
 }: {
   initialName: string
   onSubmit: (next: string) => void
   onCancel: () => void
+  t: DaylaneT
 }) {
   const ref = useRef<HTMLInputElement>(null)
   const doneRef = useRef(false)
@@ -115,7 +118,7 @@ function BoardInlineRename({
       ref={ref}
       size="inline"
       defaultValue={initialName}
-      aria-label="Rename board"
+      aria-label={t('sidebar.renameAria')}
       className="min-w-0 flex-1 text-xs leading-4"
       onBlur={() => finish(ref.current?.value ?? null)}
       onKeyDown={(event) => {
@@ -137,6 +140,7 @@ function BoardInlineRename({
 }
 
 export function NotesSidebarView({ project }: ViewPaneProps) {
+  const t = useDaylaneT()
   const bridge = useNativeBridge()
   const [tree, setTree] = useState<ProjectTreeNode[]>([])
   const [diskBoards, setDiskBoards] = useState<NotesFileEntry[]>([])
@@ -181,10 +185,10 @@ export function NotesSidebarView({ project }: ViewPaneProps) {
 
   const deleteBoard = async (entry: NotesFileEntry) => {
     const ok = await confirm({
-      title: 'Delete board?',
-      description: `“${entry.name}” will be permanently deleted.`,
-      confirmText: 'Delete',
-      cancelText: 'Cancel',
+      title: t('sidebar.deleteTitle'),
+      description: t('sidebar.deleteDescription', { name: entry.name }),
+      confirmText: t('sidebar.deleteConfirm'),
+      cancelText: t('sidebar.cancel'),
       variant: 'destructive',
     })
     if (!ok) return
@@ -196,7 +200,7 @@ export function NotesSidebarView({ project }: ViewPaneProps) {
       <ConfirmDialog />
       <div className="flex items-center justify-between gap-2 border-border border-b px-3 py-2">
         <div className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
-          Daylane
+          {t('sidebar.title')}
         </div>
         <Button
           type="button"
@@ -207,25 +211,23 @@ export function NotesSidebarView({ project }: ViewPaneProps) {
           onClick={() => runCommand('user.sample-notes.newFile')}
         >
           <FilePlus className="size-3.5" aria-hidden />
-          New
+          {t('sidebar.new')}
         </Button>
       </div>
 
       {!project ? (
-        <p className="px-3 py-4 text-muted-foreground text-xs">Open a project to manage boards.</p>
+        <p className="px-3 py-4 text-muted-foreground text-xs">{t('sidebar.openProject')}</p>
       ) : files.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 px-4 text-center">
           <Kanban className="size-8 text-muted-foreground/50" aria-hidden />
-          <p className="text-muted-foreground text-xs">
-            No <code className="rounded bg-muted px-1">.4dnotes</code> boards yet.
-          </p>
+          <p className="text-muted-foreground text-xs">{t('sidebar.empty')}</p>
           <Button
             type="button"
             size="sm"
             className="h-7"
             onClick={() => runCommand('user.sample-notes.newFile')}
           >
-            Create board
+            {t('sidebar.createBoard')}
           </Button>
         </div>
       ) : (
@@ -242,6 +244,7 @@ export function NotesSidebarView({ project }: ViewPaneProps) {
                     />
                     <BoardInlineRename
                       initialName={entry.name}
+                      t={t}
                       onCancel={() => setRenamingPath(null)}
                       onSubmit={(next) => {
                         setRenamingPath(null)
@@ -272,7 +275,7 @@ export function NotesSidebarView({ project }: ViewPaneProps) {
                           size="iconXs"
                           variant="ghost"
                           className="shrink-0 text-muted-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100"
-                          aria-label={`Manage ${entry.name}`}
+                          aria-label={t('sidebar.manageAria', { name: entry.name })}
                           onClick={(event) => event.stopPropagation()}
                         >
                           <MoreHorizontal className="size-3.5" aria-hidden />
@@ -285,7 +288,7 @@ export function NotesSidebarView({ project }: ViewPaneProps) {
                           }}
                         >
                           <Pencil className="size-3.5" aria-hidden />
-                          Rename…
+                          {t('sidebar.rename')}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem
@@ -295,7 +298,7 @@ export function NotesSidebarView({ project }: ViewPaneProps) {
                           }}
                         >
                           <Trash2 className="size-3.5" aria-hidden />
-                          Delete…
+                          {t('sidebar.delete')}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -308,7 +311,7 @@ export function NotesSidebarView({ project }: ViewPaneProps) {
       )}
 
       <div className="border-border border-t px-3 py-2 text-[10px] text-muted-foreground leading-relaxed">
-        Later → Today → Doing → Done. Drag stickers across lanes to move work forward.
+        {t('sidebar.flowHint')}
       </div>
     </div>
   )

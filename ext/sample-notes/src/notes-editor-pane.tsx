@@ -12,6 +12,7 @@ import {
   setBoardPointerHoverListId,
   setBoardPointerPosition,
 } from './board-pointer-dnd'
+import { localizeBoardLists } from './localize-lists'
 import {
   type BoardList,
   createBoardList,
@@ -30,6 +31,7 @@ import {
   withColumn,
 } from './notes-document'
 import { NotesEditorHeader } from './notes-editor-header'
+import { useDaylaneT } from './use-daylane-t'
 
 type ColorPreference = NoteColor | 'random'
 
@@ -68,6 +70,7 @@ export function NotesEditorPane({
     readColorPreference()
   )
   const { confirm, ConfirmDialog } = useConfirm()
+  const t = useDaylaneT()
 
   useSyncedEditorViewState<NotesViewState>(history, viewState, (state) => {
     setSelectedNoteId(state?.selectedNoteId ?? null)
@@ -164,6 +167,7 @@ export function NotesEditorPane({
 
   const notes = draft.notes
   const lists = resolveLists(draft)
+  const displayLists = localizeBoardLists(lists, t)
   const summary = notesSummary(notes, lists)
   const progress = progressPercent(notes, lists)
   const columns = notesByColumn(notes, lists)
@@ -236,10 +240,12 @@ export function NotesEditorPane({
     if (!note) return
     if (confirmDelete) {
       const ok = await confirm({
-        title: 'Delete sticker?',
-        description: `“${note.title || 'Untitled'}” will be permanently removed.`,
-        confirmText: 'Delete',
-        cancelText: 'Cancel',
+        title: t('card.deleteTitle'),
+        description: t('card.deleteDescription', {
+          title: note.title.trim() || t('card.title'),
+        }),
+        confirmText: t('card.deleteConfirm'),
+        cancelText: t('sidebar.cancel'),
         variant: 'destructive',
       })
       if (!ok) return
@@ -261,7 +267,7 @@ export function NotesEditorPane({
   boardDropRef.current = { dropNote, dropList }
 
   const addList = () => {
-    commitLists([...lists, createBoardList({ label: 'New list' })])
+    commitLists([...lists, createBoardList({ label: t('lists.newLabel') })])
   }
 
   const toggleCollapsed = (listId: string) => {
@@ -290,10 +296,11 @@ export function NotesEditorPane({
       <ConfirmDialog />
       <BoardDragGhost notes={notes} lists={lists} />
       <NotesEditorHeader
-        lists={lists}
+        lists={displayLists}
         countsByList={countsByList}
         summary={summary}
         progress={progress}
+        t={t}
       />
 
       <div className="min-h-0 flex-1 overflow-x-auto overflow-y-hidden p-3 md:p-4">
@@ -308,16 +315,15 @@ export function NotesEditorPane({
               <StickyNote className="size-7" aria-hidden />
             </div>
             <div className="relative space-y-1.5">
-              <p className="font-semibold text-base tracking-tight">Pin your first sticker</p>
+              <p className="font-semibold text-base tracking-tight">{t('board.emptyTitle')}</p>
               <p className="mx-auto max-w-sm text-muted-foreground text-xs leading-relaxed">
-                Daylane is a corkboard for the day — capture in Later, pull into Today, drag into
-                Doing, and celebrate Done. Add custom lists anytime.
+                {t('board.emptyBody')}
               </p>
             </div>
             <div className="relative flex flex-wrap items-center justify-center gap-2">
               <Button type="button" size="sm" className="gap-1.5" onClick={() => addNote('today')}>
                 <Plus className="size-3.5" aria-hidden />
-                Start with Today
+                {t('board.startToday')}
               </Button>
               <Button
                 type="button"
@@ -327,7 +333,7 @@ export function NotesEditorPane({
                 onClick={addList}
               >
                 <Columns3 className="size-3.5" aria-hidden />
-                Add a list
+                {t('board.addList')}
               </Button>
             </div>
           </div>
@@ -358,12 +364,12 @@ export function NotesEditorPane({
                 'hover:border-primary/40 hover:bg-primary/5 hover:text-foreground',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
               )}
-              aria-label="Add list"
-              title="Add list"
+              aria-label={t('board.addListAria')}
+              title={t('board.addListAria')}
             >
               <Plus className="size-4" aria-hidden />
               <span className="origin-center rotate-180 font-medium text-[10px] tracking-wide [writing-mode:vertical-rl]">
-                Add list
+                {t('board.addList')}
               </span>
             </button>
           </div>

@@ -5,10 +5,17 @@ import * as Lucide from 'lucide-react'
 import * as React from 'react'
 import * as JsxDevRuntime from 'react/jsx-dev-runtime'
 import * as JsxRuntime from 'react/jsx-runtime'
+import { useExtensionTranslation } from '../hooks/use-extension-translation'
+import {
+  useDocumentHistory,
+  useEditorViewStateField,
+  useSyncedEditorViewState,
+} from '../hooks/use-synced-editor-view-state'
 import { IdeNativeBridgeProvider, useNativeBridge } from '../providers/native-bridge-context'
 import { ConfigurationForm } from '../workbench/configuration-form'
 import { useWorkbenchStore } from '../workbench/workbench-store'
 import { configurationStore } from './configuration-store'
+import { translateExtensionMessage } from './extension-i18n'
 
 export type UserExtensionModule = {
   activate: (ctx: ExtensionContext) => Promise<void>
@@ -22,6 +29,11 @@ const IdeHostPeer = {
   useWorkbenchStore,
   useNativeBridge,
   IdeNativeBridgeProvider,
+  useExtensionTranslation,
+  useDocumentHistory,
+  useSyncedEditorViewState,
+  useEditorViewStateField,
+  translateExtensionMessage,
 }
 
 const REQUIRE_MAP: Record<string, unknown> = {

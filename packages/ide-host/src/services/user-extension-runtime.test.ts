@@ -38,6 +38,17 @@ describe('evaluateExtensionMain', () => {
     const mod = evaluateExtensionMain(source)
     await expect(mod.activate({} as never)).resolves.toBe(true)
   })
+
+  it('exposes translateExtensionMessage on the ide-host peer', async () => {
+    const source = `
+      exports.activate = async function activate() {
+        const host = require("@4d/ide-host")
+        return typeof host.translateExtensionMessage === "function"
+      }
+    `
+    const mod = evaluateExtensionMain(source)
+    await expect(mod.activate({} as never)).resolves.toBe(true)
+  })
 })
 
 describe('rewritePeerDynamicImports', () => {

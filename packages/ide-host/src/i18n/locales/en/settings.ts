@@ -34,6 +34,9 @@ export const settings: Record<string, string> = {
   'settings.field.4d.lsp.autoStartLsp': 'Auto Start LSP',
   'settings.field.4d.lsp.autoStartLsp.description':
     'Start the language server when a project is opened',
+  'settings.field.4d.lsp.outputVerbosity': 'Output Verbosity',
+  'settings.field.4d.lsp.outputVerbosity.description':
+    'How much LSP traffic is written to the Output panel',
   'settings.field.4d.preferences.confirmCloseDirtyTab': 'Confirm Close Dirty Tab',
   'settings.field.4d.preferences.confirmCloseDirtyTab.description':
     'Ask for confirmation before closing tabs with unsaved changes',
@@ -75,6 +78,9 @@ export const settings: Record<string, string> = {
   'settings.field.4d.git.confirmDiscard.description': 'Confirm before discarding local changes.',
   'settings.field.4d.git.confirmForcePush': 'Confirm Force Push',
   'settings.field.4d.git.confirmForcePush.description': 'Confirm before force-with-lease push.',
+  'settings.field.4d.git.outputVerbosity': 'Output Verbosity',
+  'settings.field.4d.git.outputVerbosity.description':
+    'How much Git CLI activity is written to the Output panel',
   'settings.field.4d.structure.showFieldTypes': 'Show Field Types',
   'settings.field.4d.structure.showFieldTypes.description':
     'Show field types in the structure editor',

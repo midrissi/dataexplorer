@@ -166,7 +166,12 @@ export const contributes: ExtensionManifest = {
         outputVerbosity: {
           type: 'string',
           enum: ['off', 'info', 'verbose', 'trace'],
-          enumLabels: ['Off', 'Info', 'Verbose', 'Trace'],
+          enumLabels: [
+            'output.verbosity.off',
+            'output.verbosity.info',
+            'output.verbosity.verbose',
+            'output.verbosity.trace',
+          ],
           default: 'info',
           description: 'config.outputVerbosity.description',
           order: 40,

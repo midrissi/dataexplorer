@@ -1,5 +1,7 @@
 import { cn } from '@4d/ui'
+import { localizeBoardLists } from './localize-lists'
 import type { BoardList, BoardListAccent } from './notes-document'
+import { type DaylaneT, useDaylaneT } from './use-daylane-t'
 
 type BoardSummary = {
   total: number
@@ -23,14 +25,19 @@ export function NotesEditorHeader({
   countsByList,
   summary,
   progress,
+  t: tProp,
 }: {
   lists: BoardList[]
   countsByList: Record<string, number>
   summary: BoardSummary
   progress: number
+  t?: DaylaneT
 }) {
-  const subtitle = boardSubtitle(summary)
-  const progressLabel = progressCaption(progress, summary)
+  const tHook = useDaylaneT()
+  const t = tProp ?? tHook
+  const displayLists = localizeBoardLists(lists, t)
+  const subtitle = boardSubtitle(summary, t)
+  const progressLabel = progressCaption(progress, summary, t)
 
   return (
     <header className="relative shrink-0 overflow-hidden border-border/80 border-b">
@@ -49,9 +56,9 @@ export function NotesEditorHeader({
             <DaylaneMark />
             <div className="min-w-0 space-y-0.5">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <h1 className="font-semibold text-base tracking-tight">Daylane</h1>
+                <h1 className="font-semibold text-base tracking-tight">{t('meta.displayName')}</h1>
                 <span className="hidden text-[10px] text-muted-foreground uppercase tracking-[0.14em] sm:inline">
-                  daily board
+                  {t('header.dailyBoard')}
                 </span>
               </div>
               <p className="truncate text-[11px] text-muted-foreground leading-snug">{subtitle}</p>
@@ -59,7 +66,7 @@ export function NotesEditorHeader({
           </div>
 
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 sm:ml-auto">
-            {lists.slice(0, 6).map((list, index) => (
+            {displayLists.slice(0, 6).map((list, index) => (
               <span key={list.id} className="inline-flex items-center gap-2.5">
                 {index > 0 ? <span className="h-3 w-px bg-border/80" aria-hidden /> : null}
                 <LanePulse list={list} count={countsByList[list.id] ?? 0} />
@@ -75,7 +82,7 @@ export function NotesEditorHeader({
             aria-valuenow={progress}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="Board completion"
+            aria-label={t('header.completionAria')}
           >
             <div
               className={cn(
@@ -131,21 +138,27 @@ function LanePulse({ list, count }: { list: BoardList; count: number }) {
   )
 }
 
-function boardSubtitle(summary: BoardSummary): string {
-  if (summary.total === 0) return 'Park it, focus it, finish it'
+function boardSubtitle(summary: BoardSummary, t: DaylaneT): string {
+  if (summary.total === 0) return t('header.subtitleEmpty')
   if (summary.doing > 0) {
-    return `${summary.doing} in flight · ${summary.today} queued for today`
+    return t('header.subtitleInFlight', {
+      doing: String(summary.doing),
+      today: String(summary.today),
+    })
   }
-  if (summary.today > 0) return `${summary.today} waiting in Today`
-  if (summary.open === 0) return 'Board clear — nice work'
-  return `${summary.open} open · ${summary.done} shipped`
+  if (summary.today > 0) return t('header.subtitleToday', { today: String(summary.today) })
+  if (summary.open === 0) return t('header.subtitleClear')
+  return t('header.subtitleOpen', {
+    open: String(summary.open),
+    done: String(summary.done),
+  })
 }
 
-function progressCaption(progress: number, summary: BoardSummary): string {
-  if (summary.total === 0) return 'empty board'
-  if (progress >= 100) return 'all clear'
-  if (progress >= 70) return `${progress}% · almost`
-  if (progress >= 40) return `${progress}% · rolling`
-  if (progress > 0) return `${progress}% · warming up`
-  return 'just started'
+function progressCaption(progress: number, summary: BoardSummary, t: DaylaneT): string {
+  if (summary.total === 0) return t('header.progressEmpty')
+  if (progress >= 100) return t('header.progressClear')
+  if (progress >= 70) return t('header.progressAlmost', { progress: String(progress) })
+  if (progress >= 40) return t('header.progressRolling', { progress: String(progress) })
+  if (progress > 0) return t('header.progressWarming', { progress: String(progress) })
+  return t('header.progressStarted')
 }
