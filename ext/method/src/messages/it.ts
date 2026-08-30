@@ -17,4 +17,7 @@ export const it: Record<string, string> = {
   'debug.stepOver': 'Passo successivo',
   'debug.stepIn': 'Passo interno',
   'debug.callStack': 'Stack delle chiamate',
+  'debug.comingSoon': 'Prossimamente',
+  'debug.comingSoonHint':
+    'I punti di interruzione, lo stack delle chiamate e i comandi passo-passo appariranno qui.',
 }

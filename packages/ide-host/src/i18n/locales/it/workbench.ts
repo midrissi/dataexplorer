@@ -40,6 +40,7 @@ export const workbench: Record<string, string> = {
   'workbench.revealInExplorer': 'Mostra in Esplora',
   'workbench.togglePanel': 'Mostra/nascondi pannello',
   'workbench.closePanel': 'Chiudi pannello',
+  'workbench.panelTabs': 'Pannello',
   'workbench.toggleTheme': 'Passa modalità chiara/scura',
   'workbench.reload': 'Ricarica 4D Code',
   'workbench.previousTab': 'Scheda precedente',

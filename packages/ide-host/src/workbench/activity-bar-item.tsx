@@ -27,7 +27,7 @@ export function ActivityBarItem({
       aria-current={active ? 'page' : undefined}
       className={cn(
         'group relative flex size-10 items-center justify-center rounded-lg',
-        'outline-none transition-[background-color,color,transform] duration-150',
+        'outline-none transition-colors duration-150',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
         active
           ? 'bg-sidebar-accent text-sidebar-accent-foreground'
@@ -38,19 +38,11 @@ export function ActivityBarItem({
       <span
         className={cn(
           'absolute top-1/2 left-0 h-5 w-0.5 -translate-y-1/2 rounded-full bg-primary',
-          'origin-center transition-all duration-200',
-          active ? 'scale-y-100 opacity-100' : 'scale-y-50 opacity-0 group-hover:opacity-40'
+          active ? 'opacity-100' : 'opacity-0 group-hover:opacity-40'
         )}
         aria-hidden
       />
-      <Icon
-        className={cn(
-          'size-5 transition-transform duration-150',
-          'group-hover:scale-105',
-          active && 'scale-[1.02]'
-        )}
-        aria-hidden
-      />
+      <Icon className="size-5" aria-hidden />
       {badge ? <ActivityBarBadge badge={badge} /> : null}
     </button>
   )
