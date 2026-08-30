@@ -1,0 +1,20 @@
+[
+  {
+    "name": "index.html",
+    "path": "index.html",
+    "type": "file",
+    "content": "<html>Hello World</html>"
+  },
+  {
+    "name": "style.css",
+    "path": "style.css",
+    "type": "file",
+    "content": "body { background-color: #f0f0f0; }"
+  },
+  {
+    "name": "script.js",
+    "path": "script.js",
+    "type": "file",
+    "content": "console.log('Hello World');"
+  }
+]

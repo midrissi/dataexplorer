@@ -1,10 +1,13 @@
 import type { ProjectTreeNode, ViewPaneProps } from '@4d/ide-extension-api'
 import {
   beginEditorDrag,
+  clampSize,
   configurationStore,
   ExplorerFileIcon,
   endEditorDrag,
   fileDecorationColorClass,
+  ResizableHandle,
+  useExtensionTranslation,
   useFileDecoration,
   useIdeTranslation,
   useWorkbenchStore,
@@ -13,6 +16,7 @@ import { cn, useConfirm } from '@4d/ui'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { DocumentOutline } from './document-outline'
 import { canCreateUnder, explorerTreeRoot, getExplorerCapabilities } from './explorer-capabilities'
 import { ExplorerContextMenu, type ExplorerContextTarget } from './explorer-context-menu'
 import { type ExplorerCreateKind, ExplorerCreateRow } from './explorer-create-row'
@@ -69,6 +73,31 @@ type InlineEdit =
   | { type: 'create'; parentPath: string; kind: ExplorerCreateKind }
 
 const ROW_HEIGHT_PX = 24
+const OUTLINE_HEIGHT_KEY = '4d.explorer.outlineHeight'
+const OUTLINE_HEIGHT_DEFAULT = 220
+const OUTLINE_HEIGHT_MIN = 120
+const OUTLINE_HEIGHT_MAX = 560
+const OUTLINE_HEADER_PX = 28
+
+function readOutlineHeight(): number {
+  try {
+    const raw = localStorage.getItem(OUTLINE_HEIGHT_KEY)
+    if (raw == null) return OUTLINE_HEIGHT_DEFAULT
+    const parsed = Number(raw)
+    if (!Number.isFinite(parsed)) return OUTLINE_HEIGHT_DEFAULT
+    return clampSize(parsed, OUTLINE_HEIGHT_MIN, OUTLINE_HEIGHT_MAX)
+  } catch {
+    return OUTLINE_HEIGHT_DEFAULT
+  }
+}
+
+function persistOutlineHeight(height: number) {
+  try {
+    localStorage.setItem(OUTLINE_HEIGHT_KEY, String(height))
+  } catch {
+    /* ignore quota / private mode */
+  }
+}
 
 function runCommand(id: string, ...args: unknown[]) {
   window.dispatchEvent(new CustomEvent('ide-command', { detail: { id, args } }))
@@ -133,6 +162,7 @@ function nodeExistsOnDisk(nodes: ProjectTreeNode[], absPath: string): boolean {
 
 export function ExplorerView({ project }: ViewPaneProps) {
   const { t } = useIdeTranslation()
+  const te = useExtensionTranslation('4d.explorer')
   const { confirm, ConfirmDialog } = useConfirm()
   const [tree, setTree] = useState<ProjectTreeNode[]>([])
   const [contextTarget, setContextTarget] = useState<ExplorerContextTarget | null>(null)
@@ -141,6 +171,8 @@ export function ExplorerView({ project }: ViewPaneProps) {
   const [focusIndex, setFocusIndex] = useState<number | null>(null)
   const typeaheadRef = useRef({ query: '', at: 0 })
   const [inlineEdit, setInlineEdit] = useState<InlineEdit | null>(null)
+  const [outlineHeight, setOutlineHeight] = useState(readOutlineHeight)
+  const [outlineOpen, setOutlineOpen] = useState(true)
   const pendingCreateRef = useRef<Extract<InlineEdit, { type: 'create' }> | null>(null)
   const revealedPath = useWorkbenchStore((state) => state.explorerRevealedPath)
   const clearExplorerReveal = useWorkbenchStore((state) => state.clearExplorerReveal)
@@ -463,9 +495,17 @@ export function ExplorerView({ project }: ViewPaneProps) {
     count: flatRows.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => ROW_HEIGHT_PX,
-    overscan: 16,
+    // Fixed-height rows: skip measureElement (remeasure during scroll causes flashes).
+    overscan: 12,
     getItemKey: (index) => flatRows[index]?.key ?? index,
   })
+
+  const expandedPathSet = useMemo(() => new Set(expandedPaths), [expandedPaths])
+
+  const [_dragSessionTick, setDragSessionTick] = useState(0)
+  useEffect(() => subscribeExplorerDragSession(() => setDragSessionTick((n) => n + 1)), [])
+  // dragSessionTick forces a re-render so drop-target peeks stay current during DnD.
+  const explorerDropTargetPath = useMemo(() => peekExplorerDropTarget(), [])
 
   const moveFocus = useCallback(
     (nextIndex: number | null, mode: 'replace' | 'extend' | 'focusOnly' = 'replace') => {
@@ -555,224 +595,268 @@ export function ExplorerView({ project }: ViewPaneProps) {
         onNewMethod={() => startCreate('method')}
         onNewClass={() => startCreate('class')}
       />
-      <div
-        ref={scrollRef}
-        tabIndex={0}
-        role="tree"
-        aria-multiselectable="true"
-        aria-label={project.name}
-        aria-activedescendant={activeDescendantId}
-        className="min-h-0 flex-1 overflow-auto p-1 outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
-        onClick={(event) => {
-          if ((event.target as HTMLElement).closest('[data-explorer-path]')) return
-          selectExclusive({ path: treeRoot, kind: 'directory' }, null)
-        }}
-        onContextMenu={(event) => {
-          if ((event.target as HTMLElement).closest('[data-explorer-path]')) return
-          event.preventDefault()
-          selectExclusive({ path: treeRoot, kind: 'directory' }, null)
-          openContextMenu(
-            {
-              path: treeRoot,
-              name: project.name,
-              kind: 'directory',
-              x: event.clientX,
-              y: event.clientY,
-            },
-            false
-          )
-        }}
-        onKeyDown={(event) => {
-          if (inlineEdit) return
-          const target = event.target as HTMLElement | null
-          if (target?.closest('input, textarea, [contenteditable="true"]')) return
-          const mod = event.metaKey || event.ctrlKey
-          const navMode = event.shiftKey ? 'extend' : mod ? 'focusOnly' : 'replace'
-          const focusedNode = explorerNodeAt(flatRows, focusIndex)
+      <div className="flex min-h-0 flex-1 flex-col">
+        <div
+          ref={scrollRef}
+          tabIndex={0}
+          role="tree"
+          aria-multiselectable="true"
+          aria-label={project.name}
+          aria-activedescendant={activeDescendantId}
+          className="min-h-0 flex-1 overflow-auto p-1 outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest('[data-explorer-path]')) return
+            selectExclusive({ path: treeRoot, kind: 'directory' }, null)
+          }}
+          onContextMenu={(event) => {
+            if ((event.target as HTMLElement).closest('[data-explorer-path]')) return
+            event.preventDefault()
+            selectExclusive({ path: treeRoot, kind: 'directory' }, null)
+            openContextMenu(
+              {
+                path: treeRoot,
+                name: project.name,
+                kind: 'directory',
+                x: event.clientX,
+                y: event.clientY,
+              },
+              false
+            )
+          }}
+          onKeyDown={(event) => {
+            if (inlineEdit) return
+            const target = event.target as HTMLElement | null
+            if (target?.closest('input, textarea, [contenteditable="true"]')) return
+            const mod = event.metaKey || event.ctrlKey
+            const navMode = event.shiftKey ? 'extend' : mod ? 'focusOnly' : 'replace'
+            const focusedNode = explorerNodeAt(flatRows, focusIndex)
 
-          if (mod && event.key.toLowerCase() === 'a') {
-            event.preventDefault()
-            onSelectAllVisible()
-            return
-          }
-          if (mod && event.key.toLowerCase() === 'c') {
-            event.preventDefault()
-            copySelection()
-            return
-          }
-          if (mod && event.key.toLowerCase() === 'x') {
-            event.preventDefault()
-            cutSelection()
-            return
-          }
-          if (mod && event.key.toLowerCase() === 'v') {
-            event.preventDefault()
-            pasteIntoSelection()
-            return
-          }
-          if (event.key === 'F2' && focusedNode && !inlineEdit) {
-            event.preventDefault()
-            const caps = getExplorerCapabilities({
-              path: focusedNode.path,
-              kind: focusedNode.kind,
-              projectDir: project.projectDir,
-              sourcesPath,
-            })
-            if (caps.canRename) {
-              selectExclusive(selectionItemFromNode(focusedNode), focusIndex)
-              setInlineEdit({ type: 'rename', path: focusedNode.path })
-            }
-            return
-          }
-          if (event.key === 'Escape') {
-            if (selection.items.length > 1 && focusedNode) {
+            if (mod && event.key.toLowerCase() === 'a') {
               event.preventDefault()
-              moveFocus(focusIndex, 'replace')
-            }
-            return
-          }
-          if (event.key === 'ArrowDown') {
-            event.preventDefault()
-            moveFocus(
-              findAdjacentNodeIndex(flatRows, focusIndex, 1) ??
-                (focusIndex == null ? findFirstNodeIndex(flatRows) : null),
-              navMode
-            )
-            return
-          }
-          if (event.key === 'ArrowUp') {
-            event.preventDefault()
-            moveFocus(
-              findAdjacentNodeIndex(flatRows, focusIndex, -1) ??
-                (focusIndex == null ? findLastNodeIndex(flatRows) : null),
-              navMode
-            )
-            return
-          }
-          if (event.key === 'Home') {
-            event.preventDefault()
-            moveFocus(findFirstNodeIndex(flatRows), navMode)
-            return
-          }
-          if (event.key === 'End') {
-            event.preventDefault()
-            moveFocus(findLastNodeIndex(flatRows), navMode)
-            return
-          }
-          if (event.key === 'PageDown' || event.key === 'PageUp') {
-            event.preventDefault()
-            const page = Math.max(
-              1,
-              Math.floor((scrollRef.current?.clientHeight ?? 240) / ROW_HEIGHT_PX) - 1
-            )
-            moveFocus(
-              findNodeIndexBySteps(flatRows, focusIndex, event.key === 'PageDown' ? page : -page),
-              navMode
-            )
-            return
-          }
-          if (event.key === 'ArrowRight' && focusedNode) {
-            event.preventDefault()
-            if (focusedNode.kind === 'directory') {
-              const expanded = expandedPaths.includes(focusedNode.id)
-              if (!expanded) {
-                useWorkbenchStore.getState().setExplorerPathExpanded(focusedNode.id, true)
-                return
-              }
-              const child = findFirstChildNodeIndex(flatRows, focusIndex ?? -1)
-              if (child != null) moveFocus(child, navMode === 'extend' ? 'extend' : 'replace')
-            }
-            return
-          }
-          if (event.key === 'ArrowLeft' && focusedNode) {
-            event.preventDefault()
-            if (focusedNode.kind === 'directory' && expandedPaths.includes(focusedNode.id)) {
-              useWorkbenchStore.getState().setExplorerPathExpanded(focusedNode.id, false)
+              onSelectAllVisible()
               return
             }
-            const parent = findParentNodeIndex(flatRows, focusIndex ?? -1)
-            if (parent != null) moveFocus(parent, navMode === 'extend' ? 'extend' : 'replace')
-            return
-          }
-          if (event.key === 'Enter' && focusedNode) {
-            event.preventDefault()
-            if (!selectionHas(selection, focusedNode.path)) {
-              moveFocus(focusIndex, 'replace')
-            }
-            activateFocused({ confirm: event.altKey || event.shiftKey })
-            return
-          }
-          if (event.key === ' ' && focusedNode) {
-            event.preventDefault()
-            if (mod) {
-              onToggleSelect(selectionItemFromNode(focusedNode), focusIndex ?? 0)
-            } else if (focusedNode.kind === 'file') {
-              activateFocused({ preview: true })
-            } else {
-              onToggleSelect(selectionItemFromNode(focusedNode), focusIndex ?? 0)
-            }
-            return
-          }
-          if (event.key === 'Delete' || event.key === 'Backspace') {
-            if (event.metaKey || event.ctrlKey || event.altKey) return
-            event.preventDefault()
-            event.stopPropagation()
-            void requestDeleteSelection()
-            return
-          }
-          if (!mod && !event.altKey && event.key.length === 1) {
-            const match = matchExplorerTypeahead(
-              flatRows,
-              focusIndex,
-              typeaheadRef.current.query,
-              typeaheadRef.current.at,
-              event.key,
-              Date.now(),
-              (node) => (node.labelKey ? t(node.labelKey) : node.name)
-            )
-            if (match) {
+            if (mod && event.key.toLowerCase() === 'c') {
               event.preventDefault()
-              typeaheadRef.current = { query: match.query, at: Date.now() }
-              moveFocus(match.index, event.shiftKey ? 'extend' : 'replace')
+              copySelection()
+              return
             }
-          }
-        }}
-      >
-        <div className="relative w-full" style={{ height: rowVirtualizer.getTotalSize() }}>
-          {virtualRows.map((virtualRow) => {
-            const row = flatRows[virtualRow.index]
-            if (!row) return null
-            return (
-              <div
-                key={virtualRow.key}
-                data-index={virtualRow.index}
-                ref={rowVirtualizer.measureElement}
-                className="absolute top-0 right-0 left-0"
-                style={{ transform: `translateY(${virtualRow.start}px)` }}
-              >
-                <ExplorerFlatRowView
-                  row={row}
-                  flatIndex={virtualRow.index}
-                  projectDir={project.projectDir}
-                  sourcesPath={sourcesPath}
-                  selection={selection}
-                  isFocused={virtualRow.index === focusIndex}
-                  inlineEdit={inlineEdit}
-                  indentGuides={indentGuides}
-                  indentPx={indentPx}
-                  onSelectExclusive={selectExclusive}
-                  onToggleSelect={onToggleSelect}
-                  onRangeSelect={onRangeSelect}
-                  onContextMenu={openContextMenu}
-                  onStartRename={(path) => setInlineEdit({ type: 'rename', path })}
-                  onCancelInline={cancelInline}
-                  onSubmitCreate={submitCreate}
-                  createAriaLabel={t('explorer.newFile')}
-                />
-              </div>
-            )
-          })}
+            if (mod && event.key.toLowerCase() === 'x') {
+              event.preventDefault()
+              cutSelection()
+              return
+            }
+            if (mod && event.key.toLowerCase() === 'v') {
+              event.preventDefault()
+              pasteIntoSelection()
+              return
+            }
+            if (event.key === 'F2' && focusedNode && !inlineEdit) {
+              event.preventDefault()
+              const caps = getExplorerCapabilities({
+                path: focusedNode.path,
+                kind: focusedNode.kind,
+                projectDir: project.projectDir,
+                sourcesPath,
+              })
+              if (caps.canRename) {
+                selectExclusive(selectionItemFromNode(focusedNode), focusIndex)
+                setInlineEdit({ type: 'rename', path: focusedNode.path })
+              }
+              return
+            }
+            if (event.key === 'Escape') {
+              if (selection.items.length > 1 && focusedNode) {
+                event.preventDefault()
+                moveFocus(focusIndex, 'replace')
+              }
+              return
+            }
+            if (event.key === 'ArrowDown') {
+              event.preventDefault()
+              moveFocus(
+                findAdjacentNodeIndex(flatRows, focusIndex, 1) ??
+                  (focusIndex == null ? findFirstNodeIndex(flatRows) : null),
+                navMode
+              )
+              return
+            }
+            if (event.key === 'ArrowUp') {
+              event.preventDefault()
+              moveFocus(
+                findAdjacentNodeIndex(flatRows, focusIndex, -1) ??
+                  (focusIndex == null ? findLastNodeIndex(flatRows) : null),
+                navMode
+              )
+              return
+            }
+            if (event.key === 'Home') {
+              event.preventDefault()
+              moveFocus(findFirstNodeIndex(flatRows), navMode)
+              return
+            }
+            if (event.key === 'End') {
+              event.preventDefault()
+              moveFocus(findLastNodeIndex(flatRows), navMode)
+              return
+            }
+            if (event.key === 'PageDown' || event.key === 'PageUp') {
+              event.preventDefault()
+              const page = Math.max(
+                1,
+                Math.floor((scrollRef.current?.clientHeight ?? 240) / ROW_HEIGHT_PX) - 1
+              )
+              moveFocus(
+                findNodeIndexBySteps(flatRows, focusIndex, event.key === 'PageDown' ? page : -page),
+                navMode
+              )
+              return
+            }
+            if (event.key === 'ArrowRight' && focusedNode) {
+              event.preventDefault()
+              if (focusedNode.kind === 'directory') {
+                const expanded = expandedPaths.includes(focusedNode.id)
+                if (!expanded) {
+                  useWorkbenchStore.getState().setExplorerPathExpanded(focusedNode.id, true)
+                  return
+                }
+                const child = findFirstChildNodeIndex(flatRows, focusIndex ?? -1)
+                if (child != null) moveFocus(child, navMode === 'extend' ? 'extend' : 'replace')
+              }
+              return
+            }
+            if (event.key === 'ArrowLeft' && focusedNode) {
+              event.preventDefault()
+              if (focusedNode.kind === 'directory' && expandedPaths.includes(focusedNode.id)) {
+                useWorkbenchStore.getState().setExplorerPathExpanded(focusedNode.id, false)
+                return
+              }
+              const parent = findParentNodeIndex(flatRows, focusIndex ?? -1)
+              if (parent != null) moveFocus(parent, navMode === 'extend' ? 'extend' : 'replace')
+              return
+            }
+            if (event.key === 'Enter' && focusedNode) {
+              event.preventDefault()
+              if (!selectionHas(selection, focusedNode.path)) {
+                moveFocus(focusIndex, 'replace')
+              }
+              activateFocused({ confirm: event.altKey || event.shiftKey })
+              return
+            }
+            if (event.key === ' ' && focusedNode) {
+              event.preventDefault()
+              if (mod) {
+                onToggleSelect(selectionItemFromNode(focusedNode), focusIndex ?? 0)
+              } else if (focusedNode.kind === 'file') {
+                activateFocused({ preview: true })
+              } else {
+                onToggleSelect(selectionItemFromNode(focusedNode), focusIndex ?? 0)
+              }
+              return
+            }
+            if (event.key === 'Delete' || event.key === 'Backspace') {
+              if (event.metaKey || event.ctrlKey || event.altKey) return
+              event.preventDefault()
+              event.stopPropagation()
+              void requestDeleteSelection()
+              return
+            }
+            if (!mod && !event.altKey && event.key.length === 1) {
+              const match = matchExplorerTypeahead(
+                flatRows,
+                focusIndex,
+                typeaheadRef.current.query,
+                typeaheadRef.current.at,
+                event.key,
+                Date.now(),
+                (node) => (node.labelKey ? t(node.labelKey) : node.name)
+              )
+              if (match) {
+                event.preventDefault()
+                typeaheadRef.current = { query: match.query, at: Date.now() }
+                moveFocus(match.index, event.shiftKey ? 'extend' : 'replace')
+              }
+            }
+          }}
+        >
+          <div className="relative w-full" style={{ height: rowVirtualizer.getTotalSize() }}>
+            {virtualRows.map((virtualRow) => {
+              const row = flatRows[virtualRow.index]
+              if (!row) return null
+              const nodeExpanded =
+                row.type === 'node' &&
+                row.node.kind === 'directory' &&
+                expandedPathSet.has(row.node.id)
+              const nodeRevealed =
+                row.type === 'node' && revealedPath != null && revealedPath === row.node.id
+              const dropActive =
+                row.type === 'node' &&
+                row.node.kind === 'directory' &&
+                explorerDropTargetPath === row.node.path &&
+                peekExplorerDragItems() != null
+              return (
+                <div
+                  key={virtualRow.key}
+                  data-index={virtualRow.index}
+                  className="contain-[layout_style_paint] absolute top-0 right-0 left-0"
+                  style={{
+                    height: ROW_HEIGHT_PX,
+                    transform: `translateY(${virtualRow.start}px)`,
+                  }}
+                >
+                  <ExplorerFlatRowView
+                    row={row}
+                    flatIndex={virtualRow.index}
+                    projectDir={project.projectDir}
+                    sourcesPath={sourcesPath}
+                    selection={selection}
+                    isFocused={virtualRow.index === focusIndex}
+                    isExpanded={nodeExpanded}
+                    isRevealed={nodeRevealed}
+                    dropActive={dropActive}
+                    inlineEdit={inlineEdit}
+                    indentGuides={indentGuides}
+                    indentPx={indentPx}
+                    onSelectExclusive={selectExclusive}
+                    onToggleSelect={onToggleSelect}
+                    onRangeSelect={onRangeSelect}
+                    onContextMenu={openContextMenu}
+                    onStartRename={(path) => setInlineEdit({ type: 'rename', path })}
+                    onCancelInline={cancelInline}
+                    onSubmitCreate={submitCreate}
+                    createAriaLabel={t('explorer.newFile')}
+                  />
+                </div>
+              )
+            })}
+          </div>
         </div>
+        {outlineOpen ? (
+          <ResizableHandle
+            axis="vertical"
+            ariaLabel={te('outline.resize')}
+            onResize={(delta) => {
+              setOutlineHeight((current) => {
+                // Dragging the handle above the outline: positive delta grows the tree,
+                // so outline height shrinks.
+                const next = clampSize(current - delta, OUTLINE_HEIGHT_MIN, OUTLINE_HEIGHT_MAX)
+                persistOutlineHeight(next)
+                return next
+              })
+            }}
+            onDoubleClick={() => {
+              setOutlineHeight(OUTLINE_HEIGHT_DEFAULT)
+              persistOutlineHeight(OUTLINE_HEIGHT_DEFAULT)
+            }}
+          />
+        ) : (
+          <div className="h-px shrink-0 bg-border" />
+        )}
+        <DocumentOutline
+          height={outlineOpen ? outlineHeight : OUTLINE_HEADER_PX}
+          open={outlineOpen}
+          onOpenChange={setOutlineOpen}
+        />
       </div>
       <ExplorerContextMenu
         target={contextTarget}
@@ -791,6 +875,9 @@ function ExplorerFlatRowView({
   sourcesPath,
   selection,
   isFocused,
+  isExpanded,
+  isRevealed,
+  dropActive,
   inlineEdit,
   indentGuides,
   indentPx,
@@ -809,6 +896,9 @@ function ExplorerFlatRowView({
   sourcesPath: string | null
   selection: ExplorerMultiSelection
   isFocused: boolean
+  isExpanded: boolean
+  isRevealed: boolean
+  dropActive: boolean
   inlineEdit: InlineEdit | null
   indentGuides: boolean
   indentPx: number
@@ -847,6 +937,9 @@ function ExplorerFlatRowView({
       sourcesPath={sourcesPath}
       selection={selection}
       isFocused={isFocused}
+      isExpanded={isExpanded}
+      isRevealed={isRevealed}
+      dropActive={dropActive}
       inlineEdit={inlineEdit}
       indentGuides={indentGuides}
       indentPx={indentPx}
@@ -868,6 +961,9 @@ function ExplorerTreeRow({
   sourcesPath,
   selection,
   isFocused,
+  isExpanded,
+  isRevealed,
+  dropActive,
   inlineEdit,
   indentGuides,
   indentPx,
@@ -885,6 +981,9 @@ function ExplorerTreeRow({
   sourcesPath: string | null
   selection: ExplorerMultiSelection
   isFocused: boolean
+  isExpanded: boolean
+  isRevealed: boolean
+  dropActive: boolean
   inlineEdit: InlineEdit | null
   indentGuides: boolean
   indentPx: number
@@ -898,14 +997,10 @@ function ExplorerTreeRow({
   onStartRename: (path: string) => void
   onCancelInline: () => void
 }) {
-  const expandedPaths = useWorkbenchStore((state) => state.explorerExpandedPaths)
-  const revealedPath = useWorkbenchStore((state) => state.explorerRevealedPath)
   const setExplorerPathExpanded = useWorkbenchStore((state) => state.setExplorerPathExpanded)
   const isDir = node.kind === 'directory'
   const createHere = inlineEdit?.type === 'create' && inlineEdit.parentPath === node.path
-  const expanded = isDir && expandedPaths.includes(node.id)
-  const open = Boolean(expanded || createHere)
-  const isRevealed = revealedPath === node.id
+  const open = Boolean(isExpanded || createHere)
   const item = useMemo<ExplorerSelectionItem>(
     () => ({
       path: node.path,
@@ -925,32 +1020,27 @@ function ExplorerTreeRow({
   const { t } = useIdeTranslation()
   const missing = node.exists === false
   const displayName = node.labelKey ? t(node.labelKey) : node.name
-  const [, setDragSessionTick] = useState(0)
   const suppressClickRef = useRef(false)
   const decoration = useFileDecoration(node.id, node.kind)
   const decorationClass = fileDecorationColorClass(decoration)
-
-  useEffect(() => subscribeExplorerDragSession(() => setDragSessionTick((n) => n + 1)), [])
-  const dropActive =
-    isDir && !missing && peekExplorerDropTarget() === node.path && peekExplorerDragItems() != null
 
   const onActivate = useCallback(() => {
     onSelectExclusive(item, flatIndex)
     if (missing) {
       // Missing files/folders: select only — create on double-click.
       if (isDir && (node.children?.length ?? 0) > 0) {
-        setExplorerPathExpanded(node.id, !expanded)
+        setExplorerPathExpanded(node.id, !isExpanded)
       }
       return
     }
     if (isDir) {
-      setExplorerPathExpanded(node.id, !expanded)
+      setExplorerPathExpanded(node.id, !isExpanded)
       return
     }
     const preview = configurationStore.get<boolean>('4d.preferences.enablePreview') !== false
     runCommand('4d.explorer.openFile', node.path, { preview })
   }, [
-    expanded,
+    isExpanded,
     flatIndex,
     isDir,
     item,
@@ -1061,7 +1151,8 @@ function ExplorerTreeRow({
       aria-expanded={isDir ? open : undefined}
       aria-current={isFocused ? 'true' : undefined}
       className={cn(
-        'relative flex w-full cursor-pointer select-none items-center gap-0.5 rounded-sm py-0.5 pr-1 text-left text-xs transition-colors',
+        // No transition-colors: virtualized row recycle + color tween flashes while scrolling.
+        'relative flex w-full cursor-pointer select-none items-center gap-0.5 rounded-sm py-0.5 pr-1 text-left text-xs',
         'hover:bg-muted/70',
         missing && 'text-muted-foreground italic opacity-55',
         // Selection = filled accent (multi-select can span many rows).
@@ -1075,11 +1166,7 @@ function ExplorerTreeRow({
         dropActive && 'bg-primary/15'
       )}
       style={{ paddingLeft: explorerRowPaddingLeftPx(depth, indentPx) }}
-      title={
-        missing
-          ? t('explorer.createMissingHint', { name: displayName })
-          : (decoration?.tooltip ?? displayName)
-      }
+      title={missing ? t('explorer.createMissingHint', { name: displayName }) : decoration?.tooltip}
       onPointerDown={onPointerDown}
       onKeyDown={(event) => {
         // Tree container owns navigation; row handles activate when it receives focus.

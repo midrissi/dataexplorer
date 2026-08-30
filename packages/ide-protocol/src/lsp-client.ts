@@ -1,5 +1,15 @@
 import type { LspDiagnostic, LspStartOptions, Uri } from '@4d/ide-extension-api'
 import { JsonRpcTransport, type TransportAdapter } from './json-rpc'
+import { normalizeDocumentSymbols, type OutlineSymbol } from './lsp-document-symbols'
+
+export type {
+  LspDocumentSymbol,
+  LspRange as LspSymbolRange,
+  LspSymbolInformation,
+  LspSymbolKindValue,
+  OutlineSymbol,
+} from './lsp-document-symbols'
+export { LspSymbolKind, normalizeDocumentSymbols } from './lsp-document-symbols'
 
 export interface SemanticTokensLegend {
   tokenTypes: string[]
@@ -63,6 +73,9 @@ export class LspClient {
           definition: {},
           signatureHelp: {
             signatureInformation: { parameterInformation: { labelOffsetSupport: true } },
+          },
+          documentSymbol: {
+            hierarchicalDocumentSymbolSupport: true,
           },
           publishDiagnostics: {},
           semanticTokens: {
@@ -209,6 +222,17 @@ export class LspClient {
       },
       timeoutMs
     )
+  }
+
+  async documentSymbols(uri: Uri, timeoutMs = 60_000): Promise<OutlineSymbol[]> {
+    const result = await this.rpc.request(
+      'textDocument/documentSymbol',
+      {
+        textDocument: { uri: toFileUri(uri.path) },
+      },
+      timeoutMs
+    )
+    return normalizeDocumentSymbols(result)
   }
 
   async executeWorkspaceCommand(command: string, args: unknown[] = []): Promise<unknown> {

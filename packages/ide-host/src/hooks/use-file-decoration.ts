@@ -5,21 +5,41 @@ import {
   fileDecorationRegistry,
 } from '../services/file-decoration-registry'
 
+function decorationEqual(a: FileDecoration | undefined, b: FileDecoration | undefined): boolean {
+  if (a === b) return true
+  if (!a || !b) return false
+  return (
+    a.badge === b.badge &&
+    a.tooltip === b.tooltip &&
+    a.color === b.color &&
+    a.propagated === b.propagated
+  )
+}
+
+/**
+ * Resolve file decorations for a path. Re-renders only when *this* path’s
+ * decoration changes (providers may notify frequently for large trees).
+ */
 export function useFileDecoration(
   relativePath: string,
   kind: 'file' | 'directory'
 ): FileDecoration | undefined {
-  const [revision, setRevision] = useState(() => fileDecorationRegistry.getRevision())
+  const [decoration, setDecoration] = useState(() =>
+    fileDecorationRegistry.resolve(relativePath, kind)
+  )
 
   useEffect(() => {
-    return fileDecorationRegistry.subscribe(() => {
-      setRevision(fileDecorationRegistry.getRevision())
+    setDecoration((prev) => {
+      const next = fileDecorationRegistry.resolve(relativePath, kind)
+      return decorationEqual(prev, next) ? prev : next
     })
-  }, [])
+    return fileDecorationRegistry.subscribe(() => {
+      const next = fileDecorationRegistry.resolve(relativePath, kind)
+      setDecoration((prev) => (decorationEqual(prev, next) ? prev : next))
+    })
+  }, [relativePath, kind])
 
-  // revision forces re-resolve when providers update
-  void revision
-  return fileDecorationRegistry.resolve(relativePath, kind)
+  return decoration
 }
 
 export function fileDecorationColorClass(

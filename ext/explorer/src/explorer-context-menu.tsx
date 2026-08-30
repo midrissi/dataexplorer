@@ -100,11 +100,12 @@ export function ExplorerContextMenu({
 
   const multiCaps = useMemo(() => {
     if (!project || actionItems.length === 0) {
-      return { canCut: false, canCopy: false, canDelete: false }
+      return { canCut: false, canCopy: false, canDelete: false, canExclude: false }
     }
     let canCut = false
     let canCopy = false
     let canDelete = false
+    let canExclude = false
     for (const item of actionItems) {
       const itemCaps = getExplorerCapabilities({
         path: item.path,
@@ -115,8 +116,9 @@ export function ExplorerContextMenu({
       if (itemCaps.canCut) canCut = true
       if (itemCaps.canCopy) canCopy = true
       if (itemCaps.canDelete) canDelete = true
+      if (itemCaps.canExclude) canExclude = true
     }
-    return { canCut, canCopy, canDelete }
+    return { canCut, canCopy, canDelete, canExclude }
   }, [actionItems, project])
 
   const editors = useMemo(() => {
@@ -157,7 +159,7 @@ export function ExplorerContextMenu({
     multiCaps.canCopy ||
     (!multi && caps.canPaste && hasClipboard) ||
     (!multi && caps.canPaste)
-  const showMutate = (!multi && caps.canRename) || multiCaps.canDelete
+  const showMutate = (!multi && caps.canRename) || multiCaps.canDelete || multiCaps.canExclude
   const showExtensionMenus = !multi && extensionMenuItems.length > 0
 
   const requestDelete = () => {
@@ -220,6 +222,24 @@ export function ExplorerContextMenu({
     runCommand(
       '4d.explorer.copy',
       actionItems.map((item) => item.path)
+    )
+  }
+
+  const excludeSelection = () => {
+    const excludable = actionItems.filter(
+      (item) =>
+        getExplorerCapabilities({
+          path: item.path,
+          kind: item.kind,
+          projectDir: project.projectDir,
+          sourcesPath: project.sourcesPath,
+        }).canExclude
+    )
+    if (excludable.length === 0) return
+    runCommand(
+      '4d.explorer.exclude',
+      excludable.map((item) => item.path),
+      excludable.map((item) => item.kind)
     )
   }
 
@@ -363,6 +383,9 @@ export function ExplorerContextMenu({
             >
               {t('explorer.delete')}
             </DropdownMenuItem>
+          ) : null}
+          {multiCaps.canExclude ? (
+            <DropdownMenuItem onSelect={excludeSelection}>{t('explorer.exclude')}</DropdownMenuItem>
           ) : null}
 
           {(showOpenBlock || showExtensionMenus || showNew || showEdit || showMutate) &&

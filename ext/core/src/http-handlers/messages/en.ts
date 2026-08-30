@@ -18,4 +18,5 @@ export const en: Record<string, string> = {
   'http.required': 'Class, method, and at least one verb are required',
   'http.incomplete': 'Incomplete',
   'http.editing': 'Editing',
+  'http.dragToReorder': 'Drag to reorder',
 }

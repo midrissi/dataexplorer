@@ -1,5 +1,8 @@
 /** Shared list / edit column geometry for HTTP handlers rows. */
-export const HTTP_HANDLERS_ROW = 'flex h-10 items-center gap-2 overflow-hidden pr-1.5 pl-3.5'
+export const HTTP_HANDLERS_ROW = 'flex h-10 items-center gap-1.5 overflow-hidden pr-1.5 pl-2'
+
+/** Grip + index badge. */
+export const HTTP_HANDLERS_INDEX = 'flex w-9 shrink-0 items-center justify-start gap-0.5'
 
 export const HTTP_HANDLERS_GRID =
   'grid h-8 min-w-0 flex-1 grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_10.5rem] items-center gap-x-3 overflow-hidden'

@@ -1,6 +1,20 @@
 import type { EditorPaneProps } from '@4d/ide-extension-api'
 import { useExtensionTranslation, useSyncedEditorViewState } from '@4d/ide-host'
 import { Button, cn } from '@4d/ui'
+import {
+  closestCenter,
+  DndContext,
+  type DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core'
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
 import { Plus, Route } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CatalogCacheSnapshot } from '../catalog/cache'
@@ -11,10 +25,16 @@ import {
   createEmptyHandler,
   type HttpHandler,
   parseHttpHandlers,
+  reorderHandlers,
   serializeHttpHandlers,
   validateHandler,
 } from './document'
-import { HTTP_HANDLERS_ACTIONS, HTTP_HANDLERS_GRID, HTTP_HANDLERS_ROW } from './layout'
+import {
+  HTTP_HANDLERS_ACTIONS,
+  HTTP_HANDLERS_GRID,
+  HTTP_HANDLERS_INDEX,
+  HTTP_HANDLERS_ROW,
+} from './layout'
 import { HttpHandlersRow } from './row'
 
 type Props = EditorPaneProps & {
@@ -117,6 +137,30 @@ export function HttpHandlersEditorPane({
     return () => window.removeEventListener('keydown', onKey, true)
   }, [editingId, draft, parsed, persistViewState])
 
+  const onDragEnd = useCallback(
+    (event: DragEndEvent) => {
+      if (editingIdRef.current) return
+      const { active, over } = event
+      if (!over || active.id === over.id) return
+      const list = handlersRef.current
+      const from = list.findIndex((h) => h.id === active.id)
+      const to = list.findIndex((h) => h.id === over.id)
+      if (from < 0 || to < 0 || from === to) return
+      const next = reorderHandlers(list, from, to)
+      setHandlers(next)
+      persistViewState({})
+      onChange(serializeHttpHandlers(next))
+    },
+    [onChange, persistViewState]
+  )
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  )
+
+  const sortableIds = useMemo(() => handlers.map((h) => h.id), [handlers])
+
   if (!parsed.ok) {
     return (
       <div className="flex h-full flex-col gap-3 p-4">
@@ -185,10 +229,7 @@ export function HttpHandlersEditorPane({
     if (editingId) return
     const target = index + delta
     if (target < 0 || target >= handlers.length) return
-    const next = [...handlers]
-    const [item] = next.splice(index, 1)
-    next.splice(target, 0, item)
-    persist(next)
+    persist(reorderHandlers(handlers, index, target))
   }
 
   const singletonNames = catalog.singletons.map((c) => c.name)
@@ -251,7 +292,10 @@ export function HttpHandlersEditorPane({
                 'h-8 border-border/60 border-b bg-muted/25 text-[10px] text-muted-foreground'
               )}
             >
-              <span className="w-5 shrink-0 text-center font-medium tracking-wide">#</span>
+              <span className={HTTP_HANDLERS_INDEX} aria-hidden>
+                <span className="size-3.5 shrink-0" />
+                <span className="font-medium tracking-wide">#</span>
+              </span>
               <div className={HTTP_HANDLERS_GRID}>
                 <span className="font-medium tracking-wide">{t('http.handler')}</span>
                 <span className="font-medium tracking-wide">{t('http.pattern')}</span>
@@ -260,45 +304,49 @@ export function HttpHandlersEditorPane({
               <span className={HTTP_HANDLERS_ACTIONS} aria-hidden />
             </div>
 
-            <ul className="bg-background/40">
-              {handlers.map((handler, index) => {
-                const isEditing = editingId === handler.id && Boolean(draft)
-                const activeClass = isEditing && draft ? draft.class : handler.class
-                const activeMethod = isEditing && draft ? draft.method : handler.method
-                const classInfo =
-                  catalog.singletons.find((c) => c.name === activeClass) ??
-                  catalog.classes.find((c) => c.name === activeClass)
-                const classMissing = Boolean(activeClass) && !classInfo
-                const methodMissing =
-                  Boolean(activeMethod) &&
-                  Boolean(classInfo) &&
-                  !(classInfo?.methods.some((m) => m.name === activeMethod) ?? false)
+            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+              <SortableContext items={sortableIds} strategy={verticalListSortingStrategy}>
+                <ul className="bg-background/40">
+                  {handlers.map((handler, index) => {
+                    const isEditing = editingId === handler.id && Boolean(draft)
+                    const activeClass = isEditing && draft ? draft.class : handler.class
+                    const activeMethod = isEditing && draft ? draft.method : handler.method
+                    const classInfo =
+                      catalog.singletons.find((c) => c.name === activeClass) ??
+                      catalog.classes.find((c) => c.name === activeClass)
+                    const classMissing = Boolean(activeClass) && !classInfo
+                    const methodMissing =
+                      Boolean(activeMethod) &&
+                      Boolean(classInfo) &&
+                      !(classInfo?.methods.some((m) => m.name === activeMethod) ?? false)
 
-                return (
-                  <HttpHandlersRow
-                    key={handler.id}
-                    handler={handler}
-                    draft={isEditing ? draft : null}
-                    index={index}
-                    total={handlers.length}
-                    isEditing={isEditing}
-                    classMissing={classMissing}
-                    methodMissing={methodMissing}
-                    classOptions={classOptions}
-                    methods={classInfo?.methods.map((m) => m.name) ?? []}
-                    actionsLocked={Boolean(editingId)}
-                    onStartEdit={() => startEdit(handler)}
-                    onConfirm={confirmEdit}
-                    onCancel={cancelEdit}
-                    onSetDraft={setDraft}
-                    onMove={(delta) => move(index, delta)}
-                    onDuplicate={() => duplicateHandler(handler)}
-                    onRemove={() => removeHandler(handler.id)}
-                    t={t}
-                  />
-                )
-              })}
-            </ul>
+                    return (
+                      <HttpHandlersRow
+                        key={handler.id}
+                        handler={handler}
+                        draft={isEditing ? draft : null}
+                        index={index}
+                        total={handlers.length}
+                        isEditing={isEditing}
+                        classMissing={classMissing}
+                        methodMissing={methodMissing}
+                        classOptions={classOptions}
+                        methods={classInfo?.methods.map((m) => m.name) ?? []}
+                        actionsLocked={Boolean(editingId)}
+                        onStartEdit={() => startEdit(handler)}
+                        onConfirm={confirmEdit}
+                        onCancel={cancelEdit}
+                        onSetDraft={setDraft}
+                        onMove={(delta) => move(index, delta)}
+                        onDuplicate={() => duplicateHandler(handler)}
+                        onRemove={() => removeHandler(handler.id)}
+                        t={t}
+                      />
+                    )
+                  })}
+                </ul>
+              </SortableContext>
+            </DndContext>
           </section>
         )}
       </div>

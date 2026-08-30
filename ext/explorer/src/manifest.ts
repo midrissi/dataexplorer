@@ -90,6 +90,7 @@ export const contributes: ExtensionManifest = {
       { id: '4d.explorer.newClass', title: 'New Class…', category: 'Explorer' },
       { id: '4d.explorer.rename', title: 'Rename…', category: 'Explorer' },
       { id: '4d.explorer.delete', title: 'Delete…', category: 'Explorer' },
+      { id: '4d.explorer.exclude', title: 'Exclude from Explorer', category: 'Explorer' },
       { id: '4d.explorer.copy', title: 'Copy', category: 'Explorer' },
       { id: '4d.explorer.cut', title: 'Cut', category: 'Explorer' },
       { id: '4d.explorer.paste', title: 'Paste', category: 'Explorer' },

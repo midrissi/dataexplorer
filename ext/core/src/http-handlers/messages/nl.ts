@@ -9,4 +9,5 @@ export const nl: Partial<Record<string, string>> = {
     'Voeg een handler toe om HTTP-verzoeken naar een classmethode te routeren.',
   'http.incomplete': 'Onvolledig',
   'http.editing': 'Bewerken',
+  'http.dragToReorder': 'Slepen om te herschikken',
 }

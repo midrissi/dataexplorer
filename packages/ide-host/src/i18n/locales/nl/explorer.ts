@@ -15,6 +15,7 @@ export const explorer: Record<string, string> = {
   'explorer.paste': 'Plakken',
   'explorer.rename': 'Hernoemen…',
   'explorer.delete': 'Verwijderen',
+  'explorer.exclude': 'Uitsluiten van Verkenner',
   'explorer.reveal': 'Tonen in Verkenner',
   'explorer.revealInFinder': 'Tonen in Finder',
   'explorer.revealInFileExplorer': 'Tonen in Bestandsverkenner',

@@ -1,7 +1,11 @@
 import type { ExtensionContext } from '@4d/ide-extension-api'
 import { createUri } from '@4d/ide-extension-api'
 import { useWorkbenchStore } from '@4d/ide-host'
-import { defaultContentForPath } from '@4d/ide-project'
+import {
+  defaultContentForPath,
+  excludePatternForRelativePath,
+  normalizeExcludeGlobs,
+} from '@4d/ide-project'
 import { canCreateUnder, explorerTreeRoot, getExplorerCapabilities } from './explorer-capabilities'
 import {
   clearExplorerClipboard,
@@ -88,6 +92,14 @@ function targetDir(path: string | undefined, kind: 'file' | 'directory' | undefi
   if (!path || !root) return root ?? ''
   if (kind === 'directory') return path
   return parentPath(path)
+}
+
+function relativeToRoot(root: string, absolute: string): string | null {
+  const base = root.replace(/\\/g, '/').replace(/\/+$/, '')
+  const file = absolute.replace(/\\/g, '/').replace(/\/+$/, '')
+  if (file === base) return ''
+  if (!file.startsWith(`${base}/`)) return null
+  return file.slice(base.length + 1)
 }
 
 async function uniqueDest(
@@ -227,6 +239,38 @@ export function registerExplorerCommands(ctx: ExtensionContext): void {
           ctx.documents.closeMatchingPath(path)
         }
         await refresh(ctx)
+      } catch (error) {
+        ctx.window.showErrorMessage(error instanceof Error ? error.message : String(error))
+      }
+    }
+  )
+
+  ctx.commands.registerCommand(
+    '4d.explorer.exclude',
+    async (pathOrPaths: unknown, kindOrKinds?: unknown) => {
+      const paths = asPathList(pathOrPaths)
+      if (!paths) return
+      const root = treeRoot()
+      if (!root) return
+      const kinds = kindMapFromArg(kindOrKinds, paths)
+      const current = normalizeExcludeGlobs(ctx.configuration.get('4d.explorer.excludeGlobs'))
+      const next = [...current]
+      let changed = false
+
+      for (const path of topLevelExplorerPaths(paths)) {
+        const kind = kinds.get(path) ?? 'file'
+        if (!capsFor(path, kind)?.canExclude) continue
+        const relative = relativeToRoot(root, path)
+        if (relative == null) continue
+        const pattern = excludePatternForRelativePath(relative, kind)
+        if (!pattern || next.includes(pattern)) continue
+        next.push(pattern)
+        changed = true
+      }
+
+      if (!changed) return
+      try {
+        await ctx.configuration.update('4d.explorer.excludeGlobs', next)
       } catch (error) {
         ctx.window.showErrorMessage(error instanceof Error ? error.message : String(error))
       }

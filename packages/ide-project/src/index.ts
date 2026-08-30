@@ -37,11 +37,14 @@ export {
 } from './media-preview'
 export {
   DEFAULT_EXCLUDE_GLOBS,
+  excludeGlobsOnlyAdded,
+  excludePatternForRelativePath,
   isPathExcluded,
   matchGlob,
   normalizeExcludeGlobs,
 } from './path-exclusion'
 export { DocumentManager, ProjectManager, pathToUri } from './project-manager'
+export { pruneExcludedFromTree } from './prune-excluded-tree'
 export { parseSettingsXml, type SettingsDocument, serializeSettingsXml } from './settings-xml'
 export {
   formatByteSize,
@@ -64,4 +67,5 @@ export {
   buildVirtualExplorerTree,
   type ContributedVirtualFolder,
   mergeVirtualExplorerEntries,
+  sortExplorerNodes,
 } from './virtual-explorer-tree'

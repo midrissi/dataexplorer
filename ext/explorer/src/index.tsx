@@ -1,7 +1,9 @@
 import type { ExtensionContext } from '@4d/ide-extension-api'
 import { createUri } from '@4d/ide-extension-api'
 import { useWorkbenchStore } from '@4d/ide-host'
+import { excludeGlobsOnlyAdded, normalizeExcludeGlobs } from '@4d/ide-project'
 import { registerExplorerCommands } from './explorer-commands'
+import { setExplorerContext } from './explorer-runtime'
 import { ExplorerView } from './explorer-view'
 import { MarkdownEditorPane } from './markdown-editor-pane'
 import { CsvEditorPane, ImageEditorPane, PdfEditorPane } from './media-editor-panes'
@@ -9,6 +11,7 @@ import { CsvEditorPane, ImageEditorPane, PdfEditorPane } from './media-editor-pa
 export { contributes } from './manifest'
 
 export async function activate(ctx: ExtensionContext): Promise<void> {
+  setExplorerContext(ctx)
   const { ConfigurationForm } = await import('@4d/ide-host')
   ctx.settings.registerSection('4d.explorer', ({ extensionId }) => (
     <ConfigurationForm extensionId={extensionId} title="settings.section.4d.explorer" />
@@ -55,13 +58,25 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
     void ctx.project.refresh()
   })
 
+  let lastExcludeGlobs = normalizeExcludeGlobs(ctx.configuration.get('4d.explorer.excludeGlobs'))
   ctx.subscriptions.push(
     ctx.configuration.onDidChangeConfiguration((event) => {
-      if (event.key === '4d.explorer.excludeGlobs') {
-        void ctx.project.refresh()
+      if (event.key !== '4d.explorer.excludeGlobs') return
+      const previous = lastExcludeGlobs
+      const next = normalizeExcludeGlobs(ctx.configuration.get('4d.explorer.excludeGlobs'))
+      const onlyAdded = excludeGlobsOnlyAdded(previous, next)
+      lastExcludeGlobs = next
+      const added = next.filter((pattern) => !previous.includes(pattern))
+      // Right-click Exclude only adds globs — prune in memory instead of a full FS walk.
+      if (onlyAdded) {
+        ctx.project.applyExcludeGlobs(added.length > 0 ? added : next)
+        return
       }
+      void ctx.project.refresh()
     })
   )
 }
 
-export function deactivate(): void {}
+export function deactivate(): void {
+  setExplorerContext(null)
+}

@@ -10,4 +10,5 @@ export const de: Partial<Record<string, string>> = {
     'Fügen Sie einen Handler hinzu, um HTTP-Anfragen an eine Klassenmethode weiterzuleiten.',
   'http.incomplete': 'Unvollständig',
   'http.editing': 'Bearbeitung',
+  'http.dragToReorder': 'Ziehen zum Neuordnen',
 }

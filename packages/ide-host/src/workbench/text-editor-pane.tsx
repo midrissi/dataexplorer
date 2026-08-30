@@ -8,6 +8,7 @@ import {
 } from '@4d/ide-project'
 import { CodeEditor, type CodeEditorInstance } from '@4d/ui/code-editor'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { consumePendingEditorReveal, revealEditorPosition } from '../lib/pending-editor-reveal'
 import { useNativeBridge } from '../providers/native-bridge-context'
 import { attachEditorNavigationTracking } from '../services/editor-navigation'
 import { BinaryFileNotice } from './binary-file-notice'
@@ -63,9 +64,30 @@ export function TextEditorPane({
       navDisposeRef.current?.()
       navDisposeRef.current = attachEditorNavigationTracking(instance, document.uri.path)
       setEditor(instance)
+      const pending = consumePendingEditorReveal(document.uri.path)
+      if (pending) {
+        requestAnimationFrame(() => {
+          revealEditorPosition(instance, pending.line, pending.column)
+        })
+      }
     },
     [document.uri.path]
   )
+
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const detail = (event as CustomEvent).detail as {
+        path: string
+        line: number
+        column: number
+      }
+      if (detail.path !== document.uri.path) return
+      if (!editor) return
+      revealEditorPosition(editor, detail.line, detail.column)
+    }
+    window.addEventListener('ide-reveal-position', handler)
+    return () => window.removeEventListener('ide-reveal-position', handler)
+  }, [document.uri.path, editor])
 
   useEffect(
     () => () => {

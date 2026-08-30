@@ -21,6 +21,8 @@ export interface ExplorerItemCapabilities {
   canPaste: boolean
   canRename: boolean
   canDelete: boolean
+  /** Hide from the tree via `4d.explorer.excludeGlobs` (not the package root). */
+  canExclude: boolean
   canReveal: boolean
 }
 
@@ -157,6 +159,8 @@ export function getExplorerCapabilities(input: {
 
   const canCreate = missing ? [] : createKindsForZone(createZone)
   const canPaste = canCreate.length > 0
+  const fromPackage = relativeTo(packageRoot, path)
+  const canExclude = !missing && fromPackage != null && fromPackage !== ''
 
   return {
     zone: createZone,
@@ -168,6 +172,7 @@ export function getExplorerCapabilities(input: {
     canPaste,
     canRename: !protectedNode && !missing,
     canDelete: !protectedNode && !missing,
+    canExclude,
     canReveal: !missing,
   }
 }

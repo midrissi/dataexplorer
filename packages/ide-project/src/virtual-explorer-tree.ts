@@ -78,12 +78,17 @@ async function buildRealChildren(
     }
   }
 
-  return nodes.sort(compareNodes)
+  return sortExplorerNodes(nodes)
 }
 
 function compareNodes(a: ProjectTreeNode, b: ProjectTreeNode): number {
   if (a.kind !== b.kind) return a.kind === 'directory' ? -1 : 1
   return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+}
+
+/** Folders first, then files; alphabetical within each kind (case-insensitive). */
+export function sortExplorerNodes(nodes: ProjectTreeNode[]): ProjectTreeNode[] {
+  return [...nodes].sort(compareNodes)
 }
 
 async function buildDatabaseMethodChildren(
@@ -291,6 +296,5 @@ export async function buildVirtualExplorerTree(
     }
   }
 
-  extras.sort(compareNodes)
-  return [...top, ...extras]
+  return sortExplorerNodes([...top, ...extras])
 }
