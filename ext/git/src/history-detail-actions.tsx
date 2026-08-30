@@ -1,5 +1,5 @@
 import { Button, cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@4d/ui'
-import { Cherry, FileDiff, RotateCcw, Undo2 } from 'lucide-react'
+import { Cherry, FileDiff, FileText, RotateCcw, Undo2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useGitT } from './use-git-t'
 
@@ -43,12 +43,14 @@ function ActionIconButton({
 export function HistoryDetailActions({
   busy,
   onOpenChanges,
+  onOpenFileAtCommit,
   onCheckout,
   onCherryPick,
   onRevert,
 }: {
   busy: boolean
   onOpenChanges?: () => void
+  onOpenFileAtCommit?: () => void
   onCheckout: () => void
   onCherryPick: () => void
   onRevert: () => void
@@ -65,6 +67,16 @@ export function HistoryDetailActions({
             onClick={onOpenChanges}
           >
             <FileDiff className="size-3.5" aria-hidden />
+          </ActionIconButton>
+        ) : null}
+        {onOpenFileAtCommit ? (
+          <ActionIconButton
+            label={t('ui.openFileAtCommit')}
+            className="text-primary hover:bg-primary/10 hover:text-primary"
+            disabled={busy}
+            onClick={onOpenFileAtCommit}
+          >
+            <FileText className="size-3.5" aria-hidden />
           </ActionIconButton>
         ) : null}
         <ActionIconButton

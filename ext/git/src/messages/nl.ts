@@ -34,6 +34,7 @@ export const nl: Record<string, string> = {
     'Lokale wijzigingen in {count} geselecteerde bestanden verwerpen? Dit kan niet ongedaan worden gemaakt.',
   'ui.openChanges': 'Wijzigingen openen',
   'ui.openFile': 'Bestand openen',
+  'ui.openFileAtCommit': 'Bestand openen bij commit',
   'ui.stageChanges': 'Wijzigingen stagen',
   'ui.unstageChanges': 'Wijzigingen unstagen',
   'ui.discardChanges': 'Wijzigingen verwerpen',

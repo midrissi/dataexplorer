@@ -34,6 +34,7 @@ export const es: Record<string, string> = {
     '¿Descartar los cambios locales de {count} archivos seleccionados? Esta acción no se puede deshacer.',
   'ui.openChanges': 'Abrir cambios',
   'ui.openFile': 'Abrir archivo',
+  'ui.openFileAtCommit': 'Abrir archivo en el commit',
   'ui.stageChanges': 'Preparar cambios',
   'ui.unstageChanges': 'Quitar cambios del staging',
   'ui.discardChanges': 'Descartar cambios',

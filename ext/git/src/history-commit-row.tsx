@@ -1,5 +1,5 @@
 import { Button, cn } from '@4d/ui'
-import { FileDiff, GitCommitHorizontal } from 'lucide-react'
+import { FileDiff, FileText, GitCommitHorizontal } from 'lucide-react'
 import type { GitCommitEntry } from './git-types'
 import { formatCommitWhen, type HistoryGraphLayout } from './history-graph'
 import { useGitT } from './use-git-t'
@@ -34,6 +34,7 @@ export function HistoryCommitRow({
   layout,
   onSelect,
   onOpen,
+  onOpenFileAtCommit,
   onViewInCommits,
 }: {
   commit: GitCommitEntry
@@ -42,6 +43,8 @@ export function HistoryCommitRow({
   onSelect: () => void
   /** Open this commit’s file diff (File Changes). */
   onOpen?: () => void
+  /** Open the file contents as they were at this commit. */
+  onOpenFileAtCommit?: () => void
   /** Switch to the Commits tab and highlight this commit. */
   onViewInCommits?: () => void
 }) {
@@ -57,7 +60,7 @@ export function HistoryCommitRow({
   const midY = ROW_H / 2
   const cx = (laneIndex: number) => laneIndex * layout.laneWidth + layout.laneWidth / 2
   const color = laneColor(lane)
-  const showActions = Boolean(onOpen || onViewInCommits)
+  const showActions = Boolean(onOpen || onOpenFileAtCommit || onViewInCommits)
 
   return (
     <div
@@ -193,7 +196,7 @@ export function HistoryCommitRow({
       </button>
 
       {showActions ? (
-        <div className="flex shrink-0 items-center gap-0.5">
+        <div className="flex shrink-0 items-center gap-0.5 pl-0.5">
           {onViewInCommits ? (
             <Button
               type="button"
@@ -230,6 +233,25 @@ export function HistoryCommitRow({
               }}
             >
               <FileDiff className="size-3.5" aria-hidden />
+            </Button>
+          ) : null}
+          {onOpenFileAtCommit ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className={cn(
+                'size-6 shrink-0 text-muted-foreground hover:text-foreground',
+                selected && 'text-foreground'
+              )}
+              title={t('ui.openFileAtCommit')}
+              aria-label={t('ui.openFileAtCommit')}
+              onClick={(event) => {
+                event.stopPropagation()
+                onOpenFileAtCommit()
+              }}
+            >
+              <FileText className="size-3.5" aria-hidden />
             </Button>
           ) : null}
         </div>

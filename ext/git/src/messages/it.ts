@@ -34,6 +34,7 @@ export const it: Record<string, string> = {
     'Scartare le modifiche locali di {count} file selezionati? L’azione non può essere annullata.',
   'ui.openChanges': 'Apri modifiche',
   'ui.openFile': 'Apri file',
+  'ui.openFileAtCommit': 'Apri file al commit',
   'ui.stageChanges': 'Metti in stage le modifiche',
   'ui.unstageChanges': 'Togli dallo stage',
   'ui.discardChanges': 'Scarta modifiche',
