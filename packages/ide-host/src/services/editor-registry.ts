@@ -13,6 +13,7 @@ export interface ResolvedEditor {
   editorId: string
   label: string
   component: ComponentType<EditorPaneProps>
+  documentHistory?: boolean
 }
 
 export interface LanguageDescriptor {
@@ -101,6 +102,8 @@ function findEditorContribution(
   return undefined
 }
 
+export { findEditorContribution }
+
 export function editorMatchesFile(
   editor: EditorContribution,
   paths: string[],
@@ -167,6 +170,7 @@ export function resolveEditor(options: {
         editorId: options.editorId,
         label: contribution?.label ?? options.editorId,
         component,
+        documentHistory: contribution?.documentHistory === true,
       }
     }
   }
@@ -183,7 +187,13 @@ export function resolveEditor(options: {
   if (!best) return null
   const component = options.editors.get(best.editorId)
   if (!component) return null
-  return { editorId: best.editorId, label: best.label, component }
+  const contribution = findEditorContribution(best.editorId, options.manifests)
+  return {
+    editorId: best.editorId,
+    label: best.label,
+    component,
+    documentHistory: contribution?.documentHistory === true,
+  }
 }
 
 export function listLanguages(manifests: ExtensionManifest[]): LanguageDescriptor[] {

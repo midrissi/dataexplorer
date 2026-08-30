@@ -41,6 +41,8 @@ export const workbench: Record<string, string> = {
   'workbench.nextTab': 'Next Tab',
   'workbench.navigateBack': 'Go Back',
   'workbench.navigateForward': 'Go Forward',
+  'workbench.undo': 'Undo',
+  'workbench.redo': 'Redo',
   'workbench.more': 'More',
   'workbench.openTabsMenu': 'Open editors',
   'workbench.splitEditorRight': 'Split Editor Right',

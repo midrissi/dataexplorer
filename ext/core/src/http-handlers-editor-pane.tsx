@@ -1,8 +1,8 @@
 import type { EditorPaneProps } from '@4d/ide-extension-api'
-import { useExtensionTranslation } from '@4d/ide-host'
+import { useExtensionTranslation, useSyncedEditorViewState } from '@4d/ide-host'
 import { Button, cn } from '@4d/ui'
 import { Plus, Route } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CatalogCacheSnapshot } from './catalog-cache'
 import { CatalogStatusBar } from './catalog-status-bar'
 import {
@@ -27,29 +27,99 @@ type Props = EditorPaneProps & {
   reloadCatalog: () => void
 }
 
+interface HttpHandlersViewState {
+  editingId?: string | null
+  selectedId?: string | null
+}
+
 export function HttpHandlersEditorPane({
   document,
   onChange,
   catalog,
   catalogSnapshot,
   reloadCatalog,
+  viewState,
+  onViewStateChange,
+  history,
 }: Props) {
   const t = useExtensionTranslation(EXT_ID)
+  const saved = viewState as HttpHandlersViewState | undefined
   const parsed = useMemo(() => parseHttpHandlers(document.content), [document.content])
   const [handlers, setHandlers] = useState<HttpHandler[]>(() => (parsed.ok ? parsed.handlers : []))
-  const [editingId, setEditingId] = useState<string | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(() => saved?.editingId ?? null)
   const [draft, setDraft] = useState<HttpHandler | null>(null)
+  const editingIdRef = useRef(editingId)
+  editingIdRef.current = editingId
+  const handlersRef = useRef(handlers)
+  handlersRef.current = handlers
 
+  useSyncedEditorViewState<HttpHandlersViewState>(history, viewState, (state) => {
+    const nextEditing = state?.editingId ?? null
+    setEditingId(nextEditing)
+    if (!nextEditing) {
+      setDraft(null)
+      return
+    }
+    const handler = handlersRef.current.find((h) => h.id === nextEditing)
+    setDraft(handler ? { ...handler, verbs: [...handler.verbs] } : null)
+  })
+
+  const onViewStateChangeRef = useRef(onViewStateChange)
+  onViewStateChangeRef.current = onViewStateChange
+
+  // Undo/redo must win over an in-progress draft — always rehydrate from document.
   useEffect(() => {
     if (!parsed.ok) return
-    if (editingId) return
     setHandlers(parsed.handlers)
-  }, [parsed, editingId])
+    const currentEditing = editingIdRef.current
+    if (!currentEditing) return
+    const handler = parsed.handlers.find((h) => h.id === currentEditing)
+    if (handler) {
+      setDraft({ ...handler, verbs: [...handler.verbs] })
+      return
+    }
+    setEditingId(null)
+    setDraft(null)
+    onViewStateChangeRef.current?.({
+      editingId: null,
+      selectedId: null,
+    } satisfies HttpHandlersViewState)
+  }, [parsed])
+
+  const persistViewState = useCallback(
+    (patch: Partial<HttpHandlersViewState>) => {
+      onViewStateChange?.({
+        editingId: patch.editingId !== undefined ? patch.editingId : editingIdRef.current,
+        selectedId: patch.selectedId,
+      } satisfies HttpHandlersViewState)
+    },
+    [onViewStateChange]
+  )
 
   const persist = (next: HttpHandler[]) => {
     setHandlers(next)
+    persistViewState({})
     onChange(serializeHttpHandlers(next))
   }
+
+  // Cmd+Z cancels an unconfirmed new-row draft (nothing in the document history yet).
+  useEffect(() => {
+    if (!editingId || !draft || !parsed.ok) return
+    const isNew = !parsed.handlers.some((h) => h.id === editingId)
+    if (!isNew) return
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey)) return
+      if (event.key.toLowerCase() !== 'z' || event.shiftKey) return
+      event.preventDefault()
+      event.stopPropagation()
+      setEditingId(null)
+      setDraft(null)
+      persistViewState({ editingId: null })
+      setHandlers((prev) => prev.filter((h) => h.id !== editingId))
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [editingId, draft, parsed, persistViewState])
 
   if (!parsed.ok) {
     return (
@@ -67,31 +137,46 @@ export function HttpHandlersEditorPane({
   const startEdit = (handler: HttpHandler) => {
     setEditingId(handler.id)
     setDraft({ ...handler, verbs: [...handler.verbs] })
+    persistViewState({ editingId: handler.id, selectedId: handler.id })
   }
 
   const cancelEdit = () => {
+    // Discarding an unsaved new row: if it isn't in the persisted document yet, drop it.
+    const id = editingId
     setEditingId(null)
     setDraft(null)
+    persistViewState({ editingId: null })
+    if (id && !parsed.handlers.some((h) => h.id === id)) {
+      setHandlers((prev) => prev.filter((h) => h.id !== id))
+    }
   }
 
   const confirmEdit = () => {
     if (!draft) return
     if (validateHandler(draft)) return
-    persist(handlers.map((h) => (h.id === draft.id ? draft : h)))
-    cancelEdit()
+    const next = handlers.some((h) => h.id === draft.id)
+      ? handlers.map((h) => (h.id === draft.id ? draft : h))
+      : [...handlers, draft]
+    persist(next)
+    setEditingId(null)
+    setDraft(null)
+    persistViewState({ editingId: null, selectedId: draft.id })
   }
 
   const addHandler = () => {
     if (editingId) return
     const handler = createEmptyHandler()
-    const next = [...handlers, handler]
-    setHandlers(next)
+    setHandlers([...handlers, handler])
     startEdit(handler)
   }
 
   const removeHandler = (id: string) => {
     persist(handlers.filter((h) => h.id !== id))
-    if (editingId === id) cancelEdit()
+    if (editingId === id) {
+      setEditingId(null)
+      setDraft(null)
+      persistViewState({ editingId: null })
+    }
   }
 
   const duplicateHandler = (handler: HttpHandler) => {

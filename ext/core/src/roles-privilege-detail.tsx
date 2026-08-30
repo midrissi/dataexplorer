@@ -1,4 +1,4 @@
-import { Button, Checkbox, type ConfirmOptions, cn, Input, Label, Switch } from '@4d/ui'
+import { Button, Checkbox, cn, Input, Label, Switch } from '@4d/ui'
 import { Shield, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import type { CatalogResourceOption, ProjectCatalog } from './project-catalog'
@@ -35,7 +35,6 @@ type Props = {
   onChange: (next: SanitizedRoles) => void
   onDelete: () => void
   onSelectPrivilege?: (privilegeId: string) => void
-  confirm: (options: ConfirmOptions) => Promise<boolean>
 }
 
 export function RolesPrivilegeDetail({
@@ -46,7 +45,6 @@ export function RolesPrivilegeDetail({
   onChange,
   onDelete,
   onSelectPrivilege,
-  confirm,
 }: Props) {
   const isGuest = privilege.privilege === GUEST
   const includeOptions = allowedIncludes(privilege.id, data.privileges)
@@ -164,30 +162,12 @@ export function RolesPrivilegeDetail({
     )
   }
 
-  const handleReset = async () => {
-    const ok = await confirm({
-      title: t('roles.resetPermissionsTitle'),
-      description: t('roles.resetPermissionsDescription'),
-      confirmText: t('roles.reset'),
-      cancelText: t('common.cancel'),
-      variant: 'destructive',
-    })
-    if (!ok) return
+  const handleReset = () => {
     onChange(withPrivileges(data, resetResources(privilege.id, data.privileges)))
   }
 
-  const handleDeleteMissing = async () => {
+  const handleDeleteMissing = () => {
     if (missingTargets.length === 0) return
-    const ok = await confirm({
-      title: t('roles.deleteMissingTitle'),
-      description: t('roles.deleteMissingDescription', {
-        count: String(missingTargets.length),
-      }),
-      confirmText: t('common.delete'),
-      cancelText: t('common.cancel'),
-      variant: 'destructive',
-    })
-    if (!ok) return
     onChange(withPrivileges(data, removeResourcesEverywhere(missingTargets, data.privileges)))
   }
 

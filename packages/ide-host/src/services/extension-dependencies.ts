@@ -90,7 +90,8 @@ export function collectDependentsToDisable(
   const queue = [id]
 
   while (queue.length > 0) {
-    const current = queue.shift()!
+    const current = queue.shift()
+    if (current === undefined) break
     for (const node of nodes) {
       if (seen.has(node.id)) continue
       if (!(node.extensionDependencies ?? []).includes(current)) continue
@@ -159,7 +160,8 @@ export function topoSortExtensions<T extends ExtensionDepNode>(
   const placed = new Set<string>()
 
   while (ready.length > 0) {
-    const next = ready.shift()!
+    const next = ready.shift()
+    if (next === undefined) break
     if (placed.has(next.id)) continue
     placed.add(next.id)
     order.push(next)

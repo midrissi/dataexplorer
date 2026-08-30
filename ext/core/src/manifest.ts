@@ -37,12 +37,14 @@ export const contributes: ExtensionManifest = {
         label: 'editors.roles',
         filenamePatterns: ['**/roles.json'],
         priority: 15,
+        documentHistory: true,
       },
       {
         id: HTTP_HANDLERS_EDITOR_ID,
         label: 'editors.httpHandlers',
         filenamePatterns: ['**/HTTPHandlers.json'],
         priority: 15,
+        documentHistory: true,
       },
     ],
     commands: [

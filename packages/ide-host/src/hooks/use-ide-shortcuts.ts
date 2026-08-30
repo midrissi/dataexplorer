@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from 'react'
 import { useIdeTheme } from '../providers/theme-provider'
+import { activeEditorHasDocumentHistory } from '../services/document-history-ops'
 import { listContributedKeybindings, matchKeybinding } from '../services/keybinding-registry'
 import type { PaletteMode } from '../workbench/command-palette'
 import { useWorkbenchStore } from '../workbench/workbench-store'
@@ -18,6 +19,8 @@ export function useIdeShortcuts(options: {
   onSaveAll: () => void
   onSaveActive?: () => void
   onCloseActiveTab?: () => void
+  onUndo?: () => void
+  onRedo?: () => void
 }) {
   const { toggleTheme } = useIdeTheme()
   const closeTab = useWorkbenchStore((s) => s.closeTab)
@@ -66,6 +69,25 @@ export function useIdeShortcuts(options: {
       }
 
       const key = event.key.toLowerCase()
+
+      // Custom UI editors with documentHistory — do not steal Monaco's native undo.
+      if (key === 'z' && activeEditorHasDocumentHistory()) {
+        event.preventDefault()
+        event.stopPropagation()
+        if (event.shiftKey) {
+          options.onRedo?.()
+        } else {
+          options.onUndo?.()
+        }
+        return
+      }
+
+      if (key === 'y' && !event.shiftKey && activeEditorHasDocumentHistory()) {
+        event.preventDefault()
+        event.stopPropagation()
+        options.onRedo?.()
+        return
+      }
 
       if (key === 'k' && !event.shiftKey) {
         event.preventDefault()

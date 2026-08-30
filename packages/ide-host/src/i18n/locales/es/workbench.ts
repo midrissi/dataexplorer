@@ -3,6 +3,8 @@ export const workbench: Record<string, string> = {
   'workbench.explorer': 'Explorador',
   'workbench.debug': 'Depuración',
   'workbench.gitHistory': 'Historial de Git',
+  'workbench.undo': 'Deshacer',
+  'workbench.redo': 'Rehacer',
   'workbench.openTabsMenu': 'Editores abiertos',
   'palette.triggerPlaceholder': 'Buscar (⌘P o ⌘K)',
   'appearance.language': 'Idioma',

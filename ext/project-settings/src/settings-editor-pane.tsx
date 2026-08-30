@@ -1,4 +1,5 @@
 import type { EditorPaneProps } from '@4d/ide-extension-api'
+import { useSyncedEditorViewState } from '@4d/ide-host'
 import { parseSettingsXml, type SettingsDocument, serializeSettingsXml } from '@4d/ide-project'
 import { cn, Label, Switch } from '@4d/ui'
 import { useEffect, useRef, useState } from 'react'
@@ -22,6 +23,7 @@ export function SettingsEditorPane({
   onSave,
   viewState,
   onViewStateChange,
+  history,
 }: EditorPaneProps) {
   const saved = viewState as ProjectSettingsViewState | undefined
   const [settings, setSettings] = useState<SettingsDocument>(() =>
@@ -31,6 +33,15 @@ export function SettingsEditorPane({
     () => saved?.activeSection ?? 'rest'
   )
   const contentRef = useRef<HTMLDivElement>(null)
+  const activeSectionRef = useRef(activeSection)
+  activeSectionRef.current = activeSection
+
+  useSyncedEditorViewState<ProjectSettingsViewState>(history, viewState, (state) => {
+    if (state?.activeSection) setActiveSection(state.activeSection)
+    if (contentRef.current && state?.scrollTop !== undefined) {
+      contentRef.current.scrollTop = state.scrollTop
+    }
+  })
 
   useEffect(() => {
     setSettings(parseSettingsXml(document.content))
@@ -44,7 +55,7 @@ export function SettingsEditorPane({
 
   const persistViewState = (patch: Partial<ProjectSettingsViewState>) => {
     onViewStateChange?.({
-      activeSection,
+      activeSection: activeSectionRef.current,
       scrollTop: contentRef.current?.scrollTop,
       ...patch,
     })
@@ -58,6 +69,7 @@ export function SettingsEditorPane({
   const update = (patch: Partial<SettingsDocument>) => {
     const next = { ...settings, ...patch }
     setSettings(next)
+    persistViewState({})
     onChange(serializeSettingsXml(next))
   }
 

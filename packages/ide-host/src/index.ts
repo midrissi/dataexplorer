@@ -10,7 +10,25 @@ export {
   useFileDecoration,
 } from './hooks/use-file-decoration'
 export { useRecentProjects } from './hooks/use-recent-projects'
+export {
+  useDocumentHistory,
+  useEditorViewStateField,
+  useSyncedEditorViewState,
+} from './hooks/use-synced-editor-view-state'
 export { IdeI18nProvider, useIdeTranslation } from './i18n/provider'
+export {
+  adaptiveMaxSteps,
+  applyContentPatch,
+  applyInverseContentPatch,
+  type ContentPatch,
+  computeContentPatch,
+  type DocumentHistoryEntry,
+  DocumentHistoryManager,
+  type DocumentHistorySnapshot,
+  documentHistoryManager,
+  EMPTY_HISTORY_SNAPSHOT,
+  type PushOptions,
+} from './lib/document-history'
 export type { EditorDragPayload, EditorDropZone } from './lib/editor-dnd'
 export {
   beginEditorDrag,
@@ -46,6 +64,15 @@ export { configurationStore } from './services/configuration-store'
 export { createIdeServices, type IdeServices } from './services/create-ide-services'
 export { reconcileOpenDocumentsWithDisk } from './services/document-disk-reconcile'
 export {
+  activeEditorHasDocumentHistory,
+  clearHistoryIfNoLongerOpen,
+  type DocumentRestoreResult,
+  editorContributionHasDocumentHistory,
+  recordDocumentEdit,
+  redoActiveDocument,
+  undoActiveDocument,
+} from './services/document-history-ops'
+export {
   attachEditorNavigationTracking,
   clearEditorNavigationHistory,
   navigateEditorBack,
@@ -55,6 +82,7 @@ export {
   useEditorNavigationState,
 } from './services/editor-navigation'
 export {
+  findEditorContribution,
   inferDefaultLanguageId,
   listEditorsForFile,
   listLanguages,

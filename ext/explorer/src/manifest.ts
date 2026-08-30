@@ -67,6 +67,7 @@ export const contributes: ExtensionManifest = {
         label: 'editors.markdown',
         filenamePatterns: ['**/*.md', '**/*.markdown', '**/*.mdown'],
         priority: 40,
+        documentHistory: true,
       },
     ],
     commands: [

@@ -197,12 +197,41 @@ export interface OpenDocumentOptions {
   content?: string
 }
 
+/** Options for a document content change from a custom editor. */
+export interface DocumentChangeOptions {
+  /**
+   * Merge with the previous history step when the key matches (e.g. typing in one field).
+   * Host coalesces within a short window so keystrokes become a single undo step.
+   */
+  coalesce?: string
+}
+
+/**
+ * Host-owned undo/redo status for editors with `documentHistory: true`.
+ * Content history is recorded automatically on `onChange`; undo restores
+ * content **and** the view state captured with that edit.
+ */
+export interface EditorHistory {
+  readonly canUndo: boolean
+  readonly canRedo: boolean
+  /**
+   * Increments on each undo/redo. Panes should re-apply `viewState` into local
+   * UI when this changes (see `useSyncedEditorViewState`).
+   */
+  readonly generation: number
+}
+
 export interface EditorPaneProps {
   document: EditorDocument
-  onChange: (value: string) => void
+  onChange: (value: string, options?: DocumentChangeOptions) => void
   onSave: () => void | Promise<void>
   viewState?: unknown
   onViewStateChange?: (state: unknown) => void
+  /**
+   * Present when the active editor contribution opted into `documentHistory`.
+   * Call `onViewStateChange` **before** `onChange` when an edit also changes selection.
+   */
+  history?: EditorHistory
   /** Editor group id — use with `monacoModelUri` so split panes do not share one Monaco model. */
   groupId?: string
 }

@@ -1,5 +1,7 @@
-import type { createUri } from '@4d/ide-extension-api'
+import type { createUri, DocumentChangeOptions, EditorHistory } from '@4d/ide-extension-api'
 import { useEffect } from 'react'
+import { useDocumentHistory } from '../hooks/use-synced-editor-view-state'
+import { documentHistoryManager } from '../lib/document-history'
 import { viewStateKey } from '../lib/editor-groups'
 import type { LspRegistry } from '../services/lsp-registry'
 import { EditorDeletedBanner } from './editor-deleted-banner'
@@ -20,7 +22,11 @@ export interface EditorAreaProps {
   documentsRevision?: number
   ensureDocumentOpen?: (uri: ReturnType<typeof createUri>) => void | Promise<void>
   lspRegistry?: LspRegistry
-  onChange: (uri: ReturnType<typeof createUri>, value: string) => void
+  onChange: (
+    uri: ReturnType<typeof createUri>,
+    value: string,
+    options?: DocumentChangeOptions
+  ) => void
   onSaveDocument: (uri: ReturnType<typeof createUri>) => void | Promise<void>
 }
 
@@ -64,7 +70,14 @@ export function EditorArea({
     })
   }, [activeTab, getDocument, ensureDocumentOpen, lspRegistry, isFocusedGroup])
 
+  useEffect(() => {
+    if (isFocusedGroup) {
+      documentHistoryManager.setActivePath(activeTab?.uri.path ?? null)
+    }
+  }, [isFocusedGroup, activeTab?.uri.path])
+
   const stateKey = activeTab ? viewStateKey(resolvedGroupId, activeTab.uri.path) : null
+  const history = useDocumentHistory(activeTab && isFocusedGroup ? activeTab.uri.path : null)
 
   return (
     <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -102,6 +115,9 @@ export function EditorArea({
               )
             }
             const Editor = resolved.component
+            const paneHistory: EditorHistory | undefined = resolved.documentHistory
+              ? history
+              : undefined
             return (
               <div className="absolute inset-0 flex min-h-0 flex-col">
                 {doc.deletedFromDisk ? (
@@ -118,7 +134,8 @@ export function EditorArea({
                     deletedFromDisk: doc.deletedFromDisk,
                   }}
                   groupId={resolvedGroupId}
-                  onChange={(value) => onChange(activeTab.uri, value)}
+                  history={paneHistory}
+                  onChange={(value, options) => onChange(activeTab.uri, value, options)}
                   onSave={() => void onSaveDocument(activeTab.uri)}
                   viewState={stateKey ? editorViewStates[stateKey] : undefined}
                   onViewStateChange={(state) => {
