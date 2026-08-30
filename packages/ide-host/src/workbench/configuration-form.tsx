@@ -239,7 +239,11 @@ function ConfigurationField({
             {schema.enum.map((option, index) => (
               <SelectItem key={String(option)} value={String(option)}>
                 {schema.enumLabels?.[index]
-                  ? resolveContributionLabel(extensionId, schema.enumLabels[index])
+                  ? resolveContributionLabel(
+                      extensionId,
+                      schema.enumLabels[index],
+                      schema.enumLabels[index]
+                    )
                   : String(option)}
               </SelectItem>
             ))}

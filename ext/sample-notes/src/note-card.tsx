@@ -24,6 +24,7 @@ import {
   stickerTiltDegrees,
   withColumn,
 } from './notes-document'
+import { useDaylaneT } from './use-daylane-t'
 
 const DRAG_THRESHOLD_PX = 5
 
@@ -40,6 +41,7 @@ export function NoteCard({
   onChange: (next: NoteItem) => void
   onDelete: () => void
 }) {
+  const t = useDaylaneT()
   const colors = NOTE_COLOR_CLASSES[note.color]
   const updated = formatTimestamp(note.updatedAt)
   const columnIndex = listIds.indexOf(note.column)
@@ -98,7 +100,7 @@ export function NoteCard({
           done && 'opacity-75',
           dragging && 'pointer-events-none opacity-40 ring-2 ring-primary/40'
         )}
-        title="Drag to another list · double-click title to edit"
+        title={t('card.dragHint')}
       >
         <span
           className={cn(
@@ -139,8 +141,8 @@ export function NoteCard({
                 'placeholder:text-current/40 focus-visible:border-current/20 focus-visible:bg-black/5 focus-visible:ring-0 dark:focus-visible:bg-white/5',
                 done && 'text-current/55 line-through'
               )}
-              aria-label="Task title"
-              placeholder="Task title"
+              aria-label={t('card.titleAria')}
+              placeholder={t('card.title')}
             />
           ) : (
             // biome-ignore lint/a11y/noStaticElementInteractions: double-click to rename
@@ -154,7 +156,7 @@ export function NoteCard({
                 setEditingTitle(true)
               }}
             >
-              {note.title.trim() || 'Task title'}
+              {note.title.trim() || t('card.title')}
             </span>
           )}
 
@@ -167,7 +169,7 @@ export function NoteCard({
                     variant="ghost"
                     size="iconXs"
                     className="text-current/45 hover:bg-black/5 hover:text-destructive dark:hover:bg-white/10"
-                    aria-label="Delete task"
+                    aria-label={t('card.deleteAria')}
                     data-no-drag="true"
                     onPointerDown={(event) => event.stopPropagation()}
                     onClick={onDelete}
@@ -175,7 +177,7 @@ export function NoteCard({
                     <Trash2 className="size-3.5" aria-hidden />
                   </Button>
                 </TooltipTrigger>
-                <TooltipContent>Delete</TooltipContent>
+                <TooltipContent>{t('card.deleteConfirm')}</TooltipContent>
               </Tooltip>
             </div>
           </TooltipProvider>
@@ -193,13 +195,13 @@ export function NoteCard({
           }
           onFocus={(event) => event.currentTarget.select()}
           onPointerDown={(event) => event.stopPropagation()}
-          placeholder="Notes…"
+          placeholder={t('card.notesPlaceholder')}
           rows={3}
           className={cn(
             'min-h-0 flex-1 resize-none border-transparent bg-transparent px-1 text-xs leading-relaxed shadow-none',
             'cursor-text placeholder:text-current/35 focus-visible:border-current/15 focus-visible:bg-black/5 focus-visible:ring-0 dark:focus-visible:bg-white/5'
           )}
-          aria-label="Task notes"
+          aria-label={t('card.notesAria')}
         />
 
         <div
@@ -224,7 +226,7 @@ export function NoteCard({
                 size="iconXs"
                 className="text-current/50 hover:bg-black/5 dark:hover:bg-white/10"
                 disabled={!canMoveLeft}
-                aria-label="Move to previous list"
+                aria-label={t('card.prevListAria')}
                 onClick={() => {
                   if (!canMoveLeft) return
                   const prev = listIds[columnIndex - 1]
@@ -239,7 +241,7 @@ export function NoteCard({
                 size="iconXs"
                 className="text-current/50 hover:bg-black/5 dark:hover:bg-white/10"
                 disabled={!canMoveRight}
-                aria-label="Move to next list"
+                aria-label={t('card.nextListAria')}
                 onClick={() => {
                   if (!canMoveRight) return
                   const next = listIds[columnIndex + 1]

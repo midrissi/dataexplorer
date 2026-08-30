@@ -1,15 +1,5 @@
 /** Settings, Output panel, and tool4d sessions. */
 export const settings: Record<string, string> = {
-  'output.title': 'Ausgabe',
-  'output.verbosity.off': 'Aus',
-  'output.verbosity.info': 'Info',
-  'output.verbosity.verbose': 'Ausführlich',
-  'output.verbosity.trace': 'Trace',
-  'output.verbosity.off.description': 'Keine Ausgabe',
-  'output.verbosity.info.description': 'Ereignisse auf hoher Ebene und Fehler',
-  'output.verbosity.verbose.description': 'Jeder Befehl / jede Nachricht mit aufklappbaren Details',
-  'output.verbosity.trace.description': 'Gesamter Verkehr einschließlich Rohdaten',
-  'output.channel.lsp': '4D-Sprachserver',
   'settings.browse': 'Durchsuchen…',
   'settings.addItem': 'Eintrag hinzufügen',
   'settings.removeItem': 'Eintrag entfernen',
@@ -45,6 +35,9 @@ export const settings: Record<string, string> = {
   'settings.field.4d.lsp.autoStartLsp': 'LSP automatisch starten',
   'settings.field.4d.lsp.autoStartLsp.description':
     'Language Server starten, wenn ein Projekt geöffnet wird',
+  'settings.field.4d.lsp.outputVerbosity': 'Ausgabe-Ausführlichkeit',
+  'settings.field.4d.lsp.outputVerbosity.description':
+    'Wie viel LSP-Verkehr ins Ausgabepanel geschrieben wird',
   'settings.field.4d.preferences.confirmCloseDirtyTab': 'Schließen ungespeicherter Tabs bestätigen',
   'settings.field.4d.preferences.confirmCloseDirtyTab.description':
     'Vor dem Schließen von Tabs mit ungespeicherten Änderungen nachfragen',
@@ -87,6 +80,9 @@ export const settings: Record<string, string> = {
   'settings.field.4d.git.confirmForcePush': 'Force-Push bestätigen',
   'settings.field.4d.git.confirmForcePush.description':
     'Vor einem Force-with-lease-Push nachfragen.',
+  'settings.field.4d.git.outputVerbosity': 'Ausgabe-Ausführlichkeit',
+  'settings.field.4d.git.outputVerbosity.description':
+    'Wie viel Git-CLI-Aktivität ins Ausgabepanel geschrieben wird',
   'settings.field.4d.structure.showFieldTypes': 'Feldtypen anzeigen',
   'settings.field.4d.structure.showFieldTypes.description': 'Feldtypen im Struktureditor anzeigen',
   'settings.field.4d.ai.enabled': 'Aktiviert',
@@ -94,6 +90,33 @@ export const settings: Record<string, string> = {
   'settings.field.4d.ai.includeCatalogContext': 'Katalogkontext einbeziehen',
   'settings.field.4d.ai.includeCatalogContext.description':
     'Katalogzusammenfassung standardmäßig in KI-Prompts einbeziehen',
+  'output.title': 'Ausgabe',
+  'output.clear': 'Ausgabe löschen',
+  'output.channelPlaceholder': 'Ausgabekanal',
+  'output.channelsSelected': '{count} Kanäle',
+  'output.emptyTitle': 'Noch keine Ausgabe',
+  'output.empty':
+    'Erweiterungsprotokolle erscheinen hier, wenn Erweiterungen in einen Ausgabekanal schreiben.',
+  'output.settingsTitle': 'Ausgabe',
+  'output.settingsDescription':
+    'Wählen Sie, wie viel jede Erweiterung in das Ausgabepanel schreibt.',
+  'output.settingsEmpty':
+    'Keine Erweiterung stellt Einstellungen für die Ausgabe-Ausführlichkeit bereit.',
+  'output.matrixLine': 'Kanäle',
+  'output.matrixVerbosity': 'Ausführlichkeit',
+  'output.payload': 'Nachrichtennutzlast',
+  'output.payloadTooLarge':
+    'Nutzlast zu groß zum Aufklappen. Auf Info-Ausführlichkeit wechseln oder eine kleinere Nachricht prüfen.',
+  'output.collapseAll': 'Alles einklappen',
+  'output.verbosity.off': 'Aus',
+  'output.verbosity.info': 'Info',
+  'output.verbosity.verbose': 'Ausführlich',
+  'output.verbosity.trace': 'Trace',
+  'output.verbosity.off.description': 'Keine Ausgabe',
+  'output.verbosity.info.description': 'Ereignisse auf hoher Ebene und Fehler',
+  'output.verbosity.verbose.description': 'Jeder Befehl / jede Nachricht mit aufklappbaren Details',
+  'output.verbosity.trace.description': 'Gesamter Verkehr einschließlich Rohdaten',
+  'output.channel.lsp': '4D-Sprachserver',
   'tool4d.sessionsTitle': 'tool4d',
   'tool4d.sessionsDescription':
     'Ein tool4d-Prozess wird pro Projekt wiederverwendet. Stoppen Sie verwaiste Instanzen nach einem Reload oder bei steigendem Speicherverbrauch.',

@@ -1,5 +1,10 @@
 import { createUri, type ExtensionContext, toDisposable } from '@4d/ide-extension-api'
-import { ConfigurationForm, configurationStore, useWorkbenchStore } from '@4d/ide-host'
+import {
+  ConfigurationForm,
+  configurationStore,
+  translateExtensionMessage,
+  useWorkbenchStore,
+} from '@4d/ide-host'
 import {
   createNote,
   type NoteColor,
@@ -42,7 +47,11 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
     }
     const summary = notesSummary(parsed.document.notes, parsed.document.lists)
     ctx.window.setStatusBarItem(STATUS_ID, `Daylane ${summary.done}/${summary.total}`, {
-      tooltip: `Today ${summary.today} · Doing ${summary.doing} · Done ${summary.done}`,
+      tooltip: translateExtensionMessage(EXT_ID, 'status.tooltip', {
+        today: String(summary.today),
+        doing: String(summary.doing),
+        done: String(summary.done),
+      }),
     })
   }
 

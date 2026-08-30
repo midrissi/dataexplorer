@@ -20,7 +20,15 @@ describe('ide i18n', () => {
     expect(t('workbench.gitHistory')).toBe('Git-geschiedenis')
     expect(t('palette.triggerPlaceholder')).toBe('Zoeken (⌘P of ⌘K)')
     expect(t('app.title')).toBe('4D IDE')
-    expect(t('explorer.deleteConfirmTitle')).toBe('Delete')
+    expect(t('explorer.deleteConfirmTitle')).toBe('Verwijderen')
+    setIdeLocale('es')
+    expect(t('explorer.open')).toBe('Abrir')
+    expect(t('extensions.title')).toBe('Extensiones')
+    expect(t('settings.field.4d.preferences.confirmCloseDirtyTab')).toBe(
+      'Confirmar cierre de pestaña modificada'
+    )
+    expect(t('output.settingsTitle')).toBe('Salida')
+    expect(t('extensions.reloadNow')).toBe('Recargar')
   })
 
   test('translateOr uses catalog entries and falls back for unknown keys', () => {

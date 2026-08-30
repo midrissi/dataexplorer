@@ -8,8 +8,10 @@ import {
   peekBoardPointerHoverListId,
   subscribeBoardPointerDrag,
 } from './board-pointer-dnd'
+import { localizeBoardList, stickerCountLabel } from './localize-lists'
 import { NoteCard } from './note-card'
 import { BOARD_LIST_ACCENT_CLASSES, type BoardList, type NoteItem } from './notes-document'
+import { useDaylaneT } from './use-daylane-t'
 
 const DRAG_THRESHOLD_PX = 5
 
@@ -38,6 +40,8 @@ export function BoardColumn({
   onRename: (label: string) => void
   onRemoveList: () => void
 }) {
+  const t = useDaylaneT()
+  const displayList = localizeBoardList(list, t)
   const accent = BOARD_LIST_ACCENT_CLASSES[list.accent]
   const [editingLabel, setEditingLabel] = useState(false)
   const [noteDragOver, setNoteDragOver] = useState(false)
@@ -58,13 +62,17 @@ export function BoardColumn({
 
   const removeList = async () => {
     const ok = await confirm({
-      title: 'Remove list?',
+      title: t('board.removeListTitle'),
       description:
         notes.length > 0
-          ? `“${list.label}” and its ${notes.length} sticker${notes.length === 1 ? '' : 's'} will be removed.`
-          : `Remove “${list.label}” from this board?`,
-      confirmText: 'Remove',
-      cancelText: 'Cancel',
+          ? t('board.removeListWithNotes', {
+              label: displayList.label,
+              count: String(notes.length),
+              plural: notes.length === 1 ? '' : 's',
+            })
+          : t('board.removeListEmpty', { label: displayList.label }),
+      confirmText: t('board.removeConfirm'),
+      cancelText: t('sidebar.cancel'),
       variant: 'destructive',
     })
     if (ok) onRemoveList()
@@ -100,7 +108,7 @@ export function BoardColumn({
 
   return (
     <section
-      aria-label={list.label}
+      aria-label={displayList.label}
       data-daylane-list-id={list.id}
       className={cn(
         'flex min-h-0 flex-col rounded-2xl border border-border/70 bg-card/50 shadow-xs backdrop-blur-sm transition-[box-shadow,width,min-width] duration-200',
@@ -121,7 +129,7 @@ export function BoardColumn({
           collapsed && 'flex-col gap-2 px-1.5 py-3',
           listDragOver && 'bg-sky-500/10'
         )}
-        title="Drag to reorder lists"
+        title={t('board.dragReorder')}
       >
         <span className="shrink-0 p-0.5 text-muted-foreground/50" aria-hidden>
           <GripVertical className="size-3.5" />
@@ -133,7 +141,11 @@ export function BoardColumn({
           className="shrink-0 text-muted-foreground"
           data-no-drag="true"
           aria-expanded={!collapsed}
-          aria-label={collapsed ? `Expand ${list.label}` : `Collapse ${list.label}`}
+          aria-label={
+            collapsed
+              ? t('board.expandAria', { label: displayList.label })
+              : t('board.collapseAria', { label: displayList.label })
+          }
           onClick={onToggleCollapsed}
           onPointerDown={(event) => event.stopPropagation()}
         >
@@ -152,7 +164,7 @@ export function BoardColumn({
                 accent.header
               )}
             >
-              {list.label}
+              {displayList.label}
             </span>
             <span className="rounded-md bg-muted/80 px-1 py-0.5 font-medium text-[10px] text-muted-foreground tabular-nums">
               {notes.length}
@@ -165,8 +177,8 @@ export function BoardColumn({
                 <Input
                   autoFocus
                   data-no-drag="true"
-                  defaultValue={list.label}
-                  aria-label="List name"
+                  defaultValue={displayList.label}
+                  aria-label={t('board.listNameAria')}
                   className="h-7 px-1.5 font-semibold text-sm"
                   onFocus={(event) => event.currentTarget.select()}
                   onBlur={(event) => {
@@ -191,13 +203,13 @@ export function BoardColumn({
                     event.stopPropagation()
                     setEditingLabel(true)
                   }}
-                  title="Drag to reorder · double-click to rename"
+                  title={t('board.dragRename')}
                 >
                   <h2 className={cn('font-semibold text-sm tracking-tight', accent.header)}>
-                    {list.label}
+                    {displayList.label}
                   </h2>
                   <p className="truncate text-[10px] text-muted-foreground">
-                    {list.hint || `${notes.length} sticker${notes.length === 1 ? '' : 's'}`}
+                    {displayList.hint || stickerCountLabel(notes.length, t)}
                   </p>
                 </span>
               )}
@@ -211,7 +223,7 @@ export function BoardColumn({
               variant="ghost"
               className="text-muted-foreground"
               data-no-drag="true"
-              aria-label={`Add task to ${list.label}`}
+              aria-label={t('board.addTaskAria', { label: displayList.label })}
               onClick={onAdd}
               onPointerDown={(event) => event.stopPropagation()}
             >
@@ -224,7 +236,7 @@ export function BoardColumn({
                 variant="ghost"
                 className="text-muted-foreground hover:text-destructive"
                 data-no-drag="true"
-                aria-label={`Remove ${list.label}`}
+                aria-label={t('board.removeListTitle')}
                 onClick={() => void removeList()}
                 onPointerDown={(event) => event.stopPropagation()}
               >
@@ -247,13 +259,10 @@ export function BoardColumn({
                 )}
                 aria-hidden
               />
-              <p className="font-medium text-muted-foreground text-xs">Drop a sticker here</p>
-              <p className="max-w-[13rem] text-[10px] text-muted-foreground/80 leading-relaxed">
-                Drag from another lane, or add a fresh one.
-              </p>
+              <p className="font-medium text-muted-foreground text-xs">{t('board.emptyLane')}</p>
               <Button type="button" size="xs" variant="secondary" className="mt-1" onClick={onAdd}>
                 <Plus className="size-3" aria-hidden />
-                Add sticker
+                {t('board.addSticker')}
               </Button>
             </li>
           ) : (

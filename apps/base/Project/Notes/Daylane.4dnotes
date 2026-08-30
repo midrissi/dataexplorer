@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "lists": [
+    {
+      "id": "later",
+      "label": "Later",
+      "hint": "Parking lot",
+      "accent": "muted"
+    },
+    {
+      "id": "today",
+      "label": "Today",
+      "hint": "Focus list",
+      "accent": "sky"
+    },
+    {
+      "id": "doing",
+      "label": "Doing",
+      "hint": "In flight",
+      "accent": "amber"
+    },
+    {
+      "id": "done",
+      "label": "Done",
+      "hint": "Shipped",
+      "accent": "emerald",
+      "countsAsDone": true
+    }
+  ],
+  "notes": [
+    {
+      "id": "311aba40-bb60-41fa-8cc9-8d2a74a86c74",
+      "title": "Plan the day",
+      "body": "Pull 3 tasks into Today. Keep Doing to one focus item.",
+      "color": "emerald",
+      "column": "today",
+      "done": false,
+      "pinned": true,
+      "createdAt": "2026-08-30T02:38:48.512Z",
+      "updatedAt": "2026-08-30T02:38:48.512Z"
+    },
+    {
+      "id": "c7ee3f3c-d2a9-432d-85ff-7cf06f56ba00",
+      "title": "Inbox capture",
+      "body": "Dump ideas here without prioritizing yet.",
+      "color": "emerald",
+      "column": "later",
+      "done": false,
+      "pinned": false,
+      "createdAt": "2026-08-30T02:38:48.512Z",
+      "updatedAt": "2026-08-30T02:38:48.512Z"
+    },
+    {
+      "id": "d5c5f3c6-4992-4053-88c8-03356f1583a2",
+      "title": "Ship one thing",
+      "body": "Move here when you start — finish before picking another.",
+      "color": "rose",
+      "column": "doing",
+      "done": false,
+      "pinned": false,
+      "createdAt": "2026-08-30T02:38:48.512Z",
+      "updatedAt": "2026-08-30T02:38:48.512Z"
+    }
+  ]
+}

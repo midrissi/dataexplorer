@@ -1,14 +1,15 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
+import { daylaneMessages } from './messages'
 
 export const contributes: ExtensionManifest = {
   id: 'user.sample-notes',
-  displayName: 'Daylane',
-  description:
-    'Daily kanban for sticky tasks — Later → Today → Doing → Done. Drag stickers across lanes to stay productive.',
+  displayName: 'meta.displayName',
+  description: 'meta.description',
   version: '0.3.2',
   publisher: 'Local',
   environments: ['browser', 'desktop'],
   icon: 'kanban',
+  messages: daylaneMessages,
   contributes: {
     languages: [
       {
@@ -20,40 +21,40 @@ export const contributes: ExtensionManifest = {
     editors: [
       {
         id: 'user.sample-notes',
-        label: 'Daylane',
+        label: 'meta.displayName',
         filenamePatterns: ['**/*.4dnotes'],
         priority: 20,
         documentHistory: true,
       },
     ],
     views: {
-      sidebar: [{ id: 'user.sample-notes', title: 'Daylane', icon: 'kanban' }],
+      sidebar: [{ id: 'user.sample-notes', title: 'sidebar.title', icon: 'kanban' }],
     },
     commands: [
       {
         id: 'user.sample-notes.newFile',
-        title: 'New Daylane Board',
-        category: 'Daylane',
+        title: 'commands.newFile',
+        category: 'commands.category',
       },
       {
         id: 'user.sample-notes.openFile',
-        title: 'Open Daylane Board',
-        category: 'Daylane',
+        title: 'commands.openFile',
+        category: 'commands.category',
       },
       {
         id: 'user.sample-notes.addNote',
-        title: 'Add Task to Today',
-        category: 'Daylane',
+        title: 'commands.addNote',
+        category: 'commands.category',
       },
       {
         id: 'user.sample-notes.focusSidebar',
-        title: 'Focus Daylane Sidebar',
-        category: 'Daylane',
+        title: 'commands.focusSidebar',
+        category: 'commands.category',
       },
       {
         id: 'user.sample-notes.insertQuickNote',
-        title: 'Insert Quick Task',
-        category: 'Daylane',
+        title: 'commands.insertQuickNote',
+        category: 'commands.category',
       },
     ],
     keybindings: [
@@ -97,28 +98,35 @@ export const contributes: ExtensionManifest = {
       },
     ],
     statusBar: [{ id: 'user.sample-notes', alignment: 'right', priority: 5 }],
-    settings: [{ id: 'user.sample-notes', title: 'Daylane', order: 90 }],
+    settings: [{ id: 'user.sample-notes', title: 'meta.displayName', order: 90 }],
     configuration: {
-      title: 'Daylane',
+      title: 'meta.displayName',
       properties: {
         showTimestamps: {
           type: 'boolean',
           default: true,
-          description: 'Show last-updated timestamps on task stickers',
+          description: 'settings.showTimestamps',
           order: 1,
         },
         confirmDelete: {
           type: 'boolean',
           default: true,
-          description: 'Ask before deleting a task',
+          description: 'settings.confirmDelete',
           order: 2,
         },
         defaultColor: {
           type: 'string',
           default: 'random',
           enum: ['random', 'amber', 'sky', 'emerald', 'rose', 'violet'],
-          enumLabels: ['Random', 'Amber', 'Sky', 'Emerald', 'Rose', 'Violet'],
-          description: 'Color for newly created task stickers',
+          enumLabels: [
+            'settings.color.random',
+            'settings.color.amber',
+            'settings.color.sky',
+            'settings.color.emerald',
+            'settings.color.rose',
+            'settings.color.violet',
+          ],
+          description: 'settings.defaultColor',
           order: 3,
         },
       },
