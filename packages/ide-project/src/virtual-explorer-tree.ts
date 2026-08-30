@@ -4,6 +4,7 @@ import {
   DATABASE_METHODS,
   databaseMethodLabelKey,
   PACKAGE_HIDDEN_NAMES,
+  PACKAGE_PROMOTE_IF_PRESENT,
   resolveVirtualAbsolutePath,
   SOURCES_LAYOUT_FOLDERS,
   VIRTUAL_EXPLORER_ENTRIES,
@@ -146,24 +147,86 @@ async function buildConfiguredNode(
   }
 }
 
+function entryKey(entry: Pick<VirtualExplorerEntry, 'base' | 'path'>): string {
+  return `${entry.base}:${entry.path}`
+}
+
+export type ContributedVirtualFolder = VirtualFolderEntry & {
+  /** Insert after this curated folder name (e.g. `WebFolder`). */
+  after?: string
+}
+
 /**
- * Build a 4D-style virtual explorer tree from {@link VIRTUAL_EXPLORER_ENTRIES}.
+ * Merge curated entries with extension-contributed folders.
+ * Contributed folders insert after `after` (or after the last curated directory).
+ */
+export function mergeVirtualExplorerEntries(
+  contributed: readonly ContributedVirtualFolder[] = []
+): VirtualExplorerEntry[] {
+  const result: VirtualExplorerEntry[] = [...VIRTUAL_EXPLORER_ENTRIES]
+  const seen = new Set(result.map(entryKey))
+
+  for (const entry of contributed) {
+    const key = entryKey(entry)
+    if (seen.has(key)) continue
+    seen.add(key)
+
+    const { after, ...folder } = entry
+    let insertAt = result.findIndex((item) => item.kind === 'file')
+    if (insertAt < 0) insertAt = result.length
+    if (after) {
+      const afterIdx = result.findIndex((item) => item.name === after)
+      if (afterIdx >= 0) insertAt = afterIdx + 1
+    }
+
+    result.splice(insertAt, 0, folder)
+  }
+
+  return result
+}
+
+export type BuildVirtualExplorerTreeOptions = {
+  /** Extra folders from enabled extensions (`contributes.explorerFolders`). */
+  contributedEntries?: readonly ContributedVirtualFolder[]
+}
+
+/**
+ * Build a 4D-style virtual explorer tree from curated + contributed entries.
  */
 export async function buildVirtualExplorerTree(
   fs: FileSystemService,
   project: ProjectInfo,
-  excludeGlobs: readonly string[]
+  excludeGlobs: readonly string[],
+  options?: BuildVirtualExplorerTreeOptions
 ): Promise<ProjectTreeNode[]> {
   const packageRoot = normalize(project.rootPath)
   const sourcesPath = normalize(project.sourcesPath)
   const roots = { packageRoot, sourcesPath }
 
+  const curated = mergeVirtualExplorerEntries(options?.contributedEntries ?? [])
   const top: ProjectTreeNode[] = []
-  for (const entry of VIRTUAL_EXPLORER_ENTRIES) {
+  for (const entry of curated) {
     top.push(await buildConfiguredNode(fs, packageRoot, roots, entry, excludeGlobs))
   }
 
   const claimed = new Set(top.map((node) => normalize(node.path)))
+  const claimedKeys = new Set(curated.map(entryKey))
+
+  for (const promote of PACKAGE_PROMOTE_IF_PRESENT) {
+    if (claimedKeys.has(entryKey(promote))) continue
+    const absolutePath = resolveVirtualAbsolutePath(promote, roots)
+    if (claimed.has(normalize(absolutePath))) continue
+    const exists = await fs.exists(absolutePath).catch(() => false)
+    if (!exists) continue
+    const node = await buildConfiguredNode(fs, packageRoot, roots, promote, excludeGlobs)
+    const insertAt = (() => {
+      const fileIdx = top.findIndex((item) => item.kind === 'file')
+      return fileIdx >= 0 ? fileIdx : top.length
+    })()
+    top.splice(insertAt, 0, node)
+    claimed.add(normalize(node.path))
+  }
+
   const extras: ProjectTreeNode[] = []
 
   for (const entry of await listDir(fs, sourcesPath)) {
@@ -197,8 +260,14 @@ export async function buildVirtualExplorerTree(
     })
   }
 
+  const hiddenPackageNames = new Set([
+    ...PACKAGE_HIDDEN_NAMES,
+    ...curated.filter((entry) => entry.base === 'package').map((entry) => entry.name),
+    ...PACKAGE_PROMOTE_IF_PRESENT.map((entry) => entry.name),
+  ])
+
   for (const entry of await listDir(fs, packageRoot)) {
-    if (PACKAGE_HIDDEN_NAMES.has(entry.name)) continue
+    if (hiddenPackageNames.has(entry.name)) continue
     const fullPath = join(packageRoot, entry.name)
     const id = relativeId(packageRoot, fullPath)
     if (isPathExcluded(id, excludeGlobs)) continue

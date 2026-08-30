@@ -18,7 +18,7 @@ export interface VirtualFolderEntry {
   /** Where `path` is rooted. */
   base: VirtualPathRoot
   /** i18n key for the displayed label. */
-  labelKey: string
+  labelKey?: string
   /**
    * When set, children are not listed from disk — a fixed catalog is used instead
    * (see `DATABASE_METHODS`). Missing files stay listed with `exists: false`.
@@ -93,14 +93,6 @@ export const VIRTUAL_EXPLORER_ENTRIES: readonly VirtualExplorerEntry[] = [
     base: 'package',
     labelKey: 'explorer.folder.webFolder',
   },
-  {
-    kind: 'directory',
-    name: 'Notes',
-    /** Boards live under Project/Notes (package root hides the Project wrapper). */
-    path: 'Project/Notes',
-    base: 'package',
-    labelKey: 'explorer.folder.notes',
-  },
   { kind: 'file', name: 'catalog.4DCatalog', path: 'catalog.4DCatalog', base: 'sources' },
   { kind: 'file', name: 'dependencies.json', path: 'dependencies.json', base: 'sources' },
   { kind: 'file', name: 'settings.4DSettings', path: 'settings.4DSettings', base: 'sources' },
@@ -156,6 +148,21 @@ export const SOURCES_LAYOUT_FOLDERS: Readonly<
 export const PACKAGE_CLAIMED_NAMES = new Set(
   VIRTUAL_EXPLORER_ENTRIES.filter((entry) => entry.base === 'package').map((entry) => entry.name)
 )
+
+/**
+ * Package-relative folders shown only when present on disk (not as ghosts).
+ * Feature-owned folders (e.g. Notes via Daylane) should use `explorerFolders` instead.
+ */
+export const PACKAGE_PROMOTE_IF_PRESENT: readonly VirtualFolderEntry[] = [
+  {
+    kind: 'directory',
+    name: 'Notes',
+    /** Boards live under Project/Notes (package root hides the Project wrapper). */
+    path: 'Project/Notes',
+    base: 'package',
+    labelKey: 'explorer.folder.notes',
+  },
+]
 
 /** Always hide the `Project/` wrapper from the virtual top level. */
 export const PACKAGE_HIDDEN_NAMES = new Set(['Project', ...PACKAGE_CLAIMED_NAMES])

@@ -19,6 +19,8 @@ export interface ProjectManagerOptions {
   fs: FileSystemService
   /** When omitted, default exclude globs from path-exclusion are used. */
   getExcludeGlobs?: () => readonly string[]
+  /** Extension-contributed virtual folders (`contributes.explorerFolders`). */
+  getContributedExplorerFolders?: () => readonly import('./virtual-explorer-tree').ContributedVirtualFolder[]
 }
 
 export class ProjectManager {
@@ -77,7 +79,9 @@ export class ProjectManager {
       return
     }
     const excludeGlobs = this.getExcludeGlobs()
-    this.tree = await buildVirtualExplorerTree(this.options.fs, this.project, excludeGlobs)
+    this.tree = await buildVirtualExplorerTree(this.options.fs, this.project, excludeGlobs, {
+      contributedEntries: this.options.getContributedExplorerFolders?.() ?? [],
+    })
   }
 
   private getExcludeGlobs(): readonly string[] {

@@ -58,6 +58,7 @@ export type {
   ConfigurationPropertySchema,
   DebugContribution,
   EditorContribution,
+  ExplorerFolderContribution,
   ExtensionContributes,
   ExtensionEnvironment,
   ExtensionLocale,
