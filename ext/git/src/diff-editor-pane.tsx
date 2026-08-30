@@ -20,6 +20,17 @@ function resolveAbsolutePath(repoRelative: string): string | null {
   return `${root.replace(/\\/g, '/').replace(/\/+$/, '')}/${rel}`
 }
 
+/** Monaco model URIs must be unique per diff kind or staged/working share one model. */
+function diffModelPaths(payload: DiffMeta): { originalPath: string; modifiedPath: string } {
+  const kind = payload.kind ?? 'working'
+  const scope = kind === 'commit' && payload.commitHash ? `commit/${payload.commitHash}` : kind
+  const file = payload.path.replace(/\\/g, '/')
+  return {
+    originalPath: `git-diff://original/${scope}/${file}`,
+    modifiedPath: `git-diff://modified/${scope}/${file}`,
+  }
+}
+
 export function GitDiffEditorPane({ document }: EditorPaneProps) {
   const payload = useMemo(() => {
     try {
@@ -98,8 +109,7 @@ export function GitDiffEditorPane({ document }: EditorPaneProps) {
             original={payload.original}
             modified={payload.modified}
             language={payload.languageId}
-            originalPath={`git-original://${payload.path}`}
-            modifiedPath={`git-modified://${payload.path}`}
+            {...diffModelPaths(payload)}
             readOnly
             height="100%"
             hideUnchangedRegions={hideUnchanged}

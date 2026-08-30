@@ -89,8 +89,14 @@ export interface GitBlameLine {
   line: number
 }
 
+export type GitDiffKind = 'working' | 'staged' | 'commit' | 'conflict'
+
 export interface GitDiffPayload {
   path: string
+  /** Distinguishes staged vs working vs commit models (Monaco reuses path-keyed models). */
+  kind: GitDiffKind
+  /** Present when `kind` is `commit`. */
+  commitHash?: string
   title: string
   languageId: string
   original: string
