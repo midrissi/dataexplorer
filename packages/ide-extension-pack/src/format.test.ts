@@ -79,7 +79,8 @@ describe('packExtensionDir', () => {
       const roundTrip = await decodeExtensionPackage(result.bytes)
       expect(roundTrip.ok).toBe(true)
       if (!roundTrip.ok) return
-      expect(roundTrip.package.displayName).toBe('Daylane')
+      expect(roundTrip.package.displayName).toBe('meta.displayName')
+      expect(roundTrip.package.messages?.en?.['meta.displayName']).toBe('Daylane')
       expect(roundTrip.package.main).toBe('dist/extension.js')
     } finally {
       await Bun.$`rm -f ${outPath}`.quiet()
