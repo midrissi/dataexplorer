@@ -105,7 +105,6 @@ function ScmFlatChangeList({
   onUnstage: (paths: string[]) => void
   onDiscard: (paths: string[]) => void
 }) {
-  const _t = useGitT()
   const [expandedDirs, setExpandedDirs] = useState<Set<string>>(() =>
     sectionId ? loadScmListExpandedDirs(sectionId) : new Set()
   )
