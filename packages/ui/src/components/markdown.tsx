@@ -266,6 +266,7 @@ function MarkdownHtml({
   return (
     <div
       ref={ref}
+      className="md-html"
       // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML is produced by markdown-it and sanitized with DOMPurify
       dangerouslySetInnerHTML={{ __html: html }}
     />

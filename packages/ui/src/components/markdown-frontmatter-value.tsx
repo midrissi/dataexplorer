@@ -4,18 +4,16 @@ import type { FrontmatterEntry } from './markdown-frontmatter'
 function valueTone(label: string, value: string): string | null {
   const key = label.toLowerCase()
   if (key === 'license' || key === 'licence') {
-    return 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+    return 'bg-success/10 text-success'
   }
   if (key === 'version') {
-    return 'border-sky-500/25 bg-sky-500/10 text-sky-700 dark:text-sky-400'
+    return 'bg-primary/10 text-primary'
   }
-  if (key === 'role') {
-    return 'border-violet-500/25 bg-violet-500/10 text-violet-700 dark:text-violet-400'
+  if (key === 'role' || key === 'type' || key === 'kind' || key === 'status') {
+    return 'bg-muted text-foreground'
   }
   if (value === 'true' || value === 'false') {
-    return value === 'true'
-      ? 'border-emerald-500/10 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-      : 'border-border bg-muted text-muted-foreground'
+    return value === 'true' ? 'bg-success/10 text-success' : 'bg-muted text-muted-foreground'
   }
   return null
 }
@@ -26,7 +24,7 @@ export function MarkdownFrontmatterValue({ entry }: { entry: FrontmatterEntry })
     return (
       <span
         className={cn(
-          'inline-flex max-w-full items-center truncate rounded-sm border px-1 py-px font-medium font-mono text-[10px] leading-4',
+          'inline-flex max-w-full items-center truncate rounded-sm px-1 py-px font-medium font-mono text-[10px] leading-tight',
           tone
         )}
         title={entry.value}
@@ -37,7 +35,7 @@ export function MarkdownFrontmatterValue({ entry }: { entry: FrontmatterEntry })
   }
   return (
     <span
-      className="wrap-break-word min-w-0 text-[11px] text-foreground leading-4"
+      className="wrap-break-word min-w-0 text-[11px] text-foreground leading-tight"
       title={entry.value}
     >
       {entry.value}
