@@ -1,5 +1,7 @@
+import type { ViewPaneProps } from '@4d/ide-extension-api'
 import { Button, cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@4d/ui'
 import { X } from 'lucide-react'
+import { type ComponentType, useRef } from 'react'
 import { translateOr } from '../i18n/messages'
 import { useIdeTranslation } from '../i18n/provider'
 import { resolveContributionLabel } from '../services/extension-i18n'
@@ -25,14 +27,19 @@ export function PanelArea() {
   const setPanelVisible = useWorkbenchStore((s) => s.setPanelVisible)
   const panelHeight = useWorkbenchStore((s) => s.panelHeight)
   const project = useWorkbenchStore((s) => s.project)
+  // Mount on first visit, then CSS-hide. Unmounting Git History resets `loaded`
+  // and re-runs `git log`, which flashes skeletons on every tab switch.
+  const mountedPanelIdsRef = useRef(new Set<string>())
 
   if (!panelVisible || !activePanel) return null
 
-  const tabs: Array<{ id: string; title: string }> = [
-    { id: OUTPUT_PANEL_ID, title: t('output.title') },
-    ...[...panelViews.keys()]
-      .filter((id) => id !== OUTPUT_PANEL_ID)
-      .map((id) => {
+  mountedPanelIdsRef.current.add(activePanel)
+
+  const tabs: Array<{ id: string; title: string; View: ComponentType<ViewPaneProps> }> = [
+    { id: OUTPUT_PANEL_ID, title: t('output.title'), View: OutputPanelView },
+    ...[...panelViews.entries()]
+      .filter(([id]) => id !== OUTPUT_PANEL_ID)
+      .map(([id, View]) => {
         const fallback = panelViewTitles.get(id) ?? id
         const owner = manifests.find((manifest) =>
           (manifest.contributes.views?.panel ?? []).some((view) => view.id === id)
@@ -44,13 +51,12 @@ export function PanelArea() {
         return {
           id,
           title: fromExt ?? (key ? translateOr(key, fallback) : fallback),
+          View,
         }
       }),
   ]
 
-  const View = activePanel === OUTPUT_PANEL_ID ? OutputPanelView : panelViews.get(activePanel)
-
-  if (!View) return null
+  if (!tabs.some((tab) => tab.id === activePanel)) return null
 
   return (
     <section className="flex shrink-0 flex-col bg-background" style={{ height: panelHeight }}>
@@ -99,8 +105,23 @@ export function PanelArea() {
           </Tooltip>
         </TooltipProvider>
       </div>
-      <div className="min-h-0 flex-1 overflow-hidden" role="tabpanel">
-        <View project={project} />
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        {tabs.map((tab) => {
+          if (!mountedPanelIdsRef.current.has(tab.id)) return null
+          const isActive = activePanel === tab.id
+          const View = tab.View
+          return (
+            <div
+              key={tab.id}
+              role="tabpanel"
+              hidden={!isActive}
+              inert={!isActive}
+              className="h-full min-h-0 overflow-hidden"
+            >
+              <View project={project} />
+            </div>
+          )
+        })}
       </div>
     </section>
   )
