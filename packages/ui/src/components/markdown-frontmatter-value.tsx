@@ -24,7 +24,7 @@ export function MarkdownFrontmatterValue({ entry }: { entry: FrontmatterEntry })
     return (
       <span
         className={cn(
-          'inline-flex max-w-full items-center truncate rounded-sm px-1 py-px font-medium font-mono text-[10px] leading-tight',
+          'inline-flex max-w-full items-center truncate rounded-sm px-1 py-px font-medium font-mono text-[10px] leading-snug',
           tone
         )}
         title={entry.value}
@@ -35,7 +35,7 @@ export function MarkdownFrontmatterValue({ entry }: { entry: FrontmatterEntry })
   }
   return (
     <span
-      className="wrap-break-word min-w-0 text-[11px] text-foreground leading-tight"
+      className="wrap-break-word min-w-0 text-[11px] text-foreground leading-snug"
       title={entry.value}
     >
       {entry.value}

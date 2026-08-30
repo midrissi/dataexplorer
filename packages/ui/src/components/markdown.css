@@ -7,6 +7,18 @@
   word-wrap: break-word;
 }
 
+/* Frontmatter card sits inside .md-preview but is not markdown body HTML. */
+.md-preview .md-frontmatter {
+  line-height: 1.2;
+  color: var(--foreground);
+}
+
+.md-preview .md-frontmatter dl,
+.md-preview .md-frontmatter dt,
+.md-preview .md-frontmatter dd {
+  margin: 0;
+}
+
 .md-preview > :first-child {
   margin-top: 0;
 }
