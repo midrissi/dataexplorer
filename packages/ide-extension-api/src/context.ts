@@ -161,6 +161,11 @@ export interface WindowService {
     options?: Pick<StatusBarItemOptions, 'alignment' | 'priority'>
   ): Disposable
   showPanel(id: string): void
+  /**
+   * Set a numeric badge on a contributed sidebar/panel view (activity-bar tag).
+   * Pass `null` / omit value `0` to clear. Extensions own badges for their view ids.
+   */
+  setViewBadge(viewId: string, badge: ViewBadge | null): Disposable
   /** Register explorer / tree file decorations (git status, etc.). */
   registerFileDecorationProvider(provider: FileDecorationProvider): Disposable
   /**
@@ -168,6 +173,15 @@ export interface WindowService {
    * Opens via `workbench.openPaletteMode` with that id.
    */
   registerPaletteMode(modeId: string, provider: PaletteModeProvider): Disposable
+}
+
+/** Activity-bar / view badge contributed by an extension at runtime. */
+export interface ViewBadge {
+  /** Count of items; rendered compactly (`99+`, `1k+`, …) when large. */
+  value: number
+  tooltip?: string
+  /** Visual tone for the activity-bar tag. */
+  severity?: 'default' | 'warning' | 'error'
 }
 
 export type StatusBarAlignment = 'left' | 'right'
@@ -205,6 +219,8 @@ export interface OpenDocumentOptions {
   groupId?: string
   /** When set, open with this buffer instead of (or if) reading from disk fails. */
   content?: string
+  /** Tab title override (defaults to the file basename). */
+  label?: string
 }
 
 /** Options for a document content change from a custom editor. */

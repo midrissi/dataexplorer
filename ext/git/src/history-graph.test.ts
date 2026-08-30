@@ -46,6 +46,24 @@ describe('layoutCommitGraph', () => {
     expect(layout.laneCount).toBeGreaterThanOrEqual(2)
   })
 
+  test('keeps a single lane when parents are outside the visible list', () => {
+    // File / truncated history: each commit’s real parent is not in this page.
+    const commits = [
+      commit('c5', ['missing-a']),
+      commit('c4', ['missing-b']),
+      commit('c3', ['missing-c']),
+      commit('c2', ['missing-d']),
+      commit('c1', ['missing-e']),
+    ]
+    const layout = layoutCommitGraph(commits)
+    expect(layout.laneCount).toBe(1)
+    for (const entry of commits) {
+      expect(layout.laneByHash.get(entry.hash)).toBe(0)
+    }
+    expect(layout.rowsByHash.get('c4')?.hasIncoming).toBe(true)
+    expect(layout.rowsByHash.get('c5')?.throughLanes).toEqual([])
+  })
+
   test('caps lane count for long histories', () => {
     const commits = Array.from({ length: 80 }, (_, i) => {
       const hash = `h${i}`

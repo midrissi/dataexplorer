@@ -2,7 +2,15 @@ import type { ViewPaneProps } from '@4d/ide-extension-api'
 import { useWorkbenchStore } from '@4d/ide-host'
 import { Button, ScrollArea, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@4d/ui'
 import { FileDiff, GitCommitHorizontal, RefreshCw } from 'lucide-react'
-import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  type KeyboardEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { reportGitError, tryGetGitContext, tryGetGitService } from './git-runtime'
 import type { GitService } from './git-service'
 import type { GitCommitEntry, GitCommitFile, GitCommitStats } from './git-types'
@@ -10,12 +18,19 @@ import { basenamePath, resolveActiveGitFilePath } from './history-active-file'
 import { HistoryCommitRow } from './history-commit-row'
 import { HistoryDetailPane } from './history-detail-pane'
 import { layoutCommitGraph } from './history-graph'
+import {
+  getLatestHistoryReveal,
+  HISTORY_REVEAL_EVENT,
+  type HistoryRevealRequest,
+  type HistorySubTab,
+  matchCommitHash,
+  revealCommitInHistory,
+} from './history-reveal'
+import { HISTORY_PANEL_ID } from './manifest'
 import type { ScmCommitLink } from './scm-remote-url'
 import { useGitT } from './use-git-t'
 
 const PAGE_SIZE = 10
-
-type HistorySubTab = 'commits' | 'file'
 
 export function GitHistoryPanel(_props: ViewPaneProps) {
   const t = useGitT()
@@ -31,9 +46,30 @@ export function GitHistoryPanel(_props: ViewPaneProps) {
   return <GitHistoryPanelBody service={service} />
 }
 
+function readHistorySubTab(state: unknown): HistorySubTab {
+  return state === 'file' ? 'file' : 'commits'
+}
+
+function resolveRevealTab(
+  request: HistoryRevealRequest,
+  activeFilePath: string | null
+): HistorySubTab {
+  return request.tab === 'file' && !activeFilePath ? 'commits' : request.tab
+}
+
 function GitHistoryPanelBody({ service }: { service: GitService }) {
   const t = useGitT()
-  const [subTab, setSubTab] = useState<HistorySubTab>('commits')
+  const subTab = useWorkbenchStore((state) =>
+    readHistorySubTab(state.panelViewState[HISTORY_PANEL_ID]?.subTab)
+  )
+  const setPanelViewState = useWorkbenchStore((state) => state.setPanelViewState)
+  const setSubTab = useCallback(
+    (tab: HistorySubTab) => {
+      setPanelViewState(HISTORY_PANEL_ID, { subTab: tab })
+    },
+    [setPanelViewState]
+  )
+  const [reveal, setReveal] = useState<HistoryRevealRequest | null>(() => getLatestHistoryReveal())
   const [repoRoot, setRepoRoot] = useState(() => service.getStatus().repoRoot)
   const activeTabUri = useWorkbenchStore((state) => state.activeTabUri)
   const ctx = tryGetGitContext()
@@ -46,6 +82,27 @@ function GitHistoryPanelBody({ service }: { service: GitService }) {
     () => resolveActiveGitFilePath(activeTabUri, repoRoot, ctx),
     [activeTabUri, repoRoot, ctx]
   )
+  const activeFilePathRef = useRef(activeFilePath)
+  activeFilePathRef.current = activeFilePath
+
+  useLayoutEffect(() => {
+    const apply = (request: HistoryRevealRequest) => {
+      const tab = resolveRevealTab(request, activeFilePathRef.current)
+      setSubTab(tab)
+      setReveal({ ...request, tab })
+    }
+
+    const onReveal = (event: Event) => {
+      const detail = (event as CustomEvent<HistoryRevealRequest>).detail
+      if (!detail?.hash) return
+      apply(detail)
+    }
+
+    window.addEventListener(HISTORY_REVEAL_EVENT, onReveal)
+    const pending = getLatestHistoryReveal()
+    if (pending) apply(pending)
+    return () => window.removeEventListener(HISTORY_REVEAL_EVENT, onReveal)
+  }, [setSubTab])
 
   return (
     <Tabs
@@ -76,13 +133,19 @@ function GitHistoryPanelBody({ service }: { service: GitService }) {
 
       <TabsContent
         value="commits"
+        forceMount
         className="mt-0 min-h-0 flex-1 overflow-hidden data-[state=inactive]:hidden"
       >
-        <HistoryBrowser service={service} mode="all" />
+        <HistoryBrowser
+          service={service}
+          mode="all"
+          reveal={reveal?.tab === 'commits' ? reveal : null}
+        />
       </TabsContent>
 
       <TabsContent
         value="file"
+        forceMount
         className="mt-0 min-h-0 flex-1 overflow-hidden data-[state=inactive]:hidden"
       >
         {activeFilePath ? (
@@ -91,6 +154,7 @@ function GitHistoryPanelBody({ service }: { service: GitService }) {
             service={service}
             mode="file"
             path={activeFilePath}
+            reveal={reveal?.tab === 'file' ? reveal : null}
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
@@ -108,10 +172,12 @@ function HistoryBrowser({
   service,
   mode,
   path,
+  reveal,
 }: {
   service: GitService
   mode: 'all' | 'file'
   path?: string
+  reveal?: HistoryRevealRequest | null
 }) {
   const t = useGitT()
   const [commits, setCommits] = useState<GitCommitEntry[]>([])
@@ -122,12 +188,17 @@ function HistoryBrowser({
   const [busy, setBusy] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const listRef = useRef<HTMLDivElement>(null)
+  const appliedRevealIdRef = useRef(0)
+  const scrolledRevealIdRef = useRef(0)
+  const scrollBlockRef = useRef<'nearest' | 'center'>('nearest')
 
   const layout = useMemo(() => layoutCommitGraph(commits), [commits])
   const selectedIndex = useMemo(
     () => (selected ? commits.findIndex((commit) => commit.hash === selected) : -1),
     [commits, selected]
   )
+  const revealRef = useRef(reveal)
+  revealRef.current = reveal
 
   const load = useCallback(async () => {
     setBusy(true)
@@ -138,6 +209,16 @@ function HistoryBrowser({
           : await service.listCommits(150)
       setCommits(list)
       setSelected((current) => {
+        const pending = revealRef.current
+        if (pending) {
+          const matched = matchCommitHash(list, pending.hash)
+          if (matched) {
+            appliedRevealIdRef.current = pending.id
+            scrolledRevealIdRef.current = 0
+            scrollBlockRef.current = 'center'
+            return matched
+          }
+        }
         if (current && list.some((commit) => commit.hash === current)) return current
         return list[0]?.hash ?? null
       })
@@ -187,12 +268,46 @@ function HistoryBrowser({
   }, [selected, service])
 
   useEffect(() => {
-    if (!selected || !listRef.current) return
-    const row = listRef.current.querySelector<HTMLElement>(
-      `[data-commit-hash="${CSS.escape(selected)}"]`
-    )
-    row?.scrollIntoView({ block: 'nearest' })
-  }, [selected])
+    if (!reveal || !loaded) return
+    if (reveal.id === appliedRevealIdRef.current) return
+    const matched = matchCommitHash(commits, reveal.hash)
+    if (!matched) return
+    appliedRevealIdRef.current = reveal.id
+    scrolledRevealIdRef.current = 0
+    scrollBlockRef.current = 'center'
+    setSelected(matched)
+  }, [reveal, loaded, commits])
+
+  useEffect(() => {
+    if (!selected || !loaded) return
+    const revealId = reveal?.id ?? 0
+    const revealScroll =
+      revealId > 0 &&
+      appliedRevealIdRef.current === revealId &&
+      scrolledRevealIdRef.current !== revealId
+    const block: ScrollLogicalPosition =
+      revealScroll || scrollBlockRef.current === 'center' ? 'center' : 'nearest'
+    scrollBlockRef.current = 'nearest'
+
+    const run = () => {
+      const row = listRef.current?.querySelector<HTMLElement>(
+        `[data-commit-hash="${CSS.escape(selected)}"]`
+      )
+      if (!row) return false
+      row.scrollIntoView({ block, behavior: block === 'center' ? 'smooth' : 'auto' })
+      if (revealScroll) scrolledRevealIdRef.current = revealId
+      return true
+    }
+
+    if (run()) return
+    const outer = requestAnimationFrame(() => {
+      if (run()) return
+      requestAnimationFrame(() => {
+        run()
+      })
+    })
+    return () => cancelAnimationFrame(outer)
+  }, [selected, loaded, reveal?.id])
 
   const moveSelection = useCallback(
     (nextIndex: number) => {
@@ -368,6 +483,13 @@ function HistoryBrowser({
                   onOpen={
                     mode === 'file' && path
                       ? () => openCommitDiff(commit.hash, resolveFocusPathInCommit(path))
+                      : undefined
+                  }
+                  onViewInCommits={
+                    mode === 'file'
+                      ? () => {
+                          revealCommitInHistory(commit.hash, 'commits')
+                        }
                       : undefined
                   }
                 />

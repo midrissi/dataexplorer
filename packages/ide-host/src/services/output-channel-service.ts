@@ -261,9 +261,12 @@ class OutputChannelService {
     const next = new Set(this.selectedChannelIds)
     next.add(channelId)
     this.selectedChannelIds = next
-    useWorkbenchStore.getState().setActivePanel('workbench.output')
-    // Do not persist — programmatic show() (LSP start, verbose git) must not
-    // overwrite the user’s saved Output channel selection across refresh.
+    // Skip during session restore so LSP/extension boot does not reopen a closed panel.
+    if (!useWorkbenchStore.getState().isRestoringSession) {
+      useWorkbenchStore.getState().setActivePanel('workbench.output')
+    }
+    // Do not persist — programmatic show() must not overwrite the user’s saved
+    // Output channel selection across refresh.
     this.bump()
   }
 }

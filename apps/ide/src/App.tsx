@@ -10,6 +10,8 @@ import {
   type IdeServices,
   IdeSplashScreen,
   IdeWorkbench,
+  isExtensionsTabPath,
+  isSettingsTabPath,
   reconcileOpenDocumentsWithDisk,
   recordDocumentEdit,
   redoActiveDocument,
@@ -21,6 +23,15 @@ import { loadBuiltInExtensions } from './lib/extension-loader'
 import { wireIdeEvents } from './lib/ide-events'
 import { IdeNativeMenu } from './lib/ide-native-menu'
 import { createTauriBridge } from './lib/tauri-bridge'
+
+function isVirtualWorkbenchTab(path: string, editorId?: string | null): boolean {
+  return (
+    isSettingsTabPath(path) ||
+    isExtensionsTabPath(path) ||
+    editorId === 'workbench.settings' ||
+    editorId === 'workbench.extensions'
+  )
+}
 
 /** Browser FS roots are virtual paths under `/browser/…`. */
 function isBrowserProjectPath(path: string): boolean {
@@ -177,7 +188,14 @@ export function IdeApp() {
           } else if (project) {
             // Store still has a project (e.g. Strict Mode remount) — rebind to this host.
             for (const tab of openTabs) {
-              await services.documentManager.open(tab.uri, { languageId: tab.languageId })
+              if (isVirtualWorkbenchTab(tab.uri.path, tab.editorId)) {
+                await services.documentManager.open(tab.uri, {
+                  languageId: tab.languageId,
+                  content: '',
+                })
+              } else {
+                await services.documentManager.open(tab.uri, { languageId: tab.languageId })
+              }
             }
             if (!cancelled) bumpDocuments()
             try {
@@ -219,7 +237,14 @@ export function IdeApp() {
 
     void (async () => {
       for (const tab of tabs) {
-        await services.documentManager.open(tab.uri, { languageId: tab.languageId })
+        if (isVirtualWorkbenchTab(tab.uri.path, tab.editorId)) {
+          await services.documentManager.open(tab.uri, {
+            languageId: tab.languageId,
+            content: '',
+          })
+        } else {
+          await services.documentManager.open(tab.uri, { languageId: tab.languageId })
+        }
       }
       if (!cancelled) bumpDocuments()
     })()
@@ -274,7 +299,14 @@ export function IdeApp() {
       if (!services) return
       const tab = useWorkbenchStore.getState().tabs.find((item) => item.uri.path === uri.path)
       if (services.documentManager.get(uri)) return
-      await services.documentManager.open(uri, { languageId: tab?.languageId })
+      if (isVirtualWorkbenchTab(uri.path, tab?.editorId)) {
+        await services.documentManager.open(uri, {
+          languageId: tab?.languageId ?? 'plaintext',
+          content: '',
+        })
+      } else {
+        await services.documentManager.open(uri, { languageId: tab?.languageId })
+      }
       bumpDocuments()
     },
     [bumpDocuments]

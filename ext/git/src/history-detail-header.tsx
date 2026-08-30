@@ -1,60 +1,11 @@
-import { useNativeBridge } from '@4d/ide-host'
 import { ClickToCopy, cn, Markdown } from '@4d/ui'
-import { ExternalLink, Files, GitCommitHorizontal, Minus, Plus } from 'lucide-react'
+import { Files, GitCommitHorizontal, Minus, Plus } from 'lucide-react'
+import { authorInitials } from './author-initials'
 import type { GitCommitEntry, GitCommitStats } from './git-types'
 import { formatCommitWhen } from './history-graph'
-import { ScmProviderIcon } from './scm-provider-icon'
+import { ScmRemoteRow } from './scm-remote-row'
 import type { ScmCommitLink } from './scm-remote-url'
 import { useGitT } from './use-git-t'
-
-function authorInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  if (parts.length === 0) return '?'
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
-  return `${parts[0][0] ?? ''}${parts[parts.length - 1]?.[0] ?? ''}`.toUpperCase()
-}
-
-function ScmRemoteRow({ link, showRemoteName }: { link: ScmCommitLink; showRemoteName: boolean }) {
-  const bridge = useNativeBridge()
-
-  const open = () => {
-    void (
-      bridge?.openExternalUrl(link.url) ??
-      Promise.resolve(window.open(link.url, '_blank', 'noopener,noreferrer'))
-    )
-  }
-
-  const title =
-    showRemoteName && link.remoteName
-      ? `${link.remoteName} · ${link.providerLabel}: ${link.repoLabel}`
-      : `${link.providerLabel}: ${link.repoLabel}`
-
-  return (
-    <button
-      type="button"
-      className={cn(
-        'group flex w-full min-w-0 items-center gap-2 rounded-md px-1.5 py-1 text-left text-[11px]',
-        'outline-none transition-colors hover:bg-muted/60',
-        'focus-visible:ring-2 focus-visible:ring-ring'
-      )}
-      title={title}
-      onClick={open}
-    >
-      <ScmProviderIcon provider={link.provider} className="size-3.5 shrink-0 text-foreground/80" />
-      <span className="min-w-0 flex-1 truncate">
-        {showRemoteName && link.remoteName ? (
-          <span className="text-muted-foreground">{link.remoteName} · </span>
-        ) : null}
-        <span className="font-medium text-foreground/90">{link.providerLabel}</span>
-        <span className="text-muted-foreground"> {link.repoLabel}</span>
-      </span>
-      <ExternalLink
-        className="size-3 shrink-0 text-muted-foreground opacity-60 transition-opacity group-hover:opacity-100"
-        aria-hidden
-      />
-    </button>
-  )
-}
 
 export function HistoryDetailHeader({
   commit,
@@ -79,6 +30,7 @@ export function HistoryDetailHeader({
   const showStats = stats != null || fileCount > 0
   const showSummary = showStats || scmLinks.length > 0
   const showRemoteNames = scmLinks.length > 1
+  const filesLabel = changedFiles === 1 ? t('ui.blame.file') : t('ui.blame.files')
 
   return (
     <div className="space-y-3">
@@ -118,7 +70,7 @@ export function HistoryDetailHeader({
                 'transition-colors hover:bg-muted hover:text-foreground',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
               )}
-              tooltipLabel="Copy SHA"
+              tooltipLabel={t('ui.blame.copySha')}
             >
               {commit.shortHash}
             </ClickToCopy>
@@ -161,7 +113,7 @@ export function HistoryDetailHeader({
               ) : null}
               <span className="inline-flex items-center gap-1 text-muted-foreground tabular-nums">
                 <Files className="size-3" aria-hidden />
-                {changedFiles} {changedFiles === 1 ? 'file' : 'files'}
+                {changedFiles} {filesLabel}
               </span>
             </div>
           ) : null}

@@ -120,6 +120,10 @@ export function createExtensionContext(
         return toDisposable(() => store.getState().unregisterStatusBarComponent(id))
       },
       showPanel: (id) => store.getState().setActivePanel(id),
+      setViewBadge: (viewId, badge) => {
+        store.getState().setViewBadge(viewId, badge)
+        return toDisposable(() => store.getState().setViewBadge(viewId, null))
+      },
       registerFileDecorationProvider: (provider) =>
         fileDecorationRegistry.register(manifest.id, provider),
       registerPaletteMode: (modeId, provider) => {

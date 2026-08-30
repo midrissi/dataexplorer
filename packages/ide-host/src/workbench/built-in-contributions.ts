@@ -1,5 +1,7 @@
 import { defineExtensionReadme, type ExtensionManifest } from '@4d/ide-extension-api'
 import readme from '../../README.md?raw'
+import { ExtensionsEditorPane } from './extensions-editor-pane'
+import { EXTENSIONS_EDITOR_ID, EXTENSIONS_TAB_PATH } from './extensions-tab'
 import { HexEditorPane } from './hex-editor-pane'
 import { workbenchMessages } from './messages'
 import readmeDe from './README.de.md?raw'
@@ -7,6 +9,8 @@ import readmeEs from './README.es.md?raw'
 import readmeFr from './README.fr.md?raw'
 import readmeIt from './README.it.md?raw'
 import readmeNl from './README.nl.md?raw'
+import { SettingsEditorPane } from './settings-editor-pane'
+import { SETTINGS_EDITOR_ID, SETTINGS_TAB_PATH } from './settings-tab'
 import { TextEditorPane } from './text-editor-pane'
 import type { WorkbenchStore } from './workbench-store'
 
@@ -31,6 +35,18 @@ export const BUILTIN_EXTENSION_MANIFEST: ExtensionManifest = {
   contributes: {
     editors: [
       {
+        id: SETTINGS_EDITOR_ID,
+        label: 'editors.settings',
+        filenamePatterns: [SETTINGS_TAB_PATH, '**/4d-ide/Settings'],
+        priority: 2000,
+      },
+      {
+        id: EXTENSIONS_EDITOR_ID,
+        label: 'editors.extensions',
+        filenamePatterns: [EXTENSIONS_TAB_PATH, '**/4d-ide/Extensions'],
+        priority: 2000,
+      },
+      {
         id: 'workbench.hex',
         label: 'editors.hex',
         filenamePatterns: ['**/*'],
@@ -54,6 +70,8 @@ export const BUILTIN_EXTENSION_MANIFEST: ExtensionManifest = {
 }
 
 export function registerBuiltInEditors(store: WorkbenchStore): void {
+  store.getState().registerEditor(SETTINGS_EDITOR_ID, SettingsEditorPane)
+  store.getState().registerEditor(EXTENSIONS_EDITOR_ID, ExtensionsEditorPane)
   store.getState().registerEditor('workbench.hex', HexEditorPane)
   store.getState().registerEditor('workbench.text', TextEditorPane)
 }

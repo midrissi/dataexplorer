@@ -186,12 +186,22 @@ export { ConfigurationForm } from './workbench/configuration-form'
 export { EditorArea } from './workbench/editor-area'
 export { ExplorerFileIcon, resolveExplorerIconComponent } from './workbench/explorer-file-icon'
 export { ExtensionManagerSettings } from './workbench/extension-manager-settings'
+export {
+  EXTENSIONS_EDITOR_ID,
+  EXTENSIONS_TAB_PATH,
+  isExtensionsTabPath,
+} from './workbench/extensions-tab'
 export { IdeSplashScreen } from './workbench/ide-splash-screen'
 export { IdeWorkbench } from './workbench/ide-workbench'
 export { OutputPanelView, registerOutputPanel } from './workbench/output-panel'
 export { OutputVerbositySettings } from './workbench/output-verbosity-settings'
 export { SettingsChrome, SettingsChromeRow } from './workbench/settings-chrome'
 export { SettingsPanel } from './workbench/settings-panel'
+export {
+  isSettingsTabPath,
+  SETTINGS_EDITOR_ID,
+  SETTINGS_TAB_PATH,
+} from './workbench/settings-tab'
 export { TabBar } from './workbench/tab-bar'
 export { TextEditorAddonsHost } from './workbench/text-editor-addons-host'
 export { Tool4dSessionsSettings } from './workbench/tool4d-sessions-settings'

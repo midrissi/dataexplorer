@@ -9,6 +9,8 @@ export const it: Record<string, string> = {
   'config.includeCatalogContext.description':
     'Includi un riepilogo del catalogo nei prompt IA per impostazione predefinita',
   'ui.title': 'Assistente IA',
+  'ui.comingSoon': 'Prossimamente',
+  'ui.comingSoonHint': 'La generazione di codice e i suggerimenti di patch appariranno qui.',
   'ui.placeholder': 'Chiedi di generare o aggiornare codice 4D…',
   'ui.send': 'Invia',
   'ui.applyLast': 'Applica ultimo',

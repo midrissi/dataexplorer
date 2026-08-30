@@ -24,10 +24,29 @@ export interface HistoryGraphLayout {
 }
 
 /**
+ * Keep parent edges inside the visible commit list. Filtered histories (file log,
+ * truncated pages) often omit a commit’s real parent — without remapping, every
+ * row looks like a new branch tip and we draw a separate lane per commit.
+ */
+export function commitsForGraphLayout(commits: GitCommitEntry[]): GitCommitEntry[] {
+  const visible = new Set(commits.map((commit) => commit.hash))
+  return commits.map((commit, index) => {
+    const inView = commit.parents.filter((parent) => visible.has(parent))
+    if (inView.length > 0) return { ...commit, parents: inView }
+    const older = commits[index + 1]
+    if (older && commit.parents.length > 0) {
+      return { ...commit, parents: [older.hash] }
+    }
+    return { ...commit, parents: inView }
+  })
+}
+
+/**
  * Newest-first lane layout with geometry for a real commit graph
  * (through-lines for active branches + parent links for merges).
  */
 export function layoutCommitGraph(commits: GitCommitEntry[]): HistoryGraphLayout {
+  const graphCommits = commitsForGraphLayout(commits)
   const active: Array<string | null> = []
   const rowsByHash = new Map<string, HistoryGraphRow>()
   const laneByHash = new Map<string, number>()
@@ -40,7 +59,7 @@ export function layoutCommitGraph(commits: GitCommitEntry[]): HistoryGraphLayout
     return active.length - 1
   }
 
-  for (const commit of commits) {
+  for (const commit of graphCommits) {
     let lane = active.indexOf(commit.hash)
     const hasIncoming = lane >= 0
     if (lane < 0) {

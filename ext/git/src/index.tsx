@@ -14,6 +14,7 @@ import {
   setGitErrorHandler,
 } from './git-runtime'
 import { GitHistoryPanel } from './history-panel'
+import { HISTORY_REVEAL_EVENT, type HistorySubTab, revealCommitInHistory } from './history-reveal'
 import {
   BRANCHES_PALETTE_MODE_ID,
   DIFF_EDITOR_ID,
@@ -35,6 +36,7 @@ function updateStatusBar(ctx: ExtensionContext) {
   if (!status.repoRoot) {
     ctx.window.setStatusBarItem(STATUS_BRANCH_ID, '')
     ctx.window.setStatusBarItem(STATUS_SYNC_ID, '')
+    ctx.window.setViewBadge(EXT_ID, null)
     return
   }
   const branch = status.detached ? 'detached' : (status.branch ?? 'git')
@@ -60,6 +62,26 @@ function updateStatusBar(ctx: ExtensionContext) {
     })
   } else {
     ctx.window.setStatusBarItem(STATUS_SYNC_ID, '')
+  }
+
+  const changedPaths = new Set<string>()
+  for (const change of [
+    ...status.staged,
+    ...status.changes,
+    ...status.untracked,
+    ...status.conflicts,
+  ]) {
+    changedPaths.add(change.path)
+  }
+  const changedCount = changedPaths.size
+  if (changedCount > 0) {
+    ctx.window.setViewBadge(EXT_ID, {
+      value: changedCount,
+      tooltip: ctx.i18n.t('ui.changedFilesTooltip', { count: String(changedCount) }),
+      severity: status.conflicts.length > 0 ? 'error' : 'default',
+    })
+  } else {
+    ctx.window.setViewBadge(EXT_ID, null)
   }
 }
 
@@ -111,7 +133,9 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
       service.stopAutofetch()
       ctx.window.setStatusBarItem(STATUS_BRANCH_ID, '')
       ctx.window.setStatusBarItem(STATUS_SYNC_ID, '')
+      ctx.window.setViewBadge(EXT_ID, null)
     }),
+    toDisposable(() => ctx.window.setViewBadge(EXT_ID, null)),
     ctx.configuration.onDidChangeConfiguration((event) => {
       if (event.key === `${EXT_ID}.autofetchSeconds`) {
         service.startAutofetch()
@@ -133,6 +157,9 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
     )
   }
   const onShowHistory = () => {
+    ctx.window.showPanel(HISTORY_PANEL_ID)
+  }
+  const onRevealCommit = () => {
     ctx.window.showPanel(HISTORY_PANEL_ID)
   }
   const onInit = () => {
@@ -157,6 +184,7 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
 
   window.addEventListener('ide-git-open-diff', onOpenDiff)
   window.addEventListener('ide-git-show-history', onShowHistory)
+  window.addEventListener(HISTORY_REVEAL_EVENT, onRevealCommit)
   window.addEventListener('ide-git-init', onInit)
 
   const withBusy = async (fn: () => Promise<void>) => {
@@ -171,6 +199,7 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
     toDisposable(() => {
       window.removeEventListener('ide-git-open-diff', onOpenDiff)
       window.removeEventListener('ide-git-show-history', onShowHistory)
+      window.removeEventListener(HISTORY_REVEAL_EVENT, onRevealCommit)
       window.removeEventListener('ide-git-init', onInit)
     }),
     ctx.window.registerPaletteMode(BRANCHES_PALETTE_MODE_ID, {
@@ -202,6 +231,11 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   })
   ctx.commands.registerCommand('4d.git.showHistory', () => {
     ctx.window.showPanel(HISTORY_PANEL_ID)
+  })
+  ctx.commands.registerCommand('4d.git.revealCommit', (hash?: unknown, tab?: unknown) => {
+    if (typeof hash !== 'string' || !hash.trim()) return
+    const subTab: HistorySubTab = tab === 'commits' ? 'commits' : 'file'
+    revealCommitInHistory(hash.trim(), subTab)
   })
   ctx.commands.registerCommand('4d.git.fetch', () => withBusy(() => service.fetch()))
   ctx.commands.registerCommand('4d.git.pull', () => withBusy(() => service.pull()))

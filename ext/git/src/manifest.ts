@@ -102,6 +102,11 @@ export const contributes: ExtensionManifest = {
       { id: '4d.git.stash', title: 'ui.stash', category: 'commands.category' },
       { id: '4d.git.stashPop', title: 'ui.popStash', category: 'commands.category' },
       { id: '4d.git.showHistory', title: 'commands.showHistory', category: 'commands.category' },
+      {
+        id: '4d.git.revealCommit',
+        title: 'commands.revealCommit',
+        category: 'commands.category',
+      },
       { id: '4d.git.cherryPick', title: 'commands.cherryPick', category: 'commands.category' },
       { id: '4d.git.revert', title: 'commands.revert', category: 'commands.category' },
       { id: '4d.git.blame', title: 'commands.blame', category: 'commands.category' },
