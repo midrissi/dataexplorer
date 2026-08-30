@@ -305,8 +305,10 @@
 
 /* Git blame: current-line ghost text */
 [data-code-editor] .ide-git-blame-inline {
-  color: color-mix(in oklch, var(--muted-foreground) 72%, transparent);
+  color: var(--muted-foreground);
+  opacity: 0.85;
   font-style: italic;
+  margin-left: 1.25em;
   pointer-events: none;
   user-select: none;
   white-space: pre;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 import {
-  blameDecoration,
+  blameDecorations,
   blameLineAt,
   formatBlameHoverMarkdown,
   formatBlameInlineText,
@@ -28,21 +28,37 @@ describe('blame-inline', () => {
     expect(text).toMatch(/Jul|2026/)
   })
 
-  it('formats hover markdown with optional web link', () => {
-    const md = formatBlameHoverMarkdown(
-      sample,
-      'https://github.com/org/repo/commit/d55d67d',
-      Date.parse('2026-08-25T11:08:00Z')
-    )
+  it('formats hover markdown with stats, remotes, and copy', () => {
+    const md = formatBlameHoverMarkdown(sample, {
+      now: Date.parse('2026-08-25T11:08:00Z'),
+      stats: { filesChanged: 3, insertions: 40, deletions: 2 },
+      links: [
+        {
+          provider: 'github',
+          providerLabel: 'GitHub',
+          repoLabel: 'org/repo',
+          url: 'https://github.com/org/repo/commit/d55d67d',
+          remoteName: 'origin',
+        },
+      ],
+    })
     expect(md).toContain('**Mohamed IDRISSI**')
     expect(md).toContain('`d55d67d`')
-    expect(md).toContain('[Open commit]')
+    expect(md).toContain('+40 −2 · 3 files')
+    expect(md).toContain('Copy SHA')
+    expect(md).toContain('https://github.com/org/repo/commit/d55d67d')
   })
 
-  it('builds a Monaco after decoration', () => {
-    const decoration = blameDecoration(sample, 20)
-    expect(decoration.range.startLineNumber).toBe(20)
-    expect(decoration.options.after.inlineClassName).toBe('ide-git-blame-inline')
-    expect(decoration.options.after.content).toContain('chore: init')
+  it('splits after (full line) and hover (EOL) decorations', () => {
+    const [afterDec, hoverDec] = blameDecorations(sample, 20, { endColumn: 42 })
+    expect(afterDec?.range.startColumn).toBe(1)
+    expect(afterDec?.range.endColumn).toBe(42)
+    expect(afterDec?.options.after?.inlineClassName).toBe('ide-git-blame-inline')
+    expect(afterDec?.options.after?.content).toContain('chore: init')
+    expect(afterDec?.options.hoverMessage).toBeUndefined()
+    expect(hoverDec?.range.startColumn).toBe(42)
+    expect(hoverDec?.range.endColumn).toBe(42)
+    expect(hoverDec?.options.hoverMessage?.isTrusted).toBe(true)
+    expect(hoverDec?.options.after).toBeUndefined()
   })
 })
