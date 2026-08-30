@@ -27,7 +27,7 @@ export const extensions: Record<string, string> = {
     'Momenteel geen {filter}-extensies. Schakel naar Alles om alles te bekijken.',
   'extensions.emptyCatalogTitle': 'Nog geen extensies',
   'extensions.emptyCatalog':
-    'Installeer een .4dext-pakket of laad een uitgepakte map om mogelijkheden aan de IDE toe te voegen.',
+    'Installeer een .4de-pakket of laad een uitgepakte map om mogelijkheden aan de IDE toe te voegen.',
   'extensions.clearSearch': 'Zoekopdracht wissen',
   'extensions.clearFilter': 'Alles tonen',
   'extensions.selectHint': 'Selecteer een extensie om details te bekijken.',

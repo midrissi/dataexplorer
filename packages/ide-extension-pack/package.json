@@ -17,8 +17,8 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "test:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov",
-    "pack": "bun ./src/cli.ts pack ../../ext/sample-notes",
-    "pack:sample": "bun run --filter @4d/ide-sample-notes pack"
+    "pack": "bun ./src/cli.ts pack ../../ext/daylane",
+    "pack:daylane": "bun run --filter @4d/ide-daylane pack"
   },
   "dependencies": {
     "@4d/ide-extension-api": "workspace:*",

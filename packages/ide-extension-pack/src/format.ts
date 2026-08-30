@@ -1,9 +1,11 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
 import { gzipCompress, gzipDecompress, isGzipBytes } from './gzip'
 
-export const EXTENSION_PACK_FORMAT = '4dext' as const
+export const EXTENSION_PACK_FORMAT = '4de' as const
+/** Older packs used this format id — still accepted when decoding. */
+export const EXTENSION_PACK_FORMAT_LEGACY = '4dext' as const
 export const EXTENSION_PACK_VERSION = 1 as const
-export const EXTENSION_PACK_EXTENSION = '.4dext'
+export const EXTENSION_PACK_EXTENSION = '.4de'
 export const EXTENSION_PACK_MIME = 'application/gzip'
 
 /** Envelope written inside the gzip payload. */
@@ -24,6 +26,10 @@ function textEncoder(): TextEncoder {
 
 function textDecoder(): TextDecoder {
   return new TextDecoder()
+}
+
+function isKnownPackFormat(format: unknown): boolean {
+  return format === EXTENSION_PACK_FORMAT || format === EXTENSION_PACK_FORMAT_LEGACY
 }
 
 export function isExtensionManifest(value: unknown): value is ExtensionManifest {
@@ -50,7 +56,7 @@ export function buildExtensionPackEnvelope(
   }
 }
 
-/** Gzip-compress an extension package into `.4dext` bytes. */
+/** Gzip-compress an extension package into `.4de` bytes. */
 export async function encodeExtensionPackage(
   extension: ExtensionManifest,
   packedAt = Date.now()
@@ -65,8 +71,8 @@ export function parseExtensionPackJson(raw: unknown): DecodeExtensionPackResult 
   }
   const obj = raw as Record<string, unknown>
 
-  // Envelope (packed .4dext)
-  if (obj.format === EXTENSION_PACK_FORMAT) {
+  // Envelope (packed .4de; legacy .4dext format id still accepted)
+  if (isKnownPackFormat(obj.format)) {
     if (obj.version !== EXTENSION_PACK_VERSION) {
       return {
         ok: false,
@@ -88,12 +94,12 @@ export function parseExtensionPackJson(raw: unknown): DecodeExtensionPackResult 
 
   return {
     ok: false,
-    error: 'Invalid extension package: expected a 4dext envelope',
+    error: 'Invalid extension package: expected a 4de envelope',
   }
 }
 
 /**
- * Decode a gzip `.4dext` file (envelope JSON inside).
+ * Decode a gzip `.4de` file (envelope JSON inside).
  */
 export async function decodeExtensionPackage(
   bytes: Uint8Array
@@ -105,7 +111,7 @@ export async function decodeExtensionPackage(
   if (!isGzipBytes(bytes)) {
     return {
       ok: false,
-      error: 'Invalid extension package: expected a gzip .4dext file',
+      error: 'Invalid extension package: expected a gzip .4de file',
     }
   }
 

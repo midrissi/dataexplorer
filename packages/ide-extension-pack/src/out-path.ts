@@ -2,7 +2,7 @@ import type { ExtensionManifest } from '@4d/ide-extension-api'
 import Mustache from 'mustache'
 
 /** Default `-o` when packing (Mustache: name + version). */
-export const DEFAULT_PACK_OUT_PATH = '{{name}}_{{version}}.4dext'
+export const DEFAULT_PACK_OUT_PATH = '{{name}}_{{version}}.4de'
 
 /** Tokens available in `-o` Mustache templates. */
 export type PackOutPathVars = {

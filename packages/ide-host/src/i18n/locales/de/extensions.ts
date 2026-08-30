@@ -28,7 +28,7 @@ export const extensions: Record<string, string> = {
     'Derzeit keine {filter}-Erweiterungen. Zu Alle wechseln, um alles anzuzeigen.',
   'extensions.emptyCatalogTitle': 'Keine Erweiterungen',
   'extensions.emptyCatalog':
-    'Installieren Sie ein .4dext-Paket oder laden Sie einen ungepackten Ordner, um der IDE Funktionen hinzuzufügen.',
+    'Installieren Sie ein .4de-Paket oder laden Sie einen ungepackten Ordner, um der IDE Funktionen hinzuzufügen.',
   'extensions.clearSearch': 'Suche löschen',
   'extensions.clearFilter': 'Alle anzeigen',
   'extensions.selectHint': 'Wählen Sie eine Erweiterung für Details.',

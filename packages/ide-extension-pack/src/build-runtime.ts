@@ -15,7 +15,7 @@ export const EXTENSION_PEER_EXTERNALS = [
   'lucide-react',
 ] as const
 
-/** Default relative output path written into the `.4dext` as `main`. */
+/** Default relative output path written into the `.4de` as `main`. */
 export const EXTENSION_BUNDLE_OUT = 'dist/extension.js'
 
 const DEFAULT_ENTRY_CANDIDATES = [

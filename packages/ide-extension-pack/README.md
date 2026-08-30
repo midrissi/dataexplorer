@@ -1,14 +1,24 @@
 # `@4d/ide-extension-pack`
 
-Build and compress IDE extensions into installable **`.4dext`** files (gzip JSON), for web and desktop.
+Build and compress IDE extensions into installable **`.4de`** files (gzip JSON), for web and desktop.
+
+## Scaffold a new extension
+
+```bash
+4dext init              # interactive prompts
+4dext init ./ext/hello  # choose folder up front
+4dext init hello --yes  # non-interactive defaults
+```
+
+The wizard checks Bun / target directory / TTY (or `--yes`), then writes a React + TypeScript scaffold (`manifest`, `activate`, optional sidebar / editor / settings, messages, `pack` scripts).
 
 ## Format
 
-A `.4dext` file is a **gzip** stream whose payload is:
+A `.4de` file is a **gzip** stream whose payload is:
 
 ```json
 {
-  "format": "4dext",
+  "format": "4de",
   "version": 1,
   "packedAt": 1710000000000,
   "extension": {
@@ -25,7 +35,7 @@ A `.4dext` file is a **gzip** stream whose payload is:
 }
 ```
 
-The IDE installs **only** gzip `.4dext` files (not plain JSON). When `main` is set, the host evaluates that CommonJS bundle and calls `activate`.
+The IDE installs **only** gzip `.4de` files (not plain JSON). When `main` is set, the host evaluates that CommonJS bundle and calls `activate`.
 
 ## Authoring a React extension
 
@@ -39,9 +49,10 @@ my-ext/
 ```
 
 ```bash
-4dext pack .           # bundles runtime → dist/extension.js, then packs .4dext
+4dext pack .           # bundles runtime → dist/extension.js, then packs .4de
 4dext build .          # bundle only
 4dext pack . --no-build
+4dext init             # scaffold a new extension (interactive)
 ```
 
 Peers are **external** (provided by the IDE): `react`, `@4d/ide-extension-api`, `@4d/ide-host`, `@4d/ui`, `lucide-react`.
@@ -55,12 +66,12 @@ Omit `src/runtime.tsx` and pack contributes/README only (no `main`).
 ## CLI
 
 ```bash
-bun run --filter @4d/ide-sample-notes pack
+bun run --filter @4d/ide-daylane pack
 # or
-bun packages/ide-extension-pack/src/cli.ts pack ./ext/sample-notes
+bun packages/ide-extension-pack/src/cli.ts pack ./ext/daylane
 ```
 
-Default `-o` is `{{name}}_{{version}}.4dext` (Mustache).
+Default `-o` is `{{name}}_{{version}}.4de` (Mustache).
 
 Install: **Extensions** → **Install from file**.
 

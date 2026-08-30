@@ -6,17 +6,33 @@ import {
   defaultExtensionPackFilename,
   EXTENSION_PACK_EXTENSION,
 } from './format'
+import { type ExtensionInitOptions, initExtension } from './init-extension'
 import { packExtensionDir, prepareExtensionDir } from './pack-dir'
 
 function printHelp(): void {
-  console.log(`4dext — build / pack / inspect 4D IDE extensions
+  console.log(`4dext — build / pack / inspect / init 4D IDE extensions
 
 Usage:
-  4dext pack <dir> [-o <file.4dext|template>] [--no-build]
+  4dext init [dir] [options]          # interactive scaffold (emojis included ✨)
+  4dext pack <dir> [-o <file.4de|template>] [--no-build]
   4dext build <dir>
-  4dext prepare <dir>   # build + print ExtensionManifest JSON (IDE unpacked load)
-  4dext inspect <file.4dext>
+  4dext prepare <dir>                 # build + print ExtensionManifest JSON
+  4dext inspect <file.4de>
   4dext help
+
+Init options (optional; otherwise prompted):
+  --yes                 Non-interactive (defaults + flags)
+  --id <id>             Extension id (user.my-ext)
+  --name <title>        Display name
+  --description <text>
+  --publisher <name>
+  --package <npm-name>
+  --icon <lucide-id>
+  --env both|desktop|browser
+  --sidebar / --no-sidebar
+  --editor / --no-editor
+  --settings / --no-settings
+  --ext <extension>     File extension without dot (custom editor)
 
 Pack creates a gzip ${EXTENSION_PACK_EXTENSION}. When the folder has a React/TS
 runtime entry (src/runtime.tsx by default), pack bundles it to dist/extension.js
@@ -31,9 +47,107 @@ and sets manifest.main automatically — no custom Vite/Bun script needed.
 Peers left external (provided by the IDE host):
   react, @4d/ide-extension-api, @4d/ide-host, @4d/ui, lucide-react
 
-Default pack output: {{name}}_{{version}}.4dext
+Default pack output: {{name}}_{{version}}.4de
 Install in the IDE: Extensions → Install from file, or Load unpacked folder…
 `)
+}
+
+function parseInitArgs(rest: string[]): ExtensionInitOptions {
+  const opts: ExtensionInitOptions = {}
+  const positionals: string[] = []
+  for (let i = 0; i < rest.length; i++) {
+    const arg = rest[i]
+    if (arg === undefined) continue
+    if (arg === '--yes' || arg === '-y') {
+      opts.yes = true
+      continue
+    }
+    if (arg === '--sidebar') {
+      opts.sidebar = true
+      continue
+    }
+    if (arg === '--no-sidebar') {
+      opts.sidebar = false
+      continue
+    }
+    if (arg === '--editor') {
+      opts.editor = true
+      continue
+    }
+    if (arg === '--no-editor') {
+      opts.editor = false
+      continue
+    }
+    if (arg === '--settings') {
+      opts.settings = true
+      continue
+    }
+    if (arg === '--no-settings') {
+      opts.settings = false
+      continue
+    }
+    const take = (flag: string): string | undefined => {
+      if (arg === flag) {
+        const value = rest[i + 1]
+        if (!value || value.startsWith('-')) {
+          throw new Error(`Missing value after ${flag}`)
+        }
+        i++
+        return value
+      }
+      if (arg.startsWith(`${flag}=`)) return arg.slice(flag.length + 1)
+      return undefined
+    }
+    const id = take('--id')
+    if (id !== undefined) {
+      opts.id = id
+      continue
+    }
+    const name = take('--name')
+    if (name !== undefined) {
+      opts.displayName = name
+      continue
+    }
+    const description = take('--description')
+    if (description !== undefined) {
+      opts.description = description
+      continue
+    }
+    const publisher = take('--publisher')
+    if (publisher !== undefined) {
+      opts.publisher = publisher
+      continue
+    }
+    const packageName = take('--package')
+    if (packageName !== undefined) {
+      opts.packageName = packageName
+      continue
+    }
+    const icon = take('--icon')
+    if (icon !== undefined) {
+      opts.icon = icon
+      continue
+    }
+    const env = take('--env')
+    if (env !== undefined) {
+      if (env !== 'both' && env !== 'desktop' && env !== 'browser') {
+        throw new Error(`Invalid --env ${env} (use both|desktop|browser)`)
+      }
+      opts.environments = env
+      continue
+    }
+    const fileExt = take('--ext')
+    if (fileExt !== undefined) {
+      opts.fileExt = fileExt
+      continue
+    }
+    if (arg.startsWith('-')) {
+      throw new Error(`Unknown init flag: ${arg}`)
+    }
+    positionals.push(arg)
+  }
+  if (positionals[0]) opts.dir = positionals[0]
+  return opts
 }
 
 async function main(argv: string[]): Promise<void> {
@@ -41,6 +155,17 @@ async function main(argv: string[]): Promise<void> {
 
   if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h') {
     printHelp()
+    return
+  }
+
+  if (cmd === 'init') {
+    try {
+      const opts = parseInitArgs(rest)
+      await initExtension(process.cwd(), opts)
+    } catch (error) {
+      console.error(`❌ ${error instanceof Error ? error.message : String(error)}`)
+      process.exitCode = 1
+    }
     return
   }
 
@@ -71,7 +196,6 @@ async function main(argv: string[]): Promise<void> {
     const noBuild = rest.includes('--no-build')
     try {
       const extension = await prepareExtensionDir(resolve(dir), { build: !noBuild })
-      // stdout must be JSON-only (tools may parse this); also writes dist/extension.manifest.json
       process.stdout.write(`${JSON.stringify(extension)}\n`)
     } catch (error) {
       console.error(`❌ ${error instanceof Error ? error.message : String(error)}`)
@@ -113,7 +237,7 @@ async function main(argv: string[]): Promise<void> {
   if (cmd === 'inspect') {
     const file = rest[0]
     if (!file) {
-      console.error('❌ Missing <file>. Try: 4dext inspect ./sample-notes.4dext')
+      console.error('❌ Missing <file>. Try: 4dext inspect ./daylane.4de')
       process.exitCode = 1
       return
     }

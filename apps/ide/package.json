@@ -7,7 +7,7 @@
     "dev": "vite --port 3006",
     "build": "tsc && vite build",
     "typecheck": "tsc --noEmit",
-    "pack:extension": "bun run --filter @4d/ide-sample-notes pack",
+    "pack:extension": "bun run --filter @4d/ide-daylane pack",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"
   },

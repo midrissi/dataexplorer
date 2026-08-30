@@ -44,7 +44,7 @@ export interface ExtensionManifest {
   readmeLocales?: Partial<Record<ExtensionLocale, string>>
   /**
    * Bundled text assets keyed by package-relative path (e.g. `media/icon.svg`, `CHANGELOG.md`).
-   * Used by packed `.4dext` user packages; builtins prefer Vite imports.
+   * Used by packed `.4de` user packages; builtins prefer Vite imports.
    */
   files?: Record<string, string>
   /**

@@ -1,6 +1,6 @@
 import { useExtensionTranslation } from '@4d/ide-host'
 
-export const DAYLANE_EXT_ID = 'user.sample-notes'
+export const DAYLANE_EXT_ID = 'user.daylane'
 
 export type DaylaneT = (key: string, params?: Record<string, string>) => string
 

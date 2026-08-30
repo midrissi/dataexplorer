@@ -236,7 +236,7 @@ export function ExtensionManagerSettings() {
           <input
             ref={fileInputRef}
             type="file"
-            accept=".4dext,application/gzip"
+            accept=".4de,.4dext,application/gzip"
             className="hidden"
             onChange={(event) => {
               const file = event.target.files?.[0]

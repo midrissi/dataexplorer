@@ -5,6 +5,7 @@ export {
   defaultExtensionPackFilename,
   EXTENSION_PACK_EXTENSION,
   EXTENSION_PACK_FORMAT,
+  EXTENSION_PACK_FORMAT_LEGACY,
   EXTENSION_PACK_MIME,
   EXTENSION_PACK_VERSION,
   type ExtensionPackEnvelope,
