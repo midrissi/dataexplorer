@@ -6,6 +6,7 @@ export const workbench: Record<string, string> = {
   'workbench.undo': 'Ongedaan maken',
   'workbench.redo': 'Opnieuw',
   'workbench.openTabsMenu': 'Open editors',
+  'workbench.closePanel': 'Paneel sluiten',
   'palette.triggerPlaceholder': 'Zoeken (⌘P of ⌘K)',
   'appearance.language': 'Taal',
   'appearance.colorTheme': 'Kleurthema',

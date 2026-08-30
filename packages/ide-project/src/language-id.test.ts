@@ -34,6 +34,14 @@ describe('inferLanguageId', () => {
     expect(inferLanguageId('/repo/Dockerfile')).toBe('dockerfile')
     expect(inferLanguageId('/repo/Containerfile')).toBe('dockerfile')
   })
+
+  test('detects Dotenv by basename', () => {
+    expect(inferLanguageId('/repo/.env')).toBe('dotenv')
+    expect(inferLanguageId('/repo/.env.local')).toBe('dotenv')
+    expect(inferLanguageId('/repo/.env.development')).toBe('dotenv')
+    expect(inferLanguageId('/repo/.env.example')).toBe('dotenv')
+    expect(inferLanguageId('/repo/app.env')).toBe('dotenv')
+  })
 })
 
 describe('fileExtensionOf', () => {

@@ -16,7 +16,7 @@ import {
   StringPairListEditor,
 } from '@4d/ui'
 import { FolderOpen, SlidersHorizontal } from 'lucide-react'
-import { useCallback, useEffect, useId, useMemo, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { translateOr } from '../i18n/messages'
 import { useIdeTranslation } from '../i18n/provider'
 import { useNativeBridge } from '../providers/native-bridge-context'
@@ -353,6 +353,10 @@ function FileAssociationsField({
   )
 }
 
+function pointInRect(x: number, y: number, rect: DOMRect): boolean {
+  return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom
+}
+
 function ExecutablePathField({
   fieldId,
   title,
@@ -368,6 +372,8 @@ function ExecutablePathField({
 }) {
   const { t } = useIdeTranslation()
   const bridge = useNativeBridge()
+  const dropRef = useRef<HTMLDivElement>(null)
+  const [dragOver, setDragOver] = useState(false)
   const [valid, setValid] = useState<boolean | null>(null)
   const [checking, setChecking] = useState(false)
 
@@ -394,6 +400,27 @@ function ExecutablePathField({
     }
   }, [bridge, value])
 
+  useEffect(() => {
+    if (!bridge?.subscribeNativeFileDrop) return
+    return bridge.subscribeNativeFileDrop((event) => {
+      const el = dropRef.current
+      if (!el) return
+      if (event.type === 'leave') {
+        setDragOver(false)
+        return
+      }
+      const over = pointInRect(event.x, event.y, el.getBoundingClientRect())
+      if (event.type === 'enter' || event.type === 'over') {
+        setDragOver(over)
+        return
+      }
+      setDragOver(false)
+      if (!over) return
+      const path = event.paths[0]
+      if (path) onChange(path)
+    })
+  }, [bridge, onChange])
+
   const showError = valid === false
 
   const browse = () => {
@@ -406,7 +433,13 @@ function ExecutablePathField({
   return (
     <div className="space-y-1.5">
       <FieldHeader fieldId={fieldId} title={title} description={description} />
-      <div className="flex max-w-2xl gap-2">
+      <div
+        ref={dropRef}
+        className={cn(
+          'flex max-w-2xl gap-2 rounded-md transition-[box-shadow,background-color]',
+          dragOver && 'bg-primary/5 ring-2 ring-primary/35 ring-offset-1 ring-offset-background'
+        )}
+      >
         <Input
           id={fieldId}
           className={cn(showError && 'border-destructive focus-visible:ring-destructive')}

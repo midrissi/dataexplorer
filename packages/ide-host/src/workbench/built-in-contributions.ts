@@ -40,6 +40,7 @@ export const BUILTIN_EXTENSION_MANIFEST: ExtensionManifest = {
       { id: 'plaintext', extensions: ['.txt'], aliases: ['Plain Text'] },
       { id: 'json', extensions: ['.json'], aliases: ['JSON'] },
       { id: 'xml', extensions: ['.xml', '.4dcatalog', '.4dsettings'], aliases: ['XML'] },
+      { id: 'dotenv', extensions: ['.env'], aliases: ['Dotenv'] },
     ],
   },
 }

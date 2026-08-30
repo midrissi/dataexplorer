@@ -152,7 +152,7 @@ export {
   matchMenuWhen,
   type ResolvedMenuCommand,
 } from './services/menu-registry'
-export type { IdeHostOptions, NativeBridge } from './services/native-bridge'
+export type { IdeHostOptions, NativeBridge, NativeFileDropEvent } from './services/native-bridge'
 export {
   formatLspPayload,
   getLspOutputChannel,
