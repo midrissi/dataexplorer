@@ -14,12 +14,16 @@ export function typeLabel(
 export function TypeBadge({
   type,
   t,
+  label,
   className,
 }: {
   type: PermissionType
-  t: (key: string, params?: Record<string, string>) => string
+  t?: (key: string, params?: Record<string, string>) => string
+  /** Precomputed label — avoids calling `t` per row during scroll. */
+  label?: string
   className?: string
 }) {
+  const text = label ?? (t ? typeLabel(t, type) : type)
   return (
     <span
       className={cn(
@@ -28,12 +32,12 @@ export function TypeBadge({
         className
       )}
     >
-      {typeLabel(t, type)}
+      {text}
     </span>
   )
 }
 
-function typeBadgeClass(type: PermissionType): string {
+export function typeBadgeClass(type: PermissionType): string {
   switch (type) {
     case 'datastore':
       return 'border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-400'

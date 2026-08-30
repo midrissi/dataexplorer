@@ -1,13 +1,9 @@
-import type { ExtensionContext, EditorPaneProps } from '@4d/ide-extension-api'
+import type { EditorPaneProps, ExtensionContext } from '@4d/ide-extension-api'
 import { createUri } from '@4d/ide-extension-api'
-import { useEffect, useSyncExternalStore, type ComponentType } from 'react'
-import { projectCatalogCache, type CatalogCacheSnapshot } from './catalog-cache'
+import { type ComponentType, useEffect, useSyncExternalStore } from 'react'
+import { type CatalogCacheSnapshot, projectCatalogCache } from './catalog-cache'
 import { HttpHandlersEditorPane } from './http-handlers-editor-pane'
-import {
-  HTTP_HANDLERS_EDITOR_ID,
-  ROLES_EDITOR_ID,
-  contributes,
-} from './manifest'
+import { contributes, HTTP_HANDLERS_EDITOR_ID, ROLES_EDITOR_ID } from './manifest'
 import type { ProjectCatalog } from './project-catalog'
 import { RolesEditorPane } from './roles-editor-pane'
 
@@ -56,10 +52,7 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   })
 
   ctx.window.registerEditorProvider(ROLES_EDITOR_ID, withCatalog(RolesEditorPane))
-  ctx.window.registerEditorProvider(
-    HTTP_HANDLERS_EDITOR_ID,
-    withCatalog(HttpHandlersEditorPane)
-  )
+  ctx.window.registerEditorProvider(HTTP_HANDLERS_EDITOR_ID, withCatalog(HttpHandlersEditorPane))
 
   ctx.commands.registerCommand('4d.core.openRoles', async () => {
     const info = ctx.project.getInfo()

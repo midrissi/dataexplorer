@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "class": "dataInitSingleton",
+    "method": "generateData",
+    "verbs": "GET,POST",
+    "id": "handler-1788047728315-1",
+    "regexPattern": "api"
+  },
+  {
+    "class": "dataInitSingleton",
+    "method": "generateData",
+    "verbs": "GET,DELETE,PUT,POST",
+    "id": "handler-1788047897217-3",
+    "regexPattern": "api"
+  }
+]

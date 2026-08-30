@@ -1,8 +1,8 @@
 import type { ExtensionContext } from '@4d/ide-extension-api'
 import {
+  type CatalogErrorCode,
   emptyCatalog,
   loadProjectCatalog,
-  type CatalogErrorCode,
   type ProjectCatalog,
 } from './project-catalog'
 

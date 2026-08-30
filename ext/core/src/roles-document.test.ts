@@ -1,11 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import {
-  GUEST,
-  parseRolesJson,
-  rolesToApi,
-  sanitizeRoles,
-  serializeRoles,
-} from './roles-document'
+import { GUEST, parseRolesJson, rolesToApi, sanitizeRoles, serializeRoles } from './roles-document'
 
 describe('roles-document', () => {
   test('empty document includes guest in memory only', () => {
@@ -48,9 +42,7 @@ describe('roles-document', () => {
     const api = rolesToApi(sanitized)
     expect(api.forceLogin).toBe(true)
     expect(api.roles?.[0]?.privileges).toContain('admin')
-    expect(api.privileges?.find((p) => p.privilege === 'admin')?.includes).toContain(
-      'readOnly'
-    )
+    expect(api.privileges?.find((p) => p.privilege === 'admin')?.includes).toContain('readOnly')
     const ds = api.permissions?.allowed?.find((p) => p.applyTo === 'ds')
     expect(ds?.read).toContain('admin')
   })

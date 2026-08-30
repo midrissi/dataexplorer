@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import {
   classifyCatalogError,
-  projectCatalogFromLsp,
   type LspDatabaseCatalog,
+  projectCatalogFromLsp,
 } from './project-catalog'
 
 describe('projectCatalogFromLsp', () => {
@@ -109,18 +109,14 @@ describe('projectCatalogFromLsp', () => {
 
 describe('classifyCatalogError', () => {
   test('detects method not found', () => {
-    expect(classifyCatalogError(new Error('LSP error -32601')).errorCode).toBe(
-      'method-not-found'
-    )
-    expect(classifyCatalogError(new Error('Method not found')).errorCode).toBe(
-      'method-not-found'
-    )
+    expect(classifyCatalogError(new Error('LSP error -32601')).errorCode).toBe('method-not-found')
+    expect(classifyCatalogError(new Error('Method not found')).errorCode).toBe('method-not-found')
   })
 
   test('detects unavailable / timeout', () => {
-    expect(classifyCatalogError(new Error('LSP request timed out: database/catalog')).errorCode).toBe(
-      'lsp-unavailable'
-    )
+    expect(
+      classifyCatalogError(new Error('LSP request timed out: database/catalog')).errorCode
+    ).toBe('lsp-unavailable')
   })
 
   test('falls back to request-failed', () => {

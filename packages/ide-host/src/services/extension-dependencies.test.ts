@@ -2,16 +2,13 @@ import { describe, expect, test } from 'bun:test'
 import {
   collectDependentsToDisable,
   collectDepsToEnable,
+  type ExtensionDepNode,
   findDependents,
   isDependencySatisfied,
   topoSortExtensions,
-  type ExtensionDepNode,
 } from './extension-dependencies'
 
-function node(
-  id: string,
-  opts: Partial<ExtensionDepNode> = {}
-): ExtensionDepNode {
+function node(id: string, opts: Partial<ExtensionDepNode> = {}): ExtensionDepNode {
   return {
     id,
     hostSupported: true,
@@ -26,9 +23,7 @@ describe('isDependencySatisfied', () => {
   })
 
   test('soft-skip unsupported host', () => {
-    expect(isDependencySatisfied(node('lsp', { hostSupported: false }), 'core')).toBe(
-      'soft-skip'
-    )
+    expect(isDependencySatisfied(node('lsp', { hostSupported: false }), 'core')).toBe('soft-skip')
   })
 
   test('disabled host-supported dep', () => {
@@ -50,11 +45,7 @@ describe('topoSortExtensions', () => {
   })
 
   test('orders dependency before dependent', () => {
-    const nodes = [
-      node('core', { extensionDependencies: ['lsp'] }),
-      node('lsp'),
-      node('explorer'),
-    ]
+    const nodes = [node('core', { extensionDependencies: ['lsp'] }), node('lsp'), node('explorer')]
     const result = topoSortExtensions(nodes)
     expect(result.order.map((n) => n.id)).toEqual(['lsp', 'core', 'explorer'])
   })
@@ -118,10 +109,7 @@ describe('collectDepsToEnable / collectDependentsToDisable', () => {
   })
 
   test('findDependents', () => {
-    const nodes = [
-      node('core', { extensionDependencies: ['lsp'] }),
-      node('lsp'),
-    ]
+    const nodes = [node('core', { extensionDependencies: ['lsp'] }), node('lsp')]
     expect(findDependents(nodes, 'lsp')).toEqual(['core'])
   })
 })

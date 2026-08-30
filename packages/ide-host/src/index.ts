@@ -63,11 +63,11 @@ export {
 export {
   collectDependentsToDisable,
   collectDepsToEnable,
+  type ExtensionDepNode,
   findDependents,
   isDependencySatisfied,
-  topoSortExtensions,
-  type ExtensionDepNode,
   type TopoSortResult,
+  topoSortExtensions,
 } from './services/extension-dependencies'
 export {
   extensionSupportsHostEnvironment,

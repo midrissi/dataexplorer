@@ -1,20 +1,31 @@
-import { Button, Checkbox, cn, Input, Label } from '@4d/ui'
+import { Button, Checkbox, type ConfirmOptions, cn, Input, Label, Switch } from '@4d/ui'
 import { Shield, Trash2 } from 'lucide-react'
-import { useMemo } from 'react'
-import type { ProjectCatalog, CatalogResourceOption } from './project-catalog'
+import { useMemo, useState } from 'react'
+import type { CatalogResourceOption, ProjectCatalog } from './project-catalog'
 import { ResourceAutocomplete, resourceKey } from './resource-autocomplete'
-import { RolesPermissionsTable } from './roles-permissions-table'
-import { typeLabel } from './roles-type-badge'
 import {
   allowedIncludes,
   GUEST,
-  type PermissionAction,
   PERMISSION_ACTIONS,
+  type PermissionAction,
   type PrivilegeResource,
   type SanitizedPrivilege,
   type SanitizedRoles,
   validateName,
 } from './roles-document'
+import {
+  collectMissingResources,
+  type DisplayResource,
+  getInheritedResources,
+  markResourcesExist,
+  removePermission,
+  removeResourcesEverywhere,
+  resetResources,
+  toggleStoredPermission,
+  withPrivileges,
+} from './roles-logic'
+import { RolesPermissionsTable } from './roles-permissions-table'
+import { typeLabel } from './roles-type-badge'
 
 type Props = {
   privilege: SanitizedPrivilege
@@ -23,6 +34,8 @@ type Props = {
   t: (key: string, params?: Record<string, string>) => string
   onChange: (next: SanitizedRoles) => void
   onDelete: () => void
+  onSelectPrivilege?: (privilegeId: string) => void
+  confirm: (options: ConfirmOptions) => Promise<boolean>
 }
 
 export function RolesPrivilegeDetail({
@@ -32,9 +45,26 @@ export function RolesPrivilegeDetail({
   t,
   onChange,
   onDelete,
+  onSelectPrivilege,
+  confirm,
 }: Props) {
   const isGuest = privilege.privilege === GUEST
   const includeOptions = allowedIncludes(privilege.id, data.privileges)
+  const [showInherited, setShowInherited] = useState(true)
+
+  const privilegeNames = useMemo(() => {
+    const map: Record<string, string> = {}
+    for (const item of Object.values(data.privileges)) {
+      map[item.id] = item.privilege === GUEST ? t('roles.guest') : item.privilege
+    }
+    return map
+  }, [data.privileges, t])
+
+  const displayResources = useMemo(() => {
+    const merged = getInheritedResources(privilege.id, data.privileges)
+    return markResourcesExist(merged, catalog)
+  }, [privilege.id, data.privileges, catalog])
+
   const assignedKeys = useMemo(() => {
     const keys = new Set<string>()
     for (const resource of privilege.resources) {
@@ -42,6 +72,13 @@ export function RolesPrivilegeDetail({
     }
     return keys
   }, [privilege.resources])
+
+  const hasConfigured = privilege.resources.length > 0
+  const missingTargets = useMemo(
+    () => collectMissingResources(data.privileges, catalog),
+    [data.privileges, catalog]
+  )
+  const hasMissing = missingTargets.length > 0
 
   const updatePrivilege = (patch: Partial<SanitizedPrivilege>) => {
     onChange({
@@ -54,9 +91,7 @@ export function RolesPrivilegeDetail({
   }
 
   const addCatalogResource = (option: CatalogResourceOption) => {
-    if (
-      privilege.resources.some((r) => r.resource === option.applyTo && r.type === option.type)
-    ) {
+    if (privilege.resources.some((r) => r.resource === option.applyTo && r.type === option.type)) {
       return
     }
     const resource: PrivilegeResource = {
@@ -107,31 +142,53 @@ export function RolesPrivilegeDetail({
     }
   }
 
-  const toggleAction = (
-    resource: PrivilegeResource,
-    action: PermissionAction,
-    checked: boolean
-  ) => {
-    updatePrivilege({
-      resources: privilege.resources.map((r) =>
-        r.resource === resource.resource && r.type === resource.type
-          ? {
-              ...r,
-              permissions: r.permissions.map((p) =>
-                p.name === action ? { ...p, checked } : p
-              ),
-            }
-          : r
-      ),
-    })
+  const toggleAction = (resource: DisplayResource, action: PermissionAction, checked: boolean) => {
+    onChange(
+      withPrivileges(
+        data,
+        toggleStoredPermission(privilege.id, resource, action, checked, data.privileges)
+      )
+    )
   }
 
-  const removeResource = (resource: PrivilegeResource) => {
-    updatePrivilege({
-      resources: privilege.resources.filter(
-        (r) => !(r.resource === resource.resource && r.type === resource.type)
-      ),
+  const removeResource = (resource: DisplayResource) => {
+    onChange(
+      withPrivileges(
+        data,
+        removePermission(
+          privilege.id,
+          { applyTo: resource.resource, type: resource.type },
+          data.privileges
+        )
+      )
+    )
+  }
+
+  const handleReset = async () => {
+    const ok = await confirm({
+      title: t('roles.resetPermissionsTitle'),
+      description: t('roles.resetPermissionsDescription'),
+      confirmText: t('roles.reset'),
+      cancelText: t('common.cancel'),
+      variant: 'destructive',
     })
+    if (!ok) return
+    onChange(withPrivileges(data, resetResources(privilege.id, data.privileges)))
+  }
+
+  const handleDeleteMissing = async () => {
+    if (missingTargets.length === 0) return
+    const ok = await confirm({
+      title: t('roles.deleteMissingTitle'),
+      description: t('roles.deleteMissingDescription', {
+        count: String(missingTargets.length),
+      }),
+      confirmText: t('common.delete'),
+      cancelText: t('common.cancel'),
+      variant: 'destructive',
+    })
+    if (!ok) return
+    onChange(withPrivileges(data, removeResourcesEverywhere(missingTargets, data.privileges)))
   }
 
   const includeChips = [
@@ -140,6 +197,8 @@ export function RolesPrivilegeDetail({
       .filter((id) => data.privileges[id]?.privilege !== GUEST)
       .map((id) => ({ id, on: false as const })),
   ]
+
+  const canToggleInherited = Object.keys(data.privileges).length > 1
 
   return (
     <div className="flex flex-col gap-4">
@@ -186,14 +245,29 @@ export function RolesPrivilegeDetail({
         <div className="flex h-7 items-center gap-2 border-border/60 border-b bg-muted/25 px-2.5">
           <p className="font-medium text-xs leading-none">{t('roles.includes')}</p>
           {privilege.includes.length > 0 ? (
-            <span className="inline-flex h-3.5 shrink-0 items-center rounded-full border border-border/60 bg-background/80 px-1.5 font-mono text-[10px] text-muted-foreground leading-none tabular-nums">
+            <span className="inline-flex h-3.5 shrink-0 items-center rounded-full border border-border/60 bg-background/80 px-1.5 font-mono text-[10px] text-muted-foreground tabular-nums leading-none">
               {privilege.includes.length}
             </span>
+          ) : null}
+          {canToggleInherited ? (
+            <div className="ml-auto flex items-center gap-1.5 text-[10px] text-muted-foreground">
+              <span className="hidden sm:inline" id="roles-show-inherited-label">
+                {t('roles.showInherited')}
+              </span>
+              <Switch
+                checked={showInherited}
+                onCheckedChange={setShowInherited}
+                aria-labelledby="roles-show-inherited-label"
+                aria-label={t('roles.showInherited')}
+              />
+            </div>
           ) : null}
         </div>
         <div className="flex flex-wrap gap-1.5 bg-background/40 p-2.5">
           {includeChips.length === 0 ? (
-            <p className="px-1 py-2 text-[11px] text-muted-foreground">{t('roles.includesEmpty')}</p>
+            <p className="px-1 py-2 text-[11px] text-muted-foreground">
+              {t('roles.includesEmpty')}
+            </p>
           ) : (
             includeChips.map(({ id, on }) => {
               const option = data.privileges[id]
@@ -227,9 +301,9 @@ export function RolesPrivilegeDetail({
       <section className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
         <div className="flex h-7 items-center gap-2 border-border/60 border-b bg-muted/25 px-2.5">
           <p className="font-medium text-xs leading-none">{t('roles.permissions')}</p>
-          {privilege.resources.length > 0 ? (
-            <span className="inline-flex h-3.5 shrink-0 items-center rounded-full border border-border/60 bg-background/80 px-1.5 font-mono text-[10px] text-muted-foreground leading-none tabular-nums">
-              {privilege.resources.length}
+          {displayResources.length > 0 ? (
+            <span className="inline-flex h-3.5 shrink-0 items-center rounded-full border border-border/60 bg-background/80 px-1.5 font-mono text-[10px] text-muted-foreground tabular-nums leading-none">
+              {displayResources.length}
             </span>
           ) : null}
         </div>
@@ -249,10 +323,17 @@ export function RolesPrivilegeDetail({
             {t('roles.resourceHint')}
           </p>
           <RolesPermissionsTable
-            resources={privilege.resources}
+            resources={displayResources}
+            privilegeNames={privilegeNames}
             t={t}
+            showInherited={showInherited}
+            hasConfigured={hasConfigured}
+            hasMissing={hasMissing}
             onToggle={toggleAction}
             onRemove={removeResource}
+            onReset={() => void handleReset()}
+            onDeleteMissing={() => void handleDeleteMissing()}
+            onSelectPrivilege={onSelectPrivilege}
           />
         </div>
       </section>

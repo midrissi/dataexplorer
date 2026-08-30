@@ -216,9 +216,10 @@ export async function loadProjectCatalog(
     }
 
     const catalogUri = toFileUri(`${info.sourcesPath}/catalog.4DCatalog`)
-    const raw = (await client.sendCommand('database/catalog', catalogUri)) as
-      | LspDatabaseCatalog
-      | null
+    const raw = (await client.sendCommand(
+      'database/catalog',
+      catalogUri
+    )) as LspDatabaseCatalog | null
     return { ok: true, catalog: projectCatalogFromLsp(raw) }
   } catch (error) {
     const classified = classifyCatalogError(error)
