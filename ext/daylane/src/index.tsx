@@ -18,8 +18,8 @@ import { NotesSidebarView } from './notes-sidebar-view'
 
 export { contributes } from './manifest'
 
-const EXT_ID = 'user.sample-notes'
-const STATUS_ID = 'user.sample-notes'
+const EXT_ID = 'user.daylane'
+const STATUS_ID = 'user.daylane'
 
 export async function activate(ctx: ExtensionContext): Promise<void> {
   await ensureJsonFileAssociation()

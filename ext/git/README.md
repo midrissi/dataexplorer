@@ -8,4 +8,4 @@ Requires the desktop IDE (`git` on PATH or configured via settings).
 bun run pack
 ```
 
-Produces a `.4dext` in this folder (also used when installing as a user extension).
+Produces a `.4de` in this folder (also used when installing as a user extension).

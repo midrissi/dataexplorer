@@ -2,15 +2,15 @@ import { describe, expect, it } from 'bun:test'
 import { resolve } from 'node:path'
 import { buildExtensionRuntime, resolveExtensionEntry } from './build-runtime'
 
-const sampleDir = resolve(import.meta.dir, '../../../ext/sample-notes')
+const sampleDir = resolve(import.meta.dir, '../../../ext/daylane')
 
 describe('buildExtensionRuntime', () => {
-  it('resolves src/runtime.tsx for sample-notes', async () => {
+  it('resolves src/runtime.tsx for daylane', async () => {
     const entry = await resolveExtensionEntry(sampleDir)
     expect(entry?.endsWith('src/runtime.tsx')).toBe(true)
   })
 
-  it('bundles sample-notes to dist/extension.js', async () => {
+  it('bundles daylane to dist/extension.js', async () => {
     const result = await buildExtensionRuntime(sampleDir)
     expect(result).not.toBeNull()
     if (!result) return

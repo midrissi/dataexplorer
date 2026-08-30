@@ -47,7 +47,7 @@ const REQUIRE_MAP: Record<string, unknown> = {
 }
 
 /**
- * Evaluate a packed CommonJS extension entry (`main` in `.4dext` files).
+ * Evaluate a packed CommonJS extension entry (`main` in `.4de` files).
  * Only host-provided peer modules may be `require`d.
  *
  * Dynamic `import('…')` of peers is rewritten to `Promise.resolve(require('…'))`

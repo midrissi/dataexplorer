@@ -14,7 +14,7 @@ const IGNORE_ALWAYS = new Set(['node_modules', '.git', '.DS_Store'])
 /** Reload when the built runtime / manifest changes (sources alone are ignored). */
 function shouldReloadForPath(path: string): boolean {
   const normalized = path.replace(/\\/g, '/')
-  if (normalized.endsWith('.4dext')) return false
+  if (normalized.endsWith('.4de') || normalized.endsWith('.4dext')) return false
   const parts = normalized.split('/')
   if (parts.some((part) => IGNORE_ALWAYS.has(part))) return false
 

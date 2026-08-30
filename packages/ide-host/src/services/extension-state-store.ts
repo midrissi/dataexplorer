@@ -158,7 +158,7 @@ export function normalizeUserExtensionPackage(parsed: ExtensionManifest): UserEx
   }
 }
 
-/** Parse an installable gzip `.4dext` file. */
+/** Parse an installable gzip `.4de` file. */
 export async function parseUserExtensionPackageBytes(
   bytes: Uint8Array
 ): Promise<UserExtensionPackage> {

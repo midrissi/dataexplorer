@@ -28,7 +28,7 @@ const MODULE_PACK_SKIP = new Set([
 const BUNDLE_MAIN_CANDIDATES = ['dist/extension.js', 'extension.js'] as const
 
 export type PackExtensionDirOptions = {
-  /** Override output file path. Mustache template; default `{{name}}_{{version}}.4dext`. */
+  /** Override output file path. Mustache template; default `{{name}}_{{version}}.4de`. */
   outPath?: string
   /** Extra globs (relative to dir) to include in `files`. Default: all files. */
   include?: string[]
@@ -220,7 +220,7 @@ async function collectFiles(
       ) {
         continue
       }
-      if (rel.endsWith('.4dext')) continue
+      if (rel.endsWith('.4de') || rel.endsWith('.4dext')) continue
       if (rel.endsWith('.test.ts') || rel.endsWith('.test.tsx')) continue
 
       const abs = join(dir, rel)
@@ -340,7 +340,7 @@ export async function prepareExtensionDir(
 }
 
 /**
- * Build an `ExtensionManifest` from an authoring folder, then gzip to `.4dext`.
+ * Build an `ExtensionManifest` from an authoring folder, then gzip to `.4de`.
  *
  * Layout:
  * ```

@@ -61,10 +61,10 @@ export function NotesEditorPane({
   const selectedNoteIdRef = useRef(selectedNoteId)
   selectedNoteIdRef.current = selectedNoteId
   const [showTimestamps, setShowTimestamps] = useState(
-    () => configurationStore.get<boolean>('user.sample-notes.showTimestamps') !== false
+    () => configurationStore.get<boolean>('user.daylane.showTimestamps') !== false
   )
   const [confirmDelete, setConfirmDelete] = useState(
-    () => configurationStore.get<boolean>('user.sample-notes.confirmDelete') !== false
+    () => configurationStore.get<boolean>('user.daylane.confirmDelete') !== false
   )
   const [colorPreference, setColorPreference] = useState<ColorPreference>(() =>
     readColorPreference()
@@ -89,13 +89,13 @@ export function NotesEditorPane({
 
   useEffect(() => {
     return configurationStore.onDidChangeConfiguration((event) => {
-      if (event.key === 'user.sample-notes.showTimestamps') {
+      if (event.key === 'user.daylane.showTimestamps') {
         setShowTimestamps(event.value !== false)
       }
-      if (event.key === 'user.sample-notes.confirmDelete') {
+      if (event.key === 'user.daylane.confirmDelete') {
         setConfirmDelete(event.value !== false)
       }
-      if (event.key === 'user.sample-notes.defaultColor') {
+      if (event.key === 'user.daylane.defaultColor') {
         setColorPreference(readColorPreference())
       }
     })
@@ -380,7 +380,7 @@ export function NotesEditorPane({
 }
 
 function readColorPreference(): ColorPreference {
-  const value = configurationStore.get<string>('user.sample-notes.defaultColor')
+  const value = configurationStore.get<string>('user.daylane.defaultColor')
   if (
     value === 'amber' ||
     value === 'sky' ||

@@ -44,7 +44,7 @@
     "release:minor": "bun scripts/release.ts minor",
     "release:major": "bun scripts/release.ts major",
     "branding": "bun scripts/update-branding.ts branding/icon-source.svg",
-    "pack:4dext": "bun run --filter @4d/ide-sample-notes pack"
+    "pack:4de": "bun run --filter @4d/ide-daylane pack"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.3",

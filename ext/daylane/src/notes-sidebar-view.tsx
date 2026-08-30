@@ -208,7 +208,7 @@ export function NotesSidebarView({ project }: ViewPaneProps) {
           variant="ghost"
           className="h-7 gap-1 px-2 text-xs"
           disabled={!project}
-          onClick={() => runCommand('user.sample-notes.newFile')}
+          onClick={() => runCommand('user.daylane.newFile')}
         >
           <FilePlus className="size-3.5" aria-hidden />
           {t('sidebar.new')}
@@ -225,7 +225,7 @@ export function NotesSidebarView({ project }: ViewPaneProps) {
             type="button"
             size="sm"
             className="h-7"
-            onClick={() => runCommand('user.sample-notes.newFile')}
+            onClick={() => runCommand('user.daylane.newFile')}
           >
             {t('sidebar.createBoard')}
           </Button>
@@ -260,7 +260,7 @@ export function NotesSidebarView({ project }: ViewPaneProps) {
                         'flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors',
                         'hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
                       )}
-                      onClick={() => runCommand('user.sample-notes.openFile', entry.path)}
+                      onClick={() => runCommand('user.daylane.openFile', entry.path)}
                     >
                       <Kanban
                         className="size-3.5 shrink-0 text-sky-600 dark:text-sky-400"

@@ -2,7 +2,7 @@ import type { ExtensionManifest } from '@4d/ide-extension-api'
 import { daylaneMessages } from './messages'
 
 export const contributes: ExtensionManifest = {
-  id: 'user.sample-notes',
+  id: 'user.daylane',
   displayName: 'meta.displayName',
   description: 'meta.description',
   version: '0.3.2',
@@ -20,7 +20,7 @@ export const contributes: ExtensionManifest = {
     ],
     editors: [
       {
-        id: 'user.sample-notes',
+        id: 'user.daylane',
         label: 'meta.displayName',
         filenamePatterns: ['**/*.4dnotes'],
         priority: 20,
@@ -28,61 +28,61 @@ export const contributes: ExtensionManifest = {
       },
     ],
     views: {
-      sidebar: [{ id: 'user.sample-notes', title: 'sidebar.title', icon: 'kanban' }],
+      sidebar: [{ id: 'user.daylane', title: 'sidebar.title', icon: 'kanban' }],
     },
     commands: [
       {
-        id: 'user.sample-notes.newFile',
+        id: 'user.daylane.newFile',
         title: 'commands.newFile',
         category: 'commands.category',
       },
       {
-        id: 'user.sample-notes.openFile',
+        id: 'user.daylane.openFile',
         title: 'commands.openFile',
         category: 'commands.category',
       },
       {
-        id: 'user.sample-notes.addNote',
+        id: 'user.daylane.addNote',
         title: 'commands.addNote',
         category: 'commands.category',
       },
       {
-        id: 'user.sample-notes.focusSidebar',
+        id: 'user.daylane.focusSidebar',
         title: 'commands.focusSidebar',
         category: 'commands.category',
       },
       {
-        id: 'user.sample-notes.insertQuickNote',
+        id: 'user.daylane.insertQuickNote',
         title: 'commands.insertQuickNote',
         category: 'commands.category',
       },
     ],
     keybindings: [
       {
-        command: 'user.sample-notes.addNote',
+        command: 'user.daylane.addNote',
         key: 'cmd+shift+n',
       },
       {
-        command: 'user.sample-notes.focusSidebar',
+        command: 'user.daylane.focusSidebar',
         key: 'cmd+shift+alt+n',
       },
     ],
     menus: {
       'explorer/context': [
         {
-          command: 'user.sample-notes.newFile',
+          command: 'user.daylane.newFile',
           when: 'explorerResourceIsFolder',
           group: '1_notes',
           order: 1,
         },
         {
-          command: 'user.sample-notes.openFile',
+          command: 'user.daylane.openFile',
           when: 'resourceExtname == .4dnotes',
           group: '1_notes',
           order: 1,
         },
         {
-          command: 'user.sample-notes.insertQuickNote',
+          command: 'user.daylane.insertQuickNote',
           when: 'resourceExtname == .4dnotes',
           group: '1_notes',
           order: 2,
@@ -97,8 +97,8 @@ export const contributes: ExtensionManifest = {
         priority: 40,
       },
     ],
-    statusBar: [{ id: 'user.sample-notes', alignment: 'right', priority: 5 }],
-    settings: [{ id: 'user.sample-notes', title: 'meta.displayName', order: 90 }],
+    statusBar: [{ id: 'user.daylane', alignment: 'right', priority: 5 }],
+    settings: [{ id: 'user.daylane', title: 'meta.displayName', order: 90 }],
     configuration: {
       title: 'meta.displayName',
       properties: {
