@@ -35,6 +35,8 @@ export interface GitBranchInfo {
 
 export interface GitStatusSnapshot {
   repoRoot: string | null
+  /** Current HEAD object id from `git status --porcelain=v2` (`# branch.oid`). */
+  headOid: string | null
   branch: string | null
   upstream: string | null
   ahead: number
@@ -123,6 +125,7 @@ export interface GitMergePayload {
 
 export const EMPTY_STATUS: GitStatusSnapshot = {
   repoRoot: null,
+  headOid: null,
   branch: null,
   upstream: null,
   ahead: 0,
