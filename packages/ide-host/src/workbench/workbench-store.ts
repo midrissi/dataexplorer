@@ -11,6 +11,7 @@ import type {
   StatusBarItem,
   StatusBarItemOptions,
   Uri,
+  ViewBadge,
   ViewPaneProps,
 } from '@4d/ide-extension-api'
 import type { CodeEditorInstance } from '@4d/ui/code-editor'
@@ -97,9 +98,16 @@ export interface WorkbenchState {
   sidebarViews: Map<string, ComponentType<ViewPaneProps>>
   panelViews: Map<string, ComponentType<ViewPaneProps>>
   panelViewTitles: Map<string, string>
+  /** Activity-bar badges keyed by sidebar/panel view id. */
+  viewBadges: Map<string, ViewBadge>
   activeSidebarView: string | null
   activePanel: string | null
   panelVisible: boolean
+  /**
+   * Per-panel UI state (e.g. git history sub-tab). Survives project session restore.
+   * Keyed by panel view id (`workbench.output`, `4d.git.history`, …).
+   */
+  panelViewState: Record<string, Record<string, unknown>>
   sidebarWidth: number
   panelHeight: number
   settingsNavWidth: number
@@ -159,6 +167,7 @@ export interface WorkbenchActions {
     component: ComponentType<ViewPaneProps>
   ) => void
   unregisterView: (location: 'sidebar' | 'panel', id: string) => void
+  setViewBadge: (viewId: string, badge: ViewBadge | null) => void
   setProject: (project: ProjectInfo | null, options?: { clearTabs?: boolean }) => void
   setRestoringSession: (
     restoring: boolean,
@@ -175,9 +184,11 @@ export interface WorkbenchActions {
     activeSettingsSection: string | null
     activePanel: string | null
     panelVisible: boolean
+    panelViewState?: Record<string, Record<string, unknown>>
     editorViewStates: Record<string, unknown>
     explorerExpandedPaths: string[]
   }) => void
+  setPanelViewState: (panelId: string, patch: Record<string, unknown>) => void
   setExplorerPathExpanded: (relativePath: string, expanded: boolean) => void
   collapseAllExplorer: () => void
   revealInExplorer: (absolutePath: string) => boolean
@@ -333,9 +344,11 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   sidebarViews: new Map(),
   panelViews: new Map(),
   panelViewTitles: new Map(),
+  viewBadges: new Map(),
   activeSidebarView: null,
   activePanel: null,
   panelVisible: false,
+  panelViewState: {},
   sidebarWidth: initialLayout.sidebarWidth,
   panelHeight: initialLayout.panelHeight,
   settingsNavWidth: initialLayout.settingsNavWidth,
@@ -433,6 +446,20 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     set({ panelViews })
   },
 
+  setViewBadge: (viewId, badge) => {
+    const viewBadges = new Map(get().viewBadges)
+    if (!badge || !Number.isFinite(badge.value) || badge.value <= 0) {
+      viewBadges.delete(viewId)
+    } else {
+      viewBadges.set(viewId, {
+        value: Math.floor(badge.value),
+        tooltip: badge.tooltip,
+        severity: badge.severity,
+      })
+    }
+    set({ viewBadges })
+  },
+
   setProject: (project, options) => {
     const clearTabs = options?.clearTabs !== false
     set({
@@ -490,8 +517,19 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
       activeSettingsSection: session.activeSettingsSection,
       activePanel: session.activePanel,
       panelVisible: session.panelVisible,
+      panelViewState: session.panelViewState ?? {},
       editorViewStates: session.editorViewStates,
       explorerExpandedPaths: session.explorerExpandedPaths,
+    })
+  },
+
+  setPanelViewState: (panelId, patch) => {
+    const prev = get().panelViewState[panelId] ?? {}
+    set({
+      panelViewState: {
+        ...get().panelViewState,
+        [panelId]: { ...prev, ...patch },
+      },
     })
   },
 
@@ -558,12 +596,15 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     let tabs: EditorTab[]
     let activationOrder = group.tabActivationOrder
 
+    const label = options?.label?.trim() || fileName(uri.path)
+
     if (existingIndex >= 0) {
       tabs = group.tabs.map((tab, index) => {
         if (index !== existingIndex) return tab
         return {
           ...tab,
           languageId,
+          ...(options?.label?.trim() ? { label } : {}),
           ...(editorId !== undefined ? { editorId } : {}),
           // Permanent open confirms; preview open keeps current preview/permanent state.
           ...(asPreview ? {} : { isPreview: false }),
@@ -575,7 +616,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
         {
           uri,
           languageId,
-          label: fileName(uri.path),
+          label,
           isPinned: false,
           isPreview: true,
           editorId: editorId ?? null,
@@ -592,7 +633,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
         {
           uri,
           languageId,
-          label: fileName(uri.path),
+          label,
           isPinned: false,
           isPreview: false,
           editorId: editorId ?? null,
@@ -1115,11 +1156,12 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
 
   setActiveSidebarView: (id) => {
     if (id === '4d.preferences') {
-      const sections = get().manifests.flatMap((m) => m.contributes.settings ?? [])
-      set({
-        activeSidebarView: id,
-        activeSettingsSection: get().activeSettingsSection ?? sections[0]?.id ?? null,
-      })
+      // Settings is an editor tab — keep the current sidebar (explorer/git/…) visible.
+      void get().executeCommand('4d.preferences.open')
+      return
+    }
+    if (id === '4d.extensions') {
+      void get().executeCommand('4d.extensions.open')
       return
     }
     set({ activeSidebarView: id })
@@ -1137,7 +1179,14 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     set({ activePanel: nextPanel, panelVisible: nextPanel !== null })
   },
 
-  setPanelVisible: (visible) => set({ panelVisible: visible }),
+  setPanelVisible: (visible) => {
+    if (visible) {
+      const nextPanel = get().activePanel ?? 'workbench.output'
+      set({ panelVisible: true, activePanel: nextPanel })
+      return
+    }
+    set({ panelVisible: false })
+  },
 
   adjustSidebarWidth: (delta) => {
     const { min, max } = WORKBENCH_LAYOUT_LIMITS.sidebarWidth

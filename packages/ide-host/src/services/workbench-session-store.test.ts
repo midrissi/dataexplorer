@@ -34,6 +34,7 @@ function createMockStore(state: {
       activeSettingsSection: null,
       activePanel: null,
       panelVisible: false,
+      panelViewState: {},
       editorViewStates: {},
       explorerExpandedPaths: state.explorerExpandedPaths ?? [],
     }),
@@ -401,7 +402,104 @@ describe('restoreProjectSession', () => {
       activeSidebarView: string | null
       activeSettingsSection: string | null
     }
-    expect(restored.activeSidebarView).toBe('4d.preferences')
+    expect(restored.activeSidebarView).toBe('4d.explorer')
     expect(restored.activeSettingsSection).toBe('4d.lsp.tool4d')
+  })
+
+  test('restores closed panel with Output tab and panel view state', async () => {
+    const snapshot: ProjectSessionSnapshot = {
+      version: 5,
+      tabs: [],
+      activeTabPath: null,
+      activeSidebarView: '4d.explorer',
+      activeSettingsSection: null,
+      activePanel: 'workbench.output',
+      panelVisible: false,
+      panelViewState: {
+        '4d.git.history': { subTab: 'file' },
+      },
+      editorViewStates: {},
+    }
+
+    const storeState: Record<string, unknown> = {
+      manifests: [
+        {
+          contributes: {
+            views: { panel: [{ id: '4d.git.history' }], sidebar: [{ id: '4d.explorer' }] },
+          },
+        },
+      ],
+      sidebarViews: new Map([['4d.explorer', () => null]]),
+      settingsSections: new Map(),
+      panelViews: new Map(),
+      panelViewTitles: new Map([['workbench.output', 'Output']]),
+      applyRestoredSession: (session: unknown) => {
+        Object.assign(storeState, { restored: session })
+      },
+    }
+
+    await restoreProjectSession(snapshot, {
+      store: { getState: () => storeState } as unknown as WorkbenchStore,
+      documentManager: {
+        open: async () => undefined,
+        applySessionSnapshot: () => undefined,
+      } as unknown as DocumentManager,
+      bridge: { exists: async () => true },
+    })
+
+    const restored = storeState.restored as {
+      activePanel: string | null
+      panelVisible: boolean
+      panelViewState: Record<string, Record<string, unknown>>
+    }
+    expect(restored.activePanel).toBe('workbench.output')
+    expect(restored.panelVisible).toBe(false)
+    expect(restored.panelViewState['4d.git.history']).toEqual({ subTab: 'file' })
+  })
+
+  test('restores open Git History panel from contributed id', async () => {
+    const snapshot: ProjectSessionSnapshot = {
+      version: 5,
+      tabs: [],
+      activeTabPath: null,
+      activeSidebarView: '4d.explorer',
+      activeSettingsSection: null,
+      activePanel: '4d.git.history',
+      panelVisible: true,
+      editorViewStates: {},
+    }
+
+    const storeState: Record<string, unknown> = {
+      manifests: [
+        {
+          contributes: {
+            views: { panel: [{ id: '4d.git.history' }], sidebar: [{ id: '4d.explorer' }] },
+          },
+        },
+      ],
+      sidebarViews: new Map([['4d.explorer', () => null]]),
+      settingsSections: new Map(),
+      panelViews: new Map(),
+      panelViewTitles: new Map(),
+      applyRestoredSession: (session: unknown) => {
+        Object.assign(storeState, { restored: session })
+      },
+    }
+
+    await restoreProjectSession(snapshot, {
+      store: { getState: () => storeState } as unknown as WorkbenchStore,
+      documentManager: {
+        open: async () => undefined,
+        applySessionSnapshot: () => undefined,
+      } as unknown as DocumentManager,
+      bridge: { exists: async () => true },
+    })
+
+    const restored = storeState.restored as {
+      activePanel: string | null
+      panelVisible: boolean
+    }
+    expect(restored.activePanel).toBe('4d.git.history')
+    expect(restored.panelVisible).toBe(true)
   })
 })

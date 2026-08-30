@@ -1,5 +1,5 @@
 import { Button, cn } from '@4d/ui'
-import { FileDiff } from 'lucide-react'
+import { FileDiff, GitCommitHorizontal } from 'lucide-react'
 import type { GitCommitEntry } from './git-types'
 import { formatCommitWhen, type HistoryGraphLayout } from './history-graph'
 import { useGitT } from './use-git-t'
@@ -34,6 +34,7 @@ export function HistoryCommitRow({
   layout,
   onSelect,
   onOpen,
+  onViewInCommits,
 }: {
   commit: GitCommitEntry
   selected: boolean
@@ -41,6 +42,8 @@ export function HistoryCommitRow({
   onSelect: () => void
   /** Open this commit’s file diff (File Changes). */
   onOpen?: () => void
+  /** Switch to the Commits tab and highlight this commit. */
+  onViewInCommits?: () => void
 }) {
   const t = useGitT()
   const row = layout.rowsByHash.get(commit.hash)
@@ -54,6 +57,7 @@ export function HistoryCommitRow({
   const midY = ROW_H / 2
   const cx = (laneIndex: number) => laneIndex * layout.laneWidth + layout.laneWidth / 2
   const color = laneColor(lane)
+  const showActions = Boolean(onOpen || onViewInCommits)
 
   return (
     <div
@@ -188,24 +192,47 @@ export function HistoryCommitRow({
         </span>
       </button>
 
-      {onOpen ? (
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className={cn(
-            'size-6 shrink-0 text-muted-foreground hover:text-foreground',
-            selected && 'text-foreground'
-          )}
-          title={t('ui.openChanges')}
-          aria-label={t('ui.openChanges')}
-          onClick={(event) => {
-            event.stopPropagation()
-            onOpen()
-          }}
-        >
-          <FileDiff className="size-3.5" aria-hidden />
-        </Button>
+      {showActions ? (
+        <div className="flex shrink-0 items-center gap-0.5">
+          {onViewInCommits ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className={cn(
+                'size-6 shrink-0 text-muted-foreground hover:text-foreground',
+                selected && 'text-foreground'
+              )}
+              title={t('ui.viewInCommits')}
+              aria-label={t('ui.viewInCommits')}
+              onClick={(event) => {
+                event.stopPropagation()
+                onViewInCommits()
+              }}
+            >
+              <GitCommitHorizontal className="size-3.5" aria-hidden />
+            </Button>
+          ) : null}
+          {onOpen ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className={cn(
+                'size-6 shrink-0 text-muted-foreground hover:text-foreground',
+                selected && 'text-foreground'
+              )}
+              title={t('ui.openChanges')}
+              aria-label={t('ui.openChanges')}
+              onClick={(event) => {
+                event.stopPropagation()
+                onOpen()
+              }}
+            >
+              <FileDiff className="size-3.5" aria-hidden />
+            </Button>
+          ) : null}
+        </div>
       ) : null}
     </div>
   )

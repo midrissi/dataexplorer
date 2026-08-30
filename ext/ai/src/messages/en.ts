@@ -9,6 +9,8 @@ export const en: Record<string, string> = {
   'config.enabled.description': 'Enable the AI assistant sidebar',
   'config.includeCatalogContext.description': 'Include catalog summary in AI prompts by default',
   'ui.title': 'AI Assistant',
+  'ui.comingSoon': 'Coming soon',
+  'ui.comingSoonHint': 'Code generation and patch suggestions will appear here.',
   'ui.placeholder': 'Ask to generate or update 4D code…',
   'ui.send': 'Send',
   'ui.applyLast': 'Apply last',

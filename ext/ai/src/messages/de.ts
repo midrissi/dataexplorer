@@ -9,6 +9,8 @@ export const de: Record<string, string> = {
   'config.includeCatalogContext.description':
     'Katalogzusammenfassung standardmäßig in KI-Prompts einbeziehen',
   'ui.title': 'KI-Assistent',
+  'ui.comingSoon': 'Demnächst verfügbar',
+  'ui.comingSoonHint': 'Codegenerierung und Patch-Vorschläge erscheinen hier.',
   'ui.placeholder': 'Bitten Sie, 4D-Code zu erzeugen oder zu aktualisieren…',
   'ui.send': 'Senden',
   'ui.applyLast': 'Letzten anwenden',

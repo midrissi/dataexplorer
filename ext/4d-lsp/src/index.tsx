@@ -102,9 +102,9 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   ctx.settings.registerSection(TOOL4D_SETTINGS_SECTION, () => <Tool4dSettings />)
   ctx.subscriptions.push(
     ctx.commands.registerCommand(OPEN_TOOL4D_SETTINGS, () => {
-      const store = useWorkbenchStore.getState()
-      store.setActiveSidebarView('4d.preferences')
-      store.setActiveSettingsSection(TOOL4D_SETTINGS_SECTION)
+      void useWorkbenchStore
+        .getState()
+        .executeCommand('4d.preferences.open', TOOL4D_SETTINGS_SECTION)
     })
   )
   ctx.subscriptions.push(

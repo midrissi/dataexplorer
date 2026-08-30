@@ -9,6 +9,8 @@ export const nl: Record<string, string> = {
   'config.includeCatalogContext.description':
     'Neem standaard een catalogussamenvatting op in AI-prompts',
   'ui.title': 'AI-assistent',
+  'ui.comingSoon': 'Binnenkort beschikbaar',
+  'ui.comingSoonHint': 'Codegeneratie en patchesuggesties verschijnen hier.',
   'ui.placeholder': 'Vraag om 4D-code te genereren of bij te werken…',
   'ui.send': 'Verzenden',
   'ui.applyLast': 'Laatste toepassen',

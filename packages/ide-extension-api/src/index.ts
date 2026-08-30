@@ -48,6 +48,7 @@ export type {
   StatusBarItem,
   StatusBarItemOptions,
   StatusBarSeverity,
+  ViewBadge,
   ViewPaneProps,
   WindowService,
   WorkspaceService,

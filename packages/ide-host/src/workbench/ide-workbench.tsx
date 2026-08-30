@@ -21,10 +21,8 @@ import { AppWelcomeScreen } from './app-welcome-screen'
 import { CommandPalette, type PaletteCommand, type PaletteMode } from './command-palette'
 import type { EditorAreaProps } from './editor-area'
 import { EditorGroupsArea } from './editor-groups-area'
-import { ExtensionManagerSettings } from './extension-manager-settings'
 import { PanelArea } from './panel-area'
 import { ResizableHandle } from './resizable-handle'
-import { SettingsPanel } from './settings-panel'
 import { SidebarArea } from './sidebar-area'
 import { StatusBar } from './status-bar'
 import { TitleBar } from './title-bar'
@@ -77,7 +75,6 @@ function IdeWorkbenchInner({
     requestCloseAllTabs,
   } = useConfirmCloseDirtyTab()
   const project = useWorkbenchStore((s) => s.project)
-  const activeSidebarView = useWorkbenchStore((s) => s.activeSidebarView)
   const activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
   const tabs = useWorkbenchStore((s) => s.tabs)
   const togglePanel = useWorkbenchStore((s) => s.togglePanel)
@@ -338,7 +335,7 @@ function IdeWorkbenchInner({
         id: 'workbench.openSettings',
         title: 'Open Settings',
         category: t('commands.workbench'),
-        run: () => useWorkbenchStore.getState().setActiveSidebarView('4d.preferences'),
+        run: () => void executeCommand('4d.preferences.open'),
       },
       {
         id: 'workbench.showOutput',
@@ -458,46 +455,36 @@ function IdeWorkbenchInner({
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <div className="flex min-h-0 flex-1 overflow-hidden">
           <ActivityBar />
-          {activeSidebarView === '4d.preferences' ? (
-            <SettingsPanel />
-          ) : activeSidebarView === '4d.extensions' ? (
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-              <ExtensionManagerSettings />
-            </div>
-          ) : (
-            <>
-              <SidebarArea />
-              <ResizableHandle
-                axis="horizontal"
-                onResize={adjustSidebarWidth}
-                onDoubleClick={resetSidebarWidth}
-                ariaLabel="Resize sidebar"
+          <SidebarArea />
+          <ResizableHandle
+            axis="horizontal"
+            onResize={adjustSidebarWidth}
+            onDoubleClick={resetSidebarWidth}
+            ariaLabel="Resize sidebar"
+          />
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              <EditorGroupsArea
+                getDocument={getDocument}
+                documentsRevision={documentsRevision}
+                ensureDocumentOpen={ensureDocumentOpen}
+                lspRegistry={lspRegistry}
+                onChange={onChange}
+                onSaveDocument={onSaveDocument}
               />
-              <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-                <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                  <EditorGroupsArea
-                    getDocument={getDocument}
-                    documentsRevision={documentsRevision}
-                    ensureDocumentOpen={ensureDocumentOpen}
-                    lspRegistry={lspRegistry}
-                    onChange={onChange}
-                    onSaveDocument={onSaveDocument}
+              {panelVisible ? (
+                <>
+                  <ResizableHandle
+                    axis="vertical"
+                    onResize={adjustPanelHeight}
+                    onDoubleClick={resetPanelHeight}
+                    ariaLabel="Resize bottom panel"
                   />
-                  {panelVisible ? (
-                    <>
-                      <ResizableHandle
-                        axis="vertical"
-                        onResize={adjustPanelHeight}
-                        onDoubleClick={resetPanelHeight}
-                        ariaLabel="Resize bottom panel"
-                      />
-                      <PanelArea />
-                    </>
-                  ) : null}
-                </div>
-              </div>
-            </>
-          )}
+                  <PanelArea />
+                </>
+              ) : null}
+            </div>
+          </div>
         </div>
       </div>
 

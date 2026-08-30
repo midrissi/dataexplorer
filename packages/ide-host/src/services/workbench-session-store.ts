@@ -6,10 +6,13 @@ import {
   type EditorGroup,
   type EditorLayoutNode,
 } from '../lib/editor-groups'
+import { EXTENSIONS_EDITOR_ID, EXTENSIONS_TAB_PATH } from '../workbench/extensions-tab'
+import { SETTINGS_EDITOR_ID, SETTINGS_TAB_PATH } from '../workbench/settings-tab'
 import type { EditorTab, WorkbenchStore } from '../workbench/workbench-store'
 
-const SESSION_VERSION = 4 as const
+const SESSION_VERSION = 5 as const
 const STORAGE_PREFIX = '4d-ide:project-session:'
+const BUILTIN_OUTPUT_PANEL_ID = 'workbench.output'
 
 export interface PersistedEditorTab {
   path: string
@@ -36,7 +39,7 @@ export interface PersistedDocumentSnapshot {
 }
 
 export interface ProjectSessionSnapshot {
-  version: typeof SESSION_VERSION | 1 | 2 | 3
+  version: typeof SESSION_VERSION | 1 | 2 | 3 | 4
   tabs: PersistedEditorTab[]
   activeTabPath: string | null
   editorGroups?: PersistedEditorGroup[]
@@ -48,6 +51,8 @@ export interface ProjectSessionSnapshot {
   activeSettingsSection: string | null
   activePanel: string | null
   panelVisible: boolean
+  /** Per-panel UI state (sub-tabs, filters, …). */
+  panelViewState?: Record<string, Record<string, unknown>>
   editorViewStates: Record<string, unknown>
   /** Unsaved editor buffers keyed by absolute file path. */
   documents?: Record<string, PersistedDocumentSnapshot>
@@ -80,6 +85,7 @@ export function loadProjectSession(projectFilePath: string): ProjectSessionSnaps
       (parsed.version !== 1 &&
         parsed.version !== 2 &&
         parsed.version !== 3 &&
+        parsed.version !== 4 &&
         parsed.version !== SESSION_VERSION) ||
       !Array.isArray(parsed.tabs)
     ) {
@@ -154,6 +160,7 @@ export function captureProjectSession(
     activeSettingsSection: state.activeSettingsSection,
     activePanel: state.activePanel,
     panelVisible: state.panelVisible,
+    panelViewState: state.panelViewState,
     editorViewStates,
     documents,
     explorerExpandedPaths: [...state.explorerExpandedPaths],
@@ -185,7 +192,12 @@ export async function restoreProjectSession(
     if (cached) return cached
 
     const savedDoc = snapshot.documents?.[tab.path]
-    const isVirtual = savedDoc?.virtual === true
+    const isVirtualWorkbenchTab =
+      tab.path === SETTINGS_TAB_PATH ||
+      tab.path === EXTENSIONS_TAB_PATH ||
+      tab.editorId === SETTINGS_EDITOR_ID ||
+      tab.editorId === EXTENSIONS_EDITOR_ID
+    const isVirtual = savedDoc?.virtual === true || isVirtualWorkbenchTab
     if (!isVirtual) {
       const exists = await options.bridge.exists(tab.path)
       if (!exists && !savedDoc?.isDirty) return null
@@ -202,6 +214,11 @@ export async function restoreProjectSession(
         isDirty: savedDoc.isDirty,
         version: savedDoc.version,
         ...(savedDoc.virtual || isVirtual ? { virtual: true as const } : {}),
+      })
+    } else if (isVirtualWorkbenchTab) {
+      await options.documentManager.open(uri, {
+        languageId: tab.languageId,
+        content: '',
       })
     } else {
       await options.documentManager.open(uri, { languageId: tab.languageId })
@@ -266,7 +283,7 @@ export async function restoreProjectSession(
 
   // Prefer contributed view ids: settings/extensions are workbench-hosted and never
   // appear in `sidebarViews` (only explorer-style providers register React views).
-  const activeSidebarView =
+  let activeSidebarView =
     snapshot.activeSidebarView &&
     (state.sidebarViews.has(snapshot.activeSidebarView) ||
       contributedSidebarIds.has(snapshot.activeSidebarView))
@@ -274,6 +291,13 @@ export async function restoreProjectSession(
       : (contributedSidebarIds.values().next().value ??
         state.sidebarViews.keys().next().value ??
         null)
+  // Settings / Extensions used to be full-page sidebar views; they are now editor tabs.
+  if (activeSidebarView === '4d.preferences' || activeSidebarView === '4d.extensions') {
+    activeSidebarView =
+      [...contributedSidebarIds].find((id) => id !== '4d.preferences' && id !== '4d.extensions') ??
+      state.sidebarViews.keys().next().value ??
+      '4d.explorer'
+  }
 
   const activeSettingsSection =
     snapshot.activeSettingsSection &&
@@ -284,10 +308,33 @@ export async function restoreProjectSession(
         state.settingsSections.keys().next().value ??
         null)
 
-  const panelViews = state.panelViews
+  const contributedPanelIds = new Set(
+    state.manifests.flatMap((manifest) => manifest.contributes.views?.panel?.map((v) => v.id) ?? [])
+  )
+  const isKnownPanel = (id: string) =>
+    id === BUILTIN_OUTPUT_PANEL_ID ||
+    state.panelViews.has(id) ||
+    contributedPanelIds.has(id) ||
+    state.panelViewTitles.has(id)
+
+  // Keep the last selected panel tab even when the panel is closed so toggle/reopen
+  // and refresh restore the same tab. `workbench.output` is built-in (not in panelViews).
   const activePanel =
-    snapshot.activePanel && panelViews.has(snapshot.activePanel) ? snapshot.activePanel : null
-  const panelVisible = snapshot.panelVisible && activePanel !== null
+    snapshot.activePanel && isKnownPanel(snapshot.activePanel) ? snapshot.activePanel : null
+  const panelVisible = Boolean(snapshot.panelVisible && activePanel !== null)
+
+  const panelViewState =
+    snapshot.panelViewState && typeof snapshot.panelViewState === 'object'
+      ? Object.fromEntries(
+          Object.entries(snapshot.panelViewState).filter(
+            (entry): entry is [string, Record<string, unknown>] =>
+              typeof entry[0] === 'string' &&
+              entry[1] != null &&
+              typeof entry[1] === 'object' &&
+              !Array.isArray(entry[1])
+          )
+        )
+      : {}
 
   options.store.getState().applyRestoredSession({
     tabs: restoredTabs,
@@ -300,6 +347,7 @@ export async function restoreProjectSession(
     activeSettingsSection,
     activePanel,
     panelVisible,
+    panelViewState,
     editorViewStates: snapshot.editorViewStates,
     explorerExpandedPaths: snapshot.explorerExpandedPaths ?? [],
   })

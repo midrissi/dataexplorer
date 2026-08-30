@@ -8,7 +8,6 @@ import {
   configurationStore,
   createLoggingLspTransport,
   createLspDiagnosticsHandler,
-  getLspOutputChannel,
   logLspEvent,
   useWorkbenchStore,
 } from '@4d/ide-host'
@@ -162,8 +161,8 @@ export function create4dLspProvider(ctx: ExtensionContext) {
       })
       const configuredTool4d = configurationStore.get<string>('4d.lsp.tool4dPath')?.trim()
       logLspEvent(`Starting LSP for ${projectFilePath} tool4d=${configuredTool4d ?? 'auto'}`)
-      getLspOutputChannel().show()
-
+      // Do not call channel.show() here — that forced the bottom panel open on every
+      // project open/refresh and overwrote the restored panel visibility/tab.
       const switchingProject =
         connectedProjectPath !== null &&
         normalizeProjectPath(connectedProjectPath) !== normalizeProjectPath(projectFilePath)

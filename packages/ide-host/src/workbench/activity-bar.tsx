@@ -1,7 +1,10 @@
 import { Blocks, Bug, FolderTree, GitBranch, Settings, Sparkles } from 'lucide-react'
 import { useIdeTranslation } from '../i18n/provider'
 import { resolveContributionLabel } from '../services/extension-i18n'
+import { ActivityBarItem } from './activity-bar-item'
 import { resolveManifestIcon } from './extension-manager-icons'
+import { EXTENSIONS_TAB_PATH } from './extensions-tab'
+import { SETTINGS_TAB_PATH } from './settings-tab'
 import { useWorkbenchStore } from './workbench-store'
 
 const VIEW_ICONS: Record<string, typeof FolderTree> = {
@@ -25,6 +28,8 @@ export function ActivityBar() {
   const manifests = useWorkbenchStore((s) => s.manifests)
   const activeSidebarView = useWorkbenchStore((s) => s.activeSidebarView)
   const setActiveSidebarView = useWorkbenchStore((s) => s.setActiveSidebarView)
+  const activeTabUri = useWorkbenchStore((s) => s.activeTabUri)
+  const viewBadges = useWorkbenchStore((s) => s.viewBadges)
 
   const views = manifests.flatMap((m) =>
     (m.contributes.views?.sidebar ?? []).map((view) => ({
@@ -34,30 +39,32 @@ export function ActivityBar() {
   )
 
   return (
-    <nav className="flex w-12 shrink-0 flex-col items-center gap-1 border-border border-r bg-sidebar py-2">
+    <nav
+      className="flex w-12 shrink-0 flex-col items-center gap-1.5 border-border border-r bg-sidebar py-2.5"
+      aria-label={t('workbench.explorer')}
+    >
       {views.map((view) => {
         const Icon = VIEW_ICONS[view.id] ?? resolveManifestIcon(view.icon)
-        const active = activeSidebarView === view.id
         const title = resolveContributionLabel(
           view.extensionId,
           view.title,
           SIDEBAR_TITLE_HOST_KEYS[view.id]
         )
+        const active =
+          view.id === '4d.preferences'
+            ? activeTabUri === SETTINGS_TAB_PATH
+            : view.id === '4d.extensions'
+              ? activeTabUri === EXTENSIONS_TAB_PATH
+              : activeSidebarView === view.id
         return (
-          <button
+          <ActivityBarItem
             key={view.id}
-            type="button"
             title={title}
-            aria-label={title}
-            className={`flex size-10 items-center justify-center rounded-md ${
-              active
-                ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                : 'text-muted-foreground hover:bg-muted'
-            }`}
-            onClick={() => setActiveSidebarView(view.id)}
-          >
-            <Icon className="size-5" />
-          </button>
+            active={active}
+            Icon={Icon}
+            badge={viewBadges.get(view.id)}
+            onSelect={() => setActiveSidebarView(view.id)}
+          />
         )
       })}
       {views.length === 0 ? (
