@@ -1,6 +1,7 @@
 import type { FileChangeEvent, WorkspaceService } from '@4d/ide-extension-api'
 import { toDisposable } from '@4d/ide-extension-api'
 import { DocumentManager, ProjectManager } from '@4d/ide-project'
+import { documentHistoryManager } from '../lib/document-history'
 import { addRecentProject } from '../lib/ide-storage'
 import type { WorkbenchStore } from '../workbench/workbench-store'
 import { configurationStore } from './configuration-store'
@@ -59,6 +60,7 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
 
         await lspRegistry.notifyProjectClosed()
         documentManager.closeAll()
+        documentHistoryManager.clearAll()
 
         const savedSession = loadProjectSession(projectFilePath)
         const info = await projectManager.openProject(projectFilePath)
@@ -126,6 +128,7 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
       persistCurrentProjectSession(store, documentManager)
       await lspRegistry.notifyProjectClosed()
       documentManager.closeAll()
+      documentHistoryManager.clearAll()
       projectManager.closeProject()
       store.getState().setProject(null)
       window.dispatchEvent(new CustomEvent('ide-explorer-refresh'))

@@ -1,18 +1,16 @@
 import type { EditorPaneProps } from '@4d/ide-extension-api'
 import { monacoModelUri } from '@4d/ide-extension-api'
-import { useExtensionTranslation } from '@4d/ide-host'
+import { useExtensionTranslation, useSyncedEditorViewState } from '@4d/ide-host'
 import { Button, cn, Markdown } from '@4d/ui'
 import { CodeEditor } from '@4d/ui/code-editor'
 import { Columns2, Eye, Pencil } from 'lucide-react'
-import { type ReactNode, useCallback, useEffect, useId, useState } from 'react'
+import { type ReactNode, useCallback, useId, useRef, useState } from 'react'
 
 export type MarkdownViewMode = 'edit' | 'preview' | 'split'
 
-type MarkdownViewPrefs = {
-  mode: MarkdownViewMode
+interface MarkdownViewState {
+  mode?: MarkdownViewMode
 }
-
-const prefsByPath = new Map<string, MarkdownViewPrefs>()
 
 function fileName(path: string): string {
   const normalized = path.replace(/\\/g, '/')
@@ -46,26 +44,46 @@ function ModeButton({
   )
 }
 
-export function MarkdownEditorPane({ document, onChange, groupId }: EditorPaneProps) {
+export function MarkdownEditorPane({
+  document,
+  onChange,
+  groupId,
+  viewState,
+  onViewStateChange,
+  history,
+}: EditorPaneProps) {
   const t = useExtensionTranslation('4d.explorer')
   const path = document.uri.path
   const toolbarId = useId()
-  const stored = prefsByPath.get(path)
-  const [mode, setMode] = useState<MarkdownViewMode>(() => stored?.mode ?? 'edit')
+  const saved = viewState as MarkdownViewState | undefined
+  const [mode, setMode] = useState<MarkdownViewMode>(() => saved?.mode ?? 'edit')
+  const modeRef = useRef(mode)
+  modeRef.current = mode
 
-  useEffect(() => {
-    prefsByPath.set(path, { mode })
-  }, [path, mode])
+  useSyncedEditorViewState<MarkdownViewState>(history, viewState, (state) => {
+    if (state?.mode) setMode(state.mode)
+  })
 
-  useEffect(() => {
-    setMode(prefsByPath.get(path)?.mode ?? 'edit')
-  }, [path])
+  const persistMode = useCallback(
+    (next: MarkdownViewMode) => {
+      setMode(next)
+      modeRef.current = next
+      onViewStateChange?.({ mode: next } satisfies MarkdownViewState)
+    },
+    [onViewStateChange]
+  )
 
-  const handleChange = useCallback((value: string) => onChange(value), [onChange])
+  const handleChange = useCallback(
+    (value: string) => {
+      onViewStateChange?.({ mode: modeRef.current } satisfies MarkdownViewState)
+      onChange(value, { coalesce: `md:${path}` })
+    },
+    [onChange, onViewStateChange, path]
+  )
 
   const cyclePreview = useCallback(() => {
-    setMode((current) => (current === 'preview' ? 'edit' : 'preview'))
-  }, [])
+    persistMode(modeRef.current === 'preview' ? 'edit' : 'preview')
+  }, [persistMode])
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: pane-level shortcut for preview toggle
@@ -91,21 +109,21 @@ export function MarkdownEditorPane({ document, onChange, groupId }: EditorPanePr
           <ModeButton
             label={t('preview.markdownEdit')}
             pressed={mode === 'edit'}
-            onClick={() => setMode('edit')}
+            onClick={() => persistMode('edit')}
           >
             <Pencil className="size-3.5" aria-hidden />
           </ModeButton>
           <ModeButton
             label={t('preview.markdownSplit')}
             pressed={mode === 'split'}
-            onClick={() => setMode('split')}
+            onClick={() => persistMode('split')}
           >
             <Columns2 className="size-3.5" aria-hidden />
           </ModeButton>
           <ModeButton
             label={t('preview.markdownPreview')}
             pressed={mode === 'preview'}
-            onClick={() => setMode('preview')}
+            onClick={() => persistMode('preview')}
           >
             <Eye className="size-3.5" aria-hidden />
           </ModeButton>

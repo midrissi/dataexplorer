@@ -32,6 +32,7 @@ export const contributes: ExtensionManifest = {
         label: 'editors.settings',
         filenamePatterns: ['**/settings.4DSettings'],
         priority: 10,
+        documentHistory: true,
       },
     ],
   },

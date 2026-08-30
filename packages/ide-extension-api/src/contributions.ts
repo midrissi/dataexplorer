@@ -136,6 +136,11 @@ export interface EditorContribution {
   languages?: string[]
   filenamePatterns?: string[]
   priority?: number
+  /**
+   * When true, the host records undo/redo for this editor (content + viewState).
+   * Monaco text editors should leave this unset so they keep native undo.
+   */
+  documentHistory?: boolean
 }
 
 export interface ViewContribution {

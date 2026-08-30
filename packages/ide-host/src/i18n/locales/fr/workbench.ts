@@ -29,6 +29,8 @@ export const workbench: Record<string, string> = {
   'workbench.nextTab': 'Onglet suivant',
   'workbench.navigateBack': 'Précédent',
   'workbench.navigateForward': 'Suivant',
+  'workbench.undo': 'Annuler',
+  'workbench.redo': 'Rétablir',
   'workbench.more': 'Plus',
   'workbench.openTabsMenu': 'Éditeurs ouverts',
   'workbench.splitEditorRight': 'Diviser l’éditeur à droite',

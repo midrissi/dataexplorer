@@ -35,6 +35,10 @@ export interface IdeWorkbenchProps extends EditorAreaProps {
   onOpenProjectPath: (path: string) => void
   onCloseProject: () => void
   onSaveAll: () => void
+  /** Undo for custom editors with `documentHistory` (Cmd/Ctrl+Z). */
+  onUndo?: () => void
+  /** Redo for custom editors with `documentHistory` (Cmd/Ctrl+Shift+Z). */
+  onRedo?: () => void
   /** Shown in the status bar center (from the app package version). */
   appVersion?: string
 }
@@ -52,6 +56,8 @@ function IdeWorkbenchInner({
   onOpenProjectPath,
   onCloseProject,
   onSaveAll,
+  onUndo,
+  onRedo,
   appVersion,
   getDocument,
   documentsRevision,
@@ -107,6 +113,8 @@ function IdeWorkbenchInner({
     store.registerCommand('workbench.openPaletteMode', openPaletteMode)
     store.registerCommand('workbench.navigateBack', () => void navigateEditorBack())
     store.registerCommand('workbench.navigateForward', () => void navigateEditorForward())
+    store.registerCommand('workbench.undo', () => onUndo?.())
+    store.registerCommand('workbench.redo', () => onRedo?.())
     const onEditorPalette = (event: Event) => {
       event.preventDefault()
       showCommands()
@@ -120,9 +128,11 @@ function IdeWorkbenchInner({
       next.unregisterCommand('workbench.openPaletteMode')
       next.unregisterCommand('workbench.navigateBack')
       next.unregisterCommand('workbench.navigateForward')
+      next.unregisterCommand('workbench.undo')
+      next.unregisterCommand('workbench.redo')
       window.removeEventListener(CODE_EDITOR_COMMAND_PALETTE_EVENT, onEditorPalette)
     }
-  }, [openPalette])
+  }, [openPalette, onUndo, onRedo])
 
   useEffect(() => {
     if (!activeTabUri) return
@@ -210,6 +220,22 @@ function IdeWorkbenchInner({
         category: t('commands.editor'),
         shortcut: '⌃⇧-',
         run: () => void navigateEditorForward(),
+      },
+      {
+        id: 'workbench.undo',
+        title: t('workbench.undo'),
+        category: t('commands.editor'),
+        shortcut: '⌘Z',
+        run: () => onUndo?.(),
+        when: () => activeTabUri !== null,
+      },
+      {
+        id: 'workbench.redo',
+        title: t('workbench.redo'),
+        category: t('commands.editor'),
+        shortcut: '⇧⌘Z',
+        run: () => onRedo?.(),
+        when: () => activeTabUri !== null,
       },
       {
         id: 'workbench.closeTab',
@@ -351,6 +377,8 @@ function IdeWorkbenchInner({
       onOpenProject,
       onCloseProject,
       onSaveAll,
+      onUndo,
+      onRedo,
       saveActive,
       tabs,
       activeTab,
@@ -396,6 +424,8 @@ function IdeWorkbenchInner({
     onCloseActiveTab: () => {
       if (activeTab && !activeTab.isPinned) void requestCloseTab(activeTab.uri)
     },
+    onUndo,
+    onRedo,
   })
 
   if (!project) {

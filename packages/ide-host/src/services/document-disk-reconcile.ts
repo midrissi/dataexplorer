@@ -1,5 +1,6 @@
 import type { DocumentChangeEvent, EditorDocument } from '@4d/ide-extension-api'
 import type { DocumentManager } from '@4d/ide-project'
+import { documentHistoryManager } from '../lib/document-history'
 
 /**
  * Sync open buffers with disk (VS Code-style):
@@ -56,6 +57,8 @@ export async function reconcileOpenDocumentsWithDisk(options: {
 
     const reloaded = await options.documentManager.reloadFromDisk(doc.uri)
     if (reloaded) {
+      // External disk change — reset undo baseline for this path.
+      documentHistoryManager.clear(doc.uri.path)
       changed.push(reloaded)
       options.onChange({
         uri: reloaded.uri,

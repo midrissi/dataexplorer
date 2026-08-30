@@ -11,6 +11,7 @@ import type {
 } from '@4d/ide-extension-api'
 import { toDisposable } from '@4d/ide-extension-api'
 import type { ComponentType } from 'react'
+import { documentHistoryManager } from '../lib/document-history'
 import { wrapExtensionComponent } from '../workbench/extension-surface'
 import type { WorkbenchStore } from '../workbench/workbench-store'
 import { configurationStore } from './configuration-store'
@@ -199,6 +200,7 @@ export function createExtensionContext(
       },
       closeMatchingPath: (path) => {
         documentManager.closeMatchingPath(path)
+        documentHistoryManager.clearMatchingPath(path)
       },
     },
     project: {

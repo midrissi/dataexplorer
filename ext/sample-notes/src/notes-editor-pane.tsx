@@ -1,5 +1,5 @@
 import type { EditorPaneProps } from '@4d/ide-extension-api'
-import { configurationStore } from '@4d/ide-host'
+import { configurationStore, useSyncedEditorViewState } from '@4d/ide-host'
 import { Button, cn, useConfirm } from '@4d/ui'
 import { Columns3, Plus, StickyNote } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -33,7 +33,18 @@ import { NotesEditorHeader } from './notes-editor-header'
 
 type ColorPreference = NoteColor | 'random'
 
-export function NotesEditorPane({ document, onChange }: EditorPaneProps) {
+interface NotesViewState {
+  selectedNoteId?: string | null
+}
+
+export function NotesEditorPane({
+  document,
+  onChange,
+  viewState,
+  onViewStateChange,
+  history,
+}: EditorPaneProps) {
+  const saved = viewState as NotesViewState | undefined
   const [draft, setDraft] = useState<NotesDocument | null>(() => {
     const parsed = parseNotesDocument(document.content)
     return parsed.ok ? parsed.document : null
@@ -42,6 +53,11 @@ export function NotesEditorPane({ document, onChange }: EditorPaneProps) {
     const parsed = parseNotesDocument(document.content)
     return parsed.ok ? null : parsed.error
   })
+  const [selectedNoteId, setSelectedNoteId] = useState<string | null>(
+    () => saved?.selectedNoteId ?? null
+  )
+  const selectedNoteIdRef = useRef(selectedNoteId)
+  selectedNoteIdRef.current = selectedNoteId
   const [showTimestamps, setShowTimestamps] = useState(
     () => configurationStore.get<boolean>('user.sample-notes.showTimestamps') !== false
   )
@@ -52,6 +68,10 @@ export function NotesEditorPane({ document, onChange }: EditorPaneProps) {
     readColorPreference()
   )
   const { confirm, ConfirmDialog } = useConfirm()
+
+  useSyncedEditorViewState<NotesViewState>(history, viewState, (state) => {
+    setSelectedNoteId(state?.selectedNoteId ?? null)
+  })
 
   useEffect(() => {
     const parsed = parseNotesDocument(document.content)
@@ -152,18 +172,31 @@ export function NotesEditorPane({ document, onChange }: EditorPaneProps) {
     lists.map((list) => [list.id, columns[list.id]?.length ?? 0])
   )
 
-  const commit = (next: NotesDocument) => {
+  const persistViewState = (patch: Partial<NotesViewState>) => {
+    onViewStateChange?.({
+      selectedNoteId:
+        patch.selectedNoteId !== undefined ? patch.selectedNoteId : selectedNoteIdRef.current,
+    } satisfies NotesViewState)
+  }
+
+  const selectNote = (id: string | null) => {
+    setSelectedNoteId(id)
+    persistViewState({ selectedNoteId: id })
+  }
+
+  const commit = (next: NotesDocument, options?: { coalesce?: string }) => {
     const normalized: NotesDocument = {
       version: 1,
       notes: next.notes,
       lists: resolveLists(next),
     }
     setDraft(normalized)
-    onChange(serializeNotesDocument(normalized))
+    persistViewState({})
+    onChange(serializeNotesDocument(normalized), options)
   }
 
-  const commitNotes = (nextNotes: NoteItem[]) => {
-    commit({ ...draft, notes: nextNotes })
+  const commitNotes = (nextNotes: NoteItem[], options?: { coalesce?: string }) => {
+    commit({ ...draft, notes: nextNotes }, options)
   }
 
   const commitLists = (nextLists: BoardList[]) => {
@@ -172,18 +205,30 @@ export function NotesEditorPane({ document, onChange }: EditorPaneProps) {
 
   const addNote = (column: NoteColumn = 'today') => {
     const target = listIds.includes(column) ? column : (listIds[0] ?? 'today')
-    commitNotes([
-      createNote({
-        defaultColor: colorPreference,
-        title: 'New task',
-        column: target,
-      }),
-      ...notes,
-    ])
+    const note = createNote({
+      defaultColor: colorPreference,
+      title: 'New task',
+      column: target,
+    })
+    selectNote(note.id)
+    commitNotes([note, ...notes])
   }
 
   const updateNote = (id: string, next: NoteItem) => {
-    commitNotes(notes.map((note) => (note.id === id ? next : note)))
+    const prev = notes.find((note) => note.id === id)
+    const titleOnly =
+      prev != null &&
+      prev.title !== next.title &&
+      prev.column === next.column &&
+      prev.color === next.color &&
+      prev.done === next.done &&
+      prev.body === next.body &&
+      prev.pinned === next.pinned
+    selectNote(id)
+    commitNotes(
+      notes.map((note) => (note.id === id ? next : note)),
+      titleOnly ? { coalesce: `note:${id}` } : undefined
+    )
   }
 
   const deleteNote = async (id: string) => {

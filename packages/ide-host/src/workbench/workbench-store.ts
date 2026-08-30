@@ -16,6 +16,7 @@ import type {
 import type { CodeEditorInstance } from '@4d/ui/code-editor'
 import type { ComponentType } from 'react'
 import { create } from 'zustand'
+import { documentHistoryManager } from '../lib/document-history'
 import {
   coerceLayout,
   createEditorGroup,
@@ -686,6 +687,10 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     }
 
     set(syncedFromGroups(groups, activeGroupId, layout, sizes))
+
+    // Drop undo stack when the path is no longer open in any group.
+    const stillOpen = groups.some((g) => g.tabs.some((t) => t.uri.path === uri.path))
+    if (!stillOpen) documentHistoryManager.clear(uri.path)
   },
 
   closeOtherTabs: (uri, options) => {
@@ -1319,7 +1324,11 @@ export function resolveEditorForPath(
     editorId?: string | null
     projectDir?: string | null
   }
-): { editorId: string; component: ComponentType<EditorPaneProps> } | null {
+): {
+  editorId: string
+  component: ComponentType<EditorPaneProps>
+  documentHistory?: boolean
+} | null {
   const resolved = resolveEditor({
     path,
     languageId,
@@ -1329,7 +1338,11 @@ export function resolveEditorForPath(
     editors,
   })
   if (!resolved) return null
-  return { editorId: resolved.editorId, component: resolved.component }
+  return {
+    editorId: resolved.editorId,
+    component: resolved.component,
+    documentHistory: resolved.documentHistory,
+  }
 }
 
 export { collectUniqueTabs, MAX_EDITOR_GROUPS, viewStateKey } from '../lib/editor-groups'

@@ -1,3 +1,5 @@
+import type { DocumentChangeOptions } from '@4d/ide-extension-api'
+import { createUri } from '@4d/ide-extension-api'
 import {
   configurationStore,
   ExtensionHost,
@@ -9,6 +11,9 @@ import {
   IdeSplashScreen,
   IdeWorkbench,
   reconcileOpenDocumentsWithDisk,
+  recordDocumentEdit,
+  redoActiveDocument,
+  undoActiveDocument,
   useWorkbenchStore,
 } from '@4d/ide-host'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -275,9 +280,16 @@ export function IdeApp() {
   )
 
   const onChange = useCallback(
-    (uri: Parameters<IdeServices['documentManager']['update']>[0], value: string) => {
+    (
+      uri: Parameters<IdeServices['documentManager']['update']>[0],
+      value: string,
+      options?: DocumentChangeOptions
+    ) => {
       const manager = servicesRef.current?.documentManager
       if (!manager) return
+      const existing = manager.get(uri)
+      const before = existing?.content ?? ''
+      recordDocumentEdit(uri.path, before, value, options)
       manager.update(uri, value)
       useWorkbenchStore.getState().onDocumentChange({
         uri,
@@ -289,6 +301,39 @@ export function IdeApp() {
     },
     [bumpDocuments]
   )
+
+  const applyHistoryRestore = useCallback(
+    (result: NonNullable<ReturnType<typeof undoActiveDocument>>) => {
+      const manager = servicesRef.current?.documentManager
+      if (!manager) return
+      const targetUri = createUri(result.path)
+      manager.update(targetUri, result.content)
+      if (result.viewStateKey) {
+        useWorkbenchStore.getState().setEditorViewState(result.viewStateKey, result.viewState)
+      }
+      useWorkbenchStore.getState().onDocumentChange({
+        uri: targetUri,
+        content: result.content,
+        isDirty: true,
+      })
+      bumpDocuments()
+    },
+    [bumpDocuments]
+  )
+
+  const onUndo = useCallback(() => {
+    const manager = servicesRef.current?.documentManager
+    if (!manager) return
+    const result = undoActiveDocument((path) => manager.get(createUri(path))?.content)
+    if (result) applyHistoryRestore(result)
+  }, [applyHistoryRestore])
+
+  const onRedo = useCallback(() => {
+    const manager = servicesRef.current?.documentManager
+    if (!manager) return
+    const result = redoActiveDocument((path) => manager.get(createUri(path))?.content)
+    if (result) applyHistoryRestore(result)
+  }, [applyHistoryRestore])
 
   const onSaveDocument = useCallback(
     async (uri: Parameters<IdeServices['documentManager']['save']>[0]) => {
@@ -427,6 +472,8 @@ export function IdeApp() {
             lspRegistry={lspRegistry}
             onChange={onChange}
             onSaveDocument={onSaveDocument}
+            onUndo={onUndo}
+            onRedo={onRedo}
           />
         )}
       </IdeI18nProvider>

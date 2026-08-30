@@ -13,6 +13,8 @@ export const workbench: Record<string, string> = {
   'workbench.cancel': 'Abbrechen',
   'workbench.navigateBack': 'Zurück',
   'workbench.navigateForward': 'Vorwärts',
+  'workbench.undo': 'Rückgängig',
+  'workbench.redo': 'Wiederholen',
   'workbench.openTabsMenu': 'Geöffnete Editoren',
   'palette.triggerPlaceholder': 'Suchen (⌘P oder ⌘K)',
   'appearance.language': 'Sprache',

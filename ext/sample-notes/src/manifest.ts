@@ -23,6 +23,7 @@ export const contributes: ExtensionManifest = {
         label: 'Daylane',
         filenamePatterns: ['**/*.4dnotes'],
         priority: 20,
+        documentHistory: true,
       },
     ],
     views: {

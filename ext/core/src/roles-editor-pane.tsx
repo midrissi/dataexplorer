@@ -1,6 +1,6 @@
 import type { EditorPaneProps } from '@4d/ide-extension-api'
-import { useExtensionTranslation } from '@4d/ide-host'
-import { Label, Switch, Tabs, TabsContent, TabsList, TabsTrigger, useConfirm } from '@4d/ui'
+import { useExtensionTranslation, useSyncedEditorViewState } from '@4d/ide-host'
+import { Label, Switch, Tabs, TabsContent, TabsList, TabsTrigger } from '@4d/ui'
 import { Shield, UserRound } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CatalogCacheSnapshot } from './catalog-cache'
@@ -71,9 +71,9 @@ export function RolesEditorPane({
   reloadCatalog,
   viewState,
   onViewStateChange,
+  history,
 }: Props) {
   const t = useExtensionTranslation(EXT_ID)
-  const { confirm, ConfirmDialog } = useConfirm()
   const saved = viewState as RolesViewState | undefined
   const parsed = useMemo(() => parseRolesJson(document.content), [document.content])
   const [data, setData] = useState<SanitizedRoles>(() => (parsed.ok ? parsed.data : emptyRoles()))
@@ -91,6 +91,21 @@ export function RolesEditorPane({
   const lastWrittenRef = useRef<string | null>(null)
   const dataRef = useRef(data)
   dataRef.current = data
+  const tabRef = useRef(tab)
+  tabRef.current = tab
+  const selectedRoleIdRef = useRef(selectedRoleId)
+  selectedRoleIdRef.current = selectedRoleId
+  const selectedPrivilegeIdRef = useRef(selectedPrivilegeId)
+  selectedPrivilegeIdRef.current = selectedPrivilegeId
+
+  useSyncedEditorViewState<RolesViewState>(history, viewState, (state) => {
+    if (!state) return
+    if (state.tab === 'roles' || state.tab === 'privileges') setTab(state.tab)
+    const roles = dataRef.current.roles
+    const privileges = dataRef.current.privileges
+    setSelectedRoleId(resolveRoleId(roles, state))
+    setSelectedPrivilegeId(resolvePrivilegeId(privileges, state))
+  })
 
   useEffect(() => {
     if (!parsed.ok) return
@@ -112,19 +127,23 @@ export function RolesEditorPane({
   }, [data.privileges, selectedPrivilegeId, saved])
 
   const persistViewState = (patch: Partial<RolesViewState>) => {
-    const nextTab = patch.tab ?? tab
-    const nextRoleId = patch.selectedRoleId !== undefined ? patch.selectedRoleId : selectedRoleId
+    const nextTab = patch.tab ?? tabRef.current
+    const nextRoleId =
+      patch.selectedRoleId !== undefined ? patch.selectedRoleId : selectedRoleIdRef.current
     const nextPrivId =
-      patch.selectedPrivilegeId !== undefined ? patch.selectedPrivilegeId : selectedPrivilegeId
+      patch.selectedPrivilegeId !== undefined
+        ? patch.selectedPrivilegeId
+        : selectedPrivilegeIdRef.current
     onViewStateChange?.({
       tab: nextTab,
       selectedRoleId: nextRoleId ?? undefined,
       selectedRoleName:
-        patch.selectedRoleName ?? (nextRoleId ? data.roles[nextRoleId]?.role : undefined),
+        patch.selectedRoleName ??
+        (nextRoleId ? dataRef.current.roles[nextRoleId]?.role : undefined),
       selectedPrivilegeId: nextPrivId ?? undefined,
       selectedPrivilegeName:
         patch.selectedPrivilegeName ??
-        (nextPrivId ? data.privileges[nextPrivId]?.privilege : undefined),
+        (nextPrivId ? dataRef.current.privileges[nextPrivId]?.privilege : undefined),
     } satisfies RolesViewState)
   }
 
@@ -148,6 +167,8 @@ export function RolesEditorPane({
     setData(next)
     const json = serializeRoles(next)
     lastWrittenRef.current = json
+    // Ensure latest selection/tab is recorded with this edit for undo UI restore.
+    persistViewState({})
     onChange(json)
   }
 
@@ -205,30 +226,14 @@ export function RolesEditorPane({
     return true
   }
 
-  const deleteRole = async (id: string) => {
-    const ok = await confirm({
-      title: t('common.confirmDeleteTitle'),
-      description: t('common.confirmDeleteDescription'),
-      confirmText: t('common.delete'),
-      cancelText: t('common.cancel'),
-      variant: 'destructive',
-    })
-    if (!ok) return
+  const deleteRole = (id: string) => {
     const { [id]: _, ...rest } = data.roles
     persist({ ...data, roles: rest })
   }
 
-  const deletePrivilege = async (id: string) => {
+  const deletePrivilege = (id: string) => {
     const priv = data.privileges[id]
     if (!priv || priv.privilege === GUEST) return
-    const ok = await confirm({
-      title: t('common.confirmDeleteTitle'),
-      description: t('common.confirmDeleteDescription'),
-      confirmText: t('common.delete'),
-      cancelText: t('common.cancel'),
-      variant: 'destructive',
-    })
-    if (!ok) return
     const nextPrivs: Record<string, SanitizedPrivilege> = {}
     for (const [key, value] of Object.entries(data.privileges)) {
       if (key === id) continue
@@ -250,38 +255,14 @@ export function RolesEditorPane({
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      <ConfirmDialog />
       <CatalogStatusBar snapshot={catalogSnapshot} onReload={reloadCatalog} t={t} />
-
-      <header className="flex shrink-0 flex-wrap items-center gap-4 border-border/60 border-b bg-muted/10 px-3 py-2">
-        <div className="flex items-center gap-2 text-[11px]">
-          <Switch
-            id="roles-restricted"
-            checked={data.restrictedByDefault}
-            onCheckedChange={(checked) => persist({ ...data, restrictedByDefault: checked })}
-          />
-          <Label htmlFor="roles-restricted" className="cursor-pointer text-[11px]">
-            {t('roles.restrictedByDefault')}
-          </Label>
-        </div>
-        <div className="flex items-center gap-2 text-[11px]">
-          <Switch
-            id="roles-force-login"
-            checked={data.forceLogin}
-            onCheckedChange={(checked) => persist({ ...data, forceLogin: checked })}
-          />
-          <Label htmlFor="roles-force-login" className="cursor-pointer text-[11px]">
-            {t('roles.forceLogin')}
-          </Label>
-        </div>
-      </header>
 
       <Tabs
         value={tab}
         onValueChange={(value) => selectTab(value as 'roles' | 'privileges')}
         className="flex min-h-0 flex-1 flex-col"
       >
-        <div className="shrink-0 border-border/50 border-b bg-muted/15 px-3 py-1.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-border/50 border-b bg-muted/15 px-3 py-1.5">
           <TabsList className="h-8 bg-muted/40">
             <TabsTrigger value="roles" className="gap-1.5 px-3 text-xs">
               <UserRound className="size-3 opacity-70" aria-hidden />
@@ -302,6 +283,29 @@ export function RolesEditorPane({
               ) : null}
             </TabsTrigger>
           </TabsList>
+
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-1">
+            <div className="flex items-center gap-2 text-[11px]">
+              <Switch
+                id="roles-restricted"
+                checked={data.restrictedByDefault}
+                onCheckedChange={(checked) => persist({ ...data, restrictedByDefault: checked })}
+              />
+              <Label htmlFor="roles-restricted" className="cursor-pointer text-[11px]">
+                {t('roles.restrictedByDefault')}
+              </Label>
+            </div>
+            <div className="flex items-center gap-2 text-[11px]">
+              <Switch
+                id="roles-force-login"
+                checked={data.forceLogin}
+                onCheckedChange={(checked) => persist({ ...data, forceLogin: checked })}
+              />
+              <Label htmlFor="roles-force-login" className="cursor-pointer text-[11px]">
+                {t('roles.forceLogin')}
+              </Label>
+            </div>
+          </div>
         </div>
 
         <TabsContent value="roles" className="mt-0 min-h-0 flex-1 data-[state=inactive]:hidden">
@@ -330,7 +334,7 @@ export function RolesEditorPane({
                 label: role.role,
                 selected: selectedRoleId === role.id,
                 onSelect: () => selectRole(role.id),
-                onDelete: () => void deleteRole(role.id),
+                onDelete: () => deleteRole(role.id),
                 deleteLabel: t('common.delete'),
                 accentClassName: 'bg-sky-500',
                 meta:
@@ -351,7 +355,7 @@ export function RolesEditorPane({
                   catalog={catalog}
                   t={t}
                   onChange={persist}
-                  onDelete={() => void deleteRole(selectedRole.id)}
+                  onDelete={() => deleteRole(selectedRole.id)}
                 />
               )}
             </div>
@@ -390,7 +394,7 @@ export function RolesEditorPane({
                   label: isGuest ? t('roles.guest') : priv.privilege,
                   selected: selectedPrivilegeId === priv.id,
                   onSelect: () => selectPrivilege(priv.id),
-                  onDelete: isGuest ? undefined : () => void deletePrivilege(priv.id),
+                  onDelete: isGuest ? undefined : () => deletePrivilege(priv.id),
                   deleteLabel: t('common.delete'),
                   accentClassName: isGuest
                     ? 'bg-amber-500'
@@ -430,9 +434,8 @@ export function RolesEditorPane({
                   catalog={catalog}
                   t={t}
                   onChange={persist}
-                  onDelete={() => void deletePrivilege(selectedPrivilege.id)}
+                  onDelete={() => deletePrivilege(selectedPrivilege.id)}
                   onSelectPrivilege={selectPrivilege}
-                  confirm={confirm}
                 />
               )}
             </div>
