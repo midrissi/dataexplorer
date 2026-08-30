@@ -1,17 +1,37 @@
-import { Button, Checkbox, cn, Input, Label } from '@4d/ui'
-import { UserRound, Trash2 } from 'lucide-react'
+import {
+  Button,
+  Checkbox,
+  cn,
+  Input,
+  Label,
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@4d/ui'
+import { Info, Trash2, UserRound } from 'lucide-react'
+import { useMemo } from 'react'
+import type { ProjectCatalog } from './project-catalog'
+import { RolesComputedTable } from './roles-computed-table'
 import { GUEST, type SanitizedRole, type SanitizedRoles } from './roles-document'
+import { roleEffectivePrivilegeSets } from './roles-logic'
 
 type Props = {
   role: SanitizedRole
   data: SanitizedRoles
+  catalog: ProjectCatalog
   t: (key: string, params?: Record<string, string>) => string
   onChange: (next: SanitizedRoles) => void
   onDelete: () => void
 }
 
-export function RolesRoleDetail({ role, data, t, onChange, onDelete }: Props) {
+export function RolesRoleDetail({ role, data, catalog, t, onChange, onDelete }: Props) {
   const privileges = Object.values(data.privileges)
+
+  const { rolePrivs, otherPrivs } = useMemo(
+    () => roleEffectivePrivilegeSets(role.privileges, data.privileges, data.restrictedByDefault),
+    [role.privileges, data.privileges, data.restrictedByDefault]
+  )
 
   return (
     <div className="flex flex-col gap-4">
@@ -54,7 +74,7 @@ export function RolesRoleDetail({ role, data, t, onChange, onDelete }: Props) {
       <section className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
         <div className="flex h-7 items-center gap-2 border-border/60 border-b bg-muted/25 px-2.5">
           <p className="font-medium text-xs leading-none">{t('roles.privileges')}</p>
-          <span className="inline-flex h-3.5 shrink-0 items-center rounded-full border border-border/60 bg-background/80 px-1.5 font-mono text-[10px] text-muted-foreground leading-none tabular-nums">
+          <span className="inline-flex h-3.5 shrink-0 items-center rounded-full border border-border/60 bg-background/80 px-1.5 font-mono text-[10px] text-muted-foreground tabular-nums leading-none">
             {role.privileges.length}
             <span className="text-muted-foreground/60">/{privileges.length}</span>
           </span>
@@ -103,6 +123,40 @@ export function RolesRoleDetail({ role, data, t, onChange, onDelete }: Props) {
               )
             })
           )}
+        </div>
+      </section>
+
+      <section className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
+        <div className="flex h-7 items-center gap-2 border-border/60 border-b bg-muted/25 px-2.5">
+          <p className="font-medium text-xs leading-none">{t('roles.computedPermissions')}</p>
+          <TooltipProvider delayDuration={200}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  className="inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:text-foreground"
+                  aria-label={t('roles.computedPermissionsHint')}
+                >
+                  <Info className="size-3" aria-hidden />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-xs text-xs">
+                {t('roles.computedPermissionsHint')}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+        <div className="space-y-2 bg-background/40 p-2.5">
+          <RolesComputedTable
+            catalog={catalog}
+            rolePrivs={rolePrivs}
+            otherPrivs={otherPrivs}
+            restrictedByDefault={data.restrictedByDefault}
+            t={t}
+          />
+          <p className="px-0.5 text-[10px] text-muted-foreground leading-snug">
+            {t('roles.computedPermissionsNote')}
+          </p>
         </div>
       </section>
     </div>

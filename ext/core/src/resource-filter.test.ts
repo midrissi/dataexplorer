@@ -9,9 +9,7 @@ import {
 } from './resource-filter'
 
 function buildLargeCatalog(dataclassCount: number, attrs: number, methods: number) {
-  const resources: CatalogResourceOption[] = [
-    { applyTo: 'ds', type: 'datastore', label: 'ds' },
-  ]
+  const resources: CatalogResourceOption[] = [{ applyTo: 'ds', type: 'datastore', label: 'ds' }]
   for (let i = 0; i < dataclassCount; i++) {
     const name = `Class${String(i).padStart(3, '0')}`
     resources.push({ applyTo: name, type: 'dataclass', label: name })
@@ -43,9 +41,7 @@ describe('filterResourceSuggestions', () => {
 
   test('empty query returns only top-level resources', () => {
     const result = filterResourceSuggestions(small, '')
-    expect(result.every((r) => ['datastore', 'dataclass', 'singleton'].includes(r.type))).toBe(
-      true
-    )
+    expect(result.every((r) => ['datastore', 'dataclass', 'singleton'].includes(r.type))).toBe(true)
     expect(result.some((r) => r.applyTo === 'Agency.name')).toBe(false)
     expect(result.map((r) => r.applyTo).sort()).toEqual(['Agency', 'Employee', 'ds'])
   })

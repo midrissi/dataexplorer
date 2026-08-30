@@ -10,11 +10,7 @@ type Props = {
   className?: string
 }
 
-function errorMessage(
-  t: Props['t'],
-  code: CatalogErrorCode | null,
-  detail: string | null
-): string {
+function errorMessage(t: Props['t'], code: CatalogErrorCode | null, detail: string | null): string {
   switch (code) {
     case 'no-project':
       return t('catalog.error.noProject')

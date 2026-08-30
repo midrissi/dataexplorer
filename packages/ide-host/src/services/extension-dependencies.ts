@@ -42,10 +42,7 @@ export function isDependencySatisfied(
 }
 
 /** Ids that declare `dependencyId` in their `extensionDependencies`. */
-export function findDependents(
-  nodes: readonly ExtensionDepNode[],
-  dependencyId: string
-): string[] {
+export function findDependents(nodes: readonly ExtensionDepNode[], dependencyId: string): string[] {
   return nodes
     .filter((node) => (node.extensionDependencies ?? []).includes(dependencyId))
     .map((node) => node.id)
@@ -55,10 +52,7 @@ export function findDependents(
  * When enabling `id`, return host-supported dependency ids that are currently disabled
  * (transitively). Soft-skipped (unsupported host) deps are omitted.
  */
-export function collectDepsToEnable(
-  nodes: readonly ExtensionDepNode[],
-  id: string
-): string[] {
+export function collectDepsToEnable(nodes: readonly ExtensionDepNode[], id: string): string[] {
   const byId = new Map(nodes.map((n) => [n.id, n]))
   const result: string[] = []
   const seen = new Set<string>()
@@ -70,7 +64,7 @@ export function collectDepsToEnable(
       if (seen.has(depId)) continue
       seen.add(depId)
       const dep = byId.get(depId)
-      if (!dep || !dep.hostSupported) continue
+      if (!dep?.hostSupported) continue
       if (!dep.enabled) {
         result.push(depId)
         visit(depId)
@@ -150,10 +144,10 @@ export function topoSortExtensions<T extends ExtensionDepNode>(
   for (const node of candidates) {
     for (const depId of node.extensionDependencies ?? []) {
       const dep = byId.get(depId)
-      if (!dep || !dep.hostSupported) continue
+      if (!dep?.hostSupported) continue
       if (!candidateIds.has(depId)) continue
-      incoming.get(node.id)!.add(depId)
-      outgoing.get(depId)!.add(node.id)
+      incoming.get(node.id)?.add(depId)
+      outgoing.get(depId)?.add(node.id)
     }
   }
 

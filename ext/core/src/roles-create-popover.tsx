@@ -1,13 +1,6 @@
-import {
-  Button,
-  Input,
-  Label,
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@4d/ui'
+import { Button, Input, Label, Popover, PopoverContent, PopoverTrigger } from '@4d/ui'
 import { Plus } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from 'react'
 import { validateName } from './roles-document'
 
 type Props = {

@@ -7,14 +7,12 @@ import { configurationStore } from './services/configuration-store'
 import { createExtensionContext } from './services/create-extension-context'
 import { createIdeServices, type IdeServices } from './services/create-ide-services'
 import { setExtensionCatalog, toCatalogEntry } from './services/extension-catalog'
+import { topoSortExtensions } from './services/extension-dependencies'
 import {
   extensionSupportsHostEnvironment,
   getIdeHostEnvironment,
 } from './services/extension-environment'
 import { setManifestMessages, translateExtensionMessage } from './services/extension-i18n'
-import {
-  topoSortExtensions,
-} from './services/extension-dependencies'
 import {
   getUnpackedFolderPath,
   isExtensionEnabled,

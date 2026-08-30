@@ -7,9 +7,6 @@ import type { CatalogCacheSnapshot } from './catalog-cache'
 import { CatalogStatusBar } from './catalog-status-bar'
 import { EXT_ID } from './manifest'
 import type { ProjectCatalog } from './project-catalog'
-import { RolesPrivilegeDetail } from './roles-privilege-detail'
-import { RolesRoleDetail } from './roles-role-detail'
-import { MetaPill, RolesSidebarList } from './roles-sidebar-list'
 import {
   emptyRoles,
   GUEST,
@@ -19,6 +16,10 @@ import {
   serializeRoles,
   validateName,
 } from './roles-document'
+import { privilegeHasMissingResources } from './roles-logic'
+import { RolesPrivilegeDetail } from './roles-privilege-detail'
+import { RolesRoleDetail } from './roles-role-detail'
+import { MetaPill, RolesSidebarList } from './roles-sidebar-list'
 
 type Props = EditorPaneProps & {
   catalog: ProjectCatalog
@@ -54,9 +55,7 @@ function resolvePrivilegeId(
     return saved.selectedPrivilegeId
   }
   if (saved?.selectedPrivilegeName) {
-    const match = Object.values(privileges).find(
-      (p) => p.privilege === saved.selectedPrivilegeName
-    )
+    const match = Object.values(privileges).find((p) => p.privilege === saved.selectedPrivilegeName)
     if (match) return match.id
   }
   const privIds = Object.keys(privileges)
@@ -77,9 +76,7 @@ export function RolesEditorPane({
   const { confirm, ConfirmDialog } = useConfirm()
   const saved = viewState as RolesViewState | undefined
   const parsed = useMemo(() => parseRolesJson(document.content), [document.content])
-  const [data, setData] = useState<SanitizedRoles>(() =>
-    parsed.ok ? parsed.data : emptyRoles()
-  )
+  const [data, setData] = useState<SanitizedRoles>(() => (parsed.ok ? parsed.data : emptyRoles()))
   const [tab, setTab] = useState<'roles' | 'privileges'>(() =>
     saved?.tab === 'privileges' ? 'privileges' : 'roles'
   )
@@ -116,18 +113,14 @@ export function RolesEditorPane({
 
   const persistViewState = (patch: Partial<RolesViewState>) => {
     const nextTab = patch.tab ?? tab
-    const nextRoleId =
-      patch.selectedRoleId !== undefined ? patch.selectedRoleId : selectedRoleId
+    const nextRoleId = patch.selectedRoleId !== undefined ? patch.selectedRoleId : selectedRoleId
     const nextPrivId =
-      patch.selectedPrivilegeId !== undefined
-        ? patch.selectedPrivilegeId
-        : selectedPrivilegeId
+      patch.selectedPrivilegeId !== undefined ? patch.selectedPrivilegeId : selectedPrivilegeId
     onViewStateChange?.({
       tab: nextTab,
       selectedRoleId: nextRoleId ?? undefined,
       selectedRoleName:
-        patch.selectedRoleName ??
-        (nextRoleId ? data.roles[nextRoleId]?.role : undefined),
+        patch.selectedRoleName ?? (nextRoleId ? data.roles[nextRoleId]?.role : undefined),
       selectedPrivilegeId: nextPrivId ?? undefined,
       selectedPrivilegeName:
         patch.selectedPrivilegeName ??
@@ -171,9 +164,7 @@ export function RolesEditorPane({
   const privileges = Object.values(data.privileges)
   const roles = Object.values(data.roles)
   const selectedRole = selectedRoleId ? data.roles[selectedRoleId] : null
-  const selectedPrivilege = selectedPrivilegeId
-    ? data.privileges[selectedPrivilegeId]
-    : null
+  const selectedPrivilege = selectedPrivilegeId ? data.privileges[selectedPrivilegeId] : null
 
   const addRole = (name: string): boolean => {
     const trimmed = name.trim()
@@ -267,9 +258,7 @@ export function RolesEditorPane({
           <Switch
             id="roles-restricted"
             checked={data.restrictedByDefault}
-            onCheckedChange={(checked) =>
-              persist({ ...data, restrictedByDefault: checked })
-            }
+            onCheckedChange={(checked) => persist({ ...data, restrictedByDefault: checked })}
           />
           <Label htmlFor="roles-restricted" className="cursor-pointer text-[11px]">
             {t('roles.restrictedByDefault')}
@@ -359,6 +348,7 @@ export function RolesEditorPane({
                 <RolesRoleDetail
                   role={selectedRole}
                   data={data}
+                  catalog={catalog}
                   t={t}
                   onChange={persist}
                   onDelete={() => void deleteRole(selectedRole.id)}
@@ -394,6 +384,7 @@ export function RolesEditorPane({
               emptyLabel={t('roles.privilegesEmpty')}
               items={privileges.map((priv) => {
                 const isGuest = priv.privilege === GUEST
+                const hasMissing = privilegeHasMissingResources(priv, catalog)
                 return {
                   id: priv.id,
                   label: isGuest ? t('roles.guest') : priv.privilege,
@@ -401,9 +392,21 @@ export function RolesEditorPane({
                   onSelect: () => selectPrivilege(priv.id),
                   onDelete: isGuest ? undefined : () => void deletePrivilege(priv.id),
                   deleteLabel: t('common.delete'),
-                  accentClassName: isGuest ? 'bg-amber-500' : 'bg-primary',
+                  accentClassName: isGuest
+                    ? 'bg-amber-500'
+                    : hasMissing
+                      ? 'bg-destructive'
+                      : 'bg-primary',
                   meta: (
                     <>
+                      {hasMissing ? (
+                        <MetaPill
+                          className="border-destructive/40 bg-destructive/10 text-destructive"
+                          title={t('roles.missingResourcesHint')}
+                        >
+                          !
+                        </MetaPill>
+                      ) : null}
                       {priv.resources.length > 0 ? (
                         <MetaPill>{priv.resources.length}</MetaPill>
                       ) : null}
@@ -428,6 +431,8 @@ export function RolesEditorPane({
                   t={t}
                   onChange={persist}
                   onDelete={() => void deletePrivilege(selectedPrivilege.id)}
+                  onSelectPrivilege={selectPrivilege}
+                  confirm={confirm}
                 />
               )}
             </div>

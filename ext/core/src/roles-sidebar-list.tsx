@@ -58,7 +58,7 @@ export function RolesSidebarList({
         <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
         <p className="min-w-0 flex-1 truncate font-medium text-xs">{title}</p>
         {count > 0 ? (
-          <span className="inline-flex h-3.5 shrink-0 items-center rounded-full border border-border/60 bg-background/80 px-1.5 font-mono text-[10px] text-muted-foreground leading-none tabular-nums">
+          <span className="inline-flex h-3.5 shrink-0 items-center rounded-full border border-border/60 bg-background/80 px-1.5 font-mono text-[10px] text-muted-foreground tabular-nums leading-none">
             {count}
           </span>
         ) : null}
@@ -147,14 +147,17 @@ export function RolesSidebarList({
 export function MetaPill({
   children,
   className,
+  title,
 }: {
   children: ReactNode
   className?: string
+  title?: string
 }) {
   return (
     <span
+      title={title}
       className={cn(
-        'inline-flex h-3.5 shrink-0 items-center rounded border border-border/50 bg-muted/40 px-1 font-medium text-[9px] text-muted-foreground leading-none tabular-nums',
+        'inline-flex h-3.5 shrink-0 items-center rounded border border-border/50 bg-muted/40 px-1 font-medium text-[9px] text-muted-foreground tabular-nums leading-none',
         className
       )}
     >

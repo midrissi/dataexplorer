@@ -1,31 +1,23 @@
 import type { EditorPaneProps } from '@4d/ide-extension-api'
 import { useExtensionTranslation } from '@4d/ide-host'
-import {
-  Button,
-  Checkbox,
-  cn,
-  Input,
-  Label,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  Switch,
-} from '@4d/ui'
-import { ArrowDown, ArrowUp, Copy, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Button, cn } from '@4d/ui'
+import { Plus, Route } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import type { CatalogCacheSnapshot } from './catalog-cache'
 import { CatalogStatusBar } from './catalog-status-bar'
 import {
   createEmptyHandler,
   type HttpHandler,
-  type HttpVerb,
-  HTTP_VERBS,
   parseHttpHandlers,
   serializeHttpHandlers,
   validateHandler,
 } from './http-handlers-document'
+import {
+  HTTP_HANDLERS_ACTIONS,
+  HTTP_HANDLERS_GRID,
+  HTTP_HANDLERS_ROW,
+} from './http-handlers-layout'
+import { HttpHandlersRow } from './http-handlers-row'
 import { EXT_ID } from './manifest'
 import type { ProjectCatalog } from './project-catalog'
 
@@ -44,9 +36,7 @@ export function HttpHandlersEditorPane({
 }: Props) {
   const t = useExtensionTranslation(EXT_ID)
   const parsed = useMemo(() => parseHttpHandlers(document.content), [document.content])
-  const [handlers, setHandlers] = useState<HttpHandler[]>(() =>
-    parsed.ok ? parsed.handlers : []
-  )
+  const [handlers, setHandlers] = useState<HttpHandler[]>(() => (parsed.ok ? parsed.handlers : []))
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draft, setDraft] = useState<HttpHandler | null>(null)
 
@@ -64,9 +54,12 @@ export function HttpHandlersEditorPane({
   if (!parsed.ok) {
     return (
       <div className="flex h-full flex-col gap-3 p-4">
-        <p className="text-destructive text-sm" role="alert">
+        <div
+          className="rounded-md border border-destructive/35 bg-destructive/5 px-3 py-2.5 text-[11px] text-destructive"
+          role="alert"
+        >
           {t('common.invalidJson')}: {parsed.error}
-        </p>
+        </div>
       </div>
     )
   }
@@ -118,287 +111,115 @@ export function HttpHandlersEditorPane({
   }
 
   const singletonNames = catalog.singletons.map((c) => c.name)
-  const classOptions = singletonNames.length > 0 ? singletonNames : catalog.classes.map((c) => c.name)
+  const classOptions =
+    singletonNames.length > 0 ? singletonNames : catalog.classes.map((c) => c.name)
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <CatalogStatusBar snapshot={catalogSnapshot} onReload={reloadCatalog} t={t} />
-      <header className="flex shrink-0 flex-wrap items-center gap-2 border-border border-b px-3 py-2">
-        <h2 className="font-medium text-sm">{t('http.title')}</h2>
-        <p className="text-muted-foreground text-xs">{t('http.hint')}</p>
-        <div className="ml-auto flex items-center gap-1.5">
-          <Button type="button" size="sm" onClick={addHandler} disabled={Boolean(editingId)}>
-            <Plus className="size-3.5" />
-            {t('http.add')}
-          </Button>
-        </div>
+
+      <header className="flex shrink-0 items-center gap-2 border-border/60 border-b bg-muted/25 px-2.5 py-1.5">
+        <Route className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+        <h2 className="min-w-0 truncate font-medium text-xs">{t('http.title')}</h2>
+        {handlers.length > 0 ? (
+          <span className="inline-flex h-3.5 shrink-0 items-center rounded-full border border-border/60 bg-background/80 px-1.5 font-mono text-[10px] text-muted-foreground tabular-nums leading-none">
+            {handlers.length}
+          </span>
+        ) : null}
+        <p className="hidden min-w-0 flex-1 truncate text-[11px] text-muted-foreground sm:block">
+          {t('http.hint')}
+        </p>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="ml-auto h-7 shrink-0 gap-1 px-2 text-[11px]"
+          onClick={addHandler}
+          disabled={Boolean(editingId)}
+        >
+          <Plus className="size-3.5" aria-hidden />
+          {t('http.add')}
+        </Button>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-auto p-3">
+      <div className="min-h-0 flex-1 overflow-auto bg-background/60 p-3">
         {handlers.length === 0 ? (
-          <p className="text-muted-foreground text-sm">{t('common.empty')}</p>
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {handlers.map((handler, index) => {
-              const isEditing = editingId === handler.id && draft
-              const classInfo =
-                catalog.singletons.find((c) => c.name === (isEditing ? draft.class : handler.class)) ??
-                catalog.classes.find((c) => c.name === (isEditing ? draft.class : handler.class))
-              return (
-                <li
-                  key={handler.id}
-                  className={cn(
-                    'rounded-md border border-border/70 bg-muted/10 p-2',
-                    isEditing && 'border-primary/40 bg-primary/5'
-                  )}
-                >
-                  {isEditing && draft ? (
-                    <HandlerEditForm
-                      draft={draft}
-                      setDraft={setDraft}
-                      classOptions={classOptions}
-                      methods={classInfo?.methods.map((m) => m.name) ?? []}
-                      onConfirm={confirmEdit}
-                      onCancel={cancelEdit}
-                      t={t}
-                    />
-                  ) : (
-                    <div className="flex flex-wrap items-start gap-2">
-                      <div className="grid min-w-0 flex-1 gap-1 text-xs sm:grid-cols-4">
-                        <div>
-                          <span className="text-muted-foreground">{t('http.class')}: </span>
-                          <span className="font-mono">{handler.class || '—'}</span>
-                          {handler.class && !classInfo ? (
-                            <span className="ml-1 text-amber-600 dark:text-amber-400">
-                              ({t('http.missingClass')})
-                            </span>
-                          ) : null}
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">{t('http.method')}: </span>
-                          <span className="font-mono">{handler.method || '—'}</span>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">
-                            {handler.asRegex ? t('http.regex') : t('http.pattern')}:{' '}
-                          </span>
-                          <span className="font-mono">
-                            {handler.asRegex ? handler.regexPattern : handler.pattern || '—'}
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-muted-foreground">{t('http.verbs')}: </span>
-                          <span className="font-mono">{handler.verbs.join(',') || '—'}</span>
-                        </div>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-0.5">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="size-7"
-                          aria-label={t('common.moveUp')}
-                          onClick={() => move(index, -1)}
-                          disabled={index === 0 || Boolean(editingId)}
-                        >
-                          <ArrowUp className="size-3.5" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="size-7"
-                          aria-label={t('common.moveDown')}
-                          onClick={() => move(index, 1)}
-                          disabled={index === handlers.length - 1 || Boolean(editingId)}
-                        >
-                          <ArrowDown className="size-3.5" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="size-7"
-                          aria-label={t('common.edit')}
-                          onClick={() => startEdit(handler)}
-                          disabled={Boolean(editingId)}
-                        >
-                          <Pencil className="size-3.5" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="size-7"
-                          aria-label={t('common.duplicate')}
-                          onClick={() => duplicateHandler(handler)}
-                          disabled={Boolean(editingId)}
-                        >
-                          <Copy className="size-3.5" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="size-7 text-destructive"
-                          aria-label={t('common.delete')}
-                          onClick={() => removeHandler(handler.id)}
-                        >
-                          <Trash2 className="size-3.5" />
-                        </Button>
-                      </div>
-                    </div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
-    </div>
-  )
-}
-
-function HandlerEditForm({
-  draft,
-  setDraft,
-  classOptions,
-  methods,
-  onConfirm,
-  onCancel,
-  t,
-}: {
-  draft: HttpHandler
-  setDraft: (next: HttpHandler) => void
-  classOptions: string[]
-  methods: string[]
-  onConfirm: () => void
-  onCancel: () => void
-  t: (key: string, params?: Record<string, string>) => string
-}) {
-  const error = validateHandler(draft)
-  const errorMessage =
-    error === 'required'
-      ? t('http.required')
-      : error === 'trailingSlash'
-        ? t('http.patternTrailingSlash')
-        : null
-
-  const toggleVerb = (verb: HttpVerb, checked: boolean) => {
-    const verbs = checked
-      ? [...new Set([...draft.verbs, verb])]
-      : draft.verbs.filter((v) => v !== verb)
-    setDraft({ ...draft, verbs })
-  }
-
-  return (
-    <div className="flex flex-col gap-3">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <Label>{t('http.class')}</Label>
-          {classOptions.length > 0 ? (
-            <Select
-              value={draft.class || undefined}
-              onValueChange={(value) => setDraft({ ...draft, class: value, method: '' })}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder={t('http.class')} />
-              </SelectTrigger>
-              <SelectContent>
-                {classOptions.map((name) => (
-                  <SelectItem key={name} value={name}>
-                    {name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : (
-            <Input
-              value={draft.class}
-              onChange={(e) => setDraft({ ...draft, class: e.target.value })}
-            />
-          )}
-        </div>
-        <div className="space-y-1.5">
-          <Label>{t('http.method')}</Label>
-          {methods.length > 0 ? (
-            <Select
-              value={draft.method || undefined}
-              onValueChange={(value) => setDraft({ ...draft, method: value })}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder={t('http.method')} />
-              </SelectTrigger>
-              <SelectContent>
-                {methods.map((name) => (
-                  <SelectItem key={name} value={name}>
-                    {name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : (
-            <Input
-              value={draft.method}
-              onChange={(e) => setDraft({ ...draft, method: e.target.value })}
-            />
-          )}
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-[12rem] flex-1 space-y-1.5">
-          <Label>{draft.asRegex ? t('http.regex') : t('http.pattern')}</Label>
-          <Input
-            value={draft.asRegex ? draft.regexPattern : draft.pattern}
-            onChange={(e) =>
-              setDraft(
-                draft.asRegex
-                  ? { ...draft, regexPattern: e.target.value }
-                  : { ...draft, pattern: e.target.value }
-              )
-            }
-          />
-        </div>
-        <div className="flex items-center gap-2 pb-1">
-          <Switch
-            checked={draft.asRegex}
-            onCheckedChange={(checked) => setDraft({ ...draft, asRegex: checked })}
-            id={`regex-${draft.id}`}
-          />
-          <Label htmlFor={`regex-${draft.id}`}>{t('http.regex')}</Label>
-        </div>
-      </div>
-
-      <div className="space-y-1.5">
-        <Label>{t('http.verbs')}</Label>
-        <div className="flex flex-wrap gap-3">
-          {HTTP_VERBS.map((verb) => (
-            <div key={verb} className="flex items-center gap-1.5 text-xs">
-              <Checkbox
-                checked={draft.verbs.includes(verb)}
-                onCheckedChange={(checked) => toggleVerb(verb, checked === true)}
-                id={`verb-${draft.id}-${verb}`}
-              />
-              <Label htmlFor={`verb-${draft.id}-${verb}`}>{verb}</Label>
+          <div className="flex flex-col items-center gap-2 rounded-md border border-border/60 border-dashed bg-muted/10 px-4 py-10 text-center">
+            <div className="flex size-9 items-center justify-center rounded-full border border-border/50 bg-background/80">
+              <Route className="size-4 text-muted-foreground" aria-hidden />
             </div>
-          ))}
-        </div>
-      </div>
+            <p className="font-medium text-foreground/85 text-xs">{t('http.emptyTitle')}</p>
+            <p className="max-w-[18rem] text-[11px] text-muted-foreground leading-relaxed">
+              {t('http.emptyDescription')}
+            </p>
+            <Button
+              type="button"
+              size="sm"
+              className="mt-1 h-7 gap-1 text-[11px]"
+              onClick={addHandler}
+            >
+              <Plus className="size-3.5" aria-hidden />
+              {t('http.add')}
+            </Button>
+          </div>
+        ) : (
+          <section className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
+            <div
+              className={cn(
+                HTTP_HANDLERS_ROW,
+                'h-8 border-border/60 border-b bg-muted/25 text-[10px] text-muted-foreground'
+              )}
+            >
+              <span className="w-5 shrink-0 text-center font-medium tracking-wide">#</span>
+              <div className={HTTP_HANDLERS_GRID}>
+                <span className="font-medium tracking-wide">{t('http.handler')}</span>
+                <span className="font-medium tracking-wide">{t('http.pattern')}</span>
+                <span className="font-medium tracking-wide">{t('http.verbs')}</span>
+              </div>
+              <span className={HTTP_HANDLERS_ACTIONS} aria-hidden />
+            </div>
 
-      {errorMessage ? (
-        <p className="text-destructive text-xs" role="alert">
-          {errorMessage}
-        </p>
-      ) : null}
+            <ul className="bg-background/40">
+              {handlers.map((handler, index) => {
+                const isEditing = editingId === handler.id && Boolean(draft)
+                const activeClass = isEditing && draft ? draft.class : handler.class
+                const activeMethod = isEditing && draft ? draft.method : handler.method
+                const classInfo =
+                  catalog.singletons.find((c) => c.name === activeClass) ??
+                  catalog.classes.find((c) => c.name === activeClass)
+                const classMissing = Boolean(activeClass) && !classInfo
+                const methodMissing =
+                  Boolean(activeMethod) &&
+                  Boolean(classInfo) &&
+                  !(classInfo?.methods.some((m) => m.name === activeMethod) ?? false)
 
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-          {t('common.cancel')}
-        </Button>
-        <Button type="button" size="sm" onClick={onConfirm} disabled={Boolean(error)}>
-          {t('common.save')}
-        </Button>
+                return (
+                  <HttpHandlersRow
+                    key={handler.id}
+                    handler={handler}
+                    draft={isEditing ? draft : null}
+                    index={index}
+                    total={handlers.length}
+                    isEditing={isEditing}
+                    classMissing={classMissing}
+                    methodMissing={methodMissing}
+                    classOptions={classOptions}
+                    methods={classInfo?.methods.map((m) => m.name) ?? []}
+                    actionsLocked={Boolean(editingId)}
+                    onStartEdit={() => startEdit(handler)}
+                    onConfirm={confirmEdit}
+                    onCancel={cancelEdit}
+                    onSetDraft={setDraft}
+                    onMove={(delta) => move(index, delta)}
+                    onDuplicate={() => duplicateHandler(handler)}
+                    onRemove={() => removeHandler(handler.id)}
+                    t={t}
+                  />
+                )
+              })}
+            </ul>
+          </section>
+        )}
       </div>
     </div>
   )

@@ -19,6 +19,7 @@
     "@4d/ide-host": "workspace:*",
     "@4d/ide-protocol": "workspace:*",
     "@4d/ui": "workspace:*",
+    "@tanstack/react-virtual": "^3.14.7",
     "lucide-react": "1.24.0",
     "react": "19.2.7"
   },

@@ -49,12 +49,16 @@ export type RawRolesData = {
 export type ResourcePermission = {
   name: PermissionAction
   checked: boolean
+  /** Privilege ids granting this action via includes (display-only). */
+  from?: string[]
 }
 
 export type PrivilegeResource = {
   resource: string
   type: PermissionType
   permissions: ResourcePermission[]
+  /** Catalog liveness (display-only). */
+  exists?: boolean
 }
 
 export type SanitizedPrivilege = {
@@ -78,9 +82,7 @@ export type SanitizedRoles = {
   roles: Record<string, SanitizedRole>
 }
 
-export type ParseRolesResult =
-  | { ok: true; data: SanitizedRoles }
-  | { ok: false; error: string }
+export type ParseRolesResult = { ok: true; data: SanitizedRoles } | { ok: false; error: string }
 
 export const GUEST = 'guest'
 
@@ -190,9 +192,7 @@ function sanitizePrivileges(data: RawPrivilege[]): Record<string, SanitizedPrivi
   }
 
   for (const [key, val] of Object.entries(result)) {
-    const includes = val.includes
-      .map((name) => byName.get(name) ?? '')
-      .filter(Boolean)
+    const includes = val.includes.map((name) => byName.get(name) ?? '').filter(Boolean)
     result[key] = { ...val, includes }
   }
 
@@ -252,9 +252,10 @@ function applyPermissions(
   for (const [id, priv] of Object.entries(dict)) {
     next[id] = { ...priv, resources: [] }
   }
-  const byName = Object.fromEntries(
-    Object.values(next).map((p) => [p.privilege, p.id])
-  ) as Record<string, string>
+  const byName = Object.fromEntries(Object.values(next).map((p) => [p.privilege, p.id])) as Record<
+    string,
+    string
+  >
 
   for (const item of allowed) {
     if (!ALL_TYPES.has(item.type)) continue

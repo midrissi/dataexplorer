@@ -17,10 +17,7 @@ import {
   setExtensionCatalog,
   toCatalogEntry,
 } from '../services/extension-catalog'
-import {
-  collectDependentsToDisable,
-  collectDepsToEnable,
-} from '../services/extension-dependencies'
+import { collectDependentsToDisable, collectDepsToEnable } from '../services/extension-dependencies'
 import { resolveExtensionText } from '../services/extension-i18n'
 import {
   clearUnpackedExtension,
@@ -132,9 +129,7 @@ export function ExtensionManagerSettings() {
       }
       const flipSet = new Set(idsToFlip)
       setExtensionCatalog(
-        getExtensionCatalog().map((item) =>
-          flipSet.has(item.id) ? { ...item, enabled } : item
-        )
+        getExtensionCatalog().map((item) => (flipSet.has(item.id) ? { ...item, enabled } : item))
       )
       markReload()
     })()

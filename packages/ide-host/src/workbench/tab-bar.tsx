@@ -19,6 +19,7 @@ import { useConfirmCloseDirtyTabOptional } from '../hooks/use-confirm-close-dirt
 import { useIdeTranslation } from '../i18n/provider'
 import { beginEditorDrag, peekEditorDrag, subscribeEditorDragSession } from '../lib/editor-dnd'
 import { listEditorsForFile, listLanguages } from '../services/editor-registry'
+import { translateExtensionMessage } from '../services/extension-i18n'
 import { associationPatternForPath } from '../services/language-bindings'
 import { ExplorerFileIcon } from './explorer-file-icon'
 import { TabOverflowMenu } from './tab-overflow-menu'
@@ -620,27 +621,37 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                     {t('workbench.automaticEditor')}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  {contextMenuEditors.map((editor) => (
-                    <DropdownMenuItem
-                      key={editor.editorId}
-                      className="flex items-center gap-2"
-                      onClick={() => {
-                        void executeCommand(
-                          'workbench.setTabEditor',
-                          contextMenuTab.uri,
-                          editor.editorId
-                        )
-                        closeContextMenu()
-                      }}
-                    >
-                      {contextMenuTab.editorId === editor.editorId ? (
-                        <Check className="size-4 shrink-0" />
-                      ) : (
-                        <span className="size-4 shrink-0" />
-                      )}
-                      {editor.label}
-                    </DropdownMenuItem>
-                  ))}
+                  {contextMenuEditors.map((editor) => {
+                    const owner = manifests.find((manifest) =>
+                      (manifest.contributes.editors ?? []).some(
+                        (entry) => entry.id === editor.editorId
+                      )
+                    )
+                    const label = owner
+                      ? translateExtensionMessage(owner.id, editor.label)
+                      : editor.label
+                    return (
+                      <DropdownMenuItem
+                        key={editor.editorId}
+                        className="flex items-center gap-2"
+                        onClick={() => {
+                          void executeCommand(
+                            'workbench.setTabEditor',
+                            contextMenuTab.uri,
+                            editor.editorId
+                          )
+                          closeContextMenu()
+                        }}
+                      >
+                        {contextMenuTab.editorId === editor.editorId ? (
+                          <Check className="size-4 shrink-0" />
+                        ) : (
+                          <span className="size-4 shrink-0" />
+                        )}
+                        {label}
+                      </DropdownMenuItem>
+                    )
+                  })}
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
               <DropdownMenuSub>

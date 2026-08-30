@@ -13,6 +13,8 @@ import {
 } from '@4d/ui'
 import { Plus } from 'lucide-react'
 import {
+  type FocusEvent,
+  type KeyboardEvent,
   useCallback,
   useDeferredValue,
   useEffect,
@@ -20,8 +22,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type FocusEvent,
-  type KeyboardEvent,
 } from 'react'
 import type { CatalogResourceOption } from './project-catalog'
 import {
@@ -34,6 +34,7 @@ import {
   resourceKey,
 } from './resource-filter'
 import type { PermissionType } from './roles-document'
+import { RolesResourceIcon } from './roles-resource-icon'
 
 const LIST_MAX_HEIGHT = 224
 
@@ -91,12 +92,13 @@ export function ResourceAutocomplete({
       ? createManualResource(query, manualType)
       : null
 
-  const safeIndex =
-    filtered.length === 0 ? 0 : Math.min(activeIndex, filtered.length - 1)
+  const safeIndex = filtered.length === 0 ? 0 : Math.min(activeIndex, filtered.length - 1)
 
   useEffect(() => {
     if (!open || filtered.length === 0) return
-    const row = listRef.current?.querySelector<HTMLElement>(`#${CSS.escape(`${listId}-opt-${safeIndex}`)}`)
+    const row = listRef.current?.querySelector<HTMLElement>(
+      `#${CSS.escape(`${listId}-opt-${safeIndex}`)}`
+    )
     row?.scrollIntoView({ block: 'nearest' })
   }, [safeIndex, open, filtered.length, listId])
 
@@ -150,10 +152,7 @@ export function ResourceAutocomplete({
     }
   }
 
-  const canAdd =
-    Boolean(exact) ||
-    Boolean(canAddManual) ||
-    (open && filtered.length > 0)
+  const canAdd = Boolean(exact) || Boolean(canAddManual) || (open && filtered.length > 0)
 
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
     const related = event.relatedTarget as Node | null
@@ -197,9 +196,7 @@ export function ResourceAutocomplete({
     }
   }
 
-  const preventOutsideDismissOnAnchor = (
-    event: CustomEvent<{ originalEvent: Event }> | Event
-  ) => {
+  const preventOutsideDismissOnAnchor = (event: CustomEvent<{ originalEvent: Event }> | Event) => {
     const target =
       'detail' in event && event.detail?.originalEvent
         ? (event.detail.originalEvent.target as Node | null)
@@ -267,9 +264,7 @@ export function ResourceAutocomplete({
           >
             {filtered.length === 0 ? (
               <p className="px-2 py-2 text-muted-foreground text-xs">
-                {canAddManual
-                  ? (manualHint ?? emptyHint ?? '—')
-                  : (emptyHint ?? '—')}
+                {canAddManual ? (manualHint ?? emptyHint ?? '—') : (emptyHint ?? '—')}
               </p>
             ) : (
               <div
@@ -287,16 +282,15 @@ export function ResourceAutocomplete({
                       role="option"
                       aria-selected={active}
                       className={cn(
-                        'flex w-full items-baseline gap-2 rounded-sm px-2 py-1.5 text-left text-xs outline-none',
+                        'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-xs outline-none',
                         active ? 'bg-accent text-accent-foreground' : 'hover:bg-muted/60'
                       )}
                       onMouseDown={(event) => event.preventDefault()}
                       onMouseEnter={() => setActiveIndex(index)}
                       onClick={() => selectSuggestion(option, index)}
                     >
-                      <span className="min-w-0 truncate font-medium font-mono">
-                        {option.label}
-                      </span>
+                      <RolesResourceIcon type={option.type} />
+                      <span className="min-w-0 truncate font-medium font-mono">{option.label}</span>
                       <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">
                         {typeLabel(option.type)}
                       </span>
@@ -341,5 +335,5 @@ export function ResourceAutocomplete({
   )
 }
 
-export { resourceKey }
 export type { ResourceSuggestion }
+export { resourceKey }
