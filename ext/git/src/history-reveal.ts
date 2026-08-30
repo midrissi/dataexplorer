@@ -35,7 +35,9 @@ export function revealCommitInHistory(
   if (!trimmed) return null
   const store = revealStore()
   store.latest = { hash: trimmed, tab, id: ++store.nextId }
-  window.dispatchEvent(new CustomEvent(HISTORY_REVEAL_EVENT, { detail: store.latest }))
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(HISTORY_REVEAL_EVENT, { detail: store.latest }))
+  }
   return store.latest
 }
 
