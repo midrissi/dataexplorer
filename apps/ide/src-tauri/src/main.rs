@@ -30,6 +30,7 @@ fn main() {
         .manage(state::AppState::default())
         .manage(fs_watch::WatchRegistry::default())
         .invoke_handler(tauri::generate_handler![
+            commands::get_home_dir,
             commands::pick_project_file,
             commands::pick_directory,
             commands::pick_tool4d_file,
@@ -78,7 +79,7 @@ fn main() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("error while building 4D IDE")
+        .expect("error while building 4D Code")
         .run(|app, event| {
             open_project::handle_run_event(app, &event);
         });

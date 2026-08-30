@@ -1,6 +1,6 @@
 export const nl: Record<string, string> = {
   'meta.displayName': '4D-taalserver',
-  'meta.description': 'Verbindt de IDE met tool4d voor IntelliSense en diagnostiek.',
+  'meta.description': 'Verbindt 4D Code met tool4d voor IntelliSense en diagnostiek.',
   'lsp.label': '4D-taalserver (tool4d)',
   'commands.category': 'Taalserver',
   'commands.openSettings': 'tool4d-instellingen openen',

@@ -1,6 +1,6 @@
 # Workbench
 
-Kern-IDE-schil geleverd door `@4d/ide-host`.
+4D Code-kernschil geleverd door `@4d/ide-host`.
 
 ## Functies
 

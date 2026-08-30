@@ -1,5 +1,5 @@
 # Git (bronbeheer)
 
-Ingebouwde IDE-extensie voor Git: wijzigingen, staging, commit, branches, remotes, geschiedenisgrafiek, stash, cherry-pick en blame.
+Ingebouwde 4D Code-extensie voor Git: wijzigingen, staging, commit, branches, remotes, geschiedenisgrafiek, stash, cherry-pick en blame.
 
-Vereist de desktop-IDE (`git` op PATH of geconfigureerd via instellingen).
+Vereist desktop 4D Code (`git` op PATH of geconfigureerd via instellingen).

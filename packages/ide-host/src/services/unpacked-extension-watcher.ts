@@ -37,7 +37,7 @@ function shouldReloadForPath(path: string): boolean {
 
 /**
  * Watch unpacked extension folders; when `dist/` (or static JSON manifest) changes,
- * re-read from disk and reload the IDE. Rebuild sources with `4dext build` outside the IDE.
+ * re-read from disk and reload 4D Code. Rebuild sources with `4dext build` outside 4D Code.
  */
 export function startUnpackedExtensionWatcher(bridge: NativeBridge): () => void {
   const refs = loadUnpackedExtensions().filter((ref) => isExtensionEnabled(ref.id))

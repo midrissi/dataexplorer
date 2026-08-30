@@ -1,6 +1,6 @@
 # Asistente de IA
 
-Chat lateral para generar código y sugerir parches en el IDE 4D.
+Chat lateral para generar código y sugerir parches en 4D Code.
 
 ## Características
 

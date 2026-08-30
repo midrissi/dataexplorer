@@ -1,6 +1,6 @@
 # AI Assistant
 
-Sidebar chat for code generation and patch suggestions in the 4D IDE.
+Sidebar chat for code generation and patch suggestions in 4D Code.
 
 ## Features
 

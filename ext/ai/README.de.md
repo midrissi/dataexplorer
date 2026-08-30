@@ -1,6 +1,6 @@
 # KI-Assistent
 
-Seitenleisten-Chat für Codegenerierung und Patch-Vorschläge in der 4D-IDE.
+Seitenleisten-Chat für Codegenerierung und Patch-Vorschläge in 4D Code.
 
 ## Funktionen
 

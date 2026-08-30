@@ -12,11 +12,11 @@ export const extensions: Record<string, string> = {
   'extensions.unpackedFolder': 'Map',
   'extensions.unpackedHint':
     'Bewaakt dist/ — bouw opnieuw met `4dext build` (of pack) na bronwijzigingen.',
-  'extensions.unpackedDesktopOnly': 'Uitgepakte extensies laden vereist de desktop-IDE.',
+  'extensions.unpackedDesktopOnly': 'Uitgepakte extensies laden vereist desktop 4D Code.',
   'extensions.unpackedMissingBuild':
     'dist/extension.js ontbreekt. Bouw de map eenmaal en laad opnieuw.',
   'extensions.reloadTitle': 'Herladen vereist',
-  'extensions.reloadRequired': 'Herlaad de IDE om extensiewijzigingen toe te passen.',
+  'extensions.reloadRequired': 'Herlaad 4D Code om extensiewijzigingen toe te passen.',
   'extensions.reloadNow': 'Herladen',
   'extensions.empty': 'Geen extensies komen overeen met uw zoekopdracht.',
   'extensions.emptySearchTitle': 'Geen resultaten',
@@ -27,7 +27,7 @@ export const extensions: Record<string, string> = {
     'Momenteel geen {filter}-extensies. Schakel naar Alles om alles te bekijken.',
   'extensions.emptyCatalogTitle': 'Nog geen extensies',
   'extensions.emptyCatalog':
-    'Installeer een .4de-pakket of laad een uitgepakte map om mogelijkheden aan de IDE toe te voegen.',
+    'Installeer een .4de-pakket of laad een uitgepakte map om mogelijkheden aan 4D Code toe te voegen.',
   'extensions.clearSearch': 'Zoekopdracht wissen',
   'extensions.clearFilter': 'Alles tonen',
   'extensions.selectHint': 'Selecteer een extensie om details te bekijken.',
@@ -41,7 +41,7 @@ export const extensions: Record<string, string> = {
   'extensions.noReadme': 'Geen README beschikbaar voor deze extensie.',
   'extensions.surfaceCrashTitle': 'Extensie “{id}” is vastgelopen',
   'extensions.surfaceCrashBody':
-    'Deze bijdrage is mislukt tijdens het renderen. De rest van de IDE is niet getroffen.',
+    'Deze bijdrage is mislukt tijdens het renderen. De rest van 4D Code is niet getroffen.',
   'extensions.surfaceCrashRetry': 'Opnieuw proberen',
   'extensions.activateFailed': 'Extensie “{name}” kon niet worden geactiveerd.',
   'extensions.builtin': 'Ingebouwd',
@@ -84,7 +84,7 @@ export const extensions: Record<string, string> = {
   'extensions.browserOnly': 'Alleen browser',
   'extensions.unsupportedHost': 'Hier niet beschikbaar',
   'extensions.unsupportedHostHint':
-    'Deze extensie ondersteunt de huidige IDE-omgeving niet en kan niet worden ingeschakeld.',
+    'Deze extensie ondersteunt de huidige 4D Code-omgeving niet en kan niet worden ingeschakeld.',
   'extensions.environments': 'Omgevingen',
   'extensions.dependsOn': 'Hangt af van',
   'extensions.dependencyCycle':
@@ -93,5 +93,5 @@ export const extensions: Record<string, string> = {
     'Extensie “{id}” is niet geactiveerd omdat een vereiste afhankelijkheid ontbreekt of is uitgeschakeld.',
   'extensions.disableDependentsTitle': 'Afhankelijke extensies uitschakelen?',
   'extensions.disableDependentsDescription':
-    '“{name}” uitschakelen schakelt ook uit: {dependents}. Herlaad de IDE om toe te passen.',
+    '“{name}” uitschakelen schakelt ook uit: {dependents}. Herlaad 4D Code om toe te passen.',
 }

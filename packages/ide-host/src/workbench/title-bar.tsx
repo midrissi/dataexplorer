@@ -42,6 +42,11 @@ export const TITLE_BAR_HEIGHT_PX = 32
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform)
 
+/** Native macOS traffic lights exist only in the Tauri overlay window — not in the browser. */
+function hasMacTrafficLights(): boolean {
+  return isMac && typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
+}
+
 interface TitleBarProps {
   onOpenProject: () => void
   onOpenProjectPath: (path: string) => void
@@ -103,7 +108,7 @@ export function TitleBar({
       style={{ height: TITLE_BAR_HEIGHT_PX }}
       className={cn(
         'relative flex shrink-0 items-center border-border border-b bg-background',
-        isMac ? 'pr-1 pl-[88px]' : 'px-1.5'
+        hasMacTrafficLights() ? 'pr-1 pl-[88px]' : 'px-1.5'
       )}
     >
       <div className="z-10 flex h-full items-center gap-px">

@@ -1,6 +1,6 @@
-# IDE-Einstellungen
+# 4D Code-Einstellungen
 
-Anwendungseinstellungen der 4D-IDE (Editorverhalten, Ausgabeausführlichkeit, Erweiterungsansicht).
+Anwendungseinstellungen von 4D Code (Editorverhalten, Ausgabeausführlichkeit, Erweiterungsansicht).
 
 ## Funktionen
 

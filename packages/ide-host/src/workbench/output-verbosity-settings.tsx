@@ -13,6 +13,7 @@ import {
   OutputVerbosityMatrixLine,
 } from './output-verbosity-matrix-line'
 import { SettingsChrome } from './settings-chrome'
+import { useSettingsScope } from './settings-scope'
 import { useWorkbenchStore } from './workbench-store'
 
 function levelDotClass(level: OutputVerbosity): string {
@@ -30,6 +31,7 @@ function levelDotClass(level: OutputVerbosity): string {
 
 export function OutputVerbositySettings() {
   const { t, locale } = useIdeTranslation()
+  const { scope } = useSettingsScope()
   const manifests = useWorkbenchStore((state) => state.manifests)
   const [, bump] = useState(0)
 
@@ -89,13 +91,21 @@ export function OutputVerbositySettings() {
       }
     >
       {entries.map((entry) => {
-        const value = configurationStore.get<OutputVerbosity>(entry.key) ?? 'info'
+        const inspected = configurationStore.inspect(entry.key)
+        const value: OutputVerbosity =
+          scope === 'project'
+            ? ((inspected.projectValue as OutputVerbosity | undefined) ??
+              (inspected.effectiveValue as OutputVerbosity | undefined) ??
+              'info')
+            : ((inspected.userValue as OutputVerbosity | undefined) ??
+              (inspected.defaultValue as OutputVerbosity | undefined) ??
+              'info')
         return (
           <OutputVerbosityMatrixLine
             key={entry.key}
             entry={entry}
             value={value}
-            onChange={(next) => void configurationStore.update(entry.key, next)}
+            onChange={(next) => void configurationStore.update(entry.key, next, scope)}
           />
         )
       })}

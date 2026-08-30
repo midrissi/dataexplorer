@@ -1,6 +1,6 @@
 # Daylane
 
-Interactive **showcase** user extension for the 4D IDE — a daily kanban board for sticky tasks. Pack it, then install the `.4de` from **Extensions → Install from file**.
+Interactive **showcase** user extension for 4D Code — a daily kanban board for sticky tasks. Pack it, then install the `.4de` from **Extensions → Install from file**.
 
 ## Lanes
 
@@ -20,7 +20,7 @@ cd ext/daylane
 bun run pack
 ```
 
-Then in the IDE: **Extensions** → install `4d-ide-daylane_0.3.2.4de` → **Reload**.
+Then in 4D Code: **Extensions** → install `4d-ide-daylane_0.3.2.4de` → **Reload**.
 
 ### Develop unpacked (recommended)
 
@@ -28,8 +28,8 @@ Then in the IDE: **Extensions** → install `4d-ide-daylane_0.3.2.4de` → **Rel
    ```bash
    cd ext/daylane && bun run pack
    ```
-2. In the IDE: **Extensions** → **Load unpacked folder…** → pick `ext/daylane`.
-3. While developing, rebuild when you change sources (`bunx 4dext build .` or pack). The IDE watches `dist/` and auto-reloads — no pack CLI inside the IDE.
+2. In 4D Code: **Extensions** → **Load unpacked folder…** → pick `ext/daylane`.
+3. While developing, rebuild when you change sources (`bunx 4dext build .` or pack). 4D Code watches `dist/` and auto-reloads — no pack CLI inside 4D Code.
 
 Look for the **Dev** badge on the extension.
 

@@ -1,6 +1,6 @@
-# Preferenze IDE
+# Preferenze 4D Code
 
-Impostazioni dell’applicazione dell’IDE 4D (comportamento dell’editor, verbosità di output, vista Estensioni).
+Impostazioni dell’applicazione di 4D Code (comportamento dell’editor, verbosità di output, vista Estensioni).
 
 ## Funzionalità
 

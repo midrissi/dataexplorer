@@ -1,4 +1,8 @@
-export type { ConfigurationChangeEvent } from './configuration'
+export type {
+  ConfigurationChangeEvent,
+  ConfigurationInspectResult,
+  ConfigurationTarget,
+} from './configuration'
 export type {
   AiApplyPatchOptions,
   AiApplyPatchResult,

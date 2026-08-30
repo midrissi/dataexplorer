@@ -7,8 +7,8 @@ export const es: Record<string, string> = {
   'palette.branchesRemote': 'Remotos',
   'palette.branchCurrent': 'Actual',
   'ui.starting': 'Git se está iniciando…',
-  'ui.startingHint': 'Si esto continúa, recargue el IDE para reactivar la extensión Git.',
-  'ui.reload': 'Recargar IDE',
+  'ui.startingHint': 'Si esto continúa, recargue 4D Code para reactivar la extensión Git.',
+  'ui.reload': 'Recargar 4D Code',
   'ui.commit': 'Commit',
   'ui.amend': 'Enmendar',
   'ui.amendTitle': 'Enmendar el último commit',
@@ -142,6 +142,7 @@ export const es: Record<string, string> = {
   'config.confirmForcePush.description': 'Confirmar antes de un push force-with-lease.',
   'config.outputVerbosity.description':
     'Cuánta actividad de Git CLI se escribe en el panel de Salida. Detallado registra cada comando con stdout/stderr expandibles.',
+  'config.scmViewAsTree': 'Ver SCM como árbol',
   'config.scmViewAsTree.description':
     'Mostrar los cambios de control de código fuente como árbol de carpetas en lugar de una lista plana.',
   'config.blameEditorDecoration.description':

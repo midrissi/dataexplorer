@@ -125,8 +125,11 @@ export async function readFileNodeText(node: EntriesFileNode): Promise<string> {
   return ''
 }
 
-/** Read raw bytes for previews (img/pdf). Throws when only legacy UTF-8 text exists. */
-export async function readFileNodeBytes(node: EntriesFileNode): Promise<Uint8Array> {
+/** Read raw bytes for previews (img/pdf) and size probes. */
+export async function readFileNodeBytes(
+  node: EntriesFileNode,
+  options?: { requireOriginalBinary?: boolean }
+): Promise<Uint8Array> {
   if (node.bytes) return node.bytes
   if (node.file) {
     const bytes = new Uint8Array(await node.file.arrayBuffer())
@@ -135,7 +138,12 @@ export async function readFileNodeBytes(node: EntriesFileNode): Promise<Uint8Arr
     return bytes
   }
   if (node.content !== undefined) {
-    throw new Error('BINARY_NEEDS_REOPEN')
+    // Size probes and text/hex views can use UTF-8. Image/PDF preview needs the
+    // original bytes — those are lost if the file was snapshotted as text only.
+    if (options?.requireOriginalBinary) {
+      throw new Error('BINARY_NEEDS_REOPEN')
+    }
+    return new TextEncoder().encode(node.content)
   }
   return new Uint8Array()
 }

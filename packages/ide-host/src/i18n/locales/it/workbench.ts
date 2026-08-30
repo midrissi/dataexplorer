@@ -41,7 +41,7 @@ export const workbench: Record<string, string> = {
   'workbench.togglePanel': 'Mostra/nascondi pannello',
   'workbench.closePanel': 'Chiudi pannello',
   'workbench.toggleTheme': 'Passa modalità chiara/scura',
-  'workbench.reload': 'Ricarica IDE',
+  'workbench.reload': 'Ricarica 4D Code',
   'workbench.previousTab': 'Scheda precedente',
   'workbench.nextTab': 'Scheda successiva',
   'workbench.navigateBack': 'Indietro',

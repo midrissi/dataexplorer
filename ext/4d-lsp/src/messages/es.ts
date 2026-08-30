@@ -1,6 +1,6 @@
 export const es: Record<string, string> = {
   'meta.displayName': 'Servidor de lenguaje 4D',
-  'meta.description': 'Conecta el IDE a tool4d para IntelliSense y diagnósticos.',
+  'meta.description': 'Conecta 4D Code a tool4d para IntelliSense y diagnósticos.',
   'lsp.label': 'Servidor de lenguaje 4D (tool4d)',
   'commands.category': 'Servidor de lenguaje',
   'commands.openSettings': 'Abrir ajustes de tool4d',

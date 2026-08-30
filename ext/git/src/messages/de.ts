@@ -8,8 +8,8 @@ export const de: Record<string, string> = {
   'palette.branchCurrent': 'Aktuell',
   'ui.starting': 'Git wird gestartet…',
   'ui.startingHint':
-    'Falls das bestehen bleibt, laden Sie die IDE neu, um die Git-Erweiterung erneut zu aktivieren.',
-  'ui.reload': 'IDE neu laden',
+    'Falls das bestehen bleibt, laden Sie 4D Code neu, um die Git-Erweiterung erneut zu aktivieren.',
+  'ui.reload': '4D Code neu laden',
   'ui.commit': 'Commit',
   'ui.amend': 'Nachbessern',
   'ui.amendTitle': 'Letzten Commit nachbessern',
@@ -144,6 +144,7 @@ export const de: Record<string, string> = {
   'config.confirmForcePush.description': 'Vor force-with-lease Push bestätigen.',
   'config.outputVerbosity.description':
     'Wie viel Git-CLI-Aktivität ins Ausgabepanel geschrieben wird. Ausführlich protokolliert jeden Befehl mit aufklappbarem stdout/stderr.',
+  'config.scmViewAsTree': 'SCM als Baum anzeigen',
   'config.scmViewAsTree.description':
     'Quellcodeverwaltung-Änderungen als Ordnerbaum statt als flache Liste anzeigen.',
   'config.blameEditorDecoration.description':

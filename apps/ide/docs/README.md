@@ -1,6 +1,6 @@
-# IDE extension docs
+# 4D Code extension docs
 
-Guides for building, packing, and installing extensions for the 4D IDE (`apps/ide`).
+Guides for building, packing, and installing extensions for 4D Code (`apps/ide`).
 
 | Doc | Contents |
 | --- | --- |

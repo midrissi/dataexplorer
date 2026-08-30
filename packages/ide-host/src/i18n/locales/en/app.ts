@@ -1,6 +1,6 @@
 /** App shell, splash, and status bar. */
 export const app: Record<string, string> = {
-  'app.title': '4D IDE',
+  'app.title': '4D Code',
   'app.openProject': 'Open Project',
   'app.closeProject': 'Close Project',
   'app.noProject': 'Open a 4D project to get started',
@@ -15,5 +15,5 @@ export const app: Record<string, string> = {
   'splash.hintOpening': 'Reading project files and preparing the workspace…',
   'status.lsp': 'LSP',
   'status.noTool4d': 'tool4d not found',
-  'status.version': '4D IDE',
+  'status.version': '4D Code',
 }

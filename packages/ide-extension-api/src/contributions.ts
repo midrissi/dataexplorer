@@ -1,7 +1,7 @@
 import type { ConfigurationContribution, SettingsSectionContribution } from './configuration'
 import type { LanguageServerContribution } from './lsp'
 
-/** Locales supported by the IDE shell (carya_min LOV). */
+/** Locales supported by the 4D Code shell (carya_min LOV). */
 export type ExtensionLocale = 'en' | 'fr' | 'nl' | 'de' | 'es' | 'it'
 
 /** Per-locale message bags. Keys are resolved via `ctx.i18n.t`. */

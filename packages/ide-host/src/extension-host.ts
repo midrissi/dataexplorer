@@ -5,7 +5,11 @@ import { t } from './i18n/messages'
 import { shouldPreserveLspOnUnload } from './lib/preserve-lsp-on-reload'
 import { configurationStore } from './services/configuration-store'
 import { createExtensionContext } from './services/create-extension-context'
-import { createIdeServices, type IdeServices } from './services/create-ide-services'
+import {
+  createIdeServices,
+  type IdeServices,
+  whenConfigurationReady,
+} from './services/create-ide-services'
 import { setExtensionCatalog, toCatalogEntry } from './services/extension-catalog'
 import { topoSortExtensions } from './services/extension-dependencies'
 import {
@@ -65,6 +69,7 @@ export class ExtensionHost {
     registerOutputPanel()
     registerBuiltInEditors(useWorkbenchStore)
     const services = createIdeServices(this.bridge, useWorkbenchStore)
+    await whenConfigurationReady()
     this.services = services
     const { lspRegistry, documentManager } = services
     const documentSyncVersions = new Map<string, number>()

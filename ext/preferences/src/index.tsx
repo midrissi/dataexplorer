@@ -1,10 +1,13 @@
 import type { ExtensionContext } from '@4d/ide-extension-api'
 import { createUri } from '@4d/ide-extension-api'
 import {
+  AppearanceSettings,
   ConfigurationForm,
   EXTENSIONS_EDITOR_ID,
   EXTENSIONS_TAB_PATH,
   OutputVerbositySettings,
+  openProjectSettingsJson,
+  openUserSettingsJson,
   SETTINGS_EDITOR_ID,
   SETTINGS_TAB_PATH,
   useWorkbenchStore,
@@ -42,13 +45,27 @@ async function openExtensionsTab(ctx: ExtensionContext): Promise<void> {
 
 export async function activate(ctx: ExtensionContext): Promise<void> {
   ctx.settings.registerSection('4d.preferences.general', ({ extensionId }) => (
-    <ConfigurationForm extensionId={extensionId} title="settings.section.4d.preferences.general" />
+    <div className="space-y-6">
+      <AppearanceSettings />
+      <ConfigurationForm
+        extensionId={extensionId}
+        title="settings.section.4d.preferences.general"
+      />
+    </div>
   ))
 
   ctx.settings.registerSection('4d.preferences.output', () => <OutputVerbositySettings />)
 
   ctx.commands.registerCommand('4d.preferences.open', (section?: unknown) => {
     void openSettingsTab(ctx, typeof section === 'string' ? section : undefined)
+  })
+
+  ctx.commands.registerCommand('4d.preferences.openUserSettingsJson', () => {
+    void openUserSettingsJson(ctx)
+  })
+
+  ctx.commands.registerCommand('4d.preferences.openProjectSettingsJson', () => {
+    void openProjectSettingsJson(ctx)
   })
 
   ctx.commands.registerCommand('4d.extensions.open', () => {

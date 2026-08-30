@@ -8,8 +8,8 @@ export const en: Record<string, string> = {
   'palette.branchesRemote': 'Remotes',
   'palette.branchCurrent': 'Current',
   'ui.starting': 'Git is starting…',
-  'ui.startingHint': 'If this persists, reload the IDE to re-activate the Git extension.',
-  'ui.reload': 'Reload IDE',
+  'ui.startingHint': 'If this persists, reload 4D Code to re-activate the Git extension.',
+  'ui.reload': 'Reload 4D Code',
   'ui.commit': 'Commit',
   'ui.amend': 'Amend',
   'ui.amendTitle': 'Amend last commit',
@@ -144,6 +144,7 @@ export const en: Record<string, string> = {
   'config.confirmForcePush.description': 'Confirm before force-with-lease push.',
   'config.outputVerbosity.description':
     'How much Git CLI activity is written to the Output panel. Verbose logs every command with expandable stdout/stderr.',
+  'config.scmViewAsTree': 'SCM View as Tree',
   'config.scmViewAsTree.description':
     'Show Source Control changes as a folder tree instead of a flat list.',
   'config.blameEditorDecoration.description':

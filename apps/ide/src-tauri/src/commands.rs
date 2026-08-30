@@ -37,6 +37,18 @@ pub struct DebugLaunchConfig {
 }
 
 #[tauri::command]
+pub fn get_home_dir() -> Option<String> {
+    #[cfg(windows)]
+    {
+        std::env::var("USERPROFILE").ok()
+    }
+    #[cfg(not(windows))]
+    {
+        std::env::var("HOME").ok()
+    }
+}
+
+#[tauri::command]
 pub async fn pick_project_file(app: tauri::AppHandle) -> Result<Option<String>, String> {
     let picked = app
         .dialog()

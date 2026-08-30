@@ -1,6 +1,6 @@
 {
   "identifier": "default",
-  "description": "Default capability for 4D IDE",
+  "description": "Default capability for 4D Code",
   "windows": ["main"],
   "permissions": [
     "core:default",

@@ -6,7 +6,7 @@ export const workbench: Record<string, string> = {
   'workbench.gitHistory': 'Historique Git',
   'workbench.save': 'Enregistrer',
   'workbench.saveAll': 'Tout enregistrer',
-  'workbench.reload': 'Recharger l’IDE',
+  'workbench.reload': 'Recharger 4D Code',
   'workbench.closeTabsToLeft': 'Fermer les onglets à gauche',
   'workbench.closeTab': 'Fermer l’onglet',
   'workbench.closeWindow': 'Fermer la fenêtre',

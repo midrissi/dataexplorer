@@ -1,6 +1,6 @@
 # Assistant IA
 
-Chat latéral pour générer du code et proposer des correctifs dans l’IDE 4D.
+Chat latéral pour générer du code et proposer des correctifs dans 4D Code.
 
 ## Fonctionnalités
 

@@ -1,6 +1,6 @@
 # `@4d/ide-extension-pack`
 
-Build and compress IDE extensions into installable **`.4de`** files (gzip JSON), for web and desktop.
+Build and compress 4D Code extensions into installable **`.4de`** files (gzip JSON), for web and desktop.
 
 ## Scaffold a new extension
 
@@ -35,7 +35,7 @@ A `.4de` file is a **gzip** stream whose payload is:
 }
 ```
 
-The IDE installs **only** gzip `.4de` files (not plain JSON). When `main` is set, the host evaluates that CommonJS bundle and calls `activate`.
+4D Code installs **only** gzip `.4de` files (not plain JSON). When `main` is set, the host evaluates that CommonJS bundle and calls `activate`.
 
 ## Authoring a React extension
 
@@ -55,7 +55,7 @@ my-ext/
 4dext init             # scaffold a new extension (interactive)
 ```
 
-Peers are **external** (provided by the IDE): `react`, `@4d/ide-extension-api`, `@4d/ide-host`, `@4d/ui`, `lucide-react`.
+Peers are **external** (provided by 4D Code): `react`, `@4d/ide-extension-api`, `@4d/ide-host`, `@4d/ui`, `lucide-react`.
 
 Override the entry with `"4dext": { "entry": "src/activate.tsx" }` in `package.json` / `4dext.json`.
 

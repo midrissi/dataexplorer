@@ -7,6 +7,7 @@ import {
   saveThemeMode,
   saveThemeName,
 } from '../lib/ide-storage'
+import { configurationStore } from '../services/configuration-store'
 
 interface ThemeNameContextValue {
   themeName: ThemeName
@@ -29,28 +30,52 @@ export function IdeThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<IdeThemeMode>(() => getStoredThemeMode())
 
   useEffect(() => {
+    return configurationStore.onDidChangeConfiguration((event) => {
+      if (event.key === 'workbench.colorTheme' && typeof event.value === 'string') {
+        setThemeNameState(event.value as ThemeName)
+      }
+      if (
+        event.key === 'workbench.themeMode' &&
+        (event.value === 'light' || event.value === 'dark')
+      ) {
+        setThemeState(event.value)
+      }
+    })
+  }, [])
+
+  useEffect(() => {
     document.documentElement.setAttribute('data-theme', themeName)
-    saveThemeName(themeName)
   }, [themeName])
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
-    saveThemeMode(theme)
   }, [theme])
 
   return (
     <ThemeNameContext.Provider
       value={{
         themeName,
-        setThemeName: setThemeNameState,
+        setThemeName: (next) => {
+          setThemeNameState(next)
+          saveThemeName(next)
+        },
         availableThemes: themes,
       }}
     >
       <ThemeContext.Provider
         value={{
           theme,
-          setTheme: setThemeState,
-          toggleTheme: () => setThemeState((prev) => (prev === 'light' ? 'dark' : 'light')),
+          setTheme: (next) => {
+            setThemeState(next)
+            saveThemeMode(next)
+          },
+          toggleTheme: () => {
+            setThemeState((prev) => {
+              const next = prev === 'light' ? 'dark' : 'light'
+              saveThemeMode(next)
+              return next
+            })
+          },
         }}
       >
         {children}

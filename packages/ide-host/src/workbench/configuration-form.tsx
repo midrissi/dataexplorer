@@ -5,7 +5,6 @@ import {
   Checkbox,
   cn,
   Input,
-  Label,
   pairsFromAssociationLines,
   Select,
   SelectContent,
@@ -16,9 +15,10 @@ import {
   StringPairListEditor,
 } from '@4d/ui'
 import { FolderOpen, SlidersHorizontal } from 'lucide-react'
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { translateOr } from '../i18n/messages'
 import { useIdeTranslation } from '../i18n/provider'
+import { humanizeSettingLabel } from '../lib/humanize-setting-label'
 import { useNativeBridge } from '../providers/native-bridge-context'
 import { configurationStore } from '../services/configuration-store'
 import { listLanguages } from '../services/editor-registry'
@@ -28,7 +28,9 @@ import {
   resolveExtensionText,
   translateExtensionMessage,
 } from '../services/extension-i18n'
+import { SettingFieldLabel, type SettingLayerHint } from './setting-field-label'
 import { SettingsChrome, SettingsChromeRow } from './settings-chrome'
+import { useSettingsScope } from './settings-scope'
 import { useWorkbenchStore } from './workbench-store'
 
 interface ConfigurationFormProps {
@@ -123,19 +125,50 @@ function ConfigurationField({
 }) {
   const reactId = useId()
   const fieldId = `setting-${configKey.replace(/[^a-zA-Z0-9_-]/g, '-')}-${reactId.replace(/:/g, '')}`
-  const value = configurationStore.get(configKey)
+  const { scope } = useSettingsScope()
+  const inspected = configurationStore.inspect(configKey)
+  const value =
+    scope === 'project'
+      ? inspected.projectValue !== undefined
+        ? inspected.projectValue
+        : inspected.effectiveValue
+      : inspected.userValue !== undefined
+        ? inspected.userValue
+        : inspected.defaultValue
+  const inherited = scope === 'project' && inspected.projectValue === undefined
+  const overriddenByProject = scope === 'user' && inspected.projectValue !== undefined
+  const hasOverride =
+    scope === 'project' ? inspected.projectValue !== undefined : inspected.userValue !== undefined
+  const layerHint: SettingLayerHint = overriddenByProject
+    ? 'overriddenByProject'
+    : inherited
+      ? 'inherited'
+      : null
   const { t } = useIdeTranslation()
 
   const onChange = useCallback(
     (next: unknown) => {
-      void configurationStore.update(configKey, next)
+      void configurationStore.update(configKey, next, scope)
     },
-    [configKey]
+    [configKey, scope]
   )
+
+  const clearOverride = useCallback(() => {
+    void configurationStore.update(configKey, undefined, scope)
+  }, [configKey, scope])
+
+  const canMoveToParent = scope === 'project' && hasOverride
+  const moveToParent = useCallback(() => {
+    const projectValue = configurationStore.inspect(configKey).projectValue
+    void (async () => {
+      await configurationStore.update(configKey, projectValue, 'user')
+      await configurationStore.update(configKey, undefined, 'project')
+    })()
+  }, [configKey])
 
   if (!schema) return null
 
-  const humanized = label.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase())
+  const humanized = humanizeSettingLabel(label)
   const configKeyName = `config.${label}`
   const title = extensionHasMessage(extensionId, configKeyName)
     ? translateExtensionMessage(extensionId, configKeyName)
@@ -148,46 +181,43 @@ function ConfigurationField({
       )
     : undefined
 
-  if (schema.editor === 'executable-path') {
-    return (
-      <ExecutablePathField
-        fieldId={fieldId}
-        title={title}
-        description={description}
-        value={String(value ?? '')}
-        onChange={onChange}
-      />
-    )
+  const headerProps = {
+    fieldId,
+    title,
+    description,
+    hasOverride,
+    hint: layerHint,
+    onReset: clearOverride,
+    onMoveToParent: moveToParent,
+    canMoveToParent,
+    muted: inherited,
   }
 
-  if (schema.editor === 'file-associations') {
-    return (
+  let control: ReactNode = null
+
+  if (schema.editor === 'executable-path') {
+    control = (
+      <ExecutablePathField {...headerProps} value={String(value ?? '')} onChange={onChange} />
+    )
+  } else if (schema.editor === 'file-associations') {
+    control = (
       <FileAssociationsField
-        fieldId={fieldId}
-        title={title}
-        description={description}
+        {...headerProps}
         value={value}
         schemaDefault={schema.default}
         onChange={onChange}
       />
     )
-  }
-
-  if (schema.type === 'array') {
+  } else if (schema.type === 'array') {
     const items = Array.isArray(value)
       ? value.filter((entry): entry is string => typeof entry === 'string')
       : Array.isArray(schema.default)
         ? schema.default.filter((entry): entry is string => typeof entry === 'string')
         : []
     const descriptionId = description ? `${fieldId}-desc` : undefined
-    return (
+    control = (
       <div className="space-y-1.5">
-        <FieldHeader
-          fieldId={fieldId}
-          title={title}
-          description={description}
-          descriptionId={descriptionId}
-        />
+        <FieldHeader {...headerProps} descriptionId={descriptionId} />
         <StringListEditor
           id={fieldId}
           value={items}
@@ -200,11 +230,9 @@ function ConfigurationField({
         />
       </div>
     )
-  }
-
-  if (schema.type === 'boolean') {
+  } else if (schema.type === 'boolean') {
     const descriptionId = description ? `${fieldId}-desc` : undefined
-    return (
+    control = (
       <div className="flex items-start gap-2.5">
         <Checkbox
           id={fieldId}
@@ -214,9 +242,16 @@ function ConfigurationField({
           aria-describedby={descriptionId}
         />
         <div className="min-w-0 space-y-0.5">
-          <Label htmlFor={fieldId} className="font-medium text-[11px] leading-normal">
-            {title}
-          </Label>
+          <SettingFieldLabel
+            fieldId={fieldId}
+            title={title}
+            hasOverride={hasOverride}
+            hint={layerHint}
+            onReset={clearOverride}
+            onMoveToParent={moveToParent}
+            canMoveToParent={canMoveToParent}
+            muted={inherited}
+          />
           {description ? (
             <p id={descriptionId} className="text-[10px] text-muted-foreground leading-snug">
               {description}
@@ -225,14 +260,12 @@ function ConfigurationField({
         </div>
       </div>
     )
-  }
-
-  if (schema.enum) {
-    return (
+  } else if (schema.enum) {
+    control = (
       <div className="space-y-1.5">
-        <FieldHeader fieldId={fieldId} title={title} description={description} />
+        <FieldHeader {...headerProps} />
         <Select value={String(value ?? schema.default ?? '')} onValueChange={onChange}>
-          <SelectTrigger id={fieldId} className="max-w-md">
+          <SelectTrigger id={fieldId} className={cn('max-w-md', inherited && 'opacity-80')}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -251,23 +284,25 @@ function ConfigurationField({
         </Select>
       </div>
     )
+  } else {
+    control = (
+      <div className="space-y-1.5">
+        <FieldHeader {...headerProps} />
+        <Input
+          id={fieldId}
+          className={cn('max-w-md', inherited && 'opacity-80')}
+          type={schema.type === 'number' ? 'number' : 'text'}
+          value={String(value ?? schema.default ?? '')}
+          onChange={(event) => {
+            const raw = event.target.value
+            onChange(schema.type === 'number' ? Number(raw) : raw)
+          }}
+        />
+      </div>
+    )
   }
 
-  return (
-    <div className="space-y-1.5">
-      <FieldHeader fieldId={fieldId} title={title} description={description} />
-      <Input
-        id={fieldId}
-        className="max-w-md"
-        type={schema.type === 'number' ? 'number' : 'text'}
-        value={String(value ?? schema.default ?? '')}
-        onChange={(event) => {
-          const raw = event.target.value
-          onChange(schema.type === 'number' ? Number(raw) : raw)
-        }}
-      />
-    </div>
-  )
+  return control
 }
 
 function FieldHeader({
@@ -275,17 +310,36 @@ function FieldHeader({
   title,
   description,
   descriptionId,
+  hasOverride,
+  hint,
+  onReset,
+  onMoveToParent,
+  canMoveToParent,
+  muted,
 }: {
   fieldId: string
   title: string
   description?: string
   descriptionId?: string
+  hasOverride: boolean
+  hint: SettingLayerHint
+  onReset: () => void
+  onMoveToParent?: () => void
+  canMoveToParent?: boolean
+  muted?: boolean
 }) {
   return (
     <>
-      <Label htmlFor={fieldId} className="font-medium text-[11px]">
-        {title}
-      </Label>
+      <SettingFieldLabel
+        fieldId={fieldId}
+        title={title}
+        hasOverride={hasOverride}
+        hint={hint}
+        onReset={onReset}
+        onMoveToParent={onMoveToParent}
+        canMoveToParent={canMoveToParent}
+        muted={muted}
+      />
       {description ? (
         <p id={descriptionId} className="text-[10px] text-muted-foreground leading-snug">
           {description}
@@ -312,6 +366,12 @@ function FileAssociationsField({
   value,
   schemaDefault,
   onChange,
+  hasOverride,
+  hint,
+  onReset,
+  onMoveToParent,
+  canMoveToParent,
+  muted,
 }: {
   fieldId: string
   title: string
@@ -319,6 +379,12 @@ function FileAssociationsField({
   value: unknown
   schemaDefault: unknown
   onChange: (next: unknown) => void
+  hasOverride: boolean
+  hint: SettingLayerHint
+  onReset: () => void
+  onMoveToParent?: () => void
+  canMoveToParent?: boolean
+  muted?: boolean
 }) {
   const { t } = useIdeTranslation()
   const manifests = useWorkbenchStore((s) => s.manifests)
@@ -338,6 +404,12 @@ function FileAssociationsField({
         title={title}
         description={description}
         descriptionId={descriptionId}
+        hasOverride={hasOverride}
+        hint={hint}
+        onReset={onReset}
+        onMoveToParent={onMoveToParent}
+        canMoveToParent={canMoveToParent}
+        muted={muted}
       />
       <StringPairListEditor
         id={fieldId}
@@ -367,12 +439,24 @@ function ExecutablePathField({
   description,
   value,
   onChange,
+  hasOverride,
+  hint,
+  onReset,
+  onMoveToParent,
+  canMoveToParent,
+  muted,
 }: {
   fieldId: string
   title: string
   description?: string
   value: string
   onChange: (next: string) => void
+  hasOverride: boolean
+  hint: SettingLayerHint
+  onReset: () => void
+  onMoveToParent?: () => void
+  canMoveToParent?: boolean
+  muted?: boolean
 }) {
   const { t } = useIdeTranslation()
   const bridge = useNativeBridge()
@@ -436,7 +520,17 @@ function ExecutablePathField({
 
   return (
     <div className="space-y-1.5">
-      <FieldHeader fieldId={fieldId} title={title} description={description} />
+      <FieldHeader
+        fieldId={fieldId}
+        title={title}
+        description={description}
+        hasOverride={hasOverride}
+        hint={hint}
+        onReset={onReset}
+        onMoveToParent={onMoveToParent}
+        canMoveToParent={canMoveToParent}
+        muted={muted}
+      />
       <div
         ref={dropRef}
         className={cn(

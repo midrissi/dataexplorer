@@ -10,7 +10,7 @@ import { type ExtensionInitOptions, initExtension } from './init-extension'
 import { packExtensionDir, prepareExtensionDir } from './pack-dir'
 
 function printHelp(): void {
-  console.log(`4dext — build / pack / inspect / init 4D IDE extensions
+  console.log(`4dext — build / pack / inspect / init 4D Code extensions
 
 Usage:
   4dext init [dir] [options]          # interactive scaffold (emojis included ✨)
@@ -44,11 +44,11 @@ and sets manifest.main automatically — no custom Vite/Bun script needed.
     README.md           # English; optional README.fr.md, README.de.md, …
     CHANGELOG.md
 
-Peers left external (provided by the IDE host):
+Peers left external (provided by 4D Code host):
   react, @4d/ide-extension-api, @4d/ide-host, @4d/ui, lucide-react
 
 Default pack output: {{name}}_{{version}}.4de
-Install in the IDE: Extensions → Install from file, or Load unpacked folder…
+Install in 4D Code: Extensions → Install from file, or Load unpacked folder…
 `)
 }
 

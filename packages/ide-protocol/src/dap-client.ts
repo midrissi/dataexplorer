@@ -12,7 +12,7 @@ export class DapClient {
   async initialize(config: DebugLaunchConfig): Promise<unknown> {
     return this.rpc.request('initialize', {
       clientID: '4d-ide',
-      clientName: '4D IDE',
+      clientName: '4D Code',
       adapterID: '4d',
       pathFormat: 'path',
       linesStartAt1: true,

@@ -445,5 +445,5 @@ export class DocumentHistoryManager {
   }
 }
 
-/** Singleton used by the IDE host. */
+/** Singleton used by the 4D Code host. */
 export const documentHistoryManager = new DocumentHistoryManager()
