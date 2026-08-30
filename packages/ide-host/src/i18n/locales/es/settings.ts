@@ -45,8 +45,8 @@ export const settings: Record<string, string> = {
   'settings.section.4d.lsp.tool4d': 'tool4d',
   'settings.section.4d.lsp.tool4d.description':
     'Ruta del binario y procesos del servidor de lenguaje',
-  'settings.section.4d.method': 'Editor de métodos',
-  'settings.section.4d.method.description': 'Editor de métodos 4D',
+  'settings.section.4d.method': 'Code Editor',
+  'settings.section.4d.method.description': '4D code editor (.4dm)',
   'settings.section.4d.git': 'Git',
   'settings.section.4d.git.description': 'Git',
   'settings.section.4d.structure': 'Estructura',

@@ -4,9 +4,9 @@ Anwendungseinstellungen von 4D Code (Editorverhalten, Ausgabeausführlichkeit, E
 
 ## Funktionen
 
-- Einstellungsbereich über die volle Breite (Aktivitätsleiste → Einstellungen)
+- Einstellungen und Erweiterungen in der Titelleiste (öffnen Editor-Tabs)
 - Allgemeine Einstellungen
 - Ausgabeausführlichkeit der Erweiterungen
-- Erweiterungsansicht in der Aktivitätsleiste
+- Erweiterungsmanager (Titelleistenaktion Erweiterungen)
 
 Language-Server- / tool4d-Einstellungen befinden sich in der Erweiterung **4D-Sprachserver** (`4d.lsp`).

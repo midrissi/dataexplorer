@@ -52,14 +52,14 @@ export function EditorWelcome() {
       labelKey: 'welcome.showExtensions',
       hintKey: 'welcome.showExtensionsHint',
       icon: Blocks,
-      run: () => setActiveSidebarView('4d.extensions'),
+      run: () => void executeCommand('4d.extensions.open'),
     },
     {
       id: 'settings',
       labelKey: 'welcome.openSettings',
       hintKey: 'welcome.openSettingsHint',
       icon: Settings2,
-      run: () => setActiveSidebarView('4d.preferences'),
+      run: () => void executeCommand('4d.preferences.open'),
     },
   ]
 

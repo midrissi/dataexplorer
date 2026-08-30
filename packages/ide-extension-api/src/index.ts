@@ -77,6 +77,7 @@ export type {
   PaletteModeContribution,
   SettingsSectionContribution,
   StatusBarItemContribution,
+  TitleBarItemContribution,
   ViewContribution,
 } from './contributions'
 export type { Disposable } from './disposable'

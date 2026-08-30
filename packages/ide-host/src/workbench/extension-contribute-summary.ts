@@ -8,6 +8,7 @@ export function contributeChips(entry: ExtensionCatalogEntry): ContributeChip[] 
   const c = entry.contributes
   const sidebar = c.views?.sidebar?.length ?? 0
   const panel = c.views?.panel?.length ?? 0
+  const titleBar = c.titleBar?.length ?? 0
   const editors = c.editors?.length ?? 0
   const commands = c.commands?.length ?? 0
   const languages = c.languages?.length ?? 0
@@ -16,6 +17,7 @@ export function contributeChips(entry: ExtensionCatalogEntry): ContributeChip[] 
 
   if (sidebar) chips.push({ key: 'sidebar', count: sidebar })
   if (panel) chips.push({ key: 'panel', count: panel })
+  if (titleBar) chips.push({ key: 'titleBar', count: titleBar })
   if (editors) chips.push({ key: 'editors', count: editors })
   if (commands) chips.push({ key: 'commands', count: commands })
   if (languages) chips.push({ key: 'languages', count: languages })

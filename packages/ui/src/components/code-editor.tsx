@@ -579,6 +579,18 @@ export interface CodeEditorProps {
   theme?: 'light' | 'dark'
   /** @default false */
   showLineNumbers?: boolean
+  /** Monaco tab size. @default 2 */
+  tabSize?: number
+  /** Insert spaces when pressing Tab. @default true */
+  insertSpaces?: boolean
+  /** Format on typing. @default false */
+  formatOnType?: boolean
+  /** Format on paste. @default false */
+  formatOnPaste?: boolean
+  /** Render whitespace. @default 'none' */
+  renderWhitespace?: 'none' | 'boundary' | 'selection' | 'trailing' | 'all'
+  /** Allow scrolling past the last line. @default false */
+  scrollBeyondLastLine?: boolean
   /** @default false */
   readOnly?: boolean
   /** When set, overrides saved preference. When omitted, uses saved preference (default false). */
@@ -911,6 +923,12 @@ export function CodeEditor({
   padding: paddingProp,
   theme: themeProp,
   showLineNumbers = false,
+  tabSize = 2,
+  insertSpaces = true,
+  formatOnType = false,
+  formatOnPaste = false,
+  renderWhitespace = 'none',
+  scrollBeyondLastLine = false,
   readOnly = false,
   wordWrap: wordWrapProp,
   wordBasedSuggestions: wordBasedSuggestionsProp,
@@ -1359,11 +1377,12 @@ export function CodeEditor({
       folding: false,
       wordWrap: isWordWrap ? 'on' : 'off',
       minimap: { enabled: isMinimapOn, renderCharacters: false, scale: 1 },
-      tabSize: 2,
-      insertSpaces: true,
-      formatOnType: false,
-      formatOnPaste: false,
-      scrollBeyondLastLine: false,
+      tabSize,
+      insertSpaces,
+      formatOnType,
+      formatOnPaste,
+      renderWhitespace,
+      scrollBeyondLastLine,
       renderLineHighlight: highlightActiveLine ? 'line' : 'none',
       // Float over code instead of pushing a top view-zone (VS Code default docks it).
       find: { addExtraSpaceOnTop: false },
@@ -1405,6 +1424,12 @@ export function CodeEditor({
       showLineNumbers,
       isWordWrap,
       isMinimapOn,
+      tabSize,
+      insertSpaces,
+      formatOnType,
+      formatOnPaste,
+      renderWhitespace,
+      scrollBeyondLastLine,
       highlightActiveLine,
       readOnly,
       editorTheme,

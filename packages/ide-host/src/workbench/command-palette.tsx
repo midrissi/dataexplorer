@@ -22,6 +22,11 @@ import {
 } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import { dispatchEditorReveal, setPendingEditorReveal } from '../lib/pending-editor-reveal'
+import {
+  addRecentCommand,
+  getRecentCommandIds,
+  RECENT_COMMANDS_CHANGED_EVENT,
+} from '../lib/recent-commands'
 import { listLanguages } from '../services/editor-registry'
 import { translateExtensionMessage } from '../services/extension-i18n'
 import { resolveConfiguredLanguageId } from '../services/language-bindings'
@@ -144,6 +149,7 @@ export function CommandPalette({
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [projectFiles, setProjectFiles] = useState<Array<{ path: string; name: string }>>([])
   const [extensionPicks, setExtensionPicks] = useState<PalettePickItem[]>([])
+  const [recentCommandIds, setRecentCommandIds] = useState<string[]>(() => getRecentCommandIds())
   const [anchorRect, setAnchorRect] = useState<{
     top: number
     left: number
@@ -151,6 +157,12 @@ export function CommandPalette({
   } | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const refresh = () => setRecentCommandIds(getRecentCommandIds())
+    window.addEventListener(RECENT_COMMANDS_CHANGED_EVENT, refresh)
+    return () => window.removeEventListener(RECENT_COMMANDS_CHANGED_EVENT, refresh)
+  }, [])
 
   const updateAnchor = useCallback(() => {
     const el = document.querySelector(`[${COMMAND_PALETTE_ANCHOR_ATTR}]`)
@@ -249,6 +261,7 @@ export function CommandPalette({
       setMode(initialMode)
       return
     }
+    setRecentCommandIds(getRecentCommandIds())
     setMode(initialMode)
     setSearch(initialMode === 'commands' ? '>' : '')
     const timer = setTimeout(() => inputRef.current?.focus(), 0)
@@ -391,7 +404,7 @@ export function CommandPalette({
           icon: <Settings className="size-4 shrink-0" />,
           run: () => {
             close()
-            setActiveSidebarView('4d.preferences')
+            void executeCommand('4d.preferences.open')
           },
         },
       ]
@@ -429,6 +442,7 @@ export function CommandPalette({
           shortcut: cmd.shortcut,
           icon: cmd.icon ?? <Code2 className="size-4 shrink-0 text-muted-foreground" />,
           run: async () => {
+            addRecentCommand(cmd.id)
             close()
             await cmd.run()
           },
@@ -612,14 +626,23 @@ export function CommandPalette({
       return groups
     }
     if (effectiveMode === 'commands') {
+      const byId = new Map(items.map((item) => [item.id, item]))
+      const recentItems = recentCommandIds
+        .map((id) => byId.get(id))
+        .filter((item): item is PaletteItem => item != null)
+      const recentIds = new Set(recentItems.map((item) => item.id))
       const map = new Map<string, PaletteItem[]>()
       for (const item of items) {
+        if (recentIds.has(item.id)) continue
         const key = item.category ?? t('commands.workbench')
         const list = map.get(key) ?? []
         list.push(item)
         map.set(key, list)
       }
-      return [...map.entries()]
+      const groups: Array<[string, PaletteItem[]]> = []
+      if (recentItems.length) groups.push([t('palette.recentCommands'), recentItems])
+      groups.push(...map.entries())
+      return groups
     }
     if (activeExtensionMode) {
       const map = new Map<string, PaletteItem[]>()
@@ -642,7 +665,7 @@ export function CommandPalette({
             ? t('palette.languages')
             : t('palette.views')
     return items.length ? [[label, items] as [string, PaletteItem[]]] : []
-  }, [effectiveMode, queryText, items, t, activeExtensionMode])
+  }, [effectiveMode, queryText, items, t, activeExtensionMode, recentCommandIds])
 
   const flat = useMemo(() => grouped.flatMap(([, list]) => list), [grouped])
 

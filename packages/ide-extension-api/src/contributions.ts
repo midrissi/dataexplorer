@@ -99,8 +99,28 @@ export interface ExtensionContributes {
    * Runtime text comes from `window.setStatusBarItem`; disabled extensions never activate so their items stay absent.
    */
   statusBar?: StatusBarItemContribution[]
+  /**
+   * Icon buttons in the workbench title bar (next to the ⋮ menu when `alignment` is `right`).
+   * Click runs the declared command.
+   */
+  titleBar?: TitleBarItemContribution[]
   /** Context / title menus keyed by menu id (e.g. `explorer/context`). */
   menus?: MenusContribution
+}
+
+/** Declares a title-bar icon that runs a command. */
+export interface TitleBarItemContribution {
+  id: string
+  /** Tooltip / a11y label (or message key). */
+  title: string
+  /** Lucide icon id (`settings`, `blocks`). */
+  icon?: string
+  /** Command to run on click. */
+  command: string
+  /** @default 'right' */
+  alignment?: 'left' | 'right'
+  /** Higher shows farther toward the outer edge (next to ⋮ on the right). @default 0 */
+  priority?: number
 }
 
 /**

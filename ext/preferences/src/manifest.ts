@@ -26,12 +26,24 @@ export const contributes: ExtensionManifest = {
   ...docs,
   messages: preferencesMessages,
   contributes: {
-    views: {
-      sidebar: [
-        { id: '4d.preferences', title: 'views.settings', icon: 'settings' },
-        { id: '4d.extensions', title: 'views.extensions', icon: 'blocks' },
-      ],
-    },
+    titleBar: [
+      {
+        id: '4d.extensions',
+        title: 'views.extensions',
+        icon: 'blocks',
+        command: '4d.extensions.open',
+        alignment: 'right',
+        priority: 10,
+      },
+      {
+        id: '4d.preferences',
+        title: 'views.settings',
+        icon: 'settings',
+        command: '4d.preferences.open',
+        alignment: 'right',
+        priority: 20,
+      },
+    ],
     commands: [
       { id: '4d.preferences.open', title: 'commands.open', category: 'commands.category' },
       {

@@ -4,9 +4,9 @@ Application settings UI for 4D Code (editor behavior, output verbosity, Extensio
 
 ## Features
 
-- Full-width Settings panel (activity bar → Settings)
+- Settings and Extensions as title-bar actions (open editor tabs)
 - General preferences (dirty-tab confirm, reopen last project, file associations)
 - Output verbosity across extensions
-- Extensions activity-bar view (Extension Manager)
+- Extension Manager (Extensions title-bar action)
 
 Language-server / tool4d settings live in the **4D Language Server** extension (`4d.lsp`), not here.

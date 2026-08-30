@@ -70,6 +70,7 @@ export const workbench: Record<string, string> = {
   'palette.placeholderViews': 'Ansicht öffnen…',
   'palette.quickActions': 'Schnellaktionen',
   'palette.recent': 'Zuletzt geöffnet',
+  'palette.recentCommands': 'Zuletzt verwendet',
   'palette.files': 'Dateien',
   'palette.tabs': 'Offene Tabs',
   'palette.languages': 'Sprachen',
