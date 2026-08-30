@@ -1,6 +1,6 @@
 # Workbench
 
-Core IDE shell provided by `@4d/ide-host`.
+Core 4D Code shell provided by `@4d/ide-host`.
 
 ## Features
 

@@ -2,6 +2,8 @@ export type ConfigurationPropertyType = 'string' | 'number' | 'boolean' | 'array
 
 export type ConfigurationPropertyEditor = 'text' | 'executable-path' | 'file-associations'
 
+export type ConfigurationTarget = 'user' | 'project'
+
 export interface ConfigurationPropertySchema {
   type: ConfigurationPropertyType
   default?: unknown
@@ -31,4 +33,12 @@ export interface SettingsSectionContribution {
 export interface ConfigurationChangeEvent {
   key: string
   value: unknown
+}
+
+export interface ConfigurationInspectResult {
+  key: string
+  defaultValue: unknown
+  userValue: unknown
+  projectValue: unknown
+  effectiveValue: unknown
 }

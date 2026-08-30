@@ -132,6 +132,14 @@ export class DocumentManager {
     this.activeUri = uri
   }
 
+  private async probeByteSize(path: string): Promise<number | undefined> {
+    try {
+      return await this.fs.getFileSize?.(path)
+    } catch {
+      return undefined
+    }
+  }
+
   async open(
     uri: Uri,
     options?: { languageId?: string; content?: string }
@@ -158,14 +166,14 @@ export class DocumentManager {
       // Binary / media: do not decode as UTF-8 (would throw or corrupt). Editors
       // show a notice / hex view, or force a lossy text decode on demand.
       content = ''
-      const size = await this.fs.getFileSize?.(uri.path)
+      const size = await this.probeByteSize(uri.path)
       if (size != null) {
         byteSize = size
         // Oversized binaries still cannot open in the text editor — surface that notice.
         if (isTooLargeForTextEditor(size)) tooLargeForText = true
       }
     } else {
-      const size = await this.fs.getFileSize?.(uri.path)
+      const size = await this.probeByteSize(uri.path)
       if (size != null && isTooLargeForTextEditor(size)) {
         content = ''
         tooLargeForText = true
@@ -279,7 +287,7 @@ export class DocumentManager {
     )
       return undefined
     try {
-      const size = await this.fs.getFileSize?.(uri.path)
+      const size = await this.probeByteSize(uri.path)
       if (size != null && isTooLargeForTextEditor(size)) {
         if (
           doc.content === '' &&

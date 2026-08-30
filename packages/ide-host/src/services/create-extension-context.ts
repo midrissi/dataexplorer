@@ -302,7 +302,8 @@ export function createExtensionContext(
     },
     configuration: {
       get: (key) => configurationStore.get(key),
-      update: (key, value) => configurationStore.update(key, value),
+      update: (key, value, target) => configurationStore.update(key, value, target ?? 'user'),
+      inspect: (key) => configurationStore.inspect(key),
       onDidChangeConfiguration: (listener) =>
         toDisposable(configurationStore.onDidChangeConfiguration(listener)),
     },

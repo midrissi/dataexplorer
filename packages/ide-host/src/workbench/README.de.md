@@ -1,6 +1,6 @@
 # Workbench
 
-Kern-IDE-Hülle von `@4d/ide-host`.
+4D Code-Kernhülle von `@4d/ide-host`.
 
 ## Funktionen
 

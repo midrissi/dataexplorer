@@ -1,6 +1,6 @@
-# Préférences de l’IDE
+# Préférences 4D Code
 
-Interface des réglages de l’IDE 4D (comportement de l’éditeur, verbosité de sortie, vue Extensions).
+Interface des réglages de 4D Code (comportement de l’éditeur, verbosité de sortie, vue Extensions).
 
 ## Fonctionnalités
 

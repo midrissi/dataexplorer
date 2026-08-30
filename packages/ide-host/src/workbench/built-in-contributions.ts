@@ -37,7 +37,7 @@ export const BUILTIN_EXTENSION_MANIFEST: ExtensionManifest = {
       {
         id: SETTINGS_EDITOR_ID,
         label: 'editors.settings',
-        filenamePatterns: [SETTINGS_TAB_PATH, '**/4d-ide/Settings'],
+        filenamePatterns: [SETTINGS_TAB_PATH, '**/4d-ide/Settings', '**/.4dcode/settings.json'],
         priority: 2000,
       },
       {

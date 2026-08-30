@@ -1,10 +1,22 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { getStoredLocale, saveLocale } from '../lib/ide-storage'
+import { configurationStore } from '../services/configuration-store'
 import { LanguageSwitchOverlay } from './language-switch-overlay'
 import { getIdeLocale, type IdeLocale, setIdeLocale, t } from './messages'
 
 /** Same delay as Data Explorer’s language switch overlay. */
 export const LANGUAGE_SWITCH_DELAY_MS = 2000
+
+function isIdeLocale(value: unknown): value is IdeLocale {
+  return (
+    value === 'en' ||
+    value === 'fr' ||
+    value === 'nl' ||
+    value === 'de' ||
+    value === 'es' ||
+    value === 'it'
+  )
+}
 
 interface I18nContextValue {
   locale: IdeLocale
@@ -21,6 +33,7 @@ export function IdeI18nProvider({ children }: { children: React.ReactNode }) {
     return stored
   })
   const [pendingLocale, setPendingLocale] = useState<IdeLocale | null>(null)
+  const skipConfigEcho = useRef(false)
 
   const setLocale = useCallback(
     (next: IdeLocale) => {
@@ -34,12 +47,25 @@ export function IdeI18nProvider({ children }: { children: React.ReactNode }) {
   )
 
   useEffect(() => {
+    return configurationStore.onDidChangeConfiguration((event) => {
+      if (event.key !== 'workbench.locale' || skipConfigEcho.current) return
+      if (!isIdeLocale(event.value)) return
+      if (event.value === locale || event.value === pendingLocale) return
+      setPendingLocale(event.value)
+    })
+  }, [locale, pendingLocale])
+
+  useEffect(() => {
     if (pendingLocale === null) return
     const timer = setTimeout(() => {
+      skipConfigEcho.current = true
       setIdeLocale(pendingLocale)
       saveLocale(pendingLocale)
       setLocaleState(pendingLocale)
       setPendingLocale(null)
+      queueMicrotask(() => {
+        skipConfigEcho.current = false
+      })
     }, LANGUAGE_SWITCH_DELAY_MS)
     return () => clearTimeout(timer)
   }, [pendingLocale])

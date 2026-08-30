@@ -1,5 +1,9 @@
 import type { ComponentType, ReactNode } from 'react'
-import type { ConfigurationChangeEvent } from './configuration'
+import type {
+  ConfigurationChangeEvent,
+  ConfigurationInspectResult,
+  ConfigurationTarget,
+} from './configuration'
 import type { Disposable } from './disposable'
 import type { FileDecorationProvider } from './file-decoration'
 import type { LspService } from './lsp'
@@ -457,7 +461,8 @@ export interface AiService {
 
 export interface ConfigurationService {
   get<T = unknown>(key: string): T
-  update(key: string, value: unknown): Promise<void>
+  update(key: string, value: unknown, target?: ConfigurationTarget): Promise<void>
+  inspect(key: string): ConfigurationInspectResult
   onDidChangeConfiguration(listener: (event: ConfigurationChangeEvent) => void): Disposable
 }
 

@@ -1,74 +1,46 @@
 import type { ThemeName } from '@4d/ui'
 import { defaultTheme } from '@4d/ui'
 import type { IdeLocale } from '../i18n/messages'
-
-const THEME_KEY = '4d-ide:theme'
-const THEME_NAME_KEY = '4d-ide:themeName'
-const LOCALE_KEY = '4d-ide:locale'
+import { configurationStore } from '../services/configuration-store'
 
 export type IdeThemeMode = 'light' | 'dark'
 
 export function getStoredThemeMode(): IdeThemeMode {
-  try {
-    const stored = localStorage.getItem(THEME_KEY)
-    if (stored === 'light' || stored === 'dark') return stored
-  } catch {
-    /* private browsing */
-  }
-  return 'light'
+  const value = configurationStore.get<unknown>('workbench.themeMode')
+  return value === 'dark' ? 'dark' : 'light'
 }
 
 export function saveThemeMode(theme: IdeThemeMode): void {
-  try {
-    localStorage.setItem(THEME_KEY, theme)
-  } catch {
-    /* ignore */
-  }
+  void configurationStore.update('workbench.themeMode', theme, 'user')
 }
 
 export function getStoredThemeName(): ThemeName {
-  try {
-    const stored = localStorage.getItem(THEME_NAME_KEY)
-    if (stored) return stored as ThemeName
-  } catch {
-    /* ignore */
-  }
+  const value = configurationStore.get<unknown>('workbench.colorTheme')
+  if (typeof value === 'string' && value.length > 0) return value as ThemeName
   return defaultTheme
 }
 
 export function saveThemeName(themeName: ThemeName): void {
-  try {
-    localStorage.setItem(THEME_NAME_KEY, themeName)
-  } catch {
-    /* ignore */
-  }
+  void configurationStore.update('workbench.colorTheme', themeName, 'user')
 }
 
 export function getStoredLocale(): IdeLocale {
-  try {
-    const stored = localStorage.getItem(LOCALE_KEY)
-    if (
-      stored === 'en' ||
-      stored === 'fr' ||
-      stored === 'nl' ||
-      stored === 'de' ||
-      stored === 'es' ||
-      stored === 'it'
-    ) {
-      return stored
-    }
-  } catch {
-    /* ignore */
+  const value = configurationStore.get<unknown>('workbench.locale')
+  if (
+    value === 'en' ||
+    value === 'fr' ||
+    value === 'nl' ||
+    value === 'de' ||
+    value === 'es' ||
+    value === 'it'
+  ) {
+    return value
   }
   return 'en'
 }
 
 export function saveLocale(locale: IdeLocale): void {
-  try {
-    localStorage.setItem(LOCALE_KEY, locale)
-  } catch {
-    /* ignore */
-  }
+  void configurationStore.update('workbench.locale', locale, 'user')
 }
 
 const RECENT_PROJECTS_KEY = '4d-ide:recent-projects'

@@ -1,6 +1,6 @@
-# IDE Preferences
+# 4D Code Preferences
 
-Application settings UI for the 4D IDE (editor behavior, output verbosity, Extensions view).
+Application settings UI for 4D Code (editor behavior, output verbosity, Extensions view).
 
 ## Features
 

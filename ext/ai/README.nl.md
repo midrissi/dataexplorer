@@ -1,6 +1,6 @@
 # AI-assistent
 
-Zijbalkchat voor codegeneratie en patchesuggesties in de 4D-IDE.
+Zijbalkchat voor codegeneratie en patchesuggesties in 4D Code.
 
 ## Functies
 

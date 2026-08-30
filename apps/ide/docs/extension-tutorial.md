@@ -1,6 +1,6 @@
 # Extension development tutorial
 
-This guide walks through authoring a **user extension** for the 4D IDE: declare contributions, implement `activate`, iterate with an unpacked folder, then ship a `.4de` package.
+This guide walks through authoring a **user extension** for 4D Code: declare contributions, implement `activate`, iterate with an unpacked folder, then ship a `.4de` package.
 
 For API details, see [Extension API reference](./extension-api.md).
 
@@ -23,7 +23,7 @@ Next:
 ```bash
 cd ext/my-ext
 bun run build
-# IDE → Extensions → Load unpacked folder… → ext/my-ext
+# 4D Code → Extensions → Load unpacked folder… → ext/my-ext
 ```
 
 See also [`@4d/ide-extension-pack` README](../../../packages/ide-extension-pack/README.md).
@@ -34,7 +34,7 @@ See also [`@4d/ide-extension-pack` README](../../../packages/ide-extension-pack/
 | --- | --- |
 | **Manifest** | `ExtensionManifest` — id, display name, environments, `contributes`, optional `messages` |
 | **Activate** | `activate(ctx: ExtensionContext)` — register editors, views, commands, providers |
-| **Built-in** | Linked into the IDE via `apps/ide/src/lib/extension-loader.ts` (e.g. Explorer, Git) |
+| **Built-in** | Linked into 4D Code via `apps/ide/src/lib/extension-loader.ts` (e.g. Explorer, Git) |
 | **User / packed** | Installed `.4de` or **Load unpacked folder…**; runtime is a CommonJS bundle evaluated by the host |
 | **Peers** | Modules the host injects into packed code: `react`, `@4d/ide-extension-api`, `@4d/ide-host`, `@4d/ui`, `lucide-react` |
 
@@ -43,7 +43,7 @@ Built-ins and user extensions share the same contract. Daylane (`ext/daylane`) i
 ## Prerequisites
 
 - Monorepo tooling: **Bun**
-- Desktop IDE for unpacked load and native FS (`bun run tauri:dev` from `apps/ide`)
+- Desktop 4D Code for unpacked load and native FS (`bun run tauri:dev` from `apps/ide`)
 - Familiarity with React + TypeScript
 
 ## Recommended folder layout
@@ -320,7 +320,7 @@ export function MySidebarView({ project }: ViewPaneProps) {
 
 ## Step 4 — Develop unpacked (fast loop)
 
-Unpacked load requires the **desktop** IDE.
+Unpacked load requires the **desktop** 4D Code.
 
 1. Build once so `dist/extension.js` exists:
 
@@ -330,7 +330,7 @@ Unpacked load requires the **desktop** IDE.
    # or: bun run pack
    ```
 
-2. In the IDE: **Extensions** → **Load unpacked folder…** → select the extension root (the folder that contains `package.json` / `src`).
+2. In 4D Code: **Extensions** → **Load unpacked folder…** → select the extension root (the folder that contains `package.json` / `src`).
 
 3. Look for the **Dev** badge. The host watches `dist/` and reloads when you rebuild.
 
@@ -355,7 +355,7 @@ What `4dext pack` does:
 1. Bundles `src/runtime.tsx` → `dist/extension.js` (peers left external).
 2. Loads the manifest from `src/manifest.ts` (or `4dext.json`).
 3. Collects README / CHANGELOG / `dist/*` into `files`.
-4. Writes a **gzip** envelope (`.4de`). Plain JSON is rejected by the IDE.
+4. Writes a **gzip** envelope (`.4de`). Plain JSON is rejected by 4D Code.
 
 Useful commands:
 
@@ -368,7 +368,7 @@ Useful commands:
 4dext inspect ./my-ext_0.1.0.4de   # print summary
 ```
 
-From the monorepo root / IDE app:
+From the monorepo root / 4D Code app:
 
 ```bash
 bun run --filter @4d/ide-daylane pack
@@ -391,7 +391,7 @@ Uninstall from the same Extensions UI (user packages only).
 | Registration | `loadBuiltInExtensions()` in `apps/ide` | Extension Manager install / load |
 | Entry | Direct ESM import of `activate` | Evaluate `main` CommonJS with host `require` map |
 | `@4d/ide-host` | Full package | **Curated peer** (`configurationStore`, `ConfigurationForm`, `useWorkbenchStore`, `useExtensionTranslation`, `useSyncedEditorViewState`, `translateExtensionMessage`, …) |
-| Hot reload | Vite HMR for IDE sources | Rebuild `dist/` (unpacked) or reinstall pack |
+| Hot reload | Vite HMR for 4D Code sources | Rebuild `dist/` (unpacked) or reinstall pack |
 
 If a packed extension imports a host symbol that is **not** on the peer map, activation crashes (`undefined is not a function`). Prefer `@4d/ide-extension-api` for core services; only use documented peer exports from `@4d/ide-host`.
 

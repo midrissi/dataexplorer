@@ -79,7 +79,7 @@ async function removeNativeCloseWindowItems(
 
 /**
  * Rebind ⌘/Ctrl+W to close the active editor tab (VS Code-style).
- * Native Close Window moves to ⌘/Ctrl+Shift+W so the IDE is not closed by accident.
+ * Native Close Window moves to ⌘/Ctrl+Shift+W so 4D Code is not closed by accident.
  */
 export async function setupIdeNativeMenu(labels: IdeNativeMenuLabels): Promise<void> {
   if (!isTauri) return

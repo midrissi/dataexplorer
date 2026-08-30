@@ -12,11 +12,11 @@ export const extensions: Record<string, string> = {
   'extensions.unpackedFolder': 'Folder',
   'extensions.unpackedHint':
     'Watching dist/ for changes. Rebuild with `4dext build` (or pack) when you edit sources.',
-  'extensions.unpackedDesktopOnly': 'Loading unpacked extensions requires the desktop IDE.',
+  'extensions.unpackedDesktopOnly': 'Loading unpacked extensions requires desktop 4D Code.',
   'extensions.unpackedMissingBuild':
     'Missing dist/extension.js. Build once in the folder, then load again.',
   'extensions.reloadTitle': 'Reload required',
-  'extensions.reloadRequired': 'Reload the IDE to apply extension changes.',
+  'extensions.reloadRequired': 'Reload 4D Code to apply extension changes.',
   'extensions.reloadNow': 'Reload',
   'extensions.empty': 'No extensions match your search.',
   'extensions.emptySearchTitle': 'No matches',
@@ -25,7 +25,7 @@ export const extensions: Record<string, string> = {
   'extensions.emptyFilter': 'No {filter} extensions right now. Switch to All to browse everything.',
   'extensions.emptyCatalogTitle': 'No extensions yet',
   'extensions.emptyCatalog':
-    'Install a .4de package or load an unpacked folder to add capabilities to the IDE.',
+    'Install a .4de package or load an unpacked folder to add capabilities to 4D Code.',
   'extensions.clearSearch': 'Clear search',
   'extensions.clearFilter': 'Show all',
   'extensions.selectHint': 'Select an extension to view details.',
@@ -39,7 +39,7 @@ export const extensions: Record<string, string> = {
   'extensions.noReadme': 'No README is available for this extension.',
   'extensions.surfaceCrashTitle': 'Extension “{id}” crashed',
   'extensions.surfaceCrashBody':
-    'This contribution failed while rendering. The rest of the IDE is unaffected.',
+    'This contribution failed while rendering. The rest of 4D Code is unaffected.',
   'extensions.surfaceCrashRetry': 'Try again',
   'extensions.activateFailed': 'Extension “{name}” failed to activate.',
   'extensions.builtin': 'Built-in',
@@ -81,7 +81,7 @@ export const extensions: Record<string, string> = {
   'extensions.browserOnly': 'Browser only',
   'extensions.unsupportedHost': 'Unavailable here',
   'extensions.unsupportedHostHint':
-    'This extension does not support the current IDE environment and cannot be enabled.',
+    'This extension does not support the current 4D Code environment and cannot be enabled.',
   'extensions.environments': 'Environments',
   'extensions.dependsOn': 'Depends on',
   'extensions.dependencyCycle': 'Extension “{id}” is in a dependency cycle and was not activated.',
@@ -89,5 +89,5 @@ export const extensions: Record<string, string> = {
     'Extension “{id}” was not activated because a required dependency is missing or disabled.',
   'extensions.disableDependentsTitle': 'Disable dependent extensions?',
   'extensions.disableDependentsDescription':
-    'Disabling “{name}” will also disable: {dependents}. Reload the IDE to apply.',
+    'Disabling “{name}” will also disable: {dependents}. Reload 4D Code to apply.',
 }

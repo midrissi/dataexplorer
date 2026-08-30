@@ -1,6 +1,6 @@
 # Assistente IA
 
-Chat laterale per generazione di codice e suggerimenti di patch nell’IDE 4D.
+Chat laterale per generazione di codice e suggerimenti di patch in 4D Code.
 
 ## Funzionalità
 

@@ -66,7 +66,11 @@ export {
 export { IdeNativeBridgeProvider, useNativeBridge } from './providers/native-bridge-context'
 export { IdeThemeProvider, useIdeTheme, useIdeThemeName } from './providers/theme-provider'
 export { configurationStore } from './services/configuration-store'
-export { createIdeServices, type IdeServices } from './services/create-ide-services'
+export {
+  createIdeServices,
+  type IdeServices,
+  whenConfigurationReady,
+} from './services/create-ide-services'
 export { reconcileOpenDocumentsWithDisk } from './services/document-disk-reconcile'
 export {
   activeEditorHasDocumentHistory,
@@ -163,6 +167,7 @@ export {
   type ResolvedMenuCommand,
 } from './services/menu-registry'
 export type { IdeHostOptions, NativeBridge, NativeFileDropEvent } from './services/native-bridge'
+export { openProjectSettingsJson, openUserSettingsJson } from './services/open-settings-json'
 export {
   formatLspPayload,
   getLspOutputChannel,
@@ -180,6 +185,7 @@ export {
   refreshUnpackedExtensionsFromDisk,
   startUnpackedExtensionWatcher,
 } from './services/unpacked-extension-watcher'
+export { AppearanceSettings } from './workbench/appearance-settings'
 export { BinaryFileNotice } from './workbench/binary-file-notice'
 export { CommandPalette } from './workbench/command-palette'
 export { ConfigurationForm } from './workbench/configuration-form'

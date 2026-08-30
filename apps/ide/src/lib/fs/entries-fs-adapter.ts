@@ -6,6 +6,7 @@
  * Mutations (write/mkdir/remove/rename/copy) update the in-memory tree + IDB.
  */
 
+import { isBinaryPreviewPath } from '@4d/ide-project'
 import {
   buildTreeFromSerializedFiles,
   flattenTreeToFiles,
@@ -220,7 +221,12 @@ export function createEntriesFsAdapter(): FsAdapter {
       if (node?.kind !== 'file') {
         throw new Error(`File not found: ${path}`)
       }
-      const bytes = await readFileNodeBytes(node)
+      const bytes = await readFileNodeBytes(node, {
+        // Size-only probes (`maxBytes: 0`) must not fail for text snapshots —
+        // document open uses getFileSize on every file.
+        requireOriginalBinary:
+          isBinaryPreviewPath(path) && (options?.maxBytes == null || options.maxBytes > 0),
+      })
       const totalSize = bytes.byteLength
       if (options?.maxBytes != null && options.maxBytes < totalSize) {
         return { bytes: bytes.subarray(0, options.maxBytes), totalSize }

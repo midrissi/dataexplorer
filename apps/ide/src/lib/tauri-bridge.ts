@@ -58,6 +58,7 @@ export function createTauriBridge(): NativeBridge & {
   }
 
   return {
+    getHomeDir: () => invoke<string | null>('get_home_dir'),
     pickProjectFile: () => fs.pickProjectFile(),
     pickDirectory: () => invoke<string | null>('pick_directory'),
     pickTool4dFile: () => invoke<string | null>('pick_tool4d_file'),
@@ -267,6 +268,7 @@ function createWebFallbackBridge(fs: FsAdapter): NativeBridge & {
   aiChat: (messages: unknown[]) => Promise<string>
 } {
   return {
+    getHomeDir: async () => null,
     pickProjectFile: () => fs.pickProjectFile(),
     pickDirectory: async () => null,
     pickTool4dFile: async () => null,
@@ -304,7 +306,7 @@ function createWebFallbackBridge(fs: FsAdapter): NativeBridge & {
       window.open(url, '_blank', 'noopener,noreferrer')
     },
     revealInFileManager: async () => {
-      throw new Error('Reveal in file manager requires the desktop IDE')
+      throw new Error('Reveal in file manager requires desktop 4D Code')
     },
     exists: (path) => fs.exists(path),
     listDir: (path) => fs.listDir(path),
@@ -314,7 +316,7 @@ function createWebFallbackBridge(fs: FsAdapter): NativeBridge & {
     copy: (from, to) => fs.copy(from, to),
     watch: () => () => {},
     prepareUnpackedExtension: async () => {
-      throw new Error('Loading unpacked extensions requires the desktop IDE')
+      throw new Error('Loading unpacked extensions requires desktop 4D Code')
     },
     discoverTool4d: async () => ({ path: null }),
     lspStart: async () => ({ sessionId: 'web-mock', port: 0 }),
@@ -328,7 +330,7 @@ function createWebFallbackBridge(fs: FsAdapter): NativeBridge & {
     dapSend: async () => {},
     dapSubscribe: () => () => {},
     runProcess: async () => {
-      throw new Error('Running git requires the desktop IDE')
+      throw new Error('Running git requires desktop 4D Code')
     },
     aiChat: async (messages) => {
       const last = (messages as Array<{ content?: string }>).at(-1)?.content ?? ''

@@ -121,4 +121,62 @@ describe('editor-registry', () => {
     })
     expect(resolved?.editorId).toBe('workbench.text')
   })
+
+  test('resolveEditor opens .4dcode/settings.json with settings editor', () => {
+    const withSettings = [
+      {
+        id: 'workbench',
+        displayName: 'Workbench',
+        contributes: {
+          editors: [
+            {
+              id: 'workbench.settings',
+              label: 'Settings Editor',
+              filenamePatterns: ['**/.4dcode/settings.json'],
+              priority: 2000,
+            },
+            {
+              id: 'workbench.hex',
+              label: 'Hex Editor',
+              filenamePatterns: ['**/*'],
+              priority: -1100,
+            },
+            {
+              id: 'workbench.text',
+              label: 'Text Editor',
+              filenamePatterns: ['**/*'],
+              priority: -1000,
+            },
+          ],
+        },
+      },
+    ]
+    const editors = new Map<string, unknown>([
+      ['workbench.settings', 'settings'],
+      ['workbench.hex', 'hex'],
+      ['workbench.text', 'text'],
+    ])
+    const resolved = resolveEditor({
+      path: '/project/.4dcode/settings.json',
+      languageId: 'json',
+      projectDir: '/project',
+      manifests: withSettings,
+      editors: editors as never,
+    })
+    expect(resolved?.editorId).toBe('workbench.settings')
+
+    const listed = listEditorsForFile({
+      path: '/project/.4dcode/settings.json',
+      languageId: 'json',
+      projectDir: '/project',
+      manifests: withSettings,
+      registeredEditorIds: ['workbench.settings', 'workbench.hex', 'workbench.text'],
+      ignoreLanguage: true,
+    })
+    expect(listed.map((entry) => entry.editorId)).toEqual([
+      'workbench.settings',
+      'workbench.text',
+      'workbench.hex',
+    ])
+  })
 })

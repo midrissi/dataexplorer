@@ -35,6 +35,16 @@ export const contributes: ExtensionManifest = {
     commands: [
       { id: '4d.preferences.open', title: 'commands.open', category: 'commands.category' },
       {
+        id: '4d.preferences.openUserSettingsJson',
+        title: 'commands.openUserSettingsJson',
+        category: 'commands.category',
+      },
+      {
+        id: '4d.preferences.openProjectSettingsJson',
+        title: 'commands.openProjectSettingsJson',
+        category: 'commands.category',
+      },
+      {
         id: '4d.extensions.open',
         title: 'commands.showExtensions',
         category: 'commands.extensionsCategory',
@@ -72,7 +82,7 @@ export const contributes: ExtensionManifest = {
         reopenLastProject: {
           type: 'boolean',
           default: true,
-          description: 'Reopen the last project when the IDE starts',
+          description: 'Reopen the last project when 4D Code starts',
           order: 2,
         },
         closeTabWhenFileRemoved: {

@@ -14,11 +14,11 @@ export const extensions: Record<string, string> = {
   'extensions.unpackedHint':
     'Monitoraggio di dist/ — ricostruisci con `4dext build` (o pack) dopo le modifiche alle sorgenti.',
   'extensions.unpackedDesktopOnly':
-    'Il caricamento di estensioni non pacchettizzate richiede l’IDE desktop.',
+    'Il caricamento di estensioni non pacchettizzate richiede 4D Code desktop.',
   'extensions.unpackedMissingBuild':
     'Manca dist/extension.js. Compila una volta la cartella, poi ricarica.',
   'extensions.reloadTitle': 'Ricarica richiesta',
-  'extensions.reloadRequired': 'Ricarica l’IDE per applicare le modifiche alle estensioni.',
+  'extensions.reloadRequired': 'Ricarica 4D Code per applicare le modifiche alle estensioni.',
   'extensions.reloadNow': 'Ricarica',
   'extensions.empty': 'Nessuna estensione corrisponde alla ricerca.',
   'extensions.emptySearchTitle': 'Nessun risultato',
@@ -29,7 +29,7 @@ export const extensions: Record<string, string> = {
     'Nessuna estensione {filter} al momento. Passa a Tutte per vedere tutto.',
   'extensions.emptyCatalogTitle': 'Nessuna estensione',
   'extensions.emptyCatalog':
-    'Installa un pacchetto .4de o carica una cartella non pacchettizzata per aggiungere funzionalità all’IDE.',
+    'Installa un pacchetto .4de o carica una cartella non pacchettizzata per aggiungere funzionalità a 4D Code.',
   'extensions.clearSearch': 'Cancella ricerca',
   'extensions.clearFilter': 'Mostra tutte',
   'extensions.selectHint': 'Seleziona un’estensione per vedere i dettagli.',
@@ -43,7 +43,7 @@ export const extensions: Record<string, string> = {
   'extensions.noReadme': 'Nessun README disponibile per questa estensione.',
   'extensions.surfaceCrashTitle': 'L’estensione «{id}» si è bloccata',
   'extensions.surfaceCrashBody':
-    'Questo contributo non è riuscito durante il rendering. Il resto dell’IDE non è influenzato.',
+    'Questo contributo non è riuscito durante il rendering. Il resto di 4D Code non è influenzato.',
   'extensions.surfaceCrashRetry': 'Riprova',
   'extensions.activateFailed': 'L’estensione «{name}» non è riuscita ad attivarsi.',
   'extensions.builtin': 'Integrata',
@@ -86,7 +86,7 @@ export const extensions: Record<string, string> = {
   'extensions.browserOnly': 'Solo browser',
   'extensions.unsupportedHost': 'Non disponibile qui',
   'extensions.unsupportedHostHint':
-    'Questa estensione non supporta l’ambiente IDE attuale e non può essere attivata.',
+    'Questa estensione non supporta l’ambiente 4D Code attuale e non può essere attivata.',
   'extensions.environments': 'Ambienti',
   'extensions.dependsOn': 'Dipende da',
   'extensions.dependencyCycle':
@@ -95,5 +95,5 @@ export const extensions: Record<string, string> = {
     'L’estensione «{id}» non è stata attivata perché manca o è disabilitata una dipendenza richiesta.',
   'extensions.disableDependentsTitle': 'Disabilitare le estensioni dipendenti?',
   'extensions.disableDependentsDescription':
-    'Disabilitare «{name}» disabiliterà anche: {dependents}. Ricarica l’IDE per applicare.',
+    'Disabilitare «{name}» disabiliterà anche: {dependents}. Ricarica 4D Code per applicare.',
 }

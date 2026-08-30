@@ -265,7 +265,7 @@ ${description}
 bunx 4dext build .
 \`\`\`
 
-Then in the IDE: **Extensions → Load unpacked folder…** → this directory.
+Then in 4D Code: **Extensions → Load unpacked folder…** → this directory.
 
 ## Pack
 
@@ -527,7 +527,7 @@ export async function initExtension(
   options: ExtensionInitOptions = {}
 ): Promise<ExtensionInitResult> {
   console.log('')
-  console.log('🧩  4dext init — scaffold a 4D IDE extension')
+  console.log('🧩  4dext init — scaffold a 4D Code extension')
   console.log('')
 
   const forceYes = options.yes === true
@@ -593,7 +593,7 @@ export async function initExtension(
     const description = await prompter.prompt(
       'description',
       '📝 Description',
-      `${displayName} extension for the 4D IDE`
+      `${displayName} extension for 4D Code`
     )
     const publisher = await prompter.prompt('publisher', '👤 Publisher', 'Local')
     const defaultPkg = monorepoPackageName(id, detectMonorepoRoot(cwd) != null)

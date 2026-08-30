@@ -59,7 +59,7 @@ export function IdeApp() {
     async (path: string) => {
       const services = servicesRef.current
       if (!services) {
-        throw new Error('IDE services are not ready yet')
+        throw new Error('4D Code services are not ready yet')
       }
       const store = useWorkbenchStore.getState()
       if (!store.isRestoringSession) {

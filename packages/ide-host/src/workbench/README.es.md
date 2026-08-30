@@ -1,6 +1,6 @@
 # Workbench
 
-Núcleo del IDE proporcionado por `@4d/ide-host`.
+Núcleo de 4D Code proporcionado por `@4d/ide-host`.
 
 ## Características
 

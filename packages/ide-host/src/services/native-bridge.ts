@@ -16,6 +16,11 @@ export type NativeFileDropEvent =
   | { type: 'leave' }
 
 export interface NativeBridge {
+  /**
+   * Desktop: absolute path to the user home directory.
+   * Browser / unsupported: null (settings fall back to localStorage).
+   */
+  getHomeDir?(): Promise<string | null>
   pickProjectFile(): Promise<string | null>
   /** Open a folder picker (desktop). Used for unpacked extension development. */
   pickDirectory(): Promise<string | null>

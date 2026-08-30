@@ -1,6 +1,6 @@
 # Workbench
 
-Coque principale de l’IDE fournie par `@4d/ide-host`.
+Coque principale de 4D Code fournie par `@4d/ide-host`.
 
 ## Fonctionnalités
 

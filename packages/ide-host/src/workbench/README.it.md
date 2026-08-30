@@ -1,6 +1,6 @@
 # Workbench
 
-Shell principale dell’IDE fornita da `@4d/ide-host`.
+Shell principale di 4D Code fornita da `@4d/ide-host`.
 
 ## Funzionalità
 

@@ -19,7 +19,7 @@ describe('ide i18n', () => {
     expect(t('extensions.chip.editors', { count: '1' })).toBe('1 editor')
     expect(t('workbench.gitHistory')).toBe('Git-geschiedenis')
     expect(t('palette.triggerPlaceholder')).toBe('Zoeken (⌘P of ⌘K)')
-    expect(t('app.title')).toBe('4D IDE')
+    expect(t('app.title')).toBe('4D Code')
     expect(t('explorer.deleteConfirmTitle')).toBe('Verwijderen')
     setIdeLocale('es')
     expect(t('explorer.open')).toBe('Abrir')

@@ -41,7 +41,7 @@ export const workbench: Record<string, string> = {
   'workbench.togglePanel': 'Bereich ein-/ausblenden',
   'workbench.closePanel': 'Bereich schließen',
   'workbench.toggleTheme': 'Hell-/Dunkelmodus umschalten',
-  'workbench.reload': 'IDE neu laden',
+  'workbench.reload': '4D Code neu laden',
   'workbench.previousTab': 'Vorheriger Tab',
   'workbench.nextTab': 'Nächster Tab',
   'workbench.navigateBack': 'Zurück',

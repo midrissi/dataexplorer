@@ -7,7 +7,7 @@ import {
   translateExtensionMessage,
 } from '../services/extension-i18n'
 
-/** Translate an extension catalog key and re-render when the IDE locale changes. */
+/** Translate an extension catalog key and re-render when the 4D Code locale changes. */
 export function useExtensionTranslation(extensionId: string) {
   const { locale } = useIdeTranslation()
   return useCallback(

@@ -7,8 +7,8 @@ export const nl: Record<string, string> = {
   'palette.branchesRemote': 'Remotes',
   'palette.branchCurrent': 'Huidig',
   'ui.starting': 'Git wordt gestart…',
-  'ui.startingHint': 'Als dit aanhoudt, herlaad de IDE om de Git-extensie opnieuw te activeren.',
-  'ui.reload': 'IDE herladen',
+  'ui.startingHint': 'Als dit aanhoudt, herlaad 4D Code om de Git-extensie opnieuw te activeren.',
+  'ui.reload': '4D Code herladen',
   'ui.commit': 'Commit',
   'ui.amend': 'Aanpassen',
   'ui.amendTitle': 'Laatste commit aanpassen',
@@ -142,6 +142,7 @@ export const nl: Record<string, string> = {
   'config.confirmForcePush.description': 'Bevestigen voor force-with-lease push.',
   'config.outputVerbosity.description':
     'Hoeveel Git CLI-activiteit naar het Uitvoer-paneel wordt geschreven. Uitgebreid logt elke opdracht met uitklapbare stdout/stderr.',
+  'config.scmViewAsTree': 'SCM als boom weergeven',
   'config.scmViewAsTree.description':
     'Toon Source Control-wijzigingen als mappenboom in plaats van een platte lijst.',
   'config.blameEditorDecoration.description':

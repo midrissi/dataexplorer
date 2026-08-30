@@ -295,7 +295,7 @@ export function StructureEditorPane({
             <DialogTitle>Delete permanently?</DialogTitle>
             <DialogDescription>
               {pendingDelete
-                ? `“${displayTableName(pendingDelete)}” will be removed from the catalog. This cannot be undone from the IDE (save to apply).`
+                ? `“${displayTableName(pendingDelete)}” will be removed from the catalog. This cannot be undone from 4D Code (save to apply).`
                 : null}
             </DialogDescription>
           </DialogHeader>
@@ -332,8 +332,8 @@ export function StructureEditorPane({
             <DialogTitle>Empty trash?</DialogTitle>
             <DialogDescription>
               {trashedTables.length === 1
-                ? `Permanently delete “${displayTableName(trashedTables[0])}”? This cannot be undone from the IDE (save to apply).`
-                : `Permanently delete ${trashedTables.length} tables from trash? This cannot be undone from the IDE (save to apply).`}
+                ? `Permanently delete “${displayTableName(trashedTables[0])}”? This cannot be undone from 4D Code (save to apply).`
+                : `Permanently delete ${trashedTables.length} tables from trash? This cannot be undone from 4D Code (save to apply).`}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

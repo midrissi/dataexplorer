@@ -244,7 +244,7 @@ export type PrepareExtensionDirOptions = {
 
 /**
  * Resolve + optionally build an authoring folder into an installable `ExtensionManifest`.
- * Used by `4dext pack`, `4dext prepare`, and the IDE “Load unpacked folder” flow.
+ * Used by `4dext pack`, `4dext prepare`, and 4D Code “Load unpacked folder” flow.
  */
 export async function prepareExtensionDir(
   dir: string,

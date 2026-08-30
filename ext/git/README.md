@@ -1,8 +1,8 @@
 # Git (Source Control)
 
-Builtin IDE extension for Git: changes, staging, commit, branches, remotes, history graph, stash, cherry-pick, and blame.
+Builtin 4D Code extension for Git: changes, staging, commit, branches, remotes, history graph, stash, cherry-pick, and blame.
 
-Requires the desktop IDE (`git` on PATH or configured via settings).
+Requires desktop 4D Code (`git` on PATH or configured via settings).
 
 ```bash
 bun run pack

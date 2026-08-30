@@ -1,6 +1,6 @@
-# IDE-voorkeuren
+# 4D Code-voorkeuren
 
-Toepassingsinstellingen voor de 4D-IDE (editorgedrag, uitvoeruitgebreidheid, Extensies-weergave).
+Toepassingsinstellingen voor 4D Code (editorgedrag, uitvoeruitgebreidheid, Extensies-weergave).
 
 ## Functies
 

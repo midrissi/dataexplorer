@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.3.2",
   "type": "module",
-  "description": "Daylane — daily kanban showcase extension. Pack with bun run pack, install the .4de in the IDE",
+  "description": "Daylane — daily kanban showcase extension. Pack with bun run pack, install the .4de in 4D Code",
   "scripts": {
     "lint": "biome lint ./src",
     "typecheck": "tsc --noEmit",
