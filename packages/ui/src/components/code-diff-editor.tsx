@@ -27,6 +27,18 @@ export interface CodeDiffEditorProps {
 const DIFF_THEME_LIGHT = 'dataexplorer-vs-transparent'
 const DIFF_THEME_DARK = 'dataexplorer-vs-dark-transparent'
 
+function applyModelValues(
+  editor: CodeDiffEditorInstance | null,
+  original: string,
+  modified: string
+) {
+  if (!editor) return
+  const models = editor.getModel()
+  if (!models) return
+  if (models.original.getValue() !== original) models.original.setValue(original)
+  if (models.modified.getValue() !== modified) models.modified.setValue(modified)
+}
+
 /**
  * Side-by-side Monaco diff. Keeps the surface small — no toolbar chrome.
  */
@@ -47,6 +59,9 @@ export function CodeDiffEditor({
   const editorRef = useRef<CodeDiffEditorInstance | null>(null)
   const onMountRef = useRef(onMount)
   onMountRef.current = onMount
+
+  // Full add/delete: hideUnchangedRegions can collapse the entire view into a blank pane.
+  const collapseUnchanged = hideUnchangedRegions && original.length > 0 && modified.length > 0
 
   useEffect(() => {
     if (themeProp) {
@@ -70,7 +85,7 @@ export function CodeDiffEditor({
 
   useEffect(() => {
     editorRef.current?.updateOptions({
-      hideUnchangedRegions: hideUnchangedRegions
+      hideUnchangedRegions: collapseUnchanged
         ? {
             enabled: true,
             contextLineCount: 3,
@@ -79,7 +94,13 @@ export function CodeDiffEditor({
           }
         : { enabled: false },
     })
-  }, [hideUnchangedRegions])
+  }, [collapseUnchanged])
+
+  // keepCurrent*Model reuses path-keyed models; monaco-react skips the first prop→model
+  // sync after mount, so stale empty models stick unless we setValue ourselves.
+  useEffect(() => {
+    applyModelValues(editorRef.current, original, modified)
+  }, [original, modified])
 
   const options = useMemo(
     () => ({
@@ -93,7 +114,7 @@ export function CodeDiffEditor({
       lineNumbers: 'on' as const,
       wordWrap: 'off' as const,
       find: { addExtraSpaceOnTop: false },
-      hideUnchangedRegions: hideUnchangedRegions
+      hideUnchangedRegions: collapseUnchanged
         ? {
             enabled: true,
             contextLineCount: 3,
@@ -102,7 +123,7 @@ export function CodeDiffEditor({
           }
         : { enabled: false },
     }),
-    [readOnly, hideUnchangedRegions]
+    [readOnly, collapseUnchanged]
   )
 
   return (
@@ -146,6 +167,7 @@ export function CodeDiffEditor({
         }}
         onMount={(editor) => {
           editorRef.current = editor
+          applyModelValues(editor, original, modified)
           onMountRef.current?.(editor)
         }}
       />

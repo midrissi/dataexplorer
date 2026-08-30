@@ -60,7 +60,9 @@ export function ScmChangeSection({
             {count}
           </span>
         </button>
-        {actions ? <div className="shrink-0 pr-0.5">{actions}</div> : null}
+        {actions ? (
+          <div className="flex shrink-0 items-center gap-0.5 pr-0.5">{actions}</div>
+        ) : null}
       </div>
       {open ? <div className="mt-px ml-2 border-border/50 border-l pl-1">{children}</div> : null}
     </section>

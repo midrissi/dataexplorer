@@ -23,9 +23,11 @@ function commitFileKind(file: GitCommitFile): ScmStatusKind {
 
 export function HistoryDetailFileRow({
   file,
+  emphasized,
   onOpen,
 }: {
   file: GitCommitFile
+  emphasized?: boolean
   onOpen: () => void
 }) {
   const kind = commitFileKind(file)
@@ -37,7 +39,8 @@ export function HistoryDetailFileRow({
       type="button"
       className={cn(
         'group flex min-h-6 w-full items-center gap-1.5 rounded-sm px-1.5 py-0.5 text-left text-[11px]',
-        'outline-none transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring'
+        'outline-none transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring',
+        emphasized && 'bg-primary/8 ring-1 ring-primary/20 ring-inset'
       )}
       title={file.origPath ? `${file.origPath} → ${file.path}` : file.path}
       onClick={onOpen}

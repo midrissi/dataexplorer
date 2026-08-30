@@ -176,6 +176,18 @@ export const contributes: ExtensionManifest = {
           description: 'config.outputVerbosity.description',
           order: 40,
         },
+        scmViewAsTree: {
+          type: 'boolean',
+          default: false,
+          description: 'config.scmViewAsTree.description',
+          order: 50,
+        },
+        blameEditorDecoration: {
+          type: 'boolean',
+          default: false,
+          description: 'config.blameEditorDecoration.description',
+          order: 60,
+        },
       },
     },
   },

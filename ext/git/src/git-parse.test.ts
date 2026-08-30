@@ -28,6 +28,11 @@ describe('parsePorcelainV2', () => {
     expect(working.map((c) => c.path)).toEqual(['src/a.ts'])
     expect(untracked.map((c) => c.path)).toEqual(['untracked.txt'])
   })
+
+  it('normalizes untracked directory paths to files-friendly form', () => {
+    const parsed = parsePorcelainV2('? apps/base/Project/Notes/\n')
+    expect(parsed.changes[0]?.path).toBe('apps/base/Project/Notes')
+  })
 })
 
 describe('parseCommitLog', () => {

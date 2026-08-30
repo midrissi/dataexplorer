@@ -35,6 +35,8 @@ export function ScmChangeRow({
   selected,
   showActions,
   actionCount,
+  depth = 0,
+  hidePath = false,
   onSelect,
   onOpen,
   onStage,
@@ -48,6 +50,10 @@ export function ScmChangeRow({
   showActions: boolean
   /** How many paths stage/unstage/discard will affect (1 = single). */
   actionCount: number
+  /** Indentation level when rendering inside a tree. */
+  depth?: number
+  /** Tree mode: show basename only (path is implied by ancestors). */
+  hidePath?: boolean
   onSelect: (mods: ScmSelectModifiers) => void
   onOpen: () => void
   onStage: () => void
@@ -92,11 +98,12 @@ export function ScmChangeRow({
     // biome-ignore lint/a11y/useKeyWithClickEvents: keyboard selection via filename button / list ⌘A
     <div
       className={cn(
-        'group relative flex min-h-6 items-center gap-1 rounded-sm px-1 py-0.5',
+        'group relative flex min-h-6 items-center gap-1 rounded-sm py-0.5 pr-1',
         'transition-colors focus-within:bg-muted/70 hover:bg-muted/70',
         selected && 'bg-primary/10 focus-within:bg-primary/15 hover:bg-primary/15',
         actionsVisible && !selected && 'bg-muted/70'
       )}
+      style={depth > 0 ? { paddingLeft: `${4 + depth * 12}px` } : { paddingLeft: '4px' }}
       data-selected={selected || undefined}
       onClick={(event) => {
         if ((event.target as HTMLElement).closest('button')) return
@@ -145,7 +152,9 @@ export function ScmChangeRow({
         title={`${change.path} — ${label}`}
       >
         <span className="font-medium text-foreground">{name}</span>
-        {dir ? <span className="ml-1 text-[10px] text-muted-foreground">{dir}</span> : null}
+        {!hidePath && dir ? (
+          <span className="ml-1 text-[10px] text-muted-foreground">{dir}</span>
+        ) : null}
       </button>
 
       <div

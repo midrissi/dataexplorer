@@ -1,4 +1,5 @@
-import { cn } from '@4d/ui'
+import { Button, cn } from '@4d/ui'
+import { FileDiff } from 'lucide-react'
 import type { GitCommitEntry } from './git-types'
 import { formatCommitWhen, type HistoryGraphLayout } from './history-graph'
 import { useGitT } from './use-git-t'
@@ -32,11 +33,14 @@ export function HistoryCommitRow({
   selected,
   layout,
   onSelect,
+  onOpen,
 }: {
   commit: GitCommitEntry
   selected: boolean
   layout: HistoryGraphLayout
   onSelect: () => void
+  /** Open this commit’s file diff (File Changes). */
+  onOpen?: () => void
 }) {
   const t = useGitT()
   const row = layout.rowsByHash.get(commit.hash)
@@ -52,121 +56,157 @@ export function HistoryCommitRow({
   const color = laneColor(lane)
 
   return (
-    <button
-      type="button"
+    <div
       id={`git-commit-${commit.hash}`}
       data-commit-hash={commit.hash}
       role="option"
       aria-selected={selected}
       tabIndex={-1}
       className={cn(
-        'group flex w-full min-w-0 items-center gap-1.5 border-border/40 border-b px-1.5 text-left',
-        'outline-none transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
-        selected && 'bg-primary/10 hover:bg-primary/15'
+        'group flex w-full min-w-0 items-center gap-0.5 border-border/40 border-b pr-1',
+        selected && 'bg-primary/10'
       )}
-      onClick={onSelect}
     >
-      <svg
-        className="shrink-0 overflow-visible"
-        width={graphWidth}
-        height={ROW_H}
-        viewBox={`0 0 ${graphWidth} ${ROW_H}`}
-        role="presentation"
-        focusable="false"
-        aria-hidden
+      <button
+        type="button"
+        tabIndex={-1}
+        className={cn(
+          'flex min-w-0 flex-1 items-center gap-1.5 px-1.5 text-left',
+          'outline-none transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+          selected && 'hover:bg-primary/15'
+        )}
+        onClick={onSelect}
+        onDoubleClick={() => onOpen?.()}
       >
-        {throughLanes.map((throughLane) => (
-          <line
-            key={`through-${commit.hash}-${throughLane}`}
-            x1={cx(throughLane)}
-            y1={0}
-            x2={cx(throughLane)}
-            y2={ROW_H}
-            stroke={laneColor(throughLane)}
-            strokeWidth={1.5}
-            // Side through-lanes stay dashed (pass-by, e.g. orange at edf34bd);
-            // main-lane through-lines stay solid so the trunk reads continuous.
-            strokeDasharray={throughLane === 0 ? undefined : '2.5 2'}
-          />
-        ))}
+        <svg
+          className="shrink-0 overflow-visible"
+          width={graphWidth}
+          height={ROW_H}
+          viewBox={`0 0 ${graphWidth} ${ROW_H}`}
+          role="presentation"
+          focusable="false"
+          aria-hidden
+        >
+          {throughLanes.map((throughLane) => (
+            <line
+              key={`through-${commit.hash}-${throughLane}`}
+              x1={cx(throughLane)}
+              y1={0}
+              x2={cx(throughLane)}
+              y2={ROW_H}
+              stroke={laneColor(throughLane)}
+              strokeWidth={1.5}
+              // Side through-lanes stay dashed (pass-by, e.g. orange at edf34bd);
+              // main-lane through-lines stay solid so the trunk reads continuous.
+              strokeDasharray={throughLane === 0 ? undefined : '2.5 2'}
+            />
+          ))}
 
-        {/* Continuous vertical on this commit’s lane when it continues on the same lane. */}
-        {hasIncoming && sameLaneParent ? (
-          <line x1={cx(lane)} y1={0} x2={cx(lane)} y2={ROW_H} stroke={color} strokeWidth={1.5} />
-        ) : (
-          <>
-            {hasIncoming ? (
-              <line x1={cx(lane)} y1={0} x2={cx(lane)} y2={midY} stroke={color} strokeWidth={1.5} />
-            ) : null}
-            {sameLaneParent ? (
-              <line
-                x1={cx(lane)}
-                y1={midY}
-                x2={cx(lane)}
-                y2={ROW_H}
+          {/* Continuous vertical on this commit’s lane when it continues on the same lane. */}
+          {hasIncoming && sameLaneParent ? (
+            <line x1={cx(lane)} y1={0} x2={cx(lane)} y2={ROW_H} stroke={color} strokeWidth={1.5} />
+          ) : (
+            <>
+              {hasIncoming ? (
+                <line
+                  x1={cx(lane)}
+                  y1={0}
+                  x2={cx(lane)}
+                  y2={midY}
+                  stroke={color}
+                  strokeWidth={1.5}
+                />
+              ) : null}
+              {sameLaneParent ? (
+                <line
+                  x1={cx(lane)}
+                  y1={midY}
+                  x2={cx(lane)}
+                  y2={ROW_H}
+                  stroke={color}
+                  strokeWidth={1.5}
+                />
+              ) : null}
+            </>
+          )}
+
+          {parentLanes.map((parentLane) => {
+            if (parentLane === lane) return null
+            const x0 = cx(lane)
+            const x1 = cx(parentLane)
+            // Downward elbow: works for fork (→) and rejoin (←)
+            return (
+              <path
+                key={`link-${commit.hash}-${parentLane}`}
+                d={`M ${x0} ${midY} C ${x0} ${ROW_H}, ${x1} ${midY}, ${x1} ${ROW_H}`}
+                fill="none"
+                stroke={linkColor(lane, parentLane)}
+                strokeWidth={1.5}
+              />
+            )
+          })}
+
+          {isMerge ? (
+            <>
+              <circle
+                cx={cx(lane)}
+                cy={midY}
+                r={MERGE_R}
+                fill="var(--background)"
                 stroke={color}
                 strokeWidth={1.5}
               />
-            ) : null}
-          </>
-        )}
-
-        {parentLanes.map((parentLane) => {
-          if (parentLane === lane) return null
-          const x0 = cx(lane)
-          const x1 = cx(parentLane)
-          // Downward elbow: works for fork (→) and rejoin (←)
-          return (
-            <path
-              key={`link-${commit.hash}-${parentLane}`}
-              d={`M ${x0} ${midY} C ${x0} ${ROW_H}, ${x1} ${midY}, ${x1} ${ROW_H}`}
-              fill="none"
-              stroke={linkColor(lane, parentLane)}
-              strokeWidth={1.5}
-            />
-          )
-        })}
-
-        {isMerge ? (
-          <>
+              <circle cx={cx(lane)} cy={midY} r={NODE_R - 0.5} fill={color} />
+            </>
+          ) : (
             <circle
               cx={cx(lane)}
               cy={midY}
-              r={MERGE_R}
-              fill="var(--background)"
-              stroke={color}
-              strokeWidth={1.5}
+              r={NODE_R}
+              fill={color}
+              stroke="var(--background)"
+              strokeWidth={1.25}
             />
-            <circle cx={cx(lane)} cy={midY} r={NODE_R - 0.5} fill={color} />
-          </>
-        ) : (
-          <circle
-            cx={cx(lane)}
-            cy={midY}
-            r={NODE_R}
-            fill={color}
-            stroke="var(--background)"
-            strokeWidth={1.25}
-          />
-        )}
-      </svg>
+          )}
+        </svg>
 
-      <span className="w-12 shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
-        {commit.shortHash}
-      </span>
-
-      <span className="min-w-0 flex-1 truncate text-[11px] leading-snug">
-        <span className={cn(selected ? 'font-medium text-foreground' : 'text-foreground/90')}>
-          {commit.subject || '(no subject)'}
+        <span className="w-12 shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
+          {commit.shortHash}
         </span>
-      </span>
 
-      <span className="hidden max-w-[6.5rem] shrink-0 truncate text-[10px] text-muted-foreground md:inline">
-        {commit.author}
-      </span>
-      <span className="hidden w-[4.75rem] shrink-0 whitespace-nowrap text-right text-[10px] text-muted-foreground tabular-nums lg:inline">
-        {formatCommitWhen(commit.date, Date.now(), t)}
-      </span>
-    </button>
+        <span className="min-w-0 flex-1 truncate text-[11px] leading-snug">
+          <span className={cn(selected ? 'font-medium text-foreground' : 'text-foreground/90')}>
+            {commit.subject || '(no subject)'}
+          </span>
+        </span>
+
+        <span className="hidden max-w-[6.5rem] shrink-0 truncate text-[10px] text-muted-foreground md:inline">
+          {commit.author}
+        </span>
+        <span className="hidden w-[4.75rem] shrink-0 whitespace-nowrap text-right text-[10px] text-muted-foreground tabular-nums lg:inline">
+          {formatCommitWhen(commit.date, Date.now(), t)}
+        </span>
+      </button>
+
+      {onOpen ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className={cn(
+            'size-6 shrink-0 text-muted-foreground hover:text-foreground',
+            selected && 'text-foreground'
+          )}
+          title={t('ui.openChanges')}
+          aria-label={t('ui.openChanges')}
+          onClick={(event) => {
+            event.stopPropagation()
+            onOpen()
+          }}
+        >
+          <FileDiff className="size-3.5" aria-hidden />
+        </Button>
+      ) : null}
+    </div>
   )
 }

@@ -13,6 +13,8 @@ export function HistoryDetailPane({
   stats,
   scmLinks,
   busy,
+  focusPath,
+  onOpenChanges,
   onCheckout,
   onCherryPick,
   onRevert,
@@ -23,6 +25,9 @@ export function HistoryDetailPane({
   stats: GitCommitStats | null
   scmLinks: ScmCommitLink[]
   busy: boolean
+  /** When set (file history), prioritize this path and offer Open Changes. */
+  focusPath?: string
+  onOpenChanges?: () => void
   onCheckout: () => void
   onCherryPick: () => void
   onRevert: () => void
@@ -51,6 +56,14 @@ export function HistoryDetailPane({
     )
   }
 
+  const orderedFiles = focusPath
+    ? [...files].sort((a, b) => {
+        const aHit = a.path === focusPath || a.origPath === focusPath ? 0 : 1
+        const bHit = b.path === focusPath || b.origPath === focusPath ? 0 : 1
+        return aHit - bHit
+      })
+    : files
+
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
       <div className="max-h-[50%] min-h-0 shrink overflow-hidden">
@@ -64,6 +77,7 @@ export function HistoryDetailPane({
             />
             <HistoryDetailActions
               busy={busy}
+              onOpenChanges={onOpenChanges}
               onCheckout={onCheckout}
               onCherryPick={onCherryPick}
               onRevert={onRevert}
@@ -90,15 +104,18 @@ export function HistoryDetailPane({
 
         <ScrollArea className="min-h-0 flex-1">
           <div className="space-y-px px-1.5 py-1.5">
-            {files.length === 0 ? (
+            {orderedFiles.length === 0 ? (
               <p className="px-2 py-6 text-center text-[11px] text-muted-foreground">
-                No files in this commit
+                {t('ui.noCommitFiles')}
               </p>
             ) : (
-              files.map((file) => (
+              orderedFiles.map((file) => (
                 <HistoryDetailFileRow
                   key={`${file.statusLetter}:${file.path}`}
                   file={file}
+                  emphasized={
+                    Boolean(focusPath) && (file.path === focusPath || file.origPath === focusPath)
+                  }
                   onOpen={() => onOpenFile(file.path)}
                 />
               ))

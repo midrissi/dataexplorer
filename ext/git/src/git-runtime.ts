@@ -61,6 +61,10 @@ export function tryGetGitService(): GitService | null {
   return null
 }
 
+export function tryGetGitContext(): ExtensionContext | null {
+  return runtimeState().ctx
+}
+
 export function getGitService(): GitService {
   const service = tryGetGitService()
   if (!service) throw new Error('Git service not initialized')

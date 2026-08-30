@@ -1,16 +1,42 @@
 import type { ViewPaneProps } from '@4d/ide-extension-api'
-import { useWorkbenchStore } from '@4d/ide-host'
+import { configurationStore, useWorkbenchStore } from '@4d/ide-host'
 import { Alert, AlertDescription, Button, ScrollArea, useConfirm } from '@4d/ui'
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { reportGitError, tryGetGitService } from './git-runtime'
 import type { GitService } from './git-service'
-import type { GitStatusSnapshot } from './git-types'
+import type { GitChange, GitStatusSnapshot } from './git-types'
+import { EXT_ID } from './manifest'
 import { ScmBranchHeader, ScmCreateBranchRow } from './scm-branch-chrome'
-import { ScmChangeList } from './scm-change-list'
-import { ScmChangeSection, ScmSectionAction } from './scm-change-section'
+import { ScmChangeBlock, ScmSectionAction } from './scm-change-block'
+import { type ScmViewMode, scmListHasCollapsedFolders } from './scm-change-list'
 import { ScmCommitBox } from './scm-commit-box'
 import { ScmCleanState, ScmNoRepoState } from './scm-empty-state'
+import {
+  buildScmTree,
+  collectScmTreeDirPaths,
+  type ScmTreeExpandState,
+  scmGlobalTreeExpandState,
+} from './scm-tree'
+import { loadScmCollapsedDirs, saveScmCollapsedDirs } from './scm-view-state'
 import { useGitT } from './use-git-t'
+
+const VIEW_MODE_KEY = `${EXT_ID}.scmViewAsTree`
+const TREE_SECTIONS = ['conflicts', 'staged', 'working'] as const
+
+function readViewMode(): ScmViewMode {
+  return configurationStore.get<boolean>(VIEW_MODE_KEY) === true ? 'tree' : 'list'
+}
+
+function loadCollapsedMap(): Record<string, Set<string>> {
+  const map: Record<string, Set<string>> = {}
+  for (const id of TREE_SECTIONS) map[id] = loadScmCollapsedDirs(id)
+  return map
+}
+
+function sectionDirPaths(changes: readonly GitChange[]): string[] {
+  if (changes.length === 0) return []
+  return collectScmTreeDirPaths(buildScmTree(changes))
+}
 
 export function GitScmView(_props: ViewPaneProps) {
   const t = useGitT()
@@ -42,6 +68,9 @@ function GitScmViewBody({ service }: { service: GitService }) {
   const [busy, setBusy] = useState(false)
   const [branchName, setBranchName] = useState('')
   const [showBranchCreate, setShowBranchCreate] = useState(false)
+  const [showAllFiles, setShowAllFiles] = useState(false)
+  const [viewMode, setViewMode] = useState<ScmViewMode>(readViewMode)
+  const [collapsedBySection, setCollapsedBySection] = useState(loadCollapsedMap)
   const { confirm, ConfirmDialog } = useConfirm()
 
   useEffect(() => {
@@ -51,6 +80,17 @@ function GitScmViewBody({ service }: { service: GitService }) {
   useEffect(() => {
     void service.refresh()
   }, [service])
+
+  useEffect(() => {
+    return configurationStore.onDidChangeConfiguration((event) => {
+      if (event.key === VIEW_MODE_KEY) setViewMode(readViewMode())
+    })
+  }, [])
+
+  const setSectionCollapsed = useCallback((sectionId: string, next: Set<string>) => {
+    setCollapsedBySection((prev) => ({ ...prev, [sectionId]: next }))
+    saveScmCollapsedDirs(sectionId, next)
+  }, [])
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true)
@@ -82,10 +122,66 @@ function GitScmViewBody({ service }: { service: GitService }) {
     await run(() => service.discard(paths))
   }
 
+  const toggleViewMode = () => {
+    const next: ScmViewMode = viewMode === 'tree' ? 'list' : 'tree'
+    setViewMode(next)
+    void configurationStore.update(VIEW_MODE_KEY, next === 'tree')
+  }
+
   const workingChanges = useMemo(
     () => [...status.changes, ...status.untracked],
     [status.changes, status.untracked]
   )
+
+  const hasCollapsedFolders = useMemo(
+    () => viewMode === 'list' && scmListHasCollapsedFolders(workingChanges, showAllFiles),
+    [workingChanges, showAllFiles, viewMode]
+  )
+
+  const treeSections = useMemo(
+    () => [
+      {
+        id: 'conflicts' as const,
+        changes: status.conflicts,
+        dirPaths: sectionDirPaths(status.conflicts),
+      },
+      {
+        id: 'staged' as const,
+        changes: status.staged,
+        dirPaths: sectionDirPaths(status.staged),
+      },
+      {
+        id: 'working' as const,
+        changes: workingChanges,
+        dirPaths: sectionDirPaths(workingChanges),
+      },
+    ],
+    [status.conflicts, status.staged, workingChanges]
+  )
+
+  const treeExpandState: ScmTreeExpandState | null = useMemo(() => {
+    if (viewMode !== 'tree') return null
+    const sections = treeSections.map((section) => ({
+      dirPaths: section.dirPaths,
+      collapsedDirs: collapsedBySection[section.id] ?? new Set<string>(),
+    }))
+    const totalDirs = sections.reduce((sum, s) => sum + s.dirPaths.length, 0)
+    if (totalDirs === 0) return null
+    return scmGlobalTreeExpandState(sections)
+  }, [viewMode, treeSections, collapsedBySection])
+
+  const toggleTreeExpand = useCallback(() => {
+    if (treeExpandState == null) return
+    if (treeExpandState === 'collapsed') {
+      for (const section of treeSections) {
+        setSectionCollapsed(section.id, new Set())
+      }
+      return
+    }
+    for (const section of treeSections) {
+      setSectionCollapsed(section.id, new Set(section.dirPaths))
+    }
+  }, [treeExpandState, treeSections, setSectionCollapsed])
 
   if (status.error && !status.repoRoot) {
     return (
@@ -105,6 +201,7 @@ function GitScmViewBody({ service }: { service: GitService }) {
   }
 
   const branchLabel = status.detached ? t('ui.detachedHead') : (status.branch ?? 'Git')
+  const viewAsTree = viewMode === 'tree'
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -115,10 +212,14 @@ function GitScmViewBody({ service }: { service: GitService }) {
         ahead={status.ahead}
         behind={status.behind}
         busy={busy}
+        viewAsTree={viewAsTree}
+        treeExpandState={treeExpandState}
         onRefresh={() => void run(() => service.refresh().then(() => undefined))}
         onToggleBranches={() => {
           void useWorkbenchStore.getState().executeCommand('4d.git.checkout')
         }}
+        onToggleViewMode={toggleViewMode}
+        onToggleTreeExpand={toggleTreeExpand}
         onFetch={() => void run(() => service.fetch())}
         onPull={() => void run(() => service.pull())}
         onPush={() => void run(() => service.push())}
@@ -175,63 +276,74 @@ function GitScmViewBody({ service }: { service: GitService }) {
             </Alert>
           ) : null}
 
-          <ScmChangeSection
+          <ScmChangeBlock
+            sectionId="conflicts"
             title={t('ui.mergeChanges')}
             count={status.conflicts.length}
             tone="danger"
-          >
-            <ScmChangeList
-              changes={status.conflicts}
-              staged={false}
-              onOpen={(path) => openDiff(path, 'working')}
-              onStage={(paths) => void run(() => service.stage(paths))}
-              onUnstage={(paths) => void run(() => service.unstage(paths))}
-              onDiscard={(paths) => void discard(paths)}
-            />
-          </ScmChangeSection>
+            changes={status.conflicts}
+            staged={false}
+            viewMode={viewMode}
+            collapsedDirs={collapsedBySection.conflicts}
+            onCollapsedDirsChange={(next) => setSectionCollapsed('conflicts', next)}
+            onOpen={(path) => openDiff(path, 'working')}
+            onStage={(paths) => void run(() => service.stage(paths))}
+            onUnstage={(paths) => void run(() => service.unstage(paths))}
+            onDiscard={(paths) => void discard(paths)}
+          />
 
-          <ScmChangeSection
+          <ScmChangeBlock
+            sectionId="staged"
             title={t('ui.stagedChanges')}
             count={status.staged.length}
             tone="success"
-            actions={
+            changes={status.staged}
+            staged
+            viewMode={viewMode}
+            collapsedDirs={collapsedBySection.staged}
+            onCollapsedDirsChange={(next) => setSectionCollapsed('staged', next)}
+            trailingActions={
               status.staged.length > 0 ? (
                 <ScmSectionAction onClick={() => void run(() => service.unstageAll())}>
                   {t('ui.unstageAll')}
                 </ScmSectionAction>
               ) : null
             }
-          >
-            <ScmChangeList
-              changes={status.staged}
-              staged
-              onOpen={(path) => openDiff(path, 'staged')}
-              onStage={() => undefined}
-              onUnstage={(paths) => void run(() => service.unstage(paths))}
-              onDiscard={(paths) => void discard(paths)}
-            />
-          </ScmChangeSection>
+            onOpen={(path) => openDiff(path, 'staged')}
+            onStage={() => undefined}
+            onUnstage={(paths) => void run(() => service.unstage(paths))}
+            onDiscard={(paths) => void discard(paths)}
+          />
 
-          <ScmChangeSection
+          <ScmChangeBlock
+            sectionId="working"
             title={t('ui.changes')}
             count={workingChanges.length}
-            actions={
-              workingChanges.length > 0 ? (
-                <ScmSectionAction onClick={() => void run(() => service.stageAll())}>
-                  {t('ui.stageAll')}
-                </ScmSectionAction>
-              ) : null
+            changes={workingChanges}
+            staged={false}
+            viewMode={viewMode}
+            expandAllUntracked={showAllFiles}
+            collapsedDirs={collapsedBySection.working}
+            onCollapsedDirsChange={(next) => setSectionCollapsed('working', next)}
+            trailingActions={
+              <>
+                {hasCollapsedFolders || showAllFiles ? (
+                  <ScmSectionAction onClick={() => setShowAllFiles((value) => !value)}>
+                    {showAllFiles ? t('ui.collapseFolders') : t('ui.showAllFiles')}
+                  </ScmSectionAction>
+                ) : null}
+                {workingChanges.length > 0 ? (
+                  <ScmSectionAction onClick={() => void run(() => service.stageAll())}>
+                    {t('ui.stageAll')}
+                  </ScmSectionAction>
+                ) : null}
+              </>
             }
-          >
-            <ScmChangeList
-              changes={workingChanges}
-              staged={false}
-              onOpen={(path) => openDiff(path, 'working')}
-              onStage={(paths) => void run(() => service.stage(paths))}
-              onUnstage={() => undefined}
-              onDiscard={(paths) => void discard(paths)}
-            />
-          </ScmChangeSection>
+            onOpen={(path) => openDiff(path, 'working')}
+            onStage={(paths) => void run(() => service.stage(paths))}
+            onUnstage={() => undefined}
+            onDiscard={(paths) => void discard(paths)}
+          />
 
           {!status.dirty && !status.error ? <ScmCleanState /> : null}
         </div>

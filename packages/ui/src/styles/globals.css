@@ -303,6 +303,15 @@
   box-shadow: inset 0 0 0 1px var(--success);
 }
 
+/* Git blame: current-line ghost text */
+[data-code-editor] .ide-git-blame-inline {
+  color: color-mix(in oklch, var(--muted-foreground) 72%, transparent);
+  font-style: italic;
+  pointer-events: none;
+  user-select: none;
+  white-space: pre;
+}
+
 [data-code-editor] .ide-merge-gutter-current,
 [data-code-editor] .ide-merge-gutter-incoming {
   margin-left: 3px;

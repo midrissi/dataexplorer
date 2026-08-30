@@ -1,9 +1,12 @@
 import type { ViewPaneProps } from '@4d/ide-extension-api'
-import { Button, ScrollArea, Skeleton } from '@4d/ui'
-import { RefreshCw } from 'lucide-react'
+import { useWorkbenchStore } from '@4d/ide-host'
+import { Button, ScrollArea, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@4d/ui'
+import { FileDiff, GitCommitHorizontal, RefreshCw } from 'lucide-react'
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { reportGitError, tryGetGitService } from './git-runtime'
+import { reportGitError, tryGetGitContext, tryGetGitService } from './git-runtime'
+import type { GitService } from './git-service'
 import type { GitCommitEntry, GitCommitFile, GitCommitStats } from './git-types'
+import { basenamePath, resolveActiveGitFilePath } from './history-active-file'
 import { HistoryCommitRow } from './history-commit-row'
 import { HistoryDetailPane } from './history-detail-pane'
 import { layoutCommitGraph } from './history-graph'
@@ -11,6 +14,8 @@ import type { ScmCommitLink } from './scm-remote-url'
 import { useGitT } from './use-git-t'
 
 const PAGE_SIZE = 10
+
+type HistorySubTab = 'commits' | 'file'
 
 export function GitHistoryPanel(_props: ViewPaneProps) {
   const t = useGitT()
@@ -26,10 +31,87 @@ export function GitHistoryPanel(_props: ViewPaneProps) {
   return <GitHistoryPanelBody service={service} />
 }
 
-function GitHistoryPanelBody({
+function GitHistoryPanelBody({ service }: { service: GitService }) {
+  const t = useGitT()
+  const [subTab, setSubTab] = useState<HistorySubTab>('commits')
+  const [repoRoot, setRepoRoot] = useState(() => service.getStatus().repoRoot)
+  const activeTabUri = useWorkbenchStore((state) => state.activeTabUri)
+  const ctx = tryGetGitContext()
+
+  useEffect(() => {
+    return service.subscribe(() => setRepoRoot(service.getStatus().repoRoot))
+  }, [service])
+
+  const activeFilePath = useMemo(
+    () => resolveActiveGitFilePath(activeTabUri, repoRoot, ctx),
+    [activeTabUri, repoRoot, ctx]
+  )
+
+  return (
+    <Tabs
+      value={subTab}
+      onValueChange={(value) => setSubTab(value as HistorySubTab)}
+      className="flex h-full min-h-0 flex-col overflow-hidden"
+    >
+      <div className="flex shrink-0 items-center gap-2 border-border border-b bg-muted/10 px-2.5 py-1.5">
+        <TabsList className="h-7 bg-muted/50">
+          <TabsTrigger value="commits" className="gap-1.5 px-2.5 text-[11px]">
+            <GitCommitHorizontal className="size-3 opacity-70" aria-hidden />
+            {t('ui.commits')}
+          </TabsTrigger>
+          <TabsTrigger value="file" className="gap-1.5 px-2.5 text-[11px]">
+            <FileDiff className="size-3 opacity-70" aria-hidden />
+            {t('ui.fileChanges')}
+          </TabsTrigger>
+        </TabsList>
+        {subTab === 'file' && activeFilePath ? (
+          <span
+            className="min-w-0 truncate font-mono text-[10px] text-muted-foreground"
+            title={activeFilePath}
+          >
+            {basenamePath(activeFilePath)}
+          </span>
+        ) : null}
+      </div>
+
+      <TabsContent
+        value="commits"
+        className="mt-0 min-h-0 flex-1 overflow-hidden data-[state=inactive]:hidden"
+      >
+        <HistoryBrowser service={service} mode="all" />
+      </TabsContent>
+
+      <TabsContent
+        value="file"
+        className="mt-0 min-h-0 flex-1 overflow-hidden data-[state=inactive]:hidden"
+      >
+        {activeFilePath ? (
+          <HistoryBrowser
+            key={activeFilePath}
+            service={service}
+            mode="file"
+            path={activeFilePath}
+          />
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
+            <FileDiff className="size-8 text-muted-foreground/50" aria-hidden />
+            <p className="text-[12px] text-foreground">{t('ui.noActiveFile')}</p>
+            <p className="max-w-xs text-[11px] text-muted-foreground">{t('ui.noActiveFileHint')}</p>
+          </div>
+        )}
+      </TabsContent>
+    </Tabs>
+  )
+}
+
+function HistoryBrowser({
   service,
+  mode,
+  path,
 }: {
-  service: NonNullable<ReturnType<typeof tryGetGitService>>
+  service: GitService
+  mode: 'all' | 'file'
+  path?: string
 }) {
   const t = useGitT()
   const [commits, setCommits] = useState<GitCommitEntry[]>([])
@@ -50,7 +132,10 @@ function GitHistoryPanelBody({
   const load = useCallback(async () => {
     setBusy(true)
     try {
-      const list = await service.listCommits(150)
+      const list =
+        mode === 'file' && path
+          ? await service.listCommitsForPath(path, 150)
+          : await service.listCommits(150)
       setCommits(list)
       setSelected((current) => {
         if (current && list.some((commit) => commit.hash === current)) return current
@@ -62,7 +147,7 @@ function GitHistoryPanelBody({
       setBusy(false)
       setLoaded(true)
     }
-  }, [service])
+  }, [service, mode, path])
 
   useEffect(() => {
     void load()
@@ -118,6 +203,33 @@ function GitHistoryPanelBody({
     [commits]
   )
 
+  const openCommitDiff = useCallback((commitHash: string, filePath: string) => {
+    void window.dispatchEvent(
+      new CustomEvent('ide-git-open-diff', {
+        detail: { path: filePath, kind: 'commit', commitHash },
+      })
+    )
+  }, [])
+
+  const resolveFocusPathInCommit = useCallback(
+    (preferred: string): string => {
+      const match = files.find((file) => file.path === preferred || file.origPath === preferred)
+      if (match) return match.path
+      const base = preferred.split('/').pop()
+      if (base) {
+        const byName = files.find((file) => file.path === base || file.path.endsWith(`/${base}`))
+        if (byName) return byName.path
+      }
+      return preferred
+    },
+    [files]
+  )
+
+  const openSelectedFileDiff = useCallback(() => {
+    if (!selected || !path) return
+    openCommitDiff(selected, resolveFocusPathInCommit(path))
+  }, [selected, path, openCommitDiff, resolveFocusPathInCommit])
+
   const onListKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
       if (commits.length === 0) return
@@ -149,13 +261,28 @@ function GitHistoryPanelBody({
           event.preventDefault()
           next = Math.max(0, current - PAGE_SIZE)
           break
+        case 'Enter':
+          event.preventDefault()
+          if (mode === 'file' && path && selected) {
+            openCommitDiff(selected, resolveFocusPathInCommit(path))
+          }
+          return
         default:
           return
       }
 
       if (next !== selectedIndex) moveSelection(next)
     },
-    [commits.length, moveSelection, selectedIndex]
+    [
+      commits.length,
+      moveSelection,
+      selectedIndex,
+      mode,
+      path,
+      selected,
+      openCommitDiff,
+      resolveFocusPathInCommit,
+    ]
   )
 
   const selectedCommit = commits.find((commit) => commit.hash === selected) ?? null
@@ -171,14 +298,15 @@ function GitHistoryPanelBody({
     }
   }
 
+  const listAriaLabel =
+    mode === 'file' && path ? t('ui.fileCommitHistory', { path }) : t('ui.commitHistory')
+  const emptyMessage = mode === 'file' ? t('ui.noFileCommits') : t('ui.noCommits')
+
   return (
     <div className="flex h-full min-h-0 overflow-hidden">
       <div className="flex min-w-0 flex-1 flex-col border-border border-r">
-        <div className="flex shrink-0 items-center justify-between gap-2 border-border border-b bg-muted/10 px-2.5 py-1.5">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-border border-b bg-muted/5 px-2.5 py-1">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="font-semibold text-[10px] text-muted-foreground uppercase tracking-wider">
-              {t('ui.commits')}
-            </span>
             {loaded ? (
               <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
                 {commits.length}
@@ -216,13 +344,13 @@ function GitHistoryPanelBody({
               ))}
             </div>
           ) : commits.length === 0 ? (
-            <p className="p-6 text-center text-[11px] text-muted-foreground">{t('ui.noCommits')}</p>
+            <p className="p-6 text-center text-[11px] text-muted-foreground">{emptyMessage}</p>
           ) : (
             <div
               ref={listRef}
               role="listbox"
               tabIndex={0}
-              aria-label={t('ui.commitHistory')}
+              aria-label={listAriaLabel}
               aria-activedescendant={selected ? `git-commit-${selected}` : undefined}
               className="outline-none focus-visible:ring-1 focus-visible:ring-ring/40 focus-visible:ring-inset"
               onKeyDown={onListKeyDown}
@@ -237,6 +365,11 @@ function GitHistoryPanelBody({
                     setSelected(commit.hash)
                     listRef.current?.focus()
                   }}
+                  onOpen={
+                    mode === 'file' && path
+                      ? () => openCommitDiff(commit.hash, resolveFocusPathInCommit(path))
+                      : undefined
+                  }
                 />
               ))}
             </div>
@@ -251,6 +384,8 @@ function GitHistoryPanelBody({
           stats={stats}
           scmLinks={scmLinks}
           busy={busy}
+          focusPath={mode === 'file' ? path : undefined}
+          onOpenChanges={mode === 'file' && path ? openSelectedFileDiff : undefined}
           onCheckout={() => {
             if (!selectedCommit) return
             void run(() => service.checkout(selectedCommit.hash))
@@ -263,13 +398,9 @@ function GitHistoryPanelBody({
             if (!selectedCommit) return
             void run(() => service.revert(selectedCommit.hash))
           }}
-          onOpenFile={(path) => {
+          onOpenFile={(filePath) => {
             if (!selectedCommit) return
-            void window.dispatchEvent(
-              new CustomEvent('ide-git-open-diff', {
-                detail: { path, kind: 'commit', commitHash: selectedCommit.hash },
-              })
-            )
+            openCommitDiff(selectedCommit.hash, filePath)
           }}
         />
       </div>

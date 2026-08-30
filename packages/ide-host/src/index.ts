@@ -1,6 +1,10 @@
 export {
+  isBinaryPreviewPath,
+  isImagePreviewPath,
   isLikelyBinaryPath,
+  isPdfPreviewPath,
   looksLikeBinaryContent,
+  mimeTypeForPath,
   shouldTreatAsBinary,
 } from '@4d/ide-project'
 export { ExtensionHost, type LoadedExtension } from './extension-host'
@@ -189,5 +193,6 @@ export { OutputVerbositySettings } from './workbench/output-verbosity-settings'
 export { SettingsChrome, SettingsChromeRow } from './workbench/settings-chrome'
 export { SettingsPanel } from './workbench/settings-panel'
 export { TabBar } from './workbench/tab-bar'
+export { TextEditorAddonsHost } from './workbench/text-editor-addons-host'
 export { Tool4dSessionsSettings } from './workbench/tool4d-sessions-settings'
 export { type TextEditorAddonProps, useWorkbenchStore } from './workbench/workbench-store'

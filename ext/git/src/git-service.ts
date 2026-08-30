@@ -1,4 +1,5 @@
 import type { ExtensionContext } from '@4d/ide-extension-api'
+import { isBinaryPreviewPath } from '@4d/ide-host'
 import { createGitRunner, type GitRunner, gitExec, gitText } from './git-cli'
 import { logGitCommand, logGitEvent } from './git-output-log'
 import {
@@ -128,9 +129,13 @@ export class GitService {
         this.setStatus({ ...EMPTY_STATUS, error: 'No Git repository in this project' })
         return this.status
       }
-      const result = await gitExec(this.runner, ['status', '--porcelain=v2', '-b'], {
-        allowFailure: true,
-      })
+      const result = await gitExec(
+        this.runner,
+        ['status', '--porcelain=v2', '-b', '--untracked-files=all'],
+        {
+          allowFailure: true,
+        }
+      )
       if (result.exitCode !== 0) {
         this.setStatus({
           ...EMPTY_STATUS,
@@ -222,15 +227,20 @@ export class GitService {
     const tracked: string[] = []
     const untracked: string[] = []
     for (const path of paths) {
-      const inUntracked = this.status.untracked.some((c) => c.path === path)
-      if (inUntracked) untracked.push(path)
-      else tracked.push(path)
+      const normalized = path.replace(/\\/g, '/').replace(/\/+$/, '')
+      const inUntracked = this.status.untracked.some((change) => {
+        const changePath = change.path.replace(/\\/g, '/').replace(/\/+$/, '')
+        return changePath === normalized || changePath.startsWith(`${normalized}/`)
+      })
+      if (inUntracked) untracked.push(normalized)
+      else tracked.push(normalized)
     }
     if (tracked.length) {
       await gitExec(this.runner, ['restore', '--worktree', '--', ...tracked])
     }
     if (untracked.length) {
-      await gitExec(this.runner, ['clean', '-f', '--', ...untracked])
+      // -d: remove untracked directories (collapsed folder rows / trailing-slash paths)
+      await gitExec(this.runner, ['clean', '-fd', '--', ...untracked])
     }
     this.log(`discard ${paths.join(' ')}`)
     await this.refresh()
@@ -316,6 +326,16 @@ export class GitService {
     return parseCommitLog(text)
   }
 
+  /** Commits that touched `path` (repo-relative), following renames. */
+  async listCommitsForPath(path: string, limit = 100): Promise<GitCommitEntry[]> {
+    const text = await gitText(
+      this.runner,
+      ['log', '--follow', `--pretty=format:${LOG_FORMAT}`, `-n`, String(limit), '--', path],
+      { allowFailure: true }
+    )
+    return parseCommitLog(text)
+  }
+
   async cherryPick(hash: string) {
     await gitExec(this.runner, ['cherry-pick', hash])
     this.log(`cherry-pick ${hash.slice(0, 7)}`)
@@ -366,14 +386,113 @@ export class GitService {
     return result.stdout
   }
 
+  /**
+   * Write a git object to a temp file under the repo root (`git unpack-file`).
+   * `objectSpec` is anything `git rev-parse` accepts (`HEAD:path`, `:path`, `abc:path`).
+   * Caller must delete the returned path when done.
+   */
+  async materializeGitObject(objectSpec: string): Promise<string | null> {
+    const root = this.repoRoot
+    if (!root) return null
+    const parsed = await gitExec(this.runner, ['rev-parse', '--verify', objectSpec], {
+      allowFailure: true,
+    })
+    if (parsed.exitCode !== 0) return null
+    const oid = parsed.stdout.trim()
+    if (!oid) return null
+    const unpack = await gitExec(this.runner, ['unpack-file', oid], { allowFailure: true })
+    if (unpack.exitCode !== 0) return null
+    const relative = unpack.stdout.trim().replace(/\\/g, '/')
+    if (!relative) return null
+    return relative.startsWith('/') ? relative : `${root}/${relative}`
+  }
+
+  async removeTempFile(path: string): Promise<void> {
+    try {
+      await this.ctx.fs.remove(path)
+    } catch {
+      /* best-effort cleanup of unpack-file temps */
+    }
+  }
+
+  /**
+   * Absolute paths for side-by-side image/PDF diffs. Temp blob sides must be deleted by the caller.
+   */
+  async resolveDiffMediaSources(
+    path: string,
+    kind: 'working' | 'staged' | 'commit' | 'conflict',
+    commitHash?: string
+  ): Promise<{
+    original: { filePath: string | null; isTemp: boolean }
+    modified: { filePath: string | null; isTemp: boolean }
+  }> {
+    const materialize = async (spec: string) => {
+      const filePath = await this.materializeGitObject(spec)
+      return { filePath, isTemp: filePath != null }
+    }
+
+    if (kind === 'conflict') {
+      const [original, modified] = await Promise.all([
+        materialize(`:2:${path}`),
+        materialize(`:3:${path}`),
+      ])
+      return { original, modified }
+    }
+
+    if (kind === 'staged') {
+      const [original, modified] = await Promise.all([
+        materialize(`HEAD:${path}`),
+        materialize(`:${path}`),
+      ])
+      return { original, modified }
+    }
+
+    if (kind === 'commit' && commitHash) {
+      const [original, modified] = await Promise.all([
+        materialize(`${commitHash}^:${path}`),
+        materialize(`${commitHash}:${path}`),
+      ])
+      return { original, modified }
+    }
+
+    // Working tree: index (or HEAD) vs disk
+    let original = await materialize(`:${path}`)
+    if (!original.filePath) {
+      original = await materialize(`HEAD:${path}`)
+    }
+    const abs = this.absolutePath(path)
+    let modified: { filePath: string | null; isTemp: boolean } = {
+      filePath: null,
+      isTemp: false,
+    }
+    if (abs) {
+      try {
+        const exists = await this.ctx.fs.exists(abs)
+        if (exists) modified = { filePath: abs, isTemp: false }
+      } catch {
+        /* missing worktree file */
+      }
+    }
+    return { original, modified }
+  }
+
   async readWorktree(path: string): Promise<string> {
     const abs = this.absolutePath(path)
     if (!abs) return ''
     try {
       return await this.ctx.fs.readTextFile(abs)
-    } catch {
-      return ''
+    } catch (error) {
+      this.log(
+        `readWorktree fs failed for ${path}: ${error instanceof Error ? error.message : String(error)}`
+      )
     }
+    // Fallback via git (same OS path, different API) when the FS bridge fails.
+    const hashed = await gitExec(this.runner, ['hash-object', '--', path], { allowFailure: true })
+    if (hashed.exitCode !== 0) return ''
+    const oid = hashed.stdout.trim()
+    if (!oid) return ''
+    const blob = await gitExec(this.runner, ['cat-file', '-p', oid], { allowFailure: true })
+    return blob.exitCode === 0 ? blob.stdout : ''
   }
 
   async writeWorktree(path: string, content: string): Promise<void> {
@@ -457,7 +576,21 @@ export class GitService {
     commitHash?: string
   ): Promise<GitDiffPayload> {
     const languageId = languageFromPath(path)
+    const mediaPreview = isBinaryPreviewPath(path)
+
     if (kind === 'conflict') {
+      if (mediaPreview) {
+        return {
+          path,
+          kind,
+          title: `${path} (current ↔ incoming)`,
+          languageId,
+          original: '',
+          modified: '',
+          originalLabel: 'Current',
+          modifiedLabel: 'Incoming',
+        }
+      }
       const worktree = await this.readWorktree(path)
       const ours = await this.showStage(2, path)
       const theirs = await this.showStage(3, path)
@@ -473,6 +606,18 @@ export class GitService {
       }
     }
     if (kind === 'staged') {
+      if (mediaPreview) {
+        return {
+          path,
+          kind,
+          title: `${path} (staged)`,
+          languageId,
+          original: '',
+          modified: '',
+          originalLabel: 'HEAD',
+          modifiedLabel: 'Staged',
+        }
+      }
       const original = await this.showFile('HEAD', path)
       const indexResult = await gitExec(this.runner, ['show', `:${path}`], { allowFailure: true })
       const modified = indexResult.exitCode === 0 ? indexResult.stdout : ''
@@ -488,6 +633,19 @@ export class GitService {
       }
     }
     if (kind === 'commit' && commitHash) {
+      if (mediaPreview) {
+        return {
+          path,
+          kind,
+          commitHash,
+          title: `${path} @ ${commitHash.slice(0, 7)}`,
+          languageId,
+          original: '',
+          modified: '',
+          originalLabel: 'Parent',
+          modifiedLabel: commitHash.slice(0, 7),
+        }
+      }
       const original = await this.showFile(`${commitHash}^`, path)
       const modified = await this.showFile(commitHash, path)
       return {
@@ -500,6 +658,18 @@ export class GitService {
         modified,
         originalLabel: 'Parent',
         modifiedLabel: commitHash.slice(0, 7),
+      }
+    }
+    if (mediaPreview) {
+      return {
+        path,
+        kind: 'working',
+        title: `${path} (working tree)`,
+        languageId,
+        original: '',
+        modified: '',
+        originalLabel: 'Index',
+        modifiedLabel: 'Working Tree',
       }
     }
     const indexResult = await gitExec(this.runner, ['show', `:${path}`], { allowFailure: true })
@@ -550,10 +720,12 @@ function parseBlamePorcelain(output: string): GitBlameLine[] {
   let author = ''
   let authorTime = 0
   let summary = ''
+  let finalLine = 0
   for (const raw of output.split('\n')) {
     if (/^[0-9a-f]{40}/.test(raw)) {
       const parts = raw.split(' ')
       hash = parts[0] ?? ''
+      finalLine = Number(parts[2] ?? 0) || 0
       continue
     }
     if (raw.startsWith('author ')) author = raw.slice(7)
@@ -565,7 +737,7 @@ function parseBlamePorcelain(output: string): GitBlameLine[] {
         author,
         authorTime,
         summary,
-        line: lines.length + 1,
+        line: finalLine || lines.length + 1,
       })
     }
   }
