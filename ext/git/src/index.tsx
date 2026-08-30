@@ -26,6 +26,7 @@ import {
 } from './manifest'
 import { GitMergeEditorPane } from './merge-editor-pane'
 import { openGitDiff } from './open-diff'
+import { openGitFileAtCommit } from './open-file-at-commit'
 import { openGitMerge } from './open-merge'
 import { GitScmView } from './scm-view'
 
@@ -156,6 +157,16 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
       reportGitError(error instanceof Error ? error.message : String(error))
     )
   }
+  const onOpenFileAtCommit = (event: Event) => {
+    const detail = (event as CustomEvent).detail as {
+      path?: string
+      commitHash?: string
+    }
+    if (!detail?.path || !detail.commitHash) return
+    void openGitFileAtCommit(ctx, service, detail.path, detail.commitHash).catch((error) =>
+      reportGitError(error instanceof Error ? error.message : String(error))
+    )
+  }
   const onShowHistory = () => {
     ctx.window.showPanel(HISTORY_PANEL_ID)
   }
@@ -183,6 +194,7 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   }
 
   window.addEventListener('ide-git-open-diff', onOpenDiff)
+  window.addEventListener('ide-git-open-file-at-commit', onOpenFileAtCommit)
   window.addEventListener('ide-git-show-history', onShowHistory)
   window.addEventListener(HISTORY_REVEAL_EVENT, onRevealCommit)
   window.addEventListener('ide-git-init', onInit)
@@ -198,6 +210,7 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   ctx.subscriptions.push(
     toDisposable(() => {
       window.removeEventListener('ide-git-open-diff', onOpenDiff)
+      window.removeEventListener('ide-git-open-file-at-commit', onOpenFileAtCommit)
       window.removeEventListener('ide-git-show-history', onShowHistory)
       window.removeEventListener(HISTORY_REVEAL_EVENT, onRevealCommit)
       window.removeEventListener('ide-git-init', onInit)

@@ -15,6 +15,7 @@ export function HistoryDetailPane({
   busy,
   focusPath,
   onOpenChanges,
+  onOpenFileAtCommit,
   onCheckout,
   onCherryPick,
   onRevert,
@@ -28,6 +29,7 @@ export function HistoryDetailPane({
   /** When set (file history), prioritize this path and offer Open Changes. */
   focusPath?: string
   onOpenChanges?: () => void
+  onOpenFileAtCommit?: () => void
   onCheckout: () => void
   onCherryPick: () => void
   onRevert: () => void
@@ -78,6 +80,7 @@ export function HistoryDetailPane({
             <HistoryDetailActions
               busy={busy}
               onOpenChanges={onOpenChanges}
+              onOpenFileAtCommit={onOpenFileAtCommit}
               onCheckout={onCheckout}
               onCherryPick={onCherryPick}
               onRevert={onRevert}

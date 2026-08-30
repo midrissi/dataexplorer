@@ -361,6 +361,14 @@ function HistoryBrowser({
     )
   }, [])
 
+  const openFileAtCommit = useCallback((commitHash: string, filePath: string) => {
+    void window.dispatchEvent(
+      new CustomEvent('ide-git-open-file-at-commit', {
+        detail: { path: filePath, commitHash },
+      })
+    )
+  }, [])
+
   const resolveFocusPathInCommit = useCallback(
     (preferred: string): string => {
       const match = files.find((file) => file.path === preferred || file.origPath === preferred)
@@ -379,6 +387,11 @@ function HistoryBrowser({
     if (!selected || !path) return
     openCommitDiff(selected, resolveFocusPathInCommit(path))
   }, [selected, path, openCommitDiff, resolveFocusPathInCommit])
+
+  const openSelectedFileAtCommit = useCallback(() => {
+    if (!selected || !path) return
+    openFileAtCommit(selected, resolveFocusPathInCommit(path))
+  }, [selected, path, openFileAtCommit, resolveFocusPathInCommit])
 
   const onListKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
@@ -520,6 +533,11 @@ function HistoryBrowser({
                       ? () => openCommitDiff(commit.hash, resolveFocusPathInCommit(path))
                       : undefined
                   }
+                  onOpenFileAtCommit={
+                    mode === 'file' && path
+                      ? () => openFileAtCommit(commit.hash, resolveFocusPathInCommit(path))
+                      : undefined
+                  }
                   onViewInCommits={
                     mode === 'file'
                       ? () => {
@@ -543,6 +561,7 @@ function HistoryBrowser({
           busy={busy}
           focusPath={mode === 'file' ? path : undefined}
           onOpenChanges={mode === 'file' && path ? openSelectedFileDiff : undefined}
+          onOpenFileAtCommit={mode === 'file' && path ? openSelectedFileAtCommit : undefined}
           onCheckout={() => {
             if (!selectedCommit) return
             void run(() => service.checkout(selectedCommit.hash))

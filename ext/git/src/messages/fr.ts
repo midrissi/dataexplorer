@@ -34,6 +34,7 @@ export const fr: Record<string, string> = {
     'Abandonner les modifications locales de {count} fichiers sélectionnés ? Cette action est irréversible.',
   'ui.openChanges': 'Ouvrir les modifications',
   'ui.openFile': 'Ouvrir le fichier',
+  'ui.openFileAtCommit': 'Ouvrir le fichier au commit',
   'ui.stageChanges': 'Indexer les modifications',
   'ui.unstageChanges': 'Désindexer les modifications',
   'ui.discardChanges': 'Abandonner les modifications',

@@ -34,6 +34,7 @@ export const en: Record<string, string> = {
     'Discard local changes to {count} selected files? This cannot be undone.',
   'ui.openChanges': 'Open Changes',
   'ui.openFile': 'Open File',
+  'ui.openFileAtCommit': 'Open File at Commit',
   'ui.stageChanges': 'Stage Changes',
   'ui.unstageChanges': 'Unstage Changes',
   'ui.discardChanges': 'Discard Changes',

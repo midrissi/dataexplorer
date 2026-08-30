@@ -408,8 +408,13 @@ export class GitService {
   }
 
   async showFile(ref: string, path: string): Promise<string> {
+    return (await this.tryShowFile(ref, path)) ?? ''
+  }
+
+  /** Like `showFile`, but `null` when the path is missing at `ref`. */
+  async tryShowFile(ref: string, path: string): Promise<string | null> {
     const result = await gitExec(this.runner, ['show', `${ref}:${path}`], { allowFailure: true })
-    if (result.exitCode !== 0) return ''
+    if (result.exitCode !== 0) return null
     return result.stdout
   }
 

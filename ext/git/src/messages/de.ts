@@ -35,6 +35,7 @@ export const de: Record<string, string> = {
     'Lokale Änderungen an {count} ausgewählten Dateien verwerfen? Das kann nicht rückgängig gemacht werden.',
   'ui.openChanges': 'Änderungen öffnen',
   'ui.openFile': 'Datei öffnen',
+  'ui.openFileAtCommit': 'Datei am Commit öffnen',
   'ui.stageChanges': 'Änderungen vormerken',
   'ui.unstageChanges': 'Änderungen zurücknehmen',
   'ui.discardChanges': 'Änderungen verwerfen',
