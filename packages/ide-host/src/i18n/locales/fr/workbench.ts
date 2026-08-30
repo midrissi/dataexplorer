@@ -8,6 +8,10 @@ export const workbench: Record<string, string> = {
   'workbench.saveAll': 'Tout enregistrer',
   'workbench.reload': 'Recharger l’IDE',
   'workbench.closeTabsToLeft': 'Fermer les onglets à gauche',
+  'workbench.closeTab': 'Fermer l’onglet',
+  'workbench.closeWindow': 'Fermer la fenêtre',
+  'workbench.fileMenu': 'Fichier',
+  'workbench.windowMenu': 'Fenêtre',
   'workbench.closeSavedTabs': 'Fermer les onglets enregistrés',
   'workbench.closeDirtyTabTitle': 'Modifications non enregistrées',
   'workbench.closeDirtyTabDescription':

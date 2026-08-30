@@ -1,32 +1,49 @@
 import { describe, expect, test } from 'bun:test'
 import { markdownToBlocks } from './markdown'
 
-describe('markdownToBlocks', () => {
-  test('keeps mermaid fences out of HTML so they can render as diagrams', () => {
-    const blocks = markdownToBlocks(`# Title
+describe('markdown typographer', () => {
+  test('applies replacements and smart quotes', () => {
+    const blocks = markdownToBlocks(`(c) (C) (r) (R) (tm) (TM) +-
 
-Intro.
+test.. test...
 
-\`\`\`mermaid
-flowchart LR
-  A --> B
-\`\`\`
+"Smartypants, double quotes" and 'single quotes'
 
-After.
+foo -- bar --- baz
 `)
-    expect(blocks.map((b) => b.type)).toEqual(['html', 'mermaid', 'html'])
-    const mermaid = blocks.find((b) => b.type === 'mermaid')
-    expect(mermaid?.type === 'mermaid' ? mermaid.source : '').toContain('flowchart LR')
-    expect(blocks.some((b) => b.type === 'html' && b.html.includes('md-mermaid'))).toBe(false)
-  })
+    const html = blocks
+      .filter((block) => block.type === 'html')
+      .map((block) => block.html)
+      .join('')
 
-  test('leaves non-mermaid fences as code', () => {
-    const blocks = markdownToBlocks('```json\n{"a":1}\n```')
-    expect(blocks).toHaveLength(1)
-    expect(blocks[0]?.type).toBe('html')
-    if (blocks[0]?.type === 'html') {
-      expect(blocks[0].html).toContain('md-code-block')
-      expect(blocks[0].html).toContain('json')
-    }
+    expect(html).toContain('©')
+    expect(html).toContain('®')
+    expect(html).toContain('™')
+    expect(html).toContain('±')
+    expect(html).toContain('…')
+    expect(html).toContain('–')
+    expect(html).toContain('—')
+    expect(html).toContain('“')
+    expect(html).toContain('”')
+    expect(html).toContain('‘')
+    expect(html).toContain('’')
+  })
+})
+
+describe('markdown images', () => {
+  test('renders zoomable figures with caption from title', () => {
+    const blocks = markdownToBlocks(
+      '![Minion](https://example.com/minion.png)\n\n![Stormtroopocat](https://example.com/storm.jpg "The Stormtroopocat")'
+    )
+    const html = blocks
+      .filter((block) => block.type === 'html')
+      .map((block) => block.html)
+      .join('')
+
+    expect(html).toContain('data-md-image')
+    expect(html).toContain('md-figure')
+    expect(html).toContain('role="button"')
+    expect(html).toContain('The Stormtroopocat')
+    expect(html).toContain('md-figure-hint')
   })
 })

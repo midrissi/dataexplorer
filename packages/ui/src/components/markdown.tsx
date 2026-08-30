@@ -11,8 +11,12 @@ import markdownItIns from 'markdown-it-ins'
 import markdownItMark from 'markdown-it-mark'
 import markdownItSub from 'markdown-it-sub'
 import markdownItSup from 'markdown-it-sup'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { cn } from '../lib/utils'
+import { ImageZoomDialog } from './image-zoom-dialog'
+import { parseMarkdownFrontmatter } from './markdown-frontmatter'
+import { MarkdownFrontmatterCard } from './markdown-frontmatter-card'
+import { enhanceMarkdownImages, type MarkdownImageOpen } from './markdown-image-enhance'
 import { MarkdownMermaid } from './markdown-mermaid'
 import './markdown.css'
 
@@ -23,6 +27,7 @@ function createMarkdownIt(): MarkdownIt {
     html: false,
     linkify: true,
     typographer: true,
+    quotes: '“”‘’',
     breaks: false,
     highlight(str, lang) {
       if (lang && hljs.getLanguage(lang)) {
@@ -44,6 +49,9 @@ function createMarkdownIt(): MarkdownIt {
     .use(markdownItFootnote)
     .use(markdownItDeflist)
     .use(markdownItAbbr)
+
+  // Keep typographer active even if plugins reorder core rules.
+  md.enable(['replacements', 'smartquotes'])
 
   for (const name of CONTAINER_NAMES) {
     const label = name.charAt(0).toUpperCase() + name.slice(1)
@@ -75,6 +83,35 @@ function createMarkdownIt(): MarkdownIt {
     return defaultLinkOpen(tokens, idx, options, env, self)
   }
 
+  md.renderer.rules.image = (tokens, idx, options, env, self) => {
+    const token = tokens[idx]
+    const src = token.attrGet('src') ?? ''
+    const title = token.attrGet('title')
+    const alt = token.children ? self.renderInlineAsText(token.children, options, env) : ''
+    const safeSrc = md.utils.escapeHtml(src)
+    const safeAlt = md.utils.escapeHtml(alt)
+    const safeTitle = title ? md.utils.escapeHtml(title) : ''
+    const label = md.utils.escapeHtml(alt.trim() || title || 'View image')
+    const titleAttr = safeTitle ? ` title="${safeTitle}"` : ''
+    const caption = safeTitle
+      ? `<span class="md-figure-caption">${safeTitle}</span>`
+      : alt.trim()
+        ? `<span class="md-figure-caption">${safeAlt}</span>`
+        : ''
+
+    return (
+      `<span class="md-figure" data-md-image role="button" tabindex="0" aria-label="${label}">` +
+      `<span class="md-figure-frame">` +
+      `<img src="${safeSrc}" alt="${safeAlt}"${titleAttr} loading="lazy" decoding="async" class="md-figure-img" />` +
+      `<span class="md-figure-hint" aria-hidden="true">` +
+      `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>` +
+      `</span>` +
+      `</span>` +
+      caption +
+      `</span>`
+    )
+  }
+
   const defaultFence =
     md.renderer.rules.fence ??
     ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
@@ -95,8 +132,30 @@ const md = createMarkdownIt()
 
 function sanitizeHtml(dirty: string): string {
   return DOMPurify.sanitize(dirty, {
-    ADD_ATTR: ['target', 'rel', 'data-lang', 'data-md-type'],
-    ADD_TAGS: ['aside'],
+    ADD_ATTR: [
+      'target',
+      'rel',
+      'data-lang',
+      'data-md-type',
+      'data-md-image',
+      'tabindex',
+      'role',
+      'aria-label',
+      'aria-hidden',
+      'viewBox',
+      'xmlns',
+      'fill',
+      'stroke',
+      'stroke-width',
+      'stroke-linecap',
+      'stroke-linejoin',
+      'points',
+      'x1',
+      'x2',
+      'y1',
+      'y2',
+    ],
+    ADD_TAGS: ['aside', 'svg', 'polyline', 'line'],
   })
 }
 
@@ -182,12 +241,28 @@ function enhanceCodeBlocks(root: HTMLElement) {
   }
 }
 
-function MarkdownHtml({ html }: { html: string }) {
+function MarkdownHtml({
+  html,
+  onImageOpen,
+}: {
+  html: string
+  onImageOpen: (image: MarkdownImageOpen) => void
+}) {
   const ref = useRef<HTMLDivElement>(null)
+  const onImageOpenRef = useRef(onImageOpen)
+  onImageOpenRef.current = onImageOpen
+
   useEffect(() => {
     const root = ref.current
-    if (root) enhanceCodeBlocks(root)
-  }, [])
+    if (!root) return
+    // Re-run when `html` changes — React replaced the DOM via dangerouslySetInnerHTML.
+    void html
+    enhanceCodeBlocks(root)
+    return enhanceMarkdownImages(root, (image) => {
+      onImageOpenRef.current(image)
+    })
+  }, [html])
+
   return (
     <div
       ref={ref}
@@ -212,12 +287,14 @@ export type MarkdownProps = {
 
 /**
  * Renders markdown with markdown-it feature parity for the common demo set:
- * GFM-like tables/autolink, typographer, emoji, sub/sup, insert, mark,
- * footnotes, definition lists, abbreviations, custom containers,
+ * YAML frontmatter, GFM-like tables/autolink, typographer, emoji, sub/sup,
+ * insert, mark, footnotes, definition lists, abbreviations, custom containers,
  * syntax-highlighted fenced code, and Mermaid diagrams.
  */
 export function Markdown({ children, className, density = 'default' }: MarkdownProps) {
-  const blocks = useMemo(() => markdownToBlocks(children), [children])
+  const { data: frontmatter, body } = useMemo(() => parseMarkdownFrontmatter(children), [children])
+  const blocks = useMemo(() => markdownToBlocks(body), [body])
+  const [zoom, setZoom] = useState<MarkdownImageOpen | null>(null)
 
   return (
     <div
@@ -229,13 +306,22 @@ export function Markdown({ children, className, density = 'default' }: MarkdownP
         className
       )}
     >
+      {frontmatter ? <MarkdownFrontmatterCard data={frontmatter} /> : null}
       {blocks.map((block) =>
         block.type === 'mermaid' ? (
           <MarkdownMermaid key={block.key} source={block.source} />
         ) : (
-          <MarkdownHtml key={block.key} html={block.html} />
+          <MarkdownHtml key={block.key} html={block.html} onImageOpen={setZoom} />
         )
       )}
+      <ImageZoomDialog
+        open={zoom !== null}
+        onOpenChange={(open) => {
+          if (!open) setZoom(null)
+        }}
+        src={zoom?.src}
+        alt={zoom?.alt}
+      />
     </div>
   )
 }

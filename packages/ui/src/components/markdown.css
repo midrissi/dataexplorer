@@ -240,6 +240,130 @@
   margin: 0.5em 0;
 }
 
+.md-preview .md-figure {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-width: 100%;
+  margin: 0.65em 0;
+  vertical-align: top;
+  cursor: zoom-in;
+  border-radius: calc(var(--radius) + 2px);
+  outline: none;
+}
+
+.md-preview .md-figure:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 4px var(--ring);
+}
+
+.md-preview .md-figure-frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(45deg, color-mix(in oklab, var(--muted) 55%, transparent) 25%, transparent 25%),
+    linear-gradient(-45deg, color-mix(in oklab, var(--muted) 55%, transparent) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, color-mix(in oklab, var(--muted) 55%, transparent) 75%),
+    linear-gradient(-45deg, transparent 75%, color-mix(in oklab, var(--muted) 55%, transparent) 75%),
+    color-mix(in oklab, var(--muted) 25%, var(--background));
+  background-position:
+    0 0,
+    0 6px,
+    6px -6px,
+    -6px 0;
+  background-size: 12px 12px;
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent);
+  transition:
+    border-color var(--duration-fast),
+    box-shadow var(--duration-fast),
+    transform var(--duration-fast);
+}
+
+.md-preview .md-figure:hover .md-figure-frame,
+.md-preview .md-figure:focus-visible .md-figure-frame {
+  border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
+  box-shadow: 0 4px 14px color-mix(in oklab, var(--foreground) 10%, transparent);
+  transform: translateY(-1px);
+}
+
+.md-preview .md-figure-img {
+  display: block;
+  max-width: min(100%, 28rem);
+  max-height: min(50vh, 22rem);
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+  object-fit: contain;
+  background: color-mix(in oklab, var(--background) 70%, transparent);
+}
+
+.md-preview .md-figure-hint {
+  position: absolute;
+  right: 0.45rem;
+  bottom: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: calc(var(--radius) - 1px);
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent);
+  background: color-mix(in oklab, var(--background) 88%, transparent);
+  color: var(--foreground);
+  opacity: 0;
+  transform: translateY(2px);
+  transition:
+    opacity var(--duration-fast),
+    transform var(--duration-fast);
+  pointer-events: none;
+}
+
+.md-preview .md-figure:hover .md-figure-hint,
+.md-preview .md-figure:focus-visible .md-figure-hint {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.md-preview .md-figure-caption {
+  display: block;
+  max-width: min(100%, 28rem);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.md-preview .md-figure-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.85rem 1rem;
+  margin: 0.85em 0;
+  align-items: start;
+}
+
+.md-preview .md-figure-gallery > p {
+  margin: 0;
+}
+
+.md-preview p.md-figure-gallery-inline {
+  margin: 0.85em 0;
+}
+
+.md-preview .md-figure-gallery .md-figure {
+  margin: 0;
+  width: 100%;
+}
+
+.md-preview .md-figure-gallery .md-figure-img,
+.md-preview .md-figure-gallery .md-figure-caption {
+  max-width: 100%;
+}
+
 .md-preview code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.85em;

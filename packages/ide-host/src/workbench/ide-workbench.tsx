@@ -7,6 +7,7 @@ import {
 import { useIdeShortcuts } from '../hooks/use-ide-shortcuts'
 import { useRecentProjects } from '../hooks/use-recent-projects'
 import { useIdeTranslation } from '../i18n/provider'
+import { formatModShortcut } from '../lib/mod-key-label'
 import { reloadIde } from '../lib/reload-ide'
 import { useIdeTheme } from '../providers/theme-provider'
 import {
@@ -241,6 +242,7 @@ function IdeWorkbenchInner({
         id: 'workbench.closeTab',
         title: t('workbench.closeTab'),
         category: t('commands.editor'),
+        shortcut: formatModShortcut({ key: 'W' }),
         run: () => {
           if (activeTab && !activeTab.isPinned) void requestCloseTab(activeTab.uri)
         },

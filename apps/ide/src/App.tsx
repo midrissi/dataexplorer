@@ -19,6 +19,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { loadBuiltInExtensions } from './lib/extension-loader'
 import { wireIdeEvents } from './lib/ide-events'
+import { IdeNativeMenu } from './lib/ide-native-menu'
 import { createTauriBridge } from './lib/tauri-bridge'
 
 /** Browser FS roots are virtual paths under `/browser/…`. */
@@ -450,6 +451,7 @@ export function IdeApp() {
   return (
     <IdeNativeBridgeProvider bridge={bridge}>
       <IdeI18nProvider>
+        <IdeNativeMenu />
         {showSplash ? (
           <IdeSplashScreen messageKey={splashKey} />
         ) : (

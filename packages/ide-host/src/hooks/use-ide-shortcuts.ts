@@ -133,6 +133,7 @@ export function useIdeShortcuts(options: {
 
       if (key === 'w') {
         event.preventDefault()
+        event.stopPropagation()
         if (options.onCloseActiveTab) {
           options.onCloseActiveTab()
           return

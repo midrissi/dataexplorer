@@ -113,6 +113,11 @@ export {
   type EnvVariableChipProps,
   type EnvWriteTarget,
 } from './components/env-variable-chip'
+export {
+  ImageZoomDialog,
+  type ImageZoomDialogLabels,
+  type ImageZoomDialogProps,
+} from './components/image-zoom-dialog'
 export type { InputProps } from './components/input'
 export { Input, inputVariants } from './components/input'
 export { JobProgress, JobProgressCount, type JobProgressProps } from './components/job-progress'
@@ -238,6 +243,20 @@ export {
   type EmojiCategoryId,
   filterEmojis,
 } from './lib/emoji-data'
+export {
+  clampImageZoom,
+  IMAGE_ZOOM_DEFAULT,
+  IMAGE_ZOOM_MAX,
+  IMAGE_ZOOM_MIN,
+  IMAGE_ZOOM_STEP,
+  IMAGE_ZOOM_WHEEL_STEP,
+  imageZoomPercent,
+  isImageZoomDefault,
+  wheelZoomDelta,
+  zoomImageBy,
+  zoomImageIn,
+  zoomImageOut,
+} from './lib/image-zoom'
 export { cn } from './lib/utils'
 // Themes
 export { defaultTheme, type ThemeName, themes } from './themes'
