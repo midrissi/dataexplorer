@@ -69,7 +69,8 @@ export function TabOverflowMenu({
               <span
                 className={cn(
                   'min-w-0 flex-1 truncate',
-                  active && 'font-medium text-foreground',
+                  active && 'text-foreground',
+                  active && !tab.isPreview && 'font-medium',
                   tab.isPreview && 'italic',
                   deleted && 'text-destructive/90 line-through'
                 )}

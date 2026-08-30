@@ -480,7 +480,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                     <span
                       className={cn(
                         'truncate',
-                        isActive && 'font-semibold',
+                        isActive && !tab.isPreview && 'font-semibold',
                         tab.isPreview && 'italic',
                         isDeleted && 'line-through'
                       )}

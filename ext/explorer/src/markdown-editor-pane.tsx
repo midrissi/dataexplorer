@@ -2,9 +2,10 @@ import type { EditorPaneProps } from '@4d/ide-extension-api'
 import { monacoModelUri } from '@4d/ide-extension-api'
 import { useExtensionTranslation, useSyncedEditorViewState } from '@4d/ide-host'
 import { Button, cn, Markdown } from '@4d/ui'
-import { CodeEditor } from '@4d/ui/code-editor'
+import { CodeEditor, type CodeEditorInstance } from '@4d/ui/code-editor'
 import { Columns2, Eye, Pencil } from 'lucide-react'
 import { type ReactNode, useCallback, useId, useRef, useState } from 'react'
+import { useMarkdownSplitScrollSync } from './use-markdown-split-scroll-sync'
 
 export type MarkdownViewMode = 'edit' | 'preview' | 'split'
 
@@ -59,10 +60,14 @@ export function MarkdownEditorPane({
   const [mode, setMode] = useState<MarkdownViewMode>(() => saved?.mode ?? 'edit')
   const modeRef = useRef(mode)
   modeRef.current = mode
+  const [editor, setEditor] = useState<CodeEditorInstance | null>(null)
+  const [previewEl, setPreviewEl] = useState<HTMLDivElement | null>(null)
 
   useSyncedEditorViewState<MarkdownViewState>(history, viewState, (state) => {
     if (state?.mode) setMode(state.mode)
   })
+
+  useMarkdownSplitScrollSync(mode === 'split', editor, previewEl)
 
   const persistMode = useCallback(
     (next: MarkdownViewMode) => {
@@ -80,6 +85,10 @@ export function MarkdownEditorPane({
     },
     [onChange, onViewStateChange, path]
   )
+
+  const handleEditorMount = useCallback((instance: CodeEditorInstance) => {
+    setEditor(instance)
+  }, [])
 
   const cyclePreview = useCallback(() => {
     persistMode(modeRef.current === 'preview' ? 'edit' : 'preview')
@@ -149,6 +158,7 @@ export function MarkdownEditorPane({
                 language={document.languageId || 'markdown'}
                 value={document.content}
                 onChange={handleChange}
+                onMount={handleEditorMount}
                 path={monacoModelUri(document.uri.path, groupId)}
                 showLineNumbers
                 height="100%"
@@ -157,7 +167,7 @@ export function MarkdownEditorPane({
           </div>
         )}
         {(mode === 'preview' || mode === 'split') && (
-          <div className="min-h-0 min-w-0 flex-1 overflow-auto">
+          <div ref={setPreviewEl} className="min-h-0 min-w-0 flex-1 overflow-auto">
             {document.content.trim() ? (
               <Markdown className="max-w-3xl px-5 py-4 text-sm">{document.content}</Markdown>
             ) : (
