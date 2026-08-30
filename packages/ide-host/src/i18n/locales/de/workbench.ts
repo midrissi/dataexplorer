@@ -40,6 +40,7 @@ export const workbench: Record<string, string> = {
   'workbench.revealInExplorer': 'Im Explorer anzeigen',
   'workbench.togglePanel': 'Bereich ein-/ausblenden',
   'workbench.closePanel': 'Bereich schließen',
+  'workbench.panelTabs': 'Bereich',
   'workbench.toggleTheme': 'Hell-/Dunkelmodus umschalten',
   'workbench.reload': '4D Code neu laden',
   'workbench.previousTab': 'Vorheriger Tab',

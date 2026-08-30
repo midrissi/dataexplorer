@@ -25,6 +25,7 @@ export const workbench: Record<string, string> = {
   'workbench.pinAllTabs': 'Épingler tous les onglets',
   'workbench.revealInExplorer': 'Afficher dans l’explorateur',
   'workbench.closePanel': 'Fermer le panneau',
+  'workbench.panelTabs': 'Panneau',
   'workbench.autoDetectLanguage': 'Détection automatique',
   'workbench.configureFileAssociation': 'Configurer l’association de fichiers pour « {pattern} »…',
   'palette.triggerPlaceholder': 'Rechercher (⌘P ou ⌘K)',

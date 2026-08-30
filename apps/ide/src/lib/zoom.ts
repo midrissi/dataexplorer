@@ -138,14 +138,41 @@ function persistZoom(factor: number): void {
   }
 }
 
+function clearCssZoomFallback(): void {
+  if (typeof document === 'undefined') return
+  const root = document.documentElement
+  root.style.removeProperty('zoom')
+  root.style.removeProperty('width')
+  root.style.removeProperty('height')
+  document.body.style.removeProperty('overflow')
+}
+
+/**
+ * CSS `zoom` alone shrinks/grows the layout box and leaves letterboxing or clips chrome.
+ * Compensate width/height so the scaled UI still fills the window (browser / no-permission fallback).
+ */
+function applyCssZoomFallback(factor: number): void {
+  if (typeof document === 'undefined') return
+  const root = document.documentElement
+  if (factor === DESKTOP_ZOOM_DEFAULT) {
+    clearCssZoomFallback()
+    return
+  }
+  const layoutPct = `${100 / factor}%`
+  root.style.setProperty('zoom', String(factor))
+  root.style.width = layoutPct
+  root.style.height = layoutPct
+  document.body.style.overflow = 'hidden'
+}
+
 async function applyWebviewZoom(factor: number): Promise<void> {
   try {
     const { getCurrentWebview } = await import('@tauri-apps/api/webview')
     await getCurrentWebview().setZoom(factor)
+    // Clear any leftover CSS fallback from earlier runs without the zoom permission.
+    clearCssZoomFallback()
   } catch {
-    if (typeof document !== 'undefined') {
-      document.documentElement.style.setProperty('zoom', String(factor))
-    }
+    applyCssZoomFallback(factor)
   }
 }
 

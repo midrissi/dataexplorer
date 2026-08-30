@@ -62,6 +62,7 @@ export const workbench: Record<string, string> = {
   'workbench.revealInExplorer': 'Reveal in Explorer',
   'workbench.togglePanel': 'Toggle Panel',
   'workbench.closePanel': 'Close Panel',
+  'workbench.panelTabs': 'Panel',
   'workbench.toggleTheme': 'Toggle Light/Dark Mode',
   'workbench.reload': 'Reload 4D Code',
   'workbench.previousTab': 'Previous Tab',

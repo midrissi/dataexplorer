@@ -17,4 +17,6 @@ export const de: Record<string, string> = {
   'debug.stepOver': 'Schritt über',
   'debug.stepIn': 'Schritt in',
   'debug.callStack': 'Aufrufliste',
+  'debug.comingSoon': 'Demnächst verfügbar',
+  'debug.comingSoonHint': 'Haltepunkte, Aufrufliste und Schrittbefehle erscheinen hier.',
 }

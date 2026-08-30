@@ -37,4 +37,6 @@ export const en: Record<string, string> = {
   'debug.stepOver': 'Step Over',
   'debug.stepIn': 'Step In',
   'debug.callStack': 'Call Stack',
+  'debug.comingSoon': 'Coming soon',
+  'debug.comingSoonHint': 'Breakpoints, call stack, and step controls will appear here.',
 }

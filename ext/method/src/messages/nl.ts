@@ -17,4 +17,6 @@ export const nl: Record<string, string> = {
   'debug.stepOver': 'Stap over',
   'debug.stepIn': 'Stap in',
   'debug.callStack': 'Aanroepstack',
+  'debug.comingSoon': 'Binnenkort beschikbaar',
+  'debug.comingSoonHint': 'Breekpunten, aanroepstack en stapbediening verschijnen hier.',
 }

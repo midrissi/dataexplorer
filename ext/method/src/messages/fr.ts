@@ -18,4 +18,7 @@ export const fr: Record<string, string> = {
   'debug.stepOver': 'Pas à pas principal',
   'debug.stepIn': 'Pas à pas détaillé',
   'debug.callStack': 'Pile d’appels',
+  'debug.comingSoon': 'Bientôt disponible',
+  'debug.comingSoonHint':
+    'Les points d’arrêt, la pile d’appels et les commandes pas à pas apparaîtront ici.',
 }

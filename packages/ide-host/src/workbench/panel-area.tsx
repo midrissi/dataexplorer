@@ -54,23 +54,32 @@ export function PanelArea() {
 
   return (
     <section className="flex shrink-0 flex-col bg-background" style={{ height: panelHeight }}>
-      <div className="flex h-8 shrink-0 items-end gap-0 border-border border-b px-1">
-        <div className="flex min-w-0 flex-1 items-end">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              className={cn(
-                'rounded-t px-3 py-1 text-xs transition-colors',
-                activePanel === tab.id
-                  ? 'bg-background font-medium text-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-              onClick={() => setActivePanel(tab.id)}
-            >
-              {tab.title}
-            </button>
-          ))}
+      <div
+        className="flex h-8 shrink-0 items-stretch gap-0 border-border border-b bg-muted/35 px-1"
+        role="tablist"
+        aria-label={t('workbench.panelTabs')}
+      >
+        <div className="flex min-w-0 flex-1 items-stretch">
+          {tabs.map((tab) => {
+            const isActive = activePanel === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={cn(
+                  'relative px-3 text-xs transition-colors',
+                  isActive
+                    ? 'bg-background font-medium text-foreground shadow-sm after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary'
+                    : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
+                )}
+                onClick={() => setActivePanel(tab.id)}
+              >
+                {tab.title}
+              </button>
+            )
+          })}
         </div>
         <TooltipProvider>
           <Tooltip>
@@ -79,7 +88,7 @@ export function PanelArea() {
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="mb-0.5 size-6 shrink-0"
+                className="my-0.5 size-6 shrink-0 self-center"
                 onClick={() => setPanelVisible(false)}
                 aria-label={t('workbench.closePanel')}
               >
@@ -90,7 +99,7 @@ export function PanelArea() {
           </Tooltip>
         </TooltipProvider>
       </div>
-      <div className="min-h-0 flex-1 overflow-hidden">
+      <div className="min-h-0 flex-1 overflow-hidden" role="tabpanel">
         <View project={project} />
       </div>
     </section>
