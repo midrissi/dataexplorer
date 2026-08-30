@@ -54,12 +54,16 @@ export function HistoryCommitRow({
   return (
     <button
       type="button"
+      id={`git-commit-${commit.hash}`}
+      data-commit-hash={commit.hash}
+      role="option"
+      aria-selected={selected}
+      tabIndex={-1}
       className={cn(
         'group flex w-full min-w-0 items-center gap-1.5 border-border/40 border-b px-1.5 text-left',
         'outline-none transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
         selected && 'bg-primary/10 hover:bg-primary/15'
       )}
-      aria-current={selected ? 'true' : undefined}
       onClick={onSelect}
     >
       <svg

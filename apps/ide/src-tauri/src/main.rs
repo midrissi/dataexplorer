@@ -35,6 +35,7 @@ fn main() {
             commands::pick_tool4d_file,
             commands::validate_tool4d_path,
             commands::read_text_file,
+            commands::read_file_bytes,
             commands::write_text_file,
             commands::path_exists,
             commands::list_dir,

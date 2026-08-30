@@ -1,12 +1,25 @@
 import { type EditorPaneProps, monacoModelUri } from '@4d/ide-extension-api'
-import { shouldTreatAsBinary } from '@4d/ide-project'
+import {
+  formatByteSize,
+  isLikelyBinaryPath,
+  isTooLargeForTextEditor,
+  MAX_TEXT_EDITOR_BYTES,
+  shouldTreatAsBinary,
+} from '@4d/ide-project'
 import { CodeEditor, type CodeEditorInstance } from '@4d/ui/code-editor'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNativeBridge } from '../providers/native-bridge-context'
 import { attachEditorNavigationTracking } from '../services/editor-navigation'
 import { BinaryFileNotice } from './binary-file-notice'
+import { LargeFileNotice } from './large-file-notice'
 import { useWorkbenchStore } from './workbench-store'
 
-type TextViewState = { openBinary?: boolean }
+type TextViewState = {
+  /** Force the text editor (legacy name kept for session compatibility). */
+  openBinary?: boolean
+  /** @deprecated Prefer the `workbench.hex` editor via Open With. */
+  binaryView?: boolean
+}
 
 export function TextEditorPane({
   document,
@@ -15,14 +28,35 @@ export function TextEditorPane({
   viewState,
   onViewStateChange,
 }: EditorPaneProps) {
+  const bridge = useNativeBridge()
+  const executeCommand = useWorkbenchStore((s) => s.executeCommand)
   const handleChange = useCallback((value: string) => onChange(value), [onChange])
   const state = (viewState ?? {}) as TextViewState
-  const forceOpen = state.openBinary === true
-  const binary = !forceOpen && shouldTreatAsBinary(document.uri.path, document.content)
+  const [textOverride, setTextOverride] = useState<string | null>(null)
+  /** Size from a failed “open as text” probe when the document lacked tooLarge metadata. */
+  const [probedTooLargeSize, setProbedTooLargeSize] = useState<number | null>(null)
   const [editor, setEditor] = useState<CodeEditorInstance | null>(null)
   const addons = useWorkbenchStore((s) => s.textEditorAddons)
-  const hasConflictMarkers = document.content.includes('<<<<<<<')
+  const hasConflictMarkers = (textOverride ?? document.content).includes('<<<<<<<')
   const navDisposeRef = useRef<(() => void) | null>(null)
+
+  const binaryPath = isLikelyBinaryPath(document.uri.path)
+  // `openBinary: true` means “force text”, but never for empty binary stubs — that
+  // left Monaco blank after Hex → Text or a stale session viewState.
+  const hasForcedTextBody = textOverride != null || document.content.length > 0
+  const forceText = state.openBinary === true && (!binaryPath || hasForcedTextBody)
+  const knownSize = probedTooLargeSize ?? document.byteSize
+  const exceedsTextLimit =
+    probedTooLargeSize != null ||
+    document.tooLargeForText === true ||
+    (knownSize != null && isTooLargeForTextEditor(knownSize))
+  // Prefer the large-file notice over binary/unsupported whenever the on-disk size
+  // exceeds the text editor cap (including large media opened via Text).
+  const tooLarge = exceedsTextLimit && !forceText && textOverride == null
+  const binary =
+    !forceText &&
+    !tooLarge &&
+    (binaryPath || shouldTreatAsBinary(document.uri.path, document.content))
 
   const handleMount = useCallback(
     (instance: CodeEditorInstance) => {
@@ -41,9 +75,79 @@ export function TextEditorPane({
     []
   )
 
+  // Reset local override when switching files.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: path identity is the trigger
+  useEffect(() => {
+    setTextOverride(null)
+    setProbedTooLargeSize(null)
+  }, [document.uri.path])
+
+  // Migrate legacy binaryView tabs to the dedicated hex editor.
+  useEffect(() => {
+    if (state.binaryView !== true) return
+    onViewStateChange?.({ ...state, binaryView: false })
+    void executeCommand('workbench.setTabEditor', document.uri, 'workbench.hex')
+  }, [document.uri, executeCommand, onViewStateChange, state])
+
+  // Clear stale force-text flag when it would only show an empty binary buffer.
+  useEffect(() => {
+    if (state.openBinary !== true) return
+    if (!binaryPath) return
+    if (textOverride != null || document.content.length > 0) return
+    onViewStateChange?.({ ...state, openBinary: false })
+  }, [binaryPath, document.content.length, onViewStateChange, state, textOverride])
+
+  const openAsText = useCallback(async () => {
+    const readBytes = bridge?.readFileBytes
+    if (readBytes && (binaryPath || !document.content)) {
+      try {
+        const probe = await readBytes(document.uri.path, { maxBytes: 0 })
+        if (isTooLargeForTextEditor(probe.totalSize)) {
+          // Stay on the text editor so LargeFileNotice can render.
+          setTextOverride(null)
+          setProbedTooLargeSize(probe.totalSize)
+          onViewStateChange?.({ ...state, openBinary: false, binaryView: false })
+          return
+        }
+        setProbedTooLargeSize(null)
+        const { bytes } = await readBytes(document.uri.path, {
+          maxBytes: MAX_TEXT_EDITOR_BYTES,
+        })
+        const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes)
+        setTextOverride(text)
+      } catch {
+        setTextOverride(document.content)
+      }
+    }
+    onViewStateChange?.({ ...state, openBinary: true, binaryView: false })
+  }, [binaryPath, bridge, document.content, document.uri.path, onViewStateChange, state])
+
+  const openAsBinary = useCallback(() => {
+    setTextOverride(null)
+    onViewStateChange?.({ ...state, openBinary: false, binaryView: false })
+    void executeCommand('workbench.setTabEditor', document.uri, 'workbench.hex')
+  }, [document.uri, executeCommand, onViewStateChange, state])
+
+  if (state.binaryView === true) {
+    return null
+  }
+
+  if (tooLarge) {
+    return (
+      <LargeFileNotice
+        sizeLabel={formatByteSize(knownSize ?? 0)}
+        limitLabel={formatByteSize(MAX_TEXT_EDITOR_BYTES)}
+        onOpenAsBinary={bridge?.readFileBytes ? openAsBinary : undefined}
+      />
+    )
+  }
+
   if (binary) {
     return (
-      <BinaryFileNotice onOpenAnyway={() => onViewStateChange?.({ ...state, openBinary: true })} />
+      <BinaryFileNotice
+        onOpenAsBinary={bridge?.readFileBytes ? openAsBinary : undefined}
+        onOpenAsText={() => void openAsText()}
+      />
     )
   }
 
@@ -53,8 +157,11 @@ export function TextEditorPane({
         <CodeEditor
           className="h-full rounded-none border-0"
           language={document.languageId}
-          value={document.content}
-          onChange={handleChange}
+          value={textOverride ?? document.content}
+          onChange={(value) => {
+            setTextOverride(null)
+            handleChange(value)
+          }}
           path={monacoModelUri(document.uri.path, groupId)}
           showLineNumbers
           height="100%"

@@ -6,9 +6,11 @@ import type {
   Uri,
 } from '@4d/ide-extension-api'
 import { createUri } from '@4d/ide-extension-api'
+import { isLikelyBinaryPath } from './binary-content'
 import { inferLanguageId } from './language-id'
 import { isBinaryPreviewPath } from './media-preview'
 import { normalizeExcludeGlobs } from './path-exclusion'
+import { isTooLargeForTextEditor } from './text-editor-limits'
 import { buildVirtualExplorerTree } from './virtual-explorer-tree'
 
 const SOURCES_DIR = 'Sources'
@@ -125,14 +127,31 @@ export class DocumentManager {
 
     let content: string
     let virtual = false
+    let tooLargeForText = false
+    let byteSize: number | undefined
     if (options?.content !== undefined) {
       content = options.content
       virtual = true
-    } else if (isBinaryPreviewPath(uri.path)) {
-      // Binary media is previewed via file URL — do not decode as UTF-8.
+    } else if (isBinaryPreviewPath(uri.path) || isLikelyBinaryPath(uri.path)) {
+      // Binary / media: do not decode as UTF-8 (would throw or corrupt). Editors
+      // show a notice / hex view, or force a lossy text decode on demand.
       content = ''
+      const size = await this.fs.getFileSize?.(uri.path)
+      if (size != null) {
+        byteSize = size
+        // Oversized binaries still cannot open in the text editor — surface that notice.
+        if (isTooLargeForTextEditor(size)) tooLargeForText = true
+      }
     } else {
-      content = await this.fs.readTextFile(uri.path)
+      const size = await this.fs.getFileSize?.(uri.path)
+      if (size != null && isTooLargeForTextEditor(size)) {
+        content = ''
+        tooLargeForText = true
+        byteSize = size
+      } else {
+        content = await this.fs.readTextFile(uri.path)
+        byteSize = size
+      }
     }
     const doc: EditorDocument = {
       uri,
@@ -144,6 +163,8 @@ export class DocumentManager {
       isDirty: false,
       version: 1,
       virtual: virtual || undefined,
+      tooLargeForText: tooLargeForText || undefined,
+      byteSize,
     }
     this.documents.set(uri.path, doc)
     return doc
@@ -227,11 +248,38 @@ export class DocumentManager {
    */
   async reloadFromDisk(uri: Uri): Promise<EditorDocument | undefined> {
     const doc = this.documents.get(uri.path)
-    if (!doc || doc.virtual || doc.isDirty || isBinaryPreviewPath(uri.path)) return undefined
+    if (
+      !doc ||
+      doc.virtual ||
+      doc.isDirty ||
+      isBinaryPreviewPath(uri.path) ||
+      isLikelyBinaryPath(uri.path)
+    )
+      return undefined
     try {
+      const size = await this.fs.getFileSize?.(uri.path)
+      if (size != null && isTooLargeForTextEditor(size)) {
+        if (
+          doc.content === '' &&
+          doc.tooLargeForText &&
+          doc.byteSize === size &&
+          !doc.deletedFromDisk
+        ) {
+          return undefined
+        }
+        doc.content = ''
+        doc.tooLargeForText = true
+        doc.byteSize = size
+        doc.isDirty = false
+        doc.deletedFromDisk = false
+        doc.version += 1
+        return doc
+      }
       const content = await this.fs.readTextFile(uri.path)
-      if (content === doc.content && !doc.deletedFromDisk) return undefined
+      if (content === doc.content && !doc.deletedFromDisk && !doc.tooLargeForText) return undefined
       doc.content = content
+      doc.tooLargeForText = false
+      doc.byteSize = size
       doc.isDirty = false
       doc.deletedFromDisk = false
       doc.version += 1
@@ -244,8 +292,13 @@ export class DocumentManager {
   async save(uri: Uri): Promise<void> {
     const doc = this.documents.get(uri.path)
     if (!doc) throw new Error(`Document not open: ${uri.path}`)
-    if (doc.virtual || isBinaryPreviewPath(uri.path)) {
-      // Never write virtual buffers or binary preview placeholders to disk.
+    if (
+      doc.virtual ||
+      doc.tooLargeForText ||
+      isBinaryPreviewPath(uri.path) ||
+      isLikelyBinaryPath(uri.path)
+    ) {
+      // Never write virtual buffers, oversized placeholders, or binary stubs to disk.
       doc.isDirty = false
       return
     }
@@ -257,7 +310,12 @@ export class DocumentManager {
   async saveAll(): Promise<void> {
     for (const doc of this.documents.values()) {
       if (!doc.isDirty && !doc.deletedFromDisk) continue
-      if (doc.virtual || isBinaryPreviewPath(doc.uri.path)) {
+      if (
+        doc.virtual ||
+        doc.tooLargeForText ||
+        isBinaryPreviewPath(doc.uri.path) ||
+        isLikelyBinaryPath(doc.uri.path)
+      ) {
         doc.isDirty = false
         continue
       }

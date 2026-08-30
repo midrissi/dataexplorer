@@ -207,7 +207,7 @@ export function createEntriesFsAdapter(): FsAdapter {
       return readFileNodeText(node)
     },
 
-    async readFileBytes(path) {
+    async readFileBytes(path, options) {
       await ensureHydrated()
       const normalized = normalizePath(path)
       const resolved = resolveUnderRoots(normalized, roots.keys())
@@ -220,7 +220,12 @@ export function createEntriesFsAdapter(): FsAdapter {
       if (node?.kind !== 'file') {
         throw new Error(`File not found: ${path}`)
       }
-      return readFileNodeBytes(node)
+      const bytes = await readFileNodeBytes(node)
+      const totalSize = bytes.byteLength
+      if (options?.maxBytes != null && options.maxBytes < totalSize) {
+        return { bytes: bytes.subarray(0, options.maxBytes), totalSize }
+      }
+      return { bytes, totalSize }
     },
 
     async writeTextFile(path, content) {

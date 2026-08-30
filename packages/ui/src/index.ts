@@ -114,6 +114,12 @@ export {
   type EnvWriteTarget,
 } from './components/env-variable-chip'
 export {
+  DEFAULT_HEX_VIEWER_LABELS,
+  HexViewer,
+  type HexViewerLabels,
+  type HexViewerProps,
+} from './components/hex-viewer'
+export {
   ImageZoomDialog,
   type ImageZoomDialogLabels,
   type ImageZoomDialogProps,
@@ -201,6 +207,7 @@ export {
 export { Textarea } from './components/textarea'
 export {
   Toast,
+  type ToastAction,
   type ToastProps,
   type ToastVariant,
   ToastViewport,
@@ -243,6 +250,17 @@ export {
   type EmojiCategoryId,
   filterEmojis,
 } from './lib/emoji-data'
+export {
+  asciiDisplay,
+  bytesToAsciiString,
+  bytesToHexString,
+  decodeNumberArrayBytes,
+  formatByteSelection,
+  HEX_SELECTION_WORKER_THRESHOLD,
+  isPrintable,
+  toHexByte,
+  toOffset,
+} from './lib/hex-format'
 export {
   clampImageZoom,
   IMAGE_ZOOM_DEFAULT,

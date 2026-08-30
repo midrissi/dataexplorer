@@ -106,8 +106,17 @@ export function HttpHandlersRow({
             t={t}
           />
         ) : (
-          <TooltipProvider delayDuration={200}>
-            <div className={HTTP_HANDLERS_GRID}>
+          // biome-ignore lint/a11y/noStaticElementInteractions: double-click opens edit mode
+          <div
+            className={cn(HTTP_HANDLERS_GRID, 'select-none')}
+            onDoubleClick={(event) => {
+              if (actionsLocked) return
+              event.preventDefault()
+              window.getSelection()?.removeAllRanges()
+              onStartEdit()
+            }}
+          >
+            <TooltipProvider delayDuration={200}>
               <div className="relative flex h-8 min-w-0 items-center overflow-hidden">
                 <p
                   className={cn(
@@ -165,8 +174,8 @@ export function HttpHandlersRow({
                   <HttpVerbBadge key={verb} verb={verb} active={handler.verbs.includes(verb)} />
                 ))}
               </div>
-            </div>
-          </TooltipProvider>
+            </TooltipProvider>
+          </div>
         )}
 
         <div className={HTTP_HANDLERS_ACTIONS}>

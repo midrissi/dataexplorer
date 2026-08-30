@@ -46,6 +46,9 @@ export const settings: Record<string, string> = {
   'settings.field.4d.preferences.reopenLastProject': 'Laatste project opnieuw openen',
   'settings.field.4d.preferences.reopenLastProject.description':
     'Open het laatste project opnieuw bij het starten van de IDE',
+  'settings.field.4d.preferences.closeTabWhenFileRemoved': 'Tabblad sluiten bij verwijderd bestand',
+  'settings.field.4d.preferences.closeTabWhenFileRemoved.description':
+    'Sluit het editortabblad wanneer een bestand op schijf wordt verwijderd, in plaats van het open te houden als gewijzigd',
   'settings.field.4d.preferences.fileAssociations': 'Bestandskoppelingen',
   'settings.field.4d.preferences.fileAssociations.description': 'Koppel glob-patronen aan taalmodi',
   'settings.field.4d.explorer.excludeGlobs': 'Uitgesloten globs',

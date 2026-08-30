@@ -7,9 +7,10 @@ import { BoardColumn } from './board-column'
 import { BoardDragGhost } from './board-drag-ghost'
 import {
   endBoardPointerDrag,
-  listIdFromPoint,
+  listDropTargetFromPoint,
+  noteDropTargetFromPoint,
   peekBoardPointerDrag,
-  setBoardPointerHoverListId,
+  setBoardPointerHoverTargets,
   setBoardPointerPosition,
 } from './board-pointer-dnd'
 import { localizeBoardLists } from './localize-lists'
@@ -17,6 +18,7 @@ import {
   type BoardList,
   createBoardList,
   createNote,
+  moveNoteToColumnAt,
   type NoteColor,
   type NoteColumn,
   type NoteItem,
@@ -25,10 +27,9 @@ import {
   notesSummary,
   parseNotesDocument,
   progressPercent,
-  reorderLists,
+  reorderListsAt,
   resolveLists,
   serializeNotesDocument,
-  withColumn,
 } from './notes-document'
 import { NotesEditorHeader } from './notes-editor-header'
 import { useDaylaneT } from './use-daylane-t'
@@ -102,31 +103,60 @@ export function NotesEditorPane({
   }, [])
 
   const boardDropRef = useRef<{
-    dropNote: (noteId: string, column: NoteColumn) => void
-    dropList: (fromListId: string, toListId: string) => void
+    dropNote: (noteId: string, column: NoteColumn, index: number) => void
+    dropList: (fromListId: string, toIndex: number) => void
   }>({
     dropNote: () => {},
     dropList: () => {},
   })
+  const listOrderRef = useRef<string[]>([])
 
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
-      if (!peekBoardPointerDrag()) return
+      const drag = peekBoardPointerDrag()
+      if (!drag) return
       setBoardPointerPosition(event.clientX, event.clientY)
-      setBoardPointerHoverListId(listIdFromPoint(event.clientX, event.clientY))
+      if (drag.kind === 'note') {
+        const target = noteDropTargetFromPoint(event.clientX, event.clientY, drag.id)
+        setBoardPointerHoverTargets({
+          listId: target?.listId ?? null,
+          noteIndex: target?.index ?? null,
+          listIndex: null,
+        })
+        return
+      }
+      const target = listDropTargetFromPoint(
+        event.clientX,
+        event.clientY,
+        drag.id,
+        listOrderRef.current
+      )
+      setBoardPointerHoverTargets({
+        listId: null,
+        noteIndex: null,
+        listIndex: target?.index ?? null,
+      })
     }
 
     const onUp = (event: PointerEvent) => {
       const drag = peekBoardPointerDrag()
       if (!drag) return
-      const targetListId = listIdFromPoint(event.clientX, event.clientY)
-      endBoardPointerDrag()
-      if (!targetListId) return
       if (drag.kind === 'note') {
-        boardDropRef.current.dropNote(drag.id, targetListId)
-      } else if (drag.kind === 'list' && drag.id !== targetListId) {
-        boardDropRef.current.dropList(drag.id, targetListId)
+        const target = noteDropTargetFromPoint(event.clientX, event.clientY, drag.id)
+        endBoardPointerDrag()
+        if (!target) return
+        boardDropRef.current.dropNote(drag.id, target.listId, target.index)
+        return
       }
+      const target = listDropTargetFromPoint(
+        event.clientX,
+        event.clientY,
+        drag.id,
+        listOrderRef.current
+      )
+      endBoardPointerDrag()
+      if (!target) return
+      boardDropRef.current.dropList(drag.id, target.index)
     }
 
     window.addEventListener('pointermove', onMove)
@@ -172,6 +202,7 @@ export function NotesEditorPane({
   const progress = progressPercent(notes, lists)
   const columns = notesByColumn(notes, lists)
   const listIds = lists.map((list) => list.id)
+  listOrderRef.current = listIds
   const countsByList = Object.fromEntries(
     lists.map((list) => [list.id, columns[list.id]?.length ?? 0])
   )
@@ -253,15 +284,23 @@ export function NotesEditorPane({
     commitNotes(notes.filter((item) => item.id !== id))
   }
 
-  const dropNote = (noteId: string, column: NoteColumn) => {
+  const dropNote = (noteId: string, column: NoteColumn, index: number) => {
     if (noteId.startsWith('list:')) return
     const note = notes.find((item) => item.id === noteId)
-    if (!note || note.column === column) return
-    updateNote(noteId, withColumn(note, column, lists))
+    if (!note) return
+    const next = moveNoteToColumnAt(notes, noteId, column, index, lists)
+    if (next === notes) return
+    selectNote(noteId)
+    commitNotes(next)
   }
 
-  const dropList = (fromListId: string, toListId: string) => {
-    commitLists(reorderLists(lists, fromListId, toListId))
+  const dropList = (fromListId: string, toIndex: number) => {
+    const next = reorderListsAt(lists, fromListId, toIndex)
+    if (next === lists) return
+    const unchanged =
+      next.length === lists.length && next.every((list, i) => list.id === lists[i]?.id)
+    if (unchanged) return
+    commitLists(next)
   }
 
   boardDropRef.current = { dropNote, dropList }

@@ -14,7 +14,7 @@ import type {
   ViewPaneProps,
 } from '@4d/ide-extension-api'
 import type { CodeEditorInstance } from '@4d/ui/code-editor'
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { create } from 'zustand'
 import { documentHistoryManager } from '../lib/document-history'
 import {
@@ -123,7 +123,16 @@ export interface WorkbenchState {
   >
   /** Extension-owned command-palette submode providers (keyed by mode id). */
   paletteModeProviders: Map<string, PaletteModeProvider>
-  toast: { type: 'info' | 'error'; message: string } | null
+  toast: {
+    type: 'info' | 'error'
+    message: string
+    id?: string
+    /** Auto-dismiss ms; `0` = sticky until dismissed. */
+    duration?: number
+    action?: { label: string; onClick: () => void; icon?: ReactNode }
+  } | null
+  /** When set, WorkbenchToastBridge dismisses the matching UI toast id. */
+  toastDismissId: string | null
   commandHandlers: Map<string, (...args: unknown[]) => unknown>
   documentListeners: Set<(event: DocumentChangeEvent) => void>
   projectOpenListeners: Set<(project: ProjectInfo) => void>
@@ -235,6 +244,7 @@ export interface WorkbenchActions {
   registerPaletteMode: (modeId: string, provider: PaletteModeProvider) => void
   unregisterPaletteMode: (modeId: string) => void
   setToast: (toast: WorkbenchState['toast']) => void
+  dismissToast: (id: string) => void
   registerCommand: (id: string, handler: (...args: unknown[]) => unknown) => void
   unregisterCommand: (id: string) => void
   executeCommand: (id: string, ...args: unknown[]) => Promise<unknown>
@@ -338,6 +348,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   statusBarComponents: new Map(),
   paletteModeProviders: new Map(),
   toast: null,
+  toastDismissId: null,
   commandHandlers: new Map(),
   documentListeners: new Set(),
   projectOpenListeners: new Set(),
@@ -1243,6 +1254,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   },
 
   setToast: (toast) => set({ toast }),
+  dismissToast: (id) => set({ toastDismissId: id }),
 
   registerCommand: (id, handler) => {
     const commandHandlers = new Map(get().commandHandlers)

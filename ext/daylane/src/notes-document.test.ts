@@ -4,11 +4,13 @@ import {
   createBoardList,
   createNote,
   emptyNotesDocument,
+  moveNoteToColumnAt,
   notesByColumn,
   notesSummary,
   parseNotesDocument,
   progressPercent,
   reorderLists,
+  reorderListsAt,
   resolveLists,
   serializeNotesDocument,
   stickerTiltDegrees,
@@ -86,6 +88,38 @@ describe('daylane document', () => {
     expect(progressPercent(notes)).toBe(25)
   })
 
+  it('preserves document order within a column', () => {
+    const notes = [
+      createNote({ id: 'a', column: 'today', title: 'First' }),
+      createNote({ id: 'b', column: 'today', title: 'Second' }),
+      createNote({ id: 'c', column: 'doing', title: 'Other' }),
+      createNote({ id: 'd', column: 'today', title: 'Third' }),
+    ]
+    expect(notesByColumn(notes).today?.map((n) => n.id)).toEqual(['a', 'b', 'd'])
+  })
+
+  it('moves a note to a column at a specific index', () => {
+    const notes = [
+      createNote({ id: 'a', column: 'today' }),
+      createNote({ id: 'b', column: 'today' }),
+      createNote({ id: 'c', column: 'doing' }),
+      createNote({ id: 'd', column: 'today' }),
+    ]
+    const moved = moveNoteToColumnAt(notes, 'c', 'today', 1)
+    expect(notesByColumn(moved).today?.map((n) => n.id)).toEqual(['a', 'c', 'b', 'd'])
+    expect(moved.find((n) => n.id === 'c')?.column).toBe('today')
+  })
+
+  it('reorders a note within the same column', () => {
+    const notes = [
+      createNote({ id: 'a', column: 'today' }),
+      createNote({ id: 'b', column: 'today' }),
+      createNote({ id: 'c', column: 'today' }),
+    ]
+    const moved = moveNoteToColumnAt(notes, 'c', 'today', 0)
+    expect(notesByColumn(moved).today?.map((n) => n.id)).toEqual(['c', 'a', 'b'])
+  })
+
   it('moves columns with withColumn', () => {
     const note = createNote({ column: 'later' })
     const moved = withColumn(note, 'done')
@@ -98,6 +132,22 @@ describe('daylane document', () => {
     const lists = resolveLists(undefined)
     const reordered = reorderLists(lists, 'done', 'later')
     expect(reordered.map((list) => list.id)).toEqual(['done', 'later', 'today', 'doing'])
+  })
+
+  it('reorders lists at an insert index', () => {
+    const lists = resolveLists(undefined)
+    expect(reorderListsAt(lists, 'doing', 0).map((list) => list.id)).toEqual([
+      'doing',
+      'later',
+      'today',
+      'done',
+    ])
+    expect(reorderListsAt(lists, 'later', 3).map((list) => list.id)).toEqual([
+      'today',
+      'doing',
+      'done',
+      'later',
+    ])
   })
 
   it('computes stable sticker tilts', () => {

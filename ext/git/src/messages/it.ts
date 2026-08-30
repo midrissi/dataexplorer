@@ -23,10 +23,15 @@ export const it: Record<string, string> = {
   'ui.unstageAll': 'Togli tutto dallo stage',
   'ui.stage': 'Stage',
   'ui.unstage': 'Unstage',
+  'ui.stageSelected': 'Metti in stage {count} file',
+  'ui.unstageSelected': 'Togli dallo stage {count} file',
   'ui.discard': 'Scarta',
+  'ui.discardSelected': 'Scarta {count} file',
   'ui.discardTitle': 'Scartare le modifiche?',
   'ui.discardDescription':
     'Scartare le modifiche locali di “{path}”? L’azione non può essere annullata.',
+  'ui.discardSelectedDescription':
+    'Scartare le modifiche locali di {count} file selezionati? L’azione non può essere annullata.',
   'ui.openChanges': 'Apri modifiche',
   'ui.openFile': 'Apri file',
   'ui.stageChanges': 'Metti in stage le modifiche',

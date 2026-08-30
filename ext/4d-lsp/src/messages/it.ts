@@ -5,6 +5,11 @@ export const it: Record<string, string> = {
   'commands.category': 'Language server',
   'commands.openSettings': 'Apri impostazioni tool4d',
   'commands.startSession': 'Avvia sessione tool4d',
+  'commands.chooseTool4d': 'Scegli tool4d…',
+  'toast.withoutLsp': 'Progetto aperto senza LSP: {message}',
+  'toast.chooseTool4d': 'Scegli tool4d…',
+  'toast.invalidTool4d': 'Quel percorso non è un binario tool4d valido.',
+  'errors.tool4dNotFound': 'tool4d non trovato',
   'settings.description': 'Percorso del binario e processi del language server',
   'config.title': 'Language server',
   'config.tool4dPath.description':
@@ -30,6 +35,9 @@ export const it: Record<string, string> = {
   'status.openProjectFirst': 'Apri prima un progetto',
   'status.fixTool4dPath': 'Correggi il percorso tool4d nelle impostazioni',
   'status.starting': 'Avvio…',
+  'status.choosing': 'Scelta di tool4d…',
   'status.start': 'Avvia language server',
+  'status.restart': 'Riavvia language server',
+  'status.chooseTool4d': 'Scegli file tool4d…',
   'status.openSettings': 'Apri impostazioni tool4d',
 }

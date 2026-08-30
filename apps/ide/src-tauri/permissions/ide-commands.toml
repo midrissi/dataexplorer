@@ -24,6 +24,11 @@ description = "Allow reading project files"
 commands.allow = ["read_text_file"]
 
 [[permission]]
+identifier = "allow-read-file-bytes"
+description = "Allow reading raw file bytes (binary / hex preview)"
+commands.allow = ["read_file_bytes"]
+
+[[permission]]
 identifier = "allow-write-text-file"
 description = "Allow writing project files"
 commands.allow = ["write_text_file"]

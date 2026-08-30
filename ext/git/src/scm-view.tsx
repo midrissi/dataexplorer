@@ -1,12 +1,12 @@
 import type { ViewPaneProps } from '@4d/ide-extension-api'
 import { useWorkbenchStore } from '@4d/ide-host'
 import { Alert, AlertDescription, Button, ScrollArea, useConfirm } from '@4d/ui'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { reportGitError, tryGetGitService } from './git-runtime'
 import type { GitService } from './git-service'
 import type { GitStatusSnapshot } from './git-types'
 import { ScmBranchHeader, ScmCreateBranchRow } from './scm-branch-chrome'
-import { ScmChangeRow } from './scm-change-row'
+import { ScmChangeList } from './scm-change-list'
 import { ScmChangeSection, ScmSectionAction } from './scm-change-section'
 import { ScmCommitBox } from './scm-commit-box'
 import { ScmCleanState, ScmNoRepoState } from './scm-empty-state'
@@ -68,16 +68,24 @@ function GitScmViewBody({ service }: { service: GitService }) {
     void window.dispatchEvent(new CustomEvent('ide-git-open-diff', { detail: { path, kind } }))
   }
 
-  const discard = async (path: string) => {
+  const discard = async (paths: string[]) => {
     const ok = await confirm({
       title: t('ui.discardTitle'),
-      description: t('ui.discardDescription', { path }),
+      description:
+        paths.length === 1
+          ? t('ui.discardDescription', { path: paths[0] ?? '' })
+          : t('ui.discardSelectedDescription', { count: String(paths.length) }),
       confirmText: t('ui.discard'),
       variant: 'destructive',
     })
     if (!ok) return
-    await run(() => service.discard([path]))
+    await run(() => service.discard(paths))
   }
+
+  const workingChanges = useMemo(
+    () => [...status.changes, ...status.untracked],
+    [status.changes, status.untracked]
+  )
 
   if (status.error && !status.repoRoot) {
     return (
@@ -97,7 +105,6 @@ function GitScmViewBody({ service }: { service: GitService }) {
   }
 
   const branchLabel = status.detached ? t('ui.detachedHead') : (status.branch ?? 'Git')
-  const workingChanges = [...status.changes, ...status.untracked]
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -173,17 +180,14 @@ function GitScmViewBody({ service }: { service: GitService }) {
             count={status.conflicts.length}
             tone="danger"
           >
-            {status.conflicts.map((change) => (
-              <ScmChangeRow
-                key={`c-${change.path}`}
-                change={change}
-                staged={false}
-                onOpen={() => openDiff(change.path, 'working')}
-                onStage={() => void run(() => service.stage([change.path]))}
-                onUnstage={() => void run(() => service.unstage([change.path]))}
-                onDiscard={() => void discard(change.path)}
-              />
-            ))}
+            <ScmChangeList
+              changes={status.conflicts}
+              staged={false}
+              onOpen={(path) => openDiff(path, 'working')}
+              onStage={(paths) => void run(() => service.stage(paths))}
+              onUnstage={(paths) => void run(() => service.unstage(paths))}
+              onDiscard={(paths) => void discard(paths)}
+            />
           </ScmChangeSection>
 
           <ScmChangeSection
@@ -198,17 +202,14 @@ function GitScmViewBody({ service }: { service: GitService }) {
               ) : null
             }
           >
-            {status.staged.map((change) => (
-              <ScmChangeRow
-                key={`s-${change.path}`}
-                change={change}
-                staged
-                onOpen={() => openDiff(change.path, 'staged')}
-                onStage={() => undefined}
-                onUnstage={() => void run(() => service.unstage([change.path]))}
-                onDiscard={() => void discard(change.path)}
-              />
-            ))}
+            <ScmChangeList
+              changes={status.staged}
+              staged
+              onOpen={(path) => openDiff(path, 'staged')}
+              onStage={() => undefined}
+              onUnstage={(paths) => void run(() => service.unstage(paths))}
+              onDiscard={(paths) => void discard(paths)}
+            />
           </ScmChangeSection>
 
           <ScmChangeSection
@@ -222,17 +223,14 @@ function GitScmViewBody({ service }: { service: GitService }) {
               ) : null
             }
           >
-            {workingChanges.map((change) => (
-              <ScmChangeRow
-                key={`w-${change.path}`}
-                change={change}
-                staged={false}
-                onOpen={() => openDiff(change.path, 'working')}
-                onStage={() => void run(() => service.stage([change.path]))}
-                onUnstage={() => undefined}
-                onDiscard={() => void discard(change.path)}
-              />
-            ))}
+            <ScmChangeList
+              changes={workingChanges}
+              staged={false}
+              onOpen={(path) => openDiff(path, 'working')}
+              onStage={(paths) => void run(() => service.stage(paths))}
+              onUnstage={() => undefined}
+              onDiscard={(paths) => void discard(paths)}
+            />
           </ScmChangeSection>
 
           {!status.dirty && !status.error ? <ScmCleanState /> : null}

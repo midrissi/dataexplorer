@@ -113,6 +113,38 @@ pub fn read_text_file(path: String) -> Result<String, String> {
     fs::read_to_string(&path).map_err(|e| format!("read {path}: {e}"))
 }
 
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReadFileBytesResult {
+    pub data: Vec<u8>,
+    pub total_size: u64,
+}
+
+#[tauri::command]
+pub fn read_file_bytes(path: String, max_bytes: Option<u64>) -> Result<ReadFileBytesResult, String> {
+    use std::io::Read;
+    let mut file = fs::File::open(&path).map_err(|e| format!("read {path}: {e}"))?;
+    let total_size = file
+        .metadata()
+        .map_err(|e| format!("stat {path}: {e}"))?
+        .len();
+    let limit = match max_bytes {
+        Some(max) => (max as u64).min(total_size) as usize,
+        None => total_size as usize,
+    };
+    let mut data = vec![0u8; limit];
+    let mut offset = 0;
+    while offset < limit {
+        match file.read(&mut data[offset..]) {
+            Ok(0) => break,
+            Ok(n) => offset += n,
+            Err(e) => return Err(format!("read {path}: {e}")),
+        }
+    }
+    data.truncate(offset);
+    Ok(ReadFileBytesResult { data, total_size })
+}
+
 #[tauri::command]
 pub fn write_text_file(path: String, content: String) -> Result<(), String> {
     if let Some(parent) = Path::new(&path).parent() {

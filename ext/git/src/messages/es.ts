@@ -23,10 +23,15 @@ export const es: Record<string, string> = {
   'ui.unstageAll': 'Quitar todo del staging',
   'ui.stage': 'Preparar',
   'ui.unstage': 'Quitar del staging',
+  'ui.stageSelected': 'Preparar {count} archivos',
+  'ui.unstageSelected': 'Quitar {count} archivos del staging',
   'ui.discard': 'Descartar',
+  'ui.discardSelected': 'Descartar {count} archivos',
   'ui.discardTitle': '¿Descartar cambios?',
   'ui.discardDescription':
     '¿Descartar los cambios locales de “{path}”? Esta acción no se puede deshacer.',
+  'ui.discardSelectedDescription':
+    '¿Descartar los cambios locales de {count} archivos seleccionados? Esta acción no se puede deshacer.',
   'ui.openChanges': 'Abrir cambios',
   'ui.openFile': 'Abrir archivo',
   'ui.stageChanges': 'Preparar cambios',

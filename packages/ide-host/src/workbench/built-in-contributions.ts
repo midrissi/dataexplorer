@@ -1,5 +1,6 @@
 import { defineExtensionReadme, type ExtensionManifest } from '@4d/ide-extension-api'
 import readme from '../../README.md?raw'
+import { HexEditorPane } from './hex-editor-pane'
 import { workbenchMessages } from './messages'
 import readmeDe from './README.de.md?raw'
 import readmeEs from './README.es.md?raw'
@@ -30,6 +31,13 @@ export const BUILTIN_EXTENSION_MANIFEST: ExtensionManifest = {
   contributes: {
     editors: [
       {
+        id: 'workbench.hex',
+        label: 'editors.hex',
+        filenamePatterns: ['**/*'],
+        /** Below the text fallback so Open With lists it, but automatic open stays text. */
+        priority: -1100,
+      },
+      {
         id: 'workbench.text',
         label: 'editors.text',
         filenamePatterns: ['**/*'],
@@ -46,5 +54,6 @@ export const BUILTIN_EXTENSION_MANIFEST: ExtensionManifest = {
 }
 
 export function registerBuiltInEditors(store: WorkbenchStore): void {
+  store.getState().registerEditor('workbench.hex', HexEditorPane)
   store.getState().registerEditor('workbench.text', TextEditorPane)
 }

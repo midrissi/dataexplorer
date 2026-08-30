@@ -350,10 +350,8 @@ export function serializeNotesDocument(document: NotesDocument): string {
 }
 
 export function sortNotesInColumn(notes: NoteItem[]): NoteItem[] {
-  return [...notes].sort((a, b) => {
-    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1
-    return b.updatedAt.localeCompare(a.updatedAt)
-  })
+  // Document order is authoritative (manual drag reorder). Keep a stable copy.
+  return [...notes]
 }
 
 /** @deprecated Prefer column-aware grouping; kept for status-bar counts. */
@@ -363,8 +361,7 @@ export function sortNotes(notes: NoteItem[], lists?: BoardList[]): NoteItem[] {
     const ai = order.indexOf(a.column)
     const bi = order.indexOf(b.column)
     if (ai !== bi) return (ai < 0 ? 999 : ai) - (bi < 0 ? 999 : bi)
-    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1
-    return b.createdAt.localeCompare(a.createdAt)
+    return 0
   })
 }
 
@@ -378,10 +375,49 @@ export function notesByColumn(notes: NoteItem[], lists?: BoardList[]): Record<st
     if (!key) continue
     buckets[key].push(note)
   }
-  for (const list of resolved) {
-    buckets[list.id] = sortNotesInColumn(buckets[list.id] ?? [])
-  }
   return buckets
+}
+
+/**
+ * Move a note into `toColumn` at `toIndex` among that column’s notes.
+ * Rebuilds the flat `notes` array as list-order then in-column order.
+ */
+export function moveNoteToColumnAt(
+  notes: NoteItem[],
+  noteId: string,
+  toColumn: NoteColumn,
+  toIndex: number,
+  lists?: BoardList[]
+): NoteItem[] {
+  const resolved = resolveLists(lists)
+  const note = notes.find((item) => item.id === noteId)
+  if (!note) return notes
+  if (!resolved.some((list) => list.id === toColumn)) return notes
+
+  const moved = note.column === toColumn ? note : withColumn(note, toColumn, resolved)
+  const without = notes.filter((item) => item.id !== noteId)
+  const buckets = notesByColumn(without, resolved)
+  const target = [...(buckets[toColumn] ?? [])]
+  const clamped = Math.max(0, Math.min(toIndex, target.length))
+  // No-op when already at this index in the same column
+  if (note.column === toColumn) {
+    const currentIndex = (notesByColumn(notes, resolved)[toColumn] ?? []).findIndex(
+      (item) => item.id === noteId
+    )
+    if (currentIndex === clamped) return notes
+  }
+  target.splice(clamped, 0, moved)
+  buckets[toColumn] = target
+
+  const next: NoteItem[] = []
+  for (const list of resolved) {
+    next.push(...(buckets[list.id] ?? []))
+  }
+  // Preserve any notes that somehow lacked a list bucket
+  for (const item of without) {
+    if (!next.some((n) => n.id === item.id)) next.push(item)
+  }
+  return next
 }
 
 export function notesSummary(
@@ -420,10 +456,18 @@ export function reorderLists(lists: BoardList[], fromId: string, toId: string): 
   const from = lists.findIndex((list) => list.id === fromId)
   const to = lists.findIndex((list) => list.id === toId)
   if (from < 0 || to < 0) return lists
+  return reorderListsAt(lists, fromId, to)
+}
+
+/** Move list `fromId` so it lands at `toIndex` in the resulting array. */
+export function reorderListsAt(lists: BoardList[], fromId: string, toIndex: number): BoardList[] {
+  const from = lists.findIndex((list) => list.id === fromId)
+  if (from < 0) return lists
   const next = [...lists]
   const [moved] = next.splice(from, 1)
   if (!moved) return lists
-  next.splice(to, 0, moved)
+  const clamped = Math.max(0, Math.min(toIndex, next.length))
+  next.splice(clamped, 0, moved)
   return next
 }
 

@@ -75,12 +75,19 @@ export const contributes: ExtensionManifest = {
           description: 'Reopen the last project when the IDE starts',
           order: 2,
         },
+        closeTabWhenFileRemoved: {
+          type: 'boolean',
+          default: false,
+          description:
+            'Close the editor tab when a file is deleted on disk, instead of keeping it open as modified',
+          order: 3,
+        },
         fileAssociations: {
           type: 'array',
           default: ['*.4DProject=json'],
           description: 'Map glob patterns to language modes',
           editor: 'file-associations',
-          order: 3,
+          order: 4,
         },
       },
     },

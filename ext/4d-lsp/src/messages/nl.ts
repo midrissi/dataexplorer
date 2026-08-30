@@ -5,6 +5,11 @@ export const nl: Record<string, string> = {
   'commands.category': 'Taalserver',
   'commands.openSettings': 'tool4d-instellingen openen',
   'commands.startSession': 'tool4d-sessie starten',
+  'commands.chooseTool4d': 'tool4d kiezen…',
+  'toast.withoutLsp': 'Project geopend zonder LSP: {message}',
+  'toast.chooseTool4d': 'tool4d kiezen…',
+  'toast.invalidTool4d': 'Dat pad is geen geldige tool4d-binary.',
+  'errors.tool4dNotFound': 'tool4d niet gevonden',
   'settings.description': 'Binair pad en language-serverprocessen',
   'config.title': 'Taalserver',
   'config.tool4dPath.description':
@@ -31,6 +36,9 @@ export const nl: Record<string, string> = {
   'status.openProjectFirst': 'Open eerst een project',
   'status.fixTool4dPath': 'Corrigeer het tool4d-pad in de instellingen',
   'status.starting': 'Bezig met starten…',
+  'status.choosing': 'tool4d kiezen…',
   'status.start': 'Taalserver starten',
+  'status.restart': 'Taalserver herstarten',
+  'status.chooseTool4d': 'tool4d-bestand kiezen…',
   'status.openSettings': 'tool4d-instellingen openen',
 }

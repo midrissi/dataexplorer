@@ -9,8 +9,10 @@ import { createIdeServices, type IdeServices } from './services/create-ide-servi
 import { setExtensionCatalog, toCatalogEntry } from './services/extension-catalog'
 import { topoSortExtensions } from './services/extension-dependencies'
 import {
-  extensionSupportsHostEnvironment,
+  buildExtensionEnvironmentIndex,
+  extensionSupportsEffectiveHostEnvironment,
   getIdeHostEnvironment,
+  resolveEffectiveEnvironments,
 } from './services/extension-environment'
 import { setManifestMessages, translateExtensionMessage } from './services/extension-i18n'
 import {
@@ -114,15 +116,36 @@ export class ExtensionHost {
 
     const hostEnvironment = getIdeHostEnvironment()
     const userPackages = loadUserExtensions()
+    const environmentIndex = buildExtensionEnvironmentIndex([
+      {
+        id: BUILTIN_EXTENSION_MANIFEST.id,
+        environments: BUILTIN_EXTENSION_MANIFEST.environments,
+        extensionDependencies: BUILTIN_EXTENSION_MANIFEST.extensionDependencies,
+      },
+      ...this.extensions.map((ext) => ({
+        id: ext.manifest.id,
+        environments: ext.manifest.environments,
+        extensionDependencies: ext.manifest.extensionDependencies,
+      })),
+      ...userPackages.map((pkg) => ({
+        id: pkg.id,
+        environments: pkg.environments,
+        extensionDependencies: pkg.extensionDependencies,
+      })),
+    ])
+    const hostSupportedFor = (id: string) =>
+      extensionSupportsEffectiveHostEnvironment(id, environmentIndex, hostEnvironment)
+    const environmentsFor = (id: string) => resolveEffectiveEnvironments(id, environmentIndex)
+
     const enabledUserPackages = userPackages.filter(
-      (pkg) => isExtensionEnabled(pkg.id) && extensionSupportsHostEnvironment(pkg, hostEnvironment)
+      (pkg) => isExtensionEnabled(pkg.id) && hostSupportedFor(pkg.id)
     )
 
     const allCodeExtensions = this.extensions
     const enabledCodeExtensions = allCodeExtensions.filter(
       (ext) =>
         (REQUIRED_EXTENSION_IDS.has(ext.manifest.id) || isExtensionEnabled(ext.manifest.id)) &&
-        extensionSupportsHostEnvironment(ext.manifest, hostEnvironment)
+        hostSupportedFor(ext.manifest.id)
     )
 
     setManifestMessages(BUILTIN_EXTENSION_MANIFEST.id, BUILTIN_EXTENSION_MANIFEST.messages)
@@ -154,7 +177,7 @@ export class ExtensionHost {
 
     const activationNodes: Activatable[] = [
       ...allCodeExtensions.map((ext) => {
-        const hostSupported = extensionSupportsHostEnvironment(ext.manifest, hostEnvironment)
+        const hostSupported = hostSupportedFor(ext.manifest.id)
         const enabled =
           REQUIRED_EXTENSION_IDS.has(ext.manifest.id) || isExtensionEnabled(ext.manifest.id)
         return {
@@ -167,7 +190,7 @@ export class ExtensionHost {
         }
       }),
       ...userPackages.map((pkg) => {
-        const hostSupported = extensionSupportsHostEnvironment(pkg, hostEnvironment)
+        const hostSupported = hostSupportedFor(pkg.id)
         return {
           id: pkg.id,
           extensionDependencies: pkg.extensionDependencies,
@@ -272,27 +295,27 @@ export class ExtensionHost {
         builtin: true,
         required: true,
         enabled: true,
-        hostSupported: extensionSupportsHostEnvironment(
-          BUILTIN_EXTENSION_MANIFEST,
-          hostEnvironment
-        ),
+        environments: environmentsFor(BUILTIN_EXTENSION_MANIFEST.id),
+        hostSupported: hostSupportedFor(BUILTIN_EXTENSION_MANIFEST.id),
       }),
       ...allCodeExtensions.map((ext) => {
-        const hostSupported = extensionSupportsHostEnvironment(ext.manifest, hostEnvironment)
+        const hostSupported = hostSupportedFor(ext.manifest.id)
         return toCatalogEntry(ext.manifest, {
           builtin: ext.builtin !== false,
           required: REQUIRED_EXTENSION_IDS.has(ext.manifest.id),
           enabled: hostSupported && isExtensionEnabled(ext.manifest.id),
+          environments: environmentsFor(ext.manifest.id),
           hostSupported,
           readme: ext.readme,
         })
       }),
       ...userPackages.map((pkg) => {
-        const hostSupported = extensionSupportsHostEnvironment(pkg, hostEnvironment)
+        const hostSupported = hostSupportedFor(pkg.id)
         return toCatalogEntry(pkg, {
           builtin: false,
           required: false,
           enabled: hostSupported && isExtensionEnabled(pkg.id),
+          environments: environmentsFor(pkg.id),
           hostSupported,
           unpackedPath: getUnpackedFolderPath(pkg.id),
         })

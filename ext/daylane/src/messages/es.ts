@@ -72,7 +72,7 @@ export const es: Partial<Record<string, string>> = {
   'board.removeListEmpty': '¿Quitar “{label}” de este tablero?',
   'board.removeConfirm': 'Quitar',
 
-  'card.dragHint': 'Arrastre a otra lista · doble clic en el título para editar',
+  'card.dragHint': 'Arrastre para reordenar o a otra lista · doble clic en el título para editar',
   'card.title': 'Título de la tarea',
   'card.titleAria': 'Título de la tarea',
   'card.notesPlaceholder': 'Notas…',

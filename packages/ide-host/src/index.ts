@@ -98,8 +98,13 @@ export {
   topoSortExtensions,
 } from './services/extension-dependencies'
 export {
+  buildExtensionEnvironmentIndex,
+  type ExtensionEnvironmentNode,
+  extensionSupportsEffectiveHostEnvironment,
   extensionSupportsHostEnvironment,
   getIdeHostEnvironment,
+  intersectEnvironments,
+  resolveEffectiveEnvironments,
   resolveExtensionEnvironments,
 } from './services/extension-environment'
 export {

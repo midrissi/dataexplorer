@@ -380,6 +380,12 @@ export function IdeApp() {
         documentManager: services.documentManager,
         exists: (path) => bridge.exists(path),
         paths,
+        closeWhenFileRemoved:
+          configurationStore.get<boolean>('4d.preferences.closeTabWhenFileRemoved') === true,
+        onCloseRemoved: (path) => {
+          useWorkbenchStore.getState().closeTabsMatchingPath(path, { force: true })
+          bumpDocuments()
+        },
         onChange: (event) => {
           useWorkbenchStore.getState().onDocumentChange(event)
           bumpDocuments()
@@ -421,6 +427,12 @@ export function IdeApp() {
           documentManager: services.documentManager,
           exists: (path) => bridge.exists(path),
           paths: paths.length > 0 ? paths : undefined,
+          closeWhenFileRemoved:
+            configurationStore.get<boolean>('4d.preferences.closeTabWhenFileRemoved') === true,
+          onCloseRemoved: (path) => {
+            useWorkbenchStore.getState().closeTabsMatchingPath(path, { force: true })
+            bumpDocuments()
+          },
           onChange: (event) => {
             useWorkbenchStore.getState().onDocumentChange(event)
             bumpDocuments()
