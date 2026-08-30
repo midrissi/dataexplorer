@@ -413,6 +413,13 @@ export function create4dLspProvider(ctx: ExtensionContext) {
           const normalized = path.startsWith('file://') ? path.slice('file://'.length) : path
           return client.format({ scheme: 'file', path: normalized })
         }
+        case 'textDocument/documentSymbol': {
+          const payload = params as { textDocument?: { uri?: string } }
+          const path = payload.textDocument?.uri
+          if (!path) return null
+          const normalized = path.startsWith('file://') ? path.slice('file://'.length) : path
+          return client.documentSymbols({ scheme: 'file', path: normalized })
+        }
         default:
           return null
       }

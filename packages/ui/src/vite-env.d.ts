@@ -10,6 +10,10 @@ declare module 'monaco-editor/esm/vs/editor/standalone/browser/standaloneService
   export const StandaloneServices: { get: (id: unknown) => unknown }
 }
 
+declare module 'monaco-editor/esm/vs/editor/common/services/languageFeatures.js' {
+  export const ILanguageFeaturesService: unknown
+}
+
 declare module 'monaco-editor/esm/vs/platform/layout/browser/layoutService.js' {
   export const ILayoutService: unknown
 }

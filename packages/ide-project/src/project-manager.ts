@@ -10,6 +10,7 @@ import { isLikelyBinaryPath } from './binary-content'
 import { inferLanguageId } from './language-id'
 import { isBinaryPreviewPath } from './media-preview'
 import { normalizeExcludeGlobs } from './path-exclusion'
+import { pruneExcludedFromTree } from './prune-excluded-tree'
 import { isTooLargeForTextEditor } from './text-editor-limits'
 import { buildVirtualExplorerTree } from './virtual-explorer-tree'
 
@@ -82,6 +83,23 @@ export class ProjectManager {
     this.tree = await buildVirtualExplorerTree(this.options.fs, this.project, excludeGlobs, {
       contributedEntries: this.options.getContributedExplorerFolders?.() ?? [],
     })
+  }
+
+  /**
+   * Hide newly excluded paths by filtering the current tree (no directory listing).
+   * Call this when exclude globs were only added; removals still need {@link refresh}.
+   */
+  /**
+   * Hide newly excluded paths by filtering the current tree (no directory listing).
+   * Pass `onlyPatterns` (the delta) so we do not re-test every default glob on every node.
+   */
+  applyExcludeGlobs(onlyPatterns?: readonly string[]): void {
+    if (!this.project) {
+      this.tree = []
+      return
+    }
+    const globs = onlyPatterns?.length ? onlyPatterns : this.getExcludeGlobs()
+    this.tree = pruneExcludedFromTree(this.tree, globs)
   }
 
   private getExcludeGlobs(): readonly string[] {

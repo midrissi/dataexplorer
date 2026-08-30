@@ -199,9 +199,61 @@ describe('virtual explorer tree', () => {
     const names = manager.getTree().map((node) => node.name)
     expect(names).toContain('Notes')
     const notesIdx = names.indexOf('Notes')
-    const webIdx = names.indexOf('WebFolder')
-    expect(notesIdx).toBe(webIdx + 1)
+    const firstFileIdx = manager.getTree().findIndex((node) => node.kind === 'file')
+    expect(notesIdx).toBeGreaterThanOrEqual(0)
+    expect(firstFileIdx).toBeGreaterThan(notesIdx)
     expect(manager.getTree().find((node) => node.name === 'Notes')?.exists).toBe(false)
+  })
+
+  test('orders root folders before files, alphabetically', async () => {
+    const manager = new ProjectManager({
+      fs: mockFs({
+        exists: (path) => {
+          const p = path.replace(/\\/g, '/')
+          return (
+            p.endsWith('/Sources/Methods') ||
+            p.endsWith('/Sources/Classes') ||
+            p.endsWith('/Sources/catalog.4DCatalog') ||
+            p.endsWith('/scripts') ||
+            p.endsWith('/Shared')
+          )
+        },
+        listDir: async (path) => {
+          const p = path.replace(/\\/g, '/')
+          if (p.endsWith('/repo/apps/base')) {
+            return [
+              { name: 'Project', kind: 'directory' },
+              { name: 'scripts', kind: 'directory' },
+              { name: 'Shared', kind: 'directory' },
+              { name: 'README.md', kind: 'file' },
+            ]
+          }
+          if (p.endsWith('/Project/Sources')) {
+            return [
+              { name: 'Methods', kind: 'directory' },
+              { name: 'Classes', kind: 'directory' },
+              { name: 'catalog.4DCatalog', kind: 'file' },
+            ]
+          }
+          return []
+        },
+      }),
+    })
+
+    await manager.openProject('/repo/apps/base/Project/Cars.4DProject')
+    const tree = manager.getTree()
+    const firstFile = tree.findIndex((node) => node.kind === 'file')
+    expect(firstFile).toBeGreaterThan(0)
+    expect(tree.slice(0, firstFile).every((node) => node.kind === 'directory')).toBe(true)
+    expect(tree.slice(firstFile).every((node) => node.kind === 'file')).toBe(true)
+
+    const folderNames = tree.filter((n) => n.kind === 'directory').map((n) => n.name)
+    expect(folderNames.indexOf('scripts')).toBeLessThan(folderNames.indexOf('Shared'))
+    expect(folderNames.indexOf('Classes')).toBeLessThan(folderNames.indexOf('Methods'))
+    // Extra package folders must not sit below curated project files.
+    expect(folderNames.indexOf('scripts')).toBeLessThan(
+      tree.findIndex((n) => n.name === 'catalog.4DCatalog')
+    )
   })
 
   test('hides excluded package-root directories from extras', async () => {

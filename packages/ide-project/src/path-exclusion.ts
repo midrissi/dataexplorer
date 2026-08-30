@@ -39,6 +39,32 @@ export function normalizeExcludeGlobs(globs: unknown): string[] {
   return normalized.length > 0 ? normalized : [...DEFAULT_EXCLUDE_GLOBS]
 }
 
+/** True when `next` contains every pattern from `previous` (additions and no removals/edits). */
+export function excludeGlobsOnlyAdded(
+  previous: readonly string[],
+  next: readonly string[]
+): boolean {
+  if (next.length < previous.length) return false
+  const nextSet = new Set(next)
+  for (const pattern of previous) {
+    if (!nextSet.has(pattern)) return false
+  }
+  return true
+}
+
+/**
+ * Glob to add when the user excludes a path from the explorer.
+ * Returns null for the package root (cannot exclude the whole tree).
+ */
+export function excludePatternForRelativePath(
+  relativePath: string,
+  kind: 'file' | 'directory'
+): string | null {
+  const normalized = relativePath.replace(/\\/g, '/').replace(/^\/+/, '').replace(/\/+$/, '')
+  if (!normalized) return null
+  return kind === 'directory' ? `${normalized}/**` : normalized
+}
+
 /** Whether a project-relative path should be hidden from the explorer tree. */
 export function isPathExcluded(relativePath: string, globs: readonly string[]): boolean {
   if (globs.length === 0) return false

@@ -9,4 +9,5 @@ export const it: Partial<Record<string, string>> = {
     'Aggiungi un gestore per instradare le richieste HTTP a un metodo di classe.',
   'http.incomplete': 'Incompleto',
   'http.editing': 'Modifica',
+  'http.dragToReorder': 'Trascina per riordinare',
 }

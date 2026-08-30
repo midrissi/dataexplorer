@@ -15,6 +15,7 @@ export const explorer: Record<string, string> = {
   'explorer.paste': 'Pegar',
   'explorer.rename': 'Renombrar…',
   'explorer.delete': 'Eliminar',
+  'explorer.exclude': 'Excluir del explorador',
   'explorer.reveal': 'Mostrar en el explorador',
   'explorer.revealInFinder': 'Mostrar en el Finder',
   'explorer.revealInFileExplorer': 'Mostrar en el Explorador de archivos',

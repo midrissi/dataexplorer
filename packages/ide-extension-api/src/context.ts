@@ -322,6 +322,11 @@ export interface ProjectService {
   getInfo(): ProjectInfo | null
   getTree(): ProjectTreeNode[]
   refresh(): Promise<void>
+  /**
+   * Filter the current explorer tree with exclude globs (no filesystem walk).
+   * Prefer passing only newly added patterns so large trees stay responsive.
+   */
+  applyExcludeGlobs(onlyPatterns?: readonly string[]): void
   resolveRelativePath(relativePath: string): string | null
 }
 

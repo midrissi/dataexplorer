@@ -11,6 +11,7 @@ import {
   peekEditorDrag,
   resolveEditorDropZone,
   subscribeEditorDragSession,
+  visibleEditorDropZone,
 } from '../lib/editor-dnd'
 import {
   type EditorLayoutNode,
@@ -63,14 +64,18 @@ function computeTabDropIndex(groupEl: Element, clientX: number): number {
   return tabEls.length
 }
 
-/** VS Code–style drop indicator: full group, or half edge. */
+/** VS Code–style drop indicator over the editor body (below the tab strip). */
 function GroupDropOverlay({ zone }: { zone: EditorDropZone | null }) {
   if (!zone) return null
   return (
-    <div className="pointer-events-none absolute inset-0 z-40">
+    <div
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-50"
+      style={{ top: TAB_BAR_HIT_PX }}
+      aria-hidden
+    >
       <div
         className={cn(
-          'absolute bg-primary/25 ring-2 ring-primary ring-inset transition-all duration-75',
+          'absolute bg-primary/30 shadow-[inset_0_0_0_2px_var(--primary)] transition-all duration-75',
           zone === 'center' && 'inset-0',
           zone === 'left' && 'top-0 bottom-0 left-0 w-1/2',
           zone === 'right' && 'top-0 right-0 bottom-0 w-1/2',
@@ -82,6 +87,10 @@ function GroupDropOverlay({ zone }: { zone: EditorDropZone | null }) {
   )
 }
 
+function isOverTabBar(clientY: number, rect: DOMRect): boolean {
+  return clientY < rect.top + TAB_BAR_HIT_PX
+}
+
 function resolveZoneAtPoint(
   clientX: number,
   clientY: number,
@@ -89,9 +98,27 @@ function resolveZoneAtPoint(
   canSplit: boolean,
   forceCenter: boolean
 ): EditorDropZone {
-  const overTabs = clientY < rect.top + TAB_BAR_HIT_PX
-  if (overTabs) return 'center'
+  // Tab strip always merges into the group; splits are resolved on the editor body.
+  if (isOverTabBar(clientY, rect)) return 'center'
   return resolveEditorDropZone(clientX, clientY, rect, canSplit, { forceCenter })
+}
+
+function feedbackZoneAtPoint(
+  clientX: number,
+  clientY: number,
+  rect: DOMRect,
+  groupId: string,
+  canSplit: boolean,
+  forceCenter: boolean,
+  payload: EditorDragPayload | null
+): EditorDropZone | null {
+  const zone = resolveZoneAtPoint(clientX, clientY, rect, canSplit, forceCenter)
+  return visibleEditorDropZone({
+    zone,
+    groupId,
+    sourceGroupId: payload?.sourceGroupId,
+    overTabBar: isOverTabBar(clientY, rect),
+  })
 }
 
 function finishPointerDrop(clientX: number, clientY: number): void {
@@ -107,7 +134,7 @@ function finishPointerDrop(clientX: number, clientY: number): void {
   }
 
   const rect = groupEl.getBoundingClientRect()
-  const overTabs = clientY < rect.top + TAB_BAR_HIT_PX
+  const overTabs = isOverTabBar(clientY, rect)
   const store = useWorkbenchStore.getState()
   const canSplit = store.editorGroups.length < MAX_EDITOR_GROUPS
   const forceCenter = isEditorDragShiftHeld()
@@ -142,7 +169,7 @@ function EditorGroupPane({
 }: {
   groupId: string
   dropZone: EditorDropZone | null
-  onDropZoneChange: (groupId: string, zone: EditorDropZone) => void
+  onDropZoneChange: (groupId: string, zone: EditorDropZone | null) => void
   onClearDropZone: (groupId: string) => void
   props: EditorAreaProps
 }) {
@@ -153,7 +180,10 @@ function EditorGroupPane({
     // biome-ignore lint/a11y/noStaticElementInteractions: editor group drop target + click-to-activate
     <div
       data-editor-group-id={groupId}
-      className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+      className={cn(
+        'relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden',
+        dropZone ? 'ring-2 ring-primary/50 ring-inset' : null
+      )}
       onMouseDown={() => setActiveGroup(groupId)}
       onDragEnter={(event) => {
         if (!isIdeEditorDrag(event.dataTransfer)) return
@@ -165,12 +195,14 @@ function EditorGroupPane({
         event.stopPropagation()
         event.dataTransfer.dropEffect = peekEditorDrag()?.sourceGroupId ? 'move' : 'copy'
         const rect = event.currentTarget.getBoundingClientRect()
-        const zone = resolveZoneAtPoint(
+        const zone = feedbackZoneAtPoint(
           event.clientX,
           event.clientY,
           rect,
+          groupId,
           canSplit,
-          event.shiftKey || isEditorDragShiftHeld()
+          event.shiftKey || isEditorDragShiftHeld(),
+          peekEditorDrag()
         )
         onDropZoneChange(groupId, zone)
       }}
@@ -184,15 +216,13 @@ function EditorGroupPane({
         event.stopPropagation()
         const payload = getEditorDragData(event.dataTransfer)
         const rect = event.currentTarget.getBoundingClientRect()
-        const zone =
-          dropZone ??
-          resolveZoneAtPoint(
-            event.clientX,
-            event.clientY,
-            rect,
-            canSplit,
-            event.shiftKey || isEditorDragShiftHeld()
-          )
+        const zone = resolveZoneAtPoint(
+          event.clientX,
+          event.clientY,
+          rect,
+          canSplit,
+          event.shiftKey || isEditorDragShiftHeld()
+        )
         onClearDropZone(groupId)
         if (!payload) {
           endEditorDrag()
@@ -203,11 +233,14 @@ function EditorGroupPane({
         void applyEditorDrop(payload, groupId, zone).finally(() => endEditorDrag())
       }}
     >
-      <GroupDropOverlay zone={dropZone} />
       <TabBar groupId={groupId} getDocument={props.getDocument} />
-      <div data-editor-pane className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      <div
+        data-editor-pane
+        className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+      >
         <EditorArea groupId={groupId} {...props} />
       </div>
+      <GroupDropOverlay zone={dropZone} />
     </div>
   )
 }
@@ -221,7 +254,7 @@ function LayoutBranch({
 }: {
   node: Extract<EditorLayoutNode, { type: 'branch' }>
   dropZones: Record<string, EditorDropZone | null>
-  onDropZoneChange: (groupId: string, zone: EditorDropZone) => void
+  onDropZoneChange: (groupId: string, zone: EditorDropZone | null) => void
   onClearDropZone: (groupId: string) => void
   props: EditorAreaProps
 }) {
@@ -288,7 +321,7 @@ function LayoutNodeView({
 }: {
   node: EditorLayoutNode
   dropZones: Record<string, EditorDropZone | null>
-  onDropZoneChange: (groupId: string, zone: EditorDropZone) => void
+  onDropZoneChange: (groupId: string, zone: EditorDropZone | null) => void
   onClearDropZone: (groupId: string) => void
   props: EditorAreaProps
 }) {
@@ -317,13 +350,21 @@ function LayoutNodeView({
 export function EditorGroupsArea(props: EditorAreaProps) {
   const editorLayout = useWorkbenchStore((s) => s.editorLayout)
   const canSplit = useWorkbenchStore((s) => s.editorGroups.length < MAX_EDITOR_GROUPS)
-  const groupRefsTick = useRef(0)
   const [dropZones, setDropZones] = useState<Record<string, EditorDropZone | null>>({})
   const [, setSessionTick] = useState(0)
 
   const clearDropZones = useCallback(() => setDropZones({}), [])
-  const onDropZoneChange = useCallback((groupId: string, zone: EditorDropZone) => {
-    setDropZones((prev) => (prev[groupId] === zone ? prev : { [groupId]: zone }))
+  const onDropZoneChange = useCallback((groupId: string, zone: EditorDropZone | null) => {
+    setDropZones((prev) => {
+      if (zone == null) {
+        if (!(groupId in prev)) return prev
+        const next = { ...prev }
+        delete next[groupId]
+        return next
+      }
+      if (prev[groupId] === zone && Object.keys(prev).length === 1) return prev
+      return { [groupId]: zone }
+    })
   }, [])
   const onClearDropZone = useCallback((groupId: string) => {
     setDropZones((prev) => {
@@ -348,7 +389,7 @@ export function EditorGroupsArea(props: EditorAreaProps) {
         clearDropZones()
         return
       }
-      const next: Record<string, EditorDropZone> = {}
+      const next: Record<string, EditorDropZone | null> = {}
       const nodes = document.querySelectorAll<HTMLElement>('[data-editor-group-id]')
       for (const el of nodes) {
         const id = el.dataset.editorGroupId
@@ -362,13 +403,16 @@ export function EditorGroupsArea(props: EditorAreaProps) {
         ) {
           continue
         }
-        next[id] = resolveZoneAtPoint(
+        const feedback = feedbackZoneAtPoint(
           event.clientX,
           event.clientY,
           rect,
+          id,
           canSplit,
-          event.shiftKey || isEditorDragShiftHeld()
+          event.shiftKey || isEditorDragShiftHeld(),
+          payload
         )
+        if (feedback) next[id] = feedback
       }
       setDropZones(next)
     }
@@ -398,8 +442,6 @@ export function EditorGroupsArea(props: EditorAreaProps) {
       window.removeEventListener('pointercancel', onUp, true)
     }
   }, [canSplit, clearDropZones])
-
-  void groupRefsTick
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: clears drop overlays when drag leaves the editor area

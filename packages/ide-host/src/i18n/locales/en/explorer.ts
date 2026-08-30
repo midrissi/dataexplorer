@@ -15,6 +15,7 @@ export const explorer: Record<string, string> = {
   'explorer.paste': 'Paste',
   'explorer.rename': 'Rename…',
   'explorer.delete': 'Delete',
+  'explorer.exclude': 'Exclude from Explorer',
   'explorer.reveal': 'Reveal in Explorer',
   'explorer.revealInFinder': 'Reveal in Finder',
   'explorer.revealInFileExplorer': 'Reveal in File Explorer',

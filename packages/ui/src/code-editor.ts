@@ -19,3 +19,4 @@ export {
   DEFAULT_EDITOR_PREFS,
   type EditorPrefs,
 } from './components/editor-prefs'
+export { queryMonacoDocumentSymbols } from './lib/monaco-document-symbols'

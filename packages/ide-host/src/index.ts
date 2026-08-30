@@ -43,6 +43,7 @@ export {
   isIdeEditorDrag,
   peekEditorDrag,
   setEditorDragData,
+  visibleEditorDropZone,
 } from './lib/editor-dnd'
 export {
   getLastRecentProject,
@@ -179,7 +180,6 @@ export {
   refreshUnpackedExtensionsFromDisk,
   startUnpackedExtensionWatcher,
 } from './services/unpacked-extension-watcher'
-export { AppearanceControls } from './workbench/appearance-controls'
 export { BinaryFileNotice } from './workbench/binary-file-notice'
 export { CommandPalette } from './workbench/command-palette'
 export { ConfigurationForm } from './workbench/configuration-form'
@@ -195,6 +195,7 @@ export { IdeSplashScreen } from './workbench/ide-splash-screen'
 export { IdeWorkbench } from './workbench/ide-workbench'
 export { OutputPanelView, registerOutputPanel } from './workbench/output-panel'
 export { OutputVerbositySettings } from './workbench/output-verbosity-settings'
+export { clampSize, ResizableHandle } from './workbench/resizable-handle'
 export { SettingsChrome, SettingsChromeRow } from './workbench/settings-chrome'
 export { SettingsPanel } from './workbench/settings-panel'
 export {

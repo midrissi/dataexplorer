@@ -8,4 +8,5 @@ export const es: Partial<Record<string, string>> = {
   'http.emptyDescription': 'Añada un manejador para enrutar peticiones HTTP a un método de clase.',
   'http.incomplete': 'Incompleto',
   'http.editing': 'Editando',
+  'http.dragToReorder': 'Arrastrar para reordenar',
 }

@@ -83,6 +83,29 @@ describe('explorer capabilities', () => {
     expect(caps.canCreate).toEqual(['file', 'directory', 'method', 'class'])
     expect(caps.canDelete).toBe(false)
     expect(caps.canRename).toBe(false)
+    expect(caps.canExclude).toBe(false)
+  })
+
+  test('package-root extras can be excluded without deleting', () => {
+    const caps = getExplorerCapabilities({
+      path: '/proj/_reversa_sdd',
+      kind: 'directory',
+      projectDir,
+      sourcesPath,
+    })
+    expect(caps.canExclude).toBe(true)
+    expect(caps.canDelete).toBe(true)
+  })
+
+  test('protected Sources folder can still be excluded from the tree', () => {
+    const caps = getExplorerCapabilities({
+      path: sourcesPath,
+      kind: 'directory',
+      projectDir,
+      sourcesPath,
+    })
+    expect(caps.canDelete).toBe(false)
+    expect(caps.canExclude).toBe(true)
   })
 
   test('Resources and WebFolder are regular folders at the package root', () => {

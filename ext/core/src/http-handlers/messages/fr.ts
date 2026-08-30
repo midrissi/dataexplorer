@@ -19,4 +19,5 @@ export const fr: Partial<Record<string, string>> = {
   'http.required': 'Classe, méthode et au moins un verbe sont requis',
   'http.incomplete': 'Incomplet',
   'http.editing': 'Édition',
+  'http.dragToReorder': 'Glisser pour réordonner',
 }

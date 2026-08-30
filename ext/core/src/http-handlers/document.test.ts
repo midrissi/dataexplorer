@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import {
   createEmptyHandler,
   parseHttpHandlers,
+  reorderHandlers,
   serializeHttpHandlers,
   validateHandler,
 } from './document'
@@ -56,5 +57,13 @@ describe('http-handlers-document', () => {
   test('rejects non-array JSON', () => {
     const result = parseHttpHandlers('{}')
     expect(result.ok).toBe(false)
+  })
+
+  test('reorderHandlers moves items by index', () => {
+    const items = ['a', 'b', 'c', 'd']
+    expect(reorderHandlers(items, 0, 2)).toEqual(['b', 'c', 'a', 'd'])
+    expect(reorderHandlers(items, 3, 1)).toEqual(['a', 'd', 'b', 'c'])
+    expect(reorderHandlers(items, 1, 1)).toEqual(['a', 'b', 'c', 'd'])
+    expect(reorderHandlers(items, -1, 2)).toEqual(['a', 'b', 'c', 'd'])
   })
 })

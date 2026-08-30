@@ -168,3 +168,22 @@ export function resolveEditorDropZone(
   if (nearest === distTop) return 'top'
   return 'bottom'
 }
+
+/**
+ * Which drop overlay to paint for a group under the pointer.
+ * - Different group / explorer file → always show the resolved zone.
+ * - Same group tab strip → none (reorder indicators only).
+ * - Same group body center → none (no-op move); edge zones still show for splits.
+ */
+export function visibleEditorDropZone(options: {
+  zone: EditorDropZone
+  groupId: string
+  sourceGroupId?: string
+  overTabBar: boolean
+}): EditorDropZone | null {
+  const { zone, groupId, sourceGroupId, overTabBar } = options
+  if (!sourceGroupId) return zone
+  if (sourceGroupId === groupId && overTabBar) return null
+  if (sourceGroupId === groupId && zone === 'center') return null
+  return zone
+}

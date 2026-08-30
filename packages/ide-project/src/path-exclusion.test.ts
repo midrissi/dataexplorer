@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test'
-import { isPathExcluded, matchGlob, normalizeExcludeGlobs } from './path-exclusion'
+import {
+  excludeGlobsOnlyAdded,
+  excludePatternForRelativePath,
+  isPathExcluded,
+  matchGlob,
+  normalizeExcludeGlobs,
+} from './path-exclusion'
 
 describe('isPathExcluded', () => {
   const globs = [
@@ -66,5 +72,35 @@ describe('matchGlob', () => {
     expect(matchGlob('**/.DS_Store', '.DS_Store')).toBe(true)
     expect(matchGlob('**/.DS_Store', 'a/.DS_Store')).toBe(true)
     expect(matchGlob('**/foo.txt', 'foo.txt')).toBe(true)
+  })
+})
+
+describe('excludePatternForRelativePath', () => {
+  test('returns null for package root', () => {
+    expect(excludePatternForRelativePath('', 'directory')).toBeNull()
+    expect(excludePatternForRelativePath('/', 'directory')).toBeNull()
+  })
+
+  test('directories use trailing /**', () => {
+    expect(excludePatternForRelativePath('_reversa_sdd', 'directory')).toBe('_reversa_sdd/**')
+    expect(excludePatternForRelativePath('scripts/tools/', 'directory')).toBe('scripts/tools/**')
+  })
+
+  test('files use exact relative path', () => {
+    expect(excludePatternForRelativePath('scripts/_trigger_gen.py', 'file')).toBe(
+      'scripts/_trigger_gen.py'
+    )
+  })
+})
+
+describe('excludeGlobsOnlyAdded', () => {
+  test('true when patterns are only appended', () => {
+    expect(excludeGlobsOnlyAdded(['a/**'], ['a/**', 'b/**'])).toBe(true)
+    expect(excludeGlobsOnlyAdded(['a/**'], ['a/**'])).toBe(true)
+  })
+
+  test('false when a pattern is removed or replaced', () => {
+    expect(excludeGlobsOnlyAdded(['a/**', 'b/**'], ['a/**'])).toBe(false)
+    expect(excludeGlobsOnlyAdded(['a/**'], ['c/**'])).toBe(false)
   })
 })

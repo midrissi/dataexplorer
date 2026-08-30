@@ -1,10 +1,16 @@
 import type { EditorPaneProps } from '@4d/ide-extension-api'
 import { monacoModelUri } from '@4d/ide-extension-api'
-import { useExtensionTranslation, useSyncedEditorViewState } from '@4d/ide-host'
+import {
+  consumePendingEditorReveal,
+  revealEditorPosition,
+  setPendingEditorReveal,
+  useExtensionTranslation,
+  useSyncedEditorViewState,
+} from '@4d/ide-host'
 import { Button, cn, Markdown } from '@4d/ui'
 import { CodeEditor, type CodeEditorInstance } from '@4d/ui/code-editor'
 import { Columns2, Eye, Pencil } from 'lucide-react'
-import { type ReactNode, useCallback, useId, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useMarkdownSplitScrollSync } from './use-markdown-split-scroll-sync'
 
 export type MarkdownViewMode = 'edit' | 'preview' | 'split'
@@ -86,9 +92,49 @@ export function MarkdownEditorPane({
     [onChange, onViewStateChange, path]
   )
 
-  const handleEditorMount = useCallback((instance: CodeEditorInstance) => {
-    setEditor(instance)
-  }, [])
+  const handleEditorMount = useCallback(
+    (instance: CodeEditorInstance) => {
+      setEditor(instance)
+      const pending = consumePendingEditorReveal(path)
+      if (pending) {
+        requestAnimationFrame(() => {
+          revealEditorPosition(instance, pending.line, pending.column)
+        })
+      }
+    },
+    [path]
+  )
+
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const detail = (event as CustomEvent).detail as {
+        path: string
+        line: number
+        column: number
+      }
+      if (detail.path !== path) return
+
+      // Preview has no Monaco instance — switch to edit and apply after mount.
+      if (modeRef.current === 'preview') {
+        setPendingEditorReveal(path, detail.line, detail.column)
+        persistMode('edit')
+        return
+      }
+
+      if (editor) {
+        revealEditorPosition(editor, detail.line, detail.column)
+        return
+      }
+
+      setPendingEditorReveal(path, detail.line, detail.column)
+    }
+    window.addEventListener('ide-reveal-position', handler)
+    return () => window.removeEventListener('ide-reveal-position', handler)
+  }, [path, editor, persistMode])
+
+  useEffect(() => {
+    if (mode === 'preview') setEditor(null)
+  }, [mode])
 
   const cyclePreview = useCallback(() => {
     persistMode(modeRef.current === 'preview' ? 'edit' : 'preview')

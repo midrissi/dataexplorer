@@ -1,10 +1,23 @@
 import { Button, cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@4d/ui'
-import { ArrowDown, ArrowUp, Check, CircleAlert, Copy, Pencil, Trash2, X } from 'lucide-react'
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  CircleAlert,
+  Copy,
+  GripVertical,
+  Pencil,
+  Trash2,
+  X,
+} from 'lucide-react'
 import { HTTP_VERBS, type HttpHandler, validateHandler } from './document'
 import { HttpHandlersEditForm } from './edit-form'
 import {
   HTTP_HANDLERS_ACTIONS,
   HTTP_HANDLERS_GRID,
+  HTTP_HANDLERS_INDEX,
   HTTP_HANDLERS_REGEX_SLOT,
   HTTP_HANDLERS_ROW,
   HTTP_HANDLERS_TEXT,
@@ -73,12 +86,25 @@ export function HttpHandlersRow({
         ? t('http.incomplete')
         : null
 
+  const dragDisabled = actionsLocked || isEditing
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: handler.id,
+    disabled: dragDisabled,
+  })
+  const style = {
+    transform: CSS.Transform.toString(transform ? { ...transform, x: 0 } : null),
+    transition,
+  }
+
   return (
     <li
+      ref={setNodeRef}
+      style={style}
       className={cn(
         'group relative border-border/50 border-b last:border-b-0',
         'transition-colors duration-150',
-        isEditing ? 'bg-primary/5' : 'hover:bg-muted/25'
+        isEditing ? 'bg-primary/5' : 'hover:bg-muted/25',
+        isDragging && 'z-10 bg-muted/80 opacity-90 shadow-sm'
       )}
     >
       <span
@@ -91,9 +117,27 @@ export function HttpHandlersRow({
       />
 
       <div className={HTTP_HANDLERS_ROW}>
-        <span className="inline-flex h-3.5 w-5 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background/80 font-mono text-[10px] text-muted-foreground tabular-nums leading-none">
-          {index + 1}
-        </span>
+        <div className={HTTP_HANDLERS_INDEX}>
+          <button
+            type="button"
+            className={cn(
+              'inline-flex size-3.5 shrink-0 touch-none items-center justify-center rounded-sm text-muted-foreground/50',
+              dragDisabled
+                ? 'cursor-default opacity-30'
+                : 'cursor-grab hover:bg-muted hover:text-muted-foreground active:cursor-grabbing'
+            )}
+            aria-label={t('http.dragToReorder')}
+            title={t('http.dragToReorder')}
+            disabled={dragDisabled}
+            {...attributes}
+            {...listeners}
+          >
+            <GripVertical className="size-3" aria-hidden />
+          </button>
+          <span className="inline-flex h-3.5 min-w-3.5 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background/80 px-0.5 font-mono text-[10px] text-muted-foreground tabular-nums leading-none">
+            {index + 1}
+          </span>
+        </div>
 
         {isEditing && draft ? (
           <HttpHandlersEditForm

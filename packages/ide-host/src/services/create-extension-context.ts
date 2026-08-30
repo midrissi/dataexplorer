@@ -232,6 +232,10 @@ export function createExtensionContext(
         })
         window.dispatchEvent(new CustomEvent('ide-explorer-refresh'))
       },
+      applyExcludeGlobs: (onlyPatterns) => {
+        projectManager.applyExcludeGlobs(onlyPatterns)
+        window.dispatchEvent(new CustomEvent('ide-explorer-refresh'))
+      },
       resolveRelativePath: (relative) => projectManager.resolveRelativePath(relative),
     },
     fs: {
