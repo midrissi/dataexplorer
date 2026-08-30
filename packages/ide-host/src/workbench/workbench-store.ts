@@ -1155,15 +1155,6 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   },
 
   setActiveSidebarView: (id) => {
-    if (id === '4d.preferences') {
-      // Settings is an editor tab — keep the current sidebar (explorer/git/…) visible.
-      void get().executeCommand('4d.preferences.open')
-      return
-    }
-    if (id === '4d.extensions') {
-      void get().executeCommand('4d.extensions.open')
-      return
-    }
     set({ activeSidebarView: id })
   },
 

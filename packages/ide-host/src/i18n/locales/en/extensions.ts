@@ -72,6 +72,7 @@ export const extensions: Record<string, string> = {
   'extensions.identifier': 'Identifier',
   'extensions.chip.sidebar': '{count} sidebar',
   'extensions.chip.panel': '{count} panel',
+  'extensions.chip.titleBar': '{count} title bar',
   'extensions.chip.editors': '{count} editor',
   'extensions.chip.commands': '{count} commands',
   'extensions.chip.languages': '{count} languages',

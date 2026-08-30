@@ -1,0 +1,187 @@
+import { useIdeTranslation } from '@4d/ide-host'
+import {
+  Button,
+  cn,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@4d/ui'
+import { Check, Copy, ExternalLink, Globe, Info, Package } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { OPEN_ABOUT_DIALOG_EVENT, onOpenAboutDialog } from '../lib/about-dialog'
+
+type AppMeta = {
+  appName: string
+  version: string
+  identifier: string
+  tauriVersion: string
+}
+
+const UNKNOWN = '—'
+const WEBSITE_URL = 'https://developer.4d.com/'
+
+async function openExternal(url: string) {
+  try {
+    if ('__TAURI_INTERNALS__' in window) {
+      const { openUrl } = await import('@tauri-apps/plugin-opener')
+      await openUrl(url)
+      return
+    }
+  } catch (error) {
+    console.error('Failed to open URL via opener', url, error)
+  }
+  window.open(url, '_blank', 'noopener,noreferrer')
+}
+
+/** About dialog for 4D Code (Help → About). */
+export function AboutDialog() {
+  const { t } = useIdeTranslation()
+  const [open, setOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const [meta, setMeta] = useState<AppMeta>({
+    appName: t('app.title'),
+    version: UNKNOWN,
+    identifier: UNKNOWN,
+    tauriVersion: UNKNOWN,
+  })
+
+  const refreshMeta = useCallback(async () => {
+    try {
+      const { getIdentifier, getName, getTauriVersion, getVersion } = await import(
+        '@tauri-apps/api/app'
+      )
+      const [appName, version, identifier, tauriVersion] = await Promise.all([
+        getName(),
+        getVersion(),
+        getIdentifier(),
+        getTauriVersion(),
+      ])
+      setMeta({ appName, version, identifier, tauriVersion })
+    } catch {
+      setMeta({
+        appName: t('app.title'),
+        version: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : UNKNOWN,
+        identifier: UNKNOWN,
+        tauriVersion: UNKNOWN,
+      })
+    }
+  }, [t])
+
+  useEffect(() => {
+    const onOpen = () => {
+      setOpen(true)
+      setCopied(false)
+      void refreshMeta()
+    }
+    const unsubscribe = onOpenAboutDialog(onOpen)
+    window.addEventListener(OPEN_ABOUT_DIALOG_EVENT, onOpen)
+    return () => {
+      unsubscribe()
+      window.removeEventListener(OPEN_ABOUT_DIALOG_EVENT, onOpen)
+    }
+  }, [refreshMeta])
+
+  const detailsText = useMemo(
+    () =>
+      [
+        `${t('about.nameLabel')}: ${meta.appName}`,
+        `${t('about.versionLabel')}: ${meta.version}`,
+        `${t('about.identifierLabel')}: ${meta.identifier}`,
+        `${t('about.tauriLabel')}: ${meta.tauriVersion}`,
+      ].join('\n'),
+    [meta, t]
+  )
+
+  const copyDetails = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(detailsText)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1400)
+    } catch {
+      setCopied(false)
+    }
+  }, [detailsText])
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className={cn('overflow-hidden border-border p-0 sm:max-w-md')}>
+        <div className="relative bg-primary/10 p-3">
+          <div className="absolute -top-8 -right-8 h-20 w-20 rounded-full bg-primary/20 blur-2xl" />
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-sm">
+              <Package className="h-5 w-5" />
+              {t('about.title', { appName: meta.appName })}
+            </DialogTitle>
+            <DialogDescription className="text-xs">{t('about.subtitle')}</DialogDescription>
+          </DialogHeader>
+
+          <div className="relative mt-3 grid gap-1.5 sm:grid-cols-2">
+            <div className="rounded-md border border-border/60 bg-background/80 px-2.5 py-2">
+              <p className="text-muted-foreground text-xs">{t('about.versionLabel')}</p>
+              <p className="font-semibold text-xs">{meta.version}</p>
+            </div>
+            <div className="rounded-md border border-border/60 bg-background/80 px-2.5 py-2">
+              <p className="text-muted-foreground text-xs">{t('about.tauriLabel')}</p>
+              <p className="font-semibold text-xs">{meta.tauriVersion}</p>
+            </div>
+          </div>
+
+          <div className="relative mt-2 rounded-md border border-border/60 bg-background/80 px-2.5 py-2">
+            <p className="text-muted-foreground text-xs">{t('about.identifierLabel')}</p>
+            <p className="font-mono text-xs">{meta.identifier}</p>
+          </div>
+
+          <div className="relative mt-2.5 flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 rounded-sm border border-border/60 bg-background/80 px-2 py-0.5 text-xs">
+              <Package className="h-3 w-3" />
+              {meta.appName}
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-sm border border-border/60 bg-background/80 px-2 py-0.5 text-xs">
+              <Info className="h-3 w-3" />
+              {t('about.builtWith')}
+            </span>
+          </div>
+        </div>
+
+        <div className="space-y-2 p-3">
+          <button
+            type="button"
+            onClick={() => void openExternal(WEBSITE_URL)}
+            className="flex w-full items-center gap-2.5 rounded-md border border-border/60 bg-muted/20 px-2.5 py-2 text-left transition-colors hover:bg-muted/40"
+          >
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-primary/20 bg-primary/10 text-primary">
+              <Globe className="h-3.5 w-3.5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-muted-foreground text-xs">{t('about.websiteLabel')}</span>
+              <span className="block truncate font-medium text-xs">{t('about.websiteTitle')}</span>
+            </span>
+            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          </button>
+        </div>
+
+        <DialogFooter className="border-border border-t px-3 py-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 text-xs"
+            onClick={() => void copyDetails()}
+          >
+            {copied ? (
+              <Check className="mr-1.5 h-3.5 w-3.5" />
+            ) : (
+              <Copy className="mr-1.5 h-3.5 w-3.5" />
+            )}
+            {copied ? t('about.copied') : t('about.copyDetails')}
+          </Button>
+          <Button size="sm" className="h-8 text-xs" onClick={() => setOpen(false)}>
+            {t('about.close')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}

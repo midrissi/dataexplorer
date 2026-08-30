@@ -7,14 +7,64 @@ import {
   TextEditorAddonsHost,
 } from '@4d/ide-host'
 import { CodeEditor, type CodeEditorInstance, type EditorPrefs } from '@4d/ui/code-editor'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 const EXT_ID = '4d.method'
 
-function readMethodEditorPrefs(): Pick<EditorPrefs, 'minimap' | 'wordWrap'> {
+type RenderWhitespace = 'none' | 'boundary' | 'selection' | 'trailing' | 'all'
+type ToolbarPosition = 'top' | 'bottom'
+
+interface MethodEditorSettings {
+  minimap: boolean
+  wordWrap: boolean
+  fontSizeDelta: number
+  showLineNumbers: boolean
+  highlightActiveLine: boolean
+  tabSize: number
+  insertSpaces: boolean
+  formatOnType: boolean
+  formatOnPaste: boolean
+  renderWhitespace: RenderWhitespace
+  scrollBeyondLastLine: boolean
+  showToolbar: boolean
+  toolbarPosition: ToolbarPosition
+}
+
+const WHITESPACE_VALUES = new Set<RenderWhitespace>([
+  'none',
+  'boundary',
+  'selection',
+  'trailing',
+  'all',
+])
+
+function readNumber(key: string, fallback: number, min: number, max: number): number {
+  const raw = configurationStore.get<unknown>(key)
+  const n = typeof raw === 'number' ? raw : Number(raw)
+  if (!Number.isFinite(n)) return fallback
+  return Math.min(max, Math.max(min, Math.round(n)))
+}
+
+function readMethodEditorSettings(): MethodEditorSettings {
+  const renderRaw = configurationStore.get<string>(`${EXT_ID}.renderWhitespace`)
+  const toolbarRaw = configurationStore.get<string>(`${EXT_ID}.toolbarPosition`)
   return {
     minimap: configurationStore.get<boolean>(`${EXT_ID}.minimap`) !== false,
     wordWrap: configurationStore.get<boolean>(`${EXT_ID}.wordWrap`) === true,
+    fontSizeDelta: readNumber(`${EXT_ID}.fontSizeDelta`, -2, -8, 20),
+    showLineNumbers: configurationStore.get<boolean>(`${EXT_ID}.showLineNumbers`) !== false,
+    highlightActiveLine: configurationStore.get<boolean>(`${EXT_ID}.highlightActiveLine`) !== false,
+    tabSize: readNumber(`${EXT_ID}.tabSize`, 2, 1, 8),
+    insertSpaces: configurationStore.get<boolean>(`${EXT_ID}.insertSpaces`) !== false,
+    formatOnType: configurationStore.get<boolean>(`${EXT_ID}.formatOnType`) === true,
+    formatOnPaste: configurationStore.get<boolean>(`${EXT_ID}.formatOnPaste`) === true,
+    renderWhitespace: WHITESPACE_VALUES.has(renderRaw as RenderWhitespace)
+      ? (renderRaw as RenderWhitespace)
+      : 'none',
+    scrollBeyondLastLine:
+      configurationStore.get<boolean>(`${EXT_ID}.scrollBeyondLastLine`) === true,
+    showToolbar: configurationStore.get<boolean>(`${EXT_ID}.showToolbar`) !== false,
+    toolbarPosition: toolbarRaw === 'bottom' ? 'bottom' : 'top',
   }
 }
 
@@ -30,7 +80,7 @@ export function MethodEditorPane({
   groupId,
 }: EditorPaneProps) {
   const [diagnostics, setDiagnostics] = useState<string[]>([])
-  const [settingPrefs, setSettingPrefs] = useState(readMethodEditorPrefs)
+  const [settings, setSettings] = useState(readMethodEditorSettings)
   const [editor, setEditor] = useState<CodeEditorInstance | null>(null)
   const editorRef = useRef<CodeEditorInstance | null>(null)
   const navDisposeRef = useRef<(() => void) | null>(null)
@@ -40,9 +90,8 @@ export function MethodEditorPane({
 
   useEffect(() => {
     return configurationStore.onDidChangeConfiguration((event) => {
-      if (event.key === `${EXT_ID}.minimap` || event.key === `${EXT_ID}.wordWrap`) {
-        setSettingPrefs(readMethodEditorPrefs())
-      }
+      if (!event.key.startsWith(`${EXT_ID}.`)) return
+      setSettings(readMethodEditorSettings())
     })
   }, [])
 
@@ -130,11 +179,30 @@ export function MethodEditorPane({
     if (partial.wordWrap !== undefined) {
       void configurationStore.update(`${EXT_ID}.wordWrap`, partial.wordWrap)
     }
-    setSettingPrefs((current) => ({
+    if (partial.fontSizeDelta !== undefined) {
+      void configurationStore.update(`${EXT_ID}.fontSizeDelta`, partial.fontSizeDelta)
+    }
+    if (partial.toolbarPosition !== undefined) {
+      void configurationStore.update(`${EXT_ID}.toolbarPosition`, partial.toolbarPosition)
+    }
+    setSettings((current) => ({
+      ...current,
       minimap: partial.minimap ?? current.minimap,
       wordWrap: partial.wordWrap ?? current.wordWrap,
+      fontSizeDelta: partial.fontSizeDelta ?? current.fontSizeDelta,
+      toolbarPosition: partial.toolbarPosition ?? current.toolbarPosition,
     }))
   }, [])
+
+  const editorPrefs = useMemo<EditorPrefs>(
+    () => ({
+      fontSizeDelta: settings.fontSizeDelta,
+      toolbarPosition: settings.toolbarPosition,
+      minimap: settings.minimap,
+      wordWrap: settings.wordWrap,
+    }),
+    [settings]
+  )
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -152,14 +220,17 @@ export function MethodEditorPane({
             language="4d"
             path={monacoModelUri(document.uri.path, groupId)}
             wordBasedSuggestions="off"
-            showLineNumbers
-            wordWrap={settingPrefs.wordWrap}
-            editorPrefs={{
-              fontSizeDelta: -2,
-              toolbarPosition: 'top',
-              minimap: settingPrefs.minimap,
-              wordWrap: settingPrefs.wordWrap,
-            }}
+            showLineNumbers={settings.showLineNumbers}
+            highlightActiveLine={settings.highlightActiveLine}
+            wordWrap={settings.wordWrap}
+            tabSize={settings.tabSize}
+            insertSpaces={settings.insertSpaces}
+            formatOnType={settings.formatOnType}
+            formatOnPaste={settings.formatOnPaste}
+            renderWhitespace={settings.renderWhitespace}
+            scrollBeyondLastLine={settings.scrollBeyondLastLine}
+            toolbar={settings.showToolbar}
+            editorPrefs={editorPrefs}
             onEditorPrefsChange={handlePrefsChange}
             onChange={handleChange}
             onMount={handleMount}

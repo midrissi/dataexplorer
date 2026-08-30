@@ -19,6 +19,7 @@ import {
   useWorkbenchStore,
 } from '@4d/ide-host'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AboutDialog } from './components/AboutDialog'
 import { loadBuiltInExtensions } from './lib/extension-loader'
 import { wireIdeEvents } from './lib/ide-events'
 import { IdeNativeMenu } from './lib/ide-native-menu'
@@ -372,6 +373,20 @@ export function IdeApp() {
     async (uri: Parameters<IdeServices['documentManager']['save']>[0]) => {
       const manager = servicesRef.current?.documentManager
       if (!manager) return
+      const path = uri.path.replace(/\\/g, '/')
+      if (
+        path.toLowerCase().endsWith('.4dm') &&
+        configurationStore.get<boolean>('4d.method.formatOnSave') === true
+      ) {
+        const activePath = manager.getActive()?.uri.path.replace(/\\/g, '/')
+        if (activePath === path) {
+          try {
+            await useWorkbenchStore.getState().executeCommand('4d.method.format')
+          } catch (error) {
+            console.warn('[ide] format on save failed:', error)
+          }
+        }
+      }
       await manager.save(uri)
       const doc = manager.get(uri)
       if (doc) {
@@ -496,6 +511,7 @@ export function IdeApp() {
     <IdeNativeBridgeProvider bridge={bridge}>
       <IdeI18nProvider>
         <IdeNativeMenu />
+        <AboutDialog />
         {showSplash ? (
           <IdeSplashScreen messageKey={splashKey} />
         ) : (

@@ -4,9 +4,9 @@ Ajustes de la aplicación de 4D Code (comportamiento del editor, verbosidad de s
 
 ## Características
 
-- Panel de ajustes a ancho completo (barra de actividades → Ajustes)
+- Ajustes y Extensiones en la barra de título (abren pestañas de editor)
 - Preferencias generales
 - Verbosidad de salida de las extensiones
-- Vista Extensiones en la barra de actividades
+- Gestor de extensiones (acción Extensiones de la barra de título)
 
 Los ajustes del servidor de lenguaje / tool4d están en la extensión **Servidor de lenguaje 4D** (`4d.lsp`).

@@ -1,14 +1,14 @@
 export const fr: Record<string, string> = {
-  'meta.displayName': 'Éditeur de méthodes 4D',
+  'meta.displayName': '4D Code Editor',
   'meta.description': 'Éditeur Monaco pour les méthodes .4dm, avec intégration LSP.',
-  'editors.method': 'Méthode 4D',
+  'editors.method': '4D Code',
   'commands.debugCategory': 'Débogage',
   'commands.format': 'Formater le document',
   'commands.debugStart': 'Démarrer le débogage',
   'commands.debugStop': 'Arrêter le débogage',
   'views.debug': 'Débogage',
   'debug.label': 'Débogueur 4D',
-  'settings.title': 'Éditeur de méthodes',
+  'settings.title': 'Code Editor',
   'config.formatOnSave.description':
     'Formater les fichiers .4dm automatiquement à l’enregistrement',
   'config.minimap.description': 'Afficher la minimap de l’éditeur',

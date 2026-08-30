@@ -4,9 +4,9 @@ Toepassingsinstellingen voor 4D Code (editorgedrag, uitvoeruitgebreidheid, Exten
 
 ## Functies
 
-- Instellingenpaneel over de volle breedte (activiteitenbalk → Instellingen)
+- Instellingen en Extensies in de titelbalk (openen editortabbladen)
 - Algemene voorkeuren
 - Uitvoeruitgebreidheid van extensies
-- Extensies-weergave in de activiteitenbalk
+- Extensiebeheer (titelbalkactie Extensies)
 
 Language-server- / tool4d-instellingen staan in de extensie **4D-taalserver** (`4d.lsp`).
