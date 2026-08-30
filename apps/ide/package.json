@@ -13,7 +13,6 @@
   },
   "dependencies": {
     "@4d/ide-4d-lsp": "workspace:*",
-    "@4d/ide-ai": "workspace:*",
     "@4d/ide-core": "workspace:*",
     "@4d/ide-explorer": "workspace:*",
     "@4d/ide-git": "workspace:*",

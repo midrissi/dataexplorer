@@ -49,9 +49,7 @@ async function invoke<T>(cmd: string, args?: Record<string, unknown>): Promise<T
   return tauriInvoke<T>(cmd, args)
 }
 
-export function createTauriBridge(): NativeBridge & {
-  aiChat: (messages: unknown[]) => Promise<string>
-} {
+export function createTauriBridge(): NativeBridge {
   const fs = createFsAdapter()
   if (!isTauri) {
     return createWebFallbackBridge(fs)
@@ -260,13 +258,10 @@ export function createTauriBridge(): NativeBridge & {
           timeoutMs: options.timeoutMs,
         },
       }),
-    aiChat: (messages) => invoke<string>('ai_chat', { messages }),
   }
 }
 
-function createWebFallbackBridge(fs: FsAdapter): NativeBridge & {
-  aiChat: (messages: unknown[]) => Promise<string>
-} {
+function createWebFallbackBridge(fs: FsAdapter): NativeBridge {
   return {
     getHomeDir: async () => null,
     pickProjectFile: () => fs.pickProjectFile(),
@@ -331,10 +326,6 @@ function createWebFallbackBridge(fs: FsAdapter): NativeBridge & {
     dapSubscribe: () => () => {},
     runProcess: async () => {
       throw new Error('Running git requires desktop 4D Code')
-    },
-    aiChat: async (messages) => {
-      const last = (messages as Array<{ content?: string }>).at(-1)?.content ?? ''
-      return `Web stub: ${last.slice(0, 80)}`
     },
   }
 }

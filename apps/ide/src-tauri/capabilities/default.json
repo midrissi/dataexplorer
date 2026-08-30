@@ -39,7 +39,6 @@
     "allow-dap-start",
     "allow-dap-stop",
     "allow-dap-send",
-    "allow-ai-chat",
     "allow-run-process",
     "allow-take-opened-project-paths"
   ]

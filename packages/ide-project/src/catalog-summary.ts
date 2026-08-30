@@ -1,5 +1,8 @@
-import type { CatalogSummary } from '@4d/ide-extension-api'
 import type { CatalogDocument } from './catalog-xml'
+
+export interface CatalogSummary {
+  tables: Array<{ name: string; fields: string[] }>
+}
 
 export function parseCatalogSummary(catalog: CatalogDocument): CatalogSummary {
   return {

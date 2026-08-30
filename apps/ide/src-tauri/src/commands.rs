@@ -439,18 +439,6 @@ pub fn dap_send(_state: tauri::State<'_, AppState>, session_id: String, message:
     Ok(())
 }
 
-#[tauri::command]
-pub fn ai_chat(messages: Vec<serde_json::Value>) -> Result<String, String> {
-    let last = messages
-        .last()
-        .and_then(|m| m.get("content"))
-        .and_then(|c| c.as_str())
-        .unwrap_or("");
-    Ok(format!(
-        "AI harness stub — connect @4djs/assistant LLM config to enable real responses.\n\nYou asked: {last}"
-    ))
-}
-
 fn uuid_like() -> String {
     format!("{:x}", rand_u64())
 }

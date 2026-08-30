@@ -50,8 +50,6 @@ export const settings: Record<string, string> = {
   'settings.section.4d.git.description': 'Git',
   'settings.section.4d.structure': 'Struttura',
   'settings.section.4d.structure.description': 'Editor di struttura',
-  'settings.section.4d.ai': 'Assistente IA',
-  'settings.section.4d.ai.description': 'Assistente IA',
   'settings.field.4d.lsp.tool4dPath': 'Percorso tool4d',
   'settings.field.4d.lsp.tool4dPath.description':
     'Percorso personalizzato a tool4d o tool4d.app (lasciare vuoto per il rilevamento automatico)',
@@ -118,11 +116,6 @@ export const settings: Record<string, string> = {
   'settings.field.4d.structure.showFieldTypes': 'Mostra tipi di campo',
   'settings.field.4d.structure.showFieldTypes.description':
     'Mostra i tipi di campo nell’editor di struttura',
-  'settings.field.4d.ai.enabled': 'Attivato',
-  'settings.field.4d.ai.enabled.description': 'Attiva la barra laterale dell’assistente IA',
-  'settings.field.4d.ai.includeCatalogContext': 'Includi contesto catalogo',
-  'settings.field.4d.ai.includeCatalogContext.description':
-    'Includi un riepilogo del catalogo negli prompt IA per impostazione predefinita',
   'output.title': 'Output',
   'output.clear': 'Cancella output',
   'output.channelPlaceholder': 'Canale di output',

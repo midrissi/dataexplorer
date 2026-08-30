@@ -3,7 +3,7 @@ export {
   looksLikeBinaryContent,
   shouldTreatAsBinary,
 } from './binary-content'
-export { parseCatalogSummary } from './catalog-summary'
+export { type CatalogSummary, parseCatalogSummary } from './catalog-summary'
 export {
   type CatalogDocument,
   type CatalogField,

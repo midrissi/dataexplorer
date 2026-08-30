@@ -1,8 +1,4 @@
 import type {
-  AiApplyPatchOptions,
-  AiApplyPatchResult,
-  AiToolDefinition,
-  CatalogSummary,
   DocumentChangeEvent,
   EditorPaneProps,
   ExtensionContext,
@@ -35,7 +31,6 @@ export function createExtensionContext(
   lspRegistry: LspRegistry
 ): ExtensionContext {
   const { projectManager, documentManager, workspace } = services
-  const aiTools = new Map<string, AiToolDefinition>()
 
   if (manifest.messages) {
     registerExtensionMessages(manifest.id, manifest.messages)
@@ -270,36 +265,6 @@ export function createExtensionContext(
       onEvent: (sessionId, handler) =>
         toDisposable(bridge.dapSubscribe(sessionId, (msg) => handler(JSON.parse(msg)))),
     },
-    ai: {
-      registerTool: (tool) => {
-        aiTools.set(tool.name, tool)
-        return toDisposable(() => aiTools.delete(tool.name))
-      },
-      chat: async (messages) => {
-        const last = messages.at(-1)?.content ?? ''
-        return `AI stub: received "${last.slice(0, 80)}"`
-      },
-      applyPatch: async (options: AiApplyPatchOptions): Promise<AiApplyPatchResult> => {
-        try {
-          const current = await documentManager.open(options.uri)
-          const updated = applyUnifiedPatch(current.content, options.patch)
-          await documentManager.applyEdit(options.uri, updated)
-          emitDocumentChange({ uri: options.uri, content: updated, isDirty: true })
-          return { ok: true }
-        } catch (error) {
-          return { ok: false, error: error instanceof Error ? error.message : String(error) }
-        }
-      },
-      getCatalogSummary: async (): Promise<CatalogSummary | null> => {
-        const info = projectManager.getInfo()
-        if (!info) return null
-        const catalogPath = `${info.sourcesPath}/catalog.4DCatalog`
-        if (!(await bridge.exists(catalogPath))) return null
-        const xml = await bridge.readTextFile(catalogPath)
-        const { parseCatalogXml, parseCatalogSummary } = await import('@4d/ide-project')
-        return parseCatalogSummary(parseCatalogXml(xml))
-      },
-    },
     configuration: {
       get: (key) => configurationStore.get(key),
       update: (key, value, target) => configurationStore.update(key, value, target ?? 'user'),
@@ -329,25 +294,4 @@ export function createExtensionContext(
 
   subscriptions.push(toDisposable(() => unregisterExtensionMessages(manifest.id)))
   return ctx
-}
-
-function applyUnifiedPatch(content: string, patch: string): string {
-  if (patch.startsWith('@@') || patch.includes('\n+') || patch.includes('\n-')) {
-    const lines = content.split('\n')
-    const patchLines = patch.split('\n')
-    let lineIndex = 0
-    for (const line of patchLines) {
-      if (line.startsWith('@@')) continue
-      if (line.startsWith('+')) {
-        lines.splice(lineIndex, 0, line.slice(1))
-        lineIndex += 1
-      } else if (line.startsWith('-')) {
-        lines.splice(lineIndex, 1)
-      } else if (line.startsWith(' ')) {
-        lineIndex += 1
-      }
-    }
-    return lines.join('\n')
-  }
-  return patch
 }

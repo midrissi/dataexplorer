@@ -123,7 +123,6 @@ interface ExtensionContext {
   process: ProcessService
   lsp: LspService
   debug: DebugService
-  ai: AiService
   configuration: ConfigurationService
   settings: SettingsService
   output: OutputService
@@ -266,10 +265,9 @@ Allowlisted programs (e.g. `git`). Returns `{ stdout, stderr, exitCode }`.
 
 Register language-server providers (`registerProvider`), start/stop native sessions, diagnostics, requests. See `LspLanguageProvider` / `LanguageServerContribution` in the API package. Used by `ext/4d-lsp`.
 
-### `ctx.debug` / `ctx.ai`
+### `ctx.debug`
 
-- **Debug:** `start` / `stop` / `sendRequest` / `onEvent` for adapter sessions  
-- **AI:** `registerTool`, `chat`, `applyPatch`, `getCatalogSummary`
+`start` / `stop` / `sendRequest` / `onEvent` for adapter sessions.
 
 ---
 

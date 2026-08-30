@@ -7,7 +7,6 @@ interface WireIdeEventsOptions {
   bridge: ReturnType<typeof createTauriBridge>
   getServices: () => IdeServices | null
   executeCommand: (id: string, ...args: unknown[]) => Promise<unknown>
-  chat: (messages: unknown[]) => Promise<string>
   onDocumentsOpened?: () => void
 }
 
@@ -53,40 +52,13 @@ export function wireIdeEvents(options: WireIdeEventsOptions): () => void {
     void options.executeCommand(detail.id, ...(detail.args ?? []))
   }
 
-  const onAiRequest = async (event: Event) => {
-    const detail = (event as CustomEvent).detail as {
-      requestId: string
-      messages: unknown[]
-    }
-    try {
-      const response = await options.chat(detail.messages)
-      window.dispatchEvent(
-        new CustomEvent('ide-ai-response', {
-          detail: { requestId: detail.requestId, ok: true, response },
-        })
-      )
-    } catch (error) {
-      window.dispatchEvent(
-        new CustomEvent('ide-ai-response', {
-          detail: {
-            requestId: detail.requestId,
-            ok: false,
-            error: error instanceof Error ? error.message : String(error),
-          },
-        })
-      )
-    }
-  }
-
   window.addEventListener('ide-command', onCommandWithOpen)
   window.addEventListener('ide-tree-request', onTreeRequest)
-  window.addEventListener('ide-ai-request', onAiRequest)
   window.addEventListener('ide-goto-location', onGotoLocation)
 
   return () => {
     window.removeEventListener('ide-command', onCommandWithOpen)
     window.removeEventListener('ide-tree-request', onTreeRequest)
-    window.removeEventListener('ide-ai-request', onAiRequest)
     window.removeEventListener('ide-goto-location', onGotoLocation)
   }
 }

@@ -96,7 +96,6 @@ export function IdeApp() {
       bridge,
       getServices: () => servicesRef.current,
       executeCommand: (id, ...args) => useWorkbenchStore.getState().executeCommand(id, ...args),
-      chat: (messages) => bridge.aiChat(messages),
       onDocumentsOpened: bumpDocuments,
     })
 
