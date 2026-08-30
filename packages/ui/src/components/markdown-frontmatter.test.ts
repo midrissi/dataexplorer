@@ -3,6 +3,7 @@ import {
   flattenFrontmatter,
   frontmatterDescription,
   frontmatterTitle,
+  groupFrontmatterRows,
   parseMarkdownFrontmatter,
 } from './markdown-frontmatter'
 
@@ -67,5 +68,17 @@ describe('parseMarkdownFrontmatter', () => {
     })
     expect(rows.some((row) => row.section && row.label === 'metadata')).toBe(true)
     expect(rows.some((row) => row.label === 'author' && row.value === 'sandeco')).toBe(true)
+  })
+
+  test('groupFrontmatterRows nests section children', () => {
+    const rows = flattenFrontmatter({
+      license: 'MIT',
+      metadata: { author: 'sandeco', version: '1.0.0' },
+    })
+    const blocks = groupFrontmatterRows(rows)
+    expect(blocks[0]).toMatchObject({ type: 'field', entry: { label: 'license' } })
+    expect(blocks[1]).toMatchObject({ type: 'section', entry: { label: 'metadata' } })
+    if (blocks[1]?.type !== 'section') throw new Error('expected section')
+    expect(blocks[1].children).toHaveLength(2)
   })
 })

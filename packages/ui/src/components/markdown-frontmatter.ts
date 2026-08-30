@@ -194,6 +194,38 @@ export function flattenFrontmatter(
   return rows
 }
 
+export type FrontmatterBlock =
+  | { type: 'field'; entry: FrontmatterEntry }
+  | { type: 'section'; entry: FrontmatterEntry; children: FrontmatterBlock[] }
+
+/** Group flat rows into nested section blocks for structured UI. */
+export function groupFrontmatterRows(rows: FrontmatterEntry[], baseDepth = 0): FrontmatterBlock[] {
+  const blocks: FrontmatterBlock[] = []
+  let i = 0
+  while (i < rows.length) {
+    const row = rows[i]
+    if (!row) break
+    if (row.section && row.depth === baseDepth) {
+      i += 1
+      const start = i
+      while (i < rows.length && (rows[i]?.depth ?? -1) > baseDepth) i += 1
+      blocks.push({
+        type: 'section',
+        entry: row,
+        children: groupFrontmatterRows(rows.slice(start, i), baseDepth + 1),
+      })
+      continue
+    }
+    if (!row.section && row.depth === baseDepth) {
+      blocks.push({ type: 'field', entry: row })
+      i += 1
+      continue
+    }
+    i += 1
+  }
+  return blocks
+}
+
 export function formatFrontmatterValue(value: unknown): string {
   if (value === null || value === undefined) return '—'
   if (typeof value === 'boolean' || typeof value === 'number') return String(value)
