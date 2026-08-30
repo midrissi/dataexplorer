@@ -14,7 +14,7 @@ import {
 } from '@4d/ide-host'
 import { cn, useConfirm } from '@4d/ui'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { ChevronDown, ChevronRight } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DocumentOutline } from './document-outline'
 import { canCreateUnder, explorerTreeRoot, getExplorerCapabilities } from './explorer-capabilities'
@@ -30,6 +30,7 @@ import {
   subscribeExplorerDragSession,
 } from './explorer-dnd'
 import {
+  EXPLORER_ROW_HEIGHT_PX,
   ExplorerIndentGuides,
   explorerIndentPx,
   explorerRowPaddingLeftPx,
@@ -72,7 +73,6 @@ type InlineEdit =
   | { type: 'rename'; path: string }
   | { type: 'create'; parentPath: string; kind: ExplorerCreateKind }
 
-const ROW_HEIGHT_PX = 24
 const OUTLINE_HEIGHT_KEY = '4d.explorer.outlineHeight'
 const OUTLINE_HEIGHT_DEFAULT = 220
 const OUTLINE_HEIGHT_MIN = 120
@@ -494,7 +494,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
   const rowVirtualizer = useVirtualizer({
     count: flatRows.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: () => ROW_HEIGHT_PX,
+    estimateSize: () => EXPLORER_ROW_HEIGHT_PX,
     // Fixed-height rows: skip measureElement (remeasure during scroll causes flashes).
     overscan: 12,
     getItemKey: (index) => flatRows[index]?.key ?? index,
@@ -603,7 +603,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
           aria-multiselectable="true"
           aria-label={project.name}
           aria-activedescendant={activeDescendantId}
-          className="min-h-0 flex-1 overflow-auto p-1 outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
+          className="min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
           onClick={(event) => {
             if ((event.target as HTMLElement).closest('[data-explorer-path]')) return
             selectExclusive({ path: treeRoot, kind: 'directory' }, null)
@@ -704,7 +704,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
               event.preventDefault()
               const page = Math.max(
                 1,
-                Math.floor((scrollRef.current?.clientHeight ?? 240) / ROW_HEIGHT_PX) - 1
+                Math.floor((scrollRef.current?.clientHeight ?? 240) / EXPLORER_ROW_HEIGHT_PX) - 1
               )
               moveFocus(
                 findNodeIndexBySteps(flatRows, focusIndex, event.key === 'PageDown' ? page : -page),
@@ -800,7 +800,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
                   data-index={virtualRow.index}
                   className="contain-[layout_style_paint] absolute top-0 right-0 left-0"
                   style={{
-                    height: ROW_HEIGHT_PX,
+                    height: EXPLORER_ROW_HEIGHT_PX,
                     transform: `translateY(${virtualRow.start}px)`,
                   }}
                 >
@@ -1152,7 +1152,8 @@ function ExplorerTreeRow({
       aria-current={isFocused ? 'true' : undefined}
       className={cn(
         // No transition-colors: virtualized row recycle + color tween flashes while scrolling.
-        'relative flex w-full cursor-pointer select-none items-center gap-0.5 rounded-sm py-0.5 pr-1 text-left text-xs',
+        // h-full so indent guides fill the slot (continuous). Chrome matches git SCM tree.
+        'relative flex h-full w-full cursor-pointer select-none items-center gap-0.5 rounded-sm py-0.5 pr-1 text-left text-[11px] leading-snug',
         'hover:bg-muted/70',
         missing && 'text-muted-foreground italic opacity-55',
         // Selection = filled accent (multi-select can span many rows).
@@ -1161,7 +1162,7 @@ function ExplorerTreeRow({
         // Focus = keyboard cursor: soft wash + leading accent bar (no heavy ring).
         isFocused && !isSelected && 'bg-muted/60',
         isFocused &&
-          'before:absolute before:top-[3px] before:bottom-[3px] before:left-0 before:w-[2px] before:rounded-full before:bg-primary before:content-[""]',
+          'before:absolute before:inset-y-0.5 before:left-0 before:w-[2px] before:rounded-full before:bg-primary before:content-[""]',
         isRevealed && !isFocused && 'bg-primary/10',
         dropActive && 'bg-primary/15'
       )}
@@ -1230,15 +1231,18 @@ function ExplorerTreeRow({
     >
       <ExplorerIndentGuides depth={depth} enabled={indentGuides} indentPx={indentPx} />
       {isDir ? (
-        open ? (
-          <ChevronDown className="-ml-px size-2 shrink-0" />
-        ) : (
-          <ChevronRight className="-ml-px size-2 shrink-0" />
-        )
+        <span className="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground">
+          <ChevronDown
+            className={cn('size-3 transition-transform', !open && '-rotate-90')}
+            aria-hidden
+          />
+        </span>
       ) : depth === 0 ? (
-        <span className="inline-block size-2 shrink-0" />
+        <span className="inline-block size-4 shrink-0" aria-hidden />
       ) : null}
-      <ExplorerFileIcon relativePath={node.id} kind={node.kind} />
+      <span className="inline-flex size-4 shrink-0 items-center justify-center">
+        <ExplorerFileIcon relativePath={node.id} kind={node.kind} />
+      </span>
       {isRenaming ? (
         <ExplorerInlineNameInput
           initialName={node.name}

@@ -137,7 +137,7 @@ export const contributes: ExtensionManifest = {
         },
         indentSize: {
           type: 'string',
-          default: 'md',
+          default: 'xs',
           enum: ['xs', 'sm', 'md', 'lg', 'xl'],
           enumLabels: [
             'config.indentSize.xs',

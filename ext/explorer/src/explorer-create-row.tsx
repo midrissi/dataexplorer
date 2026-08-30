@@ -24,13 +24,15 @@ const KIND_HINT: Record<ExplorerCreateKind, string> = {
  * Leading icon matched to sibling tree rows (same twistie gutter + icon size).
  */
 function CreateLeadingIcon({ kind, depth }: { kind: ExplorerCreateKind; depth: number }) {
-  const twistie = depth === 0 ? <span className="inline-block size-2 shrink-0" aria-hidden /> : null
+  const twistie = depth === 0 ? <span className="inline-block size-4 shrink-0" aria-hidden /> : null
 
   if (kind === 'directory') {
     return (
       <>
         {twistie}
-        <FolderPlus className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+        <span className="inline-flex size-4 shrink-0 items-center justify-center">
+          <FolderPlus className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+        </span>
       </>
     )
   }
@@ -38,7 +40,9 @@ function CreateLeadingIcon({ kind, depth }: { kind: ExplorerCreateKind; depth: n
     return (
       <>
         {twistie}
-        <FilePlus2 className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+        <span className="inline-flex size-4 shrink-0 items-center justify-center">
+          <FilePlus2 className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+        </span>
       </>
     )
   }
@@ -48,7 +52,9 @@ function CreateLeadingIcon({ kind, depth }: { kind: ExplorerCreateKind; depth: n
   return (
     <>
       {twistie}
-      <ExplorerFileIcon relativePath={iconPath} kind="file" />
+      <span className="inline-flex size-4 shrink-0 items-center justify-center">
+        <ExplorerFileIcon relativePath={iconPath} kind="file" />
+      </span>
     </>
   )
 }
@@ -77,7 +83,7 @@ export function ExplorerCreateRow({
   return (
     <fieldset
       className={cn(
-        'relative m-0 flex w-full min-w-0 items-center gap-0.5 rounded border-0 p-0 py-0.5 pr-1 text-left text-xs',
+        'relative m-0 flex h-full w-full min-w-0 items-center gap-0.5 rounded-sm border-0 p-0 py-0.5 pr-1 text-left text-[11px] leading-snug',
         'bg-muted/60',
         'fade-in-0 animate-in duration-100'
       )}

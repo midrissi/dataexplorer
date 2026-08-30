@@ -1,24 +1,34 @@
-import { cn } from '@4d/ui'
-
 /** Base left padding on every row (depth 0). */
 export const EXPLORER_ROW_PAD_PX = 4
 
-/** Chevron / root-file spacer column width (`size-2` = 8px). */
-export const EXPLORER_TWISTIE_PX = 8
+/** Chevron column width — matches git SCM tree (`size-4` = 16px). */
+export const EXPLORER_TWISTIE_PX = 16
+
+/** Tailwind `gap-0.5` between twistie and icon. */
+export const EXPLORER_ROW_GAP_PX = 2
+
+/** Nested file icons line up under the parent folder icon (twistie + gap). */
+export const EXPLORER_ICON_ALIGN_INDENT_PX = EXPLORER_TWISTIE_PX + EXPLORER_ROW_GAP_PX
+
+/** Fixed row height — matches git SCM tree (`min-h-6`). */
+export const EXPLORER_ROW_HEIGHT_PX = 24
 
 /** Settings values for `4d.explorer.indentSize`. */
 export type ExplorerIndentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 
-/** Nest indent step (px) per preset — gap from parent guide to child icons ≈ step − twistie/2. */
+/**
+ * Nest indent step (px) per preset.
+ * Extra small (default) is ~18px so file icons sit under the parent folder icon.
+ */
 export const EXPLORER_INDENT_SIZE_PX: Record<ExplorerIndentSize, number> = {
-  xs: 8,
-  sm: 10,
-  md: 12,
-  lg: 16,
-  xl: 20,
+  xs: EXPLORER_ICON_ALIGN_INDENT_PX,
+  sm: 20,
+  md: 24,
+  lg: 28,
+  xl: 32,
 }
 
-export const DEFAULT_EXPLORER_INDENT_SIZE: ExplorerIndentSize = 'md'
+export const DEFAULT_EXPLORER_INDENT_SIZE: ExplorerIndentSize = 'xs'
 
 export function resolveExplorerIndentSize(value: unknown): ExplorerIndentSize {
   if (value === 'xs' || value === 'sm' || value === 'md' || value === 'lg' || value === 'xl') {
@@ -37,7 +47,7 @@ export function explorerIndentPx(size: ExplorerIndentSize = DEFAULT_EXPLORER_IND
  */
 export function explorerGuideLeftPx(
   level: number,
-  indentPx: number = EXPLORER_INDENT_SIZE_PX.md
+  indentPx: number = EXPLORER_INDENT_SIZE_PX.xs
 ): number {
   return EXPLORER_ROW_PAD_PX + EXPLORER_TWISTIE_PX / 2 + level * indentPx
 }
@@ -45,7 +55,7 @@ export function explorerGuideLeftPx(
 /** Row content inset — one indent step per depth. */
 export function explorerRowPaddingLeftPx(
   depth: number,
-  indentPx: number = EXPLORER_INDENT_SIZE_PX.md
+  indentPx: number = EXPLORER_INDENT_SIZE_PX.xs
 ): number {
   return EXPLORER_ROW_PAD_PX + depth * indentPx
 }
@@ -53,7 +63,7 @@ export function explorerRowPaddingLeftPx(
 export function ExplorerIndentGuides({
   depth,
   enabled,
-  indentPx = EXPLORER_INDENT_SIZE_PX.md,
+  indentPx = EXPLORER_INDENT_SIZE_PX.xs,
 }: {
   depth: number
   enabled: boolean
@@ -61,19 +71,12 @@ export function ExplorerIndentGuides({
 }) {
   if (!enabled || depth <= 0) return null
 
-  const guides = Array.from({ length: depth }, (_, level) => ({
-    left: explorerGuideLeftPx(level, indentPx),
-  }))
-
   return (
     <span className="pointer-events-none absolute inset-y-0 left-0" aria-hidden>
-      {guides.map((guide) => (
-        <span
-          key={guide.left}
-          className={cn('absolute inset-y-0 w-px bg-border/80')}
-          style={{ left: guide.left }}
-        />
-      ))}
+      {Array.from({ length: depth }, (_, level) => {
+        const left = explorerGuideLeftPx(level, indentPx)
+        return <span key={left} className="absolute inset-y-0 w-px bg-border/80" style={{ left }} />
+      })}
     </span>
   )
 }
