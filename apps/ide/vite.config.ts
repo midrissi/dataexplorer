@@ -18,6 +18,7 @@ const pkgAliases = ['ide-extension-api', 'ide-host', 'ide-project', 'ide-protoco
 )
 
 const extAliases = [
+  { find: '@4d/ide-icons', file: 'icons/src/index.ts' },
   { find: '@4d/ide-explorer', file: 'explorer/src/index.tsx' },
   { find: '@4d/ide-git', file: 'git/src/index.tsx' },
   { find: '@4d/ide-4d-lsp', file: '4d-lsp/src/index.tsx' },

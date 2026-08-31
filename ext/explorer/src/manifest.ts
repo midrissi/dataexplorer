@@ -5,8 +5,6 @@ import readmeFr from '../README.fr.md?raw'
 import readmeIt from '../README.it.md?raw'
 import readme from '../README.md?raw'
 import readmeNl from '../README.nl.md?raw'
-import { FOURD_PROJECT_FILE_ICONS } from './fourd-file-icons'
-import { MEDIA_FILE_ICONS } from './media-file-icons'
 import { explorerMessages } from './messages'
 
 const docs = defineExtensionReadme(readme, {
@@ -100,7 +98,6 @@ export const contributes: ExtensionManifest = {
       { id: '4d.explorer.ensureEntry', title: 'Create Missing Entry', category: 'Explorer' },
     ],
     settings: [{ id: '4d.explorer', title: 'settings.title', order: 10 }],
-    fileIcons: [...MEDIA_FILE_ICONS, ...FOURD_PROJECT_FILE_ICONS],
     configuration: {
       properties: {
         excludeGlobs: {

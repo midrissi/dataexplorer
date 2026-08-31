@@ -10,7 +10,6 @@ Parcourez et ouvrez les fichiers du projet 4D actif.
 - Nouveau fichier / dossier / méthode / classe, renommer, supprimer, couper / copier / coller
 - Ouvrir avec… depuis le menu contextuel
 - Motifs d’exclusion, tri dossiers en premier et révélation automatique
-- Icônes de fichiers 4D pour méthodes, classes, formulaires et catalogues
 
 ## Réglages
 

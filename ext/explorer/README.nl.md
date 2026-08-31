@@ -10,7 +10,6 @@ Blader door en open bestanden in het actieve 4D-project.
 - Nieuw bestand / map / method / class, hernoemen, verwijderen, knippen / kopiëren / plakken
 - Openen met… vanuit het contextmenu
 - Uitsluitingspatronen, mappen eerst sorteren en automatisch tonen
-- 4D-bestandsiconen voor methods, classes, formulieren en catalogi
 
 ## Instellingen
 

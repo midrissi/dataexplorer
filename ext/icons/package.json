@@ -1,0 +1,24 @@
+{
+  "name": "@4d/ide-icons",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "biome lint ./src",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "pack": "4dext pack ."
+  },
+  "dependencies": {
+    "@4d/ide-extension-api": "workspace:*"
+  },
+  "devDependencies": {
+    "@4d/ide-extension-pack": "workspace:*",
+    "typescript": "7.0.2"
+  }
+}

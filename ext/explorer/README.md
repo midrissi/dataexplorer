@@ -10,7 +10,6 @@ Browse and open files in the active 4D project.
 - New file / folder / method / class, rename, delete, cut / copy / paste
 - Open With… from the context menu
 - Configurable exclude globs, folder-first sorting, and auto-reveal
-- 4D-aware file icons for methods, classes, forms, and catalogs
 
 ## Settings
 

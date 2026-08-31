@@ -16,6 +16,7 @@
     "@4d/ide-core": "workspace:*",
     "@4d/ide-explorer": "workspace:*",
     "@4d/ide-git": "workspace:*",
+    "@4d/ide-icons": "workspace:*",
     "@4d/ide-method": "workspace:*",
     "@4d/ide-preferences": "workspace:*",
     "@4d/ide-project-settings": "workspace:*",
