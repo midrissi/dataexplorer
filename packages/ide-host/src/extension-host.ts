@@ -78,8 +78,10 @@ export class ExtensionHost {
     registerBuiltInEditors(useWorkbenchStore)
     const services = createIdeServices(this.bridge, useWorkbenchStore)
     await whenConfigurationReady()
+    if (this.disposed) return services
     // Reattach live PTYs after workbench.reload (scrollback + layout from sessionStorage).
     await useTerminalStore.getState().restoreAfterReload()
+    if (this.disposed) return services
     this.services = services
     const { lspRegistry, documentManager } = services
     const documentSyncVersions = new Map<string, number>()
