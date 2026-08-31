@@ -1,6 +1,6 @@
 import { cn } from '@4d/ui'
 import { ChevronRight } from 'lucide-react'
-import { memo, useState } from 'react'
+import { type KeyboardEvent, type MouseEvent, memo, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import type { OutputDisplayLine, OutputLine } from '../services/output-channel-service'
 import { formatOutputTimestamp } from '../services/output-format'
@@ -18,62 +18,83 @@ export const OutputLogRow = memo(function OutputLogRow({
   line,
   isLast,
   showChannel,
+  selected,
+  onSelect,
+  onContextMenu,
 }: {
   line: OutputLine | OutputDisplayLine
   isLast: boolean
   showChannel?: boolean
+  selected?: boolean
+  onSelect?: (event: { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean }) => void
+  onContextMenu?: (event: MouseEvent) => void
 }) {
   const { t } = useIdeTranslation()
   const [open, setOpen] = useState(false)
   const hasPayload = line.payload !== undefined
   const channelName = showChannel && 'channelName' in line ? line.channelName : null
 
-  const toggle = () => {
+  const toggle = (event: MouseEvent | KeyboardEvent) => {
+    event.stopPropagation()
     if (!hasPayload) return
     setOpen((current) => !current)
   }
 
   return (
     <div
+      role="option"
+      aria-selected={selected === true}
+      tabIndex={-1}
       className={cn(
-        'border-border/40 border-b font-mono text-[11px] leading-snug',
+        'border-border/40 border-b font-mono text-[11px] leading-snug outline-none',
         line.kind === 'error' && 'bg-destructive/5',
         line.kind === 'warn' && 'bg-amber-500/5',
+        selected && 'bg-primary/15',
         isLast && !open && 'border-b-0'
       )}
+      data-selected={selected ? 'true' : undefined}
+      onMouseDown={(event) => {
+        // Preserve shift/meta range selection; avoid text-drag stealing the gesture.
+        if (event.shiftKey || event.metaKey || event.ctrlKey) event.preventDefault()
+      }}
+      onClick={(event) => onSelect?.(event)}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          onSelect?.(event)
+        }
+      }}
+      onContextMenu={onContextMenu}
     >
       <div
         className={cn(
           ROW_GRID,
-          'group/entry hover:bg-muted/50',
-          hasPayload && 'cursor-pointer',
-          line.kind === 'error' && 'hover:bg-destructive/10',
-          line.kind === 'warn' && 'hover:bg-amber-500/10'
+          'group/entry cursor-default hover:bg-muted/50',
+          selected && 'hover:bg-primary/20',
+          line.kind === 'error' && !selected && 'hover:bg-destructive/10',
+          line.kind === 'warn' && !selected && 'hover:bg-amber-500/10'
         )}
-        {...(hasPayload
-          ? {
-              role: 'button' as const,
-              tabIndex: 0,
-              'aria-expanded': open,
-              onClick: toggle,
-              onKeyDown: (event: React.KeyboardEvent<HTMLDivElement>) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault()
-                  toggle()
-                }
-              },
-            }
-          : {})}
       >
         <span className="flex size-2.5 items-center justify-center">
           {hasPayload ? (
-            <ChevronRight
-              className={cn(
-                'size-2.5 text-muted-foreground transition-transform duration-150',
-                open && 'rotate-90'
-              )}
-              aria-hidden
-            />
+            <button
+              type="button"
+              className="flex size-2.5 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
+              aria-expanded={open}
+              aria-label={t('output.payload')}
+              onClick={toggle}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault()
+                  toggle(event)
+                }
+              }}
+            >
+              <ChevronRight
+                className={cn('size-2.5 transition-transform duration-150', open && 'rotate-90')}
+                aria-hidden
+              />
+            </button>
           ) : null}
         </span>
         <span className="flex size-2.5 items-center justify-center" aria-hidden>
