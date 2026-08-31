@@ -417,6 +417,12 @@ export function IdeApp() {
   }, [bumpDocuments])
 
   useEffect(() => {
+    return useWorkbenchStore.getState().subscribeDocumentChange(() => {
+      bumpDocuments()
+    }).dispose
+  }, [bumpDocuments])
+
+  useEffect(() => {
     if (!hostReady || !bootstrapped) return
 
     const reconcile = (paths?: readonly string[]) => {

@@ -23,6 +23,7 @@ import { fileDecorationRegistry } from './file-decoration-registry'
 import type { LspRegistry } from './lsp-registry'
 import type { NativeBridge } from './native-bridge'
 import { outputChannelService } from './output-channel-service'
+import { reloadCleanSettingsJsonDocument } from './sync-settings-json-documents'
 
 export function createExtensionContext(
   services: IdeServices,
@@ -89,6 +90,10 @@ export function createExtensionContext(
         return toDisposable(() => store.getState().unregisterView(location, viewId))
       },
       openEditor: async (uri, options?) => {
+        if (options?.content === undefined) {
+          const reloaded = await reloadCleanSettingsJsonDocument(documentManager, uri)
+          if (reloaded) emitDoc(reloaded)
+        }
         const doc = await documentManager.open(uri, {
           languageId: options?.languageId,
           content: options?.content,
@@ -98,6 +103,10 @@ export function createExtensionContext(
         documentManager.setActive(uri)
       },
       reopenEditor: async (uri, options?) => {
+        if (options?.content === undefined) {
+          const reloaded = await reloadCleanSettingsJsonDocument(documentManager, uri)
+          if (reloaded) emitDoc(reloaded)
+        }
         const doc = await documentManager.open(uri, {
           languageId: options?.languageId,
           content: options?.content,
@@ -169,6 +178,10 @@ export function createExtensionContext(
       onDidChange: (listener) => store.getState().subscribeDocumentChange(listener),
       get: (uri) => documentManager.get(uri),
       open: async (uri, options?) => {
+        if (options?.content === undefined) {
+          const reloaded = await reloadCleanSettingsJsonDocument(documentManager, uri)
+          if (reloaded) emitDoc(reloaded)
+        }
         const doc = await documentManager.open(uri, {
           languageId: options?.languageId,
           content: options?.content,
