@@ -1,11 +1,6 @@
 import { Fragment, useRef } from 'react'
 import { ResizableHandle } from '../resizable-handle'
-import {
-  equalTerminalSizes,
-  type TerminalLayoutNode,
-  terminalGridTracks,
-  updateTerminalBranchSizes,
-} from './terminal-layout'
+import { type TerminalLayoutNode, terminalGridTracks } from './terminal-layout'
 import { useTerminalStore } from './terminal-store'
 import { TerminalXtermPane } from './terminal-xterm-pane'
 
@@ -42,15 +37,7 @@ function LayoutBranch({ node }: { node: Extract<TerminalLayoutNode, { type: 'bra
                 adjustBranchSize(node.id, index, delta, size)
               }}
               onDoubleClick={() => {
-                const layout = useTerminalStore.getState().layout
-                if (!layout) return
-                useTerminalStore.setState({
-                  layout: updateTerminalBranchSizes(
-                    layout,
-                    node.id,
-                    equalTerminalSizes(node.children.length)
-                  ),
-                })
+                useTerminalStore.getState().resetBranchSizes(node.id, node.children.length)
               }}
             />
           ) : null}

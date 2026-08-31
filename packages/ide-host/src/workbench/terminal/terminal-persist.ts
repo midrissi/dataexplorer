@@ -1,8 +1,8 @@
-import type { TerminalLayoutNode } from './terminal-layout'
+import { createTerminalGroup, type TerminalGroup, type TerminalLayoutNode } from './terminal-layout'
 import type { TerminalSession } from './terminal-store'
 
 const SNAPSHOT_KEY = '4d-ide:terminal-snapshot'
-const SNAPSHOT_VERSION = 1 as const
+const SNAPSHOT_VERSION = 2 as const
 export const MAX_SCROLLBACK_CHARS = 512_000
 
 export interface TerminalSnapshotSession {
@@ -18,9 +18,14 @@ export interface TerminalSnapshotSession {
 }
 
 export interface TerminalSnapshot {
-  version: typeof SNAPSHOT_VERSION
+  version: typeof SNAPSHOT_VERSION | 1
   activeSessionId: string | null
-  layout: TerminalLayoutNode | null
+  /** @deprecated v1 — migrated into `groups` on read */
+  layout?: TerminalLayoutNode | null
+  /** Active group id (v2). */
+  activeGroupId?: string | null
+  /** VS Code-style groups; each owns a split tree (v2). */
+  groups?: TerminalGroup[]
   sessions: TerminalSnapshotSession[]
 }
 
@@ -33,12 +38,40 @@ export function appendScrollbackText(existing: string, chunk: string): string {
   return trimScrollback(`${existing}${chunk}`)
 }
 
+function normalizeSnapshot(parsed: TerminalSnapshot): TerminalSnapshot | null {
+  if (!Array.isArray(parsed.sessions)) return null
+  if (parsed.version === 2) {
+    const groups = Array.isArray(parsed.groups) ? parsed.groups : []
+    return {
+      version: 2,
+      activeSessionId: parsed.activeSessionId ?? null,
+      activeGroupId: parsed.activeGroupId ?? groups[0]?.id ?? null,
+      groups,
+      layout: null,
+      sessions: parsed.sessions,
+    }
+  }
+  if (parsed.version === 1) {
+    // Migrate single layout tree → one group.
+    const layout = parsed.layout ?? null
+    const groups = layout ? [createTerminalGroup(layout, 'term-group-migrated')] : []
+    return {
+      version: 2,
+      activeSessionId: parsed.activeSessionId ?? null,
+      activeGroupId: groups[0]?.id ?? null,
+      groups,
+      layout: null,
+      sessions: parsed.sessions,
+    }
+  }
+  return null
+}
+
 function parseSnapshot(raw: string | null): TerminalSnapshot | null {
   if (!raw) return null
   try {
     const parsed = JSON.parse(raw) as TerminalSnapshot
-    if (parsed?.version !== SNAPSHOT_VERSION || !Array.isArray(parsed.sessions)) return null
-    return parsed
+    return normalizeSnapshot(parsed)
   } catch {
     return null
   }
@@ -101,7 +134,18 @@ export function writeTerminalSnapshot(snapshot: TerminalSnapshot): void {
         return
       }
     }
-    const raw = JSON.stringify(snapshot)
+    let groups = snapshot.groups ?? []
+    if (groups.length === 0 && snapshot.layout) {
+      groups = [createTerminalGroup(snapshot.layout)]
+    }
+    const normalized: TerminalSnapshot = {
+      version: 2,
+      activeSessionId: snapshot.activeSessionId,
+      activeGroupId: snapshot.activeGroupId ?? groups[0]?.id ?? null,
+      groups,
+      sessions: snapshot.sessions,
+    }
+    const raw = JSON.stringify(normalized)
     writeTo(sessionStore(), raw)
     writeTo(localStore(), raw)
   } catch {
@@ -124,12 +168,15 @@ export function clearTerminalSnapshot(): void {
 export function snapshotFromStore(state: {
   sessions: Map<string, TerminalSession>
   activeSessionId: string | null
+  activeGroupId: string | null
+  groups: TerminalGroup[]
   layout: TerminalLayoutNode | null
 }): TerminalSnapshot {
   return {
-    version: SNAPSHOT_VERSION,
+    version: 2,
     activeSessionId: state.activeSessionId,
-    layout: state.layout,
+    activeGroupId: state.activeGroupId,
+    groups: state.groups,
     sessions: [...state.sessions.values()].map((session) => ({
       id: session.id,
       name: session.name,
@@ -164,4 +211,17 @@ export function remapSnapshotLayout(
     children,
     sizes: children.map((_, i) => layout.sizes[i] ?? 1 / children.length),
   }
+}
+
+export function remapSnapshotGroups(
+  groups: TerminalGroup[] | undefined,
+  idMap: Map<string, string>
+): TerminalGroup[] {
+  if (!groups?.length) return []
+  const next: TerminalGroup[] = []
+  for (const group of groups) {
+    const layout = remapSnapshotLayout(group.layout, idMap)
+    if (layout) next.push({ ...group, layout })
+  }
+  return next
 }
