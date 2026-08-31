@@ -94,6 +94,8 @@ export const es: Record<string, string> = {
   'ui.selectCommitHint':
     'Inspeccione el mensaje, los archivos cambiados y ejecute checkout, cherry-pick o revert.',
   'ui.files': 'Archivos',
+  'ui.resizeHistoryDetail': 'Cambiar tamaño de los detalles del commit',
+  'ui.resizeCommitMessage': 'Cambiar tamaño del mensaje del commit',
   'ui.noCommitFiles': 'No hay archivos en este commit',
   'ui.checkout': 'Checkout',
   'ui.cherryPick': 'Cherry-pick',

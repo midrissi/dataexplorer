@@ -13,6 +13,10 @@ export interface TerminalXtermHost {
   unmount: () => void
   dispose: () => void
   focus: () => void
+  clear: () => void
+  selectAll: () => void
+  getSelection: () => string
+  hasSelection: () => boolean
 }
 
 type HostRecord = {
@@ -376,6 +380,19 @@ export async function acquireTerminalXtermHost(
     },
     focus() {
       term.focus()
+    },
+    clear() {
+      term.clear()
+      sealedScrollback.delete(sessionId)
+    },
+    selectAll() {
+      term.selectAll()
+    },
+    getSelection() {
+      return term.getSelection()
+    },
+    hasSelection() {
+      return term.hasSelection()
     },
   }
 

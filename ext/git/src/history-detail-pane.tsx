@@ -1,5 +1,7 @@
+import { ResizableHandle } from '@4d/ide-host'
 import { cn, ScrollArea } from '@4d/ui'
 import { Files, GitCommitHorizontal } from 'lucide-react'
+import { useRef } from 'react'
 import type { GitCommitEntry, GitCommitFile, GitCommitStats } from './git-types'
 import { HistoryDetailActions } from './history-detail-actions'
 import { HistoryDetailFileRow } from './history-detail-file-row'
@@ -13,6 +15,9 @@ export function HistoryDetailPane({
   stats,
   scmLinks,
   busy,
+  messageHeight,
+  onMessageHeightResize,
+  onMessageHeightReset,
   focusPath,
   onOpenChanges,
   onOpenFileAtCommit,
@@ -26,6 +31,9 @@ export function HistoryDetailPane({
   stats: GitCommitStats | null
   scmLinks: ScmCommitLink[]
   busy: boolean
+  messageHeight: number
+  onMessageHeightResize: (delta: number, containerHeight: number) => void
+  onMessageHeightReset: () => void
   /** When set (file history), prioritize this path and offer Open Changes. */
   focusPath?: string
   onOpenChanges?: () => void
@@ -37,6 +45,8 @@ export function HistoryDetailPane({
   onOpenFile: (path: string) => void
 }) {
   const t = useGitT()
+  const splitRef = useRef<HTMLDivElement>(null)
+
   if (!commit) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
@@ -67,10 +77,10 @@ export function HistoryDetailPane({
     : files
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden">
-      <div className="max-h-[50%] min-h-0 shrink overflow-hidden">
+    <div ref={splitRef} className="flex h-full min-h-0 flex-col overflow-hidden">
+      <div className="min-h-0 shrink-0 overflow-hidden" style={{ height: messageHeight }}>
         <ScrollArea className="h-full">
-          <div className="space-y-3 border-border border-b p-3">
+          <div className="space-y-3 p-3">
             <HistoryDetailHeader
               commit={commit}
               stats={stats}
@@ -89,7 +99,16 @@ export function HistoryDetailPane({
         </ScrollArea>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col">
+      <ResizableHandle
+        axis="vertical"
+        ariaLabel={t('ui.resizeCommitMessage')}
+        onResize={(delta) => {
+          onMessageHeightResize(delta, splitRef.current?.clientHeight ?? 0)
+        }}
+        onDoubleClick={onMessageHeightReset}
+      />
+
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <div className="flex shrink-0 items-center gap-2 border-border/60 border-b px-3 py-1.5">
           <Files className="size-3 text-muted-foreground" aria-hidden />
           <span className="font-semibold text-[10px] text-muted-foreground uppercase tracking-wider">

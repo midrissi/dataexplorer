@@ -38,6 +38,7 @@ import {
 import {
   acquireTerminalXtermHost,
   getTerminalHostSize,
+  getTerminalXtermHost,
   isScrollbackSealed,
   sealRestoredScrollback,
   serializeTerminalSession,
@@ -372,6 +373,8 @@ interface TerminalStore extends TerminalStoreState {
   spawnSession: (opts?: SpawnOpts) => Promise<string>
   killSession: (sessionId: string) => Promise<void>
   killActiveSession: () => Promise<void>
+  /** Clear the xterm buffer and persisted scrollback for a session. */
+  clearSession: (sessionId: string) => void
   markExited: (sessionId: string, exitCode: number) => void
   write: (sessionId: string, data: string) => Promise<void>
   resize: (sessionId: string, cols: number, rows: number) => Promise<void>
@@ -549,6 +552,16 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
   killActiveSession: async () => {
     const id = get().activeSessionId
     if (id) await get().killSession(id)
+  },
+
+  clearSession: (sessionId) => {
+    const session = get().sessions.get(sessionId)
+    if (!session) return
+    getTerminalXtermHost(sessionId)?.clear()
+    const sessions = new Map(get().sessions)
+    sessions.set(sessionId, { ...session, scrollback: '' })
+    set({ sessions })
+    get().flushSnapshot()
   },
 
   markExited: (sessionId, exitCode) => {

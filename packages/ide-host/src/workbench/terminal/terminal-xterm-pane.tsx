@@ -2,6 +2,7 @@ import { cn } from '@4d/ui'
 import { useEffect, useRef } from 'react'
 import { useNativeBridge } from '../../providers/native-bridge-context'
 import { useIdeTheme } from '../../providers/theme-provider'
+import { TerminalContextMenu, useTerminalContextMenu } from './terminal-context-menu'
 import { useTerminalStore } from './terminal-store'
 import {
   acquireTerminalXtermHost,
@@ -23,6 +24,7 @@ export function TerminalXtermPane({ sessionId, active, className }: TerminalXter
   const write = useTerminalStore((s) => s.write)
   const resize = useTerminalStore((s) => s.resize)
   const setActiveSession = useTerminalStore((s) => s.setActiveSession)
+  const { menu, open, close } = useTerminalContextMenu(sessionId)
 
   useEffect(() => {
     const el = containerRef.current
@@ -90,8 +92,10 @@ export function TerminalXtermPane({ sessionId, active, className }: TerminalXter
       )}
       data-terminal-session={sessionId}
       onMouseDown={() => setActiveSession(sessionId)}
+      onContextMenu={open}
     >
       <div ref={containerRef} className="h-full w-full overflow-hidden p-1" />
+      <TerminalContextMenu sessionId={sessionId} menu={menu} onClose={close} />
     </section>
   )
 }
