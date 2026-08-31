@@ -1,0 +1,39 @@
+ext/git/src/close-removed-tabs.test.ts
+  s_82745d46527ec0::t_6d9e1e2e63e6f4 42-44
+  s_82745d46527ec0::t_33310344e3ace0 1-41,45-87
+ext/method/src/index.tsx
+  s_82745d46527ec0::t_7e58320cc328fd 24-26
+ext/git/src/git-service.ts
+  s_82745d46527ec0::t_3c8feffdb057c8 219
+  s_82745d46527ec0::t_c6df5d0b0aedd2 213-218,220-237
+  s_82745d46527ec0::t_20d9bafbbc1040 398,405,412
+  s_82745d46527ec0::t_573abe19337e50 308
+  s_82745d46527ec0::t_2e8099dd0320fa 429,435
+  s_82745d46527ec0::t_549e6670e7a5f7 273
+  s_82745d46527ec0::t_f3eb89e9f04a44 2-3
+  s_82745d46527ec0::t_d4dd164c6d38e1 333
+ext/method/src/monaco-hover-commands.ts
+  s_82745d46527ec0::t_4d47d24e469800 7-25,62-63,88,100-102
+ext/git/src/close-removed-tabs.ts
+  s_82745d46527ec0::t_038e60e0322d30 1-54
+ext/method/src/monaco-lsp-4d.ts
+  s_82745d46527ec0::t_6b86d8470bc75f 36-37,41
+ext/method/src/monaco-hover-commands.test.ts
+  s_82745d46527ec0::t_540239cd0b4e65 1-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "9bff5818949f7c8640bde00c00bc56dec98a477e",
+  "prompts": {},
+  "sessions": {
+    "s_82745d46527ec0": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "84bb28a5-b29b-45d7-b112-7eeef1668479",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
