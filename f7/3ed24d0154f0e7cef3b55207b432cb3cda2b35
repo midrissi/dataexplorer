@@ -1,0 +1,32 @@
+ext/preferences/src/index.tsx
+  s_82745d46527ec0::t_a811ec71cdd9c4 65-67,69-71
+packages/ide-host/src/workbench/settings-tab.ts
+  s_82745d46527ec0::t_5a79c04e590de0 10-16
+packages/ide-host/src/services/open-settings-json.ts
+  s_82745d46527ec0::t_11389e14a8f0e9 9-23,28,31-34,45,48-51
+packages/ide-host/src/workbench/settings-tab.test.ts
+  s_82745d46527ec0::t_8236a5bfb619bc 1-17
+packages/ide-host/src/services/editor-registry.test.ts
+  s_82745d46527ec0::t_c6a84056f454c7 182-219
+packages/ide-host/src/services/workbench-document-commands.ts
+  s_82745d46527ec0::t_beb996912a3e4b 3-4
+  s_82745d46527ec0::t_d04e4a1060ceb9 24-31
+packages/ide-host/src/services/open-settings-json.test.ts
+  s_82745d46527ec0::t_b6a7cf5b84da05 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "f73ed24d0154f0e7cef3b55207b432cb3cda2b35",
+  "prompts": {},
+  "sessions": {
+    "s_82745d46527ec0": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "84bb28a5-b29b-45d7-b112-7eeef1668479",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
