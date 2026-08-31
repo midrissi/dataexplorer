@@ -10,7 +10,6 @@ Examine y abra archivos del proyecto 4D activo.
 - Archivo / carpeta / método / clase nuevo, renombrar, eliminar, cortar / copiar / pegar
 - Abrir con… desde el menú contextual
 - Patrones de exclusión, carpetas primero y revelación automática
-- Iconos de archivo 4D para métodos, clases, formularios y catálogos
 
 ## Ajustes
 

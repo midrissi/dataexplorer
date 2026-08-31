@@ -10,7 +10,6 @@ Sfoglia e apri i file del progetto 4D attivo.
 - Nuovo file / cartella / metodo / classe, rinomina, elimina, taglia / copia / incolla
 - Apri con… dal menu contestuale
 - Pattern di esclusione, cartelle prima e rivelazione automatica
-- Icone file 4D per metodi, classi, form e cataloghi
 
 ## Impostazioni
 
