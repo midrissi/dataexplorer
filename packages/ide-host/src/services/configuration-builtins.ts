@@ -67,6 +67,13 @@ export function isVirtualSettingsPath(path: string): boolean {
   return normalized === VIRTUAL_USER_SETTINGS_PATH || normalized === VIRTUAL_PROJECT_SETTINGS_PATH
 }
 
+/** User or project settings.json (real `.4dcode/settings.json` or virtual fallback). */
+export function isSettingsJsonPath(path: string): boolean {
+  const normalized = path.replace(/\\/g, '/')
+  if (isVirtualSettingsPath(normalized)) return true
+  return normalized.endsWith('/.4dcode/settings.json')
+}
+
 /** Whether a document path is the project-layer settings.json (not user ~/.4dcode). */
 export function isProjectSettingsJsonPath(
   path: string,

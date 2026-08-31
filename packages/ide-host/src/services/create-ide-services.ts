@@ -17,6 +17,10 @@ import { resolveConfiguredLanguageId } from './language-bindings'
 import { buildProjectActivationContext, createLspRegistry, type LspRegistry } from './lsp-registry'
 import type { NativeBridge } from './native-bridge'
 import {
+  collectSettingsJsonPaths,
+  reloadOpenSettingsJsonDocuments,
+} from './sync-settings-json-documents'
+import {
   loadProjectSession,
   persistCurrentProjectSession,
   restoreProjectSession,
@@ -114,9 +118,26 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
     if (!configurationReady) {
       configurationReady = configurationStore.initialize(persistence).then(() => {
         applyLayoutFromConfiguration(store)
+        let settingsJsonSyncQueued = false
         configurationStore.onDidChangeConfiguration((event) => {
-          if (event.key !== 'workbench.layout') return
-          applyLayoutFromConfiguration(store)
+          if (event.key === 'workbench.layout') {
+            applyLayoutFromConfiguration(store)
+            return
+          }
+          if (settingsJsonSyncQueued) return
+          settingsJsonSyncQueued = true
+          queueMicrotask(() => {
+            settingsJsonSyncQueued = false
+            const root = configurationStore.getProjectRoot()
+            void reloadOpenSettingsJsonDocuments({
+              documentManager,
+              paths: collectSettingsJsonPaths({
+                userFilePath: persistence.userFilePath(),
+                projectFilePath: root ? persistence.projectFilePath(root) : null,
+              }),
+              onChange: (change) => store.getState().onDocumentChange(change),
+            })
+          })
         })
       })
     }
