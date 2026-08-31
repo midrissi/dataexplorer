@@ -1,6 +1,7 @@
 import type { ViewPaneProps } from '@4d/ide-extension-api'
 import { clampSize, ResizableHandle, useWorkbenchStore } from '@4d/ide-host'
-import { Button, ScrollArea, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@4d/ui'
+import { Button, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@4d/ui'
+import { useVirtualizer } from '@tanstack/react-virtual'
 import { FileDiff, GitCommitHorizontal, RefreshCw } from 'lucide-react'
 import {
   type KeyboardEvent,
@@ -15,7 +16,7 @@ import { reportGitError, tryGetGitContext, tryGetGitService } from './git-runtim
 import type { GitService } from './git-service'
 import type { GitCommitEntry, GitCommitFile, GitCommitStats } from './git-types'
 import { basenamePath, resolveActiveGitFilePath } from './history-active-file'
-import { HistoryCommitRow } from './history-commit-row'
+import { HISTORY_COMMIT_ROW_HEIGHT_PX, HistoryCommitRow } from './history-commit-row'
 import { HistoryDetailPane } from './history-detail-pane'
 import { layoutCommitGraph } from './history-graph'
 import {
@@ -142,11 +143,7 @@ function GitHistoryPanelBody({ service }: { service: GitService }) {
         ) : null}
       </div>
 
-      <TabsContent
-        value="commits"
-        forceMount
-        className="mt-0 min-h-0 flex-1 overflow-hidden data-[state=inactive]:hidden"
-      >
+      <TabsContent value="commits" className="mt-0 min-h-0 flex-1 overflow-hidden">
         <HistoryBrowser
           service={service}
           mode="all"
@@ -154,11 +151,7 @@ function GitHistoryPanelBody({ service }: { service: GitService }) {
         />
       </TabsContent>
 
-      <TabsContent
-        value="file"
-        forceMount
-        className="mt-0 min-h-0 flex-1 overflow-hidden data-[state=inactive]:hidden"
-      >
+      <TabsContent value="file" className="mt-0 min-h-0 flex-1 overflow-hidden">
         {activeFilePath ? (
           <HistoryBrowser
             key={activeFilePath}
@@ -198,7 +191,7 @@ function HistoryBrowser({
   const [scmLinks, setScmLinks] = useState<ScmCommitLink[]>([])
   const [busy, setBusy] = useState(false)
   const [loaded, setLoaded] = useState(false)
-  const listRef = useRef<HTMLDivElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
   const splitRef = useRef<HTMLDivElement>(null)
   const commitsRef = useRef(commits)
   commitsRef.current = commits
@@ -245,6 +238,14 @@ function HistoryBrowser({
   revealRef.current = reveal
   const expandRevealIdRef = useRef(0)
   const loadGenRef = useRef(0)
+
+  const rowVirtualizer = useVirtualizer({
+    count: commits.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => HISTORY_COMMIT_ROW_HEIGHT_PX,
+    overscan: 16,
+    getItemKey: (index) => commits[index]?.hash ?? index,
+  })
 
   const selectCommit = useCallback((hash: string) => {
     // User navigation cancels pending reveal scroll.
@@ -366,12 +367,11 @@ function HistoryBrowser({
     // Wait until selection matches reveal; do not consume scroll on transient races.
     if (!matchCommitHash([{ hash: selected }], reveal.hash)) return
 
+    const index = commits.findIndex((commit) => commit.hash === selected)
+    if (index < 0) return
+
     const run = () => {
-      const row = listRef.current?.querySelector<HTMLElement>(
-        `[data-commit-hash="${CSS.escape(selected)}"]`
-      )
-      if (!row) return false
-      row.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      rowVirtualizer.scrollToIndex(index, { align: 'center' })
       scrolledRevealIdRef.current = revealId
       return true
     }
@@ -384,15 +384,16 @@ function HistoryBrowser({
       })
     })
     return () => cancelAnimationFrame(outer)
-  }, [selected, loaded, reveal])
+  }, [selected, loaded, reveal, commits, rowVirtualizer])
 
   const moveSelection = useCallback(
     (nextIndex: number) => {
       const commit = commits[nextIndex]
       if (!commit) return
       selectCommit(commit.hash)
+      rowVirtualizer.scrollToIndex(nextIndex, { align: 'auto' })
     },
-    [commits, selectCommit]
+    [commits, selectCommit, rowVirtualizer]
   )
 
   const openCommitDiff = useCallback((commitHash: string, filePath: string) => {
@@ -506,6 +507,7 @@ function HistoryBrowser({
   const listAriaLabel =
     mode === 'file' && path ? t('ui.fileCommitHistory', { path }) : t('ui.commitHistory')
   const emptyMessage = mode === 'file' ? t('ui.noFileCommits') : t('ui.noCommits')
+  const virtualRows = rowVirtualizer.getVirtualItems()
 
   return (
     <div ref={splitRef} className="flex h-full min-h-0 overflow-hidden">
@@ -532,7 +534,15 @@ function HistoryBrowser({
           </Button>
         </div>
 
-        <ScrollArea className="min-h-0 flex-1">
+        <div
+          ref={scrollRef}
+          role="listbox"
+          tabIndex={0}
+          aria-label={listAriaLabel}
+          aria-activedescendant={selected ? `git-commit-${selected}` : undefined}
+          className="min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-1 focus-visible:ring-ring/40 focus-visible:ring-inset"
+          onKeyDown={onListKeyDown}
+        >
           {!loaded ? (
             <div className="space-y-2 p-3">
               {[
@@ -551,47 +561,51 @@ function HistoryBrowser({
           ) : commits.length === 0 ? (
             <p className="p-6 text-center text-[11px] text-muted-foreground">{emptyMessage}</p>
           ) : (
-            <div
-              ref={listRef}
-              role="listbox"
-              tabIndex={0}
-              aria-label={listAriaLabel}
-              aria-activedescendant={selected ? `git-commit-${selected}` : undefined}
-              className="outline-none focus-visible:ring-1 focus-visible:ring-ring/40 focus-visible:ring-inset"
-              onKeyDown={onListKeyDown}
-            >
-              {commits.map((commit) => (
-                <HistoryCommitRow
-                  key={commit.hash}
-                  commit={commit}
-                  selected={selected === commit.hash}
-                  layout={layout}
-                  onSelect={() => {
-                    selectCommit(commit.hash)
-                    listRef.current?.focus()
-                  }}
-                  onOpen={
-                    mode === 'file' && path
-                      ? () => openCommitDiff(commit.hash, resolveFocusPathInCommit(path))
-                      : undefined
-                  }
-                  onOpenFileAtCommit={
-                    mode === 'file' && path
-                      ? () => openFileAtCommit(commit.hash, resolveFocusPathInCommit(path))
-                      : undefined
-                  }
-                  onViewInCommits={
-                    mode === 'file'
-                      ? () => {
-                          revealCommitInHistory(commit.hash, 'commits')
-                        }
-                      : undefined
-                  }
-                />
-              ))}
+            <div className="relative" style={{ height: rowVirtualizer.getTotalSize() }}>
+              {virtualRows.map((virtualRow) => {
+                const commit = commits[virtualRow.index]
+                if (!commit) return null
+                return (
+                  <div
+                    key={virtualRow.key}
+                    className="absolute top-0 right-0 left-0"
+                    style={{
+                      height: HISTORY_COMMIT_ROW_HEIGHT_PX,
+                      transform: `translateY(${virtualRow.start}px)`,
+                    }}
+                  >
+                    <HistoryCommitRow
+                      commit={commit}
+                      selected={selected === commit.hash}
+                      layout={layout}
+                      onSelect={() => {
+                        selectCommit(commit.hash)
+                        scrollRef.current?.focus({ preventScroll: true })
+                      }}
+                      onOpen={
+                        mode === 'file' && path
+                          ? () => openCommitDiff(commit.hash, resolveFocusPathInCommit(path))
+                          : undefined
+                      }
+                      onOpenFileAtCommit={
+                        mode === 'file' && path
+                          ? () => openFileAtCommit(commit.hash, resolveFocusPathInCommit(path))
+                          : undefined
+                      }
+                      onViewInCommits={
+                        mode === 'file'
+                          ? () => {
+                              revealCommitInHistory(commit.hash, 'commits')
+                            }
+                          : undefined
+                      }
+                    />
+                  </div>
+                )
+              })}
             </div>
           )}
-        </ScrollArea>
+        </div>
       </div>
 
       <ResizableHandle

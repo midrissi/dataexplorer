@@ -12,6 +12,7 @@ import {
   type OutputVerbosityLineEntry,
   OutputVerbosityMatrixLine,
 } from './output-verbosity-matrix-line'
+import type { SettingLayerHint } from './setting-field-label'
 import { SettingsChrome } from './settings-chrome'
 import { useSettingsScope } from './settings-scope'
 import { useWorkbenchStore } from './workbench-store'
@@ -100,12 +101,40 @@ export function OutputVerbositySettings() {
             : ((inspected.userValue as OutputVerbosity | undefined) ??
               (inspected.defaultValue as OutputVerbosity | undefined) ??
               'info')
+        const inherited = scope === 'project' && inspected.projectValue === undefined
+        const overriddenByProject = scope === 'user' && inspected.projectValue !== undefined
+        const hasOverride =
+          scope === 'project'
+            ? inspected.projectValue !== undefined
+            : inspected.userValue !== undefined
+        const hint: SettingLayerHint = overriddenByProject
+          ? 'overriddenByProject'
+          : inherited
+            ? 'inherited'
+            : null
+        const canMoveToParent = scope === 'project' && hasOverride
+
         return (
           <OutputVerbosityMatrixLine
             key={entry.key}
             entry={entry}
             value={value}
+            hasOverride={hasOverride}
+            hint={hint}
             onChange={(next) => void configurationStore.update(entry.key, next, scope)}
+            onReset={() => void configurationStore.update(entry.key, undefined, scope)}
+            canMoveToParent={canMoveToParent}
+            onMoveToParent={
+              canMoveToParent
+                ? () => {
+                    const projectValue = configurationStore.inspect(entry.key).projectValue
+                    void (async () => {
+                      await configurationStore.update(entry.key, projectValue, 'user')
+                      await configurationStore.update(entry.key, undefined, 'project')
+                    })()
+                  }
+                : undefined
+            }
           />
         )
       })}

@@ -11,6 +11,8 @@ export const settings: Record<string, string> = {
   'settings.options': 'Opzioni',
   'settings.empty': 'Nessuna opzione configurabile per questa sezione.',
   'settings.navTitle': 'Impostazioni',
+  'settings.sectionHasOverrides': 'Questa categoria ha impostazioni sovrascritte',
+  'settings.resetSectionOverrides': 'Reimposta le impostazioni sovrascritte di questa categoria',
   'settings.selectSection': 'Seleziona una sezione delle impostazioni.',
   'settings.scope.user': 'Utente',
   'settings.scope.project': 'Progetto',
@@ -140,6 +142,7 @@ export const settings: Record<string, string> = {
   'output.matrixLine': 'Canali',
   'output.matrixVerbosity': 'Verbosità',
   'output.payload': 'Payload del messaggio',
+  'output.entrySize': 'Dimensione voce: {size}',
   'output.payloadTooLarge':
     'Payload troppo grande da espandere. Passa a verbosità Info o ispeziona un messaggio più piccolo.',
   'output.collapseAll': 'Comprimi tutto',

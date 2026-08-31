@@ -1,13 +1,17 @@
 import { ResizableHandle } from '@4d/ide-host'
-import { cn, ScrollArea } from '@4d/ui'
+import { cn } from '@4d/ui'
+import { useVirtualizer } from '@tanstack/react-virtual'
 import { Files, GitCommitHorizontal } from 'lucide-react'
-import { useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import type { GitCommitEntry, GitCommitFile, GitCommitStats } from './git-types'
 import { HistoryDetailActions } from './history-detail-actions'
 import { HistoryDetailFileRow } from './history-detail-file-row'
 import { HistoryDetailHeader } from './history-detail-header'
 import type { ScmCommitLink } from './scm-remote-url'
 import { useGitT } from './use-git-t'
+
+/** min-h-6 + py-0.5 + gap between rows */
+const FILE_ROW_HEIGHT_PX = 28
 
 export function HistoryDetailPane({
   commit,
@@ -46,6 +50,27 @@ export function HistoryDetailPane({
 }) {
   const t = useGitT()
   const splitRef = useRef<HTMLDivElement>(null)
+  const filesScrollRef = useRef<HTMLDivElement>(null)
+
+  const orderedFiles = useMemo(() => {
+    if (!focusPath) return files
+    return [...files].sort((a, b) => {
+      const aHit = a.path === focusPath || a.origPath === focusPath ? 0 : 1
+      const bHit = b.path === focusPath || b.origPath === focusPath ? 0 : 1
+      return aHit - bHit
+    })
+  }, [files, focusPath])
+
+  const fileVirtualizer = useVirtualizer({
+    count: orderedFiles.length,
+    getScrollElement: () => filesScrollRef.current,
+    estimateSize: () => FILE_ROW_HEIGHT_PX,
+    overscan: 12,
+    getItemKey: (index) => {
+      const file = orderedFiles[index]
+      return file ? `${file.statusLetter}:${file.path}` : index
+    },
+  })
 
   if (!commit) {
     return (
@@ -68,18 +93,12 @@ export function HistoryDetailPane({
     )
   }
 
-  const orderedFiles = focusPath
-    ? [...files].sort((a, b) => {
-        const aHit = a.path === focusPath || a.origPath === focusPath ? 0 : 1
-        const bHit = b.path === focusPath || b.origPath === focusPath ? 0 : 1
-        return aHit - bHit
-      })
-    : files
+  const virtualFiles = fileVirtualizer.getVirtualItems()
 
   return (
     <div ref={splitRef} className="flex h-full min-h-0 flex-col overflow-hidden">
       <div className="min-h-0 shrink-0 overflow-hidden" style={{ height: messageHeight }}>
-        <ScrollArea className="h-full">
+        <div className="h-full overflow-auto">
           <div className="space-y-3 p-3">
             <HistoryDetailHeader
               commit={commit}
@@ -96,7 +115,7 @@ export function HistoryDetailPane({
               onRevert={onRevert}
             />
           </div>
-        </ScrollArea>
+        </div>
       </div>
 
       <ResizableHandle
@@ -124,26 +143,39 @@ export function HistoryDetailPane({
           </span>
         </div>
 
-        <ScrollArea className="min-h-0 flex-1">
-          <div className="space-y-px px-1.5 py-1.5">
-            {orderedFiles.length === 0 ? (
-              <p className="px-2 py-6 text-center text-[11px] text-muted-foreground">
-                {t('ui.noCommitFiles')}
-              </p>
-            ) : (
-              orderedFiles.map((file) => (
-                <HistoryDetailFileRow
-                  key={`${file.statusLetter}:${file.path}`}
-                  file={file}
-                  emphasized={
-                    Boolean(focusPath) && (file.path === focusPath || file.origPath === focusPath)
-                  }
-                  onOpen={() => onOpenFile(file.path)}
-                />
-              ))
-            )}
-          </div>
-        </ScrollArea>
+        <div ref={filesScrollRef} className="min-h-0 flex-1 overflow-auto px-1.5 py-1.5">
+          {orderedFiles.length === 0 ? (
+            <p className="px-2 py-6 text-center text-[11px] text-muted-foreground">
+              {t('ui.noCommitFiles')}
+            </p>
+          ) : (
+            <div className="relative w-full" style={{ height: fileVirtualizer.getTotalSize() }}>
+              {virtualFiles.map((virtualRow) => {
+                const file = orderedFiles[virtualRow.index]
+                if (!file) return null
+                return (
+                  <div
+                    key={virtualRow.key}
+                    className="absolute top-0 right-0 left-0"
+                    style={{
+                      height: FILE_ROW_HEIGHT_PX,
+                      transform: `translateY(${virtualRow.start}px)`,
+                    }}
+                  >
+                    <HistoryDetailFileRow
+                      file={file}
+                      emphasized={
+                        Boolean(focusPath) &&
+                        (file.path === focusPath || file.origPath === focusPath)
+                      }
+                      onOpen={() => onOpenFile(file.path)}
+                    />
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

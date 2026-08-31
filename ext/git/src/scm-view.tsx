@@ -1,7 +1,7 @@
 import type { ViewPaneProps } from '@4d/ide-extension-api'
 import { configurationStore, useWorkbenchStore } from '@4d/ide-host'
 import { Alert, AlertDescription, Button, ScrollArea, useConfirm } from '@4d/ui'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { reportGitError, tryGetGitService } from './git-runtime'
 import type { GitService } from './git-service'
 import type { GitChange, GitStatusSnapshot } from './git-types'
@@ -11,6 +11,7 @@ import { ScmChangeBlock, ScmSectionAction } from './scm-change-block'
 import { type ScmViewMode, scmListHasCollapsedFolders } from './scm-change-list'
 import { ScmCommitBox } from './scm-commit-box'
 import { ScmCleanState, ScmNoRepoState } from './scm-empty-state'
+import { ScmPullBanner } from './scm-pull-banner'
 import {
   buildScmTree,
   collectScmTreeDirPaths,
@@ -72,14 +73,24 @@ function GitScmViewBody({ service }: { service: GitService }) {
   const [viewMode, setViewMode] = useState<ScmViewMode>(readViewMode)
   const [collapsedBySection, setCollapsedBySection] = useState(loadCollapsedMap)
   const { confirm, ConfirmDialog } = useConfirm()
+  const discardAllRef = useRef<() => Promise<void>>(async () => undefined)
 
   useEffect(() => {
     return service.subscribe(() => setStatus(service.getStatus()))
   }, [service])
 
-  useEffect(() => {
-    void service.refresh()
+  /** Fetch remote refs so behind/ahead counts stay accurate. */
+  const checkRemote = useCallback(async () => {
+    try {
+      await service.fetch({ quiet: true })
+    } catch {
+      await service.refresh()
+    }
   }, [service])
+
+  useEffect(() => {
+    void checkRemote()
+  }, [checkRemote])
 
   useEffect(() => {
     return configurationStore.onDidChangeConfiguration((event) => {
@@ -87,12 +98,20 @@ function GitScmViewBody({ service }: { service: GitService }) {
     })
   }, [])
 
+  useEffect(() => {
+    const onDiscardAll = () => {
+      void discardAllRef.current()
+    }
+    window.addEventListener('ide-git-discard-all', onDiscardAll)
+    return () => window.removeEventListener('ide-git-discard-all', onDiscardAll)
+  }, [])
+
   const setSectionCollapsed = useCallback((sectionId: string, next: Set<string>) => {
     setCollapsedBySection((prev) => ({ ...prev, [sectionId]: next }))
     saveScmCollapsedDirs(sectionId, next)
   }, [])
 
-  const run = async (fn: () => Promise<void>) => {
+  const run = useCallback(async (fn: () => Promise<void>) => {
     setBusy(true)
     try {
       await fn()
@@ -102,7 +121,7 @@ function GitScmViewBody({ service }: { service: GitService }) {
     } finally {
       setBusy(false)
     }
-  }
+  }, [])
 
   const openDiff = (path: string, kind: 'working' | 'staged') => {
     void window.dispatchEvent(new CustomEvent('ide-git-open-diff', { detail: { path, kind } }))
@@ -132,6 +151,21 @@ function GitScmViewBody({ service }: { service: GitService }) {
     () => [...status.changes, ...status.untracked],
     [status.changes, status.untracked]
   )
+
+  const discardAll = useCallback(async () => {
+    const paths = workingChanges.map((change) => change.path)
+    if (paths.length === 0) return
+    const ok = await confirm({
+      title: t('ui.discardAllTitle'),
+      description: t('ui.discardAllDescription', { count: String(paths.length) }),
+      confirmText: t('ui.discardAll'),
+      variant: 'destructive',
+    })
+    if (!ok) return
+    await run(() => service.discard(paths))
+  }, [workingChanges, confirm, t, service, run])
+
+  discardAllRef.current = discardAll
 
   const hasCollapsedFolders = useMemo(
     () => viewMode === 'list' && scmListHasCollapsedFolders(workingChanges, showAllFiles),
@@ -214,7 +248,7 @@ function GitScmViewBody({ service }: { service: GitService }) {
         busy={busy}
         viewAsTree={viewAsTree}
         treeExpandState={treeExpandState}
-        onRefresh={() => void run(() => service.refresh().then(() => undefined))}
+        onRefresh={() => void run(() => checkRemote())}
         onToggleBranches={() => {
           void useWorkbenchStore.getState().executeCommand('4d.git.checkout')
         }}
@@ -276,6 +310,13 @@ function GitScmViewBody({ service }: { service: GitService }) {
             </Alert>
           ) : null}
 
+          <ScmPullBanner
+            behind={status.behind}
+            upstream={status.upstream}
+            busy={busy}
+            onPull={() => void run(() => service.pull())}
+          />
+
           <ScmChangeBlock
             sectionId="conflicts"
             title={t('ui.mergeChanges')}
@@ -333,9 +374,14 @@ function GitScmViewBody({ service }: { service: GitService }) {
                   </ScmSectionAction>
                 ) : null}
                 {workingChanges.length > 0 ? (
-                  <ScmSectionAction onClick={() => void run(() => service.stageAll())}>
-                    {t('ui.stageAll')}
-                  </ScmSectionAction>
+                  <>
+                    <ScmSectionAction onClick={() => void discardAll()}>
+                      {t('ui.discardAll')}
+                    </ScmSectionAction>
+                    <ScmSectionAction onClick={() => void run(() => service.stageAll())}>
+                      {t('ui.stageAll')}
+                    </ScmSectionAction>
+                  </>
                 ) : null}
               </>
             }

@@ -4,6 +4,8 @@ import type { GitCommitEntry } from './git-types'
 import { formatCommitWhen, type HistoryGraphLayout } from './history-graph'
 import { useGitT } from './use-git-t'
 
+/** Row chrome height for list virtualization (graph SVG stays 22px). */
+export const HISTORY_COMMIT_ROW_HEIGHT_PX = 28
 const ROW_H = 22
 const NODE_R = 3
 const MERGE_R = 4.5

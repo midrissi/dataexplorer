@@ -21,6 +21,7 @@ export const nl: Record<string, string> = {
   'ui.stagedChanges': 'Gestagede wijzigingen',
   'ui.stageAll': 'Alles stagen',
   'ui.unstageAll': 'Alles unstagen',
+  'ui.discardAll': 'Alles verwerpen',
   'ui.stage': 'Stagen',
   'ui.unstage': 'Unstagen',
   'ui.stageSelected': '{count} bestanden stagen',
@@ -32,6 +33,9 @@ export const nl: Record<string, string> = {
     'Lokale wijzigingen in “{path}” verwerpen? Dit kan niet ongedaan worden gemaakt.',
   'ui.discardSelectedDescription':
     'Lokale wijzigingen in {count} geselecteerde bestanden verwerpen? Dit kan niet ongedaan worden gemaakt.',
+  'ui.discardAllTitle': 'Alle wijzigingen verwerpen?',
+  'ui.discardAllDescription':
+    'Alle {count} ongestagede wijzigingen verwerpen? Dit kan niet ongedaan worden gemaakt.',
   'ui.openChanges': 'Wijzigingen openen',
   'ui.openFile': 'Bestand openen',
   'ui.openFileAtCommit': 'Bestand openen bij commit',
@@ -80,6 +84,10 @@ export const nl: Record<string, string> = {
   'ui.toPush': '{count} te pushen',
   'ui.clickToSync': 'Klik om te synchroniseren',
   'ui.syncAria': 'Wijzigingen synchroniseren. {behind} achter, {ahead} voor',
+  'ui.remote': 'remote',
+  'ui.pullBannerTitle': '{count} commits te pullen',
+  'ui.pullBannerDescription':
+    '{upstream} heeft {count} commits die nog niet op je lokale branch staan.',
   'ui.commits': 'Commits',
   'ui.fileChanges': 'Bestandswijzigingen',
   'ui.viewInCommits': 'Tonen in Commits',
@@ -139,7 +147,8 @@ export const nl: Record<string, string> = {
   'ui.mergeCompareChanges': 'Wijzigingen vergelijken',
   'ui.mergeResolveInEditor': 'Oplossen in merge-editor',
   'config.path.description': 'Pad naar het git-uitvoerbare bestand (basenaam moet git zijn).',
-  'config.autofetchSeconds.description': 'Auto-fetch-interval in seconden (0 schakelt uit).',
+  'config.autofetchSeconds.description':
+    'Auto-fetch-interval in seconden zodat remote commits worden gedetecteerd (0 schakelt uit).',
   'config.confirmDiscard.description': 'Bevestigen voordat lokale wijzigingen worden verworpen.',
   'config.confirmForcePush.description': 'Bevestigen voor force-with-lease push.',
   'config.outputVerbosity.description':
@@ -158,6 +167,7 @@ export const nl: Record<string, string> = {
   'ui.blame.viewInHistory': 'Tonen in Git-geschiedenis',
   'commands.amend': 'Commit (aanpassen)',
   'commands.stageAll': 'Alles in stage',
+  'commands.discardAll': 'Alle ongestagede wijzigingen verwerpen',
   'commands.showHistory': 'Git-geschiedenis tonen',
   'commands.revealCommit': 'Commit tonen in geschiedenis',
   'commands.cherryPick': 'Commit cherry-picken',

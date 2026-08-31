@@ -82,6 +82,7 @@ export const contributes: ExtensionManifest = {
       { id: '4d.git.stageAll', title: 'commands.stageAll', category: 'commands.category' },
       { id: '4d.git.unstageAll', title: 'ui.unstageAll', category: 'commands.category' },
       { id: '4d.git.discard', title: 'ui.discardChanges', category: 'commands.category' },
+      { id: '4d.git.discardAll', title: 'commands.discardAll', category: 'commands.category' },
       { id: '4d.git.openDiff', title: 'ui.openChanges', category: 'commands.category' },
       { id: '4d.git.openMerge', title: 'commands.openMerge', category: 'commands.category' },
       {
@@ -152,7 +153,7 @@ export const contributes: ExtensionManifest = {
         },
         autofetchSeconds: {
           type: 'number',
-          default: 0,
+          default: 180,
           description: 'config.autofetchSeconds.description',
           order: 10,
         },

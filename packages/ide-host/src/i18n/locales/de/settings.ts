@@ -11,6 +11,8 @@ export const settings: Record<string, string> = {
   'settings.options': 'Optionen',
   'settings.empty': 'Keine konfigurierbaren Optionen für diesen Abschnitt.',
   'settings.navTitle': 'Einstellungen',
+  'settings.sectionHasOverrides': 'Diese Kategorie enthält überschriebene Einstellungen',
+  'settings.resetSectionOverrides': 'Überschriebene Einstellungen in dieser Kategorie zurücksetzen',
   'settings.selectSection': 'Wählen Sie einen Einstellungsabschnitt.',
   'settings.scope.user': 'Benutzer',
   'settings.scope.project': 'Projekt',
@@ -135,6 +137,7 @@ export const settings: Record<string, string> = {
   'output.matrixLine': 'Kanäle',
   'output.matrixVerbosity': 'Ausführlichkeit',
   'output.payload': 'Nachrichtennutzlast',
+  'output.entrySize': 'Eintragsgröße: {size}',
   'output.payloadTooLarge':
     'Nutzlast zu groß zum Aufklappen. Auf Info-Ausführlichkeit wechseln oder eine kleinere Nachricht prüfen.',
   'output.collapseAll': 'Alles einklappen',

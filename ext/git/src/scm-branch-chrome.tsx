@@ -100,7 +100,11 @@ export function ScmBranchHeader({
             .filter(Boolean)
             .join(' · ')}
           aria-label={t('ui.syncAria', { behind: String(behind), ahead: String(ahead) })}
-          onClick={onSync}
+          onClick={() => {
+            if (behind > 0 && ahead === 0) onPull()
+            else if (ahead > 0 && behind === 0) onPush()
+            else onSync()
+          }}
         >
           {behind > 0 ? (
             <span className="inline-flex items-center gap-0.5">

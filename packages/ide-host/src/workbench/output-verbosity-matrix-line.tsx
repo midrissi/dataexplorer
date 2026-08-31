@@ -1,6 +1,7 @@
 import { cn, SegmentedControl } from '@4d/ui'
 import { useIdeTranslation } from '../i18n/provider'
 import { OUTPUT_VERBOSITY_LEVELS, type OutputVerbosity } from '../services/output-verbosity'
+import { SettingFieldLabel, type SettingLayerHint } from './setting-field-label'
 
 export interface OutputVerbosityLineEntry {
   key: string
@@ -39,13 +40,25 @@ function levelBadgeClass(level: OutputVerbosity): string {
 export function OutputVerbosityMatrixLine({
   entry,
   value,
+  hasOverride,
+  hint,
   onChange,
+  onReset,
+  onMoveToParent,
+  canMoveToParent,
 }: {
   entry: OutputVerbosityLineEntry
   value: OutputVerbosity
+  hasOverride: boolean
+  hint: SettingLayerHint
   onChange: (next: OutputVerbosity) => void
+  onReset: () => void
+  onMoveToParent?: () => void
+  canMoveToParent?: boolean
 }) {
   const { t } = useIdeTranslation()
+  const fieldId = `output-verbosity-${entry.key.replace(/[^a-zA-Z0-9_-]/g, '-')}`
+
   return (
     <div className="group relative flex items-center gap-2 border-border/50 border-b px-2 py-1.5 last:border-b-0 hover:bg-muted/35">
       <span
@@ -55,9 +68,16 @@ export function OutputVerbosityMatrixLine({
 
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-          <span className="truncate font-medium font-sans text-[11px] text-foreground">
-            {entry.displayName}
-          </span>
+          <SettingFieldLabel
+            fieldId={fieldId}
+            title={entry.displayName}
+            hasOverride={hasOverride}
+            hint={hint}
+            onReset={onReset}
+            onMoveToParent={onMoveToParent}
+            canMoveToParent={canMoveToParent}
+            muted={!hasOverride && hint === 'inherited'}
+          />
           {entry.version ? (
             <span className="shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
               v{entry.version}
@@ -84,6 +104,7 @@ export function OutputVerbosityMatrixLine({
       </div>
 
       <SegmentedControl
+        id={fieldId}
         size="sm"
         value={value}
         aria-label={`${entry.displayName} ${t('output.matrixVerbosity')}`}

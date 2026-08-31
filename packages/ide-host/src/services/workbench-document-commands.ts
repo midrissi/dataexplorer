@@ -1,5 +1,6 @@
 import type { Uri } from '@4d/ide-extension-api'
 import type { DocumentManager } from '@4d/ide-project'
+import { documentHistoryManager } from '../lib/document-history'
 import { viewStateKey } from '../lib/editor-groups'
 import { SETTINGS_TAB_PATH, settingsJsonCommandForScope } from '../workbench/settings-tab'
 import type { WorkbenchStore } from '../workbench/workbench-store'
@@ -25,6 +26,20 @@ export function switchTabEditor(store: WorkbenchStore, uri: Uri, editorId: strin
   store.getState().setTabEditor(uri, editorId)
 }
 
+/**
+ * Custom editors (Settings UI, structure, …) may leave the buffer behind disk.
+ * Re-read clean files when switching to the text editor so Monaco shows current content.
+ */
+export async function reloadCleanDocumentForTextEditor(
+  documentManager: DocumentManager,
+  uri: Uri
+): Promise<{ content: string; isDirty: boolean } | undefined> {
+  const reloaded = await documentManager.reloadFromDisk(uri)
+  if (!reloaded) return undefined
+  documentHistoryManager.clear(uri.path)
+  return { content: reloaded.content, isDirty: reloaded.isDirty }
+}
+
 export function registerWorkbenchDocumentCommands(options: {
   store: WorkbenchStore
   documentManager: DocumentManager
@@ -40,6 +55,10 @@ export function registerWorkbenchDocumentCommands(options: {
     if (editorId === 'workbench.text' || editorId == null) {
       const languageId = resolveConfiguredLanguageId(uri.path)
       void setTabLanguage(uri, languageId)
+      void reloadCleanDocumentForTextEditor(documentManager, uri).then((reloaded) => {
+        if (!reloaded) return
+        emitDocumentChange({ uri, content: reloaded.content, isDirty: reloaded.isDirty })
+      })
     }
   }
 
