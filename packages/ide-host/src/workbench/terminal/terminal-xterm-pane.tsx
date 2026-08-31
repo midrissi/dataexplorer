@@ -3,7 +3,11 @@ import { useEffect, useRef } from 'react'
 import { useNativeBridge } from '../../providers/native-bridge-context'
 import { useIdeTheme } from '../../providers/theme-provider'
 import { useTerminalStore } from './terminal-store'
-import { acquireTerminalXtermHost, getTerminalXtermHost } from './terminal-xterm-host'
+import {
+  acquireTerminalXtermHost,
+  getTerminalXtermHost,
+  takeSealedScrollback,
+} from './terminal-xterm-host'
 
 interface TerminalXtermPaneProps {
   sessionId: string
@@ -26,20 +30,27 @@ export function TerminalXtermPane({ sessionId, active, className }: TerminalXter
 
     let cancelled = false
     const ptySubscribeData = bridge.ptySubscribeData
-    const initialScrollback = useTerminalStore.getState().sessions.get(sessionId)?.scrollback ?? ''
 
     void (async () => {
       const host = await acquireTerminalXtermHost(sessionId, theme, {
-        initialScrollback,
         onData: (data) => {
           void write(sessionId, data)
         },
         onPtyData: (handler) => ptySubscribeData(sessionId, handler),
       })
       if (cancelled || !containerRef.current) return
-      host.mount(containerRef.current, (cols, rows) => {
-        void resize(sessionId, cols, rows)
-      })
+      // Prefer sealed restore copy (not polluted by shell-init appends).
+      const scrollback =
+        takeSealedScrollback(sessionId) ??
+        useTerminalStore.getState().sessions.get(sessionId)?.scrollback ??
+        ''
+      host.mount(
+        containerRef.current,
+        (cols, rows) => {
+          void resize(sessionId, cols, rows)
+        },
+        scrollback
+      )
     })()
 
     return () => {

@@ -97,19 +97,23 @@ export function writeTerminalSnapshot(snapshot: TerminalSnapshot): void {
     // Never clobber a non-empty snapshot with an empty store (Strict Mode remount).
     if (snapshot.sessions.length === 0) {
       const existing = readTerminalSnapshot()
-      if (existing && existing.sessions.length > 0) return
+      if (existing && existing.sessions.length > 0) {
+        return
+      }
     }
     const raw = JSON.stringify(snapshot)
     writeTo(sessionStore(), raw)
     writeTo(localStore(), raw)
   } catch {
-    /* non-JSON scrollback / quota */
+    /* quota / private mode */
   }
 }
 
 export function readTerminalSnapshot(): TerminalSnapshot | null {
+  const fromSession = readFrom(sessionStore())
+  const fromLocal = readFrom(localStore())
   // Prefer sessionStorage (freshest after workbench.reload).
-  return readFrom(sessionStore()) ?? readFrom(localStore())
+  return fromSession ?? fromLocal
 }
 
 export function clearTerminalSnapshot(): void {

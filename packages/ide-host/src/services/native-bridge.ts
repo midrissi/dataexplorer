@@ -80,7 +80,7 @@ export interface NativeBridge {
     args?: string[]
     cols?: number
     rows?: number
-  }): Promise<{ sessionId: string; pid?: number | null; title: string }>
+  }): Promise<{ sessionId: string; pid?: number | null; title: string; shell?: string }>
   ptyWrite?(sessionId: string, data: string): Promise<void>
   ptyResize?(sessionId: string, cols: number, rows: number): Promise<void>
   ptyKill?(sessionId: string): Promise<void>

@@ -268,15 +268,18 @@ export function createTauriBridge(): NativeBridge {
         },
       }),
     ptySpawn: (options) =>
-      invoke<{ sessionId: string; pid?: number | null; title: string }>('pty_spawn', {
-        options: {
-          cwd: options.cwd,
-          shell: options.shell,
-          args: options.args,
-          cols: options.cols,
-          rows: options.rows,
-        },
-      }),
+      invoke<{ sessionId: string; pid?: number | null; title: string; shell: string }>(
+        'pty_spawn',
+        {
+          options: {
+            cwd: options.cwd,
+            shell: options.shell,
+            args: options.args,
+            cols: options.cols,
+            rows: options.rows,
+          },
+        }
+      ),
     ptyWrite: (sessionId, data) => invoke<void>('pty_write', { sessionId, data }),
     ptyResize: (sessionId, cols, rows) => invoke<void>('pty_resize', { sessionId, cols, rows }),
     ptyKill: async (sessionId) => {
