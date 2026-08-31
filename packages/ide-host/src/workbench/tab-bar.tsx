@@ -21,6 +21,7 @@ import { beginEditorDrag, peekEditorDrag, subscribeEditorDragSession } from '../
 import { listEditorsForFile, listLanguages } from '../services/editor-registry'
 import { translateExtensionMessage } from '../services/extension-i18n'
 import { associationPatternForPath } from '../services/language-bindings'
+import { switchTabEditor } from '../services/workbench-document-commands'
 import { ExplorerFileIcon } from './explorer-file-icon'
 import { TabOverflowMenu } from './tab-overflow-menu'
 import { type EditorTab, useWorkbenchStore } from './workbench-store'
@@ -609,7 +610,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                   <DropdownMenuItem
                     className="flex items-center gap-2"
                     onClick={() => {
-                      void executeCommand('workbench.setTabEditor', contextMenuTab.uri, null)
+                      switchTabEditor(useWorkbenchStore, contextMenuTab.uri, null)
                       closeContextMenu()
                     }}
                   >
@@ -635,11 +636,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                         key={editor.editorId}
                         className="flex items-center gap-2"
                         onClick={() => {
-                          void executeCommand(
-                            'workbench.setTabEditor',
-                            contextMenuTab.uri,
-                            editor.editorId
-                          )
+                          switchTabEditor(useWorkbenchStore, contextMenuTab.uri, editor.editorId)
                           closeContextMenu()
                         }}
                       >

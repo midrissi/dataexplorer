@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { consumePendingEditorReveal, revealEditorPosition } from '../lib/pending-editor-reveal'
 import { useNativeBridge } from '../providers/native-bridge-context'
 import { attachEditorNavigationTracking } from '../services/editor-navigation'
+import { switchTabEditor } from '../services/workbench-document-commands'
 import { BinaryFileNotice } from './binary-file-notice'
 import { LargeFileNotice } from './large-file-notice'
 import { TextEditorAddonsHost } from './text-editor-addons-host'
@@ -31,7 +32,6 @@ export function TextEditorPane({
   onViewStateChange,
 }: EditorPaneProps) {
   const bridge = useNativeBridge()
-  const executeCommand = useWorkbenchStore((s) => s.executeCommand)
   const handleChange = useCallback((value: string) => onChange(value), [onChange])
   const state = (viewState ?? {}) as TextViewState
   const [textOverride, setTextOverride] = useState<string | null>(null)
@@ -108,8 +108,8 @@ export function TextEditorPane({
   useEffect(() => {
     if (state.binaryView !== true) return
     onViewStateChange?.({ ...state, binaryView: false })
-    void executeCommand('workbench.setTabEditor', document.uri, 'workbench.hex')
-  }, [document.uri, executeCommand, onViewStateChange, state])
+    switchTabEditor(useWorkbenchStore, document.uri, 'workbench.hex')
+  }, [document.uri, onViewStateChange, state])
 
   // Clear stale force-text flag when it would only show an empty binary buffer.
   useEffect(() => {
@@ -147,8 +147,8 @@ export function TextEditorPane({
   const openAsBinary = useCallback(() => {
     setTextOverride(null)
     onViewStateChange?.({ ...state, openBinary: false, binaryView: false })
-    void executeCommand('workbench.setTabEditor', document.uri, 'workbench.hex')
-  }, [document.uri, executeCommand, onViewStateChange, state])
+    switchTabEditor(useWorkbenchStore, document.uri, 'workbench.hex')
+  }, [document.uri, onViewStateChange, state])
 
   if (state.binaryView === true) {
     return null

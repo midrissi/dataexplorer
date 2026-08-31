@@ -12,6 +12,19 @@ import type { LspRegistry } from './lsp-registry'
 
 type DocumentChangeEmitter = (event: { uri: Uri; content: string; isDirty: boolean }) => void
 
+/** Switch the tab editor without going through executeCommand (survives a missing command). */
+export function switchTabEditor(store: WorkbenchStore, uri: Uri, editorId: string | null): void {
+  if (uri.path === SETTINGS_TAB_PATH && editorId === 'workbench.text') {
+    const state = store.getState()
+    const vs = state.editorViewStates[viewStateKey(state.activeGroupId, uri.path)] as
+      | { scope?: string }
+      | undefined
+    void state.executeCommand(settingsJsonCommandForScope(vs?.scope))
+    return
+  }
+  store.getState().setTabEditor(uri, editorId)
+}
+
 export function registerWorkbenchDocumentCommands(options: {
   store: WorkbenchStore
   documentManager: DocumentManager
@@ -21,15 +34,7 @@ export function registerWorkbenchDocumentCommands(options: {
   const { store, documentManager, lspRegistry, emitDocumentChange } = options
 
   const setTabEditor = (uri: Uri, editorId: string | null) => {
-    if (uri.path === SETTINGS_TAB_PATH && editorId === 'workbench.text') {
-      const state = store.getState()
-      const vs = state.editorViewStates[viewStateKey(state.activeGroupId, uri.path)] as
-        | { scope?: string }
-        | undefined
-      void state.executeCommand(settingsJsonCommandForScope(vs?.scope))
-      return
-    }
-    store.getState().setTabEditor(uri, editorId)
+    switchTabEditor(store, uri, editorId)
     // Re-resolve language when switching editors so text mode gets JSON (etc.)
     // highlighting for associated extensions without requiring a full reload.
     if (editorId === 'workbench.text' || editorId == null) {
@@ -54,32 +59,44 @@ export function registerWorkbenchDocumentCommands(options: {
     }
   }
 
-  store.getState().registerCommand('workbench.setTabEditor', (...args: unknown[]) => {
+  const onSetTabEditor = (...args: unknown[]) => {
     const [uri, editorId] = args as [Uri, string | null]
     setTabEditor(uri, editorId)
-  })
-  store.getState().registerCommand('workbench.setTabLanguage', async (...args: unknown[]) => {
+  }
+  const onSetTabLanguage = async (...args: unknown[]) => {
     const [uri, languageId] = args as [Uri, string]
     await setTabLanguage(uri, languageId)
-  })
-  store.getState().registerCommand('workbench.autoDetectLanguage', async (...args: unknown[]) => {
+  }
+  const onAutoDetectLanguage = async (...args: unknown[]) => {
     const [uri] = args as [Uri]
     const languageId = resolveConfiguredLanguageId(uri.path)
     await setTabLanguage(uri, languageId)
-  })
-  store
-    .getState()
-    .registerCommand('workbench.configureFileAssociation', async (...args: unknown[]) => {
-      const [uri, languageId] = args as [Uri, string]
-      const pattern = associationPatternForPath(uri.path)
-      if (pattern) await upsertFileAssociation(pattern, languageId)
-      await setTabLanguage(uri, languageId)
-    })
+  }
+  const onConfigureFileAssociation = async (...args: unknown[]) => {
+    const [uri, languageId] = args as [Uri, string]
+    const pattern = associationPatternForPath(uri.path)
+    if (pattern) await upsertFileAssociation(pattern, languageId)
+    await setTabLanguage(uri, languageId)
+  }
+
+  store.getState().registerCommand('workbench.setTabEditor', onSetTabEditor)
+  store.getState().registerCommand('workbench.setTabLanguage', onSetTabLanguage)
+  store.getState().registerCommand('workbench.autoDetectLanguage', onAutoDetectLanguage)
+  store.getState().registerCommand('workbench.configureFileAssociation', onConfigureFileAssociation)
 
   return () => {
-    store.getState().unregisterCommand('workbench.setTabEditor')
-    store.getState().unregisterCommand('workbench.setTabLanguage')
-    store.getState().unregisterCommand('workbench.autoDetectLanguage')
-    store.getState().unregisterCommand('workbench.configureFileAssociation')
+    const handlers = store.getState().commandHandlers
+    if (handlers.get('workbench.setTabEditor') === onSetTabEditor) {
+      store.getState().unregisterCommand('workbench.setTabEditor')
+    }
+    if (handlers.get('workbench.setTabLanguage') === onSetTabLanguage) {
+      store.getState().unregisterCommand('workbench.setTabLanguage')
+    }
+    if (handlers.get('workbench.autoDetectLanguage') === onAutoDetectLanguage) {
+      store.getState().unregisterCommand('workbench.autoDetectLanguage')
+    }
+    if (handlers.get('workbench.configureFileAssociation') === onConfigureFileAssociation) {
+      store.getState().unregisterCommand('workbench.configureFileAssociation')
+    }
   }
 }
