@@ -39,6 +39,12 @@ import {
   registerBuiltInEditors,
 } from './workbench/built-in-contributions'
 import { registerOutputPanel } from './workbench/output-panel'
+import {
+  flushTerminalSnapshot,
+  registerTerminalPanel,
+  setTerminalBridge,
+  useTerminalStore,
+} from './workbench/terminal'
 import { useWorkbenchStore } from './workbench/workbench-store'
 
 export interface LoadedExtension {
@@ -66,10 +72,14 @@ export class ExtensionHost {
 
   async start(): Promise<IdeServices> {
     this.disposed = false
+    setTerminalBridge(this.bridge)
     registerOutputPanel()
+    registerTerminalPanel()
     registerBuiltInEditors(useWorkbenchStore)
     const services = createIdeServices(this.bridge, useWorkbenchStore)
     await whenConfigurationReady()
+    // Reattach live PTYs after workbench.reload (scrollback + layout from sessionStorage).
+    await useTerminalStore.getState().restoreAfterReload()
     this.services = services
     const { lspRegistry, documentManager } = services
     const documentSyncVersions = new Map<string, number>()
@@ -337,8 +347,17 @@ export class ExtensionHost {
   dispose(): void {
     this.disposed = true
     const services = this.services
-    if (services && !shouldPreserveLspOnUnload()) {
+    const preserve = shouldPreserveLspOnUnload()
+    if (services && !preserve) {
       void services.lspRegistry.notifyProjectClosed()
+    }
+    // Never kill PTYs here — React Strict Mode remounts ExtensionHost after reload
+    // once the preserve flag is already cleared, and killAll would wipe live shells.
+    // Real teardown: beforeunload (tauri-bridge) when not preserving, or closeProject.
+    // Only flush when there is in-memory state — empty flush must not erase the
+    // sessionStorage snapshot written by reloadIde() before navigation.
+    if (useTerminalStore.getState().sessions.size > 0) {
+      flushTerminalSnapshot()
     }
     this.disposables.dispose()
     this.activated.clear()

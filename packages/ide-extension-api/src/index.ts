@@ -5,6 +5,7 @@ export type {
 } from './configuration'
 export type {
   ConfigurationService,
+  CreateTerminalOptions,
   DebugAdapterSession,
   DebugLaunchConfig,
   DebugService,
@@ -47,6 +48,10 @@ export type {
   StatusBarItem,
   StatusBarItemOptions,
   StatusBarSeverity,
+  Terminal,
+  TerminalProfileProvider,
+  TerminalProfileProviderResult,
+  TerminalService,
   ViewBadge,
   ViewPaneProps,
   WindowService,
@@ -72,6 +77,8 @@ export type {
   PaletteModeContribution,
   SettingsSectionContribution,
   StatusBarItemContribution,
+  TerminalContribution,
+  TerminalProfileContribution,
   TitleBarItemContribution,
   ViewContribution,
 } from './contributions'

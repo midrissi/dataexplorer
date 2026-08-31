@@ -13,6 +13,11 @@ function isMacPlatform(): boolean {
   return typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 }
 
+function isTerminalFocused(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false
+  return Boolean(target.closest('.xterm') || target.closest('[data-terminal-session]'))
+}
+
 export function useIdeShortcuts(options: {
   onOpenPalette: (mode?: PaletteMode) => void
   onOpenProject: () => void
@@ -34,6 +39,36 @@ export function useIdeShortcuts(options: {
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
+      const terminalFocused = isTerminalFocused(event.target)
+
+      // Ctrl/Cmd+` toggles the Terminal panel (works even while xterm is focused).
+      if (
+        isModKey(event) &&
+        !event.shiftKey &&
+        !event.altKey &&
+        (event.key === '`' || event.code === 'Backquote')
+      ) {
+        event.preventDefault()
+        event.stopPropagation()
+        void useWorkbenchStore.getState().executeCommand('workbench.toggleTerminal')
+        return
+      }
+
+      // Mod+J still toggles the bottom panel while a terminal has focus.
+      if (
+        terminalFocused &&
+        isModKey(event) &&
+        event.key.toLowerCase() === 'j' &&
+        !event.shiftKey
+      ) {
+        event.preventDefault()
+        togglePanel()
+        return
+      }
+
+      // Do not steal keystrokes meant for the shell.
+      if (terminalFocused) return
+
       if (event.key === 'F1') {
         event.preventDefault()
         event.stopPropagation()

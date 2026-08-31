@@ -73,6 +73,23 @@ export interface NativeBridge {
     cwd: string
     timeoutMs?: number
   }): Promise<{ stdout: string; stderr: string; exitCode: number }>
+  /** Desktop: spawn an interactive PTY shell. */
+  ptySpawn?(options: {
+    cwd: string
+    shell?: string
+    args?: string[]
+    cols?: number
+    rows?: number
+  }): Promise<{ sessionId: string; pid?: number | null; title: string }>
+  ptyWrite?(sessionId: string, data: string): Promise<void>
+  ptyResize?(sessionId: string, cols: number, rows: number): Promise<void>
+  ptyKill?(sessionId: string): Promise<void>
+  ptyKillAll?(): Promise<void>
+  ptyList?(): Promise<
+    Array<{ sessionId: string; pid?: number | null; title: string; cwd: string; shell: string }>
+  >
+  ptySubscribeData?(sessionId: string, handler: (data: string) => void): () => void
+  ptySubscribeExit?(sessionId: string, handler: (exitCode: number) => void): () => void
 }
 
 export interface IdeHostOptions {

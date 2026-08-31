@@ -13,6 +13,7 @@ import type { EditorTab, WorkbenchStore } from '../workbench/workbench-store'
 const SESSION_VERSION = 5 as const
 const STORAGE_PREFIX = '4d-ide:project-session:'
 const BUILTIN_OUTPUT_PANEL_ID = 'workbench.output'
+const BUILTIN_TERMINAL_PANEL_ID = 'workbench.terminal'
 
 export interface PersistedEditorTab {
   path: string
@@ -313,6 +314,7 @@ export async function restoreProjectSession(
   )
   const isKnownPanel = (id: string) =>
     id === BUILTIN_OUTPUT_PANEL_ID ||
+    id === BUILTIN_TERMINAL_PANEL_ID ||
     state.panelViews.has(id) ||
     contributedPanelIds.has(id) ||
     state.panelViewTitles.has(id)

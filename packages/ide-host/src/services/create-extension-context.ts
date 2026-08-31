@@ -9,6 +9,7 @@ import { toDisposable } from '@4d/ide-extension-api'
 import type { ComponentType } from 'react'
 import { documentHistoryManager } from '../lib/document-history'
 import { wrapExtensionComponent } from '../workbench/extension-surface'
+import { useTerminalStore } from '../workbench/terminal'
 import type { WorkbenchStore } from '../workbench/workbench-store'
 import { configurationStore } from './configuration-store'
 import type { IdeServices } from './create-ide-services'
@@ -289,6 +290,15 @@ export function createExtensionContext(
           .replace(/^-|-$/g, '')
         return outputChannelService.getChannel(id)
       },
+    },
+    terminal: {
+      createTerminal: (options) => useTerminalStore.getState().createTerminalApi(options),
+      getActiveTerminal: () => useTerminalStore.getState().getActiveTerminalApi(),
+      getTerminals: () => useTerminalStore.getState().getTerminalsApi(),
+      onDidOpenTerminal: (listener) => useTerminalStore.getState().onDidOpenTerminal(listener),
+      onDidCloseTerminal: (listener) => useTerminalStore.getState().onDidCloseTerminal(listener),
+      registerProfileProvider: (profileId, provider) =>
+        useTerminalStore.getState().registerProfileProvider(profileId, provider),
     },
   }
 

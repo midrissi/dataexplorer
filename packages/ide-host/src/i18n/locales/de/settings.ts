@@ -19,6 +19,12 @@ export const settings: Record<string, string> = {
   'settings.openJson': 'Einstellungen öffnen (JSON)',
   'settings.appearance': 'Darstellung',
   'settings.appearanceDescription': 'Thema, Farbschema und Sprache',
+  'settings.terminal': 'Terminal',
+  'settings.terminalDescription': 'Integrierte Terminal-Shell',
+  'settings.field.terminal.integrated.shell': 'Shell-Pfad',
+  'settings.field.terminal.integrated.shell.description':
+    'Absoluter Pfad zur Standard-Shell. Leer lassen für die System-Login-Shell ($SHELL / ComSpec).',
+  'settings.field.terminal.integrated.shell.placeholder': 'Auto (Systemstandard)',
   'settings.hint.overriddenByProject': 'Durch Projekteinstellungen überschrieben',
   'settings.hint.inherited': 'Vom Benutzer / Standard geerbt',
   'settings.hint.clearOverride': 'Auf geerbten Wert zurücksetzen',

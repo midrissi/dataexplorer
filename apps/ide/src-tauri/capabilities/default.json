@@ -40,6 +40,11 @@
     "allow-dap-stop",
     "allow-dap-send",
     "allow-run-process",
+    "allow-pty-spawn",
+    "allow-pty-write",
+    "allow-pty-resize",
+    "allow-pty-list",
+    "allow-pty-kill",
     "allow-take-opened-project-paths"
   ]
 }

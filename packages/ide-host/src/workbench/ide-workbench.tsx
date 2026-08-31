@@ -25,6 +25,7 @@ import { PanelArea } from './panel-area'
 import { ResizableHandle } from './resizable-handle'
 import { SidebarArea } from './sidebar-area'
 import { StatusBar } from './status-bar'
+import { TERMINAL_PANEL_ID, useTerminalStore } from './terminal'
 import { TitleBar } from './title-bar'
 import { WorkbenchToastBridge } from './toast-bridge'
 import { useWorkbenchStore } from './workbench-store'
@@ -342,6 +343,38 @@ function IdeWorkbenchInner({
         title: 'Show Output',
         category: t('commands.workbench'),
         run: () => useWorkbenchStore.getState().setActivePanel('workbench.output'),
+      },
+      {
+        id: 'workbench.toggleTerminal',
+        title: t('terminal.toggle'),
+        category: t('commands.workbench'),
+        shortcut: '⌘`',
+        run: () => {
+          const store = useWorkbenchStore.getState()
+          if (store.panelVisible && store.activePanel === TERMINAL_PANEL_ID) {
+            store.setPanelVisible(false)
+            return
+          }
+          store.setActivePanel(TERMINAL_PANEL_ID)
+        },
+      },
+      {
+        id: 'workbench.newTerminal',
+        title: t('terminal.new'),
+        category: t('commands.workbench'),
+        run: () => {
+          void useTerminalStore.getState().spawnSession({})
+        },
+        when: () => project !== null,
+      },
+      {
+        id: 'workbench.splitTerminal',
+        title: t('terminal.split'),
+        category: t('commands.workbench'),
+        run: () => {
+          void useTerminalStore.getState().spawnSession({ split: true })
+        },
+        when: () => project !== null && useTerminalStore.getState().activeSessionId != null,
       },
       {
         id: 'workbench.togglePanel',

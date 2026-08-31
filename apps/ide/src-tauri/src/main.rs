@@ -5,6 +5,7 @@ mod fs_watch;
 mod lsp;
 mod open_project;
 mod process;
+mod pty;
 mod state;
 mod tool4d;
 mod unpacked_extension;
@@ -29,6 +30,7 @@ fn main() {
         )
         .manage(state::AppState::default())
         .manage(fs_watch::WatchRegistry::default())
+        .manage(pty::PtyRegistry::default())
         .invoke_handler(tauri::generate_handler![
             commands::get_home_dir,
             commands::pick_project_file,
@@ -57,6 +59,12 @@ fn main() {
             commands::dap_stop,
             commands::dap_send,
             process::run_process,
+            pty::pty_spawn,
+            pty::pty_write,
+            pty::pty_resize,
+            pty::pty_list,
+            pty::pty_kill,
+            pty::pty_kill_all,
             open_project::take_opened_project_paths,
         ])
         .setup(|app| {

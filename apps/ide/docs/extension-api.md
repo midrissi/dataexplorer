@@ -70,6 +70,27 @@ Export the manifest as `contributes` from the extension module (built-ins and `s
 | `paletteModes` | Command-palette submodes |
 | `fileIcons` | Explorer icon globs |
 | `debug` | Debug adapter type labels |
+| `terminal.profiles` | Integrated terminal profiles (`+` menu) |
+
+#### Terminal profiles
+
+```ts
+contributes: {
+  terminal: {
+    profiles: [{
+      id: 'user.my-ext.shell',
+      title: 'views.shell',       // message key or literal
+      icon?: 'terminal',
+      shell?: '/bin/zsh',         // omit = host default
+      args?: ['-l'],
+      cwd?: 'project' | 'sources', // @default 'project'
+    }],
+  },
+}
+```
+
+Runtime control: `ctx.terminal` (create / sendText / show / dispose). Optional
+`ctx.terminal.registerProfileProvider(id, provider)` for dynamic shell/cwd.
 
 #### Editors
 
@@ -126,12 +147,39 @@ interface ExtensionContext {
   configuration: ConfigurationService
   settings: SettingsService
   output: OutputService
+  terminal: TerminalService
   i18n: ExtensionI18nService
   env: ExtensionEnv
 }
 ```
 
-### `ctx.window` — UI registration & messaging
+### `ctx.terminal` — integrated terminal (desktop PTY)
+
+```ts
+const term = await ctx.terminal.createTerminal({
+  name: 'Build',
+  profileId: 'user.my-ext.shell', // or shellPath / shellArgs / cwd
+})
+term.sendText('bun test')
+term.show()
+ctx.subscriptions.push(term)
+
+ctx.terminal.registerProfileProvider('user.my-ext.shell', {
+  async provide() {
+    const project = ctx.project.getInfo()
+    return project ? { cwd: project.rootPath, name: 'Project shell' } : undefined
+  },
+})
+```
+
+| Method | Use |
+| --- | --- |
+| `createTerminal(options?)` | Spawn a session; opens the Terminal panel |
+| `getActiveTerminal()` / `getTerminals()` | Lookup |
+| `onDidOpenTerminal` / `onDidCloseTerminal` | Lifecycle |
+| `registerProfileProvider(id, provider)` | Dynamic spawn details for a contributed profile |
+
+`Terminal`: `sendText`, `show`, `hide`, `dispose`. Desktop only — browser shell throws.
 
 | Method | Use |
 | --- | --- |

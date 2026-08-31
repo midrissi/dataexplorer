@@ -106,6 +106,31 @@ export interface ExtensionContributes {
   titleBar?: TitleBarItemContribution[]
   /** Context / title menus keyed by menu id (e.g. `explorer/context`). */
   menus?: MenusContribution
+  /**
+   * Integrated terminal profiles shown in the Terminal panel “+” menu.
+   * Runtime control: `ctx.terminal` (create / sendText / show / dispose).
+   */
+  terminal?: TerminalContribution
+}
+
+/** Declares shell profiles for the integrated terminal. */
+export interface TerminalContribution {
+  profiles?: TerminalProfileContribution[]
+}
+
+export interface TerminalProfileContribution {
+  /** Unique id (e.g. `4d.git.shell`). */
+  id: string
+  /** Label or message key. */
+  title: string
+  /** Lucide icon id. */
+  icon?: string
+  /** Executable path or basename; omit = host default shell. */
+  shell?: string
+  /** Extra argv (when omitted, host may add `-l` for known login shells). */
+  args?: string[]
+  /** Working directory relative to the open project. @default 'project' */
+  cwd?: 'project' | 'sources'
 }
 
 /** Declares a title-bar icon that runs a command. */

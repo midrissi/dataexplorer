@@ -54,13 +54,30 @@ export function IdeNativeMenu() {
     return bindDesktopZoomInput()
   }, [])
 
+  // WKWebView/Chromium still treat ⌘R / Ctrl+R as "reload page". Cancel that default
+  // without running workbench.reload — app reload is ⇧⌘R / Ctrl+Shift+R, and Ctrl+R
+  // must reach the integrated terminal (shell reverse-i-search).
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.isComposing) return
-      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return
-      if (event.key !== 'r' && event.key !== 'R') return
-      event.preventDefault()
-      void useWorkbenchStore.getState().executeCommand('workbench.reload')
+      if (event.altKey || event.shiftKey) return
+      if (event.key.toLowerCase() !== 'r') return
+      if (!(event.metaKey || event.ctrlKey)) return
+
+      const inTerminal =
+        event.target instanceof Element &&
+        Boolean(event.target.closest('.xterm') || event.target.closest('[data-terminal-session]'))
+
+      if (event.metaKey) {
+        // macOS webview accelerator — always suppress page reload.
+        event.preventDefault()
+        return
+      }
+
+      // Ctrl+R: allow through when a terminal has focus; otherwise block browser reload.
+      if (!inTerminal) {
+        event.preventDefault()
+      }
     }
     window.addEventListener('keydown', onKeyDown, true)
     return () => window.removeEventListener('keydown', onKeyDown, true)

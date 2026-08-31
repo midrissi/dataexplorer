@@ -203,6 +203,8 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
       if (!current) return
       persistCurrentProjectSession(store, documentManager)
       await lspRegistry.notifyProjectClosed()
+      const { useTerminalStore } = await import('../workbench/terminal')
+      await useTerminalStore.getState().killAll()
       documentManager.closeAll()
       documentHistoryManager.clearAll()
       projectManager.closeProject()

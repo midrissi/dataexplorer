@@ -19,6 +19,12 @@ export const settings: Record<string, string> = {
   'settings.openJson': 'Instellingen openen (JSON)',
   'settings.appearance': 'Weergave',
   'settings.appearanceDescription': 'Thema, kleurenschema en taal',
+  'settings.terminal': 'Terminal',
+  'settings.terminalDescription': 'Geïntegreerde terminal-shell',
+  'settings.field.terminal.integrated.shell': 'Shellpad',
+  'settings.field.terminal.integrated.shell.description':
+    'Absoluut pad naar de standaardshell. Laat leeg om de systeem-login-shell te gebruiken ($SHELL / ComSpec).',
+  'settings.field.terminal.integrated.shell.placeholder': 'Auto (systeemstandaard)',
   'settings.hint.overriddenByProject': 'Overschreven door projectinstellingen',
   'settings.hint.inherited': 'Overgenomen van gebruiker / standaard',
   'settings.hint.clearOverride': 'Herstellen naar overgenomen waarde',

@@ -1,0 +1,80 @@
+import { cn } from '@4d/ui'
+import { useEffect, useRef } from 'react'
+import { useNativeBridge } from '../../providers/native-bridge-context'
+import { useIdeTheme } from '../../providers/theme-provider'
+import { useTerminalStore } from './terminal-store'
+import { acquireTerminalXtermHost, getTerminalXtermHost } from './terminal-xterm-host'
+
+interface TerminalXtermPaneProps {
+  sessionId: string
+  active: boolean
+  className?: string
+}
+
+export function TerminalXtermPane({ sessionId, active, className }: TerminalXtermPaneProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const bridge = useNativeBridge()
+  const { theme } = useIdeTheme()
+  const exited = useTerminalStore((s) => s.sessions.get(sessionId)?.exited ?? false)
+  const write = useTerminalStore((s) => s.write)
+  const resize = useTerminalStore((s) => s.resize)
+  const setActiveSession = useTerminalStore((s) => s.setActiveSession)
+
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el || !bridge?.ptySubscribeData) return
+
+    let cancelled = false
+    const ptySubscribeData = bridge.ptySubscribeData
+    const initialScrollback = useTerminalStore.getState().sessions.get(sessionId)?.scrollback ?? ''
+
+    void (async () => {
+      const host = await acquireTerminalXtermHost(sessionId, theme, {
+        initialScrollback,
+        onData: (data) => {
+          void write(sessionId, data)
+        },
+        onPtyData: (handler) => ptySubscribeData(sessionId, handler),
+      })
+      if (cancelled || !containerRef.current) return
+      host.mount(containerRef.current, (cols, rows) => {
+        void resize(sessionId, cols, rows)
+      })
+    })()
+
+    return () => {
+      cancelled = true
+      getTerminalXtermHost(sessionId)?.unmount()
+    }
+  }, [sessionId, theme, bridge, write, resize])
+
+  useEffect(() => {
+    const onFocus = (event: Event) => {
+      const detail = (event as CustomEvent<{ sessionId: string }>).detail
+      if (detail?.sessionId === sessionId) {
+        getTerminalXtermHost(sessionId)?.focus()
+      }
+    }
+    window.addEventListener('ide-terminal-focus', onFocus)
+    return () => window.removeEventListener('ide-terminal-focus', onFocus)
+  }, [sessionId])
+
+  useEffect(() => {
+    if (active && !exited) {
+      const id = requestAnimationFrame(() => getTerminalXtermHost(sessionId)?.focus())
+      return () => cancelAnimationFrame(id)
+    }
+  }, [active, exited, sessionId])
+
+  return (
+    <section
+      aria-label={sessionId}
+      tabIndex={-1}
+      className={cn('relative h-full min-h-0 min-w-0 overflow-hidden bg-background', className)}
+      data-terminal-session={sessionId}
+      onMouseDown={() => setActiveSession(sessionId)}
+    >
+      <div ref={containerRef} className="h-full w-full overflow-hidden p-1" />
+    </section>
+  )
+}
