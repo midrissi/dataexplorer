@@ -179,4 +179,42 @@ describe('editor-registry', () => {
       'workbench.hex',
     ])
   })
+
+  test('resolveEditor can open .4dcode/settings.json as text when editorId is set', () => {
+    const withSettings = [
+      {
+        id: 'workbench',
+        displayName: 'Workbench',
+        contributes: {
+          editors: [
+            {
+              id: 'workbench.settings',
+              label: 'Settings Editor',
+              filenamePatterns: ['**/.4dcode/settings.json'],
+              priority: 2000,
+            },
+            {
+              id: 'workbench.text',
+              label: 'Text Editor',
+              filenamePatterns: ['**/*'],
+              priority: -1000,
+            },
+          ],
+        },
+      },
+    ]
+    const editors = new Map<string, unknown>([
+      ['workbench.settings', 'settings'],
+      ['workbench.text', 'text'],
+    ])
+    const resolved = resolveEditor({
+      path: '/project/.4dcode/settings.json',
+      languageId: 'json',
+      editorId: 'workbench.text',
+      projectDir: '/project',
+      manifests: withSettings,
+      editors: editors as never,
+    })
+    expect(resolved?.editorId).toBe('workbench.text')
+  })
 })

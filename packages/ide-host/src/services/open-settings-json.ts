@@ -6,22 +6,32 @@ import {
 } from '../services/configuration-builtins'
 import { configurationStore } from '../services/configuration-store'
 
+/** Force the text editor so settings.json is not claimed by the Settings UI. */
+export function settingsJsonEditorOptions(label: string): {
+  languageId: 'json'
+  preview: false
+  editorId: 'workbench.text'
+  label: string
+} {
+  return {
+    languageId: 'json',
+    preview: false,
+    editorId: 'workbench.text',
+    label,
+  }
+}
+
 export async function openUserSettingsJson(ctx: ExtensionContext): Promise<void> {
   const persistence = configurationStore.getPersistence()
   const filePath = persistence ? await persistence.ensureUserFile() : null
   if (filePath) {
-    await ctx.window.openEditor(createUri(filePath), {
-      languageId: 'json',
-      preview: false,
-      label: 'settings.json',
-    })
+    await ctx.window.openEditor(createUri(filePath), settingsJsonEditorOptions('settings.json'))
     return
   }
-  await ctx.window.openEditor(createUri(VIRTUAL_USER_SETTINGS_PATH), {
-    languageId: 'json',
-    preview: false,
-    label: 'settings.json (User)',
-  })
+  await ctx.window.openEditor(
+    createUri(VIRTUAL_USER_SETTINGS_PATH),
+    settingsJsonEditorOptions('settings.json (User)')
+  )
 }
 
 export async function openProjectSettingsJson(ctx: ExtensionContext): Promise<void> {
@@ -32,16 +42,11 @@ export async function openProjectSettingsJson(ctx: ExtensionContext): Promise<vo
   const persistence = configurationStore.getPersistence()
   const filePath = persistence ? await persistence.ensureProjectFile(root) : null
   if (filePath) {
-    await ctx.window.openEditor(createUri(filePath), {
-      languageId: 'json',
-      preview: false,
-      label: 'settings.json',
-    })
+    await ctx.window.openEditor(createUri(filePath), settingsJsonEditorOptions('settings.json'))
     return
   }
-  await ctx.window.openEditor(createUri(VIRTUAL_PROJECT_SETTINGS_PATH), {
-    languageId: 'json',
-    preview: false,
-    label: 'settings.json (Project)',
-  })
+  await ctx.window.openEditor(
+    createUri(VIRTUAL_PROJECT_SETTINGS_PATH),
+    settingsJsonEditorOptions('settings.json (Project)')
+  )
 }

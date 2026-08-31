@@ -1,5 +1,7 @@
 import type { Uri } from '@4d/ide-extension-api'
 import type { DocumentManager } from '@4d/ide-project'
+import { viewStateKey } from '../lib/editor-groups'
+import { SETTINGS_TAB_PATH, settingsJsonCommandForScope } from '../workbench/settings-tab'
 import type { WorkbenchStore } from '../workbench/workbench-store'
 import {
   associationPatternForPath,
@@ -19,6 +21,14 @@ export function registerWorkbenchDocumentCommands(options: {
   const { store, documentManager, lspRegistry, emitDocumentChange } = options
 
   const setTabEditor = (uri: Uri, editorId: string | null) => {
+    if (uri.path === SETTINGS_TAB_PATH && editorId === 'workbench.text') {
+      const state = store.getState()
+      const vs = state.editorViewStates[viewStateKey(state.activeGroupId, uri.path)] as
+        | { scope?: string }
+        | undefined
+      void state.executeCommand(settingsJsonCommandForScope(vs?.scope))
+      return
+    }
     store.getState().setTabEditor(uri, editorId)
     // Re-resolve language when switching editors so text mode gets JSON (etc.)
     // highlighting for associated extensions without requiring a full reload.
