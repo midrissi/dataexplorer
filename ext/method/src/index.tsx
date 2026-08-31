@@ -21,7 +21,9 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
     const monaco = await import('monaco-editor')
     const getClient = () => ctx.lsp.getClientForLanguage('4d') as LspClient | null
     monacoBridge?.dispose()
-    monacoBridge = registerFourDLspProviders(monaco, getClient)
+    monacoBridge = registerFourDLspProviders(monaco, getClient, {
+      openExternalUrl: (url) => ctx.env.openExternalUrl(url),
+    })
     ctx.lsp.setSemanticTokensRefresh('4d', monacoBridge.refresh)
   }
 

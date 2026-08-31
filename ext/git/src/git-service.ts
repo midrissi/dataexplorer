@@ -1,5 +1,6 @@
 import type { ExtensionContext } from '@4d/ide-extension-api'
-import { isBinaryPreviewPath } from '@4d/ide-host'
+import { isBinaryPreviewPath, useWorkbenchStore } from '@4d/ide-host'
+import { closeEditorTabsIfMissing } from './close-removed-tabs'
 import { createGitRunner, type GitRunner, gitExec, gitText } from './git-cli'
 import { logGitCommand, logGitEvent } from './git-output-log'
 import {
@@ -209,6 +210,31 @@ export class GitService {
     this.listeners.clear()
   }
 
+  /**
+   * After a working-tree mutation, close tabs whose files no longer exist.
+   * Pass the git paths when known (discard); otherwise scan open editor tabs.
+   * Does not run from `refresh()` — watchers also call that for Finder deletes.
+   */
+  private async closeRemovedEditorTabs(repoRelativePaths?: string[]) {
+    const root = this.repoRoot ?? this.status.repoRoot
+    if (!root) return
+    const store = useWorkbenchStore.getState()
+    const paths =
+      repoRelativePaths && repoRelativePaths.length > 0
+        ? repoRelativePaths
+        : store.editorGroups.flatMap((group) => group.tabs.map((tab) => tab.uri.path))
+    await closeEditorTabsIfMissing({
+      repoRoot: root,
+      paths,
+      exists: (path) => this.ctx.fs.exists(path),
+      isVirtual: (path) => this.ctx.documents.get({ scheme: 'file', path })?.virtual === true,
+      closePath: (path) => {
+        store.closeTabsMatchingPath(path, { force: true })
+        this.ctx.documents.closeMatchingPath(path)
+      },
+    })
+  }
+
   async stage(paths: string[]) {
     if (paths.length === 0) return
     await gitExec(this.runner, ['add', '--', ...paths])
@@ -244,6 +270,7 @@ export class GitService {
       await gitExec(this.runner, ['clean', '-fd', '--', ...untracked])
     }
     this.log(`discard ${paths.join(' ')}`)
+    await this.closeRemovedEditorTabs(paths)
     await this.refresh()
   }
 
@@ -278,6 +305,7 @@ export class GitService {
       await gitExec(this.runner, ['checkout', ref])
     }
     this.log(`checkout ${ref}`)
+    await this.closeRemovedEditorTabs()
     await this.refresh()
   }
 
@@ -302,6 +330,7 @@ export class GitService {
   async pull() {
     await gitExec(this.runner, ['pull', '--ff-only'], { timeoutMs: 60_000 })
     this.log('git pull --ff-only')
+    await this.closeRemovedEditorTabs()
     await this.refresh()
   }
 
@@ -366,18 +395,21 @@ export class GitService {
   async cherryPick(hash: string) {
     await gitExec(this.runner, ['cherry-pick', hash])
     this.log(`cherry-pick ${hash.slice(0, 7)}`)
+    await this.closeRemovedEditorTabs()
     await this.refresh()
   }
 
   async revert(hash: string) {
     await gitExec(this.runner, ['revert', '--no-edit', hash])
     this.log(`revert ${hash.slice(0, 7)}`)
+    await this.closeRemovedEditorTabs()
     await this.refresh()
   }
 
   async reset(mode: 'soft' | 'mixed' | 'hard', ref = 'HEAD') {
     await gitExec(this.runner, ['reset', `--${mode}`, ref])
     this.log(`reset --${mode} ${ref}`)
+    if (mode === 'hard') await this.closeRemovedEditorTabs()
     await this.refresh()
   }
 
@@ -394,11 +426,13 @@ export class GitService {
 
   async stashPop(index = 0) {
     await gitExec(this.runner, ['stash', 'pop', `stash@{${index}}`])
+    await this.closeRemovedEditorTabs()
     await this.refresh()
   }
 
   async stashApply(index = 0) {
     await gitExec(this.runner, ['stash', 'apply', `stash@{${index}}`])
+    await this.closeRemovedEditorTabs()
     await this.refresh()
   }
 

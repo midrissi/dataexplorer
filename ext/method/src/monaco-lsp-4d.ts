@@ -33,11 +33,12 @@ function defaultReplaceRange(
 
 export function registerFourDLspProviders(
   monaco: typeof Monaco,
-  getClient: () => LspClient | null
+  getClient: () => LspClient | null,
+  options?: { openExternalUrl?: (url: string) => Promise<void> }
 ): { dispose: () => void; refresh: () => void } {
   const semanticTokensChanged = new monaco.Emitter<void>()
   const disposables: Monaco.IDisposable[] = []
-  const hoverCommands = createMonacoHoverCommandRegistry(monaco, getClient)
+  const hoverCommands = createMonacoHoverCommandRegistry(monaco, getClient, options)
   disposables.push({ dispose: () => hoverCommands.dispose() })
 
   disposables.push(
