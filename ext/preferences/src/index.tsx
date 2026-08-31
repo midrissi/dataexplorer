@@ -62,13 +62,13 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
     void openSettingsTab(ctx, typeof section === 'string' ? section : undefined)
   })
 
-  ctx.commands.registerCommand('4d.preferences.openUserSettingsJson', () => {
-    void openUserSettingsJson(ctx)
-  })
+  ctx.commands.registerCommand('4d.preferences.openUserSettingsJson', () =>
+    openUserSettingsJson(ctx)
+  )
 
-  ctx.commands.registerCommand('4d.preferences.openProjectSettingsJson', () => {
-    void openProjectSettingsJson(ctx)
-  })
+  ctx.commands.registerCommand('4d.preferences.openProjectSettingsJson', () =>
+    openProjectSettingsJson(ctx)
+  )
 
   ctx.commands.registerCommand('4d.extensions.open', () => {
     void openExtensionsTab(ctx)
