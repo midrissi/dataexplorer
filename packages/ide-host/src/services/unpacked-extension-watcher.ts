@@ -68,7 +68,7 @@ export function startUnpackedExtensionWatcher(bridge: NativeBridge): () => void 
       if (pkg.id !== ref.id) {
         setUnpackedExtension({ id: pkg.id, folderPath: ref.folderPath })
       }
-      installUserExtension(pkg)
+      installUserExtension({ ...pkg, binaries: undefined })
       console.info(`[extensions] reloaded unpacked ${pkg.id} from ${ref.folderPath}`)
       reloadIde()
     } catch (error) {
@@ -104,7 +104,7 @@ export async function refreshUnpackedExtensionsFromDisk(
       const json = await bridge.prepareUnpackedExtension(ref.folderPath)
       const pkg = parsePreparedExtensionJson(json)
       setUnpackedExtension({ id: pkg.id, folderPath: ref.folderPath })
-      installUserExtension(pkg)
+      installUserExtension({ ...pkg, binaries: undefined })
       refreshed.push(pkg.id)
     } catch (error) {
       errors.push({

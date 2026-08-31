@@ -14,6 +14,13 @@ export interface ConfigurationPropertySchema {
   enumLabels?: string[]
   order?: number
   editor?: ConfigurationPropertyEditor
+  /**
+   * When true, the Extension Manager install review dialog offers this field
+   * during `.4de` / unpacked install (optional — user can finish later in Settings).
+   */
+  setup?: boolean
+  /** Treat the string value as a secret (password input with reveal). */
+  secret?: boolean
 }
 
 export interface ConfigurationContribution {

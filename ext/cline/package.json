@@ -1,0 +1,32 @@
+{
+  "name": "@4d/ide-cline",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Cline agent for 4D Code — pack with bun run pack, or Load unpacked folder after bun run build",
+  "scripts": {
+    "lint": "biome lint ./src ./sidecar",
+    "typecheck": "tsc --noEmit",
+    "build:sidecar": "bun build ./sidecar/server.ts --compile --outfile dist/sidecar",
+    "build": "4dext build . && bun run build:sidecar && 4dext prepare . --no-build >/dev/null",
+    "pack": "bun run build && 4dext pack . --no-build"
+  },
+  "dependencies": {
+    "@4d/ide-extension-api": "workspace:*",
+    "@4d/ide-host": "workspace:*",
+    "@4d/ui": "workspace:*",
+    "lucide-react": "1.24.0",
+    "react": "19.2.7",
+    "ws": "8.18.3"
+  },
+  "devDependencies": {
+    "@4d/ide-extension-pack": "workspace:*",
+    "@cline/sdk": "0.0.81",
+    "@types/react": "19.2.17",
+    "@types/ws": "8.18.1",
+    "typescript": "7.0.2"
+  },
+  "peerDependencies": {
+    "react": "19.2.7"
+  }
+}

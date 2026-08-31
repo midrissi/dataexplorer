@@ -1,4 +1,9 @@
 [[permission]]
+identifier = "allow-get-home-dir"
+description = "Allow reading the user home directory (settings + extension install roots)"
+commands.allow = ["get_home_dir"]
+
+[[permission]]
 identifier = "allow-pick-project-file"
 description = "Allow picking a 4D project file"
 commands.allow = ["pick_project_file"]
@@ -32,6 +37,11 @@ commands.allow = ["read_file_bytes"]
 identifier = "allow-write-text-file"
 description = "Allow writing project files"
 commands.allow = ["write_text_file"]
+
+[[permission]]
+identifier = "allow-write-file-bytes"
+description = "Allow writing binary file bytes (extension extract)"
+commands.allow = ["write_file_bytes"]
 
 [[permission]]
 identifier = "allow-path-exists"
@@ -115,8 +125,23 @@ commands.allow = ["take_opened_project_paths"]
 
 [[permission]]
 identifier = "allow-run-process"
-description = "Allow running allowlisted processes (git) with argv + cwd"
+description = "Allow running allowlisted processes (git or extension executables) with argv + cwd"
 commands.allow = ["run_process"]
+
+[[permission]]
+identifier = "allow-spawn-process"
+description = "Allow spawning long-running allowlisted extension processes"
+commands.allow = ["spawn_process"]
+
+[[permission]]
+identifier = "allow-kill-process"
+description = "Allow killing a spawned extension process"
+commands.allow = ["kill_process"]
+
+[[permission]]
+identifier = "allow-kill-all-processes"
+description = "Allow killing all spawned extension processes"
+commands.allow = ["kill_all_processes"]
 
 [[permission]]
 identifier = "allow-pty-spawn"

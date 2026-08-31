@@ -71,6 +71,16 @@ Export the manifest as `contributes` from the extension module (built-ins and `s
 | `fileIcons` | Explorer icon globs |
 | `debug` | Debug adapter type labels |
 | `terminal.profiles` | Integrated terminal profiles (`+` menu) |
+| `executables` | Native helpers relative to install root (`ctx.extensionPath` / `ctx.process`); optional `title` (message key) for install UI |
+| `scm.commitMessage` | Commit-message generators for the git panel |
+
+`ctx.extensionPath` is the absolute install root (unpacked folder or extracted `.4de` cache).
+`ctx.process.run` allows `git` and absolute paths under `extensionPath`. `ctx.process.spawn` starts long-running executables.
+`ctx.scm.registerCommitMessageProvider` binds a `contributes.scm.commitMessage` id.
+Configuration properties may set `setup: true` so the install review dialog can collect them.
+Mark secrets with `secret: true` (password field with reveal) or name keys like `apiKey` / `password`.
+
+Public command contracts used by user packs (do not import builtins): `4d.explorer.*`, `4d.git.*`, `4d.structure.open`, `4d.method.*`.
 
 #### Terminal profiles
 

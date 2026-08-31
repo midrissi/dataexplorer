@@ -12,6 +12,7 @@ export const EXTENSION_PEER_EXTERNALS = [
   '@4d/ide-extension-api',
   '@4d/ide-host',
   '@4d/ui',
+  '@4d/ui/code-editor',
   'lucide-react',
 ] as const
 

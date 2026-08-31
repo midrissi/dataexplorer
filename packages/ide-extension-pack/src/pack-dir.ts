@@ -59,6 +59,7 @@ type SourceManifest = {
   readme?: string
   main?: string
   files?: Record<string, string>
+  binaries?: Record<string, string>
   contributes?: ExtensionManifest['contributes']
   messages?: ExtensionManifest['messages']
   readmeLocales?: ExtensionManifest['readmeLocales']
@@ -201,8 +202,9 @@ async function collectFiles(
   dir: string,
   skipNames: Set<string>,
   includeGlobs: string[] | undefined
-): Promise<Record<string, string>> {
+): Promise<{ files: Record<string, string>; binaries: Record<string, string> }> {
   const files: Record<string, string> = {}
+  const binaries: Record<string, string> = {}
   const patterns = includeGlobs?.length ? includeGlobs : ['**/*']
 
   for (const pattern of patterns) {
@@ -226,13 +228,17 @@ async function collectFiles(
       const abs = join(dir, rel)
       const bytes = new Uint8Array(await Bun.file(abs).arrayBuffer())
       if (looksBinary(bytes)) {
-        console.warn(`[4dext] skip binary file: ${rel}`)
+        binaries[rel] = encodeBinaryBase64(bytes)
         continue
       }
       files[rel] = new TextDecoder().decode(bytes)
     }
   }
-  return files
+  return { files, binaries }
+}
+
+function encodeBinaryBase64(bytes: Uint8Array): string {
+  return `base64:${Buffer.from(bytes).toString('base64')}`
 }
 
 export type PrepareExtensionDirOptions = {
@@ -291,7 +297,11 @@ export async function prepareExtensionDir(
   const collected = await collectFiles(root, skip, include)
   const files: Record<string, string> = {
     ...(raw.files && typeof raw.files === 'object' ? raw.files : {}),
-    ...collected,
+    ...collected.files,
+  }
+  const binaries: Record<string, string> = {
+    ...(raw.binaries && typeof raw.binaries === 'object' ? (raw.binaries as Record<string, string>) : {}),
+    ...collected.binaries,
   }
 
   const fromReadmeFiles = readmeLocalesFromFiles(files)
@@ -313,6 +323,7 @@ export async function prepareExtensionDir(
     readmeLocales: Object.keys(readmeLocales).length > 0 ? readmeLocales : undefined,
     messages: raw.messages,
     files: Object.keys(files).length > 0 ? files : undefined,
+    binaries: Object.keys(binaries).length > 0 ? binaries : undefined,
     contributes: raw.contributes,
   }
 
@@ -323,12 +334,15 @@ export async function prepareExtensionDir(
   if (main) extension.main = main
 
   // Sidecar for IDE “Load unpacked folder” (no pack CLI at runtime).
+  // Omit `binaries` — large helpers stay on disk via `contributes.executables`
+  // and are only base64-embedded when packing to `.4de`.
   const sidecarDir = join(root, 'dist')
   if (!existsSync(sidecarDir)) {
     await Bun.write(join(sidecarDir, '.gitkeep'), '')
   }
   const slim: ExtensionManifest = {
     ...extension,
+    binaries: undefined,
     files:
       extension.main && extension.files?.[extension.main]
         ? { [extension.main]: extension.files[extension.main] }

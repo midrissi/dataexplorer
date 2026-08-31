@@ -24,6 +24,18 @@ const ptyDataHub = createSessionMessageHub<string>('pty-data', (payload) =>
 const ptyExitHub = createSessionMessageHub<number>('pty-exit', (payload) =>
   Number(payload.exitCode ?? -1)
 )
+const processExitListeners = new Set<(event: { sessionId: string; exitCode: number }) => void>()
+let processExitUnlisten: (() => void) | undefined
+
+async function ensureProcessExitListener() {
+  if (processExitUnlisten || !isTauri) return
+  const { listen } = await import('@tauri-apps/api/event')
+  processExitUnlisten = await listen<{ sessionId?: string; exitCode?: number }>('process-exit', (event) => {
+    const sessionId = String(event.payload?.sessionId ?? '')
+    const exitCode = Number(event.payload?.exitCode ?? -1)
+    for (const listener of processExitListeners) listener({ sessionId, exitCode })
+  })
+}
 
 let lspStartChain: Promise<unknown> = Promise.resolve()
 let activeLspSession: { sessionId: string; projectFilePath: string; port: number } | null = null
@@ -43,6 +55,7 @@ if (isTauri) {
     activeLspSession = null
     void invoke<void>('lsp_stop_all').catch(() => {})
     void invoke<void>('pty_kill_all').catch(() => {})
+    void invoke<void>('kill_all_processes').catch(() => {})
   })
 
   if (shouldPreserveLspOnUnload()) {
@@ -121,6 +134,8 @@ export function createTauriBridge(): NativeBridge {
         }
       : {}),
     writeTextFile: (path, content) => fs.writeTextFile(path, content),
+    writeFileBytes: (path, data) =>
+      invoke<void>('write_file_bytes', { path, data: Array.from(data) }),
     getFileUrl: async (path) => {
       const { convertFileSrc } = await import('@tauri-apps/api/core')
       return convertFileSrc(path)
@@ -265,8 +280,28 @@ export function createTauriBridge(): NativeBridge {
           args: options.args,
           cwd: options.cwd,
           timeoutMs: options.timeoutMs,
+          allowedRoot: options.allowedRoot,
         },
       }),
+    spawnProcess: (options) =>
+      invoke<{ sessionId: string }>('spawn_process', {
+        options: {
+          program: options.program,
+          args: options.args,
+          cwd: options.cwd,
+          allowedRoot: options.allowedRoot,
+          env: options.env,
+        },
+      }),
+    killProcess: (sessionId) => invoke<void>('kill_process', { sessionId }),
+    killAllProcesses: () => invoke<void>('kill_all_processes'),
+    subscribeProcessExit: (handler) => {
+      void ensureProcessExitListener()
+      processExitListeners.add(handler)
+      return () => {
+        processExitListeners.delete(handler)
+      }
+    },
     ptySpawn: (options) =>
       invoke<{ sessionId: string; pid?: number | null; title: string; shell: string }>(
         'pty_spawn',
@@ -367,8 +402,14 @@ function createWebFallbackBridge(fs: FsAdapter): NativeBridge {
     dapSend: async () => {},
     dapSubscribe: () => () => {},
     runProcess: async () => {
-      throw new Error('Running git requires desktop 4D Code')
+      throw new Error('Running processes requires desktop 4D Code')
     },
+    spawnProcess: async () => {
+      throw new Error('Spawning processes requires desktop 4D Code')
+    },
+    killProcess: async () => {},
+    killAllProcesses: async () => {},
+    subscribeProcessExit: () => () => {},
     ptySpawn: async () => {
       throw new Error('Terminal requires desktop 4D Code')
     },

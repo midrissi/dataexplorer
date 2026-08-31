@@ -16,6 +16,7 @@ import { ConfigurationForm } from '../workbench/configuration-form'
 import { useWorkbenchStore } from '../workbench/workbench-store'
 import { configurationStore } from './configuration-store'
 import { translateExtensionMessage } from './extension-i18n'
+import { scmCommitMessageRegistry } from './scm-commit-message-registry'
 
 export type UserExtensionModule = {
   activate: (ctx: ExtensionContext) => Promise<void>
@@ -34,6 +35,7 @@ const IdeHostPeer = {
   useSyncedEditorViewState,
   useEditorViewStateField,
   translateExtensionMessage,
+  scmCommitMessageRegistry,
 }
 
 const REQUIRE_MAP: Record<string, unknown> = {
@@ -46,6 +48,35 @@ const REQUIRE_MAP: Record<string, unknown> = {
   'lucide-react': Lucide,
 }
 
+const codeEditorPeerStub = {
+  CodeDiffEditor: () => null,
+  CodeEditor: () => null,
+}
+
+/**
+ * Dynamic import so bun unit tests that never touch the peer skip Monaco workers,
+ * while the Vite IDE still resolves `@4d/ui/code-editor` for packed extensions.
+ */
+const codeEditorPeerPromise: Promise<unknown> = import('@4d/ui/code-editor').catch(
+  () => codeEditorPeerStub
+)
+
+let codeEditorPeer: unknown | undefined
+
+function getCodeEditorPeer(): unknown {
+  if (codeEditorPeer !== undefined) return codeEditorPeer
+  // Prefer the settled module when available; otherwise stub until preload completes.
+  void codeEditorPeerPromise.then((mod) => {
+    codeEditorPeer = mod
+  })
+  return codeEditorPeer ?? codeEditorPeerStub
+}
+
+/** Await before activating packed extensions that use CodeDiffEditor. */
+export async function preloadUserExtensionPeers(): Promise<void> {
+  codeEditorPeer = await codeEditorPeerPromise
+}
+
 /**
  * Evaluate a packed CommonJS extension entry (`main` in `.4de` files).
  * Only host-provided peer modules may be `require`d.
@@ -56,6 +87,7 @@ const REQUIRE_MAP: Record<string, unknown> = {
 export function evaluateExtensionMain(source: string): UserExtensionModule {
   const module = { exports: {} as Record<string, unknown> }
   const require = (id: string): unknown => {
+    if (id === '@4d/ui/code-editor') return getCodeEditorPeer()
     if (Object.hasOwn(REQUIRE_MAP, id)) return REQUIRE_MAP[id]
     throw new Error(`Extension cannot require "${id}" (not provided by the host)`)
   }
@@ -89,8 +121,10 @@ export function rewritePeerDynamicImports(source: string): string {
   return source.replace(
     /\bimport\s*\(\s*(['"])([^'"]+)\1\s*\)/g,
     (match, quote: string, id: string) => {
-      if (!Object.hasOwn(REQUIRE_MAP, id)) return match
-      return `Promise.resolve(require(${quote}${id}${quote}))`
+      if (id === '@4d/ui/code-editor' || Object.hasOwn(REQUIRE_MAP, id)) {
+        return `Promise.resolve(require(${quote}${id}${quote}))`
+      }
+      return match
     }
   )
 }

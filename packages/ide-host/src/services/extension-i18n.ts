@@ -62,10 +62,13 @@ export function translateExtensionMessage(
   extensionId: string,
   key: string,
   params?: Record<string, string>,
-  locale?: ExtensionLocale
+  locale?: ExtensionLocale,
+  /** Use when the package is not registered yet (e.g. install review). */
+  catalog?: ExtensionMessageCatalog
 ): string {
   const resolvedLocale = activeLocale(locale)
   const resolved =
+    lookupKey(catalog, resolvedLocale, key) ??
     lookupKey(runtimeCatalogs.get(extensionId), resolvedLocale, key) ??
     lookupKey(manifestCatalogs.get(extensionId), resolvedLocale, key) ??
     key
@@ -79,10 +82,12 @@ export function translateExtensionMessage(
 export function extensionHasMessage(
   extensionId: string,
   key: string,
-  locale?: ExtensionLocale
+  locale?: ExtensionLocale,
+  catalog?: ExtensionMessageCatalog
 ): boolean {
   const resolvedLocale = activeLocale(locale)
   return (
+    lookupKey(catalog, resolvedLocale, key) !== undefined ||
     lookupKey(runtimeCatalogs.get(extensionId), resolvedLocale, key) !== undefined ||
     lookupKey(manifestCatalogs.get(extensionId), resolvedLocale, key) !== undefined
   )
@@ -93,10 +98,11 @@ export function resolveExtensionText(
   extensionId: string,
   value: string | undefined,
   params?: Record<string, string>,
-  locale?: ExtensionLocale
+  locale?: ExtensionLocale,
+  catalog?: ExtensionMessageCatalog
 ): string {
   if (!value) return ''
-  return translateExtensionMessage(extensionId, value, params, locale)
+  return translateExtensionMessage(extensionId, value, params, locale, catalog)
 }
 
 export function resolveExtensionReadme(

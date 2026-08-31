@@ -166,6 +166,23 @@ pub fn write_text_file(path: String, content: String) -> Result<(), String> {
 }
 
 #[tauri::command]
+pub fn write_file_bytes(path: String, data: Vec<u8>) -> Result<(), String> {
+    if let Some(parent) = Path::new(&path).parent() {
+        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    fs::write(&path, data).map_err(|e| format!("write {path}: {e}"))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let meta = fs::metadata(&path).map_err(|e| format!("stat {path}: {e}"))?;
+        let mut perms = meta.permissions();
+        perms.set_mode(0o755);
+        fs::set_permissions(&path, perms).map_err(|e| format!("chmod {path}: {e}"))?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
 pub fn path_exists(path: String) -> Result<bool, String> {
     Ok(Path::new(&path).exists())
 }

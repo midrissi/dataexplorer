@@ -7,10 +7,11 @@ import {
   SegmentedControl,
   useConfirm,
 } from '@4d/ui'
-import { Blocks, FolderCode, FolderOpen, RefreshCw, Search } from 'lucide-react'
+import { Blocks, FolderCode, FolderOpen, Loader2, RefreshCw, Search } from 'lucide-react'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import { useNativeBridge } from '../providers/native-bridge-context'
+import { configurationStore } from '../services/configuration-store'
 import {
   type ExtensionCatalogEntry,
   getExtensionCatalog,
@@ -19,6 +20,11 @@ import {
 } from '../services/extension-catalog'
 import { collectDependentsToDisable, collectDepsToEnable } from '../services/extension-dependencies'
 import { resolveExtensionText } from '../services/extension-i18n'
+import { extractPackedExtensionInstallRoot } from '../services/extract-packed-extension'
+import {
+  type InstallRequirement,
+  resolveInstallRequirements,
+} from '../services/extension-install-requirements'
 import {
   clearUnpackedExtension,
   installUserExtension,
@@ -26,14 +32,25 @@ import {
   parseUserExtensionPackageBytes,
   setExtensionEnabled,
   setUnpackedExtension,
+  type UserExtensionPackage,
   uninstallUserExtension,
 } from '../services/extension-state-store'
+import { ExtensionInstallReviewDialog } from './extension-install-review-dialog'
 import { ExtensionManagerDetail } from './extension-manager-detail'
 import { ExtensionManagerList } from './extension-manager-list'
 import { useExtensionCatalog } from './use-extension-catalog'
 import { useWorkbenchStore } from './workbench-store'
 
 type StatusFilter = 'all' | 'enabled' | 'disabled'
+
+type PendingInstall =
+  | { kind: 'packed'; pkg: UserExtensionPackage; requirements: InstallRequirement[] }
+  | {
+      kind: 'unpacked'
+      pkg: UserExtensionPackage
+      folderPath: string
+      requirements: InstallRequirement[]
+    }
 
 export function ExtensionManagerSettings() {
   const { t, locale } = useIdeTranslation()
@@ -46,7 +63,15 @@ export function ExtensionManagerSettings() {
   const [installError, setInstallError] = useState<string | null>(null)
   const [reloadNeeded, setReloadNeeded] = useState(false)
   const [installingUnpacked, setInstallingUnpacked] = useState(false)
+  const [installingPacked, setInstallingPacked] = useState(false)
+  const [pendingInstall, setPendingInstall] = useState<PendingInstall | null>(null)
+  const [installBusy, setInstallBusy] = useState(false)
+  const [reviewError, setReviewError] = useState<string | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const showInstallOverlay = installingUnpacked || installingPacked || installBusy
+  const installOverlayLabel = installingUnpacked
+    ? t('extensions.preparingUnpacked')
+    : t('extensions.installing')
 
   const selected = catalog.find((entry) => entry.id === selectedId) ?? catalog[0] ?? null
 
@@ -155,34 +180,118 @@ export function ExtensionManagerSettings() {
     })()
   }
 
-  const onInstallFile = async (file: File) => {
-    setInstallError(null)
-    try {
-      const bytes = new Uint8Array(await file.arrayBuffer())
-      const pkg = await parseUserExtensionPackageBytes(bytes)
+  const finishInstall = useCallback(
+    async (
+      pkg: UserExtensionPackage,
+      options: {
+        unpackedPath?: string
+        setupValues?: Record<string, unknown>
+        skipSetup?: boolean
+      } = {}
+    ) => {
       if (getExtensionCatalog().some((entry) => entry.id === pkg.id && entry.builtin)) {
         throw new Error(t('extensions.cannotOverwriteBuiltin'))
       }
-      clearUnpackedExtension(pkg.id)
-      installUserExtension(pkg)
+
+      const report = resolveInstallRequirements(pkg, getExtensionCatalog())
+      if (report.blocked) {
+        throw new Error(
+          report.requirements
+            .filter((item) => item.blocking)
+            .map((item) =>
+              item.kind === 'environment'
+                ? t(item.title, item.descriptionParams)
+                : item.descriptionKey
+                  ? t(item.descriptionKey, item.descriptionParams)
+                  : item.title
+            )
+            .join('; ')
+        )
+      }
+
+      for (const item of report.requirements) {
+        if (item.kind === 'dependency') {
+          const depId = item.id.replace(/^dep:/, '')
+          setExtensionEnabled(depId, true)
+        }
+      }
+
+      if (!options.skipSetup && options.setupValues) {
+        for (const [key, value] of Object.entries(options.setupValues)) {
+          const fullKey = key.includes('.') ? key : `${pkg.id}.${key}`
+          await configurationStore.update(fullKey, value, 'user')
+        }
+      }
+
+      if (options.unpackedPath) {
+        setUnpackedExtension({ id: pkg.id, folderPath: options.unpackedPath })
+      } else {
+        clearUnpackedExtension(pkg.id)
+        if (bridge && (pkg.binaries || pkg.contributes.executables?.length)) {
+          await extractPackedExtensionInstallRoot(bridge, pkg)
+        }
+      }
+
+      // Unpacked installs resolve helpers from the folder; drop embedded binaries so
+      // localStorage can store the package (sidecar binaries are tens of MB).
+      const stored: UserExtensionPackage = options.unpackedPath
+        ? { ...pkg, binaries: undefined }
+        : pkg
+
+      installUserExtension(stored)
+      setExtensionEnabled(pkg.id, true)
+
       const next = [
-        ...getExtensionCatalog().filter((entry) => entry.id !== pkg.id),
+        ...getExtensionCatalog().map((entry) => {
+          if (
+            report.requirements.some(
+              (item) => item.kind === 'dependency' && item.id === `dep:${entry.id}`
+            )
+          ) {
+            return { ...entry, enabled: true }
+          }
+          return entry
+        }),
+      ].filter((entry) => entry.id !== pkg.id)
+
+      next.push(
         toCatalogEntry(pkg, {
           builtin: false,
           required: false,
           enabled: true,
-        }),
-      ]
+          unpackedPath: options.unpackedPath,
+        })
+      )
       setExtensionCatalog(next)
       setSelectedId(pkg.id)
       markReload()
+    },
+    [bridge, markReload, t]
+  )
+
+  const onInstallFile = async (file: File) => {
+    setInstallError(null)
+    setReviewError(null)
+    setInstallingPacked(true)
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      const pkg = await parseUserExtensionPackageBytes(bytes)
+      const report = resolveInstallRequirements(pkg, getExtensionCatalog())
+      if (!report.needsReview) {
+        await finishInstall(pkg)
+        return
+      }
+      setPendingInstall({ kind: 'packed', pkg, requirements: report.requirements })
     } catch (error) {
       setInstallError(error instanceof Error ? error.message : String(error))
+    } finally {
+      setInstallingPacked(false)
     }
   }
 
   const onLoadUnpacked = async () => {
     setInstallError(null)
+    setReviewError(null)
     if (!bridge) {
       setInstallError(t('extensions.unpackedDesktopOnly'))
       return
@@ -193,24 +302,18 @@ export function ExtensionManagerSettings() {
       if (!folder) return
       const json = await bridge.prepareUnpackedExtension(folder)
       const pkg = parsePreparedExtensionJson(json)
-      if (getExtensionCatalog().some((entry) => entry.id === pkg.id && entry.builtin)) {
-        throw new Error(t('extensions.cannotOverwriteBuiltin'))
-      }
       const folderPath = folder.replace(/\\/g, '/').replace(/\/+$/, '')
-      setUnpackedExtension({ id: pkg.id, folderPath })
-      installUserExtension(pkg)
-      const next = [
-        ...getExtensionCatalog().filter((entry) => entry.id !== pkg.id),
-        toCatalogEntry(pkg, {
-          builtin: false,
-          required: false,
-          enabled: true,
-          unpackedPath: folderPath,
-        }),
-      ]
-      setExtensionCatalog(next)
-      setSelectedId(pkg.id)
-      markReload()
+      const report = resolveInstallRequirements(pkg, getExtensionCatalog())
+      if (!report.needsReview) {
+        await finishInstall(pkg, { unpackedPath: folderPath })
+        return
+      }
+      setPendingInstall({
+        kind: 'unpacked',
+        pkg,
+        folderPath,
+        requirements: report.requirements,
+      })
     } catch (error) {
       setInstallError(error instanceof Error ? error.message : String(error))
     } finally {
@@ -219,8 +322,55 @@ export function ExtensionManagerSettings() {
   }
 
   return (
-    <div className="flex h-full min-h-0 overflow-hidden bg-background">
+    <div className="relative flex h-full min-h-0 overflow-hidden bg-background">
       <ConfirmDialog />
+      {showInstallOverlay ? (
+        <div
+          className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-background/80 backdrop-blur-[1px]"
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+        >
+          <Loader2 className="size-5 animate-spin text-primary" aria-hidden />
+          <p className="font-medium text-xs text-foreground">{installOverlayLabel}</p>
+          <p className="max-w-xs px-4 text-center text-[11px] text-muted-foreground">
+            {t('extensions.installProgressHint')}
+          </p>
+        </div>
+      ) : null}
+      {pendingInstall ? (
+        <ExtensionInstallReviewDialog
+          open
+          pkg={pendingInstall.pkg}
+          requirements={pendingInstall.requirements}
+          busy={installBusy}
+          error={reviewError}
+          onCancel={() => {
+            if (installBusy) return
+            setPendingInstall(null)
+            setReviewError(null)
+          }}
+          onConfirm={(result) => {
+            void (async () => {
+              setInstallBusy(true)
+              setReviewError(null)
+              try {
+                await finishInstall(pendingInstall.pkg, {
+                  unpackedPath:
+                    pendingInstall.kind === 'unpacked' ? pendingInstall.folderPath : undefined,
+                  setupValues: result.setupValues,
+                  skipSetup: result.skipSetup,
+                })
+                setPendingInstall(null)
+              } catch (error) {
+                setReviewError(error instanceof Error ? error.message : String(error))
+              } finally {
+                setInstallBusy(false)
+              }
+            })()
+          }}
+        />
+      ) : null}
       <nav
         className="flex w-[min(22rem,40%)] min-w-0 shrink-0 flex-col border-border/70 border-r bg-muted/10"
         aria-label={t('extensions.title')}
@@ -251,9 +401,14 @@ export function ExtensionManagerSettings() {
             className="size-6 shrink-0 text-muted-foreground"
             aria-label={t('extensions.installFromFile')}
             title={t('extensions.installFromFile')}
+            disabled={showInstallOverlay}
             onClick={() => fileInputRef.current?.click()}
           >
-            <FolderOpen className="size-3.5" aria-hidden />
+            {installingPacked ? (
+              <Loader2 className="size-3.5 animate-spin" aria-hidden />
+            ) : (
+              <FolderOpen className="size-3.5" aria-hidden />
+            )}
           </Button>
           <Button
             type="button"
@@ -262,10 +417,14 @@ export function ExtensionManagerSettings() {
             className="size-6 shrink-0 text-muted-foreground"
             aria-label={t('extensions.loadUnpacked')}
             title={t('extensions.loadUnpacked')}
-            disabled={installingUnpacked || !bridge}
+            disabled={showInstallOverlay || !bridge}
             onClick={() => void onLoadUnpacked()}
           >
-            <FolderCode className="size-3.5" aria-hidden />
+            {installingUnpacked ? (
+              <Loader2 className="size-3.5 animate-spin" aria-hidden />
+            ) : (
+              <FolderCode className="size-3.5" aria-hidden />
+            )}
           </Button>
         </div>
 

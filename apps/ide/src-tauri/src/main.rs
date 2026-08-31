@@ -31,6 +31,7 @@ fn main() {
         .manage(state::AppState::default())
         .manage(fs_watch::WatchRegistry::default())
         .manage(pty::PtyRegistry::default())
+        .manage(process::ProcessRegistry::default())
         .invoke_handler(tauri::generate_handler![
             commands::get_home_dir,
             commands::pick_project_file,
@@ -40,6 +41,7 @@ fn main() {
             commands::read_text_file,
             commands::read_file_bytes,
             commands::write_text_file,
+            commands::write_file_bytes,
             commands::path_exists,
             commands::list_dir,
             commands::mkdir_path,
@@ -59,6 +61,9 @@ fn main() {
             commands::dap_stop,
             commands::dap_send,
             process::run_process,
+            process::spawn_process,
+            process::kill_process,
+            process::kill_all_processes,
             pty::pty_spawn,
             pty::pty_write,
             pty::pty_resize,
