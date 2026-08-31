@@ -206,11 +206,12 @@ export function OutputPanelView() {
         return
       }
       if (event.key === 'Escape') {
+        if (selectedKeys.size === 0) return
         event.preventDefault()
         clearSelection()
       }
     },
-    [selectAll, copySelectionOrAll, clearSelection]
+    [selectAll, copySelectionOrAll, clearSelection, selectedKeys.size]
   )
 
   const openContextMenu = useCallback(
@@ -355,11 +356,12 @@ export function OutputPanelView() {
         }}
         onKeyDown={onListKeyDown}
         onClick={(event) => {
-          if (event.target === event.currentTarget) clearSelection()
+          if ((event.target as HTMLElement).closest('[data-output-line]')) return
+          clearSelection()
         }}
       >
         {lines.length > 0 ? (
-          <div className="pb-px">
+          <div className="min-h-full pb-px">
             {lines.map((line, index) => {
               const key = lineKey(line)
               return (
@@ -434,6 +436,17 @@ export function OutputPanelView() {
           >
             {t('output.selectAll')}
           </DropdownMenuItem>
+          {selectedKeys.size > 0 ? (
+            <DropdownMenuItem
+              className="flex items-center gap-2"
+              onClick={() => {
+                clearSelection()
+                closeContextMenu()
+              }}
+            >
+              {t('output.clearSelection')}
+            </DropdownMenuItem>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
     </section>

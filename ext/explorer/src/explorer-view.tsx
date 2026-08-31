@@ -606,7 +606,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
           className="min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
           onClick={(event) => {
             if ((event.target as HTMLElement).closest('[data-explorer-path]')) return
-            selectExclusive({ path: treeRoot, kind: 'directory' }, null)
+            setSelection(EMPTY_EXPLORER_SELECTION)
           }}
           onContextMenu={(event) => {
             if ((event.target as HTMLElement).closest('[data-explorer-path]')) return
@@ -666,9 +666,9 @@ export function ExplorerView({ project }: ViewPaneProps) {
               return
             }
             if (event.key === 'Escape') {
-              if (selection.items.length > 1 && focusedNode) {
+              if (selection.items.length > 0) {
                 event.preventDefault()
-                moveFocus(focusIndex, 'replace')
+                setSelection(EMPTY_EXPLORER_SELECTION)
               }
               return
             }

@@ -45,6 +45,7 @@ export const OutputLogRow = memo(function OutputLogRow({
       role="option"
       aria-selected={selected === true}
       tabIndex={-1}
+      data-output-line=""
       className={cn(
         'border-border/40 border-b font-mono text-[11px] leading-snug outline-none',
         line.kind === 'error' && 'bg-destructive/5',

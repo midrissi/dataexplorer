@@ -2,7 +2,17 @@ import * as React from 'react'
 import { cn } from '../lib/utils'
 
 const Textarea = React.forwardRef<HTMLTextAreaElement, React.ComponentProps<'textarea'>>(
-  ({ className, ...props }, ref) => {
+  (
+    {
+      className,
+      // macOS WKWebView otherwise capitalizes the first letter while typing.
+      autoCapitalize = 'off',
+      autoCorrect = 'off',
+      spellCheck = false,
+      ...props
+    },
+    ref
+  ) => {
     return (
       <textarea
         className={cn(
@@ -10,6 +20,9 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, React.ComponentProps<'tex
           className
         )}
         ref={ref}
+        autoCapitalize={autoCapitalize}
+        autoCorrect={autoCorrect}
+        spellCheck={spellCheck}
         {...props}
       />
     )

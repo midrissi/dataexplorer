@@ -128,6 +128,7 @@ export const settings: Record<string, string> = {
   'output.copyAll': 'Tout copier',
   'output.copySelected': 'Copier {count} lignes',
   'output.selectAll': 'Tout sélectionner',
+  'output.clearSelection': 'Effacer la sélection',
   'output.copied': 'Copié !',
   'output.channelPlaceholder': 'Canal de sortie',
   'output.channelsSelected': '{count} canaux',

@@ -37,6 +37,21 @@ export function baseName(path: string): string {
   return idx < 0 ? normalized : normalized.slice(idx + 1)
 }
 
+/**
+ * Normalize a user-entered relative path for New File / New Folder.
+ * Allows nested paths (`test/foo/bar.json`); rejects absolute paths and `..`.
+ */
+export function normalizeCreateRelativePath(raw: string): string | null {
+  const trimmed = raw.trim().replace(/\\/g, '/')
+  if (!trimmed || trimmed.startsWith('/')) return null
+  // Reject Windows drive-style prefixes (`C:…`).
+  if (/^[A-Za-z]:/.test(trimmed)) return null
+  const segments = trimmed.split('/').filter((part) => part && part !== '.')
+  if (segments.length === 0) return null
+  if (segments.some((part) => part === '..')) return null
+  return segments.join('/')
+}
+
 export function uniqueCopyPath(
   destDir: string,
   fileName: string,

@@ -23,9 +23,29 @@ export interface InputProps
     VariantProps<typeof inputVariants> {}
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, size, ...props }, ref) => {
+  (
+    {
+      className,
+      type,
+      size,
+      // macOS WKWebView otherwise capitalizes the first letter while typing.
+      autoCapitalize = 'off',
+      autoCorrect = 'off',
+      spellCheck = false,
+      ...props
+    },
+    ref
+  ) => {
     return (
-      <input type={type} className={cn(inputVariants({ size }), className)} ref={ref} {...props} />
+      <input
+        type={type}
+        className={cn(inputVariants({ size }), className)}
+        ref={ref}
+        autoCapitalize={autoCapitalize}
+        autoCorrect={autoCorrect}
+        spellCheck={spellCheck}
+        {...props}
+      />
     )
   }
 )
