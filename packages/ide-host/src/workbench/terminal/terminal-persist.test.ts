@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
-import { horizontalLayoutFromSessionIds } from './terminal-layout'
+import { collectLayoutSessionIds, horizontalLayoutFromSessionIds } from './terminal-layout'
 import {
   clearTerminalSnapshot,
   readTerminalSnapshot,
@@ -130,6 +130,51 @@ describe('terminal snapshot persistence', () => {
     expect(layout.children).toEqual([
       { type: 'leaf', sessionId: 'new-a' },
       { type: 'leaf', sessionId: 'new-b' },
+    ])
+  })
+
+  test('migrates v1 layout into a group on write/read', () => {
+    writeTerminalSnapshot(
+      snap({
+        version: 1,
+        sessions: [
+          {
+            id: 'a',
+            name: 'a',
+            title: 'a',
+            cwd: '/tmp',
+            shell: 'zsh',
+            exited: false,
+            scrollback: '',
+          },
+          {
+            id: 'b',
+            name: 'b',
+            title: 'b',
+            cwd: '/tmp',
+            shell: 'zsh',
+            exited: false,
+            scrollback: '',
+          },
+        ],
+        layout: {
+          type: 'branch',
+          id: 's',
+          direction: 'horizontal',
+          children: [
+            { type: 'leaf', sessionId: 'a' },
+            { type: 'leaf', sessionId: 'b' },
+          ],
+          sizes: [0.5, 0.5],
+        },
+      })
+    )
+    const saved = readTerminalSnapshot()
+    expect(saved?.version).toBe(2)
+    expect(saved?.groups).toHaveLength(1)
+    expect(saved?.groups?.[0] && collectLayoutSessionIds(saved.groups[0].layout)).toEqual([
+      'a',
+      'b',
     ])
   })
 })

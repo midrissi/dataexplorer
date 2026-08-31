@@ -170,3 +170,60 @@ export function horizontalLayoutFromSessionIds(sessionIds: string[]): TerminalLa
 export function terminalGridTracks(sizes: number[]): string {
   return splitGridTracks(sizes)
 }
+
+/** One VS Code-style terminal group (owns a split tree). */
+export interface TerminalGroup {
+  id: string
+  layout: TerminalLayoutNode
+}
+
+let groupSeq = 0
+
+export function createTerminalGroupId(): string {
+  groupSeq += 1
+  return `term-group-${groupSeq}`
+}
+
+export function createTerminalGroup(layout: TerminalLayoutNode, id?: string): TerminalGroup {
+  return { id: id ?? createTerminalGroupId(), layout }
+}
+
+export function findGroupContainingSession(
+  groups: TerminalGroup[],
+  sessionId: string
+): TerminalGroup | undefined {
+  return groups.find((group) => collectLayoutSessionIds(group.layout).includes(sessionId))
+}
+
+/** Apply a layout update to one group; drop the group if the layout becomes empty. */
+export function updateGroupLayout(
+  groups: TerminalGroup[],
+  groupId: string,
+  layout: TerminalLayoutNode | null
+): TerminalGroup[] {
+  const next: TerminalGroup[] = []
+  for (const group of groups) {
+    if (group.id !== groupId) {
+      next.push(group)
+      continue
+    }
+    if (layout) next.push({ ...group, layout })
+  }
+  return next
+}
+
+export function removeSessionFromGroups(
+  groups: TerminalGroup[],
+  sessionId: string
+): TerminalGroup[] {
+  const next: TerminalGroup[] = []
+  for (const group of groups) {
+    if (!collectLayoutSessionIds(group.layout).includes(sessionId)) {
+      next.push(group)
+      continue
+    }
+    const layout = removeSessionFromLayout(group.layout, sessionId)
+    if (layout) next.push({ ...group, layout })
+  }
+  return next
+}

@@ -13,20 +13,24 @@ import type { NativeBridge } from '../../services/native-bridge'
 import { useWorkbenchStore } from '../workbench-store'
 import {
   collectLayoutSessionIds,
+  createTerminalGroup,
   equalTerminalSizes,
+  findGroupContainingSession,
   horizontalLayoutFromSessionIds,
   leafTerminalLayout,
-  removeSessionFromLayout,
+  removeSessionFromGroups,
   resizeTerminalBranch,
   splitTerminalLayout,
+  type TerminalGroup,
   type TerminalLayoutNode,
+  updateGroupLayout,
   updateTerminalBranchSizes,
 } from './terminal-layout'
 import {
   appendScrollbackText,
   clearTerminalSnapshot,
   readTerminalSnapshot,
-  remapSnapshotLayout,
+  remapSnapshotGroups,
   snapshotFromStore,
   trimScrollback,
   writeTerminalSnapshot,
@@ -71,11 +75,28 @@ interface SpawnOpts {
 interface TerminalStoreState {
   sessions: Map<string, TerminalSession>
   activeSessionId: string | null
+  /** Active group's split tree (mirrored from `groups` for renderers). */
   layout: TerminalLayoutNode | null
+  /** VS Code-style terminal groups; new (non-split) terminals create a new group. */
+  groups: TerminalGroup[]
+  activeGroupId: string | null
   profileProviders: Map<string, TerminalProfileProvider>
   openListeners: Set<(terminal: ExtensionTerminal) => void>
   closeListeners: Set<(terminal: ExtensionTerminal) => void>
   bridge: NativeBridge | null
+}
+
+function syncGroupsState(
+  groups: TerminalGroup[],
+  activeGroupId: string | null
+): Pick<TerminalStoreState, 'groups' | 'activeGroupId' | 'layout'> {
+  const active =
+    (activeGroupId ? groups.find((group) => group.id === activeGroupId) : null) ?? groups[0] ?? null
+  return {
+    groups,
+    activeGroupId: active?.id ?? null,
+    layout: active?.layout ?? null,
+  }
 }
 
 function basename(path: string): string {
@@ -278,6 +299,55 @@ function pruneLayoutToSessions(
   }
 }
 
+function pruneGroupsToSessions(groups: TerminalGroup[], sessionIds: Set<string>): TerminalGroup[] {
+  const next: TerminalGroup[] = []
+  for (const group of groups) {
+    const layout = pruneLayoutToSessions(group.layout, sessionIds)
+    if (layout) next.push({ ...group, layout })
+  }
+  return next
+}
+
+/** Build groups from snapshot (or fall back to one flat layout of all sessions). */
+function groupsFromSnapshot(
+  snapshot: ReturnType<typeof readTerminalSnapshot>,
+  sessionIds: string[],
+  idMap?: Map<string, string>
+): { groups: TerminalGroup[]; activeGroupId: string | null } {
+  const keep = new Set(sessionIds)
+  let groups = idMap ? remapSnapshotGroups(snapshot?.groups, idMap) : [...(snapshot?.groups ?? [])]
+  groups = pruneGroupsToSessions(groups, keep)
+
+  if (groups.length === 0) {
+    const layout =
+      sessionIds.length > 1
+        ? horizontalLayoutFromSessionIds(sessionIds)
+        : sessionIds[0]
+          ? leafTerminalLayout(sessionIds[0])
+          : null
+    if (layout) groups = [createTerminalGroup(layout)]
+  }
+
+  let activeGroupId = snapshot?.activeGroupId ?? null
+  if (idMap && snapshot?.activeGroupId && !groups.some((g) => g.id === snapshot.activeGroupId)) {
+    // Group ids are stable across cold start; keep if present.
+    activeGroupId = groups[0]?.id ?? null
+  }
+  if (!groups.some((g) => g.id === activeGroupId)) {
+    activeGroupId = groups[0]?.id ?? null
+  }
+
+  // Prefer group containing the preferred active session.
+  const preferredRaw = snapshot?.activeSessionId
+  const preferred = preferredRaw ? (idMap?.get(preferredRaw) ?? preferredRaw) : null
+  if (preferred) {
+    const containing = findGroupContainingSession(groups, preferred)
+    if (containing) activeGroupId = containing.id
+  }
+
+  return { groups, activeGroupId }
+}
+
 interface TerminalStore extends TerminalStoreState {
   setActiveSession: (id: string | null) => void
   adjustBranchSize: (
@@ -314,28 +384,39 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
   sessions: new Map(),
   activeSessionId: null,
   layout: null,
+  groups: [],
+  activeGroupId: null,
   profileProviders: new Map(),
   openListeners: new Set(),
   closeListeners: new Set(),
   bridge: null,
 
-  setActiveSession: (id) => set({ activeSessionId: id }),
+  setActiveSession: (id) => {
+    if (!id) {
+      set({ activeSessionId: null })
+      return
+    }
+    const group = findGroupContainingSession(get().groups, id)
+    if (group) {
+      set({ activeSessionId: id, ...syncGroupsState(get().groups, group.id) })
+      return
+    }
+    set({ activeSessionId: id })
+  },
 
   adjustBranchSize: (branchId, index, deltaPx, containerSize) => {
     if (containerSize <= 0) return
-    const layout = get().layout
-    if (!layout) return
-    set({
-      layout: resizeTerminalBranch(layout, branchId, index, deltaPx / containerSize),
-    })
+    const { layout, groups, activeGroupId } = get()
+    if (!layout || !activeGroupId) return
+    const nextLayout = resizeTerminalBranch(layout, branchId, index, deltaPx / containerSize)
+    set(syncGroupsState(updateGroupLayout(groups, activeGroupId, nextLayout), activeGroupId))
   },
 
   resetBranchSizes: (branchId, childCount) => {
-    const layout = get().layout
-    if (!layout) return
-    set({
-      layout: updateTerminalBranchSizes(layout, branchId, equalTerminalSizes(childCount)),
-    })
+    const { layout, groups, activeGroupId } = get()
+    if (!layout || !activeGroupId) return
+    const nextLayout = updateTerminalBranchSizes(layout, branchId, equalTerminalSizes(childCount))
+    set(syncGroupsState(updateGroupLayout(groups, activeGroupId, nextLayout), activeGroupId))
   },
 
   spawnSession: async (opts = {}) => {
@@ -373,24 +454,36 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
     sessions.set(session.id, session)
 
     const splitTarget = opts.splitBeside?.trim() || (opts.split ? get().activeSessionId : null)
-    let layout = get().layout
+    let groups = get().groups
+    let activeGroupId = get().activeGroupId
+
     if (opts.split && splitTarget && sessions.has(splitTarget)) {
-      const targetInLayout = layout != null && collectLayoutSessionIds(layout).includes(splitTarget)
-      if (layout && targetInLayout) {
-        layout = splitTerminalLayout(layout, splitTarget, session.id, 'right')
+      const targetGroup =
+        findGroupContainingSession(groups, splitTarget) ??
+        (activeGroupId ? groups.find((group) => group.id === activeGroupId) : undefined)
+      if (targetGroup) {
+        const nextLayout = splitTerminalLayout(targetGroup.layout, splitTarget, session.id, 'right')
+        groups = updateGroupLayout(groups, targetGroup.id, nextLayout)
+        activeGroupId = targetGroup.id
       } else {
-        layout = splitTerminalLayout(
-          leafTerminalLayout(splitTarget),
-          splitTarget,
-          session.id,
-          'right'
+        const group = createTerminalGroup(
+          splitTerminalLayout(leafTerminalLayout(splitTarget), splitTarget, session.id, 'right')
         )
+        groups = [...groups, group]
+        activeGroupId = group.id
       }
     } else {
-      layout = leafTerminalLayout(session.id)
+      // New terminal → new group (preserve existing split groups).
+      const group = createTerminalGroup(leafTerminalLayout(session.id))
+      groups = [...groups, group]
+      activeGroupId = group.id
     }
 
-    set({ sessions, layout, activeSessionId: session.id })
+    set({
+      sessions,
+      activeSessionId: session.id,
+      ...syncGroupsState(groups, activeGroupId),
+    })
     attachSessionListeners(session.id)
     useWorkbenchStore.getState().setActivePanel(TERMINAL_PANEL_ID)
     emitOpen(session.id)
@@ -413,29 +506,24 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
     sessions.delete(sessionId)
     emitClose(sessionId)
 
-    let layout = get().layout
-    if (layout) {
-      layout = removeSessionFromLayout(layout, sessionId)
-      if (layout) {
-        const ids = collectLayoutSessionIds(layout)
-        if (ids.length === 0) layout = null
-      }
+    const prevActiveGroupId = get().activeGroupId
+    const groups = removeSessionFromGroups(get().groups, sessionId)
+
+    // Orphans (not in any group) — ignore; keep remaining groups as-is.
+    let activeGroupId = prevActiveGroupId
+    if (!groups.some((group) => group.id === activeGroupId)) {
+      activeGroupId = groups[groups.length - 1]?.id ?? null
     }
 
-    if (!layout && sessions.size > 0) {
-      const keys = [...sessions.keys()]
-      const nextId = keys[keys.length - 1]
-      if (nextId) layout = leafTerminalLayout(nextId)
-    }
-
+    const synced = syncGroupsState(groups, activeGroupId)
     const activeSessionId =
       get().activeSessionId === sessionId
-        ? layout
-          ? (collectLayoutSessionIds(layout)[0] ?? null)
+        ? synced.layout
+          ? (collectLayoutSessionIds(synced.layout)[0] ?? null)
           : null
         : get().activeSessionId
 
-    set({ sessions, layout, activeSessionId })
+    set({ sessions, activeSessionId, ...synced })
     if (sessions.size === 0) {
       // User closed every session — do not resurrect them on next launch.
       clearTerminalSnapshot()
@@ -563,7 +651,13 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
       // ignore
     }
     clearTerminalSnapshot()
-    set({ sessions: new Map(), layout: null, activeSessionId: null })
+    set({
+      sessions: new Map(),
+      layout: null,
+      groups: [],
+      activeGroupId: null,
+      activeSessionId: null,
+    })
   },
 
   flushSnapshot: () => {
@@ -617,18 +711,24 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
         live.length > 0 &&
         live.every((item) => existing.has(item.sessionId))
       ) {
-        const currentLayout = get().layout
-        const existingLayoutIds = currentLayout ? collectLayoutSessionIds(currentLayout) : []
-        // If a prior bad restore left a leaf while multiple PTYs are live, rebuild splits.
-        if (live.length > 1 && existingLayoutIds.length <= 1) {
+        const { groups } = get()
+        const covered = new Set(groups.flatMap((g) => collectLayoutSessionIds(g.layout)))
+        // If groups were lost, rebuild from snapshot or a flat fallback.
+        if (live.length > 1 && groups.length === 0) {
           const snapshot = readTerminalSnapshot()
-          const keepIds = new Set(existing.keys())
-          let layout = pruneLayoutToSessions(snapshot?.layout ?? null, keepIds)
-          if (!layout || collectLayoutSessionIds(layout).length <= 1) {
-            layout = horizontalLayoutFromSessionIds(live.map((item) => item.sessionId))
-          }
-          if (layout) {
-            set({ layout })
+          const rebuilt = groupsFromSnapshot(
+            snapshot,
+            live.map((item) => item.sessionId)
+          )
+          set(syncGroupsState(rebuilt.groups, rebuilt.activeGroupId))
+        } else if (live.some((item) => !covered.has(item.sessionId))) {
+          const snapshot = readTerminalSnapshot()
+          const rebuilt = groupsFromSnapshot(
+            snapshot,
+            live.map((item) => item.sessionId)
+          )
+          if (rebuilt.groups.length > 0) {
+            set(syncGroupsState(rebuilt.groups, rebuilt.activeGroupId ?? get().activeGroupId))
           }
         }
         for (const item of live) attachSessionListeners(item.sessionId)
@@ -680,28 +780,21 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
 
         if (sessions.size === 0) return
 
-        let layout = remapSnapshotLayout(snapshot.layout, idMap)
-        layout = pruneLayoutToSessions(layout, new Set(sessions.keys()))
-        if (!layout || collectLayoutSessionIds(layout).length <= 1) {
-          const ids = [...sessions.keys()]
-          layout =
-            ids.length > 1
-              ? horizontalLayoutFromSessionIds(ids)
-              : ids[0]
-                ? leafTerminalLayout(ids[0])
-                : null
-        }
-
+        const rebuilt = groupsFromSnapshot(snapshot, [...sessions.keys()], idMap)
         const preferred =
           snapshot.activeSessionId != null ? (idMap.get(snapshot.activeSessionId) ?? null) : null
         const activeSessionId =
           preferred && sessions.has(preferred)
             ? preferred
-            : layout
-              ? (collectLayoutSessionIds(layout)[0] ?? null)
+            : rebuilt.groups[0]
+              ? (collectLayoutSessionIds(rebuilt.groups[0].layout)[0] ?? null)
               : ([...sessions.keys()][0] ?? null)
 
-        set({ sessions, layout, activeSessionId })
+        set({
+          sessions,
+          activeSessionId,
+          ...syncGroupsState(rebuilt.groups, rebuilt.activeGroupId),
+        })
         // Seal + prime hosts before store listeners so shell clears buffer in the gate.
         await Promise.all(
           [...sessions.entries()].map(async ([id, session]) => {
@@ -735,14 +828,14 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
         })
       }
 
-      // Keep exited sessions from the prior layout so the split tree stays intact.
-      const priorLayoutIds = new Set(
-        snapshot?.layout ? collectLayoutSessionIds(snapshot.layout) : []
+      // Keep exited sessions from prior groups so split trees stay intact.
+      const priorIds = new Set(
+        (snapshot?.groups ?? []).flatMap((g) => collectLayoutSessionIds(g.layout))
       )
       if (snapshot) {
         for (const snap of snapshot.sessions) {
           if (sessions.has(snap.id)) continue
-          if (!priorLayoutIds.has(snap.id) && !snap.scrollback) continue
+          if (!priorIds.has(snap.id) && !snap.scrollback) continue
           sessions.set(snap.id, {
             id: snap.id,
             name: snap.name,
@@ -757,31 +850,34 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
         }
       }
 
-      const keepIds = new Set(sessions.keys())
-      let layout = pruneLayoutToSessions(snapshot?.layout ?? null, keepIds)
-      if (!layout || (live.length > 1 && collectLayoutSessionIds(layout).length <= 1)) {
-        // Snapshot missing/wiped — still show all live PTYs as a horizontal split.
+      const rebuilt = groupsFromSnapshot(
+        snapshot,
+        [...sessions.keys()].filter((id) => liveIds.has(id) || sessions.get(id)?.exited)
+      )
+      // Prefer live-only groups for the surface; exited leaves may still sit in trees.
+      let groups = rebuilt.groups
+      if (groups.length === 0 && live.length > 0) {
         const firstLive = live[0]
-        const firstSessionId = [...sessions.keys()][0]
-        layout =
+        const layout =
           live.length > 1
             ? horizontalLayoutFromSessionIds(live.map((item) => item.sessionId))
             : firstLive
               ? leafTerminalLayout(firstLive.sessionId)
-              : firstSessionId
-                ? leafTerminalLayout(firstSessionId)
-                : null
+              : null
+        if (layout) groups = [createTerminalGroup(layout)]
       }
 
       const preferred = snapshot?.activeSessionId
       const activeSessionId =
         preferred && sessions.has(preferred)
           ? preferred
-          : layout
-            ? (collectLayoutSessionIds(layout)[0] ?? null)
-            : ([...sessions.keys()][0] ?? null)
+          : (live[0]?.sessionId ?? [...sessions.keys()][0] ?? null)
 
-      set({ sessions, layout, activeSessionId })
+      set({
+        sessions,
+        activeSessionId,
+        ...syncGroupsState(groups, rebuilt.activeGroupId),
+      })
       await Promise.all(
         [...liveIds].map(async (id) => {
           const sb = sessions.get(id)?.scrollback

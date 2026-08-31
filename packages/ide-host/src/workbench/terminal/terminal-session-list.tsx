@@ -3,18 +3,15 @@ import { AlertTriangle, SquareSplitHorizontal, TerminalSquare, Trash2 } from 'lu
 import { useMemo } from 'react'
 import { useIdeTranslation } from '../../i18n/provider'
 import { getIdeHostEnvironment } from '../../services/extension-environment'
-import {
-  collectLayoutSessionIds,
-  leafTerminalLayout,
-  type TerminalLayoutNode,
-} from './terminal-layout'
+import { collectLayoutSessionIds, type TerminalGroup } from './terminal-layout'
 import { type TerminalSession, useTerminalStore } from './terminal-store'
 
 type SessionRow =
-  | { kind: 'single'; session: TerminalSession }
+  | { kind: 'single'; session: TerminalSession; groupId?: string }
   | {
       kind: 'group'
       sessionIds: string[]
+      groupId: string
     }
 
 function shellBase(shell: string): string {
@@ -27,26 +24,20 @@ function cwdBase(cwd: string): string {
   return parts[parts.length - 1] ?? cwd
 }
 
-/** Walk layout leaves in visual order (depth-first). */
-function layoutLeavesInOrder(node: TerminalLayoutNode | null): string[] {
-  if (!node) return []
-  return collectLayoutSessionIds(node)
-}
-
-function buildRows(
-  sessions: Map<string, TerminalSession>,
-  layout: TerminalLayoutNode | null
-): SessionRow[] {
-  const layoutIds = layoutLeavesInOrder(layout)
-  const inLayout = new Set(layoutIds)
+function buildRows(sessions: Map<string, TerminalSession>, groups: TerminalGroup[]): SessionRow[] {
   const rows: SessionRow[] = []
+  const inLayout = new Set<string>()
 
-  if (layoutIds.length > 1) {
-    rows.push({ kind: 'group', sessionIds: layoutIds })
-  } else if (layoutIds.length === 1) {
-    const only = layoutIds[0]
-    const session = only ? sessions.get(only) : undefined
-    if (session) rows.push({ kind: 'single', session })
+  for (const group of groups) {
+    const ids = collectLayoutSessionIds(group.layout)
+    for (const id of ids) inLayout.add(id)
+    if (ids.length > 1) {
+      rows.push({ kind: 'group', sessionIds: ids, groupId: group.id })
+    } else if (ids.length === 1) {
+      const only = ids[0]
+      const session = only ? sessions.get(only) : undefined
+      if (session) rows.push({ kind: 'single', session, groupId: group.id })
+    }
   }
 
   for (const session of sessions.values()) {
@@ -189,20 +180,16 @@ export function TerminalSessionList() {
   const setActiveSession = useTerminalStore((s) => s.setActiveSession)
   const spawnSession = useTerminalStore((s) => s.spawnSession)
   const killSession = useTerminalStore((s) => s.killSession)
-  const layout = useTerminalStore((s) => s.layout)
+  const groups = useTerminalStore((s) => s.groups)
   const canSplit = getIdeHostEnvironment() === 'desktop'
 
-  const rows = useMemo(() => buildRows(sessions, layout), [sessions, layout])
+  const rows = useMemo(() => buildRows(sessions, groups), [sessions, groups])
 
   if (sessions.size === 0) return null
 
   const focusSession = (sessionId: string) => {
+    // Switches active group when the session lives in another group (keeps split trees).
     setActiveSession(sessionId)
-    const layoutIds = layout ? new Set(collectLayoutSessionIds(layout)) : new Set<string>()
-    if (!layoutIds.has(sessionId)) {
-      // Bring orphan into view as the focused pane (keep other live sessions listed).
-      useTerminalStore.setState({ layout: leafTerminalLayout(sessionId) })
-    }
     window.dispatchEvent(new CustomEvent('ide-terminal-focus', { detail: { sessionId } }))
   }
 
@@ -218,22 +205,39 @@ export function TerminalSessionList() {
     >
       <TooltipProvider>
         <div className="flex flex-col gap-0.5 px-1">
-          {rows.map((row) => {
+          {rows.map((row, rowIndex) => {
+            const groupId = row.kind === 'group' ? row.groupId : row.groupId
+            const prev = rowIndex > 0 ? rows[rowIndex - 1] : undefined
+            const prevGroupId = prev
+              ? prev.kind === 'group'
+                ? prev.groupId
+                : prev.groupId
+              : undefined
+            const showSep =
+              rowIndex > 0 && prevGroupId != null && groupId != null && prevGroupId !== groupId
+
             if (row.kind === 'single') {
               return (
-                <SessionLabel
+                <div
                   key={row.session.id}
-                  session={row.session}
-                  active={row.session.id === activeSessionId}
-                  canSplit={canSplit}
-                  onSelect={() => focusSession(row.session.id)}
-                  onSplit={() => splitBeside(row.session.id)}
-                  onKill={() => void killSession(row.session.id)}
-                />
+                  className={showSep ? 'mt-1 border-border/60 border-t pt-1' : undefined}
+                >
+                  <SessionLabel
+                    session={row.session}
+                    active={row.session.id === activeSessionId}
+                    canSplit={canSplit}
+                    onSelect={() => focusSession(row.session.id)}
+                    onSplit={() => splitBeside(row.session.id)}
+                    onKill={() => void killSession(row.session.id)}
+                  />
+                </div>
               )
             }
             return (
-              <div key={`group-${row.sessionIds.join('-')}`} className="flex flex-col">
+              <div
+                key={row.groupId}
+                className={cn('flex flex-col', showSep && 'mt-1 border-border/60 border-t pt-1')}
+              >
                 {row.sessionIds.map((id, index) => {
                   const session = sessions.get(id)
                   if (!session) return null
