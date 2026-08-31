@@ -74,6 +74,7 @@ type InlineEdit =
   | { type: 'create'; parentPath: string; kind: ExplorerCreateKind }
 
 const OUTLINE_HEIGHT_KEY = '4d.explorer.outlineHeight'
+const OUTLINE_OPEN_KEY = '4d.explorer.outlineOpen'
 const OUTLINE_HEIGHT_DEFAULT = 220
 const OUTLINE_HEIGHT_MIN = 120
 const OUTLINE_HEIGHT_MAX = 560
@@ -91,9 +92,27 @@ function readOutlineHeight(): number {
   }
 }
 
+function readOutlineOpen(): boolean {
+  try {
+    const raw = localStorage.getItem(OUTLINE_OPEN_KEY)
+    if (raw == null) return true
+    return raw !== 'false'
+  } catch {
+    return true
+  }
+}
+
 function persistOutlineHeight(height: number) {
   try {
     localStorage.setItem(OUTLINE_HEIGHT_KEY, String(height))
+  } catch {
+    /* ignore quota / private mode */
+  }
+}
+
+function persistOutlineOpen(open: boolean) {
+  try {
+    localStorage.setItem(OUTLINE_OPEN_KEY, open ? 'true' : 'false')
   } catch {
     /* ignore quota / private mode */
   }
@@ -172,7 +191,11 @@ export function ExplorerView({ project }: ViewPaneProps) {
   const typeaheadRef = useRef({ query: '', at: 0 })
   const [inlineEdit, setInlineEdit] = useState<InlineEdit | null>(null)
   const [outlineHeight, setOutlineHeight] = useState(readOutlineHeight)
-  const [outlineOpen, setOutlineOpen] = useState(true)
+  const [outlineOpen, setOutlineOpen] = useState(readOutlineOpen)
+  const onOutlineOpenChange = useCallback((open: boolean) => {
+    setOutlineOpen(open)
+    persistOutlineOpen(open)
+  }, [])
   const pendingCreateRef = useRef<Extract<InlineEdit, { type: 'create' }> | null>(null)
   const revealedPath = useWorkbenchStore((state) => state.explorerRevealedPath)
   const clearExplorerReveal = useWorkbenchStore((state) => state.clearExplorerReveal)
@@ -855,7 +878,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
         <DocumentOutline
           height={outlineOpen ? outlineHeight : OUTLINE_HEADER_PX}
           open={outlineOpen}
-          onOpenChange={setOutlineOpen}
+          onOpenChange={onOutlineOpenChange}
         />
       </div>
       <ExplorerContextMenu
