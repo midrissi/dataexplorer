@@ -1,5 +1,5 @@
 import type { ViewPaneProps } from '@4d/ide-extension-api'
-import { useWorkbenchStore } from '@4d/ide-host'
+import { clampSize, ResizableHandle, useWorkbenchStore } from '@4d/ide-host'
 import { Button, ScrollArea, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@4d/ui'
 import { FileDiff, GitCommitHorizontal, RefreshCw } from 'lucide-react'
 import {
@@ -32,6 +32,16 @@ import type { ScmCommitLink } from './scm-remote-url'
 import { useGitT } from './use-git-t'
 
 const PAGE_SIZE = 10
+const DEFAULT_DETAIL_WIDTH = 384
+const MIN_DETAIL_WIDTH = 220
+const MIN_LIST_WIDTH = 200
+const DEFAULT_MESSAGE_HEIGHT = 220
+const MIN_MESSAGE_HEIGHT = 120
+const MIN_FILES_HEIGHT = 120
+
+function readPanelSize(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : fallback
+}
 
 export function GitHistoryPanel(_props: ViewPaneProps) {
   const t = useGitT()
@@ -189,10 +199,42 @@ function HistoryBrowser({
   const [busy, setBusy] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const listRef = useRef<HTMLDivElement>(null)
+  const splitRef = useRef<HTMLDivElement>(null)
   const commitsRef = useRef(commits)
   commitsRef.current = commits
   const appliedRevealIdRef = useRef(0)
   const scrolledRevealIdRef = useRef(0)
+  const setPanelViewState = useWorkbenchStore((state) => state.setPanelViewState)
+  const detailWidth = useWorkbenchStore((state) =>
+    readPanelSize(state.panelViewState[HISTORY_PANEL_ID]?.detailWidth, DEFAULT_DETAIL_WIDTH)
+  )
+  const messageHeight = useWorkbenchStore((state) =>
+    readPanelSize(state.panelViewState[HISTORY_PANEL_ID]?.messageHeight, DEFAULT_MESSAGE_HEIGHT)
+  )
+
+  const setDetailWidth = useCallback(
+    (next: number | ((prev: number) => number)) => {
+      const prev = readPanelSize(
+        useWorkbenchStore.getState().panelViewState[HISTORY_PANEL_ID]?.detailWidth,
+        DEFAULT_DETAIL_WIDTH
+      )
+      const value = typeof next === 'function' ? next(prev) : next
+      setPanelViewState(HISTORY_PANEL_ID, { detailWidth: Math.round(value) })
+    },
+    [setPanelViewState]
+  )
+
+  const setMessageHeight = useCallback(
+    (next: number | ((prev: number) => number)) => {
+      const prev = readPanelSize(
+        useWorkbenchStore.getState().panelViewState[HISTORY_PANEL_ID]?.messageHeight,
+        DEFAULT_MESSAGE_HEIGHT
+      )
+      const value = typeof next === 'function' ? next(prev) : next
+      setPanelViewState(HISTORY_PANEL_ID, { messageHeight: Math.round(value) })
+    },
+    [setPanelViewState]
+  )
 
   const layout = useMemo(() => layoutCommitGraph(commits), [commits])
   const selectedIndex = useMemo(
@@ -466,8 +508,8 @@ function HistoryBrowser({
   const emptyMessage = mode === 'file' ? t('ui.noFileCommits') : t('ui.noCommits')
 
   return (
-    <div className="flex h-full min-h-0 overflow-hidden">
-      <div className="flex min-w-0 flex-1 flex-col border-border border-r">
+    <div ref={splitRef} className="flex h-full min-h-0 overflow-hidden">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <div className="flex shrink-0 items-center justify-between gap-2 border-border border-b bg-muted/5 px-2.5 py-1">
           <div className="flex min-w-0 items-center gap-2">
             {loaded ? (
@@ -552,13 +594,34 @@ function HistoryBrowser({
         </ScrollArea>
       </div>
 
-      <div className="flex h-full min-h-0 w-[min(24rem,42%)] shrink-0 flex-col overflow-hidden bg-background">
+      <ResizableHandle
+        axis="horizontal"
+        ariaLabel={t('ui.resizeHistoryDetail')}
+        onResize={(delta) => {
+          const total = splitRef.current?.clientWidth ?? 0
+          const max = Math.max(MIN_DETAIL_WIDTH, total - MIN_LIST_WIDTH)
+          // Dragging right grows the commits list (shrinks detail).
+          setDetailWidth((width) => clampSize(width - delta, MIN_DETAIL_WIDTH, max))
+        }}
+        onDoubleClick={() => setDetailWidth(DEFAULT_DETAIL_WIDTH)}
+      />
+
+      <div
+        className="flex h-full min-h-0 shrink-0 flex-col overflow-hidden bg-background"
+        style={{ width: detailWidth }}
+      >
         <HistoryDetailPane
           commit={selectedCommit}
           files={files}
           stats={stats}
           scmLinks={scmLinks}
           busy={busy}
+          messageHeight={messageHeight}
+          onMessageHeightResize={(delta, containerHeight) => {
+            const max = Math.max(MIN_MESSAGE_HEIGHT, containerHeight - MIN_FILES_HEIGHT)
+            setMessageHeight((height) => clampSize(height + delta, MIN_MESSAGE_HEIGHT, max))
+          }}
+          onMessageHeightReset={() => setMessageHeight(DEFAULT_MESSAGE_HEIGHT)}
           focusPath={mode === 'file' ? path : undefined}
           onOpenChanges={mode === 'file' && path ? openSelectedFileDiff : undefined}
           onOpenFileAtCommit={mode === 'file' && path ? openSelectedFileAtCommit : undefined}

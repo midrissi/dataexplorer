@@ -94,6 +94,8 @@ export const nl: Record<string, string> = {
   'ui.selectCommitHint':
     'Bekijk het bericht, gewijzigde bestanden, en voer checkout, cherry-pick of revert uit.',
   'ui.files': 'Bestanden',
+  'ui.resizeHistoryDetail': 'Commitdetails vergroten of verkleinen',
+  'ui.resizeCommitMessage': 'Commitbericht vergroten of verkleinen',
   'ui.noCommitFiles': 'Geen bestanden in deze commit',
   'ui.checkout': 'Checkout',
   'ui.cherryPick': 'Cherry-pick',
