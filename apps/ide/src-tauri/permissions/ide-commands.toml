@@ -117,3 +117,28 @@ commands.allow = ["take_opened_project_paths"]
 identifier = "allow-run-process"
 description = "Allow running allowlisted processes (git) with argv + cwd"
 commands.allow = ["run_process"]
+
+[[permission]]
+identifier = "allow-pty-spawn"
+description = "Allow spawning an interactive PTY shell session"
+commands.allow = ["pty_spawn"]
+
+[[permission]]
+identifier = "allow-pty-write"
+description = "Allow writing to a PTY session"
+commands.allow = ["pty_write"]
+
+[[permission]]
+identifier = "allow-pty-resize"
+description = "Allow resizing a PTY session"
+commands.allow = ["pty_resize"]
+
+[[permission]]
+identifier = "allow-pty-list"
+description = "Allow listing live PTY sessions"
+commands.allow = ["pty_list"]
+
+[[permission]]
+identifier = "allow-pty-kill"
+description = "Allow killing PTY sessions"
+commands.allow = ["pty_kill", "pty_kill_all"]

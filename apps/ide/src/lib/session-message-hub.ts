@@ -1,12 +1,21 @@
-type MessageHandler = (message: string) => void
+type MessageHandler<T> = (message: T) => void
 
 function isTauriRuntime(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 }
 
-export function createSessionMessageHub(eventName: string) {
-  const buffers = new Map<string, string[]>()
-  const handlers = new Map<string, Set<MessageHandler>>()
+type SessionPayload = { sessionId: string } & Record<string, unknown>
+
+/**
+ * Fan-out Tauri events keyed by `sessionId`.
+ * Buffers messages until the first subscriber attaches (covers spawn races).
+ */
+export function createSessionMessageHub<T = string>(
+  eventName: string,
+  extract: (payload: SessionPayload) => T = (payload) => payload.message as T
+) {
+  const buffers = new Map<string, T[]>()
+  const handlers = new Map<string, Set<MessageHandler<T>>>()
   let listening: Promise<void> | null = null
 
   function ensureListening(): Promise<void> {
@@ -14,8 +23,10 @@ export function createSessionMessageHub(eventName: string) {
     listening = (async () => {
       if (!isTauriRuntime()) return
       const { listen } = await import('@tauri-apps/api/event')
-      await listen<{ sessionId: string; message: string }>(eventName, (event) => {
-        const { sessionId, message } = event.payload
+      await listen<SessionPayload>(eventName, (event) => {
+        const { sessionId } = event.payload
+        if (!sessionId) return
+        const message = extract(event.payload)
         const set = handlers.get(sessionId)
         if (set?.size) {
           for (const handler of set) handler(message)
@@ -34,8 +45,8 @@ export function createSessionMessageHub(eventName: string) {
       return ensureListening()
     },
 
-    subscribe(sessionId: string, handler: MessageHandler): () => void {
-      const set = handlers.get(sessionId) ?? new Set<MessageHandler>()
+    subscribe(sessionId: string, handler: MessageHandler<T>): () => void {
+      const set = handlers.get(sessionId) ?? new Set<MessageHandler<T>>()
       set.add(handler)
       handlers.set(sessionId, set)
 

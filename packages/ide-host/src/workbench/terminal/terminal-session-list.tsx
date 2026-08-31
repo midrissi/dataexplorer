@@ -1,0 +1,261 @@
+import { Button, cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@4d/ui'
+import { AlertTriangle, SquareSplitHorizontal, TerminalSquare, Trash2 } from 'lucide-react'
+import { useMemo } from 'react'
+import { useIdeTranslation } from '../../i18n/provider'
+import { getIdeHostEnvironment } from '../../services/extension-environment'
+import {
+  collectLayoutSessionIds,
+  leafTerminalLayout,
+  type TerminalLayoutNode,
+} from './terminal-layout'
+import { type TerminalSession, useTerminalStore } from './terminal-store'
+
+type SessionRow =
+  | { kind: 'single'; session: TerminalSession }
+  | {
+      kind: 'group'
+      sessionIds: string[]
+    }
+
+function shellBase(shell: string): string {
+  const name = shell.replace(/\\/g, '/').split('/').pop() ?? shell
+  return name.replace(/\.exe$/i, '')
+}
+
+function cwdBase(cwd: string): string {
+  const parts = cwd.replace(/\\/g, '/').split('/').filter(Boolean)
+  return parts[parts.length - 1] ?? cwd
+}
+
+/** Walk layout leaves in visual order (depth-first). */
+function layoutLeavesInOrder(node: TerminalLayoutNode | null): string[] {
+  if (!node) return []
+  return collectLayoutSessionIds(node)
+}
+
+function buildRows(
+  sessions: Map<string, TerminalSession>,
+  layout: TerminalLayoutNode | null
+): SessionRow[] {
+  const layoutIds = layoutLeavesInOrder(layout)
+  const inLayout = new Set(layoutIds)
+  const rows: SessionRow[] = []
+
+  if (layoutIds.length > 1) {
+    rows.push({ kind: 'group', sessionIds: layoutIds })
+  } else if (layoutIds.length === 1) {
+    const only = layoutIds[0]
+    const session = only ? sessions.get(only) : undefined
+    if (session) rows.push({ kind: 'single', session })
+  }
+
+  for (const session of sessions.values()) {
+    if (inLayout.has(session.id)) continue
+    rows.push({ kind: 'single', session })
+  }
+  return rows
+}
+
+/** CSS tree rails — continuous vertical stem across split-group rows. */
+function TreeGuide({ index, total }: { index: number; total: number }) {
+  const isLast = index === total - 1
+  const isFirst = index === 0
+  return (
+    <span className="relative mr-0.5 w-2.5 shrink-0 self-stretch" aria-hidden>
+      {/* Vertical stem: full height except last row stops at the tee */}
+      <span
+        className={cn(
+          'absolute left-[3px] w-px bg-border',
+          isFirst ? 'top-1/2' : 'top-0',
+          isLast ? 'h-1/2' : 'bottom-0'
+        )}
+      />
+      {/* Horizontal tee toward the icon */}
+      <span className="absolute top-1/2 right-0 left-[3px] h-px bg-border" />
+    </span>
+  )
+}
+
+function SessionLabel({
+  session,
+  active,
+  treeIndex,
+  treeTotal,
+  canSplit,
+  onSelect,
+  onSplit,
+  onKill,
+}: {
+  session: TerminalSession
+  active: boolean
+  treeIndex?: number
+  treeTotal?: number
+  canSplit: boolean
+  onSelect: () => void
+  onSplit: () => void
+  onKill: () => void
+}) {
+  const { t } = useIdeTranslation()
+  const shell = shellBase(session.shell)
+  const cwd = cwdBase(session.cwd)
+  const inTree = treeIndex != null && treeTotal != null && treeTotal > 1
+
+  return (
+    <div
+      className={cn(
+        'group flex w-full items-center gap-0.5 rounded-sm pr-0.5 text-[11px] transition-colors',
+        active
+          ? 'bg-muted text-foreground'
+          : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+        session.exited && !active && 'opacity-80'
+      )}
+    >
+      <button
+        type="button"
+        className="flex min-w-0 flex-1 items-center gap-1 px-1.5 py-1 text-left"
+        aria-current={active ? 'true' : undefined}
+        onClick={onSelect}
+      >
+        {inTree ? <TreeGuide index={treeIndex} total={treeTotal} /> : null}
+        <TerminalSquare
+          className={cn(
+            'size-3.5 shrink-0',
+            session.exited ? 'text-amber-500' : active ? 'text-foreground' : 'text-muted-foreground'
+          )}
+          aria-hidden
+        />
+        <span className="min-w-0 flex-1 truncate">
+          <span
+            className={cn('font-medium', session.exited && 'text-amber-600 dark:text-amber-400')}
+          >
+            {shell}
+          </span>{' '}
+          <span className="text-muted-foreground">{cwd}</span>
+        </span>
+        {session.exited ? (
+          <AlertTriangle
+            className="size-3 shrink-0 text-amber-500 group-focus-within:hidden group-hover:hidden"
+            aria-hidden
+          />
+        ) : null}
+      </button>
+      <div className="flex shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="iconXs"
+              className="text-muted-foreground hover:text-foreground"
+              aria-label={t('terminal.split')}
+              disabled={!canSplit}
+              onClick={(event) => {
+                event.stopPropagation()
+                onSplit()
+              }}
+            >
+              <SquareSplitHorizontal aria-hidden />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="left">{t('terminal.split')}</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="ghost"
+              size="iconXs"
+              className="text-muted-foreground hover:text-destructive"
+              aria-label={t('terminal.kill')}
+              onClick={(event) => {
+                event.stopPropagation()
+                onKill()
+              }}
+            >
+              <Trash2 aria-hidden />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="left">{t('terminal.kill')}</TooltipContent>
+        </Tooltip>
+      </div>
+    </div>
+  )
+}
+
+export function TerminalSessionList() {
+  const { t } = useIdeTranslation()
+  const sessions = useTerminalStore((s) => s.sessions)
+  const activeSessionId = useTerminalStore((s) => s.activeSessionId)
+  const setActiveSession = useTerminalStore((s) => s.setActiveSession)
+  const spawnSession = useTerminalStore((s) => s.spawnSession)
+  const killSession = useTerminalStore((s) => s.killSession)
+  const layout = useTerminalStore((s) => s.layout)
+  const canSplit = getIdeHostEnvironment() === 'desktop'
+
+  const rows = useMemo(() => buildRows(sessions, layout), [sessions, layout])
+
+  if (sessions.size === 0) return null
+
+  const focusSession = (sessionId: string) => {
+    setActiveSession(sessionId)
+    const layoutIds = layout ? new Set(collectLayoutSessionIds(layout)) : new Set<string>()
+    if (!layoutIds.has(sessionId)) {
+      // Bring orphan into view as the focused pane (keep other live sessions listed).
+      useTerminalStore.setState({ layout: leafTerminalLayout(sessionId) })
+    }
+    window.dispatchEvent(new CustomEvent('ide-terminal-focus', { detail: { sessionId } }))
+  }
+
+  const splitBeside = (sessionId: string) => {
+    setActiveSession(sessionId)
+    void spawnSession({ split: true, splitBeside: sessionId })
+  }
+
+  return (
+    <aside
+      className="flex w-[min(12rem,40%)] shrink-0 flex-col overflow-y-auto border-border border-l bg-muted/15 py-1"
+      aria-label={t('terminal.sessionList')}
+    >
+      <TooltipProvider>
+        <div className="flex flex-col gap-0.5 px-1">
+          {rows.map((row) => {
+            if (row.kind === 'single') {
+              return (
+                <SessionLabel
+                  key={row.session.id}
+                  session={row.session}
+                  active={row.session.id === activeSessionId}
+                  canSplit={canSplit}
+                  onSelect={() => focusSession(row.session.id)}
+                  onSplit={() => splitBeside(row.session.id)}
+                  onKill={() => void killSession(row.session.id)}
+                />
+              )
+            }
+            return (
+              <div key={`group-${row.sessionIds.join('-')}`} className="flex flex-col">
+                {row.sessionIds.map((id, index) => {
+                  const session = sessions.get(id)
+                  if (!session) return null
+                  return (
+                    <SessionLabel
+                      key={id}
+                      session={session}
+                      active={id === activeSessionId}
+                      treeIndex={index}
+                      treeTotal={row.sessionIds.length}
+                      canSplit={canSplit}
+                      onSelect={() => focusSession(id)}
+                      onSplit={() => splitBeside(id)}
+                      onKill={() => void killSession(id)}
+                    />
+                  )
+                })}
+              </div>
+            )
+          })}
+        </div>
+      </TooltipProvider>
+    </aside>
+  )
+}

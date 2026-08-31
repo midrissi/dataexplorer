@@ -34,6 +34,47 @@ export interface OutputService {
   getOutputChannel(name: string): OutputChannel | undefined
 }
 
+/** A live integrated-terminal session (PTY-backed on desktop). */
+export interface Terminal {
+  readonly id: string
+  readonly name: string
+  sendText(text: string, addNewLine?: boolean): void
+  show(preserveFocus?: boolean): void
+  hide(): void
+  dispose(): void
+}
+
+export interface CreateTerminalOptions {
+  name?: string
+  shellPath?: string
+  shellArgs?: string[]
+  /** Absolute cwd; defaults to the open project root. */
+  cwd?: string
+  /** Spawn from a `contributes.terminal.profiles` id (or a registered provider). */
+  profileId?: string
+}
+
+export interface TerminalProfileProviderResult {
+  shell?: string
+  args?: string[]
+  cwd?: string
+  name?: string
+}
+
+export interface TerminalProfileProvider {
+  provide(): Promise<TerminalProfileProviderResult | undefined>
+}
+
+export interface TerminalService {
+  createTerminal(options?: CreateTerminalOptions): Promise<Terminal>
+  getActiveTerminal(): Terminal | undefined
+  getTerminals(): Terminal[]
+  onDidOpenTerminal: Event<Terminal>
+  onDidCloseTerminal: Event<Terminal>
+  /** Dynamic spawn details for a `contributes.terminal.profiles` id. */
+  registerProfileProvider(profileId: string, provider: TerminalProfileProvider): Disposable
+}
+
 export interface ExtensionContext {
   subscriptions: Disposable[]
   workspace: WorkspaceService
@@ -48,6 +89,8 @@ export interface ExtensionContext {
   configuration: ConfigurationService
   settings: SettingsService
   output: OutputService
+  /** Integrated terminal (desktop PTY). Prefer `contributes.terminal.profiles` for named shells. */
+  terminal: TerminalService
   /** Extension-local message catalog (`manifest.messages` + runtime register). */
   i18n: ExtensionI18nService
   /** Host / desktop environment helpers (may be no-ops in the browser shell). */

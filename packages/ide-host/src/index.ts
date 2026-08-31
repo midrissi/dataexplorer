@@ -210,6 +210,15 @@ export {
   SETTINGS_TAB_PATH,
 } from './workbench/settings-tab'
 export { TabBar } from './workbench/tab-bar'
+export {
+  flushTerminalSnapshot,
+  registerTerminalPanel,
+  setTerminalBridge,
+  TERMINAL_PANEL_ID,
+  TERMINAL_SHELL_SETTING,
+  useTerminalStore,
+} from './workbench/terminal'
+export { TerminalSettings } from './workbench/terminal-settings'
 export { TextEditorAddonsHost } from './workbench/text-editor-addons-host'
 export { Tool4dSessionsSettings } from './workbench/tool4d-sessions-settings'
 export { type TextEditorAddonProps, useWorkbenchStore } from './workbench/workbench-store'

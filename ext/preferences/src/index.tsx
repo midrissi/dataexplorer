@@ -10,6 +10,7 @@ import {
   openUserSettingsJson,
   SETTINGS_EDITOR_ID,
   SETTINGS_TAB_PATH,
+  TerminalSettings,
   useWorkbenchStore,
 } from '@4d/ide-host'
 
@@ -47,6 +48,7 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   ctx.settings.registerSection('4d.preferences.general', ({ extensionId }) => (
     <div className="space-y-6">
       <AppearanceSettings />
+      <TerminalSettings />
       <ConfigurationForm
         extensionId={extensionId}
         title="settings.section.4d.preferences.general"

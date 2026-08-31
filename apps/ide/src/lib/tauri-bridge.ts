@@ -18,6 +18,12 @@ const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
 const lspMessageHub = createSessionMessageHub('lsp-message')
 const dapMessageHub = createSessionMessageHub('dap-message')
+const ptyDataHub = createSessionMessageHub<string>('pty-data', (payload) =>
+  String(payload.data ?? '')
+)
+const ptyExitHub = createSessionMessageHub<number>('pty-exit', (payload) =>
+  Number(payload.exitCode ?? -1)
+)
 
 let lspStartChain: Promise<unknown> = Promise.resolve()
 let activeLspSession: { sessionId: string; projectFilePath: string; port: number } | null = null
@@ -29,11 +35,14 @@ function normalizeProjectPath(path: string): string {
 if (isTauri) {
   void lspMessageHub.whenReady()
   void dapMessageHub.whenReady()
+  void ptyDataHub.whenReady()
+  void ptyExitHub.whenReady()
 
   window.addEventListener('beforeunload', () => {
     if (shouldPreserveLspOnUnload()) return
     activeLspSession = null
     void invoke<void>('lsp_stop_all').catch(() => {})
+    void invoke<void>('pty_kill_all').catch(() => {})
   })
 
   if (shouldPreserveLspOnUnload()) {
@@ -258,6 +267,36 @@ export function createTauriBridge(): NativeBridge {
           timeoutMs: options.timeoutMs,
         },
       }),
+    ptySpawn: (options) =>
+      invoke<{ sessionId: string; pid?: number | null; title: string }>('pty_spawn', {
+        options: {
+          cwd: options.cwd,
+          shell: options.shell,
+          args: options.args,
+          cols: options.cols,
+          rows: options.rows,
+        },
+      }),
+    ptyWrite: (sessionId, data) => invoke<void>('pty_write', { sessionId, data }),
+    ptyResize: (sessionId, cols, rows) => invoke<void>('pty_resize', { sessionId, cols, rows }),
+    ptyKill: async (sessionId) => {
+      ptyDataHub.clear(sessionId)
+      ptyExitHub.clear(sessionId)
+      return invoke<void>('pty_kill', { sessionId })
+    },
+    ptyKillAll: async () => invoke<void>('pty_kill_all'),
+    ptyList: () =>
+      invoke<
+        Array<{ sessionId: string; pid?: number | null; title: string; cwd: string; shell: string }>
+      >('pty_list'),
+    ptySubscribeData: (sessionId, handler) => {
+      void ptyDataHub.whenReady()
+      return ptyDataHub.subscribe(sessionId, handler)
+    },
+    ptySubscribeExit: (sessionId, handler) => {
+      void ptyExitHub.whenReady()
+      return ptyExitHub.subscribe(sessionId, handler)
+    },
   }
 }
 
@@ -327,5 +366,17 @@ function createWebFallbackBridge(fs: FsAdapter): NativeBridge {
     runProcess: async () => {
       throw new Error('Running git requires desktop 4D Code')
     },
+    ptySpawn: async () => {
+      throw new Error('Terminal requires desktop 4D Code')
+    },
+    ptyWrite: async () => {
+      throw new Error('Terminal requires desktop 4D Code')
+    },
+    ptyResize: async () => {},
+    ptyKill: async () => {},
+    ptyKillAll: async () => {},
+    ptyList: async () => [],
+    ptySubscribeData: () => () => {},
+    ptySubscribeExit: () => () => {},
   }
 }

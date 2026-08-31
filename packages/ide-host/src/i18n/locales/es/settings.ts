@@ -19,6 +19,12 @@ export const settings: Record<string, string> = {
   'settings.openJson': 'Abrir ajustes (JSON)',
   'settings.appearance': 'Apariencia',
   'settings.appearanceDescription': 'Tema, esquema de color e idioma',
+  'settings.terminal': 'Terminal',
+  'settings.terminalDescription': 'Shell de la terminal integrada',
+  'settings.field.terminal.integrated.shell': 'Ruta del shell',
+  'settings.field.terminal.integrated.shell.description':
+    'Ruta absoluta al shell predeterminado. Déjelo vacío para usar el shell de inicio de sesión del sistema ($SHELL / ComSpec).',
+  'settings.field.terminal.integrated.shell.placeholder': 'Auto (predeterminado del sistema)',
   'settings.hint.overriddenByProject': 'Anulado por los ajustes del proyecto',
   'settings.hint.inherited': 'Heredado del usuario / predeterminado',
   'settings.hint.clearOverride': 'Restablecer al valor heredado',

@@ -6,12 +6,14 @@ import { translateOr } from '../i18n/messages'
 import { useIdeTranslation } from '../i18n/provider'
 import { resolveContributionLabel } from '../services/extension-i18n'
 import { OutputPanelView } from './output-panel'
+import { TERMINAL_PANEL_ID, TerminalPanelView } from './terminal'
 import { useWorkbenchStore } from './workbench-store'
 
 const OUTPUT_PANEL_ID = 'workbench.output'
 
 const PANEL_TITLE_KEYS: Record<string, string> = {
   'workbench.output': 'output.title',
+  [TERMINAL_PANEL_ID]: 'terminal.title',
   '4d.debug': 'workbench.debug',
   '4d.git.history': 'workbench.gitHistory',
 }
@@ -37,8 +39,9 @@ export function PanelArea() {
 
   const tabs: Array<{ id: string; title: string; View: ComponentType<ViewPaneProps> }> = [
     { id: OUTPUT_PANEL_ID, title: t('output.title'), View: OutputPanelView },
+    { id: TERMINAL_PANEL_ID, title: t('terminal.title'), View: TerminalPanelView },
     ...[...panelViews.entries()]
-      .filter(([id]) => id !== OUTPUT_PANEL_ID)
+      .filter(([id]) => id !== OUTPUT_PANEL_ID && id !== TERMINAL_PANEL_ID)
       .map(([id, View]) => {
         const fallback = panelViewTitles.get(id) ?? id
         const owner = manifests.find((manifest) =>

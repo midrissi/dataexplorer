@@ -36,6 +36,12 @@ export const WORKBENCH_CONFIGURATION_PROPERTIES: Record<string, ConfigurationPro
     description: 'settings.field.workbench.layout.description',
     order: 3,
   },
+  'terminal.integrated.shell': {
+    type: 'string',
+    default: '',
+    description: 'settings.field.terminal.integrated.shell.description',
+    order: 10,
+  },
 }
 
 export const USER_SETTINGS_LS_KEY = '4d-ide:settings:user'
