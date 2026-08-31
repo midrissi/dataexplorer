@@ -28,6 +28,8 @@ type HostRecord = {
   scrollbackApplied: boolean
   /** After restore, drop clear sequences until the user types. */
   protectRestored: boolean
+  /** Next size sync is a remount into a new cell (clear line before SIGWINCH). */
+  pendingRemountFit: boolean
   /** Buffer PTY bytes until scrollback is painted (avoids shell clear wiping history). */
   gateOpen: boolean
   pendingPty: string[]
@@ -161,10 +163,17 @@ function syncSize(record: HostRecord): void {
   const rows = record.term.rows
   if (cols < 2 || rows < 1) return
   if (cols === record.lastCols && rows === record.lastRows) return
+  const hadSize = record.lastCols > 0 && record.lastRows > 0
   record.lastCols = cols
   record.lastRows = rows
   // Avoid SIGWINCH redraws that clear the screen while restored history is showing.
   if (record.protectRestored) return
+  // Split/remount changes cols while the cursor still sits after the existing prompt.
+  // Oh-my-zsh then reprints the prompt on the same line (and Enter can show zsh's `%`).
+  if (record.pendingRemountFit && hadSize) {
+    record.pendingRemountFit = false
+    record.term.write(`${ESC}[2K\r`)
+  }
   record.onResize?.(cols, rows)
 }
 
@@ -243,6 +252,7 @@ export async function acquireTerminalXtermHost(
     opened: false,
     scrollbackApplied: false,
     protectRestored: false,
+    pendingRemountFit: false,
     gateOpen: false,
     pendingPty: [],
     unsubData: () => {},
@@ -277,6 +287,7 @@ export async function acquireTerminalXtermHost(
       record.onResize = onResize
       record.resizeObserver?.disconnect()
 
+      const wasOpen = record.opened
       if (!record.opened) {
         term.open(el)
         record.opened = true
@@ -284,14 +295,22 @@ export async function acquireTerminalXtermHost(
         el.appendChild(term.element)
       }
 
-      if (!record.scrollbackApplied && scrollback) {
-        const cleaned = stripTrailingShellInitClears(scrollback)
-        term.write(cleaned)
+      // Apply restored scrollback at most once. Fresh sessions mount with an empty
+      // string and must still flip scrollbackApplied — otherwise a later remount
+      // (split) re-plays flushSnapshot's serialize() and doubles the prompt.
+      if (!record.scrollbackApplied) {
+        if (scrollback) {
+          const cleaned = stripTrailingShellInitClears(scrollback)
+          term.write(cleaned)
+          record.protectRestored = true
+        }
         record.scrollbackApplied = true
-        record.protectRestored = true
       }
 
+      if (wasOpen) record.pendingRemountFit = true
+
       // Fit while protected (no PTY SIGWINCH); then open gate and discard shell init.
+      // Remount (e.g. after split) clears the current line before SIGWINCH via pendingRemountFit.
       requestAnimationFrame(() => {
         syncSize(record)
         requestAnimationFrame(() => {
