@@ -26,6 +26,7 @@ import {
   appendScrollbackText,
   clearTerminalSnapshot,
   readTerminalSnapshot,
+  remapSnapshotLayout,
   snapshotFromStore,
   writeTerminalSnapshot,
 } from './terminal-persist'
@@ -94,6 +95,22 @@ let restoreAfterReloadTask: Promise<void> | null = null
 export function setTerminalBridge(bridge: NativeBridge | null): void {
   bridgeRef = bridge
   useTerminalStore.setState({ bridge })
+}
+
+/** Flush durable snapshot before the webview unloads (quit or reload). */
+let unloadFlushBound = false
+function ensureUnloadFlush(): void {
+  if (unloadFlushBound || typeof window === 'undefined') return
+  unloadFlushBound = true
+  const flush = () => {
+    try {
+      useTerminalStore.getState().flushSnapshot()
+    } catch {
+      /* ignore */
+    }
+  }
+  window.addEventListener('pagehide', flush)
+  window.addEventListener('beforeunload', flush)
 }
 
 function getBridge(): NativeBridge {
@@ -497,9 +514,10 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
 
   restoreAfterReload: async () => {
     if (restoreAfterReloadTask) return restoreAfterReloadTask
+    ensureUnloadFlush()
     restoreAfterReloadTask = (async () => {
       const bridge = bridgeRef ?? get().bridge
-      if (!bridge?.ptyList) {
+      if (!bridge?.ptyList || !bridge.ptySpawn) {
         return
       }
 
@@ -546,6 +564,73 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
 
       const snapshot = readTerminalSnapshot()
       if (live.length === 0 && (!snapshot || snapshot.sessions.length === 0)) {
+        return
+      }
+
+      // Cold start: no live PTYs — respawn from durable snapshot (localStorage).
+      if (live.length === 0 && snapshot && snapshot.sessions.length > 0) {
+        const idMap = new Map<string, string>()
+        const sessions = new Map<string, TerminalSession>()
+        const spawn = bridge.ptySpawn
+
+        for (const snap of snapshot.sessions) {
+          if (snap.exited) continue
+          const cwd = snap.cwd?.trim()
+          if (!cwd) continue
+          try {
+            const result = await spawn({
+              cwd,
+              shell: snap.shell?.trim() || undefined,
+              cols: 80,
+              rows: 24,
+            })
+            idMap.set(snap.id, result.sessionId)
+            sessions.set(result.sessionId, {
+              id: result.sessionId,
+              name: snap.name,
+              title: snap.title,
+              cwd,
+              shell: snap.shell || shellLabel(result.title),
+              pid: result.pid,
+              exited: false,
+              exitCode: null,
+              scrollback: snap.scrollback ?? '',
+            })
+          } catch (error) {
+            console.warn('[ide] failed to restore terminal session:', snap.title, error)
+          }
+        }
+
+        if (sessions.size === 0) return
+
+        let layout = remapSnapshotLayout(snapshot.layout, idMap)
+        layout = pruneLayoutToSessions(layout, new Set(sessions.keys()))
+        if (!layout || collectLayoutSessionIds(layout).length <= 1) {
+          const ids = [...sessions.keys()]
+          layout =
+            ids.length > 1
+              ? horizontalLayoutFromSessionIds(ids)
+              : ids[0]
+                ? leafTerminalLayout(ids[0])
+                : null
+        }
+
+        const preferred =
+          snapshot.activeSessionId != null
+            ? (idMap.get(snapshot.activeSessionId) ?? null)
+            : null
+        const activeSessionId =
+          preferred && sessions.has(preferred)
+            ? preferred
+            : layout
+              ? (collectLayoutSessionIds(layout)[0] ?? null)
+              : ([...sessions.keys()][0] ?? null)
+
+        set({ sessions, layout, activeSessionId })
+        for (const id of sessions.keys()) attachSessionListeners(id)
+        writeTerminalSnapshot(snapshotFromStore(get()))
+        useWorkbenchStore.getState().setActivePanel(TERMINAL_PANEL_ID)
+        for (const id of sessions.keys()) emitOpen(id)
         return
       }
 
