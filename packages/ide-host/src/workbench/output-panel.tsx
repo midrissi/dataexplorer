@@ -1,24 +1,37 @@
 import {
   Button,
+  ClickToCopy,
   cn,
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from '@4d/ui'
-import { ChevronDown, ChevronsDownUp, Trash2 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronDown, ChevronsDownUp, Copy, Trash2 } from 'lucide-react'
+import {
+  type KeyboardEvent,
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import { extensionHasMessage, translateExtensionMessage } from '../services/extension-i18n'
 import {
   LSP_OUTPUT_CHANNEL_ID,
+  type OutputDisplayLine,
   outputChannelService,
   useOutputChannelState,
 } from '../services/output-channel-service'
+import { formatOutputLinesForCopy } from '../services/output-format'
 import { OutputEmptyState } from './output-empty-state'
 import { OutputLogRow } from './output-log-row'
 import { useWorkbenchStore } from './workbench-store'
@@ -34,12 +47,35 @@ function outputChannelLabel(id: string, storedName: string, t: (key: string) => 
   return storedName
 }
 
+function lineKey(line: OutputDisplayLine): string {
+  return `${line.channelId}:${line.id}`
+}
+
+async function copySilently(text: string): Promise<void> {
+  if (!text) return
+  try {
+    await navigator.clipboard.writeText(text)
+  } catch {
+    // Clipboard may be denied; keep silent.
+  }
+}
+
+type ContextMenuState = {
+  x: number
+  y: number
+  /** Line under the cursor when the menu opened. */
+  lineKey: string
+}
+
 export function OutputPanelView() {
   const { t } = useIdeTranslation()
   const { channels, selectedChannelIds } = useOutputChannelState()
   const scrollRef = useRef<HTMLDivElement>(null)
   const stickToBottomRef = useRef(true)
+  const anchorKeyRef = useRef<string | null>(null)
   const [collapseEpoch, setCollapseEpoch] = useState(0)
+  const [selectedKeys, setSelectedKeys] = useState<Set<string>>(() => new Set())
+  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null)
   const channelEntries = [...channels.entries()]
   const selectedSet = useMemo(() => new Set(selectedChannelIds), [selectedChannelIds])
 
@@ -47,6 +83,39 @@ export function OutputPanelView() {
   const lines = outputChannelService.getMergedLines()
   const hasPayloadLines = lines.some((line) => line.payload !== undefined)
   const showChannel = selectedChannelIds.length > 1
+  const lineKeys = useMemo(() => lines.map(lineKey), [lines])
+  const lineByKey = useMemo(() => {
+    const map = new Map<string, OutputDisplayLine>()
+    for (const line of lines) map.set(lineKey(line), line)
+    return map
+  }, [lines])
+
+  // Drop selection entries that no longer exist (clear / trim).
+  useEffect(() => {
+    setSelectedKeys((prev) => {
+      if (prev.size === 0) return prev
+      const next = new Set<string>()
+      for (const key of prev) {
+        if (lineByKey.has(key)) next.add(key)
+      }
+      return next.size === prev.size ? prev : next
+    })
+  }, [lineByKey])
+
+  const selectedLines = useMemo(() => {
+    if (selectedKeys.size === 0) return []
+    return lines.filter((line) => selectedKeys.has(lineKey(line)))
+  }, [lines, selectedKeys])
+
+  const copyText = useMemo(() => {
+    const source = selectedLines.length > 0 ? selectedLines : lines
+    return formatOutputLinesForCopy(source, { includeChannel: showChannel })
+  }, [selectedLines, lines, showChannel])
+
+  const copyTooltip =
+    selectedLines.length > 0
+      ? t('output.copySelected', { count: String(selectedLines.length) })
+      : t('output.copyAll')
 
   const triggerLabel = (() => {
     if (selectedChannelIds.length === 0) return t('output.channelPlaceholder')
@@ -68,6 +137,103 @@ export function OutputPanelView() {
     if (!node) return
     node.scrollTop = node.scrollHeight
   }, [lines.length])
+
+  const selectWithModifiers = useCallback(
+    (key: string, event: { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean }) => {
+      const additive = event.metaKey || event.ctrlKey
+      const range = event.shiftKey
+
+      if (range && anchorKeyRef.current) {
+        const anchorIndex = lineKeys.indexOf(anchorKeyRef.current)
+        const targetIndex = lineKeys.indexOf(key)
+        if (anchorIndex >= 0 && targetIndex >= 0) {
+          const start = Math.min(anchorIndex, targetIndex)
+          const end = Math.max(anchorIndex, targetIndex)
+          setSelectedKeys((prev) => {
+            const next = additive ? new Set(prev) : new Set<string>()
+            for (let i = start; i <= end; i++) {
+              const item = lineKeys[i]
+              if (item) next.add(item)
+            }
+            return next
+          })
+          return
+        }
+      }
+
+      if (additive) {
+        setSelectedKeys((prev) => {
+          const next = new Set(prev)
+          if (next.has(key)) next.delete(key)
+          else next.add(key)
+          return next
+        })
+        anchorKeyRef.current = key
+        return
+      }
+
+      setSelectedKeys(new Set([key]))
+      anchorKeyRef.current = key
+    },
+    [lineKeys]
+  )
+
+  const selectAll = useCallback(() => {
+    setSelectedKeys(new Set(lineKeys))
+    anchorKeyRef.current = lineKeys[lineKeys.length - 1] ?? null
+  }, [lineKeys])
+
+  const clearSelection = useCallback(() => {
+    setSelectedKeys(new Set())
+    anchorKeyRef.current = null
+  }, [])
+
+  const copySelectionOrAll = useCallback(() => {
+    void copySilently(copyText)
+  }, [copyText])
+
+  const onListKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLDivElement>) => {
+      const mod = event.metaKey || event.ctrlKey
+      if (mod && event.key.toLowerCase() === 'a') {
+        event.preventDefault()
+        selectAll()
+        return
+      }
+      if (mod && event.key.toLowerCase() === 'c') {
+        event.preventDefault()
+        copySelectionOrAll()
+        return
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        clearSelection()
+      }
+    },
+    [selectAll, copySelectionOrAll, clearSelection]
+  )
+
+  const openContextMenu = useCallback(
+    (key: string, event: MouseEvent) => {
+      event.preventDefault()
+      event.stopPropagation()
+      if (!selectedKeys.has(key)) {
+        setSelectedKeys(new Set([key]))
+        anchorKeyRef.current = key
+      }
+      setContextMenu({ x: event.clientX, y: event.clientY, lineKey: key })
+    },
+    [selectedKeys]
+  )
+
+  const closeContextMenu = useCallback(() => setContextMenu(null), [])
+
+  const contextCopyLines = useMemo(() => {
+    if (!contextMenu) return []
+    if (selectedKeys.size > 0) return selectedLines
+    const line = lineByKey.get(contextMenu.lineKey)
+    return line ? [line] : []
+  }, [contextMenu, selectedKeys.size, selectedLines, lineByKey])
 
   return (
     <section className="flex h-full min-h-0 flex-col bg-background" aria-label={t('output.title')}>
@@ -111,6 +277,31 @@ export function OutputPanelView() {
         </div>
         <TooltipProvider>
           <div className="flex items-center gap-0.5">
+            {lines.length === 0 ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-6"
+                disabled
+                aria-label={t('output.copyAll')}
+              >
+                <Copy className="size-3.5" aria-hidden />
+              </Button>
+            ) : (
+              <ClickToCopy
+                value={copyText}
+                tooltipLabel={copyTooltip}
+                tooltipCopiedLabel={t('output.copied')}
+                className={cn(
+                  'inline-flex size-6 items-center justify-center rounded-md',
+                  'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                )}
+                aria-label={copyTooltip}
+              >
+                <Copy className="size-3.5" aria-hidden />
+              </ClickToCopy>
+            )}
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -135,7 +326,10 @@ export function OutputPanelView() {
                   size="icon"
                   className="size-6"
                   disabled={selectedChannelIds.length === 0 || lines.length === 0}
-                  onClick={() => outputChannelService.clearSelectedChannels()}
+                  onClick={() => {
+                    clearSelection()
+                    outputChannelService.clearSelectedChannels()
+                  }}
                   aria-label={t('output.clear')}
                 >
                   <Trash2 className="size-3.5" aria-hidden />
@@ -148,29 +342,100 @@ export function OutputPanelView() {
       </div>
       <div
         ref={scrollRef}
-        className="min-h-0 flex-1 overflow-auto bg-background"
+        tabIndex={0}
+        role="listbox"
+        aria-multiselectable
+        aria-label={t('output.title')}
+        className="min-h-0 flex-1 overflow-auto bg-background outline-none focus-visible:ring-1 focus-visible:ring-ring/40 focus-visible:ring-inset"
         aria-live="polite"
         onScroll={(event) => {
           const element = event.currentTarget
           stickToBottomRef.current =
             element.scrollHeight - element.scrollTop - element.clientHeight < 48
         }}
+        onKeyDown={onListKeyDown}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) clearSelection()
+        }}
       >
         {lines.length > 0 ? (
           <div className="pb-px">
-            {lines.map((line, index) => (
-              <OutputLogRow
-                key={`${line.channelId}:${line.id}:${collapseEpoch}`}
-                line={line}
-                isLast={index === lines.length - 1}
-                showChannel={showChannel}
-              />
-            ))}
+            {lines.map((line, index) => {
+              const key = lineKey(line)
+              return (
+                <OutputLogRow
+                  key={`${key}:${collapseEpoch}`}
+                  line={line}
+                  isLast={index === lines.length - 1}
+                  showChannel={showChannel}
+                  selected={selectedKeys.has(key)}
+                  onSelect={(event) => {
+                    selectWithModifiers(key, event)
+                    scrollRef.current?.focus()
+                  }}
+                  onContextMenu={(event) => openContextMenu(key, event)}
+                />
+              )
+            })}
           </div>
         ) : (
           <OutputEmptyState />
         )}
       </div>
+
+      <DropdownMenu
+        open={contextMenu !== null}
+        onOpenChange={(open) => !open && closeContextMenu()}
+      >
+        <DropdownMenuContent
+          style={{
+            position: 'fixed',
+            left: contextMenu?.x ?? 0,
+            top: contextMenu?.y ?? 0,
+          }}
+          className="min-w-44"
+          collisionPadding={12}
+          avoidCollisions
+        >
+          <DropdownMenuItem
+            className="flex items-center gap-2"
+            disabled={contextCopyLines.length === 0}
+            onClick={() => {
+              void copySilently(
+                formatOutputLinesForCopy(contextCopyLines, { includeChannel: showChannel })
+              )
+              closeContextMenu()
+            }}
+          >
+            <Copy className="size-4 shrink-0" aria-hidden />
+            {contextCopyLines.length > 1
+              ? t('output.copySelected', { count: String(contextCopyLines.length) })
+              : t('output.copy')}
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="flex items-center gap-2"
+            disabled={lines.length === 0}
+            onClick={() => {
+              void copySilently(formatOutputLinesForCopy(lines, { includeChannel: showChannel }))
+              closeContextMenu()
+            }}
+          >
+            <Copy className="size-4 shrink-0" aria-hidden />
+            {t('output.copyAll')}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            className="flex items-center gap-2"
+            disabled={lines.length === 0}
+            onClick={() => {
+              selectAll()
+              closeContextMenu()
+            }}
+          >
+            {t('output.selectAll')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </section>
   )
 }
