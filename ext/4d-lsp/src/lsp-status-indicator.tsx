@@ -221,7 +221,7 @@ export function LspStatusIndicator() {
       <PopoverContent
         align="end"
         side="top"
-        className="w-[19.5rem] overflow-hidden rounded-md border-border/70 bg-muted/10 p-0 shadow-xs"
+        className="w-[19.5rem] overflow-hidden rounded-md border-border/70 bg-popover p-0 shadow-xs"
       >
         {/* Favourites-style chrome header */}
         <div className="flex h-7 items-center gap-1.5 border-border/60 border-b bg-muted/25 px-2">

@@ -1,3 +1,4 @@
+import { cn } from '@4d/ui'
 import { Fragment, useRef } from 'react'
 import { ResizableHandle } from '../resizable-handle'
 import { type TerminalLayoutNode, terminalGridTracks } from './terminal-layout'
@@ -58,11 +59,27 @@ function LayoutNodeView({ node }: { node: TerminalLayoutNode }) {
 }
 
 export function TerminalSplitSurface() {
-  const layout = useTerminalStore((s) => s.layout)
-  if (!layout) return null
+  const groups = useTerminalStore((s) => s.groups)
+  const activeGroupId = useTerminalStore((s) => s.activeGroupId)
+  if (groups.length === 0) return null
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-      <LayoutNodeView node={layout} />
+    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      {groups.map((group) => {
+        const isActive = group.id === activeGroupId
+        return (
+          <div
+            key={group.id}
+            inert={!isActive}
+            aria-hidden={!isActive}
+            className={cn(
+              'absolute inset-0 flex flex-col overflow-hidden',
+              isActive ? 'z-10' : 'pointer-events-none invisible z-0'
+            )}
+          >
+            <LayoutNodeView node={group.layout} />
+          </div>
+        )
+      })}
     </div>
   )
 }

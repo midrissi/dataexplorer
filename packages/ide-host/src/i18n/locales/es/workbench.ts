@@ -60,6 +60,7 @@ export const workbench: Record<string, string> = {
   'terminal.kill': 'Cerrar terminal',
   'terminal.toggle': 'Mostrar u ocultar la terminal',
   'terminal.sessionList': 'Sesiones de terminal',
+  'terminal.resizeSessionList': 'Cambiar el tamaño de la lista de sesiones',
   'terminal.groupDefault': 'Predeterminado',
   'terminal.groupDetected': 'Shells detectados',
   'terminal.groupExtensions': 'Extensiones',

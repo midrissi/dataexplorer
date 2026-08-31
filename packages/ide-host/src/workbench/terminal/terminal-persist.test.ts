@@ -177,6 +177,30 @@ describe('terminal snapshot persistence', () => {
       'b',
     ])
   })
+
+  test('round-trips fitted cols/rows for restore', () => {
+    writeTerminalSnapshot(
+      snap({
+        version: 2,
+        sessions: [
+          {
+            id: 'a',
+            name: 'a',
+            title: 'a',
+            cwd: '/tmp',
+            shell: 'zsh',
+            exited: false,
+            scrollback: 'prompt',
+            cols: 160,
+            rows: 32,
+          },
+        ],
+      })
+    )
+    const saved = readTerminalSnapshot()
+    expect(saved?.sessions[0]?.cols).toBe(160)
+    expect(saved?.sessions[0]?.rows).toBe(32)
+  })
 })
 
 describe('horizontalLayoutFromSessionIds', () => {

@@ -2,7 +2,9 @@ import { Button, cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } 
 import { AlertTriangle, SquareSplitHorizontal, TerminalSquare, Trash2 } from 'lucide-react'
 import { useMemo } from 'react'
 import { useIdeTranslation } from '../../i18n/provider'
+import { isTerminalSessionListCompact } from '../../lib/workbench-layout-defaults'
 import { getIdeHostEnvironment } from '../../services/extension-environment'
+import { useWorkbenchStore } from '../workbench-store'
 import { collectLayoutSessionIds, type TerminalGroup } from './terminal-layout'
 import { type TerminalSession, useTerminalStore } from './terminal-store'
 
@@ -70,6 +72,7 @@ function TreeGuide({ index, total }: { index: number; total: number }) {
 function SessionLabel({
   session,
   active,
+  compact,
   treeIndex,
   treeTotal,
   canSplit,
@@ -79,6 +82,7 @@ function SessionLabel({
 }: {
   session: TerminalSession
   active: boolean
+  compact: boolean
   treeIndex?: number
   treeTotal?: number
   canSplit: boolean
@@ -90,31 +94,28 @@ function SessionLabel({
   const shell = shellBase(session.shell)
   const cwd = cwdBase(session.cwd)
   const inTree = treeIndex != null && treeTotal != null && treeTotal > 1
+  const label = `${shell} ${cwd}`
 
-  return (
-    <div
+  const selectButton = (
+    <button
+      type="button"
       className={cn(
-        'group flex w-full items-center gap-0.5 rounded-sm pr-0.5 text-[11px] transition-colors',
-        active
-          ? 'bg-muted text-foreground'
-          : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
-        session.exited && !active && 'opacity-80'
+        'flex min-w-0 flex-1 items-center text-left',
+        compact ? 'justify-center px-0.5 py-1' : 'gap-1 px-1.5 py-1'
       )}
+      aria-current={active ? 'true' : undefined}
+      aria-label={label}
+      onClick={onSelect}
     >
-      <button
-        type="button"
-        className="flex min-w-0 flex-1 items-center gap-1 px-1.5 py-1 text-left"
-        aria-current={active ? 'true' : undefined}
-        onClick={onSelect}
-      >
-        {inTree ? <TreeGuide index={treeIndex} total={treeTotal} /> : null}
-        <TerminalSquare
-          className={cn(
-            'size-3.5 shrink-0',
-            session.exited ? 'text-amber-500' : active ? 'text-foreground' : 'text-muted-foreground'
-          )}
-          aria-hidden
-        />
+      {inTree && !compact ? <TreeGuide index={treeIndex} total={treeTotal} /> : null}
+      <TerminalSquare
+        className={cn(
+          'size-3.5 shrink-0',
+          session.exited ? 'text-amber-500' : active ? 'text-foreground' : 'text-muted-foreground'
+        )}
+        aria-hidden
+      />
+      {compact ? null : (
         <span className="min-w-0 flex-1 truncate">
           <span
             className={cn('font-medium', session.exited && 'text-amber-600 dark:text-amber-400')}
@@ -123,52 +124,86 @@ function SessionLabel({
           </span>{' '}
           <span className="text-muted-foreground">{cwd}</span>
         </span>
-        {session.exited ? (
-          <AlertTriangle
-            className="size-3 shrink-0 text-amber-500 group-focus-within:hidden group-hover:hidden"
-            aria-hidden
-          />
-        ) : null}
-      </button>
-      <div className="flex shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+      )}
+      {!compact && session.exited ? (
+        <AlertTriangle
+          className="size-3 shrink-0 text-amber-500 group-focus-within:hidden group-hover:hidden"
+          aria-hidden
+        />
+      ) : null}
+    </button>
+  )
+
+  return (
+    <div
+      className={cn(
+        'group relative flex w-full items-center rounded-sm text-[11px] transition-colors',
+        compact ? 'justify-center' : 'gap-0.5 pr-0.5',
+        active
+          ? 'bg-muted text-foreground'
+          : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+        session.exited && !active && 'opacity-80'
+      )}
+    >
+      {inTree && compact ? (
+        <span
+          aria-hidden
+          className={cn(
+            'absolute left-0 w-px bg-border',
+            treeIndex === 0 ? 'top-1/2' : 'top-0',
+            treeIndex === (treeTotal ?? 1) - 1 ? 'h-1/2' : 'bottom-0'
+          )}
+        />
+      ) : null}
+      {compact ? (
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="iconXs"
-              className="text-muted-foreground hover:text-foreground"
-              aria-label={t('terminal.split')}
-              disabled={!canSplit}
-              onClick={(event) => {
-                event.stopPropagation()
-                onSplit()
-              }}
-            >
-              <SquareSplitHorizontal aria-hidden />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="left">{t('terminal.split')}</TooltipContent>
+          <TooltipTrigger asChild>{selectButton}</TooltipTrigger>
+          <TooltipContent side="left">{label}</TooltipContent>
         </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="iconXs"
-              className="text-muted-foreground hover:text-destructive"
-              aria-label={t('terminal.kill')}
-              onClick={(event) => {
-                event.stopPropagation()
-                onKill()
-              }}
-            >
-              <Trash2 aria-hidden />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent side="left">{t('terminal.kill')}</TooltipContent>
-        </Tooltip>
-      </div>
+      ) : (
+        selectButton
+      )}
+      {compact ? null : (
+        <div className="flex shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="iconXs"
+                className="text-muted-foreground hover:text-foreground"
+                aria-label={t('terminal.split')}
+                disabled={!canSplit}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  onSplit()
+                }}
+              >
+                <SquareSplitHorizontal aria-hidden />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="left">{t('terminal.split')}</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="iconXs"
+                className="text-muted-foreground hover:text-destructive"
+                aria-label={t('terminal.kill')}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  onKill()
+                }}
+              >
+                <Trash2 aria-hidden />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="left">{t('terminal.kill')}</TooltipContent>
+          </Tooltip>
+        </div>
+      )}
     </div>
   )
 }
@@ -181,6 +216,8 @@ export function TerminalSessionList() {
   const spawnSession = useTerminalStore((s) => s.spawnSession)
   const killSession = useTerminalStore((s) => s.killSession)
   const groups = useTerminalStore((s) => s.groups)
+  const width = useWorkbenchStore((s) => s.terminalSessionListWidth)
+  const compact = isTerminalSessionListCompact(width)
   const canSplit = getIdeHostEnvironment() === 'desktop'
 
   const rows = useMemo(() => buildRows(sessions, groups), [sessions, groups])
@@ -200,11 +237,12 @@ export function TerminalSessionList() {
 
   return (
     <aside
-      className="flex w-[min(12rem,40%)] shrink-0 flex-col overflow-y-auto border-border border-l bg-muted/15 py-1"
+      className="flex shrink-0 flex-col overflow-y-auto overflow-x-hidden bg-muted py-1"
+      style={{ width }}
       aria-label={t('terminal.sessionList')}
     >
       <TooltipProvider>
-        <div className="flex flex-col gap-0.5 px-1">
+        <div className={cn('flex flex-col gap-0.5', compact ? 'px-0.5' : 'px-1')}>
           {rows.map((row, rowIndex) => {
             const groupId = row.kind === 'group' ? row.groupId : row.groupId
             const prev = rowIndex > 0 ? rows[rowIndex - 1] : undefined
@@ -225,6 +263,7 @@ export function TerminalSessionList() {
                   <SessionLabel
                     session={row.session}
                     active={row.session.id === activeSessionId}
+                    compact={compact}
                     canSplit={canSplit}
                     onSelect={() => focusSession(row.session.id)}
                     onSplit={() => splitBeside(row.session.id)}
@@ -246,6 +285,7 @@ export function TerminalSessionList() {
                       key={id}
                       session={session}
                       active={id === activeSessionId}
+                      compact={compact}
                       treeIndex={index}
                       treeTotal={row.sessionIds.length}
                       canSplit={canSplit}

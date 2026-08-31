@@ -61,6 +61,7 @@ export const workbench: Record<string, string> = {
   'terminal.kill': 'Terminal beenden',
   'terminal.toggle': 'Terminal ein-/ausblenden',
   'terminal.sessionList': 'Terminalsitzungen',
+  'terminal.resizeSessionList': 'Terminalsitzungsliste skalieren',
   'terminal.groupDefault': 'Standard',
   'terminal.groupDetected': 'Erkannte Shells',
   'terminal.groupExtensions': 'Erweiterungen',

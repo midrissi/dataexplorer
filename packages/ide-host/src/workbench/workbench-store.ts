@@ -111,6 +111,7 @@ export interface WorkbenchState {
   sidebarWidth: number
   panelHeight: number
   settingsNavWidth: number
+  terminalSessionListWidth: number
   settingsSections: Map<string, ComponentType<SettingsSectionProps>>
   activeSettingsSection: string | null
   editorViewStates: Record<string, unknown>
@@ -238,9 +239,11 @@ export interface WorkbenchActions {
   adjustSidebarWidth: (delta: number) => void
   adjustPanelHeight: (delta: number) => void
   adjustSettingsNavWidth: (delta: number) => void
+  adjustTerminalSessionListWidth: (delta: number) => void
   resetSidebarWidth: () => void
   resetPanelHeight: () => void
   resetSettingsNavWidth: () => void
+  resetTerminalSessionListWidth: () => void
   registerSettingsSection: (id: string, component: ComponentType<SettingsSectionProps>) => void
   unregisterSettingsSection: (id: string) => void
   setActiveSettingsSection: (id: string | null) => void
@@ -277,12 +280,16 @@ const initialLayout =
   typeof window !== 'undefined' ? loadWorkbenchLayout() : DEFAULT_WORKBENCH_LAYOUT
 
 function persistLayout(
-  state: Pick<WorkbenchState, 'sidebarWidth' | 'panelHeight' | 'settingsNavWidth'>
+  state: Pick<
+    WorkbenchState,
+    'sidebarWidth' | 'panelHeight' | 'settingsNavWidth' | 'terminalSessionListWidth'
+  >
 ) {
   saveWorkbenchLayout({
     sidebarWidth: state.sidebarWidth,
     panelHeight: state.panelHeight,
     settingsNavWidth: state.settingsNavWidth,
+    terminalSessionListWidth: state.terminalSessionListWidth,
   })
 }
 
@@ -352,6 +359,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
   sidebarWidth: initialLayout.sidebarWidth,
   panelHeight: initialLayout.panelHeight,
   settingsNavWidth: initialLayout.settingsNavWidth,
+  terminalSessionListWidth: initialLayout.terminalSessionListWidth,
   settingsSections: new Map(),
   activeSettingsSection: null,
   editorViewStates: {},
@@ -1200,6 +1208,14 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     persistLayout({ ...get(), settingsNavWidth })
   },
 
+  adjustTerminalSessionListWidth: (delta) => {
+    const { min, max } = WORKBENCH_LAYOUT_LIMITS.terminalSessionListWidth
+    // Handle sits to the left of the list: dragging right shrinks it.
+    const terminalSessionListWidth = clamp(get().terminalSessionListWidth - delta, min, max)
+    set({ terminalSessionListWidth })
+    persistLayout({ ...get(), terminalSessionListWidth })
+  },
+
   resetSidebarWidth: () => {
     const sidebarWidth = DEFAULT_WORKBENCH_LAYOUT.sidebarWidth
     set({ sidebarWidth })
@@ -1216,6 +1232,12 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     const settingsNavWidth = DEFAULT_WORKBENCH_LAYOUT.settingsNavWidth
     set({ settingsNavWidth })
     persistLayout({ ...get(), settingsNavWidth })
+  },
+
+  resetTerminalSessionListWidth: () => {
+    const terminalSessionListWidth = DEFAULT_WORKBENCH_LAYOUT.terminalSessionListWidth
+    set({ terminalSessionListWidth })
+    persistLayout({ ...get(), terminalSessionListWidth })
   },
 
   registerSettingsSection: (id, component) => {

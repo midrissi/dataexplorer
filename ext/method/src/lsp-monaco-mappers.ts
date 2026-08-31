@@ -100,13 +100,23 @@ function mapHoverMarkdown(value: string): {
 }
 
 export function uriToPath(uri: string): string {
-  if (!uri.startsWith('file://')) return uri
-  const raw = uri.slice('file://'.length)
-  try {
-    return decodeURIComponent(raw)
-  } catch {
-    return raw
+  let path = uri
+  if (path.startsWith('file://')) {
+    path = path.slice('file://'.length)
+    try {
+      path = decodeURIComponent(path)
+    } catch {
+      /* keep raw */
+    }
   }
+  const hash = path.indexOf('#')
+  if (hash >= 0) path = path.slice(0, hash)
+  return path
+}
+
+/** True when an LSP/Monaco URI refers to the same file as the editor model path. */
+export function isSameDefinitionFile(targetUri: string, modelPath: string): boolean {
+  return uriToPath(targetUri) === uriToPath(modelPath)
 }
 
 export function mapLspRange(range: LspRange): Monaco.IRange {

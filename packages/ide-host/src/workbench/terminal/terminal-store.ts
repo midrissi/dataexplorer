@@ -37,6 +37,7 @@ import {
 } from './terminal-persist'
 import {
   acquireTerminalXtermHost,
+  getTerminalHostSize,
   isScrollbackSealed,
   sealRestoredScrollback,
   serializeTerminalSession,
@@ -57,6 +58,9 @@ export interface TerminalSession {
   exited: boolean
   /** Accumulated PTY output for reload / remount. */
   scrollback: string
+  /** Last fitted size; restored so unsplit groups are not spawned at 80×24. */
+  cols?: number
+  rows?: number
 }
 
 interface SpawnOpts {
@@ -196,11 +200,17 @@ function resolveIdeTheme(): string {
   return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
 }
 
+function sessionPtySize(sessionId: string): { cols?: number; rows?: number } {
+  const session = useTerminalStore.getState().sessions.get(sessionId)
+  return { cols: session?.cols, rows: session?.rows }
+}
+
 /** Subscribe xterm host first so the PTY hub buffer lands in the gate, not the store. */
 async function primeSessionHost(sessionId: string): Promise<void> {
   const bridge = bridgeRef ?? useTerminalStore.getState().bridge
   const subscribe = bridge?.ptySubscribeData
   if (!subscribe) return
+  const size = sessionPtySize(sessionId)
   await acquireTerminalXtermHost(sessionId, resolveIdeTheme(), {
     onData: (data) => {
       void useTerminalStore.getState().write(sessionId, data)
@@ -209,6 +219,8 @@ async function primeSessionHost(sessionId: string): Promise<void> {
     onGateOpened: (flushed) => {
       if (flushed) appendScrollback(sessionId, flushed)
     },
+    cols: size.cols,
+    rows: size.rows,
   })
 }
 
@@ -448,6 +460,8 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
       exited: false,
       exitCode: null,
       scrollback: '',
+      cols: opts.cols ?? 80,
+      rows: opts.rows ?? 24,
     }
 
     const sessions = new Map(get().sessions)
@@ -550,6 +564,12 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
   },
 
   resize: async (sessionId, cols, rows) => {
+    const sessions = new Map(get().sessions)
+    const existing = sessions.get(sessionId)
+    if (existing && (existing.cols !== cols || existing.rows !== rows)) {
+      sessions.set(sessionId, { ...existing, cols, rows })
+      set({ sessions })
+    }
     await getBridge().ptyResize?.(sessionId, cols, rows)
   },
 
@@ -671,10 +691,21 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
     let changed = false
     for (const [id, session] of sessions) {
       const serialized = serializeTerminalSession(id)
-      if (serialized == null) continue
-      const next = trimScrollback(serialized)
-      if (next !== session.scrollback) {
-        sessions.set(id, { ...session, scrollback: next })
+      const size = getTerminalHostSize(id)
+      const nextScrollback = serialized == null ? session.scrollback : trimScrollback(serialized)
+      const nextCols = size?.cols ?? session.cols
+      const nextRows = size?.rows ?? session.rows
+      if (
+        nextScrollback !== session.scrollback ||
+        nextCols !== session.cols ||
+        nextRows !== session.rows
+      ) {
+        sessions.set(id, {
+          ...session,
+          scrollback: nextScrollback,
+          cols: nextCols,
+          rows: nextRows,
+        })
         changed = true
       }
     }
@@ -758,8 +789,8 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
             const result = await spawn({
               cwd,
               shell,
-              cols: 80,
-              rows: 24,
+              cols: snap.cols ?? 80,
+              rows: snap.rows ?? 24,
             })
             idMap.set(snap.id, result.sessionId)
             sessions.set(result.sessionId, {
@@ -772,6 +803,8 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
               exited: false,
               exitCode: null,
               scrollback: snap.scrollback ?? '',
+              cols: snap.cols,
+              rows: snap.rows,
             })
           } catch (error) {
             console.warn('[ide] failed to restore terminal session:', snap.title, error)
@@ -825,6 +858,8 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
           exited: false,
           exitCode: null,
           scrollback: snap?.scrollback ?? '',
+          cols: snap?.cols,
+          rows: snap?.rows,
         })
       }
 
@@ -846,6 +881,8 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
             exited: true,
             exitCode: snap.exitCode ?? -1,
             scrollback: snap.scrollback,
+            cols: snap.cols,
+            rows: snap.rows,
           })
         }
       }

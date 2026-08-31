@@ -15,6 +15,9 @@ export interface TerminalSnapshotSession {
   exited: boolean
   exitCode?: number | null
   scrollback: string
+  /** Last fitted PTY size (restored so a full-width group is not spawned at 80×24). */
+  cols?: number
+  rows?: number
 }
 
 export interface TerminalSnapshot {
@@ -187,6 +190,8 @@ export function snapshotFromStore(state: {
       exited: session.exited,
       exitCode: session.exitCode,
       scrollback: session.scrollback,
+      cols: session.cols,
+      rows: session.rows,
     })),
   }
 }

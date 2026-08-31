@@ -4,6 +4,7 @@ import type * as Monaco from 'monaco-editor'
 import {
   dispatchGotoLocation,
   extractCommandIdsFromMarkdown,
+  isSameDefinitionFile,
   mapCompletionResult,
   mapDefinitionResult,
   mapHoverResult,
@@ -147,7 +148,17 @@ export function registerFourDLspProviders(
         if (!mapped) return null
 
         const locations = Array.isArray(mapped) ? mapped : [mapped]
-        const external = locations.find((location) => uriToPath(location.uri.toString()) !== path)
+        // Split-pane models use `file://path#groupId`. LSP returns `file://path`.
+        // Monaco only jumps if Location.uri matches the current model URI.
+        const sameFile: typeof locations = []
+        let external: (typeof locations)[number] | undefined
+        for (const location of locations) {
+          if (isSameDefinitionFile(location.uri.toString(), path)) {
+            sameFile.push({ uri: model.uri, range: location.range })
+          } else if (!external) {
+            external = location
+          }
+        }
         if (external) {
           const target = external.range
           dispatchGotoLocation(
@@ -157,8 +168,8 @@ export function registerFourDLspProviders(
           )
           return null
         }
-
-        return mapped
+        if (sameFile.length === 0) return null
+        return sameFile.length === 1 ? sameFile[0] : sameFile
       },
     })
   )
