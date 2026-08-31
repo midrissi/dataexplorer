@@ -263,6 +263,7 @@ pub fn pty_spawn(
         session_id,
         pid,
         title,
+        shell: shell.display().to_string(),
     })
 }
 
@@ -272,6 +273,7 @@ pub struct PtySpawnResult {
     pub session_id: String,
     pub pid: Option<u32>,
     pub title: String,
+    pub shell: String,
 }
 
 #[tauri::command]

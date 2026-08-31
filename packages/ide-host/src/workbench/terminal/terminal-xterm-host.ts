@@ -4,31 +4,136 @@ import type { IDisposable, Terminal as XTerm } from '@xterm/xterm'
 export interface TerminalXtermHost {
   term: XTerm
   fit: FitAddon
-  mount: (el: HTMLElement, onResize: (cols: number, rows: number) => void) => void
+  mount: (
+    el: HTMLElement,
+    onResize: (cols: number, rows: number) => void,
+    scrollback?: string
+  ) => void
   unmount: () => void
   dispose: () => void
   focus: () => void
 }
 
 type HostRecord = {
+  sessionId: string
   host: TerminalXtermHost
   term: XTerm
   fit: FitAddon
+  serialize: { serialize: () => string }
   resizeObserver: ResizeObserver | null
   lastCols: number
   lastRows: number
   theme: string
   opened: boolean
   scrollbackApplied: boolean
+  /** After restore, drop clear sequences until the user types. */
+  protectRestored: boolean
+  /** Buffer PTY bytes until scrollback is painted (avoids shell clear wiping history). */
+  gateOpen: boolean
+  pendingPty: string[]
   unsubData: () => void
   dataDisposable: IDisposable
-  initialScrollback: string
   onResize: ((cols: number, rows: number) => void) | null
+  onGateOpened: ((flushed: string) => void) | null
 }
 
 const hosts = new Map<string, HostRecord>()
+/** Restored scrollback frozen until the PTY gate opens (shell init must not append clears). */
+const sealedScrollback = new Map<string, string>()
 /** Holds xterm DOM while React tears down / rebuilds split layout cells. */
 const parking = typeof document !== 'undefined' ? document.createDocumentFragment() : null
+
+/** ESC — cannot use in `/…/` literals (`noControlCharactersInRegex`). */
+const ESC = String.fromCharCode(0x1b)
+
+const LEADING_CLEAR_RES = [
+  new RegExp(`^${ESC}c`),
+  new RegExp(`^${ESC}\\[[?][\\d;]*[lh]`),
+  new RegExp(`^${ESC}\\[[0-3]?J`),
+  new RegExp(`^${ESC}\\[[0-9;]*H`),
+  new RegExp(`^${ESC}\\[[0-9;]*K`),
+  /^[\r\n]+/,
+] as const
+
+const TRAILING_CLEAR_RE = new RegExp(`${ESC}c|${ESC}\\[[0-3]?J`, 'g')
+const ALL_CLEAR_RES = [
+  new RegExp(`${ESC}c`, 'g'),
+  new RegExp(`${ESC}\\[[0-3]?J`, 'g'),
+  new RegExp(`${ESC}\\[[0-9;]*H`, 'g'),
+] as const
+
+/** Strip leading clear/home/erase sequences that login shells emit after spawn/resize. */
+export function stripLeadingScreenClears(text: string): string {
+  let s = text
+  for (let i = 0; i < 32; i++) {
+    let next = s
+    for (const re of LEADING_CLEAR_RES) {
+      next = next.replace(re, '')
+    }
+    if (next === s) break
+    s = next
+  }
+  return s
+}
+
+/**
+ * If a prior restore polluted scrollback with a trailing shell clear, keep history
+ * before that clear. Only truncates when the clear sits in the last 2KB and after
+ * substantial content (avoids eating a user `clear` near the start of a short buffer).
+ */
+export function stripTrailingShellInitClears(text: string): string {
+  if (text.length < 80) return text
+  const windowStart = Math.max(0, text.length - 2048)
+  const window = text.slice(windowStart)
+  TRAILING_CLEAR_RE.lastIndex = 0
+  let last = -1
+  let match = TRAILING_CLEAR_RE.exec(window)
+  while (match) {
+    last = match.index
+    match = TRAILING_CLEAR_RE.exec(window)
+  }
+  if (last < 0) return text
+  const abs = windowStart + last
+  if (abs < 80) return text
+  return text.slice(0, abs)
+}
+
+/** Remove screen-clear / home sequences anywhere (used while protecting restored history). */
+export function stripAllScreenClears(text: string): string {
+  let s = text
+  for (const re of ALL_CLEAR_RES) {
+    s = s.replace(re, '')
+  }
+  return s
+}
+
+/** Freeze store scrollback and keep a clean copy for xterm replay. */
+export function sealRestoredScrollback(sessionId: string, text: string): void {
+  sealedScrollback.set(sessionId, text)
+}
+
+export function isScrollbackSealed(sessionId: string): boolean {
+  return sealedScrollback.has(sessionId)
+}
+
+export function takeSealedScrollback(sessionId: string): string | undefined {
+  return sealedScrollback.get(sessionId)
+}
+
+export function isPtyGateOpen(sessionId: string): boolean {
+  return hosts.get(sessionId)?.gateOpen ?? false
+}
+
+/** ANSI snapshot of the visible + scrollback buffer (for durable persist). */
+export function serializeTerminalSession(sessionId: string): string | null {
+  const record = hosts.get(sessionId)
+  if (!record?.opened) return null
+  try {
+    return record.serialize.serialize()
+  } catch {
+    return null
+  }
+}
 
 function readCssVar(name: string, fallback: string): string {
   if (typeof document === 'undefined') return fallback
@@ -58,7 +163,29 @@ function syncSize(record: HostRecord): void {
   if (cols === record.lastCols && rows === record.lastRows) return
   record.lastCols = cols
   record.lastRows = rows
+  // Avoid SIGWINCH redraws that clear the screen while restored history is showing.
+  if (record.protectRestored) return
   record.onResize?.(cols, rows)
+}
+
+function openPtyGate(record: HostRecord): void {
+  if (record.gateOpen) return
+  record.gateOpen = true
+  const raw = record.pendingPty.join('')
+  record.pendingPty = []
+
+  // Restored scrollback already includes the prior prompt. Shell init (~500+ chars)
+  // still contains clears that stripLeading cannot fully remove — discard it.
+  let flushed = ''
+  if (record.scrollbackApplied) {
+    record.protectRestored = true
+  } else {
+    flushed = stripLeadingScreenClears(raw)
+    if (flushed) record.term.write(flushed)
+  }
+
+  sealedScrollback.delete(record.sessionId)
+  record.onGateOpened?.(flushed)
 }
 
 /**
@@ -70,9 +197,9 @@ export async function acquireTerminalXtermHost(
   sessionId: string,
   theme: string,
   options: {
-    initialScrollback: string
     onData: (data: string) => void
     onPtyData: (handler: (data: string) => void) => () => void
+    onGateOpened?: (flushed: string) => void
   }
 ): Promise<TerminalXtermHost> {
   const existing = hosts.get(sessionId)
@@ -81,11 +208,13 @@ export async function acquireTerminalXtermHost(
       applyTheme(existing.term, theme)
       existing.theme = theme
     }
+    if (options.onGateOpened) existing.onGateOpened = options.onGateOpened
     return existing.host
   }
 
   const { Terminal } = await import('@xterm/xterm')
   const { FitAddon } = await import('@xterm/addon-fit')
+  const { SerializeAddon } = await import('@xterm/addon-serialize')
   await import('@xterm/xterm/css/xterm.css')
 
   const term = new Terminal({
@@ -98,54 +227,77 @@ export async function acquireTerminalXtermHost(
   applyTheme(term, theme)
   const fit = new FitAddon()
   term.loadAddon(fit)
-
-  const unsubData = options.onPtyData((data) => {
-    term.write(data)
-  })
-  const dataDisposable = term.onData((data) => {
-    options.onData(data)
-  })
+  const serialize = new SerializeAddon()
+  term.loadAddon(serialize)
 
   const record: HostRecord = {
+    sessionId,
     host: null as unknown as TerminalXtermHost,
     term,
     fit,
+    serialize,
     resizeObserver: null,
     lastCols: 0,
     lastRows: 0,
     theme,
     opened: false,
     scrollbackApplied: false,
-    unsubData,
-    dataDisposable,
-    initialScrollback: options.initialScrollback,
+    protectRestored: false,
+    gateOpen: false,
+    pendingPty: [],
+    unsubData: () => {},
+    dataDisposable: term.onData((data) => {
+      if (record.protectRestored) {
+        record.protectRestored = false
+        syncSize(record)
+      }
+      options.onData(data)
+    }),
     onResize: null,
+    onGateOpened: options.onGateOpened ?? null,
   }
+
+  record.unsubData = options.onPtyData((data) => {
+    if (!record.gateOpen) {
+      record.pendingPty.push(data)
+      return
+    }
+    if (record.protectRestored) {
+      const cleaned = stripAllScreenClears(data)
+      if (cleaned) term.write(cleaned)
+      return
+    }
+    term.write(data)
+  })
 
   const host: TerminalXtermHost = {
     term,
     fit,
-    mount(el, onResize) {
+    mount(el, onResize, scrollback = '') {
       record.onResize = onResize
       record.resizeObserver?.disconnect()
 
       if (!record.opened) {
         term.open(el)
         record.opened = true
-        if (!record.scrollbackApplied && record.initialScrollback) {
-          term.write(record.initialScrollback)
-          record.scrollbackApplied = true
-        }
-      } else if (term.element) {
-        if (term.element.parentElement !== el) {
-          el.appendChild(term.element)
-        }
+      } else if (term.element && term.element.parentElement !== el) {
+        el.appendChild(term.element)
       }
 
-      // Defer fit until after layout paints — avoids oversized row counts mid-split.
+      if (!record.scrollbackApplied && scrollback) {
+        const cleaned = stripTrailingShellInitClears(scrollback)
+        term.write(cleaned)
+        record.scrollbackApplied = true
+        record.protectRestored = true
+      }
+
+      // Fit while protected (no PTY SIGWINCH); then open gate and discard shell init.
       requestAnimationFrame(() => {
         syncSize(record)
-        requestAnimationFrame(() => syncSize(record))
+        requestAnimationFrame(() => {
+          syncSize(record)
+          openPtyGate(record)
+        })
       })
 
       record.resizeObserver = new ResizeObserver(() => {
@@ -167,6 +319,7 @@ export async function acquireTerminalXtermHost(
       record.unsubData()
       record.dataDisposable.dispose()
       term.dispose()
+      sealedScrollback.delete(sessionId)
       hosts.delete(sessionId)
     },
     focus() {

@@ -28,8 +28,15 @@ import {
   readTerminalSnapshot,
   remapSnapshotLayout,
   snapshotFromStore,
+  trimScrollback,
   writeTerminalSnapshot,
 } from './terminal-persist'
+import {
+  acquireTerminalXtermHost,
+  isScrollbackSealed,
+  sealRestoredScrollback,
+  serializeTerminalSession,
+} from './terminal-xterm-host'
 
 export const TERMINAL_PANEL_ID = 'workbench.terminal'
 export const TERMINAL_SHELL_SETTING = 'terminal.integrated.shell'
@@ -82,6 +89,22 @@ function shellLabel(shell: string): string {
   return basename(shell.replace(/\.exe$/i, ''))
 }
 
+/**
+ * Snapshots briefly stored the pane title as `shell` (e.g. "zsh - base").
+ * Only pass spawnable paths / program names to the PTY backend.
+ */
+function spawnableShell(shell: string | undefined | null): string | undefined {
+  const s = shell?.trim()
+  if (!s) return undefined
+  // Absolute / drive paths are fine.
+  if (s.startsWith('/') || /^[A-Za-z]:[\\/]/.test(s)) return s
+  // Title mistake: "zsh - folder"
+  if (s.includes(' - ')) return undefined
+  // Bare program name without spaces (zsh, bash, pwsh.exe)
+  if (!/\s/.test(s)) return s
+  return undefined
+}
+
 function makeTitle(shell: string, cwd: string, name?: string): string {
   if (name?.trim()) return name.trim()
   return `${shellLabel(shell)} - ${basename(cwd)}`
@@ -95,6 +118,7 @@ let restoreAfterReloadTask: Promise<void> | null = null
 export function setTerminalBridge(bridge: NativeBridge | null): void {
   bridgeRef = bridge
   useTerminalStore.setState({ bridge })
+  ensureUnloadFlush()
 }
 
 /** Flush durable snapshot before the webview unloads (quit or reload). */
@@ -132,6 +156,10 @@ function resolveProjectCwd(kind: 'project' | 'sources' = 'project'): string {
 }
 
 function appendScrollback(sessionId: string, chunk: string): void {
+  // While restored scrollback is sealed, shell init must not append clears into the store.
+  if (isScrollbackSealed(sessionId)) {
+    return
+  }
   const sessions = new Map(useTerminalStore.getState().sessions)
   const existing = sessions.get(sessionId)
   if (!existing) return
@@ -140,6 +168,27 @@ function appendScrollback(sessionId: string, chunk: string): void {
     scrollback: appendScrollbackText(existing.scrollback, chunk),
   })
   useTerminalStore.setState({ sessions })
+}
+
+function resolveIdeTheme(): string {
+  if (typeof document === 'undefined') return 'dark'
+  return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+}
+
+/** Subscribe xterm host first so the PTY hub buffer lands in the gate, not the store. */
+async function primeSessionHost(sessionId: string): Promise<void> {
+  const bridge = bridgeRef ?? useTerminalStore.getState().bridge
+  const subscribe = bridge?.ptySubscribeData
+  if (!subscribe) return
+  await acquireTerminalXtermHost(sessionId, resolveIdeTheme(), {
+    onData: (data) => {
+      void useTerminalStore.getState().write(sessionId, data)
+    },
+    onPtyData: (handler) => subscribe(sessionId, handler),
+    onGateOpened: (flushed) => {
+      if (flushed) appendScrollback(sessionId, flushed)
+    },
+  })
 }
 
 function detachSessionListeners(sessionId: string): void {
@@ -306,9 +355,14 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
     const session: TerminalSession = {
       id: result.sessionId,
       name: opts.name?.trim() || result.title,
-      title: makeTitle(shell || result.title.split(' - ')[0] || 'shell', cwd, opts.name),
+      title: makeTitle(
+        result.shell || shell || result.title.split(' - ')[0] || 'shell',
+        cwd,
+        opts.name
+      ),
       cwd,
-      shell: shell || shellLabel(result.title),
+      // Prefer backend-resolved path so cold-start restore can respawn.
+      shell: result.shell || shell || shellLabel(result.title),
       pid: result.pid,
       exited: false,
       exitCode: null,
@@ -340,6 +394,7 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
     attachSessionListeners(session.id)
     useWorkbenchStore.getState().setActivePanel(TERMINAL_PANEL_ID)
     emitOpen(session.id)
+    get().flushSnapshot()
     return session.id
   },
 
@@ -381,6 +436,12 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
         : get().activeSessionId
 
     set({ sessions, layout, activeSessionId })
+    if (sessions.size === 0) {
+      // User closed every session — do not resurrect them on next launch.
+      clearTerminalSnapshot()
+    } else {
+      get().flushSnapshot()
+    }
   },
 
   killActiveSession: async () => {
@@ -508,8 +569,23 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
   flushSnapshot: () => {
     const state = get()
     // Skip empty flushes so Strict Mode dispose cannot erase a pending reload snapshot.
+    // Intentional "close all" goes through clearTerminalSnapshot in killSession/killAll.
     if (state.sessions.size === 0) return
-    writeTerminalSnapshot(snapshotFromStore(state))
+
+    // Prefer xterm's serialized buffer (what the user actually sees) over raw PTY appends.
+    const sessions = new Map(state.sessions)
+    let changed = false
+    for (const [id, session] of sessions) {
+      const serialized = serializeTerminalSession(id)
+      if (serialized == null) continue
+      const next = trimScrollback(serialized)
+      if (next !== session.scrollback) {
+        sessions.set(id, { ...session, scrollback: next })
+        changed = true
+      }
+    }
+    if (changed) set({ sessions })
+    writeTerminalSnapshot(snapshotFromStore(get()))
   },
 
   restoreAfterReload: async () => {
@@ -577,10 +653,11 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
           if (snap.exited) continue
           const cwd = snap.cwd?.trim()
           if (!cwd) continue
+          const shell = spawnableShell(snap.shell)
           try {
             const result = await spawn({
               cwd,
-              shell: snap.shell?.trim() || undefined,
+              shell,
               cols: 80,
               rows: 24,
             })
@@ -590,7 +667,7 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
               name: snap.name,
               title: snap.title,
               cwd,
-              shell: snap.shell || shellLabel(result.title),
+              shell: result.shell || shell || snap.shell || shellLabel(result.title),
               pid: result.pid,
               exited: false,
               exitCode: null,
@@ -616,9 +693,7 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
         }
 
         const preferred =
-          snapshot.activeSessionId != null
-            ? (idMap.get(snapshot.activeSessionId) ?? null)
-            : null
+          snapshot.activeSessionId != null ? (idMap.get(snapshot.activeSessionId) ?? null) : null
         const activeSessionId =
           preferred && sessions.has(preferred)
             ? preferred
@@ -627,7 +702,14 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
               : ([...sessions.keys()][0] ?? null)
 
         set({ sessions, layout, activeSessionId })
-        for (const id of sessions.keys()) attachSessionListeners(id)
+        // Seal + prime hosts before store listeners so shell clears buffer in the gate.
+        await Promise.all(
+          [...sessions.entries()].map(async ([id, session]) => {
+            if (session.scrollback) sealRestoredScrollback(id, session.scrollback)
+            await primeSessionHost(id)
+            attachSessionListeners(id)
+          })
+        )
         writeTerminalSnapshot(snapshotFromStore(get()))
         useWorkbenchStore.getState().setActivePanel(TERMINAL_PANEL_ID)
         for (const id of sessions.keys()) emitOpen(id)
@@ -700,7 +782,14 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
             : ([...sessions.keys()][0] ?? null)
 
       set({ sessions, layout, activeSessionId })
-      for (const id of liveIds) attachSessionListeners(id)
+      await Promise.all(
+        [...liveIds].map(async (id) => {
+          const sb = sessions.get(id)?.scrollback
+          if (sb) sealRestoredScrollback(id, sb)
+          await primeSessionHost(id)
+          attachSessionListeners(id)
+        })
+      )
       if (sessions.size > 0) {
         writeTerminalSnapshot(snapshotFromStore(get()))
         useWorkbenchStore.getState().setActivePanel(TERMINAL_PANEL_ID)
