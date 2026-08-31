@@ -1,0 +1,35 @@
+packages/ide-host/src/services/configuration-builtins.ts
+  s_82745d46527ec0::t_dc0faab38de33e 70-76
+packages/ide-host/src/services/sync-settings-json-documents.ts
+  s_82745d46527ec0::t_9247c4fbe42e25 1-58
+packages/ide-host/src/services/sync-settings-json-documents.test.ts
+  s_82745d46527ec0::t_1b3fdd6ab81fdc 1-108
+apps/ide/src/App.tsx
+  s_82745d46527ec0::t_06da0a383ef10c 420-424
+  s_82745d46527ec0::t_3aa25a7eeee56c 419
+packages/ide-host/src/services/create-extension-context.ts
+  s_82745d46527ec0::t_bd3fe076dbb0a9 93-96,106-109
+  s_82745d46527ec0::t_3163c543489462 181-184
+  s_82745d46527ec0::t_860c17c54eca37 26
+packages/ide-host/src/services/create-ide-services.ts
+  s_82745d46527ec0::t_be01ec1cd6124e 121,123-140
+  s_82745d46527ec0::t_41f4e9ef600555 19-22
+packages/ide-host/src/services/configuration-builtins.test.ts
+  s_82745d46527ec0::t_1ed6d0cd0eb24c 1-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "a8d951ae0d0d98ee819360dde11c7d6db829ffa7",
+  "prompts": {},
+  "sessions": {
+    "s_82745d46527ec0": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "84bb28a5-b29b-45d7-b112-7eeef1668479",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
