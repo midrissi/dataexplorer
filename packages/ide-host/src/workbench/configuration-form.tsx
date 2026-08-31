@@ -6,6 +6,7 @@ import {
   cn,
   Input,
   pairsFromAssociationLines,
+  PasswordInput,
   Select,
   SelectContent,
   SelectItem,
@@ -172,14 +173,21 @@ function ConfigurationField({
   const configKeyName = `config.${label}`
   const title = extensionHasMessage(extensionId, configKeyName)
     ? translateExtensionMessage(extensionId, configKeyName)
-    : translateOr(`settings.field.${configKey}`, humanized)
-  const description = schema.description
+    : schema.description && extensionHasMessage(extensionId, schema.description)
+      ? translateExtensionMessage(extensionId, schema.description)
+      : translateOr(`settings.field.${configKey}`, humanized)
+  const rawDescription = schema.description
     ? resolveContributionLabel(
         extensionId,
         schema.description,
         `settings.field.${configKey}.description`
       )
     : undefined
+  // Avoid repeating the same label under the title (common when description is a short i18n key).
+  const description =
+    rawDescription && rawDescription.trim().toLocaleLowerCase() !== title.trim().toLocaleLowerCase()
+      ? rawDescription
+      : undefined
 
   const headerProps = {
     fieldId,
@@ -282,6 +290,24 @@ function ConfigurationField({
             ))}
           </SelectContent>
         </Select>
+      </div>
+    )
+  } else if (
+    schema.type === 'string' &&
+    (schema.secret === true || /(api[_-]?key|password|secret|token|credential)/i.test(label))
+  ) {
+    control = (
+      <div className="space-y-1.5">
+        <FieldHeader {...headerProps} />
+        <PasswordInput
+          id={fieldId}
+          className={cn('max-w-md', inherited && 'opacity-80')}
+          value={String(value ?? schema.default ?? '')}
+          autoComplete="off"
+          showPasswordLabel={t('extensions.showSecret')}
+          hidePasswordLabel={t('extensions.hideSecret')}
+          onChange={(event) => onChange(event.target.value)}
+        />
       </div>
     )
   } else {

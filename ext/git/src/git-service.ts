@@ -292,6 +292,11 @@ export class GitService {
     await this.refresh()
   }
 
+  /** Staged diff for commit-message providers (`git diff --cached`). */
+  async getStagedDiff(): Promise<string> {
+    return gitText(this.runner, ['diff', '--cached', '--no-color'], { allowFailure: true })
+  }
+
   async listBranches(): Promise<GitBranchInfo[]> {
     const text = await gitText(this.runner, ['branch', '-vv', '-a'], { allowFailure: true })
     return parseBranchList(text)

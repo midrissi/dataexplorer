@@ -67,4 +67,18 @@ describe('extension i18n', () => {
       })
     ).toBe('# File FR')
   })
+
+  test('resolves from an inline catalog before install registration', () => {
+    setIdeLocale('en')
+    expect(
+      resolveExtensionText('user.cline', 'meta.displayName', undefined, 'en', {
+        en: { 'meta.displayName': 'Cline', 'settings.apiKey': 'API key' },
+      })
+    ).toBe('Cline')
+    expect(
+      translateExtensionMessage('user.cline', 'settings.apiKey', undefined, 'en', {
+        en: { 'settings.apiKey': 'API key' },
+      })
+    ).toBe('API key')
+  })
 })

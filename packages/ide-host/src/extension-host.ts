@@ -25,13 +25,17 @@ import {
   loadUserExtensions,
   REQUIRED_EXTENSION_IDS,
 } from './services/extension-state-store'
+import { resolveExtensionInstallPath } from './services/extension-install-path'
 import { fileIconRegistry } from './services/file-icon-registry'
 import type { NativeBridge } from './services/native-bridge'
 import {
   refreshUnpackedExtensionsFromDisk,
   startUnpackedExtensionWatcher,
 } from './services/unpacked-extension-watcher'
-import { loadUserExtensionMain } from './services/user-extension-runtime'
+import {
+  loadUserExtensionMain,
+  preloadUserExtensionPeers,
+} from './services/user-extension-runtime'
 import { registerWorkbenchDocumentCommands } from './services/workbench-document-commands'
 import { startProjectSessionPersistence } from './services/workbench-session-store'
 import {
@@ -237,12 +241,15 @@ export class ExtensionHost {
     }
 
     const activateLoaded = async (loaded: LoadedExtension) => {
+      const extensionPath =
+        resolveExtensionInstallPath(loaded.manifest.id, getUnpackedFolderPath) ?? ''
       const ctx = createExtensionContext(
         services,
         this.bridge,
         loaded.manifest,
         useWorkbenchStore,
-        lspRegistry
+        lspRegistry,
+        extensionPath
       )
       try {
         await loaded.activate(ctx)
@@ -269,6 +276,15 @@ export class ExtensionHost {
         this.disposables.add(sub)
       }
       this.disposables.add(toDisposable(() => loaded.deactivate?.()))
+    }
+
+    const hasUserPkgs = sorted.order.some((node) => node.kind !== 'code' && node.userPkg)
+    if (hasUserPkgs) {
+      try {
+        await preloadUserExtensionPeers()
+      } catch (error) {
+        console.error('[extensions] failed to preload peer modules:', error)
+      }
     }
 
     for (const node of sorted.order) {

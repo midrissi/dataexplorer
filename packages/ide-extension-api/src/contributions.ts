@@ -48,6 +48,11 @@ export interface ExtensionManifest {
    */
   files?: Record<string, string>
   /**
+   * Base64-encoded binary assets (e.g. contributed executables).
+   * Extracted to the install root on `.4de` install; not used for unpacked folders.
+   */
+  binaries?: Record<string, string>
+  /**
    * Path within `files` to a CommonJS entry that exports `activate` / `deactivate`.
    * Peer deps (`react`, `@4d/ide-extension-api`, `@4d/ide-host`, `@4d/ui`, `lucide-react`) are provided by the host.
    */
@@ -111,6 +116,40 @@ export interface ExtensionContributes {
    * Runtime control: `ctx.terminal` (create / sendText / show / dispose).
    */
   terminal?: TerminalContribution
+  /**
+   * Native helpers shipped with the extension (relative to the install root).
+   * Host resolves them via `ctx.extensionPath` and may spawn them with `ctx.process`.
+   */
+  executables?: ExecutableContribution[]
+  /**
+   * SCM integrations (e.g. commit-message generators for the git panel).
+   * Runtime: `ctx.scm.registerCommitMessageProvider`.
+   */
+  scm?: ScmContribution
+}
+
+/** Declares a binary or script relative to the extension install root. */
+export interface ExecutableContribution {
+  /** Stable id (e.g. `user.cline.sidecar`). */
+  id: string
+  /** Package-relative path (`dist/sidecar` or `dist/sidecar.exe`). */
+  path: string
+  /** Display name (or message key) shown in the install review dialog. */
+  title?: string
+}
+
+/** Declares SCM providers contributed by this extension. */
+export interface ScmContribution {
+  /** Commit-message generators shown in the git commit box when registered. */
+  commitMessage?: ScmCommitMessageContribution[]
+}
+
+export interface ScmCommitMessageContribution {
+  id: string
+  /** Button / picker label (or message key). */
+  title: string
+  /** Higher wins when multiple providers are registered. @default 0 */
+  priority?: number
 }
 
 /** Declares shell profiles for the integrated terminal. */

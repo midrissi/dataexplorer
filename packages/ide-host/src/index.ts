@@ -127,6 +127,13 @@ export {
   unregisterExtensionMessages,
 } from './services/extension-i18n'
 export {
+  clearPackedExtensionRoot,
+  getPackedExtensionRoot,
+  resolveExtensionInstallPath,
+  setPackedExtensionRoot,
+} from './services/extension-install-path'
+export { scmCommitMessageRegistry } from './services/scm-commit-message-registry'
+export {
   clearUnpackedExtension,
   getUnpackedFolderPath,
   installUserExtension,

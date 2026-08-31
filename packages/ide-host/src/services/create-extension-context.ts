@@ -20,9 +20,11 @@ import {
   unregisterExtensionMessages,
 } from './extension-i18n'
 import { fileDecorationRegistry } from './file-decoration-registry'
+import { joinExtensionPath } from './extension-install-path'
 import type { LspRegistry } from './lsp-registry'
 import type { NativeBridge } from './native-bridge'
 import { outputChannelService } from './output-channel-service'
+import { scmCommitMessageRegistry } from './scm-commit-message-registry'
 import { reloadCleanSettingsJsonDocument } from './sync-settings-json-documents'
 
 export function createExtensionContext(
@@ -30,13 +32,33 @@ export function createExtensionContext(
   bridge: NativeBridge,
   manifest: ExtensionManifest,
   store: WorkbenchStore,
-  lspRegistry: LspRegistry
+  lspRegistry: LspRegistry,
+  extensionPath = ''
 ): ExtensionContext {
   const { projectManager, documentManager, workspace } = services
 
   if (manifest.messages) {
     registerExtensionMessages(manifest.id, manifest.messages)
   }
+
+  const executableById = new Map(
+    (manifest.contributes.executables ?? []).map((entry) => [entry.id, entry.path] as const)
+  )
+
+  const resolveProgram = (program: string): string => {
+    const byId = executableById.get(program)
+    if (byId) {
+      if (!extensionPath) throw new Error(`Extension install path unknown for ${manifest.id}`)
+      return joinExtensionPath(extensionPath, byId)
+    }
+    if (program.includes('/') || program.includes('\\')) {
+      if (program.startsWith('/') || /^[A-Za-z]:[\\/]/.test(program)) return program
+      if (!extensionPath) throw new Error(`Extension install path unknown for ${manifest.id}`)
+      return joinExtensionPath(extensionPath, program)
+    }
+    return program
+  }
+
   const emitDocumentChange = (event: DocumentChangeEvent) => {
     store.getState().onDocumentChange(event)
   }
@@ -59,6 +81,7 @@ export function createExtensionContext(
 
   const ctx: ExtensionContext = {
     subscriptions,
+    extensionPath,
     workspace,
     window: {
       showInformationMessage: (message) => store.getState().setToast({ type: 'info', message }),
@@ -154,7 +177,67 @@ export function createExtensionContext(
       revealInFileManager: (path) => bridge.revealInFileManager(path),
     },
     process: {
-      run: (options) => bridge.runProcess(options),
+      run: (options) =>
+        bridge.runProcess({
+          ...options,
+          program: resolveProgram(options.program),
+          allowedRoot: extensionPath || undefined,
+        }),
+      spawn: async (options) => {
+        if (!bridge.spawnProcess) {
+          throw new Error('Spawning processes requires desktop 4D Code')
+        }
+        const program = resolveProgram(options.program)
+        const cwd =
+          options.cwd ??
+          projectManager.getInfo()?.rootPath ??
+          extensionPath
+        if (!cwd) throw new Error('No working directory for process spawn')
+        const { sessionId } = await bridge.spawnProcess({
+          program,
+          args: options.args,
+          cwd,
+          allowedRoot: extensionPath || undefined,
+          env: options.env,
+        })
+        const exitListeners = new Set<(event: { exitCode: number }) => void>()
+        const unsubExit = bridge.subscribeProcessExit?.((event) => {
+          if (event.sessionId !== sessionId) return
+          for (const listener of exitListeners) listener({ exitCode: event.exitCode })
+        })
+        return {
+          id: sessionId,
+          kill: async () => {
+            unsubExit?.()
+            await bridge.killProcess?.(sessionId)
+          },
+          onExit: (listener) => {
+            exitListeners.add(listener)
+            return toDisposable(() => exitListeners.delete(listener))
+          },
+        }
+      },
+      resolveExecutable: (id) => {
+        const rel = executableById.get(id)
+        if (!rel || !extensionPath) return null
+        try {
+          return joinExtensionPath(extensionPath, rel)
+        } catch {
+          return null
+        }
+      },
+    },
+    scm: {
+      registerCommitMessageProvider: (id, provider) => {
+        const contribution = (manifest.contributes.scm?.commitMessage ?? []).find(
+          (entry) => entry.id === id
+        )
+        const title = contribution?.title
+          ? translateExtensionMessage(manifest.id, contribution.title)
+          : id
+        const priority = contribution?.priority ?? 0
+        return scmCommitMessageRegistry.register(manifest.id, id, title, priority, provider)
+      },
     },
     commands: {
       registerCommand: (id, handler) => {

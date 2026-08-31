@@ -1,6 +1,7 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
 import { decodeExtensionPackage, isExtensionManifest } from '@4d/ide-extension-pack'
 import { getExtensionCatalog } from './extension-catalog'
+import { clearPackedExtensionRoot } from './extension-install-path'
 
 const DISABLED_KEY = '4d-ide:disabled-extensions'
 const USER_EXTENSIONS_KEY = '4d-ide:user-extensions'
@@ -80,6 +81,7 @@ export function installUserExtension(pkg: UserExtensionPackage): void {
 export function uninstallUserExtension(id: string): void {
   saveUserExtensions(loadUserExtensions().filter((item) => item.id !== id))
   clearUnpackedExtension(id)
+  clearPackedExtensionRoot(id)
   const disabled = getDisabledExtensionIds()
   if (disabled.delete(id)) {
     try {
@@ -154,6 +156,7 @@ export function normalizeUserExtensionPackage(parsed: ExtensionManifest): UserEx
     icon: typeof parsed.icon === 'string' ? parsed.icon : undefined,
     readme: typeof parsed.readme === 'string' ? parsed.readme : undefined,
     files: isStringRecord(parsed.files) ? parsed.files : undefined,
+    binaries: isStringRecord(parsed.binaries) ? parsed.binaries : undefined,
     contributes: parsed.contributes ?? {},
   }
 }

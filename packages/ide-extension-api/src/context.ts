@@ -77,6 +77,11 @@ export interface TerminalService {
 
 export interface ExtensionContext {
   subscriptions: Disposable[]
+  /**
+   * Absolute install root for this extension (unpacked folder or extracted `.4de` cache).
+   * Empty string when unknown (e.g. some builtins).
+   */
+  extensionPath: string
   workspace: WorkspaceService
   window: WindowService
   commands: CommandsService
@@ -84,6 +89,8 @@ export interface ExtensionContext {
   project: ProjectService
   fs: FileSystemService
   process: ProcessService
+  /** SCM contribution runtime (commit-message providers, …). */
+  scm: ScmService
   lsp: LspService
   debug: DebugService
   configuration: ConfigurationService
@@ -121,7 +128,10 @@ export interface PaletteModeProvider {
 }
 
 export interface ProcessRunOptions {
-  /** Allowlisted program — basename must be `git` (or absolute path to git). */
+  /**
+   * Allowlisted program: `git`, or an absolute path under this extension’s
+   * install root (`ctx.extensionPath` / `contributes.executables`).
+   */
   program: string
   args: string[]
   /** Absolute working directory. */
@@ -136,8 +146,64 @@ export interface ProcessRunResult {
   exitCode: number
 }
 
+export interface ProcessSpawnOptions {
+  /**
+   * Absolute path under `ctx.extensionPath`, or a `contributes.executables` id
+   * (resolved by the host to an absolute path).
+   */
+  program: string
+  args?: string[]
+  /** Absolute working directory. Defaults to the open project root when omitted. */
+  cwd?: string
+  env?: Record<string, string>
+}
+
+export interface ProcessHandle {
+  readonly id: string
+  kill(): Promise<void>
+  onExit: Event<{ exitCode: number }>
+}
+
 export interface ProcessService {
   run(options: ProcessRunOptions): Promise<ProcessRunResult>
+  /**
+   * Start a long-running allowlisted process (extension executable).
+   * Desktop only. Dispose / `kill` on deactivate.
+   */
+  spawn(options: ProcessSpawnOptions): Promise<ProcessHandle>
+  /** Resolve a `contributes.executables` id to an absolute path (or null). */
+  resolveExecutable(id: string): string | null
+}
+
+/** Context passed to SCM commit-message providers. */
+export interface ScmCommitMessageContext {
+  staged: Array<{ path: string; status: string }>
+  /** `git diff --cached` (or empty). */
+  stagedDiff: string
+  currentMessage: string
+}
+
+export interface ScmCommitMessageProvider {
+  provideCommitMessage(
+    context: ScmCommitMessageContext,
+    signal?: AbortSignal
+  ): Promise<string | undefined>
+}
+
+export interface ScmCommitMessageProviderEntry {
+  id: string
+  extensionId: string
+  title: string
+  priority: number
+  provider: ScmCommitMessageProvider
+}
+
+export interface ScmService {
+  /**
+   * Bind a provider for a `contributes.scm.commitMessage` id.
+   * Git shows Generate when at least one provider is registered.
+   */
+  registerCommitMessageProvider(id: string, provider: ScmCommitMessageProvider): Disposable
 }
 
 export interface ExtensionEnv {

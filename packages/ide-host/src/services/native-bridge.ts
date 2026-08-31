@@ -38,6 +38,8 @@ export interface NativeBridge {
     options?: { maxBytes?: number }
   ): Promise<{ bytes: Uint8Array; totalSize: number }>
   writeTextFile(path: string, content: string): Promise<void>
+  /** Write raw bytes (extension binary extract). Optional when unsupported. */
+  writeFileBytes?(path: string, data: Uint8Array): Promise<void>
   /** Local file → WebView URL (`convertFileSrc`). Null when not supported. */
   getFileUrl(path: string): Promise<string | null>
   /** Open http(s)/mailto URL in the system default browser. */
@@ -72,7 +74,20 @@ export interface NativeBridge {
     args: string[]
     cwd: string
     timeoutMs?: number
+    /** Absolute extension install root — required for non-git absolute programs. */
+    allowedRoot?: string
   }): Promise<{ stdout: string; stderr: string; exitCode: number }>
+  /** Desktop: spawn a long-running allowlisted process. */
+  spawnProcess?(options: {
+    program: string
+    args?: string[]
+    cwd: string
+    allowedRoot?: string
+    env?: Record<string, string>
+  }): Promise<{ sessionId: string }>
+  killProcess?(sessionId: string): Promise<void>
+  killAllProcesses?(): Promise<void>
+  subscribeProcessExit?(handler: (event: { sessionId: string; exitCode: number }) => void): () => void
   /** Desktop: spawn an interactive PTY shell. */
   ptySpawn?(options: {
     cwd: string

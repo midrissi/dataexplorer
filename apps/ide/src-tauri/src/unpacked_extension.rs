@@ -24,6 +24,11 @@ pub fn load_unpacked_extension_json(folder: &Path) -> Result<String, String> {
     let mut manifest = load_manifest_object(folder)?;
     inject_main_from_disk(folder, &mut manifest)?;
     inject_readme(folder, &mut manifest);
+    // Executables live on disk under the unpacked folder — never ship base64
+    // blobs through the install JSON / localStorage path.
+    if let Some(obj) = manifest.as_object_mut() {
+        obj.remove("binaries");
+    }
 
     // Normalize id for user packages (host also does this; keep JSON self-consistent).
     if let Some(id) = manifest.get("id").and_then(|v| v.as_str()) {

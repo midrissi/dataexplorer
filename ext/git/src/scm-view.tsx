@@ -1,5 +1,5 @@
 import type { ViewPaneProps } from '@4d/ide-extension-api'
-import { configurationStore, useWorkbenchStore } from '@4d/ide-host'
+import { configurationStore, scmCommitMessageRegistry, useWorkbenchStore } from '@4d/ide-host'
 import { Alert, AlertDescription, Button, ScrollArea, useConfirm } from '@4d/ui'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { reportGitError, tryGetGitService } from './git-runtime'
@@ -67,6 +67,8 @@ function GitScmViewBody({ service }: { service: GitService }) {
   const [status, setStatus] = useState<GitStatusSnapshot>(() => service.getStatus())
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [generating, setGenerating] = useState(false)
+  const [generateError, setGenerateError] = useState<string | null>(null)
   const [branchName, setBranchName] = useState('')
   const [showBranchCreate, setShowBranchCreate] = useState(false)
   const [showAllFiles, setShowAllFiles] = useState(false)
@@ -285,9 +287,48 @@ function GitScmViewBody({ service }: { service: GitService }) {
 
       <ScmCommitBox
         message={message}
-        onMessageChange={setMessage}
+        onMessageChange={(value) => {
+          setGenerateError(null)
+          setMessage(value)
+        }}
         stagedCount={status.staged.length}
         busy={busy}
+        generating={generating}
+        generateError={generateError}
+        onGenerate={(providerId) => {
+          void (async () => {
+            setGenerateError(null)
+            if (status.staged.length === 0) {
+              setGenerateError(t('ui.generateEmpty'))
+              return
+            }
+            const entry = scmCommitMessageRegistry
+              .list()
+              .find((item) => item.id === providerId)
+            if (!entry) {
+              setGenerateError(t('ui.generateError'))
+              return
+            }
+            setGenerating(true)
+            try {
+              const stagedDiff = await service.getStagedDiff()
+              const next = await entry.provider.provideCommitMessage({
+                staged: status.staged.map((change) => ({
+                  path: change.path,
+                  status: change.status,
+                })),
+                stagedDiff,
+                currentMessage: message,
+              })
+              if (next?.trim()) setMessage(next.trim())
+              else setGenerateError(t('ui.generateError'))
+            } catch (error) {
+              setGenerateError(error instanceof Error ? error.message : t('ui.generateError'))
+            } finally {
+              setGenerating(false)
+            }
+          })()
+        }}
         onCommit={() =>
           void run(async () => {
             await service.commit(message.trim())

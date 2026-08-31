@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { buildExtensionRuntime } from './build-runtime'
 import {
   decodeExtensionPackage,
@@ -16,7 +16,7 @@ Usage:
   4dext init [dir] [options]          # interactive scaffold (emojis included ✨)
   4dext pack <dir> [-o <file.4de|template>] [--no-build]
   4dext build <dir>
-  4dext prepare <dir>                 # build + print ExtensionManifest JSON
+  4dext prepare <dir>                 # build + write dist/extension.manifest.json
   4dext inspect <file.4de>
   4dext help
 
@@ -196,7 +196,10 @@ async function main(argv: string[]): Promise<void> {
     const noBuild = rest.includes('--no-build')
     try {
       const extension = await prepareExtensionDir(resolve(dir), { build: !noBuild })
-      process.stdout.write(`${JSON.stringify(extension)}\n`)
+      const sidecar = join(resolve(dir), 'dist/extension.manifest.json')
+      console.log(
+        `✅ Prepared ${extension.id} → ${sidecar} (${extension.binaries ? `${Object.keys(extension.binaries).length} binary asset(s) for pack` : 'no binaries'})`
+      )
     } catch (error) {
       console.error(`❌ ${error instanceof Error ? error.message : String(error)}`)
       process.exitCode = 1
