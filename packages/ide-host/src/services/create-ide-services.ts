@@ -37,6 +37,7 @@ function applyLayoutFromConfiguration(store: WorkbenchStore): void {
     sidebarWidth: layout.sidebarWidth,
     panelHeight: layout.panelHeight,
     settingsNavWidth: layout.settingsNavWidth,
+    terminalSessionListWidth: layout.terminalSessionListWidth,
   })
 }
 

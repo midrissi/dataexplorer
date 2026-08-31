@@ -32,11 +32,14 @@ export function TerminalXtermPane({ sessionId, active, className }: TerminalXter
     const ptySubscribeData = bridge.ptySubscribeData
 
     void (async () => {
+      const session = useTerminalStore.getState().sessions.get(sessionId)
       const host = await acquireTerminalXtermHost(sessionId, theme, {
         onData: (data) => {
           void write(sessionId, data)
         },
         onPtyData: (handler) => ptySubscribeData(sessionId, handler),
+        cols: session?.cols,
+        rows: session?.rows,
       })
       if (cancelled || !containerRef.current) return
       // Prefer sealed restore copy (not polluted by shell-init appends).
@@ -81,7 +84,10 @@ export function TerminalXtermPane({ sessionId, active, className }: TerminalXter
     <section
       aria-label={sessionId}
       tabIndex={-1}
-      className={cn('relative h-full min-h-0 min-w-0 overflow-hidden bg-background', className)}
+      className={cn(
+        'relative h-full min-h-0 min-w-0 flex-1 overflow-hidden bg-background',
+        className
+      )}
       data-terminal-session={sessionId}
       onMouseDown={() => setActiveSession(sessionId)}
     >

@@ -1,5 +1,6 @@
 import type { FitAddon } from '@xterm/addon-fit'
 import type { IDisposable, Terminal as XTerm } from '@xterm/xterm'
+import { containerHasUsableSize, shouldNotifyPtyResize } from './terminal-xterm-size'
 
 export interface TerminalXtermHost {
   term: XTerm
@@ -23,6 +24,9 @@ type HostRecord = {
   resizeObserver: ResizeObserver | null
   lastCols: number
   lastRows: number
+  /** Last size sent to the PTY (may lag `lastCols` while restore is protected). */
+  ptyCols: number
+  ptyRows: number
   theme: string
   opened: boolean
   scrollbackApplied: boolean
@@ -162,12 +166,16 @@ function syncSize(record: HostRecord): void {
   const cols = record.term.cols
   const rows = record.term.rows
   if (cols < 2 || rows < 1) return
-  if (cols === record.lastCols && rows === record.lastRows) return
   const hadSize = record.lastCols > 0 && record.lastRows > 0
   record.lastCols = cols
   record.lastRows = rows
+  if (cols === record.ptyCols && rows === record.ptyRows) return
   // Avoid SIGWINCH redraws that clear the screen while restored history is showing.
-  if (record.protectRestored) return
+  // Do notify while the gate is still closed so COLUMNS matches a full-width pane
+  // (a sibling 2-way split is ~80 cols; default spawn is also 80).
+  if (!shouldNotifyPtyResize(record.protectRestored, record.gateOpen)) return
+  record.ptyCols = cols
+  record.ptyRows = rows
   // Split/remount changes cols while the cursor still sits after the existing prompt.
   // Oh-my-zsh then reprints the prompt on the same line (and Enter can show zsh's `%`).
   if (record.pendingRemountFit && hadSize) {
@@ -209,6 +217,8 @@ export async function acquireTerminalXtermHost(
     onData: (data: string) => void
     onPtyData: (handler: (data: string) => void) => () => void
     onGateOpened?: (flushed: string) => void
+    cols?: number
+    rows?: number
   }
 ): Promise<TerminalXtermHost> {
   const existing = hosts.get(sessionId)
@@ -226,12 +236,16 @@ export async function acquireTerminalXtermHost(
   const { SerializeAddon } = await import('@xterm/addon-serialize')
   await import('@xterm/xterm/css/xterm.css')
 
+  const cols = options.cols && options.cols >= 2 ? options.cols : 80
+  const rows = options.rows && options.rows >= 1 ? options.rows : 24
   const term = new Terminal({
     convertEol: true,
     cursorBlink: true,
     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
     fontSize: 12,
     scrollback: 5000,
+    cols,
+    rows,
   })
   applyTheme(term, theme)
   const fit = new FitAddon()
@@ -246,8 +260,10 @@ export async function acquireTerminalXtermHost(
     fit,
     serialize,
     resizeObserver: null,
-    lastCols: 0,
-    lastRows: 0,
+    lastCols: cols,
+    lastRows: rows,
+    ptyCols: 0,
+    ptyRows: 0,
     theme,
     opened: false,
     scrollbackApplied: false,
@@ -295,10 +311,10 @@ export async function acquireTerminalXtermHost(
         el.appendChild(term.element)
       }
 
-      // Apply restored scrollback at most once. Fresh sessions mount with an empty
-      // string and must still flip scrollbackApplied — otherwise a later remount
-      // (split) re-plays flushSnapshot's serialize() and doubles the prompt.
-      if (!record.scrollbackApplied) {
+      if (wasOpen) record.pendingRemountFit = true
+
+      const applyScrollbackOnce = () => {
+        if (record.scrollbackApplied) return
         if (scrollback) {
           const cleaned = stripTrailingShellInitClears(scrollback)
           term.write(cleaned)
@@ -307,22 +323,39 @@ export async function acquireTerminalXtermHost(
         record.scrollbackApplied = true
       }
 
-      if (wasOpen) record.pendingRemountFit = true
-
-      // Fit while protected (no PTY SIGWINCH); then open gate and discard shell init.
-      // Remount (e.g. after split) clears the current line before SIGWINCH via pendingRemountFit.
-      requestAnimationFrame(() => {
+      const finishMount = () => {
+        if (term.element && term.element.parentElement !== el) return
+        // Fit (and SIGWINCH while the gate is closed) before painting history so
+        // a full-width group is not stuck at the default 80 columns — the same
+        // width a 2-way split pane happens to use.
         syncSize(record)
-        requestAnimationFrame(() => {
+        applyScrollbackOnce()
+        openPtyGate(record)
+      }
+
+      const tryFinish = (): boolean => {
+        if (!containerHasUsableSize(el.clientWidth, el.clientHeight)) return false
+        if (record.scrollbackApplied && record.gateOpen) {
           syncSize(record)
-          openPtyGate(record)
-        })
-      })
+          return true
+        }
+        finishMount()
+        return true
+      }
 
       record.resizeObserver = new ResizeObserver(() => {
-        syncSize(record)
+        tryFinish()
       })
       record.resizeObserver.observe(el)
+
+      requestAnimationFrame(() => {
+        if (tryFinish()) return
+        requestAnimationFrame(() => {
+          if (tryFinish()) return
+          // Last resort: do not leave the gate closed if layout never reports a size.
+          if (!record.scrollbackApplied) finishMount()
+        })
+      })
     },
     unmount() {
       record.resizeObserver?.disconnect()
@@ -363,4 +396,10 @@ export function disposeAllTerminalXtermHosts(): void {
 
 export function getTerminalXtermHost(sessionId: string): TerminalXtermHost | null {
   return hosts.get(sessionId)?.host ?? null
+}
+
+export function getTerminalHostSize(sessionId: string): { cols: number; rows: number } | null {
+  const record = hosts.get(sessionId)
+  if (!record || record.lastCols < 2 || record.lastRows < 1) return null
+  return { cols: record.lastCols, rows: record.lastRows }
 }

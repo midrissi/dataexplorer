@@ -61,6 +61,7 @@ export const workbench: Record<string, string> = {
   'terminal.kill': 'Terminal afsluiten',
   'terminal.toggle': 'Terminal tonen/verbergen',
   'terminal.sessionList': 'Terminalsessies',
+  'terminal.resizeSessionList': 'Lijst met terminalsessies herschalen',
   'terminal.groupDefault': 'Standaard',
   'terminal.groupDetected': 'Gedetecteerde shells',
   'terminal.groupExtensions': 'Extensies',

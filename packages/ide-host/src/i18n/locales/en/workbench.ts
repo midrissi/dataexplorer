@@ -83,6 +83,7 @@ export const workbench: Record<string, string> = {
   'terminal.kill': 'Kill Terminal',
   'terminal.toggle': 'Toggle Terminal',
   'terminal.sessionList': 'Terminal sessions',
+  'terminal.resizeSessionList': 'Resize terminal session list',
   'terminal.groupDefault': 'Default',
   'terminal.groupDetected': 'Detected shells',
   'terminal.groupExtensions': 'Extensions',

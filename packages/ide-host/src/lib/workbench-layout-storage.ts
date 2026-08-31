@@ -29,6 +29,11 @@ export function normalizeWorkbenchLayout(raw: unknown): WorkbenchLayoutPrefs {
       WORKBENCH_LAYOUT_LIMITS.settingsNavWidth,
       DEFAULT_WORKBENCH_LAYOUT.settingsNavWidth
     ),
+    terminalSessionListWidth: clampLayout(
+      parsed.terminalSessionListWidth,
+      WORKBENCH_LAYOUT_LIMITS.terminalSessionListWidth,
+      DEFAULT_WORKBENCH_LAYOUT.terminalSessionListWidth
+    ),
   }
 }
 

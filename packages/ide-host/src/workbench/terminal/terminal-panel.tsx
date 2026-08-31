@@ -1,6 +1,7 @@
 import { Terminal as TerminalIcon } from 'lucide-react'
 import { useIdeTranslation } from '../../i18n/provider'
 import { getIdeHostEnvironment } from '../../services/extension-environment'
+import { ResizableHandle } from '../resizable-handle'
 import { useWorkbenchStore } from '../workbench-store'
 import { TerminalSessionList } from './terminal-session-list'
 import { TerminalSplitSurface } from './terminal-split-surface'
@@ -13,6 +14,8 @@ export function TerminalPanelView() {
   const sessions = useTerminalStore((s) => s.sessions)
   const isDesktop = getIdeHostEnvironment() === 'desktop'
   const hasSessions = sessions.size > 0
+  const adjustTerminalSessionListWidth = useWorkbenchStore((s) => s.adjustTerminalSessionListWidth)
+  const resetTerminalSessionListWidth = useWorkbenchStore((s) => s.resetTerminalSessionListWidth)
 
   return (
     <section
@@ -38,8 +41,14 @@ export function TerminalPanelView() {
           </button>
         </div>
       ) : (
-        <div className="flex min-h-0 flex-1 overflow-hidden">
+        <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
           <TerminalSplitSurface />
+          <ResizableHandle
+            axis="horizontal"
+            onResize={adjustTerminalSessionListWidth}
+            onDoubleClick={resetTerminalSessionListWidth}
+            ariaLabel={t('terminal.resizeSessionList')}
+          />
           <TerminalSessionList />
         </div>
       )}
