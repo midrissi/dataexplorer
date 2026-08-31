@@ -4,6 +4,25 @@ import { parseMarkdownCommandUri } from './lsp-monaco-mappers'
 
 const COMMAND_URI_PREFIX = 'command:'
 
+export function isExternalDocScheme(scheme: string): boolean {
+  return scheme === 'http' || scheme === 'https' || scheme === 'mailto'
+}
+
+export async function openExternalDocUrl(
+  url: string,
+  openExternalUrl?: (url: string) => Promise<void>
+): Promise<void> {
+  if (openExternalUrl) {
+    try {
+      await openExternalUrl(url)
+      return
+    } catch {
+      /* browser / webview fallback */
+    }
+  }
+  window.open(url, '_blank', 'noopener,noreferrer')
+}
+
 function getFocusedModelPath(monaco: typeof Monaco): string | null {
   const editors = monaco.editor.getEditors?.() ?? []
   const focused = editors.find((editor) => editor.hasTextFocus()) ?? editors[0]
@@ -40,7 +59,8 @@ async function executeHoverCommand(
 
 export function createMonacoHoverCommandRegistry(
   monaco: typeof Monaco,
-  getClient: () => LspClient | null
+  getClient: () => LspClient | null,
+  options?: { openExternalUrl?: (url: string) => Promise<void> }
 ): {
   ensureRegistered: (commandIds: string[]) => void
   dispose: () => void
@@ -65,7 +85,7 @@ export function createMonacoHoverCommandRegistry(
   disposables.push(
     monaco.editor.registerLinkOpener({
       open: (resource) => {
-        const href = resource.toString()
+        const href = resource.toString(true)
 
         if (href.startsWith(COMMAND_URI_PREFIX)) {
           const parsed = parseMarkdownCommandUri(href)
@@ -77,8 +97,9 @@ export function createMonacoHoverCommandRegistry(
           return true
         }
 
-        if (resource.scheme === 'http' || resource.scheme === 'https') {
-          window.open(href, '_blank', 'noopener,noreferrer')
+        if (isExternalDocScheme(resource.scheme)) {
+          // Tauri webview ignores window.open; use the OS browser via the host.
+          void openExternalDocUrl(href, options?.openExternalUrl)
           return true
         }
 
