@@ -1,0 +1,104 @@
+packages/ide-host/src/i18n/locales/nl/workbench.ts
+  s_82745d46527ec0::t_888deb42d1d34e 64
+packages/ide-host/src/workbench/terminal/terminal-xterm-size.ts
+  s_82745d46527ec0::t_81d1b353a41e97 1-14
+packages/ide-host/src/i18n/locales/it/workbench.ts
+  s_82745d46527ec0::t_b76848650ec18a 64
+packages/ide-host/src/workbench/terminal/terminal-xterm-size.test.ts
+  s_82745d46527ec0::t_cd2a473e1812f3 1-30
+packages/ide-host/src/lib/workbench-layout-storage.ts
+  s_82745d46527ec0::t_49b7c25b23863e 32-36
+packages/ide-host/src/lib/workbench-layout-storage.test.ts
+  s_82745d46527ec0::t_52ad06308e390c 11-16,25,31,34-39
+  s_82745d46527ec0::t_3f310977f039cc 2
+  s_82745d46527ec0::t_0bd6c6df6c6b4a 40
+packages/ide-host/src/i18n/locales/fr/workbench.ts
+  s_82745d46527ec0::t_b062161f777339 51
+ext/method/src/lsp-monaco-mappers.test.ts
+  s_82745d46527ec0::t_46584298c9fe35 4,7
+  s_82745d46527ec0::t_01fb19237c6f94 49-74
+packages/ide-host/src/workbench/terminal/terminal-panel.tsx
+  s_82745d46527ec0::t_7e64acaaa72ed9 17-18
+  s_82745d46527ec0::t_0275c8d7b4ddb9 4
+  s_82745d46527ec0::t_c19b7f4f4d4711 48-49
+  s_82745d46527ec0::t_e53ea766b4fc91 44,46-47,50-51
+packages/ide-host/src/workbench/workbench-store.ts
+  s_82745d46527ec0::t_eeb3554f044771 362
+  s_82745d46527ec0::t_6514c604dd198d 1241-1242
+  s_82745d46527ec0::t_e25daf36400174 283-286,292
+  s_82745d46527ec0::t_4dc35f96db98fa 242,246
+  s_82745d46527ec0::t_8e5c1fcafdf610 114
+  s_82745d46527ec0::t_bf15e21aafb691 1211-1218
+  s_82745d46527ec0::t_9b824d1915bfe5 1238-1240
+packages/ide-host/src/workbench/terminal/terminal-session-list.tsx
+  s_82745d46527ec0::t_63cdb42a5bec36 152
+  s_82745d46527ec0::t_c13cafe3b5033e 219-220,240-241,245,266,288
+  s_82745d46527ec0::t_e1bd89915fefe9 5,7
+  s_82745d46527ec0::t_5c989f0a1734b7 75,85,97-135,140-141,148-150,153-154,157-158,160-161,163-206
+packages/ide-host/src/workbench/terminal/terminal-split-surface.tsx
+  s_82745d46527ec0::t_2d09eb50a4f648 76
+  s_82745d46527ec0::t_c7da1b0b2bcc62 1
+  s_82745d46527ec0::t_d65192aa480dbb 62-64,66-75,77-82
+packages/ide-host/src/lib/workbench-layout-defaults.ts
+  s_82745d46527ec0::t_fca9244764b657 5,12,19-20,22-28
+ext/4d-lsp/src/lsp-status-indicator.tsx
+  s_82745d46527ec0::t_c7cd02a6ffa248 224
+packages/ide-host/src/workbench/terminal/terminal-persist.ts
+  s_82745d46527ec0::t_4b02866a735d83 18-20
+  s_82745d46527ec0::t_d9e4b1571fff82 193-194
+packages/ide-host/src/services/create-ide-services.ts
+  s_82745d46527ec0::t_f57cd719a0a317 40
+ext/method/src/monaco-lsp-4d.ts
+  s_82745d46527ec0::t_9a59052da58cd9 151-161,171-172
+  s_82745d46527ec0::t_6618f9a8305244 7
+packages/ide-host/src/workbench/terminal/terminal-persist.test.ts
+  s_82745d46527ec0::t_827fc96e24a5d7 180-203
+packages/ide-host/src/workbench/terminal/terminal-store.ts
+  s_82745d46527ec0::t_5948dac0020a50 861-862
+  s_82745d46527ec0::t_7cc65eaf9709db 792-793,806-807
+  s_82745d46527ec0::t_d1724d2cba5c1c 61-63
+  s_82745d46527ec0::t_ae94ef7e1f598c 884-885
+  s_82745d46527ec0::t_f57e7befc2338f 567-572
+  s_82745d46527ec0::t_33b699863f237b 463-464
+  s_82745d46527ec0::t_58a20aa7a8d191 694-708
+  s_82745d46527ec0::t_9d303d157c79e3 40
+  s_82745d46527ec0::t_4d9b744768f61a 203-207,213,222-223
+packages/ide-host/src/i18n/locales/de/workbench.ts
+  s_82745d46527ec0::t_c34a10ae2ae75f 64
+packages/ide-host/src/workbench/terminal/terminal-xterm-host.ts
+  s_82745d46527ec0::t_ff9180e8e0c0e3 3
+  s_82745d46527ec0::t_3c4088c6b6da63 172,174-178
+  s_82745d46527ec0::t_23398f92ce10d5 400-405
+  s_82745d46527ec0::t_fe7f617f5ccc5c 337,347,354,356
+  s_82745d46527ec0::t_2fd90e6e1a5f49 263-266
+  s_82745d46527ec0::t_f00c3648774856 314-317,326,328-330,332-336,338,340-344,350-353,355,357-358
+  s_82745d46527ec0::t_213facced1dc39 220-221
+  s_82745d46527ec0::t_678554ace01794 239-240,247-248
+  s_82745d46527ec0::t_af0f0fff13e1ce 327
+  s_82745d46527ec0::t_dd68cefdf92cd7 27-29
+packages/ide-host/src/workbench/terminal/terminal-xterm-pane.tsx
+  s_82745d46527ec0::t_081ee0251f69e0 35,41-42
+  s_82745d46527ec0::t_73b9d1a73f78c0 87-90
+ext/method/src/lsp-monaco-mappers.ts
+  s_82745d46527ec0::t_680e687c8d265e 103-110,112-119
+packages/ide-host/src/i18n/locales/en/workbench.ts
+  s_82745d46527ec0::t_c50723c6814fbc 86
+packages/ide-host/src/i18n/locales/es/workbench.ts
+  s_82745d46527ec0::t_7fdf833f7147af 63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "bfbf2ddef259bc05501a365bf2719720357288d7",
+  "prompts": {},
+  "sessions": {
+    "s_82745d46527ec0": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "84bb28a5-b29b-45d7-b112-7eeef1668479",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
