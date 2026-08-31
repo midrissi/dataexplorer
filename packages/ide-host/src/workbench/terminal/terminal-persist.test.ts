@@ -3,14 +3,16 @@ import { horizontalLayoutFromSessionIds } from './terminal-layout'
 import {
   clearTerminalSnapshot,
   readTerminalSnapshot,
+  remapSnapshotLayout,
   type TerminalSnapshot,
   writeTerminalSnapshot,
 } from './terminal-persist'
 
-const memory = new Map<string, string>()
+const sessionMemory = new Map<string, string>()
+const localMemory = new Map<string, string>()
 
-function installSessionStorageMock(): void {
-  const store: Storage = {
+function makeStorage(memory: Map<string, string>): Storage {
+  return {
     get length() {
       return memory.size
     },
@@ -30,9 +32,16 @@ function installSessionStorageMock(): void {
       memory.set(key, value)
     },
   }
+}
+
+function installStorageMocks(): void {
   Object.defineProperty(globalThis, 'sessionStorage', {
     configurable: true,
-    value: store,
+    value: makeStorage(sessionMemory),
+  })
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: makeStorage(localMemory),
   })
 }
 
@@ -49,8 +58,9 @@ function snap(
 
 describe('terminal snapshot persistence', () => {
   beforeEach(() => {
-    installSessionStorageMock()
-    memory.clear()
+    installStorageMocks()
+    sessionMemory.clear()
+    localMemory.clear()
     clearTerminalSnapshot()
   })
 
@@ -77,7 +87,7 @@ describe('terminal snapshot persistence', () => {
     expect(saved?.sessions[0]?.scrollback).toBe('hello')
   })
 
-  test('non-empty write replaces prior snapshot', () => {
+  test('writes to localStorage for cold-start restore', () => {
     writeTerminalSnapshot(
       snap({
         sessions: [
@@ -85,42 +95,42 @@ describe('terminal snapshot persistence', () => {
             id: 'a',
             name: 'a',
             title: 'a',
-            cwd: '/',
+            cwd: '/tmp',
             shell: 'zsh',
             exited: false,
-            scrollback: 'old',
+            scrollback: 'pwd',
           },
         ],
       })
     )
-    writeTerminalSnapshot(
-      snap({
-        sessions: [
-          {
-            id: 'b',
-            name: 'b',
-            title: 'b',
-            cwd: '/',
-            shell: 'zsh',
-            exited: false,
-            scrollback: 'new',
-          },
-        ],
-        layout: {
-          type: 'branch',
-          id: 's',
-          direction: 'horizontal',
-          children: [
-            { type: 'leaf', sessionId: 'b' },
-            { type: 'leaf', sessionId: 'c' },
-          ],
-          sizes: [0.5, 0.5],
-        },
-      })
-    )
+    sessionMemory.clear()
     const saved = readTerminalSnapshot()
-    expect(saved?.sessions[0]?.id).toBe('b')
-    expect(saved?.layout?.type).toBe('branch')
+    expect(saved?.sessions[0]?.scrollback).toBe('pwd')
+  })
+
+  test('remapSnapshotLayout rewrites leaf ids', () => {
+    const layout = remapSnapshotLayout(
+      {
+        type: 'branch',
+        id: 's',
+        direction: 'horizontal',
+        children: [
+          { type: 'leaf', sessionId: 'old-a' },
+          { type: 'leaf', sessionId: 'old-b' },
+        ],
+        sizes: [0.5, 0.5],
+      },
+      new Map([
+        ['old-a', 'new-a'],
+        ['old-b', 'new-b'],
+      ])
+    )
+    expect(layout?.type).toBe('branch')
+    if (layout?.type !== 'branch') return
+    expect(layout.children).toEqual([
+      { type: 'leaf', sessionId: 'new-a' },
+      { type: 'leaf', sessionId: 'new-b' },
+    ])
   })
 })
 

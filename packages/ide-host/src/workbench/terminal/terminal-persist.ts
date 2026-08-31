@@ -33,24 +33,9 @@ export function appendScrollbackText(existing: string, chunk: string): string {
   return trimScrollback(`${existing}${chunk}`)
 }
 
-export function writeTerminalSnapshot(snapshot: TerminalSnapshot): void {
+function parseSnapshot(raw: string | null): TerminalSnapshot | null {
+  if (!raw) return null
   try {
-    // Never clobber a non-empty reload snapshot with an empty store (Strict Mode
-    // remount dispose runs before restore and would wipe layout + scrollback).
-    if (snapshot.sessions.length === 0) {
-      const existing = readTerminalSnapshot()
-      if (existing && existing.sessions.length > 0) return
-    }
-    sessionStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snapshot))
-  } catch {
-    /* quota / private mode / non-JSON scrollback */
-  }
-}
-
-export function readTerminalSnapshot(): TerminalSnapshot | null {
-  try {
-    const raw = sessionStorage.getItem(SNAPSHOT_KEY)
-    if (!raw) return null
     const parsed = JSON.parse(raw) as TerminalSnapshot
     if (parsed?.version !== SNAPSHOT_VERSION || !Array.isArray(parsed.sessions)) return null
     return parsed
@@ -59,12 +44,77 @@ export function readTerminalSnapshot(): TerminalSnapshot | null {
   }
 }
 
-export function clearTerminalSnapshot(): void {
+function readFrom(storage: Storage | undefined): TerminalSnapshot | null {
+  if (!storage) return null
   try {
-    sessionStorage.removeItem(SNAPSHOT_KEY)
+    return parseSnapshot(storage.getItem(SNAPSHOT_KEY))
+  } catch {
+    return null
+  }
+}
+
+function writeTo(storage: Storage | undefined, raw: string): void {
+  if (!storage) return
+  try {
+    storage.setItem(SNAPSHOT_KEY, raw)
+  } catch {
+    /* quota / private mode */
+  }
+}
+
+function removeFrom(storage: Storage | undefined): void {
+  if (!storage) return
+  try {
+    storage.removeItem(SNAPSHOT_KEY)
   } catch {
     /* ignore */
   }
+}
+
+function sessionStore(): Storage | undefined {
+  try {
+    return typeof sessionStorage !== 'undefined' ? sessionStorage : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function localStore(): Storage | undefined {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * Persist terminal UI state.
+ * - sessionStorage: survives workbench.reload (webview reload)
+ * - localStorage: survives full app quit/restart (cold start respawn)
+ */
+export function writeTerminalSnapshot(snapshot: TerminalSnapshot): void {
+  try {
+    // Never clobber a non-empty snapshot with an empty store (Strict Mode remount).
+    if (snapshot.sessions.length === 0) {
+      const existing = readTerminalSnapshot()
+      if (existing && existing.sessions.length > 0) return
+    }
+    const raw = JSON.stringify(snapshot)
+    writeTo(sessionStore(), raw)
+    writeTo(localStore(), raw)
+  } catch {
+    /* non-JSON scrollback / quota */
+  }
+}
+
+export function readTerminalSnapshot(): TerminalSnapshot | null {
+  // Prefer sessionStorage (freshest after workbench.reload).
+  return readFrom(sessionStore()) ?? readFrom(localStore())
+}
+
+export function clearTerminalSnapshot(): void {
+  removeFrom(sessionStore())
+  removeFrom(localStore())
 }
 
 export function snapshotFromStore(state: {
@@ -87,5 +137,27 @@ export function snapshotFromStore(state: {
       exitCode: session.exitCode,
       scrollback: session.scrollback,
     })),
+  }
+}
+
+/** Rewrite leaf session ids after cold-start respawn (old PTY ids → new). */
+export function remapSnapshotLayout(
+  layout: TerminalLayoutNode | null,
+  idMap: Map<string, string>
+): TerminalLayoutNode | null {
+  if (!layout) return null
+  if (layout.type === 'leaf') {
+    const nextId = idMap.get(layout.sessionId)
+    return nextId ? { type: 'leaf', sessionId: nextId } : null
+  }
+  const children = layout.children
+    .map((child) => remapSnapshotLayout(child, idMap))
+    .filter((child): child is TerminalLayoutNode => child != null)
+  if (children.length === 0) return null
+  if (children.length === 1) return children[0] ?? null
+  return {
+    ...layout,
+    children,
+    sizes: children.map((_, i) => layout.sizes[i] ?? 1 / children.length),
   }
 }
