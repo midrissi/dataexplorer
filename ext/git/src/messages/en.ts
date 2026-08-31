@@ -22,6 +22,7 @@ export const en: Record<string, string> = {
   'ui.stagedChanges': 'Staged Changes',
   'ui.stageAll': 'Stage All',
   'ui.unstageAll': 'Unstage All',
+  'ui.discardAll': 'Discard All',
   'ui.stage': 'Stage',
   'ui.unstage': 'Unstage',
   'ui.stageSelected': 'Stage {count} Files',
@@ -32,6 +33,8 @@ export const en: Record<string, string> = {
   'ui.discardDescription': 'Discard local changes to “{path}”? This cannot be undone.',
   'ui.discardSelectedDescription':
     'Discard local changes to {count} selected files? This cannot be undone.',
+  'ui.discardAllTitle': 'Discard all changes?',
+  'ui.discardAllDescription': 'Discard all {count} unstaged changes? This cannot be undone.',
   'ui.openChanges': 'Open Changes',
   'ui.openFile': 'Open File',
   'ui.openFileAtCommit': 'Open File at Commit',
@@ -80,6 +83,10 @@ export const en: Record<string, string> = {
   'ui.toPush': '{count} to push',
   'ui.clickToSync': 'Click to sync',
   'ui.syncAria': 'Sync changes. {behind} behind, {ahead} ahead',
+  'ui.remote': 'remote',
+  'ui.pullBannerTitle': '{count} commits to pull',
+  'ui.pullBannerDescription':
+    '{upstream} has {count} commits that are not on your local branch yet.',
   'ui.commits': 'Commits',
   'ui.fileChanges': 'File Changes',
   'ui.viewInCommits': 'View in Commits',
@@ -141,7 +148,8 @@ export const en: Record<string, string> = {
   'ui.mergeResolveInEditor': 'Resolve in Merge Editor',
   'settings.title': 'Git',
   'config.path.description': 'Path to the git executable (basename must be git).',
-  'config.autofetchSeconds.description': 'Auto-fetch interval in seconds (0 disables).',
+  'config.autofetchSeconds.description':
+    'Auto-fetch interval in seconds so remote commits are detected (0 disables).',
   'config.confirmDiscard.description': 'Confirm before discarding local changes.',
   'config.confirmForcePush.description': 'Confirm before force-with-lease push.',
   'config.outputVerbosity.description':
@@ -162,6 +170,7 @@ export const en: Record<string, string> = {
   'output.channelBlame': 'Git Blame',
   'commands.amend': 'Commit (Amend)',
   'commands.stageAll': 'Stage All Changes',
+  'commands.discardAll': 'Discard All Unstaged Changes',
   'commands.showHistory': 'Show Git History',
   'commands.revealCommit': 'Reveal Commit in History',
   'commands.cherryPick': 'Cherry-Pick Commit',

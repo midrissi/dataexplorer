@@ -256,6 +256,10 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   ctx.commands.registerCommand('4d.git.sync', () => withBusy(() => service.sync()))
   ctx.commands.registerCommand('4d.git.stageAll', () => withBusy(() => service.stageAll()))
   ctx.commands.registerCommand('4d.git.unstageAll', () => withBusy(() => service.unstageAll()))
+  ctx.commands.registerCommand('4d.git.discardAll', () => {
+    void useWorkbenchStore.getState().executeCommand('4d.git.focusSidebar')
+    window.dispatchEvent(new CustomEvent('ide-git-discard-all'))
+  })
   ctx.commands.registerCommand('4d.git.stash', () => withBusy(() => service.stashPush()))
   ctx.commands.registerCommand('4d.git.stashPop', () => withBusy(() => service.stashPop(0)))
   ctx.commands.registerCommand('4d.git.init', () => onInit())

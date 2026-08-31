@@ -1033,6 +1033,22 @@ export function CodeEditor({
     setFormatOverride(null)
   }
   const displayValue = formatOverride ?? value
+  const displayValueRef = useRef(displayValue)
+  displayValueRef.current = displayValue
+
+  /** keepCurrentModel reuses path-keyed models; monaco-react skips the first prop→model sync. */
+  const syncControlledValue = useCallback(
+    (editor: CodeEditorInstance | null, next: string | undefined) => {
+      if (!editor || next === undefined) return
+      if (editor.getValue() === next) return
+      editor.setValue(next)
+    },
+    []
+  )
+
+  useEffect(() => {
+    syncControlledValue(editorRef.current, displayValue)
+  }, [displayValue, syncControlledValue])
 
   useEffect(() => {
     editorRef.current?.updateOptions({ fontSize: currentFontSize })
@@ -1549,12 +1565,13 @@ export function CodeEditor({
             if (!editor || !monaco) return
             editorRef.current = editor
             monacoRef.current = monaco
-            // keepCurrentModel reuses models; monaco-react skips setModelLanguage on
-            // first mount, so force the language when a recycled model is attached.
+            // keepCurrentModel reuses models; monaco-react skips setModelLanguage and
+            // the first value sync on remount — align both before wiring listeners.
             const model = editor.getModel()
             if (model && language && model.getLanguageId() !== language) {
               monaco.editor.setModelLanguage(model, language)
             }
+            syncControlledValue(editor, displayValueRef.current)
             if (language === 'json') {
               const schemaObj = schemaRef.current
               if (schemaObj && typeof schemaObj === 'object') {

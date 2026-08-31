@@ -11,6 +11,8 @@ export const settings: Record<string, string> = {
   'settings.options': 'Opties',
   'settings.empty': 'Geen configureerbare opties voor deze sectie.',
   'settings.navTitle': 'Instellingen',
+  'settings.sectionHasOverrides': 'Deze categorie heeft overschreven instellingen',
+  'settings.resetSectionOverrides': 'Overschreven instellingen in deze categorie resetten',
   'settings.selectSection': 'Selecteer een instellingensectie.',
   'settings.scope.user': 'Gebruiker',
   'settings.scope.project': 'Project',
@@ -132,6 +134,7 @@ export const settings: Record<string, string> = {
   'output.matrixLine': 'Kanalen',
   'output.matrixVerbosity': 'Uitgebreidheid',
   'output.payload': 'Berichtpayload',
+  'output.entrySize': 'Grootte van vermelding: {size}',
   'output.payloadTooLarge':
     'Payload te groot om uit te klappen. Schakel naar Info-uitgebreidheid of inspecteer een kleiner bericht.',
   'output.collapseAll': 'Alles inklappen',

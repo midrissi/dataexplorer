@@ -21,6 +21,7 @@ export const es: Record<string, string> = {
   'ui.stagedChanges': 'Cambios en staging',
   'ui.stageAll': 'Preparar todo',
   'ui.unstageAll': 'Quitar todo del staging',
+  'ui.discardAll': 'Descartar todo',
   'ui.stage': 'Preparar',
   'ui.unstage': 'Quitar del staging',
   'ui.stageSelected': 'Preparar {count} archivos',
@@ -32,6 +33,9 @@ export const es: Record<string, string> = {
     '¿Descartar los cambios locales de “{path}”? Esta acción no se puede deshacer.',
   'ui.discardSelectedDescription':
     '¿Descartar los cambios locales de {count} archivos seleccionados? Esta acción no se puede deshacer.',
+  'ui.discardAllTitle': '¿Descartar todos los cambios?',
+  'ui.discardAllDescription':
+    '¿Descartar los {count} cambios sin staging? Esta acción no se puede deshacer.',
   'ui.openChanges': 'Abrir cambios',
   'ui.openFile': 'Abrir archivo',
   'ui.openFileAtCommit': 'Abrir archivo en el commit',
@@ -80,6 +84,9 @@ export const es: Record<string, string> = {
   'ui.toPush': '{count} por hacer push',
   'ui.clickToSync': 'Clic para sincronizar',
   'ui.syncAria': 'Sincronizar cambios. {behind} atrás, {ahead} adelante',
+  'ui.remote': 'remoto',
+  'ui.pullBannerTitle': '{count} commits por hacer pull',
+  'ui.pullBannerDescription': '{upstream} tiene {count} commits que aún no están en tu rama local.',
   'ui.commits': 'Commits',
   'ui.fileChanges': 'Cambios del archivo',
   'ui.viewInCommits': 'Ver en Commits',
@@ -139,7 +146,8 @@ export const es: Record<string, string> = {
   'ui.mergeCompareChanges': 'Comparar cambios',
   'ui.mergeResolveInEditor': 'Resolver en el editor de fusión',
   'config.path.description': 'Ruta al ejecutable git (el nombre base debe ser git).',
-  'config.autofetchSeconds.description': 'Intervalo de auto-fetch en segundos (0 desactiva).',
+  'config.autofetchSeconds.description':
+    'Intervalo de auto-fetch en segundos para detectar commits remotos (0 desactiva).',
   'config.confirmDiscard.description': 'Confirmar antes de descartar cambios locales.',
   'config.confirmForcePush.description': 'Confirmar antes de un push force-with-lease.',
   'config.outputVerbosity.description':
@@ -158,6 +166,7 @@ export const es: Record<string, string> = {
   'ui.blame.viewInHistory': 'Ver en el historial de Git',
   'commands.amend': 'Commit (enmendar)',
   'commands.stageAll': 'Poner todo en stage',
+  'commands.discardAll': 'Descartar todos los cambios sin staging',
   'commands.showHistory': 'Mostrar historial de Git',
   'commands.revealCommit': 'Revelar commit en el historial',
   'commands.cherryPick': 'Cherry-pick del commit',

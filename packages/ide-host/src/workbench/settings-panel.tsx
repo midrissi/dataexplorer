@@ -1,10 +1,23 @@
 import type { ConfigurationTarget, SettingsSectionProps } from '@4d/ide-extension-api'
-import { Button, cn } from '@4d/ui'
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import {
+  Button,
+  cn,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@4d/ui'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
+import { configurationStore } from '../services/configuration-store'
 import { resolveContributionLabel } from '../services/extension-i18n'
 import { ResizableHandle } from './resizable-handle'
 import { SettingsScopeProvider, useSettingsScope } from './settings-scope'
+import {
+  configKeysForSettingsSection,
+  resetSettingsSectionOverrides,
+  settingsSectionHasOverride,
+} from './settings-section-overrides'
 import type { WorkbenchSettingsViewState } from './settings-view-state'
 import { useWorkbenchStore } from './workbench-store'
 
@@ -83,6 +96,11 @@ function SettingsPanelBody({
   const settingsNavWidth = useWorkbenchStore((s) => s.settingsNavWidth)
   const adjustSettingsNavWidth = useWorkbenchStore((s) => s.adjustSettingsNavWidth)
   const resetSettingsNavWidth = useWorkbenchStore((s) => s.resetSettingsNavWidth)
+  const [, configTick] = useState(0)
+
+  useEffect(() => {
+    return configurationStore.onDidChangeConfiguration(() => configTick((n) => n + 1))
+  }, [])
 
   const contentRef = useRef<HTMLDivElement>(null)
   const scopeRef = useRef(scope)
@@ -129,6 +147,19 @@ function SettingsPanelBody({
     [manifests]
   )
 
+  // Re-read overrides whenever configurationStore notifies (configTick).
+  void configTick
+  const sectionOverrideById = new Map<string, boolean>()
+  for (const section of sections) {
+    sectionOverrideById.set(
+      section.id,
+      settingsSectionHasOverride(
+        configKeysForSettingsSection(section.id, section.extensionId, manifests),
+        scope
+      )
+    )
+  }
+
   const active =
     sections.find((section) => section.id === activeSettingsSection) ?? sections[0] ?? null
   const ActiveComponent = active ? settingsSections.get(active.id) : null
@@ -171,21 +202,71 @@ function SettingsPanelBody({
                     section.displayName,
                     `settings.section.${section.id}.description`
                   )
+              const hasOverride = sectionOverrideById.get(section.id) === true
+              const sectionKeys = configKeysForSettingsSection(
+                section.id,
+                section.extensionId,
+                manifests
+              )
               return (
-                <button
+                <div
                   key={section.id}
-                  type="button"
                   className={cn(
-                    'mb-0.5 flex w-full flex-col rounded-sm px-2 py-1.5 text-left transition-colors',
+                    'mb-0.5 flex w-full items-start gap-1 rounded-sm transition-colors',
                     active?.id === section.id
                       ? 'bg-muted text-foreground'
                       : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                   )}
-                  onClick={() => selectSection(section.id)}
                 >
-                  <span className="font-medium text-[11px]">{title}</span>
-                  <span className="text-[10px] leading-snug opacity-80">{description}</span>
-                </button>
+                  <button
+                    type="button"
+                    className="min-w-0 flex-1 px-2 py-1.5 text-left outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
+                    onClick={() => selectSection(section.id)}
+                  >
+                    <span className="font-medium text-[11px]">{title}</span>
+                    <span className="block text-[10px] leading-snug opacity-80">{description}</span>
+                  </button>
+                  {hasOverride ? (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          className={cn(
+                            'mt-1.5 mr-1.5 flex size-4 shrink-0 items-center justify-center rounded-sm',
+                            'text-warning outline-none hover:bg-warning/15',
+                            'focus-visible:ring-1 focus-visible:ring-ring',
+                            'data-[state=open]:bg-warning/15'
+                          )}
+                          title={t('settings.sectionHasOverrides')}
+                          aria-label={t('settings.hint.overrideActions')}
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          <span className="size-1.5 rounded-full bg-warning" aria-hidden />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="end"
+                        className="min-w-[10rem]"
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        <DropdownMenuItem
+                          onClick={() => {
+                            void resetSettingsSectionOverrides(sectionKeys, scope)
+                          }}
+                        >
+                          {t('settings.resetSectionOverrides')}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  ) : (
+                    <span
+                      className="mt-1.5 mr-1.5 flex size-4 shrink-0 items-center justify-center"
+                      aria-hidden
+                    >
+                      <span className="size-1.5 rounded-full bg-muted-foreground/25" />
+                    </span>
+                  )}
+                </div>
               )
             })}
           </div>

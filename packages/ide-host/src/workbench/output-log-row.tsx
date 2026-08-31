@@ -3,13 +3,13 @@ import { ChevronRight } from 'lucide-react'
 import { type KeyboardEvent, type MouseEvent, memo, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import type { OutputDisplayLine, OutputLine } from '../services/output-channel-service'
-import { formatOutputTimestamp } from '../services/output-format'
+import { formatOutputLineSize, formatOutputTimestamp } from '../services/output-format'
 import { OutputJsonTree } from './output-json-tree'
 import { OutputLineIcon } from './output-line-icon'
 
-/** Shared grid: expand gutter | kind icon | message | timestamp */
+/** Shared grid: expand gutter | kind icon | message (+ size tag) | timestamp */
 const ROW_GRID =
-  'grid h-5 grid-cols-[0.625rem_0.625rem_minmax(0,1fr)_auto] items-center gap-x-0.5 px-1.5 leading-snug'
+  'grid h-5 grid-cols-[0.625rem_0.625rem_minmax(0,1fr)_auto] items-center gap-x-1.5 px-1.5 leading-snug'
 
 /** Payload aligns with message column — no extra chrome. */
 const PAYLOAD_INDENT = 'pb-0.5 pl-[1.625rem] pr-1.5'
@@ -33,6 +33,7 @@ export const OutputLogRow = memo(function OutputLogRow({
   const [open, setOpen] = useState(false)
   const hasPayload = line.payload !== undefined
   const channelName = showChannel && 'channelName' in line ? line.channelName : null
+  const sizeLabel = formatOutputLineSize(line)
 
   const toggle = (event: MouseEvent | KeyboardEvent) => {
     event.stopPropagation()
@@ -101,17 +102,25 @@ export const OutputLogRow = memo(function OutputLogRow({
         <span className="flex size-2.5 items-center justify-center" aria-hidden>
           <OutputLineIcon kind={line.kind} />
         </span>
-        <span className="min-w-0 select-text truncate">
-          {channelName ? (
-            <span className="mr-1.5 text-muted-foreground" title={channelName}>
-              [{channelName}]
-            </span>
-          ) : null}
-          {line.text}
+        <span className="flex min-w-0 items-center gap-1.5">
+          <span className="min-w-0 select-text truncate">
+            {channelName ? (
+              <span className="mr-1.5 text-muted-foreground" title={channelName}>
+                [{channelName}]
+              </span>
+            ) : null}
+            {line.text}
+          </span>
+          <span
+            className="shrink-0 rounded bg-muted/80 px-1.5 py-px text-[10px] text-muted-foreground tabular-nums"
+            title={t('output.entrySize', { size: sizeLabel })}
+          >
+            {sizeLabel}
+          </span>
         </span>
         <time
           dateTime={new Date(line.timestamp).toISOString()}
-          className="text-[10px] text-muted-foreground tabular-nums"
+          className="shrink-0 text-[10px] text-muted-foreground tabular-nums"
         >
           {formatOutputTimestamp(line.timestamp)}
         </time>

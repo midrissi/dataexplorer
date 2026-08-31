@@ -21,6 +21,8 @@ export type SegmentedControlProps<T extends string> = {
    * `md` — touch-friendly targets (~32px).
    */
   size?: 'sm' | 'md'
+  /** Associates with a `<label htmlFor>` when provided. */
+  id?: string
   /** Accessible name for the group. */
   'aria-label'?: string
   title?: string
@@ -37,12 +39,14 @@ export function SegmentedControl<T extends string>({
   className,
   fullWidth = false,
   size = 'sm',
+  id,
   'aria-label': ariaLabel,
   title,
 }: SegmentedControlProps<T>) {
   const md = size === 'md'
   return (
     <fieldset
+      id={id}
       title={title}
       className={cn(
         'm-0 inline-flex w-fit min-w-0 max-w-full flex-wrap items-center gap-0.5 rounded-md border bg-muted/40 p-0.5',

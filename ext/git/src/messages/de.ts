@@ -22,6 +22,7 @@ export const de: Record<string, string> = {
   'ui.stagedChanges': 'Vorgemerkte Änderungen',
   'ui.stageAll': 'Alle vormerken',
   'ui.unstageAll': 'Alle zurücknehmen',
+  'ui.discardAll': 'Alles verwerfen',
   'ui.stage': 'Vormerken',
   'ui.unstage': 'Zurücknehmen',
   'ui.stageSelected': '{count} Dateien vormerken',
@@ -33,6 +34,9 @@ export const de: Record<string, string> = {
     'Lokale Änderungen an „{path}“ verwerfen? Das kann nicht rückgängig gemacht werden.',
   'ui.discardSelectedDescription':
     'Lokale Änderungen an {count} ausgewählten Dateien verwerfen? Das kann nicht rückgängig gemacht werden.',
+  'ui.discardAllTitle': 'Alle Änderungen verwerfen?',
+  'ui.discardAllDescription':
+    'Alle {count} nicht vorgemerkten Änderungen verwerfen? Das kann nicht rückgängig gemacht werden.',
   'ui.openChanges': 'Änderungen öffnen',
   'ui.openFile': 'Datei öffnen',
   'ui.openFileAtCommit': 'Datei am Commit öffnen',
@@ -82,6 +86,10 @@ export const de: Record<string, string> = {
   'ui.toPush': '{count} zu pushen',
   'ui.clickToSync': 'Klicken zum Synchronisieren',
   'ui.syncAria': 'Änderungen synchronisieren. {behind} hinterher, {ahead} voraus',
+  'ui.remote': 'Remote',
+  'ui.pullBannerTitle': '{count} Commits zu pullen',
+  'ui.pullBannerDescription':
+    '{upstream} hat {count} Commits, die noch nicht auf Ihrem lokalen Branch sind.',
   'ui.commits': 'Commits',
   'ui.fileChanges': 'Dateiänderungen',
   'ui.viewInCommits': 'In Commits anzeigen',
@@ -141,7 +149,8 @@ export const de: Record<string, string> = {
   'ui.mergeCompareChanges': 'Änderungen vergleichen',
   'ui.mergeResolveInEditor': 'Im Merge-Editor lösen',
   'config.path.description': 'Pfad zur git-Programmdatei (Basisname muss git sein).',
-  'config.autofetchSeconds.description': 'Auto-Fetch-Intervall in Sekunden (0 deaktiviert).',
+  'config.autofetchSeconds.description':
+    'Auto-Fetch-Intervall in Sekunden, damit Remote-Commits erkannt werden (0 deaktiviert).',
   'config.confirmDiscard.description': 'Vor dem Verwerfen lokaler Änderungen bestätigen.',
   'config.confirmForcePush.description': 'Vor force-with-lease Push bestätigen.',
   'config.outputVerbosity.description':
@@ -160,6 +169,7 @@ export const de: Record<string, string> = {
   'ui.blame.viewInHistory': 'Im Git-Verlauf anzeigen',
   'commands.amend': 'Commit (nachbessern)',
   'commands.stageAll': 'Alles stagen',
+  'commands.discardAll': 'Alle nicht vorgemerkten Änderungen verwerfen',
   'commands.showHistory': 'Git-Verlauf anzeigen',
   'commands.revealCommit': 'Commit im Verlauf hervorheben',
   'commands.cherryPick': 'Commit cherry-picken',

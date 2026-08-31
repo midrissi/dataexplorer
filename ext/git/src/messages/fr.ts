@@ -21,6 +21,7 @@ export const fr: Record<string, string> = {
   'ui.stagedChanges': 'Modifications indexées',
   'ui.stageAll': 'Tout indexer',
   'ui.unstageAll': 'Tout désindexer',
+  'ui.discardAll': 'Tout abandonner',
   'ui.stage': 'Indexer',
   'ui.unstage': 'Désindexer',
   'ui.stageSelected': 'Indexer {count} fichiers',
@@ -32,6 +33,9 @@ export const fr: Record<string, string> = {
     'Abandonner les modifications locales de « {path} » ? Cette action est irréversible.',
   'ui.discardSelectedDescription':
     'Abandonner les modifications locales de {count} fichiers sélectionnés ? Cette action est irréversible.',
+  'ui.discardAllTitle': 'Abandonner toutes les modifications ?',
+  'ui.discardAllDescription':
+    'Abandonner les {count} modifications non indexées ? Cette action est irréversible.',
   'ui.openChanges': 'Ouvrir les modifications',
   'ui.openFile': 'Ouvrir le fichier',
   'ui.openFileAtCommit': 'Ouvrir le fichier au commit',
@@ -80,6 +84,10 @@ export const fr: Record<string, string> = {
   'ui.toPush': '{count} à pousser',
   'ui.clickToSync': 'Cliquer pour synchroniser',
   'ui.syncAria': 'Synchroniser. {behind} en retard, {ahead} en avance',
+  'ui.remote': 'distant',
+  'ui.pullBannerTitle': '{count} commits à récupérer',
+  'ui.pullBannerDescription':
+    '{upstream} a {count} commits qui ne sont pas encore sur votre branche locale.',
   'ui.commits': 'Commits',
   'ui.fileChanges': 'Modifications du fichier',
   'ui.viewInCommits': 'Voir dans Commits',
@@ -141,7 +149,8 @@ export const fr: Record<string, string> = {
   'ui.mergeCompareChanges': 'Comparer les changements',
   'ui.mergeResolveInEditor': 'Résoudre dans l’éditeur de fusion',
   'config.path.description': 'Chemin vers l’exécutable git (le nom de base doit être git).',
-  'config.autofetchSeconds.description': 'Intervalle d’auto-fetch en secondes (0 désactive).',
+  'config.autofetchSeconds.description':
+    'Intervalle d’auto-fetch en secondes pour détecter les commits distants (0 désactive).',
   'config.confirmDiscard.description': 'Confirmer avant d’abandonner les modifications locales.',
   'config.confirmForcePush.description': 'Confirmer avant un push force-with-lease.',
   'config.outputVerbosity.description':
@@ -161,6 +170,7 @@ export const fr: Record<string, string> = {
   'output.channelBlame': 'Git Blame',
   'commands.amend': 'Commit (amender)',
   'commands.stageAll': 'Tout indexer',
+  'commands.discardAll': 'Abandonner toutes les modifications non indexées',
   'commands.showHistory': 'Afficher l’historique Git',
   'commands.revealCommit': 'Révéler le commit dans l’historique',
   'commands.cherryPick': 'Cherry-pick du commit',

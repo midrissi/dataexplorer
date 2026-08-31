@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test'
-import { formatOutputLineForCopy, formatOutputLinesForCopy } from './output-format'
+import {
+  formatOutputLineForCopy,
+  formatOutputLineSize,
+  formatOutputLinesForCopy,
+  measureOutputLineBytes,
+} from './output-format'
 
 describe('formatOutputLineForCopy', () => {
   test('formats timestamp and text', () => {
@@ -39,5 +44,21 @@ describe('formatOutputLinesForCopy', () => {
       { text: 'b', timestamp: Date.UTC(2026, 0, 1, 0, 0, 1, 0) },
     ])
     expect(text).toBe('00:00:00.000 a\n00:00:01.000 b')
+  })
+})
+
+describe('measureOutputLineBytes / formatOutputLineSize', () => {
+  test('measures UTF-8 text bytes', () => {
+    expect(measureOutputLineBytes({ text: 'abc' })).toBe(3)
+    expect(formatOutputLineSize({ text: 'abc' })).toBe('3 B')
+  })
+
+  test('includes JSON payload bytes', () => {
+    const line = { text: 'rpc', payload: { id: 1 } }
+    const expected =
+      new TextEncoder().encode('rpc').byteLength +
+      new TextEncoder().encode(JSON.stringify({ id: 1 })).byteLength
+    expect(measureOutputLineBytes(line)).toBe(expected)
+    expect(formatOutputLineSize(line)).toBe(`${expected} B`)
   })
 })
