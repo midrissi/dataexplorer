@@ -1,0 +1,41 @@
+packages/ide-host/src/extension-host.ts
+  s_82745d46527ec0::t_7b6878768ce44c 81,84
+packages/ide-host/src/workbench/hex-editor-pane.tsx
+  s_82745d46527ec0::t_52b1c38cdc0f3e 3,12-13
+packages/ide-host/src/services/workbench-document-commands.ts
+  s_82745d46527ec0::t_a9ba5b17701374 37
+  s_82745d46527ec0::t_47a0450c89fb0a 15-27
+  s_82745d46527ec0::t_8e6646ac4d1cdf 62,65-66,69-70,74-85,88-100
+packages/ide-host/src/workbench/tab-bar.tsx
+  s_82745d46527ec0::t_17a0107cbb6d46 613
+  s_82745d46527ec0::t_9f4d39980cabcb 639
+  s_82745d46527ec0::t_2f80bc220a9418 24
+packages/ide-host/src/services/workbench-document-commands.test.ts
+  s_82745d46527ec0::t_9056a7b4e021af 1-10,12-34,36-37
+  s_82745d46527ec0::t_2c5e6bc2a075f4 11,35
+packages/ide-host/src/workbench/text-editor-pane.tsx
+  s_82745d46527ec0::t_59868a96643688 111,150
+  s_82745d46527ec0::t_355468d7881bbe 112,151
+  s_82745d46527ec0::t_c75cce9ae935f2 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.0",
+  "base_commit_sha": "7a904a08cfef9391f6de129d24a77abdca8ca47d",
+  "prompts": {},
+  "humans": {
+    "h_90186079e5a8a0": {
+      "author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  },
+  "sessions": {
+    "s_82745d46527ec0": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "84bb28a5-b29b-45d7-b112-7eeef1668479",
+        "model": "grok-4.6"
+      },
+      "human_author": "Mohamed IDRISSI <med.idrissi@outlook.com>"
+    }
+  }
+}
