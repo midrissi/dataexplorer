@@ -18,6 +18,7 @@ import {
   classTemplate,
   joinPath,
   methodTemplate,
+  normalizeCreateRelativePath,
   parentPath,
   sanitizeFourDIdentifier,
 } from './explorer-templates'
@@ -306,10 +307,14 @@ export function registerExplorerCommands(ctx: ExtensionContext): void {
     const dir = typeof parent === 'string' ? parent : treeRoot()
     if (!dir) return
     if (!assertCanCreate(dir, 'directory')) return
-    const folderName = typeof name === 'string' ? name.trim() : null
-    if (!folderName || folderName.includes('/') || folderName.includes('\\')) return
-    const path = joinPath(dir, folderName)
+    const relative = typeof name === 'string' ? normalizeCreateRelativePath(name) : null
+    if (!relative) return
+    const path = joinPath(dir, relative)
     try {
+      if (await ctx.fs.exists(path)) {
+        ctx.window.showErrorMessage(`Already exists: ${relative}`)
+        return
+      }
       await ctx.fs.mkdir(path, { recursive: true })
       await refresh(ctx)
       useWorkbenchStore.getState().revealInExplorer(path)
@@ -322,14 +327,16 @@ export function registerExplorerCommands(ctx: ExtensionContext): void {
     const dir = typeof parent === 'string' ? parent : treeRoot()
     if (!dir) return
     if (!assertCanCreate(dir, 'file')) return
-    const fileName = typeof name === 'string' ? name.trim() : null
-    if (!fileName || fileName.includes('/') || fileName.includes('\\')) return
-    const path = joinPath(dir, fileName)
+    const relative = typeof name === 'string' ? normalizeCreateRelativePath(name) : null
+    if (!relative) return
+    const path = joinPath(dir, relative)
     try {
       if (await ctx.fs.exists(path)) {
-        ctx.window.showErrorMessage(`Already exists: ${fileName}`)
+        ctx.window.showErrorMessage(`Already exists: ${relative}`)
         return
       }
+      const parentDir = parentPath(path)
+      if (parentDir) await ctx.fs.mkdir(parentDir, { recursive: true })
       await ctx.fs.writeTextFile(path, '')
       await refresh(ctx)
       await ctx.window.openEditor(createUri(path))

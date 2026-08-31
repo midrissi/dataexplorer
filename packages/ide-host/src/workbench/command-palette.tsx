@@ -760,6 +760,9 @@ export function CommandPalette({
             placeholder={placeholder}
             className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             aria-label={t('workbench.commandPalette')}
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
           />
           <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
             esc
