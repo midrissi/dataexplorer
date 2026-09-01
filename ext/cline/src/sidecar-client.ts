@@ -1,6 +1,6 @@
 import type { ExtensionContext, ProcessHandle } from '@4d/ide-extension-api'
-import type { AgentMode, SidecarClientMessage, SidecarServerMessage } from './protocol'
 import { SIDECAR_EXECUTABLE_ID } from './manifest'
+import type { AgentMode, SidecarClientMessage, SidecarServerMessage } from './protocol'
 
 export type SidecarListener = (message: SidecarServerMessage) => void
 
@@ -64,6 +64,13 @@ export class ClineSidecarClient {
     }
 
     this.port = 17_432 + Math.floor(Math.random() * 200)
+    let aiPacksJson = '[]'
+    try {
+      const roots = await this.ctx.ai.resolvePackRootsForSidecar()
+      aiPacksJson = JSON.stringify(roots)
+    } catch (error) {
+      console.error('[cline] resolve AI packs failed:', error)
+    }
     this.handle = await this.ctx.process.spawn({
       program,
       args: ['--port', String(this.port)],
@@ -71,6 +78,8 @@ export class ClineSidecarClient {
       env: {
         CLINE_4D_PORT: String(this.port),
         CLINE_4D_WORKSPACE: options.workspaceRoot,
+        CLINE_4D_EXTENSION_PATH: this.ctx.extensionPath,
+        CLINE_4D_AI_PACKS: aiPacksJson,
       },
     })
     this.ctx.subscriptions.push({

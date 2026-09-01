@@ -27,6 +27,18 @@ export const contributes: ExtensionManifest = {
   ...docs,
   messages: methodMessages,
   contributes: {
+    ai: {
+      packs: [{ id: '4d.method', path: 'ai', priority: 60 }],
+    },
+    validation: [
+      {
+        id: '4dm-lsp',
+        pattern: '**/*.4dm',
+        strategy: 'lsp',
+        languageId: '4d',
+        hint: '4D methods and classes — must pass tool4d diagnostics when the language server is connected.',
+      },
+    ],
     editors: [
       {
         id: '4d.method',

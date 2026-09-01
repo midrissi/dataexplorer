@@ -17,6 +17,9 @@ export const contributes: ExtensionManifest = {
   icon: 'bot',
   messages: clineMessages,
   contributes: {
+    ai: {
+      packs: [{ id: 'user.cline', path: 'ai', priority: 100 }],
+    },
     views: {
       sidebar: [{ id: SIDEBAR_ID, title: 'sidebar.title', icon: 'bot' }],
     },
@@ -37,6 +40,11 @@ export const contributes: ExtensionManifest = {
       {
         id: 'user.cline.newSession',
         title: 'commands.newSession',
+        category: 'commands.category',
+      },
+      {
+        id: 'user.cline.addToChat',
+        title: 'commands.addToChat',
         category: 'commands.category',
       },
     ],

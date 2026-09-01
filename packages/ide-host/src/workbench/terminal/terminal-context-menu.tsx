@@ -3,6 +3,7 @@ import {
   ClipboardPaste,
   Copy,
   Eraser,
+  MessageSquarePlus,
   Plus,
   SquareSplitHorizontal,
   TextSelect,
@@ -11,6 +12,7 @@ import {
 import { type MouseEvent, useCallback, useState } from 'react'
 import { useIdeTranslation } from '../../i18n/provider'
 import { getIdeHostEnvironment } from '../../services/extension-environment'
+import { useWorkbenchStore } from '../workbench-store'
 import { useTerminalStore } from './terminal-store'
 import { getTerminalXtermHost } from './terminal-xterm-host'
 
@@ -97,6 +99,25 @@ export function TerminalContextMenu({
         >
           <Copy className="size-4 shrink-0" aria-hidden />
           {t('terminal.copy')}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className="flex items-center gap-2"
+          disabled={!menu?.hasSelection}
+          onClick={() =>
+            run(() => {
+              const text = getTerminalXtermHost(sessionId)?.getSelection() ?? ''
+              if (!text.trim()) return
+              void useWorkbenchStore
+                .getState()
+                .executeCommand('user.cline.addToChat', text)
+                .catch(() => {
+                  // Cline may be disabled / not registered.
+                })
+            })
+          }
+        >
+          <MessageSquarePlus className="size-4 shrink-0" aria-hidden />
+          {t('terminal.addToChat')}
         </DropdownMenuItem>
         <DropdownMenuItem
           className="flex items-center gap-2"

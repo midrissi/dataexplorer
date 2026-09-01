@@ -300,7 +300,9 @@ export async function prepareExtensionDir(
     ...collected.files,
   }
   const binaries: Record<string, string> = {
-    ...(raw.binaries && typeof raw.binaries === 'object' ? (raw.binaries as Record<string, string>) : {}),
+    ...(raw.binaries && typeof raw.binaries === 'object'
+      ? (raw.binaries as Record<string, string>)
+      : {}),
     ...collected.binaries,
   }
 

@@ -1,9 +1,11 @@
 import type { ExtensionContext } from '@4d/ide-extension-api'
+import { registerStructureAiPack } from './register-ai-pack'
 import { StructureEditorPane } from './structure-editor-pane'
 
 export { contributes } from './manifest'
 
 export async function activate(ctx: ExtensionContext): Promise<void> {
+  registerStructureAiPack(ctx)
   const { ConfigurationForm } = await import('@4d/ide-host')
   ctx.settings.registerSection('4d.structure', ({ extensionId }) => (
     <ConfigurationForm extensionId={extensionId} title="settings.section.4d.structure" />

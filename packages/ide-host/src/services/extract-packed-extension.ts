@@ -1,10 +1,10 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
-import type { NativeBridge } from './native-bridge'
 import {
   decodeExtensionBinary,
   joinExtensionPath,
   setPackedExtensionRoot,
 } from './extension-install-path'
+import type { NativeBridge } from './native-bridge'
 
 /** Extract packed text + binary assets under `{home}/.4d-code/extensions/{id}/`. */
 export async function extractPackedExtensionInstallRoot(

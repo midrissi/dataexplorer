@@ -1,4 +1,5 @@
 import type { ExtensionManifest } from '@4d/ide-extension-api'
+import { configurationStore } from './configuration-store'
 import type { ExtensionCatalogEntry } from './extension-catalog'
 import { getIdeHostEnvironment } from './extension-environment'
 
@@ -112,4 +113,30 @@ export function resolveInstallRequirements(
   const blocked = requirements.some((item) => item.blocking)
   const needsReview = requirements.length > 0
   return { requirements, needsReview, blocked }
+}
+
+/** Prefill install setup fields from saved user/project settings when present. */
+export function resolveSetupInitialValues(
+  extensionId: string,
+  requirements: InstallRequirement[],
+  pkg?: ExtensionManifest
+): Record<string, unknown> {
+  if (pkg?.contributes.configuration?.properties) {
+    configurationStore.registerManifest(pkg)
+  }
+
+  const overrides = configurationStore.collectExtensionSettingOverrides(extensionId)
+  const initial: Record<string, unknown> = {}
+  for (const item of requirements) {
+    if (item.kind !== 'setup' || !item.configKey) continue
+    const override = overrides[item.configKey]
+    if (override !== undefined) {
+      initial[item.configKey] = override
+      continue
+    }
+    const fullKey = `${extensionId}.${item.configKey}`
+    const effective = configurationStore.get(fullKey)
+    initial[item.configKey] = effective !== undefined ? effective : (item.defaultValue ?? '')
+  }
+  return initial
 }

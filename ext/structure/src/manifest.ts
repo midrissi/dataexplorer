@@ -26,6 +26,9 @@ export const contributes: ExtensionManifest = {
   ...docs,
   messages: structureMessages,
   contributes: {
+    ai: {
+      packs: [{ id: '4d.structure', path: 'ai', priority: 70 }],
+    },
     editors: [
       {
         id: '4d.structure',

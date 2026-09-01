@@ -24,12 +24,12 @@ const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
     const [visible, setVisible] = React.useState(false)
 
     return (
-      <div className="relative">
+      <div className={cn('relative w-full', className)}>
         <Input
           ref={ref}
           type={visible ? 'text' : 'password'}
           disabled={disabled}
-          className={cn('pr-8', className)}
+          className="pr-8"
           {...props}
         />
         <button

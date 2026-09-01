@@ -4,7 +4,11 @@ export type {
   ConfigurationTarget,
 } from './configuration'
 export type {
+  AiPackDescriptor,
+  AiPackFile,
+  AiService,
   ConfigurationService,
+  ContributeAiPackInput,
   CreateTerminalOptions,
   DebugAdapterSession,
   DebugLaunchConfig,
@@ -64,6 +68,8 @@ export type {
   WorkspaceService,
 } from './context'
 export type {
+  AiContribution,
+  AiPackContribution,
   CommandContribution,
   ConfigurationContribution,
   ConfigurationPropertySchema,
@@ -77,6 +83,7 @@ export type {
   ExtensionManifest,
   ExtensionMessageCatalog,
   FileIconContribution,
+  FileValidationContribution,
   KeybindingContribution,
   LanguageContribution,
   MenuItemContribution,
@@ -93,6 +100,14 @@ export type {
 } from './contributions'
 export type { Disposable } from './disposable'
 export { DisposableStore, toDisposable } from './disposable'
+export type {
+  FileValidationHostContext,
+  FileValidationIssue,
+  FileValidationProvider,
+  FileValidationRequest,
+  FileValidationResult,
+  FileValidationService,
+} from './file-validation'
 export type { LanguageServerContribution } from './lsp'
 export {
   defineExtensionMessages,

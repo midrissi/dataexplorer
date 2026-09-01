@@ -65,6 +65,8 @@ export {
 } from './lib/preserve-lsp-on-reload'
 export { IdeNativeBridgeProvider, useNativeBridge } from './providers/native-bridge-context'
 export { IdeThemeProvider, useIdeTheme, useIdeThemeName } from './providers/theme-provider'
+export { aiPackFilesFromGlob } from './services/ai-pack-files'
+export { aiPackRegistry } from './services/ai-pack-registry'
 export { configurationStore } from './services/configuration-store'
 export {
   createIdeServices,
@@ -132,7 +134,6 @@ export {
   resolveExtensionInstallPath,
   setPackedExtensionRoot,
 } from './services/extension-install-path'
-export { scmCommitMessageRegistry } from './services/scm-commit-message-registry'
 export {
   clearUnpackedExtension,
   getUnpackedFolderPath,
@@ -154,6 +155,7 @@ export {
   FILE_DECORATION_COLOR_CLASS,
   fileDecorationRegistry,
 } from './services/file-decoration-registry'
+export { fileValidationRegistry } from './services/file-validation-registry'
 export {
   listContributedKeybindings,
   matchKeybinding,
@@ -188,6 +190,7 @@ export {
   type OutputVerbosity,
   shouldLogOutput,
 } from './services/output-verbosity'
+export { scmCommitMessageRegistry } from './services/scm-commit-message-registry'
 export {
   refreshUnpackedExtensionsFromDisk,
   startUnpackedExtensionWatcher,

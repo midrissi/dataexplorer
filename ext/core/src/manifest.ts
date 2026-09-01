@@ -31,6 +31,25 @@ export const contributes: ExtensionManifest = {
   ...docs,
   messages: coreMessages,
   contributes: {
+    ai: {
+      packs: [{ id: '4d.core', path: 'ai', priority: 80 }],
+    },
+    validation: [
+      {
+        id: 'roles-json',
+        pattern: '**/roles.json',
+        strategy: 'schema',
+        schema: 'ai/schemas/roles.schema.json',
+        hint: 'ORDA roles document — object with privilege/role objects, not string arrays.',
+      },
+      {
+        id: 'http-handlers-json',
+        pattern: '**/HTTPHandlers.json',
+        strategy: 'schema',
+        schema: 'ai/schemas/http-handlers.schema.json',
+        hint: 'HTTP handlers file — top-level JSON array of handler objects.',
+      },
+    ],
     editors: [
       {
         id: ROLES_EDITOR_ID,

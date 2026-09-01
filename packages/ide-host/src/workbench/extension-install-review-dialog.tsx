@@ -18,7 +18,7 @@ import {
   SelectValue,
 } from '@4d/ui'
 import { Loader2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
 import { resolveExtensionText } from '../services/extension-i18n'
 import type { InstallRequirement } from '../services/extension-install-requirements'
@@ -49,6 +49,7 @@ export function ExtensionInstallReviewDialog({
   open,
   pkg,
   requirements,
+  initialSetupValues,
   busy,
   error,
   onCancel,
@@ -57,6 +58,7 @@ export function ExtensionInstallReviewDialog({
   open: boolean
   pkg: ExtensionManifest
   requirements: InstallRequirement[]
+  initialSetupValues: Record<string, unknown>
   busy: boolean
   error: string | null
   onCancel: () => void
@@ -71,13 +73,11 @@ export function ExtensionInstallReviewDialog({
     () => requirements.filter((item) => item.kind === 'setup'),
     [requirements]
   )
-  const [setupValues, setSetupValues] = useState<Record<string, unknown>>(() => {
-    const initial: Record<string, unknown> = {}
-    for (const item of setupReqs) {
-      if (item.configKey) initial[item.configKey] = item.defaultValue ?? ''
-    }
-    return initial
-  })
+  const [setupValues, setSetupValues] = useState<Record<string, unknown>>(() => initialSetupValues)
+  useEffect(() => {
+    if (!open) return
+    setSetupValues(initialSetupValues)
+  }, [open, initialSetupValues])
   const blocked = requirements.some((item) => item.blocking)
 
   return (
@@ -100,13 +100,8 @@ export function ExtensionInstallReviewDialog({
 
         <ul className="max-h-48 space-y-2 overflow-y-auto text-[11px]">
           {requirements.map((item) => (
-            <li
-              key={item.id}
-              className="rounded border border-border/60 bg-muted/20 px-2 py-1.5"
-            >
-              <p className="font-medium text-foreground">
-                {requirementTitle(item, resolve, t)}
-              </p>
+            <li key={item.id} className="rounded border border-border/60 bg-muted/20 px-2 py-1.5">
+              <p className="font-medium text-foreground">{requirementTitle(item, resolve, t)}</p>
               {item.descriptionKey ? (
                 <p className="mt-0.5 text-muted-foreground">
                   {t(item.descriptionKey, item.descriptionParams)}
@@ -123,9 +118,10 @@ export function ExtensionInstallReviewDialog({
             </p>
             {setupReqs.map((item) => {
               if (!item.configKey) return null
-              const value = setupValues[item.configKey]
+              const configKey = item.configKey
+              const value = setupValues[configKey]
               const label = resolve(item.title)
-              const fieldId = `setup-${item.configKey}`
+              const fieldId = `setup-${configKey}`
               if (item.configEnum && item.configEnum.length > 0) {
                 return (
                   <div key={item.id} className="space-y-1">
@@ -135,7 +131,7 @@ export function ExtensionInstallReviewDialog({
                     <Select
                       value={String(value ?? '')}
                       onValueChange={(next) =>
-                        setSetupValues((prev) => ({ ...prev, [item.configKey!]: next }))
+                        setSetupValues((prev) => ({ ...prev, [configKey]: next }))
                       }
                     >
                       <SelectTrigger id={fieldId} className="h-8 text-xs">
@@ -170,7 +166,7 @@ export function ExtensionInstallReviewDialog({
                       onChange={(event) =>
                         setSetupValues((prev) => ({
                           ...prev,
-                          [item.configKey!]: event.target.value,
+                          [configKey]: event.target.value,
                         }))
                       }
                     />
@@ -190,7 +186,7 @@ export function ExtensionInstallReviewDialog({
                     onChange={(event) =>
                       setSetupValues((prev) => ({
                         ...prev,
-                        [item.configKey!]:
+                        [configKey]:
                           item.configType === 'number'
                             ? Number(event.target.value)
                             : event.target.value,

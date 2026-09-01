@@ -7,6 +7,7 @@
   "scripts": {
     "lint": "biome lint ./src ./sidecar",
     "typecheck": "tsc --noEmit",
+    "test": "bun test",
     "build:sidecar": "bun build ./sidecar/server.ts --compile --outfile dist/sidecar",
     "build": "4dext build . && bun run build:sidecar && 4dext prepare . --no-build >/dev/null",
     "pack": "bun run build && 4dext pack . --no-build"

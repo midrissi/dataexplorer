@@ -26,6 +26,9 @@ export const contributes: ExtensionManifest = {
   ...docs,
   messages: projectSettingsMessages,
   contributes: {
+    ai: {
+      packs: [{ id: '4d.project-settings', path: 'ai', priority: 50 }],
+    },
     editors: [
       {
         id: '4d.project-settings',

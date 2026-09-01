@@ -1,5 +1,7 @@
 import type { ExtensionContext } from '@4d/ide-extension-api'
 import { configurationStore, useWorkbenchStore } from '@4d/ide-host'
+import { addSelectionToClineChat } from './chat/chat-add-selection'
+import { chatSessionStore } from './chat/chat-session-store'
 import { ClineSidebarView } from './chat-sidebar-view'
 import {
   COMMIT_MESSAGE_PROVIDER_ID,
@@ -11,8 +13,8 @@ import {
 import type { AgentMode } from './protocol'
 import { ClineReviewEditorPane } from './review-editor-pane'
 import {
-  createClineRuntime,
   ClineSettingsSection,
+  createClineRuntime,
   normalizeClineProviderId,
   readClineConfig,
   setClineRuntime,
@@ -33,6 +35,7 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
   client = new ClineSidecarClient(ctx)
   const runtime = createClineRuntime(ctx, client)
   setClineRuntime(runtime)
+  chatSessionStore.ensureProject(ctx.workspace.getProject()?.rootPath ?? null)
 
   ctx.subscriptions.push(
     ctx.window.registerViewProvider('sidebar', SIDEBAR_ID, ClineSidebarView),
@@ -42,28 +45,37 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
       useWorkbenchStore.getState().setActiveSidebarView(SIDEBAR_ID)
     }),
     ctx.commands.registerCommand('user.cline.newSession', () => {
-      try {
-        client?.send({ type: 'abort' })
-      } catch {
-        /* ignore */
-      }
+      chatSessionStore.createSession()
+      useWorkbenchStore.getState().setActiveSidebarView(SIDEBAR_ID)
+    }),
+    ctx.commands.registerCommand('user.cline.addToChat', (selection) => {
+      if (typeof selection !== 'string' || !addSelectionToClineChat(selection)) return
+      useWorkbenchStore.getState().setActiveSidebarView(SIDEBAR_ID)
     }),
     ctx.scm.registerCommitMessageProvider(COMMIT_MESSAGE_PROVIDER_ID, {
       provideCommitMessage: async (context, signal) => {
         const project = ctx.workspace.getProject()
         if (!project) return undefined
-        await client!.ensureStarted({
+        await client?.ensureStarted({
           workspaceRoot: project.rootPath,
           ...readClineConfig(),
           mode: 'act' satisfies AgentMode,
         })
         const requestId = `cm-${Date.now()}`
         return await new Promise<string | undefined>((resolve, reject) => {
+          if (!client) {
+            resolve(undefined)
+            return
+          }
+          let unsubscribe: (() => void) | undefined
+          const cleanup = () => {
+            unsubscribe?.()
+          }
           const onAbort = () => {
             cleanup()
             resolve(undefined)
           }
-          const cleanup = client!.subscribe((message) => {
+          unsubscribe = client.subscribe((message) => {
             if (message.type !== 'commitMessageResult' || message.requestId !== requestId) return
             cleanup()
             signal?.removeEventListener('abort', onAbort)
@@ -71,7 +83,7 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
             else resolve(message.message)
           })
           signal?.addEventListener('abort', onAbort, { once: true })
-          client!.send({
+          client.send({
             type: 'commitMessage',
             requestId,
             stagedDiff: context.stagedDiff,

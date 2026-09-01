@@ -10,6 +10,7 @@ import {
 import { create4dLspProvider } from './create-4d-lsp-provider'
 import { LspStatusIndicator } from './lsp-status-indicator'
 import { getLspStatus, patchLspStatus } from './lsp-status-store'
+import { registerLspAiPack } from './register-ai-pack'
 
 export { contributes } from './manifest'
 
@@ -98,6 +99,7 @@ function publishTool4dPath(
 }
 
 export async function activate(ctx: ExtensionContext): Promise<void> {
+  registerLspAiPack(ctx)
   migrateLegacyPreferences()
   ctx.settings.registerSection(TOOL4D_SETTINGS_SECTION, () => <Tool4dSettings />)
   ctx.subscriptions.push(

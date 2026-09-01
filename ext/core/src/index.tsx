@@ -5,6 +5,8 @@ import { type CatalogCacheSnapshot, projectCatalogCache } from './catalog/cache'
 import type { ProjectCatalog } from './catalog/project-catalog'
 import { HttpHandlersEditorPane } from './http-handlers/editor-pane'
 import { contributes, HTTP_HANDLERS_EDITOR_ID, ROLES_EDITOR_ID } from './manifest'
+import { registerCoreAiPack } from './register-ai-pack'
+import { registerCoreFileValidation } from './register-file-validation'
 import { RolesEditorPane } from './roles/editor-pane'
 
 export { contributes }
@@ -41,6 +43,8 @@ function withCatalog(Pane: ComponentType<CatalogPaneProps>) {
 }
 
 export async function activate(ctx: ExtensionContext): Promise<void> {
+  registerCoreAiPack(ctx)
+  registerCoreFileValidation(ctx)
   projectCatalogCache.bind(ctx)
   void projectCatalogCache.ensureLoaded()
 

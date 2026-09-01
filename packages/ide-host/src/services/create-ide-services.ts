@@ -13,6 +13,7 @@ import {
 import { createConfigurationPersistence } from './configuration-persistence'
 import { configurationStore, stringifySettingsObject } from './configuration-store'
 import { listContributedExplorerFolders } from './explorer-folder-registry'
+import { fileValidationRegistry } from './file-validation-registry'
 import { resolveConfiguredLanguageId } from './language-bindings'
 import { buildProjectActivationContext, createLspRegistry, type LspRegistry } from './lsp-registry'
 import type { NativeBridge } from './native-bridge'
@@ -109,6 +110,7 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
     resolveLanguageId: resolveConfiguredLanguageId,
   })
   const lspRegistry = createLspRegistry()
+  fileValidationRegistry.bindServices(lspRegistry, documentManager)
 
   let openProjectTask: Promise<import('@4d/ide-extension-api').ProjectInfo> | null = null
   let openProjectTaskPath: string | null = null
@@ -167,6 +169,10 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
         store.getState().setProject(info, { clearTabs: true })
         await configurationStore.setProjectRoot(info.rootPath)
 
+        // Persist/restore integrated terminals per project root.
+        const { useTerminalStore } = await import('../workbench/terminal')
+        await useTerminalStore.getState().switchProject(info.rootPath)
+
         if (savedSession) {
           store.getState().setRestoringSession(true, 'splash.restoring')
           await restoreProjectSession(savedSession, {
@@ -180,8 +186,13 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
       } finally {
         store.getState().setRestoringSession(false)
       }
-    } else if (lspRegistry.isConnected('4d') && current) {
-      return current
+    } else if (current) {
+      // Same project (boot rebind / Strict Mode): bind terminal store to this root.
+      const { useTerminalStore } = await import('../workbench/terminal')
+      await useTerminalStore.getState().switchProject(current.rootPath)
+      if (lspRegistry.isConnected('4d')) {
+        return current
+      }
     }
 
     const info = projectManager.getInfo()
@@ -225,8 +236,9 @@ export function createIdeServices(bridge: NativeBridge, store: WorkbenchStore): 
       if (!current) return
       persistCurrentProjectSession(store, documentManager)
       await lspRegistry.notifyProjectClosed()
+      // Flush + tear down live PTYs, but keep this project's snapshot for reopen.
       const { useTerminalStore } = await import('../workbench/terminal')
-      await useTerminalStore.getState().killAll()
+      await useTerminalStore.getState().switchProject(null)
       documentManager.closeAll()
       documentHistoryManager.clearAll()
       projectManager.closeProject()

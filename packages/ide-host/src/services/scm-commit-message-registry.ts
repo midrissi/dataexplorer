@@ -1,4 +1,8 @@
-import type { Disposable, ScmCommitMessageProvider, ScmCommitMessageProviderEntry } from '@4d/ide-extension-api'
+import type {
+  Disposable,
+  ScmCommitMessageProvider,
+  ScmCommitMessageProviderEntry,
+} from '@4d/ide-extension-api'
 import { toDisposable } from '@4d/ide-extension-api'
 
 type Listener = () => void

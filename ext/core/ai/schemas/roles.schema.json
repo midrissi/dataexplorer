@@ -1,0 +1,125 @@
+{
+  "type": "object",
+  "properties": {
+    "forceLogin": {
+      "type": "boolean"
+    },
+    "restrictedByDefault": {
+      "type": "boolean"
+    },
+    "privileges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Privilege"
+      }
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Role"
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "properties": {
+        "allowed": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Permission"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "Privilege": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "privilege": {
+          "type": "string"
+        },
+        "includes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["privilege"],
+      "additionalProperties": true
+    },
+    "Role": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "privileges": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["role"],
+      "additionalProperties": true
+    },
+    "PermissionEntry": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "Permission": {
+      "type": "object",
+      "properties": {
+        "applyTo": {
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "dataclass",
+            "method",
+            "attribute",
+            "datastore",
+            "singleton",
+            "singletonMethod",
+            "dsMethod",
+            "dataclassMethod",
+            "entityMethod",
+            "entityselMethod"
+          ]
+        },
+        "subType": {
+          "enum": ["dsMethod", "dataclassMethod", "entityMethod", "entityselMethod"]
+        },
+        "read": {
+          "$ref": "#/definitions/PermissionEntry"
+        },
+        "create": {
+          "$ref": "#/definitions/PermissionEntry"
+        },
+        "update": {
+          "$ref": "#/definitions/PermissionEntry"
+        },
+        "drop": {
+          "$ref": "#/definitions/PermissionEntry"
+        },
+        "execute": {
+          "$ref": "#/definitions/PermissionEntry"
+        },
+        "promote": {
+          "$ref": "#/definitions/PermissionEntry"
+        }
+      },
+      "required": ["applyTo", "type"],
+      "additionalProperties": true
+    }
+  }
+}

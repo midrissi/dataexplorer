@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, test } from 'bun:test'
 import { collectLayoutSessionIds, horizontalLayoutFromSessionIds } from './terminal-layout'
 import {
+  clearLegacyTerminalSnapshot,
   clearTerminalSnapshot,
   readTerminalSnapshot,
+  readTerminalSnapshotAfterReload,
   remapSnapshotLayout,
   type TerminalSnapshot,
   writeTerminalSnapshot,
@@ -56,12 +58,18 @@ function snap(
   }
 }
 
+const PROJECT_A = '/Users/me/projects/alpha'
+const PROJECT_B = '/Users/me/projects/beta'
+
 describe('terminal snapshot persistence', () => {
   beforeEach(() => {
     installStorageMocks()
     sessionMemory.clear()
     localMemory.clear()
     clearTerminalSnapshot()
+    clearTerminalSnapshot(PROJECT_A)
+    clearTerminalSnapshot(PROJECT_B)
+    clearLegacyTerminalSnapshot()
   })
 
   test('empty write does not clobber a non-empty snapshot', () => {
@@ -106,6 +114,101 @@ describe('terminal snapshot persistence', () => {
     sessionMemory.clear()
     const saved = readTerminalSnapshot()
     expect(saved?.sessions[0]?.scrollback).toBe('pwd')
+  })
+
+  test('isolates snapshots by project root', () => {
+    writeTerminalSnapshot(
+      snap({
+        projectRoot: PROJECT_A,
+        sessions: [
+          {
+            id: 'a',
+            name: 'a',
+            title: 'sh:alpha',
+            cwd: PROJECT_A,
+            shell: 'zsh',
+            exited: false,
+            scrollback: 'alpha',
+          },
+        ],
+      }),
+      PROJECT_A
+    )
+    writeTerminalSnapshot(
+      snap({
+        projectRoot: PROJECT_B,
+        sessions: [
+          {
+            id: 'b',
+            name: 'b',
+            title: 'sh:beta',
+            cwd: PROJECT_B,
+            shell: 'zsh',
+            exited: false,
+            scrollback: 'beta',
+          },
+        ],
+      }),
+      PROJECT_B
+    )
+
+    expect(readTerminalSnapshot(PROJECT_A)?.sessions[0]?.scrollback).toBe('alpha')
+    expect(readTerminalSnapshot(PROJECT_B)?.sessions[0]?.scrollback).toBe('beta')
+    clearTerminalSnapshot(PROJECT_A)
+    expect(readTerminalSnapshot(PROJECT_A)).toBeNull()
+    expect(readTerminalSnapshot(PROJECT_B)?.sessions[0]?.scrollback).toBe('beta')
+  })
+
+  test('readTerminalSnapshotAfterReload finds project snapshot before projectRoot is bound', () => {
+    writeTerminalSnapshot(
+      snap({
+        projectRoot: PROJECT_A,
+        sessions: [
+          {
+            id: 'a',
+            name: 'a',
+            title: 'zsh - a',
+            cwd: PROJECT_A,
+            shell: 'zsh',
+            exited: false,
+            scrollback: 'prompt> ',
+          },
+        ],
+      }),
+      PROJECT_A
+    )
+
+    expect(readTerminalSnapshot(null)).toBeNull()
+    const restored = readTerminalSnapshotAfterReload(null)
+    expect(restored?.projectRoot).toBe(PROJECT_A)
+    expect(restored?.sessions[0]?.scrollback).toBe('prompt> ')
+  })
+
+  test('migrates legacy global snapshot into a matching project key', () => {
+    const legacyKey = '4d-ide:terminal-snapshot'
+    const legacy = JSON.stringify(
+      snap({
+        version: 2,
+        sessions: [
+          {
+            id: 'a',
+            name: 'a',
+            title: 'a',
+            cwd: `${PROJECT_A}/apps/base`,
+            shell: 'zsh',
+            exited: false,
+            scrollback: 'legacy',
+          },
+        ],
+        groups: [],
+      })
+    )
+    sessionMemory.set(legacyKey, legacy)
+    localMemory.set(legacyKey, legacy)
+
+    const saved = readTerminalSnapshot(PROJECT_A)
+    expect(saved?.sessions[0]?.scrollback).toBe('legacy')
+    expect(readTerminalSnapshot(PROJECT_B)).toBeNull()
   })
 
   test('remapSnapshotLayout rewrites leaf ids', () => {

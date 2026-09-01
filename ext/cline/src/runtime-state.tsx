@@ -1,17 +1,15 @@
 import type { ExtensionContext } from '@4d/ide-extension-api'
 import { createUri } from '@4d/ide-extension-api'
-import { configurationStore, ConfigurationForm } from '@4d/ide-host'
+import { ConfigurationForm, configurationStore } from '@4d/ide-host'
 import { EXT_ID, REVIEW_EDITOR_ID } from './manifest'
 import type { SidecarServerMessage } from './protocol'
-import { ClineSidecarClient } from './sidecar-client'
+import type { ClineSidecarClient } from './sidecar-client'
 
 export type ClineRuntime = {
   ctx: ExtensionContext
   client: ClineSidecarClient
   mirrorCommand: (command: string) => Promise<void>
-  handleHostTool: (
-    message: Extract<SidecarServerMessage, { type: 'hostTool' }>
-  ) => Promise<void>
+  handleHostTool: (message: Extract<SidecarServerMessage, { type: 'hostTool' }>) => Promise<void>
   openReviewFiles: (
     files: Array<{ path: string; original?: string; proposed: string }>
   ) => Promise<void>
@@ -27,7 +25,10 @@ export function setClineRuntime(next: ClineRuntime | null) {
   runtime = next
 }
 
-export function createClineRuntime(ctx: ExtensionContext, client: ClineSidecarClient): ClineRuntime {
+export function createClineRuntime(
+  ctx: ExtensionContext,
+  client: ClineSidecarClient
+): ClineRuntime {
   return {
     ctx,
     client,
@@ -94,6 +95,19 @@ async function runHostTool(
   args: Record<string, unknown>
 ): Promise<unknown> {
   switch (name) {
+    case 'validateFiles': {
+      const rawFiles = args.files
+      if (!Array.isArray(rawFiles)) return []
+      const requests = rawFiles.flatMap((entry) => {
+        if (!entry || typeof entry !== 'object') return []
+        const record = entry as Record<string, unknown>
+        const path = typeof record.path === 'string' ? record.path : ''
+        const content = typeof record.content === 'string' ? record.content : ''
+        if (!path) return []
+        return [{ path, content }]
+      })
+      return ctx.fileValidation.validateFiles(requests)
+    }
     case 'diagnostics': {
       const path = String(args.path ?? '')
       const absolute = ctx.project.resolveRelativePath(path) ?? path

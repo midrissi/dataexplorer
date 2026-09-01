@@ -20,10 +20,10 @@ import {
 } from '../services/extension-catalog'
 import { collectDependentsToDisable, collectDepsToEnable } from '../services/extension-dependencies'
 import { resolveExtensionText } from '../services/extension-i18n'
-import { extractPackedExtensionInstallRoot } from '../services/extract-packed-extension'
 import {
   type InstallRequirement,
   resolveInstallRequirements,
+  resolveSetupInitialValues,
 } from '../services/extension-install-requirements'
 import {
   clearUnpackedExtension,
@@ -35,6 +35,7 @@ import {
   type UserExtensionPackage,
   uninstallUserExtension,
 } from '../services/extension-state-store'
+import { extractPackedExtensionInstallRoot } from '../services/extract-packed-extension'
 import { ExtensionInstallReviewDialog } from './extension-install-review-dialog'
 import { ExtensionManagerDetail } from './extension-manager-detail'
 import { ExtensionManagerList } from './extension-manager-list'
@@ -44,12 +45,18 @@ import { useWorkbenchStore } from './workbench-store'
 type StatusFilter = 'all' | 'enabled' | 'disabled'
 
 type PendingInstall =
-  | { kind: 'packed'; pkg: UserExtensionPackage; requirements: InstallRequirement[] }
+  | {
+      kind: 'packed'
+      pkg: UserExtensionPackage
+      requirements: InstallRequirement[]
+      initialSetupValues: Record<string, unknown>
+    }
   | {
       kind: 'unpacked'
       pkg: UserExtensionPackage
       folderPath: string
       requirements: InstallRequirement[]
+      initialSetupValues: Record<string, unknown>
     }
 
 export function ExtensionManagerSettings() {
@@ -281,7 +288,12 @@ export function ExtensionManagerSettings() {
         await finishInstall(pkg)
         return
       }
-      setPendingInstall({ kind: 'packed', pkg, requirements: report.requirements })
+      setPendingInstall({
+        kind: 'packed',
+        pkg,
+        requirements: report.requirements,
+        initialSetupValues: resolveSetupInitialValues(pkg.id, report.requirements, pkg),
+      })
     } catch (error) {
       setInstallError(error instanceof Error ? error.message : String(error))
     } finally {
@@ -313,6 +325,7 @@ export function ExtensionManagerSettings() {
         pkg,
         folderPath,
         requirements: report.requirements,
+        initialSetupValues: resolveSetupInitialValues(pkg.id, report.requirements, pkg),
       })
     } catch (error) {
       setInstallError(error instanceof Error ? error.message : String(error))
@@ -332,7 +345,7 @@ export function ExtensionManagerSettings() {
           aria-busy="true"
         >
           <Loader2 className="size-5 animate-spin text-primary" aria-hidden />
-          <p className="font-medium text-xs text-foreground">{installOverlayLabel}</p>
+          <p className="font-medium text-foreground text-xs">{installOverlayLabel}</p>
           <p className="max-w-xs px-4 text-center text-[11px] text-muted-foreground">
             {t('extensions.installProgressHint')}
           </p>
@@ -340,9 +353,11 @@ export function ExtensionManagerSettings() {
       ) : null}
       {pendingInstall ? (
         <ExtensionInstallReviewDialog
+          key={pendingInstall.pkg.id}
           open
           pkg={pendingInstall.pkg}
           requirements={pendingInstall.requirements}
+          initialSetupValues={pendingInstall.initialSetupValues}
           busy={installBusy}
           error={reviewError}
           onCancel={() => {
