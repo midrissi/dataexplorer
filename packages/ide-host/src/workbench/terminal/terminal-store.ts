@@ -28,6 +28,7 @@ import {
 } from './terminal-layout'
 import {
   appendScrollbackText,
+  clearLegacyTerminalSnapshot,
   clearTerminalSnapshot,
   cwdBelongsToProject,
   projectKeyFromRoot,
@@ -512,6 +513,9 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
       activeSessionId: session.id,
       ...syncGroupsState(groups, activeGroupId),
     })
+    // Subscribe the xterm gate before the store listener so shell init is not
+    // drained from the hub into scrollback-only (blank pane until remount).
+    await primeSessionHost(session.id)
     attachSessionListeners(session.id)
     useWorkbenchStore.getState().setActivePanel(TERMINAL_PANEL_ID)
     emitOpen(session.id)
@@ -553,8 +557,12 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
 
     set({ sessions, activeSessionId, ...synced })
     if (sessions.size === 0) {
-      // User closed every session — do not resurrect them on next launch.
-      clearTerminalSnapshot(get().projectRoot)
+      // User closed every session — do not resurrect them on next launch/reload.
+      const root = get().projectRoot
+      clearTerminalSnapshot(root)
+      // Snapshots written before projectRoot was bound use the global key.
+      if (root) clearTerminalSnapshot(null)
+      clearLegacyTerminalSnapshot()
     } else {
       get().flushSnapshot()
     }
@@ -696,6 +704,8 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
       // ignore
     }
     clearTerminalSnapshot(projectRoot)
+    if (projectRoot) clearTerminalSnapshot(null)
+    clearLegacyTerminalSnapshot()
     set({
       sessions: new Map(),
       layout: null,
