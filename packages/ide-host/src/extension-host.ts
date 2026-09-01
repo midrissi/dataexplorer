@@ -3,6 +3,7 @@ import { DisposableStore, toDisposable } from '@4d/ide-extension-api'
 import type { DocumentManager } from '@4d/ide-project'
 import { t } from './i18n/messages'
 import { shouldPreserveLspOnUnload } from './lib/preserve-lsp-on-reload'
+import { aiPackRegistry } from './services/ai-pack-registry'
 import { configurationStore } from './services/configuration-store'
 import { createExtensionContext } from './services/create-extension-context'
 import {
@@ -19,23 +20,20 @@ import {
   resolveEffectiveEnvironments,
 } from './services/extension-environment'
 import { setManifestMessages, translateExtensionMessage } from './services/extension-i18n'
+import { resolveExtensionInstallPath } from './services/extension-install-path'
 import {
   getUnpackedFolderPath,
   isExtensionEnabled,
   loadUserExtensions,
   REQUIRED_EXTENSION_IDS,
 } from './services/extension-state-store'
-import { resolveExtensionInstallPath } from './services/extension-install-path'
 import { fileIconRegistry } from './services/file-icon-registry'
 import type { NativeBridge } from './services/native-bridge'
 import {
   refreshUnpackedExtensionsFromDisk,
   startUnpackedExtensionWatcher,
 } from './services/unpacked-extension-watcher'
-import {
-  loadUserExtensionMain,
-  preloadUserExtensionPeers,
-} from './services/user-extension-runtime'
+import { loadUserExtensionMain, preloadUserExtensionPeers } from './services/user-extension-runtime'
 import { registerWorkbenchDocumentCommands } from './services/workbench-document-commands'
 import { startProjectSessionPersistence } from './services/workbench-session-store'
 import {
@@ -177,6 +175,7 @@ export class ExtensionHost {
       setManifestMessages(pkg.id, pkg.messages)
     }
 
+    aiPackRegistry.clear()
     for (const ext of enabledCodeExtensions) {
       configurationStore.registerManifest(ext.manifest)
       fileIconRegistry.registerManifest(ext.manifest)

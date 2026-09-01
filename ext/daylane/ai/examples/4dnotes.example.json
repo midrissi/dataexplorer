@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "lists": [
+    { "id": "later", "label": "Later", "hint": "Parking lot", "accent": "muted" },
+    { "id": "today", "label": "Today", "hint": "Focus list", "accent": "sky" },
+    { "id": "doing", "label": "Doing", "hint": "In flight", "accent": "amber" },
+    { "id": "done", "label": "Done", "hint": "Shipped", "accent": "emerald", "countsAsDone": true }
+  ],
+  "notes": [
+    {
+      "id": "sample-1",
+      "title": "Review roles.json",
+      "body": "Check privilege object shapes.",
+      "color": "sky",
+      "column": "today",
+      "done": false,
+      "pinned": false,
+      "createdAt": "2026-01-01T10:00:00.000Z",
+      "updatedAt": "2026-01-01T10:00:00.000Z"
+    }
+  ]
+}

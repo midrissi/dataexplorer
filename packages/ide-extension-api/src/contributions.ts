@@ -126,6 +126,57 @@ export interface ExtensionContributes {
    * Runtime: `ctx.scm.registerCommitMessageProvider`.
    */
   scm?: ScmContribution
+  /**
+   * AI instruction packs (skills, rules, prompts) for agents such as Cline.
+   * Paths are relative to the extension install root. Builtins without an
+   * install path should also call `ctx.ai.contributePack` from `activate`
+   * (Vite `?raw` / `import.meta.glob`) so content is available on disk for the sidecar.
+   */
+  ai?: AiContribution
+  /**
+   * Declares how agents should validate generated files for this extension.
+   * Runtime validation requires a matching `ctx.fileValidation.registerProvider`
+   * call from `activate`.
+   */
+  validation?: FileValidationContribution[]
+}
+
+/**
+ * Documents validation expectations for agent-generated files.
+ * Pair with a runtime provider registered via {@link FileValidationService.registerProvider}.
+ */
+export interface FileValidationContribution {
+  /** Stable id (referenced from AI rules / skills). */
+  id: string
+  /** Glob matched against project-relative paths. */
+  pattern: string
+  /** Primary validation strategy. */
+  strategy: 'schema' | 'lsp' | 'custom'
+  /** Pack-relative JSON Schema path when `strategy` is `schema`. */
+  schema?: string
+  /** Language id when `strategy` is `lsp` (e.g. `4d`). */
+  languageId?: string
+  /** Short hint for agent rules (or message key). */
+  hint?: string
+}
+
+/** Declares AI packs shipped with this extension. */
+export interface AiContribution {
+  packs?: AiPackContribution[]
+}
+
+/**
+ * One pack root under the extension install directory.
+ * Expected layout: `{path}/instructions/`, `{path}/rules/`, `{path}/skills/`,
+ * optional `{path}/examples/`, `{path}/schemas/`.
+ */
+export interface AiPackContribution {
+  /** Stable id (e.g. `4d.core`, `user.daylane`). */
+  id: string
+  /** Package-relative directory (`ai` or `ai/roles`). */
+  path: string
+  /** Higher loads earlier when multiple packs merge. @default 0 */
+  priority?: number
 }
 
 /** Declares a binary or script relative to the extension install root. */

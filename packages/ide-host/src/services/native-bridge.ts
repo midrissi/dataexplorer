@@ -87,7 +87,9 @@ export interface NativeBridge {
   }): Promise<{ sessionId: string }>
   killProcess?(sessionId: string): Promise<void>
   killAllProcesses?(): Promise<void>
-  subscribeProcessExit?(handler: (event: { sessionId: string; exitCode: number }) => void): () => void
+  subscribeProcessExit?(
+    handler: (event: { sessionId: string; exitCode: number }) => void
+  ): () => void
   /** Desktop: spawn an interactive PTY shell. */
   ptySpawn?(options: {
     cwd: string

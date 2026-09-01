@@ -48,6 +48,7 @@ export const workbench: Record<string, string> = {
   'terminal.kill': 'Fermer le terminal',
   'terminal.killAll': 'Fermer tous les terminaux',
   'terminal.copy': 'Copier',
+  'terminal.addToChat': 'Ajouter au chat',
   'terminal.paste': 'Coller',
   'terminal.selectAll': 'Tout sélectionner',
   'terminal.clear': 'Effacer',

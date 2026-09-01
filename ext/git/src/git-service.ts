@@ -244,8 +244,15 @@ export class GitService {
 
   async unstage(paths: string[]) {
     if (paths.length === 0) return
-    await gitExec(this.runner, ['restore', '--staged', '--', ...paths])
-    this.log(`git restore --staged ${paths.join(' ')}`)
+    // `git restore --staged` needs HEAD. Before the first commit, unstage with
+    // `git rm --cached` so added files return to untracked.
+    if (await this.hasHeadCommit()) {
+      await gitExec(this.runner, ['restore', '--staged', '--', ...paths])
+      this.log(`git restore --staged ${paths.join(' ')}`)
+    } else {
+      await gitExec(this.runner, ['rm', '--cached', '-f', '--', ...paths])
+      this.log(`git rm --cached ${paths.join(' ')}`)
+    }
     await this.refresh()
   }
 
@@ -280,8 +287,23 @@ export class GitService {
   }
 
   async unstageAll() {
-    await gitExec(this.runner, ['restore', '--staged', '.'])
+    if (await this.hasHeadCommit()) {
+      await gitExec(this.runner, ['restore', '--staged', '.'])
+      this.log('git restore --staged .')
+    } else {
+      await gitExec(this.runner, ['rm', '-r', '--cached', '-f', '.'])
+      this.log('git rm --cached -r .')
+    }
     await this.refresh()
+  }
+
+  /** True when the repo has at least one commit (HEAD resolves). */
+  private async hasHeadCommit(): Promise<boolean> {
+    if (this.status.headOid) return true
+    const result = await gitExec(this.runner, ['rev-parse', '--verify', 'HEAD'], {
+      allowFailure: true,
+    })
+    return result.exitCode === 0
   }
 
   async commit(message: string, options?: { amend?: boolean }) {

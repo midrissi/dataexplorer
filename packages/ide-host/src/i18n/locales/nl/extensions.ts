@@ -119,6 +119,5 @@ export const extensions: Record<string, string> = {
   'extensions.generateCommitMessageTitle': 'Commitbericht genereren',
   'extensions.generateCommitMessageBusy': 'Bezig met genereren…',
   'extensions.generateCommitMessageError': 'Kon geen commitbericht genereren.',
-  'extensions.generateCommitMessageEmpty':
-    'Stage wijzigingen voordat je een bericht genereert.',
+  'extensions.generateCommitMessageEmpty': 'Stage wijzigingen voordat je een bericht genereert.',
 }

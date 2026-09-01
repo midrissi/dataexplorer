@@ -1,0 +1,142 @@
+{
+  "forceLogin": true,
+  "restrictedByDefault": false,
+  "privileges": [
+    {
+      "id": "priv-canViewEmployee",
+      "privilege": "canViewEmployee",
+      "includes": []
+    },
+    {
+      "id": "priv-canEditEmployee",
+      "privilege": "canEditEmployee",
+      "includes": ["canViewEmployee"]
+    },
+    {
+      "id": "priv-canViewCompany",
+      "privilege": "canViewCompany",
+      "includes": []
+    },
+    {
+      "id": "priv-canManageCompany",
+      "privilege": "canManageCompany",
+      "includes": ["canViewCompany"]
+    },
+    {
+      "id": "priv-canViewAddress",
+      "privilege": "canViewAddress",
+      "includes": []
+    },
+    {
+      "id": "priv-canManageAddress",
+      "privilege": "canManageAddress",
+      "includes": ["canViewAddress"]
+    },
+    {
+      "id": "priv-guest",
+      "privilege": "guest",
+      "includes": []
+    },
+    {
+      "id": "priv-employee",
+      "privilege": "employee",
+      "includes": ["canViewEmployee", "canViewCompany", "canViewAddress"]
+    },
+    {
+      "id": "priv-auditor",
+      "privilege": "auditor",
+      "includes": ["employee"]
+    },
+    {
+      "id": "priv-hr",
+      "privilege": "hr",
+      "includes": ["employee", "canEditEmployee", "canManageAddress"]
+    },
+    {
+      "id": "priv-manager",
+      "privilege": "manager",
+      "includes": ["hr", "canManageCompany"]
+    },
+    {
+      "id": "priv-admin",
+      "privilege": "admin",
+      "includes": ["manager"]
+    }
+  ],
+  "roles": [
+    {
+      "id": "role-guest",
+      "role": "guest",
+      "privileges": ["guest", "canViewCompany"]
+    },
+    {
+      "id": "role-employee",
+      "role": "employee",
+      "privileges": ["employee"]
+    },
+    {
+      "id": "role-auditor",
+      "role": "auditor",
+      "privileges": ["auditor"]
+    },
+    {
+      "id": "role-hr",
+      "role": "hr",
+      "privileges": ["hr"]
+    },
+    {
+      "id": "role-manager",
+      "role": "manager",
+      "privileges": ["manager"]
+    },
+    {
+      "id": "role-admin",
+      "role": "admin",
+      "privileges": ["admin"]
+    }
+  ],
+  "permissions": {
+    "allowed": [
+      {
+        "applyTo": "ds",
+        "type": "datastore",
+        "read": ["guest", "employee", "auditor", "hr", "manager", "admin"],
+        "create": ["hr", "manager", "admin"],
+        "update": ["hr", "manager", "admin"],
+        "drop": ["admin"],
+        "execute": ["manager", "admin"],
+        "promote": ["admin"]
+      },
+      {
+        "applyTo": "Employee",
+        "type": "dataclass",
+        "read": ["employee", "auditor", "hr", "manager", "admin"],
+        "create": ["hr", "manager", "admin"],
+        "update": ["hr", "manager", "admin"],
+        "drop": ["admin"],
+        "execute": [],
+        "promote": []
+      },
+      {
+        "applyTo": "Company",
+        "type": "dataclass",
+        "read": ["guest", "employee", "auditor", "hr", "manager", "admin"],
+        "create": ["manager", "admin"],
+        "update": ["manager", "admin"],
+        "drop": ["admin"],
+        "execute": [],
+        "promote": []
+      },
+      {
+        "applyTo": "Address",
+        "type": "dataclass",
+        "read": ["employee", "auditor", "hr", "manager", "admin"],
+        "create": ["hr", "manager", "admin"],
+        "update": ["hr", "manager", "admin"],
+        "drop": ["admin"],
+        "execute": [],
+        "promote": []
+      }
+    ]
+  }
+}

@@ -3,6 +3,8 @@ import { useIdeTheme } from '../providers/theme-provider'
 import { activeEditorHasDocumentHistory } from '../services/document-history-ops'
 import { listContributedKeybindings, matchKeybinding } from '../services/keybinding-registry'
 import type { PaletteMode } from '../workbench/command-palette'
+import { useTerminalStore } from '../workbench/terminal/terminal-store'
+import { getTerminalXtermHost } from '../workbench/terminal/terminal-xterm-host'
 import { useWorkbenchStore } from '../workbench/workbench-store'
 
 function isModKey(event: KeyboardEvent): boolean {
@@ -64,6 +66,31 @@ export function useIdeShortcuts(options: {
         event.preventDefault()
         togglePanel()
         return
+      }
+
+      // Mod+L with a terminal selection → add selection to Cline chat (VS Code-style).
+      // Only when text is selected so Ctrl+L can still clear the shell on Win/Linux.
+      if (
+        terminalFocused &&
+        isModKey(event) &&
+        event.key.toLowerCase() === 'l' &&
+        !event.shiftKey &&
+        !event.altKey
+      ) {
+        const sessionId = useTerminalStore.getState().activeSessionId
+        const host = sessionId ? getTerminalXtermHost(sessionId) : null
+        const selection = host?.getSelection() ?? ''
+        if (selection.trim()) {
+          event.preventDefault()
+          event.stopPropagation()
+          void useWorkbenchStore
+            .getState()
+            .executeCommand('user.cline.addToChat', selection)
+            .catch(() => {
+              // Cline may be disabled / not registered.
+            })
+          return
+        }
       }
 
       // Do not steal keystrokes meant for the shell.

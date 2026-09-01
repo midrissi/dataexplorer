@@ -6,6 +6,7 @@ import type {
 } from './configuration'
 import type { Disposable } from './disposable'
 import type { FileDecorationProvider } from './file-decoration'
+import type { FileValidationService } from './file-validation'
 import type { LspService } from './lsp'
 import type { Uri } from './uri'
 
@@ -102,6 +103,52 @@ export interface ExtensionContext {
   i18n: ExtensionI18nService
   /** Host / desktop environment helpers (may be no-ops in the browser shell). */
   env: ExtensionEnv
+  /**
+   * AI packs contributed by extensions (skills / rules / prompts).
+   * Agents such as Cline aggregate packs from every enabled extension.
+   */
+  ai: AiService
+  /** Validate agent-generated files using extension-contributed providers. */
+  fileValidation: FileValidationService
+}
+
+/** One file inside an embedded (in-memory) AI pack. */
+export interface AiPackFile {
+  /** Path relative to the pack root (`rules/02-roles-json.md`, `skills/roles/SKILL.md`). */
+  relativePath: string
+  content: string
+}
+
+/** Resolved pack descriptor for agents / Extension Manager. */
+export interface AiPackDescriptor {
+  id: string
+  extensionId: string
+  priority: number
+  /** Absolute directory when the pack is on disk (user / unpacked / extracted). */
+  rootPath?: string
+  /** In-memory files when registered via `contributePack` (builtins). */
+  files?: readonly AiPackFile[]
+}
+
+export interface ContributeAiPackInput {
+  id: string
+  priority?: number
+  files: readonly AiPackFile[]
+}
+
+export interface AiService {
+  /** All packs from enabled extensions (declared + embedded). */
+  listPacks(): AiPackDescriptor[]
+  /**
+   * Register an embedded pack from `activate` (typical for builtins that use
+   * Vite `import.meta.glob('…/ai/**', { query: '?raw' })`).
+   */
+  contributePack(pack: ContributeAiPackInput): Disposable
+  /**
+   * Materialize embedded packs to a cache dir and return absolute pack roots
+   * (disk packs + cache), sorted by priority descending. For Cline sidecar env.
+   */
+  resolvePackRootsForSidecar(): Promise<string[]>
 }
 
 export interface ExtensionI18nService {

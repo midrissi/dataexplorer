@@ -79,6 +79,37 @@ class ConfigurationStore {
     }) as T
   }
 
+  /**
+   * Collect explicit configuration overrides for an extension from user/project
+   * layers (flat `extensionId.key` entries and nested `extensionId: { key }` blocks).
+   */
+  collectExtensionSettingOverrides(extensionId: string): Record<string, unknown> {
+    const out: Record<string, unknown> = {}
+    const ids = extensionId.startsWith('user.')
+      ? [extensionId, extensionId.slice('user.'.length)]
+      : [extensionId, `user.${extensionId}`]
+
+    for (const layer of [this.projectValues, this.userValues]) {
+      for (const [key, value] of Object.entries(layer)) {
+        for (const id of ids) {
+          const idPrefix = `${id}.`
+          if (key.startsWith(idPrefix)) {
+            const short = key.slice(idPrefix.length)
+            if (out[short] === undefined) out[short] = value
+          }
+        }
+      }
+      for (const id of ids) {
+        const block = layer[id]
+        if (!block || typeof block !== 'object' || Array.isArray(block)) continue
+        for (const [key, value] of Object.entries(block as Record<string, unknown>)) {
+          if (out[key] === undefined) out[key] = value
+        }
+      }
+    }
+    return out
+  }
+
   inspect(key: string): ConfigurationInspectResult {
     return inspectConfigurationValue(key, {
       defaults: this.defaults,

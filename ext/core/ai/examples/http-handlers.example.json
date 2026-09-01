@@ -1,0 +1,30 @@
+[
+  {
+    "id": "health-check",
+    "class": "APIHealthHandler",
+    "method": "getStatus",
+    "pattern": "/api/health",
+    "verbs": "GET"
+  },
+  {
+    "id": "users-collection",
+    "class": "APIUsersHandler",
+    "method": "listUsers",
+    "pattern": "/api/users",
+    "verbs": "GET"
+  },
+  {
+    "id": "users-create",
+    "class": "APIUsersHandler",
+    "method": "createUser",
+    "pattern": "/api/users",
+    "verbs": "POST"
+  },
+  {
+    "id": "users-item",
+    "class": "APIUsersHandler",
+    "method": "getUser",
+    "pattern": "/api/users/:id",
+    "verbs": "GET"
+  }
+]

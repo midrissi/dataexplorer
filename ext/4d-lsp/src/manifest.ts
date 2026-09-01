@@ -26,6 +26,9 @@ export const contributes: ExtensionManifest = {
   ...docs,
   messages: lspMessages,
   contributes: {
+    ai: {
+      packs: [{ id: '4d.lsp', path: 'ai', priority: 65 }],
+    },
     languageServers: [
       {
         id: '4d.tool4d',

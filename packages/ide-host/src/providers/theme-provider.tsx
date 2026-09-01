@@ -25,9 +25,19 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined)
 
+/** Keep `<html>` in sync before child effects read CSS variables (e.g. xterm). */
+function syncDocumentTheme(themeName: ThemeName, mode: IdeThemeMode): void {
+  if (typeof document === 'undefined') return
+  document.documentElement.setAttribute('data-theme', themeName)
+  document.documentElement.classList.toggle('dark', mode === 'dark')
+}
+
 export function IdeThemeProvider({ children }: { children: ReactNode }) {
   const [themeName, setThemeNameState] = useState<ThemeName>(() => getStoredThemeName())
   const [theme, setThemeState] = useState<IdeThemeMode>(() => getStoredThemeMode())
+
+  // Sync during render so terminal/theme consumers never read stale CSS vars.
+  syncDocumentTheme(themeName, theme)
 
   useEffect(() => {
     return configurationStore.onDidChangeConfiguration((event) => {
@@ -42,14 +52,6 @@ export function IdeThemeProvider({ children }: { children: ReactNode }) {
       }
     })
   }, [])
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', themeName)
-  }, [themeName])
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
-  }, [theme])
 
   return (
     <ThemeNameContext.Provider

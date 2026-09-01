@@ -1,0 +1,58 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Daylane 4dnotes board",
+  "type": "object",
+  "required": ["version", "notes"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "lists": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/BoardList" }
+    },
+    "notes": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/NoteItem" }
+    }
+  },
+  "definitions": {
+    "BoardList": {
+      "type": "object",
+      "required": ["id", "label", "hint", "accent"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string" },
+        "hint": { "type": "string" },
+        "accent": {
+          "type": "string",
+          "enum": ["muted", "sky", "amber", "emerald", "rose", "violet"]
+        },
+        "collapsed": { "type": "boolean" },
+        "countsAsDone": { "type": "boolean" }
+      }
+    },
+    "NoteItem": {
+      "type": "object",
+      "required": ["id", "title", "body", "color", "column", "createdAt", "updatedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "color": {
+          "type": "string",
+          "enum": ["amber", "sky", "emerald", "rose", "violet"]
+        },
+        "column": { "type": "string", "minLength": 1 },
+        "done": { "type": "boolean" },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

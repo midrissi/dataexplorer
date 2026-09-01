@@ -302,9 +302,7 @@ function GitScmViewBody({ service }: { service: GitService }) {
               setGenerateError(t('ui.generateEmpty'))
               return
             }
-            const entry = scmCommitMessageRegistry
-              .list()
-              .find((item) => item.id === providerId)
+            const entry = scmCommitMessageRegistry.list().find((item) => item.id === providerId)
             if (!entry) {
               setGenerateError(t('ui.generateError'))
               return

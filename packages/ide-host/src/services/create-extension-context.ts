@@ -11,6 +11,7 @@ import { documentHistoryManager } from '../lib/document-history'
 import { wrapExtensionComponent } from '../workbench/extension-surface'
 import { useTerminalStore } from '../workbench/terminal'
 import type { WorkbenchStore } from '../workbench/workbench-store'
+import { aiPackRegistry } from './ai-pack-registry'
 import { configurationStore } from './configuration-store'
 import type { IdeServices } from './create-ide-services'
 import { reconcileOpenDocumentsWithDisk } from './document-disk-reconcile'
@@ -19,8 +20,9 @@ import {
   translateExtensionMessage,
   unregisterExtensionMessages,
 } from './extension-i18n'
-import { fileDecorationRegistry } from './file-decoration-registry'
 import { joinExtensionPath } from './extension-install-path'
+import { fileDecorationRegistry } from './file-decoration-registry'
+import { fileValidationRegistry } from './file-validation-registry'
 import type { LspRegistry } from './lsp-registry'
 import type { NativeBridge } from './native-bridge'
 import { outputChannelService } from './output-channel-service'
@@ -78,6 +80,13 @@ export function createExtensionContext(
   }
 
   const subscriptions: ExtensionContext['subscriptions'] = []
+
+  aiPackRegistry.registerManifest(manifest, extensionPath)
+  subscriptions.push(
+    toDisposable(() => {
+      aiPackRegistry.unregisterExtension(manifest.id)
+    })
+  )
 
   const ctx: ExtensionContext = {
     subscriptions,
@@ -188,10 +197,7 @@ export function createExtensionContext(
           throw new Error('Spawning processes requires desktop 4D Code')
         }
         const program = resolveProgram(options.program)
-        const cwd =
-          options.cwd ??
-          projectManager.getInfo()?.rootPath ??
-          extensionPath
+        const cwd = options.cwd ?? projectManager.getInfo()?.rootPath ?? extensionPath
         if (!cwd) throw new Error('No working directory for process spawn')
         const { sessionId } = await bridge.spawnProcess({
           program,
@@ -238,6 +244,23 @@ export function createExtensionContext(
         const priority = contribution?.priority ?? 0
         return scmCommitMessageRegistry.register(manifest.id, id, title, priority, provider)
       },
+    },
+    ai: {
+      listPacks: () => aiPackRegistry.listPacks(),
+      contributePack: (pack) => {
+        const disposable = aiPackRegistry.contributePack(manifest.id, pack)
+        subscriptions.push(disposable)
+        return disposable
+      },
+      resolvePackRootsForSidecar: () => aiPackRegistry.resolvePackRootsForSidecar(bridge),
+    },
+    fileValidation: {
+      registerProvider: (provider) => {
+        const disposable = fileValidationRegistry.register(manifest.id, provider)
+        subscriptions.push(disposable)
+        return disposable
+      },
+      validateFiles: (requests) => fileValidationRegistry.validateFiles(requests),
     },
     commands: {
       registerCommand: (id, handler) => {

@@ -3,12 +3,16 @@ import type { LspClient } from '@4d/ide-protocol'
 import { DebugPanel } from './debug-panel'
 import { MethodEditorPane } from './method-editor-pane'
 import { registerFourDLspProviders } from './monaco-lsp-4d'
+import { registerMethodAiPack } from './register-ai-pack'
+import { registerMethodFileValidation } from './register-file-validation'
 
 export { contributes } from './manifest'
 
 let monacoBridge: { dispose: () => void; refresh: () => void } | null = null
 
 export async function activate(ctx: ExtensionContext): Promise<void> {
+  registerMethodAiPack(ctx)
+  registerMethodFileValidation(ctx)
   const { ConfigurationForm } = await import('@4d/ide-host')
   ctx.settings.registerSection('4d.method', ({ extensionId }) => (
     <ConfigurationForm extensionId={extensionId} title="settings.section.4d.method" />

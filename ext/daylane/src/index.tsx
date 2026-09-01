@@ -15,6 +15,7 @@ import {
 } from './notes-document'
 import { NotesEditorPane } from './notes-editor-pane'
 import { NotesSidebarView } from './notes-sidebar-view'
+import { registerDaylaneFileValidation } from './register-file-validation'
 
 export { contributes } from './manifest'
 
@@ -23,6 +24,7 @@ const STATUS_ID = 'user.daylane'
 
 export async function activate(ctx: ExtensionContext): Promise<void> {
   await ensureJsonFileAssociation()
+  registerDaylaneFileValidation(ctx)
 
   ctx.settings.registerSection(EXT_ID, ({ extensionId }) => (
     <ConfigurationForm extensionId={extensionId} title="Daylane" />

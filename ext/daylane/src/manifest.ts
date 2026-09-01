@@ -11,6 +11,18 @@ export const contributes: ExtensionManifest = {
   icon: 'kanban',
   messages: daylaneMessages,
   contributes: {
+    ai: {
+      packs: [{ id: 'user.daylane', path: 'ai', priority: 40 }],
+    },
+    validation: [
+      {
+        id: '4dnotes',
+        pattern: '**/*.4dnotes',
+        strategy: 'schema',
+        schema: 'ai/schemas/4dnotes.schema.json',
+        hint: 'Daylane board JSON — version 1 object with lists[] and notes[]; must parse as valid JSON.',
+      },
+    ],
     languages: [
       {
         id: 'json',

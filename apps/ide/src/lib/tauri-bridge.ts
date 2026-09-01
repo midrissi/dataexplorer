@@ -30,11 +30,14 @@ let processExitUnlisten: (() => void) | undefined
 async function ensureProcessExitListener() {
   if (processExitUnlisten || !isTauri) return
   const { listen } = await import('@tauri-apps/api/event')
-  processExitUnlisten = await listen<{ sessionId?: string; exitCode?: number }>('process-exit', (event) => {
-    const sessionId = String(event.payload?.sessionId ?? '')
-    const exitCode = Number(event.payload?.exitCode ?? -1)
-    for (const listener of processExitListeners) listener({ sessionId, exitCode })
-  })
+  processExitUnlisten = await listen<{ sessionId?: string; exitCode?: number }>(
+    'process-exit',
+    (event) => {
+      const sessionId = String(event.payload?.sessionId ?? '')
+      const exitCode = Number(event.payload?.exitCode ?? -1)
+      for (const listener of processExitListeners) listener({ sessionId, exitCode })
+    }
+  )
 }
 
 let lspStartChain: Promise<unknown> = Promise.resolve()

@@ -153,11 +153,42 @@ function readCssVar(name: string, fallback: string): string {
 
 function applyTheme(term: XTerm, theme: string): void {
   const isDark = theme === 'dark'
+  // Prefer live CSS tokens (already synced on <html>), fall back by mode.
   term.options.theme = {
     background: readCssVar('--background', isDark ? '#0a0a0a' : '#ffffff'),
     foreground: readCssVar('--foreground', isDark ? '#fafafa' : '#0a0a0a'),
     cursor: readCssVar('--foreground', isDark ? '#fafafa' : '#0a0a0a'),
+    cursorAccent: readCssVar('--background', isDark ? '#0a0a0a' : '#ffffff'),
     selectionBackground: isDark ? '#334155' : '#cbd5e1',
+    selectionForeground: isDark ? '#f8fafc' : '#0f172a',
+  }
+}
+
+/** Update xterm colors for a live session without remounting. */
+export function setTerminalXtermTheme(sessionId: string, theme: string): void {
+  const record = hosts.get(sessionId)
+  if (!record) return
+  if (record.theme === theme) {
+    // Still refresh — CSS tokens may have changed with data-theme.
+    applyTheme(record.term, theme)
+    return
+  }
+  applyTheme(record.term, theme)
+  record.theme = theme
+}
+
+/** Refresh every live host after a global theme change. */
+export function setAllTerminalXtermThemes(theme: string): void {
+  for (const sessionId of hosts.keys()) {
+    setTerminalXtermTheme(sessionId, theme)
+  }
+}
+
+function refreshTerminal(record: HostRecord): void {
+  try {
+    record.term.refresh(0, Math.max(0, record.term.rows - 1))
+  } catch {
+    /* older xterm builds */
   }
 }
 
@@ -173,11 +204,17 @@ function syncSize(record: HostRecord): void {
   const hadSize = record.lastCols > 0 && record.lastRows > 0
   record.lastCols = cols
   record.lastRows = rows
-  if (cols === record.ptyCols && rows === record.ptyRows) return
+  if (cols === record.ptyCols && rows === record.ptyRows) {
+    refreshTerminal(record)
+    return
+  }
   // Avoid SIGWINCH redraws that clear the screen while restored history is showing.
   // Do notify while the gate is still closed so COLUMNS matches a full-width pane
   // (a sibling 2-way split is ~80 cols; default spawn is also 80).
-  if (!shouldNotifyPtyResize(record.protectRestored, record.gateOpen)) return
+  if (!shouldNotifyPtyResize(record.protectRestored, record.gateOpen)) {
+    refreshTerminal(record)
+    return
+  }
   record.ptyCols = cols
   record.ptyRows = rows
   // Split/remount changes cols while the cursor still sits after the existing prompt.
@@ -187,6 +224,7 @@ function syncSize(record: HostRecord): void {
     record.term.write(`${ESC}[2K\r`)
   }
   record.onResize?.(cols, rows)
+  refreshTerminal(record)
 }
 
 function openPtyGate(record: HostRecord): void {
@@ -198,8 +236,8 @@ function openPtyGate(record: HostRecord): void {
   // Restored scrollback already includes the prior prompt. Shell init (~500+ chars)
   // still contains clears that stripLeading cannot fully remove — discard it.
   let flushed = ''
-  if (record.scrollbackApplied) {
-    record.protectRestored = true
+  if (record.protectRestored) {
+    flushed = ''
   } else {
     flushed = stripLeadingScreenClears(raw)
     if (flushed) record.term.write(flushed)
@@ -321,8 +359,10 @@ export async function acquireTerminalXtermHost(
         if (record.scrollbackApplied) return
         if (scrollback) {
           const cleaned = stripTrailingShellInitClears(scrollback)
-          term.write(cleaned)
-          record.protectRestored = true
+          if (cleaned) {
+            term.write(cleaned)
+            record.protectRestored = true
+          }
         }
         record.scrollbackApplied = true
       }
@@ -419,4 +459,11 @@ export function getTerminalHostSize(sessionId: string): { cols: number; rows: nu
   const record = hosts.get(sessionId)
   if (!record || record.lastCols < 2 || record.lastRows < 1) return null
   return { cols: record.lastCols, rows: record.lastRows }
+}
+
+/** Refit xterm to its container and force a canvas redraw (e.g. after panel show). */
+export function refitTerminalXtermHost(sessionId: string): void {
+  const record = hosts.get(sessionId)
+  if (!record?.opened) return
+  syncSize(record)
 }

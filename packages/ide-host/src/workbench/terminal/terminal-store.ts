@@ -29,7 +29,10 @@ import {
 import {
   appendScrollbackText,
   clearTerminalSnapshot,
+  cwdBelongsToProject,
+  projectKeyFromRoot,
   readTerminalSnapshot,
+  readTerminalSnapshotAfterReload,
   remapSnapshotGroups,
   snapshotFromStore,
   trimScrollback,
@@ -85,6 +88,8 @@ interface TerminalStoreState {
   /** VS Code-style terminal groups; new (non-split) terminals create a new group. */
   groups: TerminalGroup[]
   activeGroupId: string | null
+  /** Project root terminals are bound to (persistence key). */
+  projectRoot: string | null
   profileProviders: Map<string, TerminalProfileProvider>
   openListeners: Set<(terminal: ExtensionTerminal) => void>
   closeListeners: Set<(terminal: ExtensionTerminal) => void>
@@ -389,8 +394,13 @@ interface TerminalStore extends TerminalStoreState {
     profileId: string
   ) => Promise<{ shell?: string; args?: string[]; cwd?: string; name?: string }>
   killAll: () => Promise<void>
-  /** Persist sessions + scrollback for workbench reload. */
+  /** Persist sessions + scrollback for the active project. */
   flushSnapshot: () => void
+  /**
+   * Save the current project's terminals, tear down live PTYs, then restore
+   * the next project's snapshot (or empty). Pass null when closing.
+   */
+  switchProject: (nextProjectRoot: string | null) => Promise<void>
   /** Reattach to live PTYs after workbench reload. */
   restoreAfterReload: () => Promise<void>
 }
@@ -401,6 +411,7 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
   layout: null,
   groups: [],
   activeGroupId: null,
+  projectRoot: null as string | null,
   profileProviders: new Map(),
   openListeners: new Set(),
   closeListeners: new Set(),
@@ -543,7 +554,7 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
     set({ sessions, activeSessionId, ...synced })
     if (sessions.size === 0) {
       // User closed every session — do not resurrect them on next launch.
-      clearTerminalSnapshot()
+      clearTerminalSnapshot(get().projectRoot)
     } else {
       get().flushSnapshot()
     }
@@ -666,6 +677,7 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
 
   killAll: async () => {
     const bridge = bridgeRef
+    const projectRoot = get().projectRoot
     const ids = [...get().sessions.keys()]
     const { disposeAllTerminalXtermHosts } = await import('./terminal-xterm-host')
     disposeAllTerminalXtermHosts()
@@ -683,7 +695,7 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
     } catch {
       // ignore
     }
-    clearTerminalSnapshot()
+    clearTerminalSnapshot(projectRoot)
     set({
       sessions: new Map(),
       layout: null,
@@ -723,7 +735,126 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
       }
     }
     if (changed) set({ sessions })
-    writeTerminalSnapshot(snapshotFromStore(get()))
+    writeTerminalSnapshot(snapshotFromStore(get()), get().projectRoot)
+  },
+
+  switchProject: async (nextProjectRoot) => {
+    const prevRoot = get().projectRoot
+    const nextRoot = nextProjectRoot?.trim() || null
+    if (projectKeyFromRoot(prevRoot) === projectKeyFromRoot(nextRoot)) {
+      if (!prevRoot && nextRoot) set({ projectRoot: nextRoot })
+      return
+    }
+
+    // After workbench.reload, restoreAfterReload may reattach live PTYs before a project
+    // is bound — adopt them when they already belong to the project being opened.
+    if (!prevRoot && nextRoot && get().sessions.size > 0) {
+      const sessions = [...get().sessions.values()]
+      if (sessions.every((session) => cwdBelongsToProject(session.cwd || '', nextRoot))) {
+        set({ projectRoot: nextRoot })
+        get().flushSnapshot()
+        return
+      }
+    }
+
+    if (get().sessions.size > 0) {
+      get().flushSnapshot()
+    }
+
+    const bridge = bridgeRef ?? get().bridge
+    const ids = [...get().sessions.keys()]
+    const { disposeAllTerminalXtermHosts } = await import('./terminal-xterm-host')
+    disposeAllTerminalXtermHosts()
+    for (const id of ids) {
+      detachSessionListeners(id)
+      try {
+        await bridge?.ptyKill?.(id)
+      } catch {
+        // ignore
+      }
+      emitClose(id)
+    }
+    try {
+      await bridge?.ptyKillAll?.()
+    } catch {
+      // ignore
+    }
+
+    set({
+      sessions: new Map(),
+      layout: null,
+      groups: [],
+      activeGroupId: null,
+      activeSessionId: null,
+      projectRoot: nextRoot,
+    })
+
+    if (!nextRoot || !bridge?.ptySpawn) return
+
+    const snapshot = readTerminalSnapshot(nextRoot)
+    if (!snapshot || snapshot.sessions.length === 0) return
+
+    const idMap = new Map<string, string>()
+    const sessions = new Map<string, TerminalSession>()
+    for (const snap of snapshot.sessions) {
+      if (snap.exited) continue
+      const cwd = snap.cwd?.trim()
+      if (!cwd) continue
+      const shell = spawnableShell(snap.shell)
+      try {
+        const result = await bridge.ptySpawn({
+          cwd,
+          shell,
+          cols: snap.cols ?? 80,
+          rows: snap.rows ?? 24,
+        })
+        idMap.set(snap.id, result.sessionId)
+        sessions.set(result.sessionId, {
+          id: result.sessionId,
+          name: snap.name,
+          title: snap.title,
+          cwd,
+          shell: result.shell || shell || snap.shell || shellLabel(result.title),
+          pid: result.pid,
+          exited: false,
+          exitCode: null,
+          scrollback: snap.scrollback ?? '',
+          cols: snap.cols,
+          rows: snap.rows,
+        })
+      } catch (error) {
+        console.warn('[ide] failed to restore terminal session:', snap.title, error)
+      }
+    }
+
+    if (sessions.size === 0) return
+
+    const rebuilt = groupsFromSnapshot(snapshot, [...sessions.keys()], idMap)
+    const preferred =
+      snapshot.activeSessionId != null ? (idMap.get(snapshot.activeSessionId) ?? null) : null
+    const activeSessionId =
+      preferred && sessions.has(preferred)
+        ? preferred
+        : rebuilt.groups[0]
+          ? (collectLayoutSessionIds(rebuilt.groups[0].layout)[0] ?? null)
+          : ([...sessions.keys()][0] ?? null)
+
+    set({
+      sessions,
+      activeSessionId,
+      projectRoot: nextRoot,
+      ...syncGroupsState(rebuilt.groups, rebuilt.activeGroupId),
+    })
+
+    await Promise.all(
+      [...sessions.entries()].map(async ([id, session]) => {
+        if (session.scrollback) sealRestoredScrollback(id, session.scrollback)
+        await primeSessionHost(id)
+        attachSessionListeners(id)
+      })
+    )
+    writeTerminalSnapshot(snapshotFromStore(get()), nextRoot)
+    for (const id of sessions.keys()) emitOpen(id)
   },
 
   restoreAfterReload: async () => {
@@ -758,15 +889,16 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
         const { groups } = get()
         const covered = new Set(groups.flatMap((g) => collectLayoutSessionIds(g.layout)))
         // If groups were lost, rebuild from snapshot or a flat fallback.
+        const projectRoot = get().projectRoot
         if (live.length > 1 && groups.length === 0) {
-          const snapshot = readTerminalSnapshot()
+          const snapshot = readTerminalSnapshot(projectRoot)
           const rebuilt = groupsFromSnapshot(
             snapshot,
             live.map((item) => item.sessionId)
           )
           set(syncGroupsState(rebuilt.groups, rebuilt.activeGroupId))
         } else if (live.some((item) => !covered.has(item.sessionId))) {
-          const snapshot = readTerminalSnapshot()
+          const snapshot = readTerminalSnapshot(projectRoot)
           const rebuilt = groupsFromSnapshot(
             snapshot,
             live.map((item) => item.sessionId)
@@ -777,12 +909,17 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
         }
         for (const item of live) attachSessionListeners(item.sessionId)
         if (get().sessions.size > 0) {
-          writeTerminalSnapshot(snapshotFromStore(get()))
+          writeTerminalSnapshot(snapshotFromStore(get()), projectRoot)
         }
         return
       }
 
-      const snapshot = readTerminalSnapshot()
+      let projectRoot = get().projectRoot
+      const snapshot = readTerminalSnapshotAfterReload(projectRoot)
+      if (!projectRoot && snapshot?.projectRoot) {
+        projectRoot = snapshot.projectRoot
+        set({ projectRoot })
+      }
       if (live.length === 0 && (!snapshot || snapshot.sessions.length === 0)) {
         return
       }
@@ -849,7 +986,7 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
             attachSessionListeners(id)
           })
         )
-        writeTerminalSnapshot(snapshotFromStore(get()))
+        writeTerminalSnapshot(snapshotFromStore(get()), projectRoot)
         useWorkbenchStore.getState().setActivePanel(TERMINAL_PANEL_ID)
         for (const id of sessions.keys()) emitOpen(id)
         return
@@ -937,7 +1074,7 @@ export const useTerminalStore = create<TerminalStore>((set, get) => ({
         })
       )
       if (sessions.size > 0) {
-        writeTerminalSnapshot(snapshotFromStore(get()))
+        writeTerminalSnapshot(snapshotFromStore(get()), projectRoot)
         useWorkbenchStore.getState().setActivePanel(TERMINAL_PANEL_ID)
       }
     })().finally(() => {

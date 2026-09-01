@@ -1,0 +1,36 @@
+{
+  "type": "array",
+  "items": {
+    "$ref": "#/definitions/HTTPHandler"
+  },
+  "definitions": {
+    "Verb": {
+      "type": "string",
+      "pattern": "^(?:GET|POST|PUT|DELETE)(?:,(?:GET|POST|PUT|DELETE))*$"
+    },
+    "HTTPHandler": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "class": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "pattern": {
+          "type": "string"
+        },
+        "regexPattern": {
+          "type": "string"
+        },
+        "verbs": {
+          "$ref": "#/definitions/Verb"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}
