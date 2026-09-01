@@ -2,6 +2,8 @@ import { cn } from '@4d/ui'
 import { CheckCircle2, ChevronDown, Loader2, TerminalSquare, XCircle } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { CommandBlock, ParsedCommandTool } from './chat-tool-parse'
+import { ModelStepBadge } from './model-step-badge'
+import { StepDuration } from './step-duration'
 import { useToolRowOpen } from './use-tool-row-open'
 
 /** Theme-aware coloring for common shell outputs (ls / git status). */
@@ -92,11 +94,15 @@ export function ChatToolTerminalRow({
   done,
   failed,
   runningLabel,
+  modelId,
+  durationMs,
 }: {
   tool: ParsedCommandTool
   done: boolean
   failed: boolean
   runningLabel: string
+  modelId?: string
+  durationMs?: number
 }) {
   const { open, setOpen } = useToolRowOpen(done)
   const headline = tool.blocks[0]?.command ?? tool.commands[0] ?? runningLabel
@@ -140,6 +146,8 @@ export function ChatToolTerminalRow({
             <span className="text-muted-foreground"> (+{blocks.length - 1})</span>
           ) : null}
         </span>
+        <ModelStepBadge modelId={modelId} />
+        <StepDuration durationMs={durationMs} />
         <ChevronDown
           className={cn(
             'size-3.5 shrink-0 text-muted-foreground transition-transform',

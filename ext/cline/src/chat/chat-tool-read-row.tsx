@@ -11,6 +11,8 @@ import {
 import { useEffect, useState } from 'react'
 import { getClineRuntime } from '../runtime-state'
 import type { ParsedReadTool, ReadFileSnippet } from './chat-tool-parse'
+import { ModelStepBadge } from './model-step-badge'
+import { StepDuration } from './step-duration'
 import { useToolRowOpen } from './use-tool-row-open'
 
 async function openFile(path: string): Promise<void> {
@@ -133,6 +135,8 @@ export function ChatToolReadRow({
   openFileLabel,
   readingLabel,
   filesReadLabel,
+  modelId,
+  durationMs,
 }: {
   tool: ParsedReadTool
   done: boolean
@@ -140,6 +144,8 @@ export function ChatToolReadRow({
   openFileLabel: string
   readingLabel: string
   filesReadLabel: string
+  modelId?: string
+  durationMs?: number
 }) {
   const { open, setOpen } = useToolRowOpen(done)
   const [expandedPath, setExpandedPath] = useState<string | null>(
@@ -194,6 +200,8 @@ export function ChatToolReadRow({
           ) : null}
           {count > 3 ? <span className="text-muted-foreground">…</span> : null}
         </span>
+        <ModelStepBadge modelId={modelId} />
+        <StepDuration durationMs={durationMs} />
         <ChevronDown
           className={cn(
             'size-3.5 shrink-0 text-muted-foreground transition-transform',

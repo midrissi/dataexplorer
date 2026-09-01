@@ -8,6 +8,10 @@ function resolveSessionId(message: SidecarServerMessage): string {
   return sessionId ?? chatSessionStore.getSnapshot().activeId
 }
 
+function resolveModelId(sessionId: string, messageModelId: string | undefined): string | undefined {
+  return messageModelId || chatSessionStore.getActiveModelId(sessionId) || undefined
+}
+
 export function applySidecarMessage(
   message: SidecarServerMessage,
   labels: { ready: string }
@@ -16,6 +20,10 @@ export function applySidecarMessage(
 
   if (message.type === 'status') {
     chatSessionStore.setStatus(message.text, sessionId)
+    return null
+  }
+  if (message.type === 'modelUsed') {
+    chatSessionStore.setActiveModelId(message.modelId, sessionId)
     return null
   }
   if (message.type === 'error') {
@@ -33,41 +41,80 @@ export function applySidecarMessage(
     return null
   }
   if (message.type === 'thinkingDelta') {
+    const modelId = resolveModelId(sessionId, message.modelId)
+    const now = Date.now()
     chatSessionStore.setThinkingText(
       chatSessionStore.getThinkingText(sessionId) + message.text,
       sessionId
     )
     const text = chatSessionStore.getThinkingText(sessionId)
     chatSessionStore.setItems((prev) => {
-      const index = prev.findIndex((item) => item.id === 'thinking')
+      const withoutStreaming = prev.filter((item) => item.id !== 'streaming')
+      const index = withoutStreaming.findIndex((item) => item.id === 'thinking')
       if (index >= 0) {
-        const next = [...prev]
+        const next = [...withoutStreaming]
         const current = next[index]
         if (current?.kind === 'thinking') {
-          next[index] = { ...current, text, streaming: true }
+          next[index] = {
+            ...current,
+            text,
+            streaming: true,
+            modelId: modelId ?? current.modelId,
+            startedAt: current.startedAt ?? now,
+          }
         }
         return next
       }
-      return [...prev, { id: 'thinking', kind: 'thinking', text, streaming: true }]
+      return [
+        ...withoutStreaming,
+        {
+          id: 'thinking',
+          kind: 'thinking',
+          text,
+          streaming: true,
+          modelId,
+          startedAt: now,
+        },
+      ]
     }, sessionId)
     return null
   }
   if (message.type === 'thinkingDone') {
     const text = chatSessionStore.getThinkingText(sessionId)
+    const modelId = chatSessionStore.getActiveModelId(sessionId) || undefined
+    const now = Date.now()
     chatSessionStore.setThinkingText('', sessionId)
     chatSessionStore.setItems((prev) => {
-      const without = prev.filter((item) => item.id !== 'thinking')
+      const without = prev.filter((item) => item.id !== 'thinking' && item.id !== 'streaming')
+      const prior = prev.find((item) => item.id === 'thinking' && item.kind === 'thinking')
+      const startedAt = prior && prior.kind === 'thinking' ? (prior.startedAt ?? now) : now
       if (text.trim()) {
-        return [...without, { id: `th-${Date.now()}`, kind: 'thinking', text, streaming: false }]
+        return [
+          ...without,
+          {
+            id: `th-${now}`,
+            kind: 'thinking',
+            text,
+            streaming: false,
+            modelId,
+            startedAt,
+            durationMs: Math.max(0, now - startedAt),
+          },
+        ]
       }
       if (chatSessionStore.isSessionBusy(sessionId)) {
-        return [...without, { id: 'thinking', kind: 'thinking', text: '', streaming: true }]
+        return [
+          ...without,
+          { id: 'thinking', kind: 'thinking', text: '', streaming: true, modelId, startedAt: now },
+        ]
       }
       return without
     }, sessionId)
     return null
   }
   if (message.type === 'toolCall') {
+    const modelId = resolveModelId(sessionId, message.modelId)
+    const now = Date.now()
     if (!chatSessionStore.getThinkingText(sessionId).trim()) {
       chatSessionStore.setItems(
         (prev) => prev.filter((item) => !(item.id === 'thinking' && item.kind === 'thinking')),
@@ -75,8 +122,9 @@ export function applySidecarMessage(
       )
     }
     chatSessionStore.setItems((prev) => {
-      if (prev.some((item) => item.kind === 'tool' && item.callId === message.callId)) {
-        return prev.map((item) =>
+      const base = prev.filter((item) => item.id !== 'streaming')
+      if (base.some((item) => item.kind === 'tool' && item.callId === message.callId)) {
+        return base.map((item) =>
           item.kind === 'tool' && item.callId === message.callId
             ? {
                 ...item,
@@ -84,12 +132,14 @@ export function applySidecarMessage(
                 summary: message.summary,
                 input: message.input ?? item.input,
                 done: false,
+                modelId: modelId ?? item.modelId,
+                startedAt: item.startedAt ?? now,
               }
             : item
         )
       }
       return [
-        ...prev,
+        ...base,
         {
           id: `tool-${message.callId}`,
           kind: 'tool' as const,
@@ -98,12 +148,16 @@ export function applySidecarMessage(
           summary: message.summary,
           input: message.input,
           done: false,
+          modelId,
+          startedAt: now,
         },
       ]
     }, sessionId)
     return null
   }
   if (message.type === 'toolResult') {
+    const modelId = resolveModelId(sessionId, message.modelId)
+    const now = Date.now()
     chatSessionStore.setItems((prev) => {
       const byId = prev.findIndex((item) => item.kind === 'tool' && item.callId === message.callId)
       const byName =
@@ -115,7 +169,7 @@ export function applySidecarMessage(
       const index = byId >= 0 ? byId : byName
       if (index < 0) {
         return [
-          ...prev,
+          ...prev.filter((item) => item.id !== 'streaming'),
           {
             id: `tool-${message.callId}`,
             kind: 'tool' as const,
@@ -125,18 +179,25 @@ export function applySidecarMessage(
             output: message.output,
             error: message.error,
             done: true,
+            modelId,
+            startedAt: now,
+            durationMs: 0,
           },
         ]
       }
       const next = [...prev]
       const current = next[index]
       if (current?.kind === 'tool') {
+        const startedAt = current.startedAt ?? now
         next[index] = {
           ...current,
           summary: message.summary,
           output: message.output ?? current.output,
           error: message.error,
           done: true,
+          modelId: modelId ?? current.modelId,
+          startedAt,
+          durationMs: Math.max(0, now - startedAt),
         }
       }
       return next
@@ -148,6 +209,8 @@ export function applySidecarMessage(
     if (/^\s*\{"type":"/.test(chunk) || /^\s*\{"type":\s*"/.test(chunk)) {
       return null
     }
+    const modelId = resolveModelId(sessionId, message.modelId)
+    const now = Date.now()
     if (!chatSessionStore.getThinkingText(sessionId).trim()) {
       chatSessionStore.setItems(
         (prev) => prev.filter((item) => !(item.id === 'thinking' && item.kind === 'thinking')),
@@ -157,16 +220,19 @@ export function applySidecarMessage(
     chatSessionStore.setDraftText(chatSessionStore.getDraftText(sessionId) + chunk, sessionId)
     const draft = chatSessionStore.getDraftText(sessionId)
     chatSessionStore.setItems((prev) => {
-      const index = prev.findIndex((item) => item.id === 'streaming')
-      if (index >= 0) {
-        const next = [...prev]
-        const current = next[index]
-        if (current?.kind === 'assistant') {
-          next[index] = { ...current, text: draft }
-        }
-        return next
-      }
-      return [...prev, { id: 'streaming', kind: 'assistant', text: draft }]
+      const prior = prev.find((item) => item.id === 'streaming' && item.kind === 'assistant')
+      const startedAt = prior && prior.kind === 'assistant' ? (prior.startedAt ?? now) : now
+      const without = prev.filter((item) => item.id !== 'streaming')
+      return [
+        ...without,
+        {
+          id: 'streaming',
+          kind: 'assistant' as const,
+          text: draft,
+          modelId: modelId ?? (prior?.kind === 'assistant' ? prior.modelId : undefined),
+          startedAt,
+        },
+      ]
     }, sessionId)
     return null
   }
@@ -180,25 +246,63 @@ export function applySidecarMessage(
     }
     const raw = (message.text || streamed).trim()
     const looksLikeAgentJson = /^\s*\{"type":"/.test(raw)
-    const text = looksLikeAgentJson ? streamed.trim() : raw
+    // Prefer already-streamed text when present so we finalize in place.
+    const text = (streamed.trim() || (looksLikeAgentJson ? '' : raw)).trim() || raw
     const messageId = `a-${Date.now()}`
+    const modelId = resolveModelId(sessionId, message.modelId)
+    const now = Date.now()
+    let finalizedId = messageId
     chatSessionStore.setItems((prev) => {
       const closedTools = prev.map((item) =>
         item.kind === 'tool' && !item.done
-          ? { ...item, done: true, summary: item.summary || 'done' }
+          ? {
+              ...item,
+              done: true,
+              summary: item.summary || 'done',
+              durationMs:
+                item.durationMs ??
+                (item.startedAt != null ? Math.max(0, now - item.startedAt) : undefined),
+            }
           : item
       )
-      const without = closedTools.filter(
-        (item) =>
-          item.id !== 'streaming' &&
-          !(item.id === 'thinking' && item.kind === 'thinking' && !item.text.trim())
+      const streamingIndex = closedTools.findIndex((item) => item.id === 'streaming')
+      const cleaned = closedTools.filter(
+        (item) => !(item.id === 'thinking' && item.kind === 'thinking' && !item.text.trim())
       )
-      if (!text) return without
-      return [...without, { id: messageId, kind: 'assistant', text }]
+      if (!text) {
+        return cleaned.filter((item) => item.id !== 'streaming')
+      }
+      if (streamingIndex >= 0) {
+        const next = cleaned.map((item) => {
+          if (item.id !== 'streaming' || item.kind !== 'assistant') return item
+          const startedAt = item.startedAt ?? now
+          finalizedId = messageId
+          return {
+            ...item,
+            id: messageId,
+            text,
+            modelId: modelId ?? item.modelId,
+            startedAt,
+            durationMs: Math.max(0, now - startedAt),
+          }
+        })
+        return next
+      }
+      return [
+        ...cleaned.filter((item) => item.id !== 'streaming'),
+        {
+          id: messageId,
+          kind: 'assistant' as const,
+          text,
+          modelId,
+          startedAt: now,
+          durationMs: 0,
+        },
+      ]
     }, sessionId)
     const soft = text ? parseAssistantChoices(text) : null
     if (soft) {
-      chatSessionStore.setSoftChoice({ ...soft, messageId }, sessionId)
+      chatSessionStore.setSoftChoice({ ...soft, messageId: finalizedId }, sessionId)
     } else {
       chatSessionStore.clearSoftChoice(sessionId)
     }
@@ -211,6 +315,10 @@ export function applySidecarMessage(
   }
   if (message.type === 'choiceNeeded') {
     chatSessionStore.setPendingChoice(message, sessionId)
+    return null
+  }
+  if (message.type === 'usage') {
+    chatSessionStore.setUsage(message.usage, message.sessionId || sessionId)
     return null
   }
   return sessionId

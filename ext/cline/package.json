@@ -13,16 +13,17 @@
     "pack": "bun run build && 4dext pack . --no-build"
   },
   "dependencies": {
+    "@4d/agent-runtime": "workspace:*",
     "@4d/ide-extension-api": "workspace:*",
     "@4d/ide-host": "workspace:*",
     "@4d/ui": "workspace:*",
+    "@cline/sdk": "0.0.81",
     "lucide-react": "1.24.0",
     "react": "19.2.7",
     "ws": "8.18.3"
   },
   "devDependencies": {
     "@4d/ide-extension-pack": "workspace:*",
-    "@cline/sdk": "0.0.81",
     "@types/react": "19.2.17",
     "@types/ws": "8.18.1",
     "typescript": "7.0.2"

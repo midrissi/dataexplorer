@@ -1,6 +1,8 @@
 import { cn } from '@4d/ui'
 import { BookOpen, CheckCircle2, ChevronDown, Loader2, XCircle } from 'lucide-react'
 import type { ParsedSkillTool } from './chat-tool-parse'
+import { ModelStepBadge } from './model-step-badge'
+import { StepDuration } from './step-duration'
 import { useToolRowOpen } from './use-tool-row-open'
 
 export function ChatToolSkillRow({
@@ -10,6 +12,8 @@ export function ChatToolSkillRow({
   error,
   usingSkillLabel,
   skillRequestLabel,
+  modelId,
+  durationMs,
 }: {
   tool: ParsedSkillTool
   done: boolean
@@ -17,6 +21,8 @@ export function ChatToolSkillRow({
   error?: string
   usingSkillLabel: string
   skillRequestLabel: string
+  modelId?: string
+  durationMs?: number
 }) {
   const { open, setOpen } = useToolRowOpen(done)
   const title = tool.name || usingSkillLabel.replace('{name}', 'skill')
@@ -68,6 +74,8 @@ export function ChatToolSkillRow({
           <span className="font-medium text-foreground">{done || tool.name ? title : using}</span>
           {preview ? <span className="text-muted-foreground"> · {preview}</span> : null}
         </span>
+        <ModelStepBadge modelId={modelId} />
+        <StepDuration durationMs={durationMs} />
         {inspectable ? (
           <ChevronDown
             className={cn(

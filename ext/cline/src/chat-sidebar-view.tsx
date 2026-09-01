@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { buildChatHistory } from './chat/build-chat-history'
 import { hasBlockingValidationIssues } from './chat/chat-approval-card'
 import { formatChoiceReply } from './chat/chat-choice-parse'
+import { compactTranscriptItems } from './chat/chat-compact'
 import { ChatComposer } from './chat/chat-composer'
 import { blobToDataUrl, isVirtualAttachmentPath } from './chat/chat-composer-attachments'
 import {
@@ -285,6 +286,7 @@ export function ClineSidebarView(_props: ViewPaneProps) {
         mode,
         attachments: resolvedAttachments,
         history: history.length > 0 ? history : undefined,
+        mentionedPaths: mentionPaths.length > 0 ? mentionPaths : undefined,
       })
       if (isFirstUserMessage && sessionId) {
         runtime.client.send({
@@ -310,13 +312,51 @@ export function ClineSidebarView(_props: ViewPaneProps) {
   }
 
   const handleLocalCommand = (command: LocalSlashCommand, args?: string) => {
+    const sessionId = snapshot.activeId
     if (command === 'new') {
       createSession()
       return
     }
     if (command === 'clear') {
+      if (chatSessionStore.isSessionBusy(sessionId)) {
+        abortSessionTurn(sessionId)
+      }
+      try {
+        runtime?.client.send({ type: 'disposeSession', sessionId })
+      } catch {
+        /* ignore */
+      }
+      chatSessionStore.setItems(() => [], sessionId)
+      chatSessionStore.resetSessionTurn(sessionId)
+      chatSessionStore.setUsage(null, sessionId)
       chatSessionStore.clearComposer()
       chatSessionStore.cancelEditUserMessage()
+      chatSessionStore.setError(null, sessionId)
+      chatSessionStore.setStatus(t('ui.ready'), sessionId)
+      setResendError(null)
+      return
+    }
+    if (command === 'compact') {
+      if (chatSessionStore.isSessionBusy(sessionId)) {
+        abortSessionTurn(sessionId)
+      }
+      const current = chatSessionStore.getActiveSession().items
+      const result = compactTranscriptItems(current)
+      if (!result.compacted) {
+        chatSessionStore.setStatus(t('ui.compactNothing'), sessionId)
+        return
+      }
+      try {
+        runtime?.client.send({ type: 'disposeSession', sessionId })
+      } catch {
+        /* ignore */
+      }
+      chatSessionStore.setItems(() => result.items, sessionId)
+      chatSessionStore.resetSessionTurn(sessionId)
+      chatSessionStore.clearComposer()
+      chatSessionStore.cancelEditUserMessage()
+      chatSessionStore.setError(null, sessionId)
+      chatSessionStore.setStatus(t('ui.compacted'), sessionId)
       setResendError(null)
       return
     }
@@ -359,6 +399,9 @@ export function ClineSidebarView(_props: ViewPaneProps) {
     <div className="flex h-full min-h-0 flex-col">
       <ChatHeader
         status={snapshot.status || t('ui.ready')}
+        usage={snapshot.usage}
+        showCost={readClineConfig().showCost}
+        usageLabel={t('ui.usage')}
         sessions={snapshot.sessions}
         activeSessionId={snapshot.activeId}
         sessionPhases={snapshot.sessionPhases}
@@ -386,6 +429,11 @@ export function ClineSidebarView(_props: ViewPaneProps) {
           if (chatSessionStore.isSessionBusy(id)) {
             abortSessionTurn(id)
           }
+          try {
+            runtime?.client.send({ type: 'disposeSession', sessionId: id })
+          } catch {
+            /* ignore */
+          }
           chatSessionStore.deleteSession(id)
         }}
         onToggleFavorite={(id) => chatSessionStore.toggleFavorite(id)}
@@ -405,6 +453,7 @@ export function ClineSidebarView(_props: ViewPaneProps) {
         usingSkillLabel={t('ui.usingSkill')}
         skillRequestLabel={t('ui.skillRequest')}
         answerLabel={t('ui.choiceAnswer')}
+        totalDurationLabel={t('ui.totalDuration')}
         pendingApproval={snapshot.pendingApproval}
         pendingChoice={snapshot.pendingChoice}
         softChoice={snapshot.softChoice}
@@ -485,6 +534,8 @@ export function ClineSidebarView(_props: ViewPaneProps) {
           stop: t('ui.stop'),
           model: t('ui.model'),
           modelSearch: t('ui.modelSearch'),
+          modelAuto: t('ui.modelAuto'),
+          modelAutoDescription: t('ui.modelAutoDescription'),
           settings: t('ui.openSettings'),
           attach: t('ui.attach'),
           attachSearch: t('ui.attachSearch'),

@@ -71,6 +71,8 @@ export function ChatComposer({
     stop: string
     model: string
     modelSearch: string
+    modelAuto: string
+    modelAutoDescription: string
     settings: string
     attach: string
     attachSearch: string
@@ -314,7 +316,12 @@ export function ChatComposer({
             onModeChange={onModeChange}
           />
 
-          <ChatModelSelect label={labels.model} searchPlaceholder={labels.modelSearch} />
+          <ChatModelSelect
+            label={labels.model}
+            searchPlaceholder={labels.modelSearch}
+            autoLabel={labels.modelAuto}
+            autoDescription={labels.modelAutoDescription}
+          />
 
           <Tooltip>
             <TooltipTrigger asChild>

@@ -1,16 +1,22 @@
 import { cn, Markdown } from '@4d/ui'
 import { ChevronDown, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { ModelStepBadge } from './model-step-badge'
 import { normalizeThinkingMarkdown } from './normalize-thinking-markdown'
+import { StepDuration } from './step-duration'
 
 export function ChatThinkingRow({
   text,
   streaming,
   label,
+  modelId,
+  durationMs,
 }: {
   text: string
   streaming: boolean
   label: string
+  modelId?: string
+  durationMs?: number
 }) {
   const [open, setOpen] = useState(false)
   const preview = text.replace(/\s+/g, ' ').replace(/\*+/g, '').trim()
@@ -50,6 +56,8 @@ export function ChatThinkingRow({
         <span className={cn('font-medium', streaming && 'animate-pulse text-foreground')}>
           {label}
         </span>
+        <ModelStepBadge modelId={modelId} />
+        <StepDuration durationMs={durationMs} />
         {!open && preview ? (
           <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground/80">
             {preview}

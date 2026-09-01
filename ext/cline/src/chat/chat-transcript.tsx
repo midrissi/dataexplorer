@@ -9,6 +9,29 @@ import type { PendingChoice, SoftChoicePrompt } from './chat-session-turn'
 import { ChatThinkingRow } from './chat-thinking-row'
 import { ChatToolRow } from './chat-tool-row'
 import type { ChatTranscriptItem, ComposerAttachment } from './chat-types'
+import { formatDurationMs } from './format-duration'
+
+function turnWallDurationMs(items: ChatTranscriptItem[]): number | null {
+  let turnStart: number | null = null
+  let turnEnd: number | null = null
+  for (const item of items) {
+    if (item.kind === 'user') {
+      turnStart = null
+      turnEnd = null
+      continue
+    }
+    const started =
+      'startedAt' in item && typeof item.startedAt === 'number' ? item.startedAt : null
+    const ended =
+      started != null && 'durationMs' in item && typeof item.durationMs === 'number'
+        ? started + item.durationMs
+        : started
+    if (started != null) turnStart = turnStart == null ? started : Math.min(turnStart, started)
+    if (ended != null) turnEnd = turnEnd == null ? ended : Math.max(turnEnd, ended)
+  }
+  if (turnStart == null || turnEnd == null || turnEnd < turnStart) return null
+  return turnEnd - turnStart
+}
 
 export function ChatTranscript({
   items,
@@ -25,6 +48,7 @@ export function ChatTranscript({
   usingSkillLabel,
   skillRequestLabel,
   answerLabel,
+  totalDurationLabel,
   pendingApproval,
   pendingChoice,
   softChoice,
@@ -61,6 +85,7 @@ export function ChatTranscript({
   usingSkillLabel: string
   skillRequestLabel: string
   answerLabel: string
+  totalDurationLabel: string
   pendingApproval: Extract<SidecarServerMessage, { type: 'approvalNeeded' }> | null
   pendingChoice: PendingChoice | null
   softChoice: SoftChoicePrompt | null
@@ -119,6 +144,17 @@ export function ChatTranscript({
         ? choiceLabels.selectHintMulti
         : choiceLabels.selectHint
 
+  const totalMs = turnWallDurationMs(items)
+  const totalLabel = formatDurationMs(totalMs)
+  const showTotal =
+    Boolean(totalLabel) &&
+    !items.some(
+      (item) =>
+        (item.kind === 'thinking' && item.streaming) ||
+        (item.kind === 'tool' && !item.done) ||
+        item.id === 'streaming'
+    )
+
   return (
     <ScrollArea className="min-h-0 flex-1">
       <div className="space-y-2 p-2">
@@ -133,6 +169,8 @@ export function ChatTranscript({
                   text={item.text}
                   streaming={item.streaming}
                   label={thinkingLabel}
+                  modelId={item.modelId}
+                  durationMs={item.durationMs}
                 />
               )
             }
@@ -146,6 +184,8 @@ export function ChatTranscript({
                   output={item.output}
                   error={item.error}
                   done={item.done}
+                  modelId={item.modelId}
+                  durationMs={item.durationMs}
                   inputLabel={toolInputLabel}
                   outputLabel={toolOutputLabel}
                   openFileLabel={openFileLabel}
@@ -164,6 +204,12 @@ export function ChatTranscript({
                 key={item.id}
                 role={item.kind}
                 text={item.text}
+                modelId={
+                  item.kind === 'assistant' || item.kind === 'system' ? item.modelId : undefined
+                }
+                durationMs={
+                  item.kind === 'assistant' || item.kind === 'system' ? item.durationMs : undefined
+                }
                 attachments={item.kind === 'user' ? item.attachments : undefined}
                 skillNames={skillNames}
                 files={files}
@@ -178,6 +224,11 @@ export function ChatTranscript({
             )
           })
         )}
+        {showTotal ? (
+          <p className="px-1 text-right font-mono text-[10px] text-muted-foreground tabular-nums">
+            {totalDurationLabel.replace('{duration}', totalLabel)}
+          </p>
+        ) : null}
         {pendingApproval ? (
           <ChatApprovalCard
             approval={pendingApproval}

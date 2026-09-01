@@ -1,8 +1,20 @@
 import type { ExtensionContext, ProcessHandle } from '@4d/ide-extension-api'
 import { SIDECAR_EXECUTABLE_ID } from './manifest'
-import type { AgentMode, SidecarClientMessage, SidecarServerMessage } from './protocol'
+import type { AgentMode, RoutingMode, SidecarClientMessage, SidecarServerMessage } from './protocol'
 
 export type SidecarListener = (message: SidecarServerMessage) => void
+
+export type SidecarHelloOptions = {
+  workspaceRoot: string
+  provider: string
+  model: string
+  apiKey: string
+  mode: AgentMode
+  fastModel?: string
+  routing?: RoutingMode
+  compaction?: boolean
+  showCost?: boolean
+}
 
 export class ClineSidecarClient {
   private socket: WebSocket | null = null
@@ -22,13 +34,7 @@ export class ClineSidecarClient {
     for (const listener of this.listeners) listener(message)
   }
 
-  async ensureStarted(options: {
-    workspaceRoot: string
-    provider: string
-    model: string
-    apiKey: string
-    mode: AgentMode
-  }): Promise<void> {
+  async ensureStarted(options: SidecarHelloOptions): Promise<void> {
     if (this.socket && this.socket.readyState === WebSocket.OPEN) {
       this.send({ type: 'hello', ...options })
       return
@@ -42,13 +48,7 @@ export class ClineSidecarClient {
     }
   }
 
-  private async start(options: {
-    workspaceRoot: string
-    provider: string
-    model: string
-    apiKey: string
-    mode: AgentMode
-  }): Promise<void> {
+  private async start(options: SidecarHelloOptions): Promise<void> {
     if (!this.ctx.extensionPath) {
       throw new Error('Extension install path is unknown')
     }
@@ -92,13 +92,7 @@ export class ClineSidecarClient {
     await this.connect(options)
   }
 
-  private connect(options: {
-    workspaceRoot: string
-    provider: string
-    model: string
-    apiKey: string
-    mode: AgentMode
-  }): Promise<void> {
+  private connect(options: SidecarHelloOptions): Promise<void> {
     return new Promise((resolve, reject) => {
       const socket = new WebSocket(`ws://127.0.0.1:${this.port}`)
       this.socket = socket

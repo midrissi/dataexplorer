@@ -1,5 +1,5 @@
 import { EXT_ID } from '../manifest'
-import type { AgentMode } from '../protocol'
+import type { AgentMode, SidecarUsagePayload } from '../protocol'
 import { truncateItemsFromMessage } from './chat-revert-edits'
 import {
   type ChatSessionPhase,
@@ -48,6 +48,8 @@ type ChatSessionStoreSnapshot = {
   editingMessageId: string | null
   /** Bumps when a new session is created so the composer can autofocus. */
   composerFocusNonce: number
+  /** Latest usage meter for the active session (ephemeral). */
+  usage: SidecarUsagePayload | null
 }
 
 type PersistedBlob = {
@@ -232,6 +234,7 @@ class ChatSessionStore {
   private sessions: ChatSession[] = [createEmptySession()]
   private activeId = this.sessions[0]?.id
   private turnBySessionId = new Map<string, SessionTurnState>()
+  private usageBySessionId = new Map<string, SidecarUsagePayload>()
   private composerInput = ''
   private composerAttachments: ComposerAttachment[] = []
   private composerFocusNonce = 0
@@ -300,6 +303,14 @@ class ChatSessionStore {
 
   setThinkingText(text: string, sessionId = this.activeId): void {
     this.patchTurn(sessionId, (turn) => ({ ...turn, thinkingText: text }))
+  }
+
+  setActiveModelId(modelId: string | null, sessionId = this.activeId): void {
+    this.patchTurn(sessionId, (turn) => ({ ...turn, activeModelId: modelId }))
+  }
+
+  getActiveModelId(sessionId = this.activeId): string | null {
+    return this.getTurn(sessionId).activeModelId
   }
 
   setComposerInput(text: string): void {
@@ -419,6 +430,7 @@ class ChatSessionStore {
       this.sessions = [session]
       this.activeId = session.id
       this.turnBySessionId = new Map([[session.id, createSessionTurnState()]])
+      this.usageBySessionId.delete(id)
       this.clearComposer()
       this.editingMessageId = null
       this.schedulePersist()
@@ -431,6 +443,7 @@ class ChatSessionStore {
       this.editingMessageId = null
     }
     this.turnBySessionId.delete(id)
+    this.usageBySessionId.delete(id)
     this.sessions = next
     this.schedulePersist()
     this.emit()
@@ -462,6 +475,16 @@ class ChatSessionStore {
       error,
       phase: error ? 'error' : turn.phase === 'error' ? 'idle' : turn.phase,
     }))
+  }
+
+  setUsage(usage: SidecarUsagePayload | null, sessionId = this.activeId): void {
+    if (usage) this.usageBySessionId.set(sessionId, usage)
+    else this.usageBySessionId.delete(sessionId)
+    this.emit()
+  }
+
+  getUsage(sessionId = this.activeId): SidecarUsagePayload | null {
+    return this.usageBySessionId.get(sessionId) ?? null
   }
 
   setPendingApproval(pending: PendingApproval | null, sessionId = this.activeId): void {
@@ -590,6 +613,7 @@ class ChatSessionStore {
       sessionPhases,
       editingMessageId: this.editingMessageId,
       composerFocusNonce: this.composerFocusNonce,
+      usage: this.usageBySessionId.get(this.activeId) ?? null,
     }
   }
 

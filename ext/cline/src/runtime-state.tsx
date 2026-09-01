@@ -160,9 +160,21 @@ export function normalizeClineProviderId(provider: string | undefined): string {
 }
 
 export function readClineConfig() {
+  const routingRaw = configurationStore.get<string>(`${EXT_ID}.routing`) ?? 'auto'
+  const routing =
+    routingRaw === 'alwaysStrong' ||
+    routingRaw === 'alwaysFast' ||
+    routingRaw === 'auto' ||
+    routingRaw === 'fixed'
+      ? routingRaw
+      : 'auto'
   return {
     provider: normalizeClineProviderId(configurationStore.get<string>(`${EXT_ID}.provider`)),
     model: configurationStore.get<string>(`${EXT_ID}.model`) ?? 'claude-sonnet-4-6',
     apiKey: configurationStore.get<string>(`${EXT_ID}.apiKey`) ?? '',
+    fastModel: configurationStore.get<string>(`${EXT_ID}.fastModel`) ?? '',
+    routing: routing as 'auto' | 'alwaysStrong' | 'alwaysFast' | 'fixed',
+    compaction: configurationStore.get<boolean>(`${EXT_ID}.compaction`) ?? true,
+    showCost: configurationStore.get<boolean>(`${EXT_ID}.showCost`) ?? true,
   }
 }

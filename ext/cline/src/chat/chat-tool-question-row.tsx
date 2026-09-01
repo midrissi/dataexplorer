@@ -1,6 +1,8 @@
 import { cn } from '@4d/ui'
 import { CheckCircle2, ChevronDown, CircleHelp, Loader2, XCircle } from 'lucide-react'
 import type { ParsedAskQuestionTool } from './chat-tool-parse'
+import { ModelStepBadge } from './model-step-badge'
+import { StepDuration } from './step-duration'
 import { useToolRowOpen } from './use-tool-row-open'
 
 export function ChatToolQuestionRow({
@@ -9,12 +11,16 @@ export function ChatToolQuestionRow({
   failed,
   error,
   answerLabel,
+  modelId,
+  durationMs,
 }: {
   tool: ParsedAskQuestionTool
   done: boolean
   failed: boolean
   error?: string
   answerLabel: string
+  modelId?: string
+  durationMs?: number
 }) {
   const { open, setOpen } = useToolRowOpen(done)
   // While waiting for ChatChoiceCard, keep this row compact — options live in the card.
@@ -52,9 +58,11 @@ export function ChatToolQuestionRow({
           <Loader2 className="mt-0.5 size-3 shrink-0 animate-spin text-primary" aria-hidden />
         )}
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1 font-medium">
+          <p className="flex flex-wrap items-center gap-1 font-medium">
             <CircleHelp className="size-3 shrink-0" aria-hidden />
             <span className="truncate">ask_question</span>
+            <ModelStepBadge modelId={modelId} />
+            <StepDuration durationMs={durationMs} />
           </p>
           {tool.question && (done || failed) ? (
             <p className="mt-0.5 line-clamp-2 text-muted-foreground leading-snug">

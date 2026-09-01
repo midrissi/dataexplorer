@@ -5,6 +5,8 @@ import { useMemo } from 'react'
 import { REVIEW_EDITOR_ID } from '../manifest'
 import { getClineRuntime } from '../runtime-state'
 import type { DiffLine, ParsedEditTool } from './chat-tool-parse'
+import { ModelStepBadge } from './model-step-badge'
+import { StepDuration } from './step-duration'
 import { useToolRowOpen } from './use-tool-row-open'
 
 function fileExtBadge(path: string): string {
@@ -109,12 +111,16 @@ export function ChatToolEditRow({
   failed,
   openFileLabel,
   reviewLabel,
+  modelId,
+  durationMs,
 }: {
   tool: ParsedEditTool
   done: boolean
   failed: boolean
   openFileLabel: string
   reviewLabel: string
+  modelId?: string
+  durationMs?: number
 }) {
   const { open, setOpen } = useToolRowOpen(done)
   const fileName = tool.path.split('/').pop() ?? tool.path
@@ -165,6 +171,8 @@ export function ChatToolEditRow({
               ) : null}
             </span>
           ) : null}
+          <ModelStepBadge modelId={modelId} />
+          <StepDuration durationMs={durationMs} />
           <ChevronDown
             className={cn(
               'size-3.5 shrink-0 text-muted-foreground transition-transform',
