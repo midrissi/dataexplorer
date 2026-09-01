@@ -34,12 +34,10 @@ export function TerminalToolbar() {
   const { t } = useIdeTranslation()
   const bridge = useNativeBridge()
   const activeSessionId = useTerminalStore((s) => s.activeSessionId)
-  const sessions = useTerminalStore((s) => s.sessions)
   const spawnSession = useTerminalStore((s) => s.spawnSession)
   const killActiveSession = useTerminalStore((s) => s.killActiveSession)
   const listContributedProfiles = useTerminalStore((s) => s.listContributedProfiles)
   const resolveProfileSpawn = useTerminalStore((s) => s.resolveProfileSpawn)
-  const active = activeSessionId ? sessions.get(activeSessionId) : undefined
   const [detectedShells, setDetectedShells] = useState<string[]>([])
   const isDesktop = getIdeHostEnvironment() === 'desktop'
 
@@ -99,10 +97,7 @@ export function TerminalToolbar() {
   const profiles = listContributedProfiles()
 
   return (
-    <div className="flex h-8 shrink-0 items-center justify-between gap-2 bg-muted/20 px-2">
-      <p className="min-w-0 truncate font-medium text-muted-foreground text-xs">
-        {active?.title ?? t('terminal.emptyTitle')}
-      </p>
+    <div className="flex h-7 shrink-0 items-center justify-end border-border/50 border-b px-0.5">
       <TooltipProvider>
         <div className="flex shrink-0 items-center gap-0.5">
           <DropdownMenu>

@@ -237,8 +237,7 @@ export function TerminalSessionList() {
 
   return (
     <aside
-      className="flex shrink-0 flex-col overflow-y-auto overflow-x-hidden bg-muted py-1"
-      style={{ width }}
+      className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden py-1"
       aria-label={t('terminal.sessionList')}
     >
       <TooltipProvider>

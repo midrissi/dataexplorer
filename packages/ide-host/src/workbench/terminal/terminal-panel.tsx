@@ -14,42 +14,54 @@ export function TerminalPanelView() {
   const sessions = useTerminalStore((s) => s.sessions)
   const isDesktop = getIdeHostEnvironment() === 'desktop'
   const hasSessions = sessions.size > 0
+  const sessionListWidth = useWorkbenchStore((s) => s.terminalSessionListWidth)
   const adjustTerminalSessionListWidth = useWorkbenchStore((s) => s.adjustTerminalSessionListWidth)
   const resetTerminalSessionListWidth = useWorkbenchStore((s) => s.resetTerminalSessionListWidth)
+
+  const sessionColumn = isDesktop ? (
+    <>
+      <ResizableHandle
+        axis="horizontal"
+        onResize={adjustTerminalSessionListWidth}
+        onDoubleClick={resetTerminalSessionListWidth}
+        ariaLabel={t('terminal.resizeSessionList')}
+      />
+      <div className="flex min-h-0 shrink-0 flex-col bg-muted" style={{ width: sessionListWidth }}>
+        <TerminalToolbar />
+        <TerminalSessionList />
+      </div>
+    </>
+  ) : null
 
   return (
     <section
       className="flex h-full min-h-0 flex-col bg-background"
       aria-label={t('terminal.title')}
     >
-      <TerminalToolbar />
       {!isDesktop ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
           <TerminalIcon className="size-8 text-muted-foreground" aria-hidden />
           <p className="text-muted-foreground text-sm">{t('terminal.desktopOnly')}</p>
         </div>
       ) : !hasSessions || !layout ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-          <TerminalIcon className="size-8 text-muted-foreground" aria-hidden />
-          <p className="text-muted-foreground text-sm">{t('terminal.empty')}</p>
-          <button
-            type="button"
-            className="rounded-md border bg-background px-3 py-1.5 text-xs hover:bg-muted"
-            onClick={() => void useTerminalStore.getState().spawnSession({})}
-          >
-            {t('terminal.new')}
-          </button>
+        <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+            <TerminalIcon className="size-8 text-muted-foreground" aria-hidden />
+            <p className="text-muted-foreground text-sm">{t('terminal.empty')}</p>
+            <button
+              type="button"
+              className="rounded-md border bg-background px-3 py-1.5 text-xs hover:bg-muted"
+              onClick={() => void useTerminalStore.getState().spawnSession({})}
+            >
+              {t('terminal.new')}
+            </button>
+          </div>
+          {sessionColumn}
         </div>
       ) : (
         <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
           <TerminalSplitSurface />
-          <ResizableHandle
-            axis="horizontal"
-            onResize={adjustTerminalSessionListWidth}
-            onDoubleClick={resetTerminalSessionListWidth}
-            ariaLabel={t('terminal.resizeSessionList')}
-          />
-          <TerminalSessionList />
+          {sessionColumn}
         </div>
       )}
     </section>

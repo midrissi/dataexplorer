@@ -53,8 +53,13 @@ const sealedScrollback = new Map<string, string>()
 /** Holds xterm DOM while React tears down / rebuilds split layout cells. */
 const parking = typeof document !== 'undefined' ? document.createDocumentFragment() : null
 
-/** ESC — cannot use in `/…/` literals (`noControlCharactersInRegex`). */
+/** ESC / BEL — cannot use in `/…/` literals (`noControlCharactersInRegex`). */
 const ESC = String.fromCharCode(0x1b)
+const BEL = String.fromCharCode(0x07)
+
+const CSI_STRIP_RE = new RegExp(`${ESC}\\[[0-9;?]*[ -/]*[@-~]`, 'g')
+const OSC_STRIP_RE = new RegExp(`${ESC}\\][^${BEL}${ESC}]*(?:${BEL}|${ESC}\\\\)`, 'g')
+const ESC_STRIP_RE = new RegExp(`${ESC}.`, 'g')
 
 const LEADING_CLEAR_RES = [
   new RegExp(`^${ESC}c`),
@@ -71,6 +76,19 @@ const ALL_CLEAR_RES = [
   new RegExp(`${ESC}\\[[0-3]?J`, 'g'),
   new RegExp(`${ESC}\\[[0-9;]*H`, 'g'),
 ] as const
+
+/**
+ * True when scrollback has enough printable content to prefer restore over
+ * flushing live shell init (OSC titles / zsh `%` alone do not count).
+ */
+export function hasVisibleTerminalText(text: string): boolean {
+  const visible = text
+    .replace(CSI_STRIP_RE, '')
+    .replace(OSC_STRIP_RE, '')
+    .replace(ESC_STRIP_RE, '')
+    .replace(/[\r\n\s%]/g, '')
+  return visible.length >= 3
+}
 
 /** Strip leading clear/home/erase sequences that login shells emit after spawn/resize. */
 export function stripLeadingScreenClears(text: string): string {
@@ -359,7 +377,8 @@ export async function acquireTerminalXtermHost(
         if (record.scrollbackApplied) return
         if (scrollback) {
           const cleaned = stripTrailingShellInitClears(scrollback)
-          if (cleaned) {
+          // Weak restore (OSC title / zsh `%` only) must not block the live prompt.
+          if (cleaned && hasVisibleTerminalText(cleaned)) {
             term.write(cleaned)
             record.protectRestored = true
           }
