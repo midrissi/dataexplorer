@@ -3,14 +3,29 @@ import { EXT_ID } from '../manifest'
 
 export const MODEL_SUGGESTIONS: Record<string, string[]> = {
   anthropic: ['claude-sonnet-4-6', 'claude-opus-4-6', 'claude-haiku-4-5-20251001'],
-  'openai-native': ['gpt-4o', 'gpt-4.1', 'gpt-5', 'o3-mini'],
+  'openai-native': ['gpt-4o', 'gpt-4o-mini', 'gpt-4.1', 'gpt-5', 'o3-mini'],
   openrouter: ['anthropic/claude-sonnet-4', 'openai/gpt-4o', 'google/gemini-2.5-pro'],
 }
 
 export type ChatTranscriptItem =
   | { id: string; kind: 'user'; text: string; attachments?: ComposerAttachment[] }
-  | { id: string; kind: 'assistant' | 'system'; text: string }
-  | { id: string; kind: 'thinking'; text: string; streaming: boolean }
+  | {
+      id: string
+      kind: 'assistant' | 'system'
+      text: string
+      modelId?: string
+      durationMs?: number
+      startedAt?: number
+    }
+  | {
+      id: string
+      kind: 'thinking'
+      text: string
+      streaming: boolean
+      modelId?: string
+      durationMs?: number
+      startedAt?: number
+    }
   | {
       id: string
       kind: 'tool'
@@ -21,6 +36,9 @@ export type ChatTranscriptItem =
       output?: string
       error?: string
       done: boolean
+      modelId?: string
+      durationMs?: number
+      startedAt?: number
     }
 
 export type ComposerAttachment = {

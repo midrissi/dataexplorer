@@ -8,6 +8,8 @@ import {
   resolveMentionToken,
   SLASH_TOKEN_RE,
 } from './chat-types'
+import { ModelStepBadge } from './model-step-badge'
+import { StepDuration } from './step-duration'
 
 function renderUserText(text: string) {
   const parts: Array<{
@@ -67,6 +69,8 @@ export function ChatMessageRow({
   files,
   openFileHint,
   previewHint,
+  modelId,
+  durationMs,
   onEdit,
   onOpenSkill,
   onOpenFile,
@@ -80,6 +84,8 @@ export function ChatMessageRow({
   files?: Array<{ path: string; name: string }>
   openFileHint?: string
   previewHint?: string
+  modelId?: string
+  durationMs?: number
   onEdit?: () => void
   onOpenSkill?: (skillName: string) => void
   onOpenFile?: (path: string) => void
@@ -192,7 +198,11 @@ export function ChatMessageRow({
   }
 
   return (
-    <div className="px-2 py-0.5">
+    <div className="space-y-1 px-2 py-0.5">
+      <div className="flex items-center gap-1.5">
+        <ModelStepBadge modelId={modelId} />
+        <StepDuration durationMs={durationMs} />
+      </div>
       <Markdown
         density="compact"
         className={cn(

@@ -14,6 +14,8 @@ import { ChatToolQuestionRow } from './chat-tool-question-row'
 import { ChatToolReadRow } from './chat-tool-read-row'
 import { ChatToolSkillRow } from './chat-tool-skill-row'
 import { ChatToolTerminalRow } from './chat-tool-terminal-row'
+import { ModelStepBadge } from './model-step-badge'
+import { StepDuration } from './step-duration'
 import { useToolRowOpen } from './use-tool-row-open'
 
 function hasInspectableContent(input?: string, output?: string, error?: string): boolean {
@@ -29,6 +31,8 @@ function GenericToolRow({
   done,
   inputLabel,
   outputLabel,
+  modelId,
+  durationMs,
 }: {
   name: string
   summary: string
@@ -38,6 +42,8 @@ function GenericToolRow({
   done: boolean
   inputLabel: string
   outputLabel: string
+  modelId?: string
+  durationMs?: number
 }) {
   const inspectable = hasInspectableContent(input, output, error)
   const { open, setOpen } = useToolRowOpen(done)
@@ -73,10 +79,12 @@ function GenericToolRow({
         ) : (
           <Loader2 className="mt-0.5 size-3 shrink-0 animate-spin text-primary" aria-hidden />
         )}
-        <div className="min-w-0">
-          <p className="flex items-center gap-1 font-medium">
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-1 font-medium">
             <Wrench className="size-3" aria-hidden />
             <span className="truncate">{name}</span>
+            <ModelStepBadge modelId={modelId} />
+            <StepDuration durationMs={durationMs} />
           </p>
           {summary && summary !== name && !/^(done|failed)$/i.test(summary) ? (
             <p className="truncate text-muted-foreground">{summary}</p>
@@ -146,6 +154,8 @@ export function ChatToolRow({
   usingSkillLabel,
   skillRequestLabel,
   answerLabel,
+  modelId,
+  durationMs,
 }: {
   name: string
   summary: string
@@ -163,6 +173,8 @@ export function ChatToolRow({
   usingSkillLabel: string
   skillRequestLabel: string
   answerLabel: string
+  modelId?: string
+  durationMs?: number
 }) {
   const kind = useMemo(
     () => classifyTool(name, input, output, summary),
@@ -184,6 +196,8 @@ export function ChatToolRow({
         failed={failed}
         error={error}
         answerLabel={answerLabel}
+        modelId={modelId}
+        durationMs={durationMs}
       />
     )
   }
@@ -197,6 +211,8 @@ export function ChatToolRow({
           done={done}
           failed={failed}
           runningLabel={runningLabel}
+          modelId={modelId}
+          durationMs={durationMs}
         />
       )
     }
@@ -213,6 +229,8 @@ export function ChatToolRow({
           openFileLabel={openFileLabel}
           readingLabel={readingLabel}
           filesReadLabel={filesReadLabel}
+          modelId={modelId}
+          durationMs={durationMs}
         />
       )
     }
@@ -228,6 +246,8 @@ export function ChatToolRow({
           failed={failed}
           openFileLabel={openFileLabel}
           reviewLabel={reviewLabel}
+          modelId={modelId}
+          durationMs={durationMs}
         />
       )
     }
@@ -248,6 +268,8 @@ export function ChatToolRow({
         error={error}
         usingSkillLabel={usingSkillLabel}
         skillRequestLabel={skillRequestLabel}
+        modelId={modelId}
+        durationMs={durationMs}
       />
     )
   }
@@ -262,6 +284,8 @@ export function ChatToolRow({
       done={done}
       inputLabel={inputLabel}
       outputLabel={outputLabel}
+      modelId={modelId}
+      durationMs={durationMs}
     />
   )
 }

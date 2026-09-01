@@ -93,13 +93,8 @@ export type UserInstructionServiceHandle = {
 /**
  * Start Cline user-instruction service pointed at all contributed rules + skills dirs.
  */
-export async function startAiUserInstructionService(
-  sdk: Record<string, unknown>
-): Promise<UserInstructionServiceHandle | null> {
-  const packs = resolveAiPackPathsList()
-  if (packs.length === 0) return null
-
-  const create = sdk.createUserInstructionConfigService as
+export async function startAiUserInstructionService(sdk: {
+  createUserInstructionConfigService?:
     | ((options?: {
         skills?: { directories?: ReadonlyArray<string> }
         rules?: { directories?: ReadonlyArray<string> }
@@ -108,6 +103,11 @@ export async function startAiUserInstructionService(
         stop: () => void
       })
     | undefined
+}): Promise<UserInstructionServiceHandle | null> {
+  const packs = resolveAiPackPathsList()
+  if (packs.length === 0) return null
+
+  const create = sdk.createUserInstructionConfigService
   if (typeof create !== 'function') return null
 
   const rulesDirs: string[] = []

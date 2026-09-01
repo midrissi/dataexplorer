@@ -90,6 +90,10 @@ describe('listSlashCommandSuggestions', () => {
   it('includes local commands and skills', () => {
     const suggestions = listSlashCommandSuggestions([{ name: 'roles', description: 'Roles' }], '')
     expect(suggestions.some((entry) => entry.kind === 'local' && entry.name === 'new')).toBe(true)
+    expect(suggestions.some((entry) => entry.kind === 'local' && entry.name === 'clear')).toBe(true)
+    expect(suggestions.some((entry) => entry.kind === 'local' && entry.name === 'compact')).toBe(
+      true
+    )
     expect(suggestions.some((entry) => entry.kind === 'skill' && entry.name === 'roles')).toBe(true)
   })
 })

@@ -21,6 +21,8 @@ export type SessionTurnState = {
   softChoice: SoftChoicePrompt | null
   draftText: string
   thinkingText: string
+  /** Model id for the in-flight turn (stamped onto steps). */
+  activeModelId: string | null
 }
 
 export function createSessionTurnState(): SessionTurnState {
@@ -33,6 +35,7 @@ export function createSessionTurnState(): SessionTurnState {
     softChoice: null,
     draftText: '',
     thinkingText: '',
+    activeModelId: null,
   }
 }
 

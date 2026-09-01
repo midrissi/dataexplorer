@@ -18,7 +18,7 @@ export type ContributedSkill = {
   packKey: string
 }
 
-export type LocalSlashCommand = 'new' | 'clear' | 'mode' | 'settings'
+export type LocalSlashCommand = 'new' | 'clear' | 'compact' | 'mode' | 'settings'
 
 export type SlashInvocation = {
   name: string
@@ -31,7 +31,8 @@ const LOCAL_COMMANDS: ReadonlyArray<{
   description: string
 }> = [
   { name: 'new', description: 'Start a new chat session' },
-  { name: 'clear', description: 'Clear the composer draft and attachments' },
+  { name: 'clear', description: 'Clear the conversation' },
+  { name: 'compact', description: 'Compact older turns into a short summary' },
   { name: 'mode', description: 'Switch agent mode (act, plan, yolo, zen)' },
   { name: 'settings', description: 'Open Cline settings' },
 ]
