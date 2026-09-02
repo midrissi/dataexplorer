@@ -10,6 +10,7 @@ import { commands } from './commands'
 import { desktop } from './desktop'
 import { entity } from './entity'
 import { entityIo } from './entityIo'
+import { entityOrbit } from './entityOrbit'
 import { environments } from './environments'
 import { files } from './files'
 import { flows } from './flows'
@@ -42,4 +43,5 @@ export const es: typeof en = {
   ...query,
   ...assistant,
   ...sharing,
+  ...entityOrbit,
 }

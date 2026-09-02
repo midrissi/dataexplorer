@@ -189,6 +189,8 @@ export const entity = {
     noEntitySelectedHint: 'Haga clic en una entidad de la lista para ver sus detalles',
     showInStructure: 'Mostrar en estructura',
     highlightDataclassInGraph: 'Resaltar esta dataclass en el grafo',
+    showInOrbit: 'Mostrar en órbita',
+    showRecordInOrbit: 'Abrir este registro en Órbita de entidad',
     cancelEdit: 'Cancelar edición',
     saveEntity: 'Guardar entidad',
     saved: 'Guardado',

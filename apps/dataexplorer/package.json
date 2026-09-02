@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@4d/base64-decoder": "workspace:*",
+    "@4d/entity-orbit": "workspace:*",
     "@4d/json-schema-builder": "workspace:*",
     "@4d/orda-language-service": "workspace:*",
     "@4d/rest": "workspace:*",

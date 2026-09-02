@@ -21,6 +21,7 @@ import {
   List,
   Lock,
   Moon,
+  Orbit,
   Palette,
   PanelBottom,
   PanelLeftClose,
@@ -102,6 +103,7 @@ export type CommandContext = {
   openAllDataclasses: (names: string[]) => void
   openHomeTab: () => void
   openGraphTab: () => Promise<void>
+  openEntityOrbitTab: () => void
   openAssistantMetadataTab: () => void
   openMethodExecutorTab: () => string
   openHttpClientTab: () => string
@@ -421,6 +423,19 @@ function buildNavigationCommands(ctx: CommandContext): Command[] {
           }
           ctx.onClose()
         })
+      },
+    })
+    cmds.push({
+      id: 'open-entity-orbit',
+      label: ctx.t('command.openEntityOrbit'),
+      description: ctx.t('commandDesc.openEntityOrbit'),
+      shortcut: getShortcutDisplay(ctx, 'open-entity-orbit'),
+      keywords: ['orbit', 'related', 'relationship', 'entity', 'graph', 'bloom'],
+      icon: <Orbit className="h-4 w-4" />,
+      category: 'Navigation',
+      action: () => {
+        ctx.openEntityOrbitTab()
+        ctx.onClose()
       },
     })
   }

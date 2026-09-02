@@ -5,6 +5,7 @@ import type { TabOverviewDetails } from '~/lib/tab-overview-details'
 import {
   isAssistantMetadataTab,
   isDataclassTab,
+  isEntityOrbitTab,
   isEnvironmentsTab,
   isFlowsTab,
   isGraphTab,
@@ -254,6 +255,42 @@ function ListPreview({
   )
 }
 
+function OrbitPreview({ isActive }: { isActive: boolean }) {
+  const satellites = [
+    { id: 's1', top: '18%', left: '50%' },
+    { id: 's2', top: '38%', left: '78%' },
+    { id: 's3', top: '72%', left: '68%' },
+    { id: 's4', top: '72%', left: '32%' },
+    { id: 's5', top: '38%', left: '22%' },
+  ]
+  return (
+    <div className="relative min-h-0 w-full flex-1 overflow-hidden">
+      <span
+        className={cn(
+          'absolute top-1/2 left-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed',
+          isActive ? 'border-primary/35' : 'border-muted-foreground/25'
+        )}
+      />
+      <span
+        className={cn(
+          'absolute top-1/2 left-1/2 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border',
+          isActive ? 'border-primary/50 bg-primary/20' : 'border-border bg-background'
+        )}
+      />
+      {satellites.map((node) => (
+        <span
+          key={node.id}
+          className={cn(
+            'absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border',
+            isActive ? 'border-primary/40 bg-primary/15' : 'border-border bg-background'
+          )}
+          style={{ top: node.top, left: node.left }}
+        />
+      ))}
+    </div>
+  )
+}
+
 function GraphPreview({ isActive }: { isActive: boolean }) {
   const nodes = [
     { id: 'n1', top: '14%', left: '22%' },
@@ -266,25 +303,25 @@ function GraphPreview({ isActive }: { isActive: boolean }) {
     <div className="relative min-h-0 w-full flex-1 overflow-hidden">
       <div
         className={cn(
-          'absolute top-[22%] left-[30%] h-px w-[28%] origin-left rotate-[38deg]',
+          'absolute top-[22%] left-[30%] h-px w-[28%] origin-left rotate-38',
           isActive ? 'bg-primary/25' : 'bg-muted-foreground/25'
         )}
       />
       <div
         className={cn(
-          'absolute top-[28%] right-[28%] h-px w-[26%] origin-right -rotate-[42deg]',
+          'absolute top-[28%] right-[28%] h-px w-[26%] origin-right -rotate-42',
           isActive ? 'bg-primary/25' : 'bg-muted-foreground/25'
         )}
       />
       <div
         className={cn(
-          'absolute bottom-[30%] left-[28%] h-px w-[24%] origin-left rotate-[48deg]',
+          'absolute bottom-[30%] left-[28%] h-px w-[24%] origin-left rotate-48',
           isActive ? 'bg-primary/25' : 'bg-muted-foreground/25'
         )}
       />
       <div
         className={cn(
-          'absolute right-[26%] bottom-[28%] h-px w-[24%] origin-right -rotate-[44deg]',
+          'absolute right-[26%] bottom-[28%] h-px w-[24%] origin-right -rotate-44',
           isActive ? 'bg-primary/25' : 'bg-muted-foreground/25'
         )}
       />
@@ -323,6 +360,8 @@ export function MobileTabOverviewPreview({
     body = <MethodPreview isActive={isActive} icon={icon} />
   } else if (isGraphTab(tab)) {
     body = <GraphPreview isActive={isActive} />
+  } else if (isEntityOrbitTab(tab)) {
+    body = <OrbitPreview isActive={isActive} />
   } else if (
     isHomeTab(tab) ||
     isSettingsTab(tab) ||

@@ -44,6 +44,7 @@ export const navigation = {
     home: 'Accueil',
     settings: 'Paramètres',
     structure: 'Structure',
+    entityOrbit: 'Orbite d’entité',
     schemaBuilder: 'Générateur de schéma JSON',
     assistantMetadata: 'Métadonnées assistant',
     methodExecutor: 'Exécuteur de méthodes',
