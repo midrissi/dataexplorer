@@ -25,8 +25,7 @@ type LatestJson = {
   platforms: Record<string, { signature: string; url: string }>
 }
 
-const API_ASSET_RE =
-  /^https:\/\/api\.github\.com\/repos\/[^/]+\/[^/]+\/releases\/assets\/(\d+)$/
+const API_ASSET_RE = /^https:\/\/api\.github\.com\/repos\/[^/]+\/[^/]+\/releases\/assets\/(\d+)$/
 
 const IDE_ASSET_RE = /4d[\s._-]?code/i
 const UPDATER_JSON_NAME = 'ide-latest.json'
@@ -41,9 +40,7 @@ function parseArgs(argv: string[]) {
     else if (a === '--tag') tag = argv[++i] ?? null
     else if (a === '--repo') repo = argv[++i] ?? null
     else if (a === '--help' || a === '-h') {
-      console.log(
-        'Usage: publish-ide-updater-json.ts --tag TAG [--repo owner/name] [--dry-run]'
-      )
+      console.log('Usage: publish-ide-updater-json.ts --tag TAG [--repo owner/name] [--dry-run]')
       process.exit(0)
     }
   }
@@ -83,7 +80,10 @@ export function platformFromUpdaterAsset(name: string): string | null {
 }
 
 function versionFromTag(tag: string): string {
-  return tag.trim().replace(/^ide-v/i, '').replace(/^v/i, '')
+  return tag
+    .trim()
+    .replace(/^ide-v/i, '')
+    .replace(/^v/i, '')
 }
 
 async function downloadAssetText(repo: string, assetId: number): Promise<string> {
