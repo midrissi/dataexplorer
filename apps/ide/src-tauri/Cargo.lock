@@ -1713,7 +1713,7 @@ dependencies = [
 
 [[package]]
 name = "ide-desktop"
-version = "0.1.0"
+version = "1.5.2"
 dependencies = [
  "notify",
  "portable-pty",

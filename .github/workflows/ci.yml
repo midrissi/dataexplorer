@@ -764,8 +764,10 @@ jobs:
             exit 0
           fi
           # Never delete a release that was promoted to Latest.
-          IS_LATEST="$(gh release view "$TAG" --repo "${{ env.RELEASE_REPO }}" --json isLatest -q .isLatest)"
-          if [ "$IS_LATEST" = "true" ]; then
+          # `gh release view --json isLatest` is not available on all runner gh versions;
+          # compare against the repo's current /releases/latest tag instead.
+          LATEST_TAG="$(gh api "repos/${{ env.RELEASE_REPO }}/releases/latest" --jq .tag_name 2>/dev/null || true)"
+          if [ -n "$LATEST_TAG" ] && [ "$LATEST_TAG" = "$TAG" ]; then
             echo "Release $TAG is latest; leaving in place"
             exit 0
           fi
