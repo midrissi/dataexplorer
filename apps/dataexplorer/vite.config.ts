@@ -92,6 +92,10 @@ export default defineConfig({
         replacement: path.resolve(__dirname, '../../packages/rest/src/index.ts'),
       },
       {
+        find: '@4d/entity-orbit',
+        replacement: path.resolve(__dirname, '../../packages/entity-orbit/src/index.ts'),
+      },
+      {
         find: '@4d/base64-decoder',
         replacement: path.resolve(__dirname, '../../packages/base64-decoder/src/index.ts'),
       },
@@ -114,6 +118,9 @@ export default defineConfig({
   server: {
     port: 3002,
     proxy,
+    fs: {
+      allow: [path.resolve(__dirname, '../..')],
+    },
   },
   build: {
     outDir: 'DataBrowser',

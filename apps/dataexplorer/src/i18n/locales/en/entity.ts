@@ -183,6 +183,8 @@ export const entity = {
     noEntitySelectedHint: 'Click on an entity from the list to view its details',
     showInStructure: 'Show in structure',
     highlightDataclassInGraph: 'Highlight this dataclass in the graph',
+    showInOrbit: 'Show in orbit',
+    showRecordInOrbit: 'Open this record in Entity orbit',
     cancelEdit: 'Cancel edit',
     saveEntity: 'Save entity',
     saved: 'Saved',

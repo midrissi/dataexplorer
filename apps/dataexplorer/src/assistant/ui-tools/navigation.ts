@@ -54,7 +54,7 @@ export function buildNavigationTools(): AssistantToolHandler[] {
       definition: {
         name: '@navigation/open-tab',
         description:
-          'Open a tab immediately without confirmation: home, structure, settings, release-notes, schema-builder, assistant-metadata, method-executor, http-client, flows, rest-export-builder, or a dataclass data tab. For dataclass tabs, optionally bind to an existing entity set by ID or apply query options. Safe read-only navigation.',
+          'Open a tab immediately without confirmation: home, structure, entity-orbit, settings, release-notes, schema-builder, assistant-metadata, method-executor, http-client, flows, rest-export-builder, or a dataclass data tab. For dataclass tabs, optionally bind to an existing entity set by ID or apply query options. Safe read-only navigation.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -63,6 +63,7 @@ export function buildNavigationTools(): AssistantToolHandler[] {
               enum: [
                 'home',
                 'structure',
+                'entity-orbit',
                 'settings',
                 'release-notes',
                 'schema-builder',
@@ -74,7 +75,14 @@ export function buildNavigationTools(): AssistantToolHandler[] {
                 'dataclass',
               ],
             },
-            dataclassName: { type: 'string', description: 'Required when type is dataclass' },
+            dataclassName: {
+              type: 'string',
+              description: 'Required when type is dataclass; optional focus for entity-orbit',
+            },
+            entityKey: {
+              type: 'string',
+              description: 'Optional __KEY to center when type is entity-orbit',
+            },
             entitySetId: {
               type: 'string',
               description: 'Open tab bound to an existing server entity set ID',
@@ -137,6 +145,19 @@ export function buildNavigationTools(): AssistantToolHandler[] {
             }
             await tabsState.openGraphTab()
             return toolResultOk({ opened: 'structure' })
+          case 'entity-orbit':
+            if (isMobileShell()) {
+              return toolResultErr('Entity orbit is not available in the mobile beta')
+            }
+            tabsState.openEntityOrbitTab(
+              args.dataclassName && args.entityKey
+                ? {
+                    dataclassName: String(args.dataclassName),
+                    entityKey: String(args.entityKey),
+                  }
+                : undefined
+            )
+            return toolResultOk({ opened: 'entity-orbit' })
           case 'settings':
             tabsState.openSettingsTab()
             return toolResultOk({ opened: 'settings' })

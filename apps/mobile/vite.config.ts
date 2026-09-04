@@ -55,6 +55,10 @@ export default defineConfig({
         replacement: path.resolve(__dirname, '../../packages/orda-language-service/src/index.ts'),
       },
       {
+        find: '@4d/entity-orbit',
+        replacement: path.resolve(__dirname, '../../packages/entity-orbit/src/index.ts'),
+      },
+      {
         find: '@4d/base64-decoder',
         replacement: path.resolve(__dirname, '../../packages/base64-decoder/src/index.ts'),
       },
