@@ -8,9 +8,17 @@ on:
         type: boolean
         default: false
       upload_to_release:
-        description: Attach web, extensions, and desktop artifacts to a GitHub Release
+        description: Attach web, extensions, and desktop artifacts to the shared product release
         type: boolean
         default: false
+      release_tag:
+        description: Existing release tag (e.g. v1.5.4-a4b0436); required when uploading
+        type: string
+        default: ''
+      release_version:
+        description: Version stamp used in asset filenames (e.g. 1.5.4-a4b0436)
+        type: string
+        default: ''
   workflow_dispatch:
     inputs:
       build_desktop:
@@ -18,9 +26,17 @@ on:
         type: boolean
         default: true
       upload_to_release:
-        description: Attach artifacts to a GitHub Release
+        description: Attach artifacts to a GitHub Release (requires release_tag + release_version)
         type: boolean
         default: false
+      release_tag:
+        description: Existing release tag (e.g. v1.5.4-a4b0436)
+        type: string
+        default: ''
+      release_version:
+        description: Version stamp used in asset filenames
+        type: string
+        default: ''
 
 concurrency:
   group: ide-${{ github.ref }}
@@ -35,6 +51,7 @@ env:
   RELEASE_REPO: midrissi/4d-dataexplorer
   # Rolling tag for the IDE auto-updater endpoint (must not steal GitHub "latest" from product `v*`).
   IDE_UPDATER_TAG: ide-latest
+  IDE_UPDATER_JSON: ide-latest.json
 
 jobs:
   version:
@@ -55,51 +72,35 @@ jobs:
         run: |
           set -euo pipefail
           echo "build_desktop=${{ inputs.build_desktop }}" >> "$GITHUB_OUTPUT"
-          echo "upload_to_release=${{ inputs.upload_to_release }}" >> "$GITHUB_OUTPUT"
+          UPLOAD="${{ inputs.upload_to_release }}"
+          TAG="${{ inputs.release_tag }}"
+          VER="${{ inputs.release_version }}"
+          if [ "$UPLOAD" = "true" ] && { [ -z "$TAG" ] || [ -z "$VER" ]; }; then
+            echo "::error::upload_to_release requires release_tag and release_version (shared product release)"
+            exit 1
+          fi
+          echo "upload_to_release=$UPLOAD" >> "$GITHUB_OUTPUT"
 
       - name: Read version
         id: meta
         shell: bash
         run: |
           set -euo pipefail
-          BASE="$(node -p "require('./apps/ide/package.json').version")"
-          REV="$(git rev-parse --short=7 HEAD)"
-          VERSION="${BASE}-${REV}"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=ide-v$VERSION" >> "$GITHUB_OUTPUT"
-
-  create-release:
-    name: Create IDE release
-    needs: [version]
-    if: needs.version.outputs.upload_to_release == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Ensure release exists
-        env:
-          GH_TOKEN: ${{ secrets.RELEASE_GITHUB_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          TAG="${{ needs.version.outputs.tag }}"
-          if gh release view "$TAG" --repo "${{ env.RELEASE_REPO }}" >/dev/null 2>&1; then
-            echo "Release $TAG already exists"
+          if [ -n "${{ inputs.release_version }}" ] && [ -n "${{ inputs.release_tag }}" ]; then
+            echo "version=${{ inputs.release_version }}" >> "$GITHUB_OUTPUT"
+            echo "tag=${{ inputs.release_tag }}" >> "$GITHUB_OUTPUT"
           else
-            # Never mark as GitHub Latest — product `v*` releases own that on RELEASE_REPO.
-            gh release create "$TAG" --repo "${{ env.RELEASE_REPO }}" \
-              --title "4D Code $TAG" \
-              --notes "IDE web, desktop, and packed \`ext/\` extensions for \`$TAG\`." \
-              --latest=false
+            BASE="$(node -p "require('./apps/ide/package.json').version")"
+            REV="$(git rev-parse --short=7 HEAD)"
+            VERSION="${BASE}-${REV}"
+            echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+            # Local / PR builds only — release uploads always use the shared v* tag.
+            echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
           fi
 
   web-and-extensions:
     name: IDE web + extensions
-    needs: [version, create-release]
-    if: >-
-      always() &&
-      needs.version.result == 'success' &&
-      (needs.create-release.result == 'success' || needs.create-release.result == 'skipped')
+    needs: [version]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -161,12 +162,8 @@ jobs:
 
   desktop:
     name: IDE desktop (${{ matrix.name }})
-    needs: [version, create-release]
-    if: >-
-      always() &&
-      needs.version.outputs.build_desktop == 'true' &&
-      needs.version.result == 'success' &&
-      (needs.create-release.result == 'success' || needs.create-release.result == 'skipped')
+    needs: [version]
+    if: needs.version.outputs.build_desktop == 'true'
     runs-on: ${{ matrix.platform }}
     permissions:
       contents: write
@@ -272,9 +269,10 @@ jobs:
           tauriScript: bunx tauri
           args: ${{ matrix.args }}
 
-      # Signs updater artifacts and attaches `latest.json` (+ platform packages) to the
-      # existing `ide-v*` release. Same TAURI_SIGNING_* secrets as Data Explorer desktop.
-      - name: Build IDE desktop & attach updater assets
+      # Signs updater artifacts and attaches platform packages to the shared `v*`
+      # release. Does NOT write latest.json — that belongs to Data Explorer desktop.
+      # IDE updater feed is published as ide-latest.json in finalize-release.
+      - name: Build IDE desktop & attach release assets
         if: needs.version.outputs.upload_to_release == 'true'
         uses: tauri-apps/tauri-action@v1
         env:
@@ -288,10 +286,10 @@ jobs:
           owner: midrissi
           repo: 4d-dataexplorer
           tagName: ${{ needs.version.outputs.tag }}
-          releaseName: 4D Code ${{ needs.version.outputs.tag }}
+          releaseName: Release ${{ needs.version.outputs.tag }}
           releaseDraft: false
           prerelease: false
-          uploadUpdaterJson: true
+          uploadUpdaterJson: false
           retryAttempts: 5
 
       - name: Package macOS app ZIP
@@ -365,11 +363,10 @@ jobs:
 
   finalize-release:
     name: Publish IDE updater feed
-    needs: [version, create-release, web-and-extensions, desktop]
+    needs: [version, web-and-extensions, desktop]
     if: >-
       always() &&
       needs.version.outputs.upload_to_release == 'true' &&
-      needs.create-release.result == 'success' &&
       needs.web-and-extensions.result == 'success' &&
       needs.desktop.result == 'success'
     runs-on: ubuntu-latest
@@ -382,20 +379,19 @@ jobs:
       - name: Setup Bun + install
         uses: ./.github/actions/setup-bun
 
-      # tauri-action writes API asset URLs that hit unauthenticated rate limits;
-      # rewrite to browser_download_url before clients poll the rolling feed.
-      - name: Rewrite latest.json to browser download URLs
+      # Shared `v*` release: Data Explorer owns latest.json. Publish IDE as ide-latest.json.
+      - name: Publish ide-latest.json on shared release
         env:
           GH_TOKEN: ${{ secrets.RELEASE_GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          bun apps/desktop/scripts/rewrite-updater-json-urls.ts \
+          bun apps/ide/scripts/publish-ide-updater-json.ts \
             --tag "${{ needs.version.outputs.tag }}" \
             --repo "${{ env.RELEASE_REPO }}"
 
-      # Product `v*` owns GitHub "latest". Mirror `latest.json` onto a fixed
-      # `ide-latest` tag so the IDE updater endpoint stays stable.
+      # Product `v*` owns GitHub "latest". Mirror ide-latest.json onto a fixed
+      # `ide-latest` tag as latest.json so the IDE updater endpoint stays stable.
       - name: Update rolling ide-latest updater feed
         env:
           GH_TOKEN: ${{ secrets.RELEASE_GITHUB_TOKEN }}
@@ -405,9 +401,11 @@ jobs:
           TAG="${{ needs.version.outputs.tag }}"
           REPO="${{ env.RELEASE_REPO }}"
           ROLLING="${{ env.IDE_UPDATER_TAG }}"
+          JSON_NAME="${{ env.IDE_UPDATER_JSON }}"
           STAGE="$(mktemp -d)"
           trap 'rm -rf "$STAGE"' EXIT
-          gh release download "$TAG" --repo "$REPO" --pattern latest.json --dir "$STAGE"
+          gh release download "$TAG" --repo "$REPO" --pattern "$JSON_NAME" --dir "$STAGE"
+          mv "$STAGE/$JSON_NAME" "$STAGE/latest.json"
           NOTES="Rolling IDE updater feed for \`$TAG\`. Package URLs point at that release."
           if gh release view "$ROLLING" --repo "$REPO" >/dev/null 2>&1; then
             gh release upload "$ROLLING" "$STAGE/latest.json" --repo "$REPO" --clobber
@@ -418,46 +416,3 @@ jobs:
               --notes "$NOTES" \
               --latest=false
           fi
-
-  cleanup-unfinished-release:
-    name: Cleanup unfinished IDE release
-    needs: [version, create-release, web-and-extensions, desktop, finalize-release]
-    if: >-
-      always() &&
-      needs.version.outputs.upload_to_release == 'true' &&
-      needs.create-release.result == 'success' &&
-      needs.finalize-release.result != 'success'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Delete unfinished release + tag
-        env:
-          GH_TOKEN: ${{ secrets.RELEASE_GITHUB_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          TAG="${{ needs.version.outputs.tag }}"
-          REPO="${{ env.RELEASE_REPO }}"
-          if [ -z "$TAG" ]; then
-            echo "No tag to clean up"
-            exit 0
-          fi
-          if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-            echo "Release $TAG already gone"
-            exit 0
-          fi
-          # Never delete a release that was promoted to GitHub Latest (product path).
-          LATEST_TAG="$(gh api "repos/${REPO}/releases/latest" --jq .tag_name 2>/dev/null || true)"
-          if [ -n "$LATEST_TAG" ] && [ "$LATEST_TAG" = "$TAG" ]; then
-            echo "Release $TAG is latest; leaving in place"
-            exit 0
-          fi
-          # If the rolling IDE feed already points at this tag, leave it.
-          ROLLING="${{ env.IDE_UPDATER_TAG }}"
-          if gh release view "$ROLLING" --repo "$REPO" --json body -q .body 2>/dev/null | grep -Fq "$TAG"; then
-            echo "Rolling feed $ROLLING references $TAG; leaving in place"
-            exit 0
-          fi
-          echo "Deleting unfinished release $TAG"
-          gh release delete "$TAG" --repo "$REPO" --yes --cleanup-tag

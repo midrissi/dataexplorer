@@ -15,7 +15,7 @@ pub struct IdeUpdateCheckMetadata {
     pub raw_json: serde_json::Value,
 }
 
-/// Check a specific `ide-v*` release's `latest.json` (upgrade / downgrade / reinstall).
+/// Check a specific shared `v*` release's `ide-latest.json` (upgrade / downgrade / reinstall).
 #[tauri::command]
 pub async fn check_ide_update_for_tag<R: tauri::Runtime>(
     webview: tauri::Webview<R>,
@@ -30,9 +30,9 @@ pub async fn check_ide_update_for_tag<R: tauri::Runtime>(
     if trimmed.is_empty() {
         return Err("Release tag is required".into());
     }
-    let tag_with_prefix = format!("ide-v{trimmed}");
+    let tag_with_prefix = format!("v{trimmed}");
     let endpoint = format!(
-        "https://github.com/midrissi/4d-dataexplorer/releases/download/{tag_with_prefix}/latest.json"
+        "https://github.com/midrissi/4d-dataexplorer/releases/download/{tag_with_prefix}/ide-latest.json"
     );
     let url = url::Url::parse(&endpoint).map_err(|e| format!("invalid updater endpoint: {e}"))?;
 

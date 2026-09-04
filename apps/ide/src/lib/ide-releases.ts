@@ -1,9 +1,9 @@
 /** IDE desktop release catalog helpers (GitHub Releases). */
 
 export type IdeReleaseRef = {
-  /** GitHub release tag, e.g. `ide-v1.5.3-c81b33c`. */
+  /** GitHub release tag, e.g. `v1.5.4-c81b33c` (shared with Data Explorer). */
   tag: string
-  /** Version without the `ide-v` / `v` prefix, matching Tauri / latest.json. */
+  /** Version without the `v` / `ide-v` prefix, matching Tauri / ide-latest.json. */
   version: string
   publishedAt: string | null
 }
@@ -11,6 +11,7 @@ export type IdeReleaseRef = {
 const REPO = 'midrissi/4d-dataexplorer'
 /** Rolling tag — same RELEASE_REPO as product, without stealing GitHub "latest". */
 export const IDE_UPDATER_TAG = 'ide-latest'
+export const IDE_UPDATER_JSON = 'ide-latest.json'
 export const IDE_LATEST_JSON_URL = `https://github.com/${REPO}/releases/download/${IDE_UPDATER_TAG}/latest.json`
 export const IDE_RELEASES_INDEX_URL = `https://github.com/${REPO}/releases`
 
@@ -18,11 +19,16 @@ type LatestJson = {
   version?: string
 }
 
+type GhReleaseAsset = {
+  name?: string
+}
+
 type GhRelease = {
   tag_name?: string
   published_at?: string | null
   draft?: boolean
   prerelease?: boolean
+  assets?: GhReleaseAsset[]
 }
 
 /** Normalize a tag or version string to the bare version used in manifests. */
@@ -48,7 +54,8 @@ export async function fetchChannelLatestVersion(): Promise<string | null> {
 }
 
 /**
- * List published IDE releases (`ide-v*`) from the GitHub Releases API.
+ * List published releases that include IDE updater assets (`ide-latest.json`).
+ * IDE shares product `v*` releases with Data Explorer desktop / mobile.
  */
 export async function listIdeReleases(): Promise<IdeReleaseRef[]> {
   const res = await fetch(`https://api.github.com/repos/${REPO}/releases?per_page=40`, {
@@ -61,7 +68,10 @@ export async function listIdeReleases(): Promise<IdeReleaseRef[]> {
   const refs: IdeReleaseRef[] = []
 
   for (const release of releases) {
-    if (release.draft || !release.tag_name?.startsWith('ide-v')) continue
+    if (release.draft || !release.tag_name?.startsWith('v')) continue
+    if (release.tag_name === IDE_UPDATER_TAG) continue
+    const hasIdeFeed = release.assets?.some((a) => a.name === IDE_UPDATER_JSON)
+    if (!hasIdeFeed) continue
     const version = normalizeIdeVersion(release.tag_name)
     if (!version) continue
     refs.push({
