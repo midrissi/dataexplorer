@@ -1,4 +1,4 @@
-import { Button, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@4d/ui'
+import { Button, cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@4d/ui'
 import {
   ChevronDown,
   ChevronRight,
@@ -9,12 +9,14 @@ import {
   Network,
   RefreshCw,
 } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { EntitySetActionsMenu } from '~/components/EntityIo/EntitySetActionsMenu'
+import { OpenInRelationsButton } from '~/components/EntityOrbit/OpenInRelationsButton'
 import { ErrorList } from '~/components/ErrorList'
 import { useTranslation } from '~/i18n'
 import { api } from '~/lib/api'
 import { isInternalAttribute } from '~/lib/entity-viewer/attributes'
+import { parseRestEntityRef } from '~/lib/entity-viewer/deferred'
 import { extractEntitySetId } from '~/lib/extract-entity-set-id'
 import { useDataExplorerStore } from '~/store'
 import { useTabsStore } from '~/store/tabs'
@@ -30,12 +32,15 @@ export function DeferredRelation({
   uri,
   kind,
   relatedDataclass,
+  relatedEntityKey,
   displayMode = 'tree',
 }: {
   name: string | number
   uri: string
   kind: 'relatedEntity' | 'relatedEntities'
   relatedDataclass?: string
+  /** Known N:1 key from the deferred stub — enables Show relations before expand. */
+  relatedEntityKey?: string
   displayMode?: 'tree' | 'form'
 }) {
   const { t } = useTranslation()
@@ -59,6 +64,20 @@ export function DeferredRelation({
   const selectDataclass = useDataExplorerStore((s) => s.selectDataclass)
 
   const isSet = kind === 'relatedEntities'
+
+  const uriRef = useMemo(() => parseRestEntityRef(uri), [uri])
+  const relationsDataclass = relatedDataclass ?? uriRef?.dataclassName ?? null
+  const relationsKey = useMemo(() => {
+    if (isSet) return null
+    if (relatedEntityKey) return String(relatedEntityKey)
+    if (uriRef?.entityKey) return uriRef.entityKey
+    if (entity) {
+      const key =
+        (entity.__KEY as string | number | undefined) ?? (entity.id as string | number | undefined)
+      return key != null ? String(key) : null
+    }
+    return null
+  }, [isSet, relatedEntityKey, uriRef, entity])
 
   const load = useCallback(
     async (mode: 'initial' | 'more' | 'reload') => {
@@ -163,7 +182,7 @@ export function DeferredRelation({
   }, [status, collapse, load])
 
   return (
-    <div className="my-1 rounded-lg border border-border/60 bg-muted/20">
+    <div className="group/relation my-1 rounded-lg border border-border/60 bg-muted/20">
       <div className="flex items-center gap-2 px-2.5 py-1.5">
         <button
           type="button"
@@ -188,6 +207,18 @@ export function DeferredRelation({
           {(status === 'loading' || isReloading) && (
             <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
           )}
+          {relationsDataclass && relationsKey ? (
+            <div
+              className={cn(
+                'transition-opacity duration-150',
+                status === 'loaded'
+                  ? 'opacity-100'
+                  : 'opacity-0 focus-within:opacity-100 group-hover/relation:opacity-100'
+              )}
+            >
+              <OpenInRelationsButton dataclassName={relationsDataclass} entityKey={relationsKey} />
+            </div>
+          ) : null}
           {status === 'loaded' && (
             <>
               {isSet && relatedSetId && relatedModel && (
@@ -279,6 +310,7 @@ export function DeferredRelation({
                   sortColumn={sortColumn}
                   sortOrder={sortOrder}
                   onSortChange={handleRelatedSortChange}
+                  relatedDataclass={relatedModel ?? relatedDataclass}
                 />
                 <div className="mt-1.5 flex items-center justify-between gap-2">
                   <span className="text-muted-foreground text-xs">

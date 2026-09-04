@@ -21,6 +21,7 @@ function asOrbitSchema(schema: Awaited<ReturnType<typeof api.getDataclassSchema>
       kind: attr.kind,
       behavior: attr.behavior,
       type: attr.type,
+      foreignKey: attr.foreignKey,
       identifying: false,
     })),
   }

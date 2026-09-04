@@ -651,6 +651,16 @@ describe('store/tabs', () => {
       expect(orbits[0]).toMatchObject({ dataclassName: 'Employee', entityKey: '9' })
     })
 
+    it('openRelationsView aliases openEntityOrbitTab', () => {
+      useTabsStore.getState().openRelationsView({ dataclassName: 'Invoice', entityKey: '3' })
+      const orbit = useTabsStore.getState().tabs.find(isEntityOrbitTab)
+      expect(orbit).toMatchObject({
+        type: 'entity-orbit',
+        dataclassName: 'Invoice',
+        entityKey: '3',
+      })
+    })
+
     it('openEntityDetail opens the dataclass tab and selects the key', () => {
       useTabsStore.getState().openEntityDetail('Employee', '7')
       const { tabs, activeTabId } = useTabsStore.getState()

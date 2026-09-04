@@ -17,7 +17,7 @@ import { useTranslation } from '~/i18n'
 import { isMobileShell } from '~/lib/platform'
 import type { FormattedTerminalResult } from '~/lib/terminal'
 import { useSettingsStore } from '~/store/settings'
-import { isDataclassTab, useTabsStore } from '~/store/tabs'
+import { useTabsStore } from '~/store/tabs'
 import { TimingResultCell } from './TimingResultCell'
 
 function revealTargetOnMobile() {
@@ -28,28 +28,14 @@ function revealTargetOnMobile() {
 
 function EntityCell({ result }: { result: Extract<FormattedTerminalResult, { kind: 'entity' }> }) {
   const { t } = useTranslation()
-  const openTab = useTabsStore((s) => s.openTab)
-  const setSelectedEntityId = useTabsStore((s) => s.setSelectedEntityId)
+  const openRelationsView = useTabsStore((s) => s.openRelationsView)
 
   const openEntity = () => {
     if (!result.dataClass || !result.entityKey) return
-    openTab(result.dataClass)
-    const { tabs, activeTabId } = useTabsStore.getState()
-    const tabId =
-      activeTabId &&
-      tabs.some(
-        (tab) =>
-          tab.id === activeTabId &&
-          isDataclassTab(tab) &&
-          tab.dataclassName === result.dataClass &&
-          !tab.entitySetId
-      )
-        ? activeTabId
-        : tabs.find(
-            (tab) =>
-              isDataclassTab(tab) && tab.dataclassName === result.dataClass && !tab.entitySetId
-          )?.id
-    if (tabId) setSelectedEntityId(tabId, result.entityKey)
+    openRelationsView({
+      dataclassName: result.dataClass,
+      entityKey: result.entityKey,
+    })
     revealTargetOnMobile()
   }
 

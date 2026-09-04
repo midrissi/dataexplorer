@@ -1,6 +1,16 @@
 import { EMPTY_VALUE, formatValue } from '@4d/rest'
-import { Button, ClickToCopy, cn, Value } from '@4d/ui'
-import { Clock, Copy, Plus, Trash2 } from 'lucide-react'
+import {
+  Button,
+  ClickToCopy,
+  cn,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Value,
+} from '@4d/ui'
+import { Clock, Copy, GitBranch, MoreHorizontal, Plus, Trash2 } from 'lucide-react'
 import { useMemo } from 'react'
 import { DeferredImage } from '~/components/DeferredImage'
 import { getIntlLocale, useTranslation } from '~/i18n'
@@ -13,6 +23,7 @@ import {
 } from '~/lib/fieldPaths'
 import { isMobileShell } from '~/lib/platform'
 import type { Entity } from '~/store'
+import { useTabsStore } from '~/store/tabs'
 
 export type EntityCardProps = {
   entity: Entity
@@ -20,6 +31,8 @@ export type EntityCardProps = {
   isSelected: boolean
   isFocused: boolean
   readonlyMode: boolean
+  /** Dataclass for Relations entry point; omit to hide the control. */
+  dataclassName?: string
   /** Ordered (possibly dotted) attribute paths to show; empty = default preview. */
   cardFields?: string[]
   /** Catalog schema for the dataclass; used to hide relation attributes. */
@@ -40,6 +53,7 @@ export function EntityCard({
   isSelected,
   isFocused,
   readonlyMode,
+  dataclassName,
   cardFields,
   schema,
   isExpanded,
@@ -53,6 +67,10 @@ export function EntityCard({
 }: EntityCardProps) {
   const { t, language } = useTranslation()
   const locale = getIntlLocale(language)
+  const openRelationsView = useTabsStore((s) => s.openRelationsView)
+  const mobile = isMobileShell()
+  const entityKey = String(entity.__KEY ?? entity.id)
+  const canOpenRelations = Boolean(dataclassName) && Boolean(entityKey) && !mobile
   // When the user has chosen specific card fields, show exactly those (in order,
   // resolving nested relation paths); otherwise preview the first few attributes.
   const usingCustomFields = (cardFields?.length ?? 0) > 0
@@ -91,8 +109,13 @@ export function EntityCard({
 
   const timestamp = getEntityTimestamp(entity, locale)
   // Touch devices have no hover state, so per-card actions must stay visible
-  // and use touch-sized targets instead of the desktop hover-reveal + xs icons.
-  const mobile = isMobileShell()
+  // instead of the desktop hover-reveal.
+  const duplicateLabel = duplicateShortcut
+    ? `${t('entity.duplicate')} (${duplicateShortcut})`
+    : t('entity.duplicate')
+  const deleteLabel = deleteShortcut
+    ? `${t('entity.delete')} (${deleteShortcut})`
+    : t('entity.delete')
 
   return (
     <div
@@ -130,57 +153,72 @@ export function EntityCard({
         </ClickToCopy>
         <div
           className={cn(
-            'flex items-center gap-0.5 transition-opacity',
-            mobile ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+            'transition-opacity',
+            mobile
+              ? 'opacity-100'
+              : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100'
           )}
         >
-          <ClickToCopy
-            value={JSON.stringify(entity, null, 2)}
-            tooltipLabel={t('entity.copyJson')}
-            tooltipCopiedLabel={t('common.copied')}
-            className={cn(
-              'rounded-md text-muted-foreground hover:bg-muted hover:text-foreground',
-              mobile ? 'p-2.5' : 'p-1.5'
-            )}
-          >
-            <Copy className="h-3.5 w-3.5" />
-          </ClickToCopy>
-          {!readonlyMode && (
-            <>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
               <Button
                 type="button"
                 variant="ghost"
                 size="iconXs"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onDuplicate()
-                }}
                 className={cn('text-muted-foreground', mobile ? 'h-9! w-9!' : 'h-6! w-6!')}
-                title={
-                  duplicateShortcut
-                    ? `${t('entity.duplicate')} (${duplicateShortcut})`
-                    : t('entity.duplicate')
-                }
+                aria-label={t('entity.rowActions')}
+                title={t('entity.rowActions')}
+                onClick={(e) => e.stopPropagation()}
               >
-                <Plus className="h-3.5 w-3.5" />
+                <MoreHorizontal className="h-3.5 w-3.5" />
               </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="iconXs"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onDelete()
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="min-w-44"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {canOpenRelations && dataclassName ? (
+                <DropdownMenuItem
+                  className="gap-2"
+                  onClick={() =>
+                    openRelationsView({
+                      dataclassName,
+                      entityKey,
+                    })
+                  }
+                >
+                  <GitBranch className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                  {t('entity.showInOrbit')}
+                </DropdownMenuItem>
+              ) : null}
+              <DropdownMenuItem
+                className="gap-2"
+                onClick={() => {
+                  void navigator.clipboard.writeText(JSON.stringify(entity, null, 2))
                 }}
-                className={cn('text-muted-foreground', mobile ? 'h-9! w-9!' : 'h-6! w-6!')}
-                title={
-                  deleteShortcut ? `${t('entity.delete')} (${deleteShortcut})` : t('entity.delete')
-                }
               >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
-            </>
-          )}
+                <Copy className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                {t('entity.copyJson')}
+              </DropdownMenuItem>
+              {!readonlyMode ? (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="gap-2" onClick={onDuplicate}>
+                    <Plus className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                    {duplicateLabel}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="gap-2 text-destructive focus:text-destructive"
+                    onClick={onDelete}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                    {deleteLabel}
+                  </DropdownMenuItem>
+                </>
+              ) : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 

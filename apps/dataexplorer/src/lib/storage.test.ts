@@ -85,6 +85,7 @@ describe('storage', () => {
         console: { height: 220 },
         methodExecutor: { width: 40, height: 45 },
         httpClient: { width: 50, height: 45 },
+        relationsDetails: { width: 360 },
       })
       expect(Array.isArray(DEFAULT_PROFILE_PREFS.recentCommands)).toBe(true)
       expect(DEFAULT_PROFILE_PREFS.recentCommands).toHaveLength(0)

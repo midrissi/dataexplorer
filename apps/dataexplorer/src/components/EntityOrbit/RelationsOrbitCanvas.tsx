@@ -1,0 +1,324 @@
+import { layoutRelationsOrbits, type RelationsDocument } from '@4d/entity-orbit'
+import { cn } from '@4d/ui'
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import type { DataclassCustomization } from '~/store/settings'
+import { RelationsOrbitEdge } from './RelationsOrbitEdge'
+import { RelationsOrbitNode } from './RelationsOrbitNode'
+
+const ZOOM_MIN = 0.4
+const ZOOM_MAX = 2.5
+const ZOOM_STEP = 0.15
+const FIT_PADDING = 32
+
+export type RelationsOrbitCanvasHandle = {
+  zoomIn: () => void
+  zoomOut: () => void
+  fitToView: () => void
+  canZoomIn: boolean
+  canZoomOut: boolean
+}
+
+type RelationsOrbitCanvasProps = {
+  document: RelationsDocument
+  orbitCenterId: string
+  selectedId: string | null
+  selectedEdgeId: string | null
+  emptyLabel: string
+  customizations: Record<string, DataclassCustomization>
+  readonlyMode: boolean
+  onSelectNode: (nodeId: string) => void
+  onSelectEdge: (edgeId: string) => void
+  onBackgroundClick: () => void
+  onMakeCenter: (nodeId: string) => void
+  onUnlinkNode: (nodeId: string) => void
+  onDuplicate: (nodeId: string) => void
+  onCopyKey: (nodeId: string) => void
+  onZoomChange?: (state: { zoom: number; canZoomIn: boolean; canZoomOut: boolean }) => void
+  className?: string
+}
+
+function clampZoom(value: number): number {
+  return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(value * 100) / 100))
+}
+
+function baseStageSize(childCount: number): number {
+  return 520 + Math.max(0, childCount - 8) * 12
+}
+
+export const RelationsOrbitCanvas = forwardRef<
+  RelationsOrbitCanvasHandle,
+  RelationsOrbitCanvasProps
+>(function RelationsOrbitCanvas(
+  {
+    document: doc,
+    orbitCenterId,
+    selectedId,
+    selectedEdgeId,
+    emptyLabel,
+    customizations,
+    readonlyMode,
+    onSelectNode,
+    onSelectEdge,
+    onBackgroundClick,
+    onMakeCenter,
+    onUnlinkNode,
+    onDuplicate,
+    onCopyKey,
+    onZoomChange,
+    className,
+  },
+  ref
+) {
+  const layout = useMemo(
+    () => layoutRelationsOrbits(doc, { centerId: orbitCenterId }),
+    [doc, orbitCenterId]
+  )
+  const [hoveredId, setHoveredId] = useState<string | null>(null)
+  const [ringVisible, setRingVisible] = useState(true)
+  const [zoom, setZoom] = useState(1)
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const pointerOverRef = useRef(false)
+
+  const baseSize = baseStageSize(layout.rings[0]?.childIds.length ?? 0)
+  const stageSize = baseSize * zoom
+  const canZoomIn = zoom < ZOOM_MAX - 0.001
+  const canZoomOut = zoom > ZOOM_MIN + 0.001
+
+  const zoomIn = useCallback(() => {
+    setZoom((z) => clampZoom(z + ZOOM_STEP))
+  }, [])
+
+  const zoomOut = useCallback(() => {
+    setZoom((z) => clampZoom(z - ZOOM_STEP))
+  }, [])
+
+  const fitToView = useCallback(() => {
+    const viewport = viewportRef.current
+    if (!viewport) {
+      setZoom(1)
+      return
+    }
+    const avail = Math.min(viewport.clientWidth, viewport.clientHeight) - FIT_PADDING
+    if (avail <= 0) {
+      setZoom(1)
+      return
+    }
+    setZoom(clampZoom(avail / baseSize))
+  }, [baseSize])
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      zoomIn,
+      zoomOut,
+      fitToView,
+      canZoomIn,
+      canZoomOut,
+    }),
+    [zoomIn, zoomOut, fitToView, canZoomIn, canZoomOut]
+  )
+
+  const onZoomChangeRef = useRef(onZoomChange)
+  onZoomChangeRef.current = onZoomChange
+
+  useEffect(() => {
+    onZoomChangeRef.current?.({ zoom, canZoomIn, canZoomOut })
+  }, [zoom, canZoomIn, canZoomOut])
+
+  // Fit once when the document root first appears / focus changes.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: orbitCenterId + root intentionally reset zoom fit
+  useEffect(() => {
+    const id = requestAnimationFrame(() => fitToView())
+    return () => cancelAnimationFrame(id)
+  }, [doc.rootId, orbitCenterId, fitToView])
+
+  // Re-run ring fade when the orbit center changes.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: orbitCenterId is the intentional trigger
+  useEffect(() => {
+    setRingVisible(false)
+    const id = requestAnimationFrame(() => setRingVisible(true))
+    return () => cancelAnimationFrame(id)
+  }, [orbitCenterId])
+
+  // Mouse wheel zooms the orbit (trackpad pinch often arrives as ctrl+wheel too).
+  useEffect(() => {
+    const el = viewportRef.current
+    if (!el) return
+    const onWheel = (e: globalThis.WheelEvent) => {
+      e.preventDefault()
+      const units = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY
+      const intensity = Math.min(2.5, Math.abs(units) / 80)
+      const step = ZOOM_STEP * Math.max(0.35, intensity)
+      setZoom((z) => clampZoom(z + (units > 0 ? -step : step)))
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [])
+
+  // ⌘/Ctrl + / − zoom, ⌘/Ctrl + 0 fit — when canvas is focused or pointer is over it.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return
+      const target = e.target as HTMLElement | null
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
+
+      const el = viewportRef.current
+      if (!el) return
+      const overOrFocused =
+        pointerOverRef.current ||
+        document.activeElement === el ||
+        el.contains(document.activeElement)
+      if (!overOrFocused) return
+
+      if (e.key === '=' || e.key === '+') {
+        e.preventDefault()
+        zoomIn()
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault()
+        zoomOut()
+      } else if (e.key === '0') {
+        e.preventDefault()
+        fitToView()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [zoomIn, zoomOut, fitToView])
+
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: background clears selection; Escape handled by app chrome
+    // biome-ignore lint/a11y/noStaticElementInteractions: canvas chrome click + keyboard zoom target
+    <div
+      ref={viewportRef}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: focusable so ⌘/Ctrl+/- zoom works after click
+      tabIndex={0}
+      className={cn(
+        'relative flex h-full min-h-0 w-full items-center justify-center overflow-auto outline-none',
+        className
+      )}
+      data-testid="relations-graph-canvas"
+      onPointerEnter={() => {
+        pointerOverRef.current = true
+      }}
+      onPointerLeave={() => {
+        pointerOverRef.current = false
+      }}
+      onClick={() => {
+        viewportRef.current?.focus({ preventScroll: true })
+        setHoveredId(null)
+        onBackgroundClick()
+      }}
+    >
+      <div
+        className="relative shrink-0 transition-[width,height] duration-200 ease-out"
+        style={{
+          width: stageSize,
+          height: stageSize,
+        }}
+      >
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-[18%] rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--primary)_10%,transparent)_0%,transparent_68%)]"
+        />
+        <svg
+          aria-hidden
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="absolute inset-0 h-full w-full"
+        >
+          <title>Relations orbit</title>
+          {layout.rings.map((ring) => (
+            <circle
+              key={`${ring.parentId}-${ring.radius}`}
+              cx="50"
+              cy="50"
+              r={ring.radius * 100}
+              fill="none"
+              stroke="var(--border)"
+              strokeDasharray="1.1 1.8"
+              strokeWidth="0.22"
+              className={cn(
+                'transition-opacity duration-300 ease-out',
+                ringVisible ? 'opacity-55' : 'opacity-0'
+              )}
+            />
+          ))}
+          {layout.spokes.map((spoke) => {
+            const from = layout.positions[spoke.fromId]
+            const to = layout.positions[spoke.toId]
+            if (!from || !to) return null
+            const target = doc.nodes[spoke.toId]
+            const isNull = target?.kind === 'nullRelation'
+            const isSelected = selectedEdgeId === spoke.edgeId
+            const isHighlighted =
+              !isSelected &&
+              (hoveredId === spoke.toId ||
+                (!selectedEdgeId && selectedId != null && selectedId === spoke.toId))
+            return (
+              <RelationsOrbitEdge
+                key={spoke.edgeId}
+                edgeId={spoke.edgeId}
+                x1={from.x * 100}
+                y1={from.y * 100}
+                x2={to.x * 100}
+                y2={to.y * 100}
+                isNullTarget={Boolean(isNull)}
+                isSelected={isSelected}
+                isHighlighted={isHighlighted}
+                onSelect={() => {
+                  if (isNull) return
+                  onSelectEdge(spoke.edgeId)
+                }}
+              />
+            )
+          })}
+        </svg>
+
+        {Object.entries(layout.positions).map(([nodeId, pos]) => {
+          const node = doc.nodes[nodeId]
+          if (!node || node.hidden) return null
+          return (
+            <RelationsOrbitNode
+              key={nodeId}
+              node={node}
+              x={pos.x}
+              y={pos.y}
+              isCenter={nodeId === layout.centerId}
+              isSelected={selectedId === nodeId && !selectedEdgeId}
+              customization={customizations[node.dataclassName]}
+              emptyLabel={emptyLabel}
+              showActions={node.kind === 'entity' && hoveredId === nodeId}
+              canMakeCenter={nodeId !== orbitCenterId}
+              canUnlink={
+                !readonlyMode &&
+                nodeId !== doc.rootId &&
+                Object.values(doc.edges).some((e) => e.target === nodeId && Boolean(e.foreignKey))
+              }
+              canDuplicate={!readonlyMode}
+              canCopy={Boolean(node.entityKey)}
+              onSelect={() => onSelectNode(nodeId)}
+              onHoverChange={(hovered) => {
+                setHoveredId((prev) => {
+                  if (hovered) return nodeId
+                  return prev === nodeId ? null : prev
+                })
+              }}
+              onMakeCenter={() => onMakeCenter(nodeId)}
+              onUnlink={() => onUnlinkNode(nodeId)}
+              onDuplicate={() => onDuplicate(nodeId)}
+              onCopy={() => onCopyKey(nodeId)}
+            />
+          )
+        })}
+      </div>
+    </div>
+  )
+})

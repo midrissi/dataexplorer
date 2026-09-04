@@ -3,6 +3,7 @@ import {
   getDeferredBlobUrl,
   getDeferredRelation,
   isDeferredBlobUri,
+  parseRestEntityRef,
   shouldTreatDeferredRelationAsNull,
 } from './deferred'
 
@@ -11,6 +12,24 @@ describe('isDeferredBlobUri', () => {
     expect(isDeferredBlobUri('/rest/Doc(1)/file?$binary=true')).toBe(true)
     expect(isDeferredBlobUri('/rest/Doc(1)/file?$binary=true&$expand=1')).toBe(true)
     expect(isDeferredBlobUri('/rest/City(1)/photo?$imageformat=best')).toBe(false)
+  })
+})
+
+describe('parseRestEntityRef', () => {
+  it('parses parentheses and bracket keys', () => {
+    expect(parseRestEntityRef('/rest/City(1)')).toEqual({
+      dataclassName: 'City',
+      entityKey: '1',
+    })
+    expect(parseRestEntityRef('/rest/City[9]/cars?$top=1')).toEqual({
+      dataclassName: 'City',
+      entityKey: '9',
+    })
+  })
+
+  it('returns null for non-entity paths', () => {
+    expect(parseRestEntityRef('/rest/City')).toBe(null)
+    expect(parseRestEntityRef('/rest/$catalog')).toBe(null)
   })
 })
 

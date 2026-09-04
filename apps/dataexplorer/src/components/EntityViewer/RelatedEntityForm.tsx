@@ -36,6 +36,7 @@ export function RelatedEntityForm({ entity }: { entity: Record<string, unknown> 
               name={key}
               uri={rel.uri}
               kind={rel.key != null ? 'relatedEntity' : 'relatedEntities'}
+              relatedEntityKey={rel.key}
               displayMode="form"
             />
           )

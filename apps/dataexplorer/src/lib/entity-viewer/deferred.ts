@@ -18,6 +18,18 @@ export function getDeferredBlobUrl(value: unknown): string | null {
 
 export type DeferredRelationInfo = { uri: string; key?: string; image?: boolean }
 
+/** Parse `/rest/Dataclass(key)` or `/rest/Dataclass[key]` from a deferred URI. */
+export function parseRestEntityRef(
+  uri: string
+): { dataclassName: string; entityKey: string } | null {
+  const path = uri.split('?')[0] ?? uri
+  const match = /^\/rest\/([^/[?(]+)(?:\(([^)/]+)\)|\[([^\]]+)\])/.exec(path)
+  if (!match) return null
+  const entityKey = match[2] ?? match[3]
+  if (!entityKey) return null
+  return { dataclassName: match[1], entityKey }
+}
+
 /** 4D often stores an empty N-to-1 relation as key `0` rather than null. */
 export function isZeroRelationKey(key: unknown): boolean {
   return key === 0 || key === '0'

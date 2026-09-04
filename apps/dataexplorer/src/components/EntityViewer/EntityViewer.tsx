@@ -6,7 +6,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  ScrollArea,
   Tabs,
   TabsContent,
   TabsList,
@@ -25,18 +24,16 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ChevronsDownUp,
   ChevronsLeft,
   ChevronsRight,
-  ChevronsUpDown,
   Copy,
   Edit2,
   FileJson,
   FileText,
+  GitBranch,
   Loader2,
   MousePointerClick,
   Network,
-  Orbit,
   RefreshCw,
   Save,
   Trash2,
@@ -52,7 +49,6 @@ import { MethodListPopover } from '~/components/MethodExecutor/MethodListPopover
 import { SwipeNavigate } from '~/components/SwipeNavigate'
 import { useEditorLabels, useTranslation } from '~/i18n'
 import { api, formatThrownError } from '~/lib/api'
-import { isInternalAttribute } from '~/lib/entity-viewer/attributes'
 import { sanitizeForEditing } from '~/lib/entitySanitizer'
 import { eventBus } from '~/lib/eventBus'
 import { isMobileShell } from '~/lib/platform'
@@ -69,10 +65,9 @@ import {
   useUpdateCodeEditorPrefs,
 } from '~/store/settings'
 import { isDataclassTab, useTabsStore } from '~/store/tabs'
+import { EntityDetailsTree } from './EntityDetailsTree'
 import { EntityStats } from './EntityStats'
 import { FormView } from './FormView'
-import { MetadataPanel } from './MetadataPanel'
-import { TreeNode } from './TreeNode'
 import { useHighlightInGraph } from './use-highlight-in-graph'
 
 // Stable empty array so per-tab reads don't trigger spurious re-renders
@@ -84,7 +79,20 @@ export type EntityViewerProps =
       tabId?: undefined
       entity: Record<string, unknown>
       dataclassName?: string | null
+      /**
+       * When true, Edit / Delete use the REST API for this record (Relations
+       * details). Method-preview embeds leave this off.
+       */
+      allowMutations?: boolean
+      onEntityChange?: (entity: Record<string, unknown>) => void
+      onEntityDeleted?: (entityKey: string) => void
     }
+
+function isStandaloneProps(
+  props: EntityViewerProps
+): props is Extract<EntityViewerProps, { entity: Record<string, unknown> }> {
+  return props.entity !== undefined
+}
 
 export function EntityViewer(props: EntityViewerProps) {
   const { t } = useTranslation()
@@ -95,7 +103,10 @@ export function EntityViewer(props: EntityViewerProps) {
   const deleteEntity = useDataExplorerStore((s) => s.deleteEntity)
   const selectEntity = useDataExplorerStore((s) => s.selectEntity)
   const fetchEntities = useDataExplorerStore((s) => s.fetchEntities)
-  const isStandalone = props.entity !== undefined
+  const isStandalone = isStandaloneProps(props)
+  const allowMutations = isStandalone && Boolean(props.allowMutations)
+  const onEntityChange = isStandalone ? props.onEntityChange : undefined
+  const onEntityDeleted = isStandalone ? props.onEntityDeleted : undefined
   const tabId = props.tabId ?? ''
   const sourceEntity = props.entity ?? null
   const [standaloneEntity, setStandaloneEntity] = useState<Record<string, unknown> | null>(
@@ -163,9 +174,9 @@ export function EntityViewer(props: EntityViewerProps) {
   // Get focused entity index for syncing with EntityList
   const { setFocusedEntityIndex } = useKeyboardShortcutsContext()
 
-  // Readonly mode
+  // Readonly mode — standalone embeds are read-only unless allowMutations.
   const settingsReadonlyMode = useReadonlyMode()
-  const readonlyMode = isStandalone || settingsReadonlyMode
+  const readonlyMode = (isStandalone && !allowMutations) || settingsReadonlyMode
 
   // Get default entity view mode from settings
   const defaultEntityViewMode = useDefaultEntityViewMode()
@@ -225,7 +236,6 @@ export function EntityViewer(props: EntityViewerProps) {
     if (selectedEntity) {
       setFormData(selectedEntity)
       setIsEditing(false)
-      setExpandAll(undefined)
     }
   }, [selectedEntity])
 
@@ -237,7 +247,6 @@ export function EntityViewer(props: EntityViewerProps) {
   const [isSaving, setIsSaving] = useState(false)
   const [saveSuccessAt, setSaveSuccessAt] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [expandAll, setExpandAll] = useState<boolean | undefined>(undefined)
 
   // Hydrate entity details when we have a selected id but no in-memory entity
   // (e.g. after reload: tab persists selectedEntityId, entity payload does not),
@@ -291,7 +300,8 @@ export function EntityViewer(props: EntityViewerProps) {
   // Save from EntityForm (form tab when editing)
   const handleSaveFromForm = useCallback(
     async (data: Record<string, unknown>) => {
-      if (isStandalone || !selectedEntityId || !selectedDataclass) return
+      if (!selectedEntityId || !selectedDataclass) return
+      if (isStandalone && !allowMutations) return
 
       setError(null)
       try {
@@ -321,21 +331,38 @@ export function EntityViewer(props: EntityViewerProps) {
         } catch {
           // If schema fetch fails, skip preserving image/blob fields
         }
-        await updateEntity(selectedEntityId, dataToSave)
+        if (isStandalone && allowMutations) {
+          const updated = await api.updateEntity(selectedDataclass, selectedEntityId, dataToSave)
+          const next = updated.entity as Record<string, unknown>
+          setStandaloneEntity(next)
+          onEntityChange?.(next)
+        } else {
+          await updateEntity(selectedEntityId, dataToSave)
+          setFullEntity(null)
+        }
         setIsEditing(false)
-        setFullEntity(null)
         setSaveSuccessAt(Date.now())
       } catch (err) {
         setError(err instanceof Error ? err.message : t('entity.failedToSaveEntity'))
         throw err
       }
     },
-    [isStandalone, selectedEntityId, selectedDataclass, selectedEntity, updateEntity, t]
+    [
+      isStandalone,
+      allowMutations,
+      selectedEntityId,
+      selectedDataclass,
+      selectedEntity,
+      updateEntity,
+      onEntityChange,
+      t,
+    ]
   )
 
   // Save from JSON tab (CodeEditor)
   const handleSave = useCallback(async () => {
-    if (isStandalone || !selectedEntityId) return
+    if (!selectedEntityId || !selectedDataclass) return
+    if (isStandalone && !allowMutations) return
     if (activeTab !== 'json') return
 
     setError(null)
@@ -346,19 +373,38 @@ export function EntityViewer(props: EntityViewerProps) {
       if (selectedEntity && '__STAMP' in selectedEntity && !('__STAMP' in dataToSave)) {
         dataToSave.__STAMP = selectedEntity.__STAMP
       }
-      await updateEntity(selectedEntityId, dataToSave)
+      if (isStandalone && allowMutations) {
+        const updated = await api.updateEntity(selectedDataclass, selectedEntityId, dataToSave)
+        const next = updated.entity as Record<string, unknown>
+        setStandaloneEntity(next)
+        onEntityChange?.(next)
+      } else {
+        await updateEntity(selectedEntityId, dataToSave)
+        setFullEntity(null)
+      }
       setIsEditing(false)
-      setFullEntity(null)
       setSaveSuccessAt(Date.now())
     } catch (err) {
       setError(err instanceof Error ? err.message : t('entity.failedToSaveEntity'))
     } finally {
       setIsSaving(false)
     }
-  }, [isStandalone, selectedEntityId, activeTab, editedEntity, selectedEntity, updateEntity, t])
+  }, [
+    isStandalone,
+    allowMutations,
+    selectedEntityId,
+    selectedDataclass,
+    activeTab,
+    editedEntity,
+    selectedEntity,
+    updateEntity,
+    onEntityChange,
+    t,
+  ])
 
   const handleDelete = useCallback(async () => {
-    if (isStandalone || !selectedEntityId || !selectedDataclass) return
+    if (!selectedEntityId || !selectedDataclass) return
+    if (isStandalone && !allowMutations) return
 
     const confirmed = await confirm({
       title: t('entity.deleteEntityTitle'),
@@ -380,6 +426,11 @@ export function EntityViewer(props: EntityViewerProps) {
     if (!confirmed) return
 
     try {
+      if (isStandalone && allowMutations) {
+        await api.deleteEntity(selectedDataclass, selectedEntityId)
+        onEntityDeleted?.(selectedEntityId)
+        return
+      }
       await deleteEntity(selectedEntityId)
     } catch (err) {
       const reason = formatThrownError(err, t('entity.failedToDeleteEntity'))
@@ -391,12 +442,23 @@ export function EntityViewer(props: EntityViewerProps) {
         { description: t('entity.actionErrorReason', { reason }) }
       )
     }
-  }, [isStandalone, selectedEntityId, selectedDataclass, deleteEntity, confirm, t, toast])
+  }, [
+    isStandalone,
+    allowMutations,
+    selectedEntityId,
+    selectedDataclass,
+    deleteEntity,
+    onEntityDeleted,
+    confirm,
+    t,
+    toast,
+  ])
 
   // Handle entering edit mode with optional mode override
   const handleEnterEditMode = useCallback(
     async (editMode?: EditMode) => {
-      if (isStandalone || !selectedEntity || !selectedDataclass) return
+      if (!selectedEntity || !selectedDataclass) return
+      if (isStandalone && !allowMutations) return
 
       // Store current tab before switching
       setPreviousTab(activeTabRef.current)
@@ -411,7 +473,7 @@ export function EntityViewer(props: EntityViewerProps) {
       setEditedEntity(JSON.stringify(filtered, null, 2))
       setFormData(filtered)
     },
-    [isStandalone, selectedEntity, selectedDataclass, defaultEditMode, mobile]
+    [isStandalone, allowMutations, selectedEntity, selectedDataclass, defaultEditMode, mobile]
   )
 
   // Handle form field changes (used by FormView in read-only form tab)
@@ -433,6 +495,7 @@ export function EntityViewer(props: EntityViewerProps) {
       const entity = res.entity as Entity
       if (isStandalone) {
         setStandaloneEntity(entity)
+        onEntityChange?.(entity)
         return
       }
       // Keep the full-attribute details view in sync when a field selection is
@@ -454,6 +517,7 @@ export function EntityViewer(props: EntityViewerProps) {
     selectedEntityId,
     isEditing,
     isStandalone,
+    onEntityChange,
     selectActive,
     selectEntity,
     activeDataclassTab,
@@ -846,7 +910,7 @@ export function EntityViewer(props: EntityViewerProps) {
                         }
                         disabled={isLoadingDetails}
                       >
-                        <Orbit className="h-3.5 w-3.5" />
+                        <GitBranch className="h-3.5 w-3.5" />
                         <span className="@[32rem]/entity-viewer:inline hidden">
                           {t('entity.showInOrbit')}
                         </span>
@@ -995,7 +1059,7 @@ export function EntityViewer(props: EntityViewerProps) {
                     <TooltipContent>{t('entity.reloadEntity')}</TooltipContent>
                   </Tooltip>
                 </TooltipProvider>
-                {!isStandalone ? (
+                {!isStandalone || allowMutations ? (
                   <>
                     <div className="flex items-center rounded-sm border">
                       <TooltipProvider>
@@ -1173,60 +1237,7 @@ export function EntityViewer(props: EntityViewerProps) {
           </div>
 
           <TabsContent value="tree" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden">
-            <div className="flex h-full min-h-0 flex-col">
-              {/* Tree controls */}
-              <div className="flex items-center justify-end gap-1 border-b bg-muted/20 px-3 py-1.5">
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-6 gap-1 px-2 text-xs"
-                        onClick={() => setExpandAll(true)}
-                        disabled={isLoadingDetails}
-                      >
-                        <ChevronsUpDown className="h-3.5 w-3.5" />
-                        {t('entity.expandAll')}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>{t('entity.expandAllNodes')}</TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="h-6 gap-1 px-2 text-xs"
-                        onClick={() => setExpandAll(false)}
-                        disabled={isLoadingDetails}
-                      >
-                        <ChevronsDownUp className="h-3.5 w-3.5" />
-                        {t('entity.collapseAll')}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>{t('entity.collapseAllNodes')}</TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </div>
-              <ScrollArea className="flex-1">
-                <div className="p-4">
-                  <MetadataPanel
-                    entries={Object.entries(selectedEntity).filter(([key]) =>
-                      isInternalAttribute(key)
-                    )}
-                    expandAll={expandAll}
-                  />
-                  {Object.entries(selectedEntity)
-                    .filter(([key]) => !isInternalAttribute(key))
-                    .map(([key, value]) => (
-                      <TreeNode key={key} keyName={key} value={value} expandAll={expandAll} />
-                    ))}
-                </div>
-              </ScrollArea>
-            </div>
+            <EntityDetailsTree entity={selectedEntity} disabled={isLoadingDetails} />
           </TabsContent>
 
           <TabsContent value="form" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -1458,7 +1469,7 @@ export function EntityViewer(props: EntityViewerProps) {
           </div>
         ) : null}
 
-        {!isStandalone ? <ConfirmDialog /> : null}
+        {!isStandalone || allowMutations ? <ConfirmDialog /> : null}
       </div>
     </SwipeNavigate>
   )

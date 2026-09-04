@@ -665,6 +665,8 @@ type TabsState = {
   openSettingsTab: (options?: OpenSettingsTabOptions) => void
   openGraphTab: () => Promise<void>
   openEntityOrbitTab: (focus?: { dataclassName: string; entityKey: string }) => void
+  /** Alias for {@link openEntityOrbitTab} — preferred name in UI entry points. */
+  openRelationsView: (focus?: { dataclassName: string; entityKey: string }) => void
   /** Open a dataclass tab and select the entity in the existing detail module. */
   openEntityDetail: (dataclassName: string, entityKey: string) => void
   openStaticTab: (staticId: string) => void
@@ -1053,6 +1055,10 @@ export const useTabsStore = create<TabsState>()(
             tabs: [...tabs.slice(0, pinnedCount), orbitTab, ...tabs.slice(pinnedCount)],
             activeTabId: orbitTab.id,
           })
+        },
+
+        openRelationsView: (focus) => {
+          get().openEntityOrbitTab(focus)
         },
 
         openEntityDetail: (dataclassName, entityKey) => {

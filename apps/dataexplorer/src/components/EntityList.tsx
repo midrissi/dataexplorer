@@ -38,6 +38,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AiActionsMenu } from '~/components/AiActions'
 import { EmptyPanel, EmptyPanelAction } from '~/components/EmptyPanel'
 import { EntityListSkeleton } from '~/components/EntityLoadingSkeleton'
+import { OpenInRelationsButton } from '~/components/EntityOrbit/OpenInRelationsButton'
 import { PullToRefresh } from '~/components/PullToRefresh'
 import { SwipeNavigate } from '~/components/SwipeNavigate'
 import { useTranslation } from '~/i18n'
@@ -128,6 +129,7 @@ export function EntityList({ tabId }: { tabId: string }) {
   const setQueryOptions = useTabsStore((s) => s.setQueryOptions)
   const setFieldConfig = useTabsStore((s) => s.setFieldConfig)
   const openGraphTab = useTabsStore((s) => s.openGraphTab)
+  const openRelationsView = useTabsStore((s) => s.openRelationsView)
   const resetQueryOptions = useTabsStore((s) => s.resetQueryOptions)
   const setEntitySetId = useTabsStore((s) => s.setEntitySetId)
   const setQueryPanelHeight = useTabsStore((s) => s.setQueryPanelHeight)
@@ -504,6 +506,17 @@ export function EntityList({ tabId }: { tabId: string }) {
       handleCreateEntity(filtered)
     },
     [selectedDataclass, handleCreateEntity]
+  )
+
+  const handleOpenRelations = useCallback(
+    (entity: Entity) => {
+      if (!selectedDataclass) return
+      openRelationsView({
+        dataclassName: selectedDataclass,
+        entityKey: String(entity.__KEY ?? entity.id),
+      })
+    },
+    [selectedDataclass, openRelationsView]
   )
 
   const showActionError = useCallback(
@@ -1084,6 +1097,14 @@ export function EntityList({ tabId }: { tabId: string }) {
               compact
             />
 
+            {selectedDataclass && selectedEntityId && !mobile ? (
+              <OpenInRelationsButton
+                dataclassName={selectedDataclass}
+                entityKey={selectedEntityId}
+                className={cn('h-6 w-6')}
+              />
+            ) : null}
+
             {selectedDataclass ? (
               <TooltipProvider>
                 <Tooltip>
@@ -1254,6 +1275,7 @@ export function EntityList({ tabId }: { tabId: string }) {
               onCopyJson={handleCopyJson}
               onDuplicate={handleDuplicate}
               onDelete={handleDeleteEntity}
+              onOpenRelations={handleOpenRelations}
               onUpdate={updateEntity}
             />
           </div>
@@ -1286,6 +1308,7 @@ export function EntityList({ tabId }: { tabId: string }) {
                     isSelected={isSelected}
                     isFocused={isFocused}
                     readonlyMode={readonlyMode}
+                    dataclassName={selectedDataclass}
                     cardFields={fieldConfig.cards}
                     schema={schema}
                     isExpanded={expandedCardId === id}
@@ -1337,6 +1360,7 @@ export function EntityList({ tabId }: { tabId: string }) {
                     isSelected={isSelected}
                     isFocused={isFocused}
                     readonlyMode={readonlyMode}
+                    dataclassName={selectedDataclass}
                     cardFields={fieldConfig.cards}
                     schema={schema}
                     isExpanded={expandedCardId === id}
