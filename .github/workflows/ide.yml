@@ -379,8 +379,11 @@ jobs:
             echo "Release $TAG already gone"
             exit 0
           fi
-          IS_LATEST="$(gh release view "$TAG" --repo "${{ github.repository }}" --json isLatest -q .isLatest)"
-          if [ "$IS_LATEST" = "true" ]; then
+          # Never delete a release that was promoted to Latest.
+          # `gh release view --json isLatest` is not available on all runner gh versions;
+          # compare against the repo's current /releases/latest tag instead.
+          LATEST_TAG="$(gh api "repos/${{ github.repository }}/releases/latest" --jq .tag_name 2>/dev/null || true)"
+          if [ -n "$LATEST_TAG" ] && [ "$LATEST_TAG" = "$TAG" ]; then
             echo "Release $TAG is latest; leaving in place"
             exit 0
           fi

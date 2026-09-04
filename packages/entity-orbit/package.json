@@ -1,7 +1,7 @@
 {
   "name": "@4d/entity-orbit",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.5.2",
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",

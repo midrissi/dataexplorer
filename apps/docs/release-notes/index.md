@@ -17,3 +17,5 @@ Data Explorer release notes are available in three languages. In the app, click 
 | Español | [Notas de la versión (ES)](/release-notes/es) |
 
 Release notes support search, a version timeline, and localized content.
+
+Current product line: **1.5.2**.

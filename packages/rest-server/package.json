@@ -1,6 +1,6 @@
 {
   "name": "@4d/rest-server",
-  "version": "0.0.0",
+  "version": "1.5.2",
   "private": true,
   "type": "module",
   "scripts": {
