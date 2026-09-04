@@ -1,0 +1,388 @@
+name: IDE
+
+on:
+  workflow_call:
+    inputs:
+      build_desktop:
+        description: Build Tauri desktop installers (skip on pull requests)
+        type: boolean
+        default: false
+      upload_to_release:
+        description: Attach web, extensions, and desktop artifacts to a GitHub Release
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      build_desktop:
+        description: Build Tauri desktop installers
+        type: boolean
+        default: true
+      upload_to_release:
+        description: Attach artifacts to a GitHub Release
+        type: boolean
+        default: false
+
+concurrency:
+  group: ide-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      build_desktop: ${{ steps.flags.outputs.build_desktop }}
+      upload_to_release: ${{ steps.flags.outputs.upload_to_release }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Resolve flags
+        id: flags
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "build_desktop=${{ inputs.build_desktop }}" >> "$GITHUB_OUTPUT"
+          echo "upload_to_release=${{ inputs.upload_to_release }}" >> "$GITHUB_OUTPUT"
+
+      - name: Read version
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="$(node -p "require('./apps/ide/package.json').version")"
+          REV="$(git rev-parse --short=7 HEAD)"
+          VERSION="${BASE}-${REV}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=ide-v$VERSION" >> "$GITHUB_OUTPUT"
+
+  create-release:
+    name: Create IDE release
+    needs: [version]
+    if: needs.version.outputs.upload_to_release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Ensure release exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.version.outputs.tag }}"
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "Release $TAG already exists"
+          else
+            gh release create "$TAG" --repo "${{ github.repository }}" \
+              --title "4D Code $TAG" \
+              --notes "IDE web, desktop, and packed \`ext/\` extensions for \`$TAG\`." \
+              --latest=false
+          fi
+
+  web-and-extensions:
+    name: IDE web + extensions
+    needs: [version, create-release]
+    if: >-
+      always() &&
+      needs.version.result == 'success' &&
+      (needs.create-release.result == 'success' || needs.create-release.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Bun + install
+        uses: ./.github/actions/setup-bun
+
+      - name: Build IDE web
+        run: bun --filter @4d/ide build
+
+      - name: Pack IDE web ZIP
+        run: |
+          VERSION="${{ needs.version.outputs.version }}"
+          bash scripts/pack-ide-web-zip.sh \
+            apps/ide/dist \
+            "apps/ide/4D-Code_${VERSION}_web.zip"
+
+      - name: Pack extensions
+        run: bun scripts/pack-ide-extensions.ts dist/ide-extensions
+
+      - name: Zip packed extensions
+        run: |
+          VERSION="${{ needs.version.outputs.version }}"
+          (cd dist/ide-extensions && zip -r "../../4D-Code_${VERSION}_extensions.zip" .)
+          mv "4D-Code_${VERSION}_extensions.zip" dist/ide-extensions/
+
+      - name: Upload IDE web artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ide-web
+          path: apps/ide/4D-Code_${{ needs.version.outputs.version }}_web.zip
+          retention-days: 30
+
+      - name: Upload IDE extensions artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ide-extensions
+          path: dist/ide-extensions/*
+          retention-days: 30
+
+      - name: Upload web + extensions to release
+        if: needs.version.outputs.upload_to_release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.version.outputs.tag }}"
+          VERSION="${{ needs.version.outputs.version }}"
+          gh release upload "$TAG" \
+            "apps/ide/4D-Code_${VERSION}_web.zip" \
+            "dist/ide-extensions/4D-Code_${VERSION}_extensions.zip" \
+            dist/ide-extensions/*.4de \
+            --repo "${{ github.repository }}" \
+            --clobber
+
+  desktop:
+    name: IDE desktop (${{ matrix.name }})
+    needs: [version, create-release]
+    if: >-
+      always() &&
+      needs.version.outputs.build_desktop == 'true' &&
+      needs.version.result == 'success' &&
+      (needs.create-release.result == 'success' || needs.create-release.result == 'skipped')
+    runs-on: ${{ matrix.platform }}
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - name: macOS (Apple Silicon)
+            platform: macos-latest
+            target: aarch64-apple-darwin
+            args: '--target aarch64-apple-darwin'
+          - name: macOS (Intel)
+            platform: macos-latest
+            target: x86_64-apple-darwin
+            args: '--target x86_64-apple-darwin'
+          - name: Linux (x86_64)
+            platform: ubuntu-22.04
+            target: ''
+            args: ''
+          - name: Windows (x86_64)
+            platform: windows-latest
+            target: ''
+            args: '--bundles nsis'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install Linux dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libxdo-dev \
+            libssl-dev \
+            build-essential \
+            file \
+            wget \
+            curl
+
+      - name: Setup Bun + install
+        uses: ./.github/actions/setup-bun
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/ide/src-tauri -> target
+          key: ide-${{ matrix.target }}
+
+      - name: Stamp version into IDE manifests
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('fs');
+          const version = process.env.VERSION;
+          if (!version) throw new Error('VERSION is empty');
+
+          const pkgPath = 'apps/ide/package.json';
+          const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+          pkg.version = version;
+          fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n');
+
+          const confPath = 'apps/ide/src-tauri/tauri.conf.json';
+          const conf = JSON.parse(fs.readFileSync(confPath, 'utf8'));
+          conf.version = version;
+          fs.writeFileSync(confPath, JSON.stringify(conf, null, 2) + '\n');
+
+          const cargoPath = 'apps/ide/src-tauri/Cargo.toml';
+          const cargo = fs.readFileSync(cargoPath, 'utf8');
+          const next = cargo.replace(
+            /^version\s*=\s*"[^"]*"/m,
+            `version = "${version}"`,
+          );
+          if (next === cargo) {
+            throw new Error(`Failed to patch version in ${cargoPath}`);
+          }
+          fs.writeFileSync(cargoPath, next);
+
+          console.log(`Stamped IDE version: ${version}`);
+          NODE
+
+      - name: Build IDE desktop
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: apps/ide
+          tauriScript: bunx tauri
+          args: ${{ matrix.args }}
+
+      - name: Package macOS app ZIP
+        id: macpkg
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ matrix.target }}" in
+            aarch64-apple-darwin) ARCH=aarch64 ;;
+            x86_64-apple-darwin)  ARCH=x86_64 ;;
+            *) ARCH=unknown ;;
+          esac
+          BUNDLE_DIR="apps/ide/src-tauri/target/${{ matrix.target }}/release/bundle/macos"
+          APP_PATH="$BUNDLE_DIR/4D Code.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "::error::App bundle not found at $APP_PATH"
+            ls -la "$BUNDLE_DIR" || true
+            exit 1
+          fi
+          codesign --force --deep --sign - "$APP_PATH"
+          VERSION="${{ needs.version.outputs.version }}"
+          ZIP_NAME="4D-Code_${VERSION}_${ARCH}.zip"
+          (cd "$BUNDLE_DIR" && ditto -c -k --keepParent "4D Code.app" "$ZIP_NAME")
+          echo "zip_path=$BUNDLE_DIR/$ZIP_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Upload macOS ZIP to release
+        if: runner.os == 'macOS' && needs.version.outputs.upload_to_release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release upload "${{ needs.version.outputs.tag }}" \
+            "${{ steps.macpkg.outputs.zip_path }}" \
+            --repo "${{ github.repository }}" \
+            --clobber
+
+      - name: Upload desktop bundles to release
+        if: needs.version.outputs.upload_to_release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.version.outputs.tag }}"
+          REPO="${{ github.repository }}"
+          found=0
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            gh release upload "$TAG" "$file" --repo "$REPO" --clobber
+            found=1
+          done < <(find apps/ide/src-tauri/target -type f \( \
+            -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' -o \
+            -name '*.rpm' -o -name '*.exe' -o -name '*.msi' \))
+          if [ "$found" -eq 0 ]; then
+            echo "No installer files to upload (macOS ZIP is uploaded separately)"
+          fi
+
+      - name: Upload IDE desktop artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ide-desktop-${{ matrix.platform }}-${{ matrix.target || 'default' }}
+          path: |
+            apps/ide/src-tauri/target/release/bundle/**
+            apps/ide/src-tauri/target/*/release/bundle/**
+          retention-days: 30
+          if-no-files-found: ignore
+
+  finalize-release:
+    name: Mark IDE release as latest
+    needs: [version, create-release, web-and-extensions, desktop]
+    if: >-
+      always() &&
+      needs.version.outputs.upload_to_release == 'true' &&
+      needs.create-release.result == 'success' &&
+      needs.web-and-extensions.result == 'success' &&
+      (needs.desktop.result == 'success' || needs.desktop.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Set release as latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release edit "${{ needs.version.outputs.tag }}" \
+            --repo "${{ github.repository }}" \
+            --latest
+
+  cleanup-unfinished-release:
+    name: Cleanup unfinished IDE release
+    needs: [version, create-release, web-and-extensions, desktop, finalize-release]
+    if: >-
+      always() &&
+      needs.version.outputs.upload_to_release == 'true' &&
+      needs.create-release.result == 'success' &&
+      needs.finalize-release.result != 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Delete unfinished release + tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.version.outputs.tag }}"
+          if [ -z "$TAG" ]; then
+            echo "No tag to clean up"
+            exit 0
+          fi
+          if ! gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "Release $TAG already gone"
+            exit 0
+          fi
+          IS_LATEST="$(gh release view "$TAG" --repo "${{ github.repository }}" --json isLatest -q .isLatest)"
+          if [ "$IS_LATEST" = "true" ]; then
+            echo "Release $TAG is latest; leaving in place"
+            exit 0
+          fi
+          echo "Deleting unfinished release $TAG"
+          gh release delete "$TAG" --repo "${{ github.repository }}" --yes --cleanup-tag

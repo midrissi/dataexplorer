@@ -501,7 +501,7 @@ export const useDataExplorerStore = create<DataExplorerState>()(
                 selectedEntityId: tabSelectedId,
                 selectedEntity: matched ?? null,
                 isEditing: false,
-                editedEntity: matched ? JSON.stringify(matched, null, 2) : null,
+                editedEntity: null,
                 queryExplain: nextExplain,
               })
             } else {
@@ -526,7 +526,10 @@ export const useDataExplorerStore = create<DataExplorerState>()(
             selectedEntity: entity,
             selectedEntityId: entity ? entity.id : null,
             isEditing: false,
-            editedEntity: entity ? JSON.stringify(entity, null, 2) : null,
+            // JSON snapshot is built when entering edit / opening the JSON tab —
+            // pretty-printing a wide entity (e.g. CUST_ORDER) on every row click
+            // blocks the selection paint.
+            editedEntity: null,
           })
         },
 

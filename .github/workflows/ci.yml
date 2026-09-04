@@ -33,6 +33,7 @@ jobs:
     outputs:
       product: ${{ steps.filter.outputs.product }}
       docs: ${{ steps.filter.outputs.docs }}
+      ide: ${{ steps.filter.outputs.ide }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -53,6 +54,14 @@ jobs:
               - '!packages/e2e/**'
             docs:
               - 'apps/docs/**'
+            ide:
+              - 'apps/ide/**'
+              - 'ext/**'
+              - 'packages/ide-*/**'
+              - 'packages/ui/**'
+              - 'packages/agent-runtime/**'
+              - 'scripts/pack-ide-*'
+              - '.github/workflows/ide.yml'
 
   # ── Gate (once) ────────────────────────────────────────────────────────────
   lint-and-check:
@@ -60,6 +69,22 @@ jobs:
     uses: ./.github/workflows/lint-and-check.yml
 
   # ── Parallel after lint ────────────────────────────────────────────────────
+  # IDE web / desktop / ext/*.4de — artifacts + optional GitHub Release.
+  # Not published to the docs site.
+  ide:
+    name: IDE
+    needs: [lint-and-check, changes]
+    if: >-
+      needs.changes.outputs.ide == 'true' ||
+      github.event_name == 'workflow_dispatch'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/ide.yml
+    secrets: inherit
+    with:
+      build_desktop: ${{ github.event_name != 'pull_request' }}
+      upload_to_release: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+
   test:
     name: Unit Tests
     runs-on: ubuntu-latest

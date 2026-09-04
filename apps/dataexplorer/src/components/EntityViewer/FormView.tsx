@@ -1,4 +1,4 @@
-import { dateValueToInputValue } from '@4d/rest'
+import { dateValueToInputValue, EMPTY_VALUE, formatDate } from '@4d/rest'
 import {
   Checkbox,
   DatePicker,
@@ -155,24 +155,20 @@ export function FormView({
       <span>{children}</span>
       <div className="flex items-center gap-1">
         {attr.readOnly && (
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Lock className="h-3 w-3 shrink-0 text-muted-foreground" />
-              </TooltipTrigger>
-              <TooltipContent>{t('entity.readOnlyField')}</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Lock className="h-3 w-3 shrink-0 text-muted-foreground" />
+            </TooltipTrigger>
+            <TooltipContent>{t('entity.readOnlyField')}</TooltipContent>
+          </Tooltip>
         )}
         {attr.kind === 'calculated' && (
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Calculator className="h-3 w-3 shrink-0 text-muted-foreground" />
-              </TooltipTrigger>
-              <TooltipContent>{t('entity.computedField')}</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Calculator className="h-3 w-3 shrink-0 text-muted-foreground" />
+            </TooltipTrigger>
+            <TooltipContent>{t('entity.computedField')}</TooltipContent>
+          </Tooltip>
         )}
       </div>
     </Label>
@@ -233,7 +229,10 @@ export function FormView({
     // Boolean fields
     if (attr.type === 'bool') {
       return (
-        <div key={attr.name} className="grid grid-cols-[minmax(180px,auto)_1fr] items-center gap-3">
+        <div
+          key={attr.name}
+          className="grid grid-cols-[minmax(180px,auto)_1fr] items-center gap-3 [contain-intrinsic-size:auto_2.5rem] [content-visibility:auto]"
+        >
           <div />
           <div className="flex items-center gap-2">
             <Checkbox
@@ -256,7 +255,10 @@ export function FormView({
       (typeof attr.type === 'string' && attr.type.startsWith('number'))
     ) {
       return (
-        <div key={attr.name} className="grid grid-cols-[minmax(180px,auto)_1fr] items-center gap-3">
+        <div
+          key={attr.name}
+          className="grid grid-cols-[minmax(180px,auto)_1fr] items-center gap-3 [contain-intrinsic-size:auto_2.5rem] [content-visibility:auto]"
+        >
           <FieldLabel htmlFor={fieldId} attr={attr}>
             {attr.name}
           </FieldLabel>
@@ -275,31 +277,44 @@ export function FormView({
       )
     }
 
-    // Date fields
+    // Date fields — keep DatePicker off the selection path while viewing.
     if (attr.type === 'date') {
+      const locale = getIntlLocale(language)
+      const formattedDate = formatDate(value, undefined, locale)
       return (
-        <div key={attr.name} className="grid grid-cols-[minmax(180px,auto)_1fr] items-center gap-3">
+        <div
+          key={attr.name}
+          className="grid grid-cols-[minmax(180px,auto)_1fr] items-center gap-3 [contain-intrinsic-size:auto_2.5rem] [content-visibility:auto]"
+        >
           <FieldLabel htmlFor={fieldId} attr={attr}>
             {attr.name}
           </FieldLabel>
-          <DatePicker
-            id={fieldId}
-            value={dateValueToInputValue(value) || null}
-            onChange={(next) => onFieldChange(attr.name, next)}
-            locale={getIntlLocale(language)}
-            disabled={isReadonly}
-            labels={{
-              placeholder: t('entity.datePickerPlaceholder'),
-              clear: t('entity.datePickerClear'),
-              today: t('entity.datePickerToday'),
-              previousMonth: t('entity.datePickerPreviousMonth'),
-              nextMonth: t('entity.datePickerNextMonth'),
-              month: t('entity.datePickerMonth'),
-              year: t('entity.datePickerYear'),
-              openCalendar: t('entity.datePickerOpen', { field: attr.name }),
-            }}
-            aria-label={attr.name}
-          />
+          {isReadonly ? (
+            <div
+              id={fieldId}
+              className="flex h-7 items-center truncate rounded-md border border-input bg-muted/30 px-2.5 text-sm"
+            >
+              {formattedDate === EMPTY_VALUE ? '—' : formattedDate}
+            </div>
+          ) : (
+            <DatePicker
+              id={fieldId}
+              value={dateValueToInputValue(value) || null}
+              onChange={(next) => onFieldChange(attr.name, next)}
+              locale={locale}
+              labels={{
+                placeholder: t('entity.datePickerPlaceholder'),
+                clear: t('entity.datePickerClear'),
+                today: t('entity.datePickerToday'),
+                previousMonth: t('entity.datePickerPreviousMonth'),
+                nextMonth: t('entity.datePickerNextMonth'),
+                month: t('entity.datePickerMonth'),
+                year: t('entity.datePickerYear'),
+                openCalendar: t('entity.datePickerOpen', { field: attr.name }),
+              }}
+              aria-label={attr.name}
+            />
+          )}
         </div>
       )
     }
@@ -375,7 +390,10 @@ export function FormView({
       }
 
       return (
-        <div key={attr.name} className="grid grid-cols-[minmax(180px,auto)_1fr] items-center gap-3">
+        <div
+          key={attr.name}
+          className="grid grid-cols-[minmax(180px,auto)_1fr] items-center gap-3 [contain-intrinsic-size:auto_2.5rem] [content-visibility:auto]"
+        >
           <FieldLabel htmlFor={fieldId} attr={attr}>
             {attr.name}
           </FieldLabel>
@@ -422,19 +440,23 @@ export function FormView({
     )
   }
 
+  const fields = (
+    <TooltipProvider>
+      <div className="space-y-3 p-4 pb-6">
+        {displayableAttributes.map((attr) => renderField(attr))}
+      </div>
+    </TooltipProvider>
+  )
+
   return mobile && onRefresh ? (
     <PullToRefresh
       className="h-full min-h-0"
       label={t('entity.pullToRefresh')}
       onRefresh={onRefresh}
     >
-      <div className="space-y-3 p-4 pb-6">
-        {displayableAttributes.map((attr) => renderField(attr))}
-      </div>
+      {fields}
     </PullToRefresh>
   ) : (
-    <ScrollArea className="h-full min-h-0 flex-1">
-      <div className="space-y-3 p-4">{displayableAttributes.map((attr) => renderField(attr))}</div>
-    </ScrollArea>
+    <ScrollArea className="h-full min-h-0 flex-1">{fields}</ScrollArea>
   )
 }

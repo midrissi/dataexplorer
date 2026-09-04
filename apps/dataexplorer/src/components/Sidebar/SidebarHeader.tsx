@@ -71,13 +71,11 @@ export function SidebarHeader({
   handleOpenAllDataclasses,
   onClose,
 }: SidebarHeaderProps) {
-  const {
-    dataclasses,
-    dataclassesLoading,
-    fetchDataclasses,
-    fetchAllDataclassCounts,
-    countsLoadingAll,
-  } = useDataExplorerStore()
+  const dataclasses = useDataExplorerStore((s) => s.dataclasses)
+  const dataclassesLoading = useDataExplorerStore((s) => s.dataclassesLoading)
+  const fetchDataclasses = useDataExplorerStore((s) => s.fetchDataclasses)
+  const fetchAllDataclassCounts = useDataExplorerStore((s) => s.fetchAllDataclassCounts)
+  const countsLoadingAll = useDataExplorerStore((s) => s.countsLoadingAll)
   const sidebarViewMode = useSidebarViewMode()
   const setSidebarViewMode = useSettingsStore((state) => state.setSidebarViewMode)
   const dataclassCustomizations = useDataclassCustomizations()

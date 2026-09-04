@@ -18,8 +18,22 @@ import { SidebarList } from './SidebarList'
 import type { SidebarProps } from './types'
 
 export function Sidebar({ collapsed = false, onDataclassOpened, onClose }: SidebarProps) {
-  const { dataclasses, dataclassesLoading, dataclassesError } = useDataExplorerStore()
-  const { tabs, openTab, openAllDataclasses, openHomeTab, openGraphTab } = useTabsStore()
+  const dataclasses = useDataExplorerStore((s) => s.dataclasses)
+  const dataclassesLoading = useDataExplorerStore((s) => s.dataclassesLoading)
+  const dataclassesError = useDataExplorerStore((s) => s.dataclassesError)
+  const openTab = useTabsStore((s) => s.openTab)
+  const openAllDataclasses = useTabsStore((s) => s.openAllDataclasses)
+  const openHomeTab = useTabsStore((s) => s.openHomeTab)
+  const openGraphTab = useTabsStore((s) => s.openGraphTab)
+  // Primitive key so opening/closing a dataclass tab updates highlights, but
+  // selecting a row (selectedEntityId) does not re-render the whole sidebar.
+  const openDataclassKey = useTabsStore((s) => {
+    let key = ''
+    for (const tab of s.tabs) {
+      if (isDataclassTab(tab)) key += `${tab.dataclassName}\0`
+    }
+    return key
+  })
   const activeDataclassName = useActiveDataclassName()
   const [searchQuery, setSearchQuery] = useState('')
   const sortOption = useSidebarSortOption()
@@ -60,10 +74,8 @@ export function Sidebar({ collapsed = false, onDataclassOpened, onClose }: Sideb
   }, [dataclasses, openAllDataclasses])
 
   const isDataclassOpen = useCallback(
-    (dataclassName: string) => {
-      return tabs.some((t) => isDataclassTab(t) && t.dataclassName === dataclassName)
-    },
-    [tabs]
+    (dataclassName: string) => openDataclassKey.split('\0').includes(dataclassName),
+    [openDataclassKey]
   )
 
   const filteredDataclasses = useMemo(() => {

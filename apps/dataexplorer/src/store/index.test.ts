@@ -214,12 +214,12 @@ describe('store/index', () => {
   describe('entity selection and editing', () => {
     const entity: Entity = { id: '1', __KEY: '1', __STAMP: 1, name: 'Alice' }
 
-    it('selectEntity sets selection and edited JSON', () => {
+    it('selectEntity sets selection without pretty-printing JSON', () => {
       useDataExplorerStore.getState().selectEntity(entity)
       const state = useDataExplorerStore.getState()
       expect(state.selectedEntity).toEqual(entity)
       expect(state.selectedEntityId).toBe('1')
-      expect(state.editedEntity).toContain('Alice')
+      expect(state.editedEntity).toBeNull()
     })
 
     it('selectEntity null clears selection', () => {
