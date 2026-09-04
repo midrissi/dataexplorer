@@ -5,6 +5,7 @@ import {
   consumePendingEditorReveal,
   revealEditorPosition,
   TextEditorAddonsHost,
+  useDocumentDiagnosticAnnotations,
 } from '@4d/ide-host'
 import { CodeEditor, type CodeEditorInstance, type EditorPrefs } from '@4d/ui/code-editor'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -79,7 +80,7 @@ export function MethodEditorPane({
   onViewStateChange,
   groupId,
 }: EditorPaneProps) {
-  const [diagnostics, setDiagnostics] = useState<string[]>([])
+  const annotations = useDocumentDiagnosticAnnotations(document.uri.path)
   const [settings, setSettings] = useState(readMethodEditorSettings)
   const [editor, setEditor] = useState<CodeEditorInstance | null>(null)
   const editorRef = useRef<CodeEditorInstance | null>(null)
@@ -94,16 +95,6 @@ export function MethodEditorPane({
       setSettings(readMethodEditorSettings())
     })
   }, [])
-
-  useEffect(() => {
-    const handler = (event: Event) => {
-      const detail = (event as CustomEvent).detail as { path: string; messages: string[] }
-      if (detail.path !== document.uri.path) return
-      setDiagnostics(detail.messages)
-    }
-    window.addEventListener('ide-diagnostics', handler)
-    return () => window.removeEventListener('ide-diagnostics', handler)
-  }, [document.uri.path])
 
   useEffect(() => {
     const handler = (event: Event) => {
@@ -206,13 +197,6 @@ export function MethodEditorPane({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {diagnostics.length > 0 ? (
-        <div className="max-h-24 shrink-0 overflow-auto border-destructive/30 border-b bg-destructive/5 px-3 py-1 text-destructive text-xs">
-          {diagnostics.map((msg) => (
-            <div key={msg}>{msg}</div>
-          ))}
-        </div>
-      ) : null}
       <div className="relative min-h-0 flex-1">
         <div className="absolute inset-0">
           <CodeEditor
@@ -232,6 +216,7 @@ export function MethodEditorPane({
             toolbar={settings.showToolbar}
             editorPrefs={editorPrefs}
             onEditorPrefsChange={handlePrefsChange}
+            annotations={annotations}
             onChange={handleChange}
             onMount={handleMount}
             height="100%"

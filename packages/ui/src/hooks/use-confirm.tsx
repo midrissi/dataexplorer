@@ -64,14 +64,14 @@ export function useConfirm() {
 
     return (
       <Dialog open={true} onOpenChange={(open) => !open && handleCancel()}>
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               {icon}
               {title}
             </DialogTitle>
             <DialogDescription asChild>
-              <div>{description}</div>
+              <div className="wrap-anywhere">{description}</div>
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

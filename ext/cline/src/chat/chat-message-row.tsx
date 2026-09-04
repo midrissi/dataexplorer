@@ -1,5 +1,5 @@
-import { Button, cn, Markdown } from '@4d/ui'
-import { Pencil } from 'lucide-react'
+import { Button, ClickToCopy, cn, Markdown } from '@4d/ui'
+import { Copy, Pencil } from 'lucide-react'
 import { isLocalSlashCommand } from './chat-composer-commands'
 import { ChatMessageAttachments } from './chat-message-attachments'
 import {
@@ -65,6 +65,8 @@ export function ChatMessageRow({
   text,
   attachments,
   editLabel,
+  copyLabel,
+  copiedLabel,
   skillNames,
   files,
   openFileHint,
@@ -80,6 +82,8 @@ export function ChatMessageRow({
   text: string
   attachments?: ComposerAttachment[]
   editLabel?: string
+  copyLabel: string
+  copiedLabel: string
   skillNames?: ReadonlySet<string>
   files?: Array<{ path: string; name: string }>
   openFileHint?: string
@@ -93,6 +97,7 @@ export function ChatMessageRow({
 }) {
   const skills = skillNames ?? new Set<string>()
   const projectFiles = files ?? []
+  const canCopy = text.trim().length > 0
 
   const handleMentionOpen = (mentionValue: string) => {
     if (!onOpenFile) return
@@ -111,21 +116,34 @@ export function ChatMessageRow({
   if (role === 'user') {
     return (
       <div className="group relative rounded border border-primary/25 bg-primary/10 px-2 py-1.5 text-[11px] text-foreground leading-relaxed">
-        {onEdit ? (
-          <div className="absolute top-1 right-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              className="size-6 text-muted-foreground hover:text-foreground"
-              aria-label={editLabel}
-              onClick={onEdit}
-            >
-              <Pencil className="size-3" aria-hidden />
-            </Button>
+        {canCopy || onEdit ? (
+          <div className="absolute top-1 right-1 flex items-center gap-0.5 rounded-md bg-primary/10 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+            {canCopy ? (
+              <ClickToCopy
+                value={text}
+                className="inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                tooltipLabel={copyLabel}
+                tooltipCopiedLabel={copiedLabel}
+                aria-label={copyLabel}
+              >
+                <Copy className="size-3" aria-hidden />
+              </ClickToCopy>
+            ) : null}
+            {onEdit ? (
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="size-6 text-muted-foreground hover:text-foreground"
+                aria-label={editLabel}
+                onClick={onEdit}
+              >
+                <Pencil className="size-3" aria-hidden />
+              </Button>
+            ) : null}
           </div>
         ) : null}
-        <p className="whitespace-pre-wrap pr-6 font-sans">
+        <p className={cn('whitespace-pre-wrap font-sans', (canCopy || onEdit) && 'pr-12')}>
           {renderUserText(text).map((part) =>
             part.type === 'mention' ? (
               onOpenFile ? (
@@ -186,10 +204,26 @@ export function ChatMessageRow({
 
   if (role === 'system') {
     return (
-      <div className="rounded border border-border/70 border-dashed bg-muted/15 px-2 py-1.5 text-[11px] text-muted-foreground leading-relaxed">
+      <div className="group relative rounded border border-border/70 border-dashed bg-muted/15 px-2 py-1.5 text-[11px] text-muted-foreground leading-relaxed">
+        {canCopy ? (
+          <div className="absolute top-1 right-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+            <ClickToCopy
+              value={text}
+              className="inline-flex size-6 items-center justify-center rounded-sm bg-background/80 text-muted-foreground hover:bg-muted hover:text-foreground"
+              tooltipLabel={copyLabel}
+              tooltipCopiedLabel={copiedLabel}
+              aria-label={copyLabel}
+            >
+              <Copy className="size-3" aria-hidden />
+            </ClickToCopy>
+          </div>
+        ) : null}
         <Markdown
           density="compact"
-          className="max-w-none text-[11px] text-muted-foreground [&_a]:text-primary [&_code]:text-[10px] [&_pre]:text-[10px]"
+          className={cn(
+            'max-w-none text-[11px] text-muted-foreground [&_a]:text-primary [&_code]:text-[10px] [&_pre]:text-[10px]',
+            canCopy && 'pr-7'
+          )}
         >
           {text}
         </Markdown>
@@ -198,10 +232,21 @@ export function ChatMessageRow({
   }
 
   return (
-    <div className="space-y-1 px-2 py-0.5">
+    <div className="group relative space-y-1 px-2 py-0.5">
       <div className="flex items-center gap-1.5">
         <ModelStepBadge modelId={modelId} />
         <StepDuration durationMs={durationMs} />
+        {canCopy ? (
+          <ClickToCopy
+            value={text}
+            className="ml-auto inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-focus-within:opacity-100 group-hover:opacity-100"
+            tooltipLabel={copyLabel}
+            tooltipCopiedLabel={copiedLabel}
+            aria-label={copyLabel}
+          >
+            <Copy className="size-3" aria-hidden />
+          </ClickToCopy>
+        ) : null}
       </div>
       <Markdown
         density="compact"

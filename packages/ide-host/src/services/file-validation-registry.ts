@@ -15,7 +15,8 @@ import type { LspRegistry } from './lsp-registry'
 type RegisteredProvider = FileValidationProvider & { extensionId: string }
 
 const VALIDATION_DIAGNOSTICS_POLL_MS = 100
-const VALIDATION_DIAGNOSTICS_MAX_POLLS = 25
+const VALIDATION_DIAGNOSTICS_MIN_POLLS = 12
+const VALIDATION_DIAGNOSTICS_MAX_POLLS = 40
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -105,7 +106,9 @@ export class FileValidationRegistry {
 
         for (let attempt = 0; attempt < VALIDATION_DIAGNOSTICS_MAX_POLLS; attempt += 1) {
           const issues = lspRegistry.getDiagnostics(uri, languageId)
-          if (issues.length > 0 || attempt >= 5) break
+          const waited = attempt + 1
+          if (issues.length > 0 && waited >= 3) break
+          if (issues.length === 0 && waited >= VALIDATION_DIAGNOSTICS_MIN_POLLS) break
           await sleep(VALIDATION_DIAGNOSTICS_POLL_MS)
         }
 

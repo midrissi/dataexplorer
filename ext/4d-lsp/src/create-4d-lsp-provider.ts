@@ -8,6 +8,8 @@ import {
   configurationStore,
   createLoggingLspTransport,
   createLspDiagnosticsHandler,
+  diagnosticRegistry,
+  LSP_DIAGNOSTICS_OWNER,
   logLspEvent,
   useWorkbenchStore,
 } from '@4d/ide-host'
@@ -64,6 +66,7 @@ export function create4dLspProvider(ctx: ExtensionContext) {
     sessionId = null
     connectedProjectPath = null
     sessionHealthy = false
+    diagnosticRegistry.clearOwner(LSP_DIAGNOSTICS_OWNER)
     if (id) await ctx.lsp.stop(id).catch(() => {})
     await ctx.lsp.stopAll().catch(() => {})
   }

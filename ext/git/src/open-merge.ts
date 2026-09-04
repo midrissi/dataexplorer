@@ -2,6 +2,7 @@ import type { ExtensionContext } from '@4d/ide-extension-api'
 import { createUri } from '@4d/ide-extension-api'
 import type { GitService } from './git-service'
 import { MERGE_EDITOR_ID } from './manifest'
+import { gitMergeTabLabel } from './virtual-editor-label'
 
 export async function openGitMerge(
   ctx: ExtensionContext,
@@ -22,5 +23,6 @@ export async function openGitMerge(
     languageId: 'json',
     content: JSON.stringify(payload),
     preview: true,
+    label: gitMergeTabLabel(path),
   })
 }

@@ -1,4 +1,3 @@
-import { endEditorDrag, peekEditorDrag } from '@4d/ide-host'
 import {
   Button,
   cn,
@@ -11,17 +10,14 @@ import {
   TooltipTrigger,
 } from '@4d/ui'
 import { Paperclip, SendHorizontal, Settings, Square, X } from 'lucide-react'
-import type { ClipboardEvent as ReactClipboardEvent, DragEvent as ReactDragEvent } from 'react'
+import type { ClipboardEvent as ReactClipboardEvent } from 'react'
 import { useCallback, useMemo, useState } from 'react'
 import type { AgentMode } from '../protocol'
 import { ChatCommandMenu } from './chat-command-menu'
 import {
-  absoluteToProjectRelative,
   attachmentDisplayName,
   attachmentFromFile,
-  collectDropAttachmentTargets,
   collectPasteFiles,
-  hasAttachableDrop,
   isImageAttachment,
 } from './chat-composer-attachments'
 import type { ContributedSkill, LocalSlashCommand } from './chat-composer-commands'
@@ -54,7 +50,6 @@ export function ChatComposer({
   onCancelEdit,
   onOpenSkill,
   onOpenFile,
-  projectRoot,
 }: {
   files: Array<{ path: string; name: string }>
   busy: boolean
@@ -64,7 +59,6 @@ export function ChatComposer({
   skills: ContributedSkill[]
   editingMessageId?: string | null
   resendError?: string | null
-  projectRoot?: string | null
   labels: {
     placeholder: string
     send: string
@@ -87,7 +81,6 @@ export function ChatComposer({
     editingMessage: string
     openSkillHint: string
     openFileHint: string
-    dropHint: string
     attachError: string
   }
   focusNonce?: number
@@ -102,10 +95,8 @@ export function ChatComposer({
   onOpenFile?: (path: string) => void
 }) {
   const composer = useChatComposer({ files, focusNonce, skills, onSend, onLocalCommand })
-  const { addAttachment } = composer
   const [attachOpen, setAttachOpen] = useState(false)
   const [attachQuery, setAttachQuery] = useState('')
-  const [dropActive, setDropActive] = useState(false)
   const [attachError, setAttachError] = useState<string | null>(null)
 
   const attachFiles = useCallback(
@@ -125,28 +116,6 @@ export function ChatComposer({
     [composer.addAttachment]
   )
 
-  const attachProjectPath = useCallback(
-    async (absolutePath: string) => {
-      setAttachError(null)
-      if (!projectRoot) {
-        setAttachError(labels.attachError)
-        return
-      }
-      const relative = absoluteToProjectRelative(projectRoot, absolutePath)
-      if (!relative) {
-        setAttachError(labels.attachError)
-        return
-      }
-      try {
-        const attachment = await onLoadAttachment(relative)
-        addAttachment(attachment)
-      } catch (error) {
-        setAttachError(error instanceof Error ? error.message : String(error))
-      }
-    },
-    [addAttachment, labels.attachError, onLoadAttachment, projectRoot]
-  )
-
   const handlePaste = useCallback(
     (event: ReactClipboardEvent<HTMLTextAreaElement>) => {
       const pastedFiles = collectPasteFiles(event.clipboardData)
@@ -155,35 +124,6 @@ export function ChatComposer({
       void attachFiles(pastedFiles)
     },
     [attachFiles]
-  )
-
-  const handleDragOver = useCallback((event: ReactDragEvent<HTMLDivElement>) => {
-    if (!hasAttachableDrop(event.dataTransfer) && !peekEditorDrag()) return
-    event.preventDefault()
-    event.dataTransfer.dropEffect = 'copy'
-    setDropActive(true)
-  }, [])
-
-  const handleDrop = useCallback(
-    (event: ReactDragEvent<HTMLDivElement>) => {
-      setDropActive(false)
-      const targets = collectDropAttachmentTargets(event.dataTransfer, {
-        fallbackIdeDrag: peekEditorDrag(),
-      })
-      if (targets.length === 0) return
-      event.preventDefault()
-      endEditorDrag()
-      void (async () => {
-        for (const target of targets) {
-          if (target.kind === 'file') {
-            await attachFiles([target.file])
-          } else {
-            await attachProjectPath(target.path)
-          }
-        }
-      })()
-    },
-    [attachFiles, attachProjectPath]
   )
 
   const attachSuggestions = useMemo(() => {
@@ -198,25 +138,7 @@ export function ChatComposer({
 
   return (
     <TooltipProvider delayDuration={200}>
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: composer drop target for file attachments */}
-      <div
-        className={cn(
-          'relative shrink-0 space-y-1.5 border-border border-t p-2 transition-colors',
-          dropActive && 'bg-primary/5 ring-2 ring-primary/30 ring-inset'
-        )}
-        onDragEnter={() => setDropActive(true)}
-        onDragLeave={(event) => {
-          if (event.currentTarget.contains(event.relatedTarget as Node | null)) return
-          setDropActive(false)
-        }}
-        onDragOver={handleDragOver}
-        onDrop={handleDrop}
-      >
-        {dropActive ? (
-          <p className="pointer-events-none absolute inset-x-2 top-1 z-20 text-[10px] text-primary">
-            {labels.dropHint}
-          </p>
-        ) : null}
+      <div className="relative shrink-0 space-y-1.5 border-border border-t p-2">
         {editingMessageId ? (
           <ChatResendBar
             label={labels.editingMessage}

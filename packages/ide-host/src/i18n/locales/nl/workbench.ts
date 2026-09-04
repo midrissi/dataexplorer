@@ -141,4 +141,8 @@ export const workbench: Record<string, string> = {
   'editor.hexSelectionCount': '{count} bytes',
   'editor.hexNoSelection': 'geen',
   'editor.hexCopied': 'Gekopieerd!',
+  'problems.empty': 'Er zijn geen problemen gedetecteerd in de werkruimte.',
+  'problems.summary': '{errors} fouten, {warnings} waarschuwingen · {total} totaal',
+  'problems.badge': '{errors} fouten, {warnings} waarschuwingen',
+  'problems.collapseAll': 'Alles samenvouwen',
 }

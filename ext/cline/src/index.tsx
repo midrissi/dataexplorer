@@ -1,7 +1,9 @@
 import type { ExtensionContext } from '@4d/ide-extension-api'
 import { configurationStore, useWorkbenchStore } from '@4d/ide-host'
+import { addFileMentionToClineChat } from './chat/chat-add-mention'
 import { addSelectionToClineChat } from './chat/chat-add-selection'
 import { chatSessionStore } from './chat/chat-session-store'
+import { flattenProjectFiles } from './chat/chat-types'
 import { ClineSidebarView } from './chat-sidebar-view'
 import {
   COMMIT_MESSAGE_PROVIDER_ID,
@@ -48,8 +50,29 @@ export async function activate(ctx: ExtensionContext): Promise<void> {
       chatSessionStore.createSession()
       useWorkbenchStore.getState().setActiveSidebarView(SIDEBAR_ID)
     }),
-    ctx.commands.registerCommand('user.cline.addToChat', (selection) => {
-      if (typeof selection !== 'string' || !addSelectionToClineChat(selection)) return
+    ctx.commands.registerCommand('user.cline.addToChat', (arg1, arg2) => {
+      if (typeof arg2 === 'string' && (arg2 === 'file' || arg2 === 'directory')) {
+        if (arg2 === 'directory' || typeof arg1 !== 'string') return
+        const project = ctx.workspace.getProject()
+        let files: Array<{ path: string; name: string }> = []
+        try {
+          files = flattenProjectFiles(ctx.project.getTree())
+        } catch {
+          /* ignore */
+        }
+        if (
+          !addFileMentionToClineChat({
+            path: arg1,
+            projectRoot: project?.rootPath,
+            files,
+          })
+        ) {
+          return
+        }
+        useWorkbenchStore.getState().setActiveSidebarView(SIDEBAR_ID)
+        return
+      }
+      if (typeof arg1 !== 'string' || !addSelectionToClineChat(arg1)) return
       useWorkbenchStore.getState().setActiveSidebarView(SIDEBAR_ID)
     }),
     ctx.scm.registerCommitMessageProvider(COMMIT_MESSAGE_PROVIDER_ID, {

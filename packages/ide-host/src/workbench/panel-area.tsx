@@ -6,6 +6,7 @@ import { translateOr } from '../i18n/messages'
 import { useIdeTranslation } from '../i18n/provider'
 import { resolveContributionLabel } from '../services/extension-i18n'
 import { OutputPanelView } from './output-panel'
+import { PROBLEMS_PANEL_ID, ProblemsPanelView, useProblemsBadge } from './problems-panel'
 import { TERMINAL_PANEL_ID, TerminalPanelView } from './terminal'
 import { useWorkbenchStore } from './workbench-store'
 
@@ -13,6 +14,7 @@ const OUTPUT_PANEL_ID = 'workbench.output'
 
 const PANEL_TITLE_KEYS: Record<string, string> = {
   'workbench.output': 'output.title',
+  [PROBLEMS_PANEL_ID]: 'workbench.problems',
   [TERMINAL_PANEL_ID]: 'terminal.title',
   '4d.debug': 'workbench.debug',
   '4d.git.history': 'workbench.gitHistory',
@@ -29,6 +31,7 @@ export function PanelArea() {
   const setPanelVisible = useWorkbenchStore((s) => s.setPanelVisible)
   const panelHeight = useWorkbenchStore((s) => s.panelHeight)
   const project = useWorkbenchStore((s) => s.project)
+  const problemsBadge = useProblemsBadge()
   // Mount on first visit, then CSS-hide. Unmounting Git History resets `loaded`
   // and re-runs `git log`, which flashes skeletons on every tab switch.
   const mountedPanelIdsRef = useRef(new Set<string>())
@@ -39,9 +42,12 @@ export function PanelArea() {
 
   const tabs: Array<{ id: string; title: string; View: ComponentType<ViewPaneProps> }> = [
     { id: OUTPUT_PANEL_ID, title: t('output.title'), View: OutputPanelView },
+    { id: PROBLEMS_PANEL_ID, title: t('workbench.problems'), View: ProblemsPanelView },
     { id: TERMINAL_PANEL_ID, title: t('terminal.title'), View: TerminalPanelView },
     ...[...panelViews.entries()]
-      .filter(([id]) => id !== OUTPUT_PANEL_ID && id !== TERMINAL_PANEL_ID)
+      .filter(
+        ([id]) => id !== OUTPUT_PANEL_ID && id !== TERMINAL_PANEL_ID && id !== PROBLEMS_PANEL_ID
+      )
       .map(([id, View]) => {
         const fallback = panelViewTitles.get(id) ?? id
         const owner = manifests.find((manifest) =>
@@ -71,14 +77,23 @@ export function PanelArea() {
         <div className="flex min-w-0 flex-1 items-stretch">
           {tabs.map((tab) => {
             const isActive = activePanel === tab.id
+            const showBadge = tab.id === PROBLEMS_PANEL_ID && problemsBadge.total > 0
             return (
               <button
                 key={tab.id}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
+                aria-label={
+                  showBadge
+                    ? `${tab.title}, ${t('problems.badge', {
+                        errors: String(problemsBadge.errors),
+                        warnings: String(problemsBadge.warnings),
+                      })}`
+                    : undefined
+                }
                 className={cn(
-                  'relative px-3 text-xs transition-colors',
+                  'relative flex items-center gap-1.5 px-3 text-xs transition-colors',
                   isActive
                     ? 'bg-background font-medium text-foreground shadow-sm after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary'
                     : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
@@ -86,6 +101,19 @@ export function PanelArea() {
                 onClick={() => setActivePanel(tab.id)}
               >
                 {tab.title}
+                {showBadge ? (
+                  <span
+                    className={cn(
+                      'rounded px-1 py-px font-medium text-[10px] leading-none',
+                      problemsBadge.errors > 0
+                        ? 'bg-destructive/15 text-destructive'
+                        : 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
+                    )}
+                    aria-hidden
+                  >
+                    {problemsBadge.errors > 0 ? problemsBadge.errors : problemsBadge.warnings}
+                  </span>
+                ) : null}
               </button>
             )
           })}

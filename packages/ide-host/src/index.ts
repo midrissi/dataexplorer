@@ -8,6 +8,7 @@ export {
   shouldTreatAsBinary,
 } from '@4d/ide-project'
 export { ExtensionHost, type LoadedExtension } from './extension-host'
+export { useDocumentDiagnosticAnnotations } from './hooks/use-document-diagnostic-annotations'
 export { useExtensionTranslation, useLocalizedExtension } from './hooks/use-extension-translation'
 export {
   fileDecorationColorClass,
@@ -73,6 +74,12 @@ export {
   type IdeServices,
   whenConfigurationReady,
 } from './services/create-ide-services'
+export {
+  type DiagnosticRegistry,
+  diagnosticRegistry,
+  LSP_DIAGNOSTICS_OWNER,
+  normalizeDiagnosticPath,
+} from './services/diagnostic-registry'
 export { reconcileOpenDocumentsWithDisk } from './services/document-disk-reconcile'
 export {
   activeEditorHasDocumentHistory,
@@ -211,6 +218,11 @@ export { IdeSplashScreen } from './workbench/ide-splash-screen'
 export { IdeWorkbench } from './workbench/ide-workbench'
 export { OutputPanelView, registerOutputPanel } from './workbench/output-panel'
 export { OutputVerbositySettings } from './workbench/output-verbosity-settings'
+export {
+  PROBLEMS_PANEL_ID,
+  ProblemsPanelView,
+  useProblemsBadge,
+} from './workbench/problems-panel'
 export { clampSize, ResizableHandle } from './workbench/resizable-handle'
 export { SettingsChrome, SettingsChromeRow } from './workbench/settings-chrome'
 export { SettingsPanel } from './workbench/settings-panel'

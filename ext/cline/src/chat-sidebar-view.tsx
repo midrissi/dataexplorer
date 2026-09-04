@@ -1,5 +1,5 @@
 import type { ViewPaneProps } from '@4d/ide-extension-api'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { buildChatHistory } from './chat/build-chat-history'
 import { hasBlockingValidationIssues } from './chat/chat-approval-card'
 import { formatChoiceReply } from './chat/chat-choice-parse'
@@ -13,6 +13,7 @@ import {
   prepareOutgoingPrompt,
   skillNameSet,
 } from './chat/chat-composer-commands'
+import { ChatDropZone } from './chat/chat-drop-zone'
 import { ChatHeader } from './chat/chat-header'
 import { ChatImagePreviewDialog } from './chat/chat-image-preview-dialog'
 import {
@@ -50,7 +51,6 @@ export function ClineSidebarView(_props: ViewPaneProps) {
   const [skills, setSkills] = useState<ContributedSkill[]>([])
   const [resendError, setResendError] = useState<string | null>(null)
   const [imagePreview, setImagePreview] = useState<{ path: string; url: string } | null>(null)
-  const bottomRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const rootPath = runtime?.ctx.workspace.getProject()?.rootPath ?? null
@@ -87,7 +87,13 @@ export function ClineSidebarView(_props: ViewPaneProps) {
         }
         return
       }
-      applySidecarMessage(message, { ready: t('ui.ready') })
+      applySidecarMessage(message, {
+        ready: t('ui.ready'),
+        callingModel: t('ui.callingModel'),
+        callingModelStep: (step) => t('ui.callingModelStep').replace('{step}', String(step)),
+        reasoning: t('ui.reasoning'),
+        thinking: t('ui.thinking'),
+      })
       if (message.type === 'runCommandMirror') {
         void runtime.mirrorCommand(message.command)
       }
@@ -96,15 +102,6 @@ export function ClineSidebarView(_props: ViewPaneProps) {
       }
     })
   }, [runtime, t])
-
-  // Scroll to latest when the session changes or a new turn is appended (send /
-  // tool rows). Length-only avoids yanking while a reply streams in place.
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      bottomRef.current?.scrollIntoView({ block: 'end' })
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [])
 
   const modeOptions = useMemo(
     () =>
@@ -438,134 +435,153 @@ export function ClineSidebarView(_props: ViewPaneProps) {
         }}
         onToggleFavorite={(id) => chatSessionStore.toggleFavorite(id)}
       />
-      <ChatTranscript
-        items={items}
-        emptyLabel={t('ui.empty')}
-        thinkingLabel={t('ui.thinking')}
-        toolInputLabel={t('ui.toolInput')}
-        toolOutputLabel={t('ui.toolOutput')}
-        openFileLabel={t('ui.openFile')}
-        previewAttachmentLabel={t('ui.previewAttachment')}
-        reviewLabel={t('ui.reviewDiff')}
-        runningLabel={t('ui.commandRunning')}
-        readingLabel={t('ui.readingFiles')}
-        filesReadLabel={t('ui.filesRead')}
-        usingSkillLabel={t('ui.usingSkill')}
-        skillRequestLabel={t('ui.skillRequest')}
-        answerLabel={t('ui.choiceAnswer')}
-        totalDurationLabel={t('ui.totalDuration')}
-        pendingApproval={snapshot.pendingApproval}
-        pendingChoice={snapshot.pendingChoice}
-        softChoice={snapshot.softChoice}
-        approveLabel={t('ui.approve')}
-        rejectLabel={t('ui.reject')}
-        pendingEditsLabel={t('ui.pendingEdits')}
-        validationErrorsLabel={t('ui.validationErrors')}
-        choiceLabels={{
-          submit: t('ui.choiceSubmit'),
-          dismiss: t('ui.choiceDismiss'),
-          selectHint: t('ui.choiceSelectHint'),
-          selectHintMulti: t('ui.choiceSelectHintMulti'),
-          confirmHint: t('ui.choiceConfirmHint'),
-        }}
-        error={snapshot.error}
-        bottomRef={bottomRef}
-        skillNames={skillNames}
-        onApprove={() => {
-          const pending = chatSessionStore.getSnapshot().pendingApproval
-          if (!pending || hasBlockingValidationIssues(pending.validation)) return
-          runtime?.client.send({
-            type: 'approval',
-            requestId: pending.requestId,
-            approved: true,
-            acceptedPaths: pending.files?.map((file) => file.path),
-          })
-          void runtime?.openReviewFiles(pending.files ?? [])
-          chatSessionStore.setPendingApproval(null)
-        }}
-        onReject={() => {
-          const pending = chatSessionStore.getSnapshot().pendingApproval
-          if (!pending) return
-          runtime?.client.send({
-            type: 'approval',
-            requestId: pending.requestId,
-            approved: false,
-          })
-          chatSessionStore.setPendingApproval(null)
-        }}
-        onSubmitChoice={({ selected, mode, source, requestId }) => {
-          const reply = formatChoiceReply(selected, mode)
-          if (!reply) return
-          if (source === 'tool' && requestId) {
-            runtime?.client.send({ type: 'choice', requestId, selected })
-            chatSessionStore.setPendingChoice(null)
-            chatSessionStore.setBusy(true)
-            chatSessionStore.setStatus(t('ui.working'))
-            return
-          }
-          chatSessionStore.clearSoftChoice()
-          void send(reply, [])
-        }}
-        onDismissSoftChoice={() => chatSessionStore.clearSoftChoice()}
-        editLabel={t('ui.editMessage')}
-        onEditUserMessage={(messageId) => {
-          setResendError(null)
-          chatSessionStore.beginEditUserMessage(messageId)
-        }}
-        onOpenSkill={handleOpenSkill}
-        onOpenFile={handleOpenFile}
-        onOpenAttachment={handleOpenAttachment}
-        files={files}
-      />
-      <ChatComposer
-        files={files}
-        busy={snapshot.busy}
-        mode={mode}
-        modes={modeOptions}
-        modeLabel={t('ui.mode')}
-        focusNonce={snapshot.composerFocusNonce}
-        skills={skills}
-        editingMessageId={snapshot.editingMessageId}
-        resendError={resendError}
+      <ChatDropZone
         projectRoot={runtime?.ctx.workspace.getProject()?.rootPath ?? null}
-        labels={{
-          placeholder: t('ui.placeholder'),
-          send: t('ui.send'),
-          stop: t('ui.stop'),
-          model: t('ui.model'),
-          modelSearch: t('ui.modelSearch'),
-          modelAuto: t('ui.modelAuto'),
-          modelAutoDescription: t('ui.modelAutoDescription'),
-          settings: t('ui.openSettings'),
-          attach: t('ui.attach'),
-          attachSearch: t('ui.attachSearch'),
-          mentionEmpty: t('ui.mentionEmpty'),
-          commandEmpty: t('ui.commandEmpty'),
-          commandsSection: t('ui.commandsSection'),
-          skillsSection: t('ui.skillsSection'),
-          removeAttachment: t('ui.removeAttachment'),
-          resend: t('ui.resend'),
-          resendWithRevert: t('ui.resendWithRevert'),
-          cancelEdit: t('ui.cancelEdit'),
-          editingMessage: t('ui.editingMessage'),
-          openSkillHint: t('ui.openSkillHint'),
-          openFileHint: t('ui.previewAttachment'),
-          dropHint: t('ui.dropToAttach'),
-          attachError: t('ui.attachOutsideProject'),
-        }}
-        onModeChange={(next) => chatSessionStore.setMode(next)}
-        onLocalCommand={handleLocalCommand}
-        onOpenSkill={handleOpenSkill}
-        onOpenFile={handleOpenFile}
-        onResend={(revert) => void handleResend(revert)}
-        onCancelEdit={() => {
-          setResendError(null)
-          chatSessionStore.cancelEditUserMessage()
-        }}
-        onSend={(prompt, attachments) => void send(prompt, attachments)}
-        onStop={() => abortSessionTurn(snapshot.activeId)}
-        onLoadAttachment={loadAttachment}
-      />
+        files={files}
+        mentionHint={t('ui.dropToMention')}
+        attachHint={t('ui.dropToAttach')}
+        attachErrorLabel={t('ui.attachOutsideProject')}
+      >
+        <ChatTranscript
+          items={items}
+          sessionId={snapshot.activeId}
+          busy={snapshot.busy}
+          statusText={snapshot.status}
+          emptyLabel={t('ui.empty')}
+          thinkingLabel={t('ui.thinking')}
+          workingLabel={t('ui.working')}
+          modelWaitPatienceLabel={t('ui.modelWaitPatience')}
+          modelWaitLongLabel={t('ui.modelWaitLong')}
+          toolInputLabel={t('ui.toolInput')}
+          toolOutputLabel={t('ui.toolOutput')}
+          openFileLabel={t('ui.openFile')}
+          previewAttachmentLabel={t('ui.previewAttachment')}
+          reviewLabel={t('ui.reviewDiff')}
+          runningLabel={t('ui.commandRunning')}
+          readingLabel={t('ui.readingFiles')}
+          filesReadLabel={t('ui.filesRead')}
+          usingSkillLabel={t('ui.usingSkill')}
+          skillRequestLabel={t('ui.skillRequest')}
+          answerLabel={t('ui.choiceAnswer')}
+          validateOkLabel={t('ui.validateOk')}
+          validateIssuesLabel={t('ui.validateIssues')}
+          validateDisconnectedLabel={t('ui.validateDisconnected')}
+          validateFailedLabel={t('ui.validateFailed')}
+          validateRunningLabel={t('ui.validateRunning')}
+          totalDurationLabel={t('ui.totalDuration')}
+          scrollToBottomLabel={t('ui.scrollToBottom')}
+          pendingApproval={snapshot.pendingApproval}
+          pendingChoice={snapshot.pendingChoice}
+          softChoice={snapshot.softChoice}
+          approveLabel={t('ui.approve')}
+          rejectLabel={t('ui.reject')}
+          pendingEditsLabel={t('ui.pendingEdits')}
+          validationErrorsLabel={t('ui.validationErrors')}
+          choiceLabels={{
+            submit: t('ui.choiceSubmit'),
+            dismiss: t('ui.choiceDismiss'),
+            selectHint: t('ui.choiceSelectHint'),
+            selectHintMulti: t('ui.choiceSelectHintMulti'),
+            confirmHint: t('ui.choiceConfirmHint'),
+          }}
+          error={snapshot.error}
+          skillNames={skillNames}
+          onApprove={() => {
+            const pending = chatSessionStore.getSnapshot().pendingApproval
+            if (!pending || hasBlockingValidationIssues(pending.validation)) return
+            runtime?.client.send({
+              type: 'approval',
+              requestId: pending.requestId,
+              approved: true,
+              acceptedPaths: pending.files?.map((file) => file.path),
+            })
+            void runtime?.openReviewFiles(pending.files ?? [])
+            chatSessionStore.setPendingApproval(null)
+          }}
+          onReject={() => {
+            const pending = chatSessionStore.getSnapshot().pendingApproval
+            if (!pending) return
+            runtime?.client.send({
+              type: 'approval',
+              requestId: pending.requestId,
+              approved: false,
+            })
+            chatSessionStore.setPendingApproval(null)
+          }}
+          onSubmitChoice={({ selected, mode, source, requestId }) => {
+            const reply = formatChoiceReply(selected, mode)
+            if (!reply) return
+            if (source === 'tool' && requestId) {
+              runtime?.client.send({ type: 'choice', requestId, selected })
+              chatSessionStore.setPendingChoice(null)
+              chatSessionStore.setBusy(true)
+              chatSessionStore.setStatus(t('ui.working'))
+              return
+            }
+            chatSessionStore.clearSoftChoice()
+            void send(reply, [])
+          }}
+          onDismissSoftChoice={() => chatSessionStore.clearSoftChoice()}
+          editLabel={t('ui.editMessage')}
+          copyLabel={t('ui.copyMessage')}
+          copiedLabel={t('ui.copiedMessage')}
+          onEditUserMessage={(messageId) => {
+            setResendError(null)
+            chatSessionStore.beginEditUserMessage(messageId)
+          }}
+          onOpenSkill={handleOpenSkill}
+          onOpenFile={handleOpenFile}
+          onOpenAttachment={handleOpenAttachment}
+          files={files}
+        />
+        <ChatComposer
+          files={files}
+          busy={snapshot.busy}
+          mode={mode}
+          modes={modeOptions}
+          modeLabel={t('ui.mode')}
+          focusNonce={snapshot.composerFocusNonce}
+          skills={skills}
+          editingMessageId={snapshot.editingMessageId}
+          resendError={resendError}
+          labels={{
+            placeholder: t('ui.placeholder'),
+            send: t('ui.send'),
+            stop: t('ui.stop'),
+            model: t('ui.model'),
+            modelSearch: t('ui.modelSearch'),
+            modelAuto: t('ui.modelAuto'),
+            modelAutoDescription: t('ui.modelAutoDescription'),
+            settings: t('ui.openSettings'),
+            attach: t('ui.attach'),
+            attachSearch: t('ui.attachSearch'),
+            mentionEmpty: t('ui.mentionEmpty'),
+            commandEmpty: t('ui.commandEmpty'),
+            commandsSection: t('ui.commandsSection'),
+            skillsSection: t('ui.skillsSection'),
+            removeAttachment: t('ui.removeAttachment'),
+            resend: t('ui.resend'),
+            resendWithRevert: t('ui.resendWithRevert'),
+            cancelEdit: t('ui.cancelEdit'),
+            editingMessage: t('ui.editingMessage'),
+            openSkillHint: t('ui.openSkillHint'),
+            openFileHint: t('ui.previewAttachment'),
+            attachError: t('ui.attachOutsideProject'),
+          }}
+          onModeChange={(next) => chatSessionStore.setMode(next)}
+          onLocalCommand={handleLocalCommand}
+          onOpenSkill={handleOpenSkill}
+          onOpenFile={handleOpenFile}
+          onResend={(revert) => void handleResend(revert)}
+          onCancelEdit={() => {
+            setResendError(null)
+            chatSessionStore.cancelEditUserMessage()
+          }}
+          onSend={(prompt, attachments) => void send(prompt, attachments)}
+          onStop={() => abortSessionTurn(snapshot.activeId)}
+          onLoadAttachment={loadAttachment}
+        />
+      </ChatDropZone>
       <ChatImagePreviewDialog
         open={imagePreview !== null}
         path={imagePreview?.path ?? null}

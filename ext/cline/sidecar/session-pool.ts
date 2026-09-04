@@ -32,6 +32,8 @@ export type SessionIdentity = {
   apiKey: string
   workspaceRoot: string
   systemPrompt: string
+  /** Bump when extra tools/hooks change so pooled sessions restart. */
+  features?: string
 }
 
 export type PooledSession = {
@@ -50,6 +52,7 @@ function identityKey(identity: SessionIdentity): string {
     // Hash-ish of system prompt length + prefix to detect pack changes without storing full key.
     String(identity.systemPrompt.length),
     identity.systemPrompt.slice(0, 64),
+    identity.features ?? '',
   ].join('|')
 }
 

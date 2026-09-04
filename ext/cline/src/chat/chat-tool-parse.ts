@@ -1,4 +1,4 @@
-export type ToolKind = 'command' | 'edit' | 'read' | 'skill' | 'question' | 'generic'
+export type ToolKind = 'command' | 'edit' | 'read' | 'skill' | 'question' | 'validate' | 'generic'
 
 export type ParsedAskQuestionTool = {
   kind: 'question'
@@ -79,6 +79,7 @@ export function classifyToolName(name: string): ToolKind {
   const n = name.toLowerCase()
   if (n === 'ask_question' || n === 'askquestion' || n === 'question') return 'question'
   if (n === 'skills' || n === 'skill') return 'skill'
+  if (n === 'validate_4dm' || n === 'validate4dm' || n === 'diagnostics') return 'validate'
   if (/run_command|execute_command|bash|shell|terminal|run_terminal/.test(n) || n === 'command') {
     return 'command'
   }
@@ -962,6 +963,14 @@ export function classifyTool(
   const byName = classifyToolName(name)
   if (byName !== 'generic') return byName
   const parsed = asRecord(tryParseJson(input))
+  const out = asRecord(tryParseJson(output))
+  if (
+    out &&
+    Array.isArray(out.files) &&
+    (typeof out.ok === 'boolean' || typeof out.lspConnected === 'boolean')
+  ) {
+    return 'validate'
+  }
   if (!parsed) return 'generic'
   if (
     (typeof parsed.question === 'string' && parsed.question.trim()) ||

@@ -339,6 +339,18 @@ class ChatSessionStore {
     this.emit()
   }
 
+  /** Append an @mention token and register the project file for send-time resolution. */
+  addComposerMention(relativePath: string, label: string): void {
+    const current = this.composerInput
+    const needsSpace = current.length > 0 && !/\s$/.test(current)
+    this.composerInput = `${needsSpace ? `${current} ` : current}@${label} `
+    if (!this.composerAttachments.some((item) => item.path === relativePath)) {
+      this.composerAttachments = [...this.composerAttachments, { path: relativePath }]
+    }
+    this.composerFocusNonce += 1
+    this.emit()
+  }
+
   getEditingMessageId(): string | null {
     return this.editingMessageId
   }

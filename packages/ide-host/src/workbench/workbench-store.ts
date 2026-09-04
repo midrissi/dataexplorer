@@ -40,6 +40,7 @@ import {
 } from '../lib/editor-groups'
 import { collapseDeepestExplorerLevel } from '../lib/explorer-collapse'
 import { mergeExpandedPaths, projectRelativePath } from '../lib/explorer-reveal'
+import { defaultEditorTabLabel } from '../lib/friendly-editor-tab-label'
 import {
   DEFAULT_WORKBENCH_LAYOUT,
   loadWorkbenchLayout,
@@ -271,10 +272,6 @@ export interface WorkbenchActions {
 }
 
 export type WorkbenchStore = typeof useWorkbenchStore
-
-function fileName(path: string): string {
-  return path.split('/').pop() ?? path
-}
 
 const initialLayout =
   typeof window !== 'undefined' ? loadWorkbenchLayout() : DEFAULT_WORKBENCH_LAYOUT
@@ -604,7 +601,7 @@ export const useWorkbenchStore = create<WorkbenchState & WorkbenchActions>((set,
     let tabs: EditorTab[]
     let activationOrder = group.tabActivationOrder
 
-    const label = options?.label?.trim() || fileName(uri.path)
+    const label = options?.label?.trim() || defaultEditorTabLabel(uri.path)
 
     if (existingIndex >= 0) {
       tabs = group.tabs.map((tab, index) => {

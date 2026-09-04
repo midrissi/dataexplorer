@@ -18,6 +18,7 @@ import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState }
 import { useConfirmCloseDirtyTabOptional } from '../hooks/use-confirm-close-dirty-tab'
 import { useIdeTranslation } from '../i18n/provider'
 import { beginEditorDrag, peekEditorDrag, subscribeEditorDragSession } from '../lib/editor-dnd'
+import { friendlyEditorTabLabel } from '../lib/friendly-editor-tab-label'
 import { listEditorsForFile, listLanguages } from '../services/editor-registry'
 import { translateExtensionMessage } from '../services/extension-i18n'
 import { associationPatternForPath } from '../services/language-bindings'
@@ -67,7 +68,7 @@ function tabRelativePath(
   if (projectDir && path.startsWith(projectDir)) {
     return path.slice(projectDir.length).replace(/^\/+/, '')
   }
-  return tab.label
+  return friendlyEditorTabLabel(tab)
 }
 
 export function TabBar({ groupId, getDocument }: TabBarProps) {
@@ -264,7 +265,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
             path: tab.uri.path,
             sourceGroupId: resolvedGroupId,
             languageId: tab.languageId,
-            label: tab.label,
+            label: friendlyEditorTabLabel(tab),
             editorId: tab.editorId,
             isPinned: tab.isPinned,
           })
@@ -486,7 +487,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                         isDeleted && 'line-through'
                       )}
                     >
-                      {tab.label}
+                      {friendlyEditorTabLabel(tab)}
                     </span>
                   </div>
                   <button

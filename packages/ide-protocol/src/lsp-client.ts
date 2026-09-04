@@ -1,7 +1,20 @@
 import type { LspDiagnostic, LspStartOptions, Uri } from '@4d/ide-extension-api'
 import { JsonRpcTransport, type TransportAdapter } from './json-rpc'
+import {
+  type DocumentDiagnosticReport,
+  type LspProtocolDiagnostic,
+  mapProtocolDiagnostic,
+  mapPullDiagnosticReport,
+} from './lsp-diagnostics'
 import { normalizeDocumentSymbols, type OutlineSymbol } from './lsp-document-symbols'
 
+export {
+  type DocumentDiagnosticReport,
+  type LspProtocolDiagnostic,
+  mapProtocolDiagnostic,
+  mapPullDiagnosticReport,
+  mapSeverity,
+} from './lsp-diagnostics'
 export type {
   LspDocumentSymbol,
   LspRange as LspSymbolRange,
@@ -25,27 +38,26 @@ export interface LspClientOptions {
 export class LspClient {
   private readonly rpc: JsonRpcTransport
   private readonly diagnostics = new Map<string, LspDiagnostic[]>()
+  /** Open document URIs (file://) for diagnostic refresh. */
+  private readonly openUris = new Set<string>()
+  private readonly resultIds = new Map<string, string>()
   private semanticLegend: SemanticTokensLegend | null = null
   private initialized = false
+  private pullSupported = true
 
   constructor(private readonly options: LspClientOptions) {
     this.rpc = new JsonRpcTransport(options.transport)
     this.rpc.onNotification('textDocument/publishDiagnostics', (params) => {
       const payload = params as {
         uri: string
-        diagnostics: Array<{
-          message: string
-          severity?: number
-          range: LspDiagnostic['range']
-        }>
+        diagnostics: LspProtocolDiagnostic[]
       }
-      const mapped = payload.diagnostics.map((d) => ({
-        message: d.message,
-        severity: mapSeverity(d.severity),
-        range: d.range,
-      }))
-      this.diagnostics.set(payload.uri, mapped)
-      this.options.onDiagnostics?.(payload.uri, mapped)
+      const mapped = payload.diagnostics.map(mapProtocolDiagnostic)
+      this.applyDiagnostics(payload.uri, mapped)
+    })
+    this.rpc.onRequest('workspace/diagnostic/refresh', async () => {
+      await this.refreshOpenDocumentDiagnostics()
+      return null
     })
   }
 
@@ -61,11 +73,12 @@ export class LspClient {
       ],
       initializationOptions: {
         dependencies: { enable: true },
-        diagnostics: { enable: true },
+        diagnostics: { enable: true, scope: 'Workspace' },
       },
       capabilities: {
         workspace: {
           semanticTokens: { refreshSupport: true },
+          diagnostics: { refreshSupport: true },
         },
         textDocument: {
           completion: { completionItem: { snippetSupport: true } },
@@ -78,6 +91,10 @@ export class LspClient {
             hierarchicalDocumentSymbolSupport: true,
           },
           publishDiagnostics: {},
+          diagnostic: {
+            dynamicRegistration: true,
+            relatedDocumentSupport: false,
+          },
           semanticTokens: {
             dynamicRegistration: true,
             formats: ['relative'],
@@ -91,6 +108,7 @@ export class LspClient {
       },
     })) as {
       capabilities?: {
+        diagnosticProvider?: unknown
         semanticTokensProvider?: {
           legend?: SemanticTokensLegend
         }
@@ -98,6 +116,8 @@ export class LspClient {
     }
     this.semanticLegend =
       result.capabilities?.semanticTokensProvider?.legend ?? DEFAULT_4D_SEMANTIC_LEGEND
+    // Prefer pull when the server advertises it; still keep push handler either way.
+    this.pullSupported = result.capabilities?.diagnosticProvider != null
     await this.rpc.notify('initialized', {})
     this.initialized = true
   }
@@ -106,6 +126,7 @@ export class LspClient {
   async attach(): Promise<void> {
     if (this.initialized) return
     this.semanticLegend = DEFAULT_4D_SEMANTIC_LEGEND
+    this.pullSupported = true
     this.initialized = true
   }
 
@@ -121,21 +142,70 @@ export class LspClient {
   }
 
   async didOpen(uri: Uri, languageId: string, text: string, version: number): Promise<void> {
+    const fileUri = toFileUri(uri.path)
+    this.openUris.add(fileUri)
     await this.rpc.notify('textDocument/didOpen', {
       textDocument: {
-        uri: toFileUri(uri.path),
+        uri: fileUri,
         languageId,
         version,
         text,
       },
     })
+    await this.pullDocumentDiagnostics(fileUri)
   }
 
   async didChange(uri: Uri, version: number, text: string): Promise<void> {
+    const fileUri = toFileUri(uri.path)
+    this.openUris.add(fileUri)
     await this.rpc.notify('textDocument/didChange', {
-      textDocument: { uri: toFileUri(uri.path), version },
+      textDocument: { uri: fileUri, version },
       contentChanges: [{ text }],
     })
+    await this.pullDocumentDiagnostics(fileUri)
+  }
+
+  async didClose(uri: Uri): Promise<void> {
+    const fileUri = toFileUri(uri.path)
+    this.openUris.delete(fileUri)
+    this.resultIds.delete(fileUri)
+    try {
+      await this.rpc.notify('textDocument/didClose', {
+        textDocument: { uri: fileUri },
+      })
+    } catch {
+      // Session may already be gone.
+    }
+  }
+
+  /**
+   * Request pull diagnostics for one document (LSP 3.17 `textDocument/diagnostic`).
+   * No-op when the server has no diagnosticProvider (push-only).
+   */
+  async pullDocumentDiagnostics(fileUri: string): Promise<void> {
+    if (!this.initialized || !this.pullSupported) return
+    try {
+      const previousResultId = this.resultIds.get(fileUri)
+      const report = (await this.rpc.request('textDocument/diagnostic', {
+        textDocument: { uri: fileUri },
+        ...(previousResultId ? { previousResultId } : {}),
+      })) as DocumentDiagnosticReport
+
+      if (report && typeof report === 'object' && 'resultId' in report && report.resultId) {
+        this.resultIds.set(fileUri, report.resultId)
+      }
+
+      const mapped = mapPullDiagnosticReport(report)
+      if (mapped === null) return // unchanged
+      this.applyDiagnostics(fileUri, mapped)
+    } catch {
+      // Method missing / timeout — keep last known diagnostics.
+    }
+  }
+
+  async refreshOpenDocumentDiagnostics(): Promise<void> {
+    const uris = [...this.openUris]
+    await Promise.all(uris.map((uri) => this.pullDocumentDiagnostics(uri)))
   }
 
   async semanticTokensFull(uri: Uri): Promise<{ data: number[] } | null> {
@@ -252,6 +322,11 @@ export class LspClient {
     await this.rpc.request('shutdown')
     await this.rpc.notify('exit')
   }
+
+  private applyDiagnostics(uri: string, mapped: LspDiagnostic[]): void {
+    this.diagnostics.set(uri, mapped)
+    this.options.onDiagnostics?.(uri, mapped)
+  }
 }
 
 const DEFAULT_4D_SEMANTIC_LEGEND: SemanticTokensLegend = {
@@ -288,21 +363,6 @@ function toFileUri(path: string): string {
     )
     .join('/')
   return `file://${encoded.startsWith('/') ? '' : '/'}${encoded}`
-}
-
-function mapSeverity(severity?: number): LspDiagnostic['severity'] {
-  switch (severity) {
-    case 1:
-      return 'error'
-    case 2:
-      return 'warning'
-    case 3:
-      return 'info'
-    case 4:
-      return 'hint'
-    default:
-      return 'error'
-  }
 }
 
 function mapCompletionContext(context?: { triggerKind?: number; triggerCharacter?: string }) {

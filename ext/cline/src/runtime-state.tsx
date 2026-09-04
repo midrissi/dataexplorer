@@ -1,6 +1,7 @@
 import type { ExtensionContext } from '@4d/ide-extension-api'
 import { createUri } from '@4d/ide-extension-api'
 import { ConfigurationForm, configurationStore } from '@4d/ide-host'
+import { runDiagnosticsHostTool } from './host-diagnostics'
 import { EXT_ID, REVIEW_EDITOR_ID } from './manifest'
 import type { SidecarServerMessage } from './protocol'
 import type { ClineSidecarClient } from './sidecar-client'
@@ -109,10 +110,7 @@ async function runHostTool(
       return ctx.fileValidation.validateFiles(requests)
     }
     case 'diagnostics': {
-      const path = String(args.path ?? '')
-      const absolute = ctx.project.resolveRelativePath(path) ?? path
-      const uri = createUri(absolute)
-      return ctx.lsp.getDiagnostics(uri, '4d')
+      return runDiagnosticsHostTool(ctx, args)
     }
     case 'openFile': {
       const path = String(args.path ?? '')
