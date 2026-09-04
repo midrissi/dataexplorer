@@ -431,6 +431,9 @@ export function EntityDataGrid({
   // Selection class via rowClassRules (not getRowClass): AG Grid does not remove
   // classes previously applied by getRowClass when the callback later returns
   // undefined, which left pinned-right actions highlighted after reselection.
+  // The rules object MUST change with selectedEntityId — a stable callback that
+  // reads a ref is not re-run on every row, so a persisted selection (reload)
+  // plus a new click left both rows highlighted.
   const rowClassRules = useMemo(
     () => ({
       'ag-row-selected-custom': (params: RowClassParams<Entity>) => {
@@ -476,19 +479,25 @@ export function EntityDataGrid({
     const seen = new Set<IRowNode>()
     const addNode = (id: string | null | undefined) => {
       if (!id) return
-      const node = api.getRowNode(id)
+      const node = api.getRowNode(String(id))
       if (node && !seen.has(node)) {
         seen.add(node)
         rowNodesToRefresh.push(node)
       }
     }
 
-    addNode(prevSelectedEntityIdRef.current)
+    const previousId = prevSelectedEntityIdRef.current
+    addNode(previousId)
     addNode(selectedEntityId)
 
     if (api.isDestroyed?.()) return
 
-    if (entitiesChanged) {
+    // After reload the persisted id may not resolve until rowData is applied.
+    // A partial redraw then leaves the restored row highlighted forever.
+    const previousNodeMissing =
+      previousId != null && previousId !== selectedEntityId && !api.getRowNode(String(previousId))
+
+    if (entitiesChanged || previousNodeMissing) {
       // Full redraw clears sticky pinned-right styles after rowData replacement.
       api.redrawRows()
     } else if (rowNodesToRefresh.length > 0) {
@@ -562,7 +571,6 @@ export function EntityDataGrid({
           animateRows={false}
           enableCellTextSelection={true}
           stopEditingWhenCellsLoseFocus={true}
-          suppressColumnVirtualisation={true}
           suppressCellFocus={true}
           defaultColDef={{
             resizable: true,

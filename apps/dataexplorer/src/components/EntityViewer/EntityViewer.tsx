@@ -91,7 +91,10 @@ export function EntityViewer(props: EntityViewerProps) {
   const editorLabels = useEditorLabels()
   const codeEditorPrefs = useCodeEditorPrefs()
   const updateCodeEditorPrefs = useUpdateCodeEditorPrefs()
-  const { updateEntity, deleteEntity, selectEntity, fetchEntities } = useDataExplorerStore()
+  const updateEntity = useDataExplorerStore((s) => s.updateEntity)
+  const deleteEntity = useDataExplorerStore((s) => s.deleteEntity)
+  const selectEntity = useDataExplorerStore((s) => s.selectEntity)
+  const fetchEntities = useDataExplorerStore((s) => s.fetchEntities)
   const isStandalone = props.entity !== undefined
   const tabId = props.tabId ?? ''
   const sourceEntity = props.entity ?? null
@@ -216,15 +219,20 @@ export function EntityViewer(props: EntityViewerProps) {
   const [editedEntity, setEditedEntity] = useState('')
   const [formData, setFormData] = useState<Record<string, unknown>>({})
 
-  // Update editor content when selected entity changes
+  // Keep the form in sync on selection. Pretty-print JSON only when that tab
+  // is open — CUST_ORDER-sized entities make stringify noticeable on every click.
   useEffect(() => {
     if (selectedEntity) {
-      setEditedEntity(JSON.stringify(selectedEntity, null, 2))
       setFormData(selectedEntity)
       setIsEditing(false)
-      setExpandAll(undefined) // Reset expand state for new entity
+      setExpandAll(undefined)
     }
   }, [selectedEntity])
+
+  useEffect(() => {
+    if (activeTab !== 'json' || !selectedEntity) return
+    setEditedEntity(JSON.stringify(selectedEntity, null, 2))
+  }, [activeTab, selectedEntity])
 
   const [isSaving, setIsSaving] = useState(false)
   const [saveSuccessAt, setSaveSuccessAt] = useState<number | null>(null)

@@ -102,7 +102,9 @@ export function QueryBuilder() {
   const { t, language } = useTranslation()
   const locale = getIntlLocale(language)
   const mobile = isMobileShell()
-  const { selectedDataclass, fetchEntities, entitiesLoading } = useDataExplorerStore()
+  const selectedDataclass = useDataExplorerStore((s) => s.selectedDataclass)
+  const fetchEntities = useDataExplorerStore((s) => s.fetchEntities)
+  const entitiesLoading = useDataExplorerStore((s) => s.entitiesLoading)
   const defaultQueryRunMode = useDefaultQueryRunMode()
   const pageSize = usePageSize()
   const defaultCreateEntitySet = defaultQueryRunMode === 'runAsSelection'

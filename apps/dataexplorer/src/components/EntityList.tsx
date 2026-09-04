@@ -80,17 +80,15 @@ type ViewMode = 'cards' | 'table'
 const EMPTY_ENTITIES: Entity[] = []
 
 export function EntityList({ tabId }: { tabId: string }) {
-  const {
-    dataclasses,
-    selectEntity,
-    fetchEntities,
-    deleteEntity,
-    deleteManyEntities,
-    createEntity,
-    updateEntity,
-    refreshApp,
-    fetchDataclassCount,
-  } = useDataExplorerStore()
+  const dataclasses = useDataExplorerStore((s) => s.dataclasses)
+  const selectEntity = useDataExplorerStore((s) => s.selectEntity)
+  const fetchEntities = useDataExplorerStore((s) => s.fetchEntities)
+  const deleteEntity = useDataExplorerStore((s) => s.deleteEntity)
+  const deleteManyEntities = useDataExplorerStore((s) => s.deleteManyEntities)
+  const createEntity = useDataExplorerStore((s) => s.createEntity)
+  const updateEntity = useDataExplorerStore((s) => s.updateEntity)
+  const refreshApp = useDataExplorerStore((s) => s.refreshApp)
+  const fetchDataclassCount = useDataExplorerStore((s) => s.fetchDataclassCount)
 
   // This list renders a specific tab (kept mounted across tab switches), so it
   // reads its own tab and cached entity slice rather than the active-tab mirror.
@@ -99,12 +97,17 @@ export function EntityList({ tabId }: { tabId: string }) {
     return tab && isDataclassTab(tab) ? tab : null
   })
   const selectedDataclass = activeTab?.dataclassName ?? null
-  const view = useDataExplorerStore((s) => s.tabData[tabId])
-  const entities = view?.entities ?? EMPTY_ENTITIES
+  const entities = useDataExplorerStore((s) => s.tabData[tabId]?.entities) ?? EMPTY_ENTITIES
   // No cached slice yet means the tab is still doing its initial fetch.
-  const entitiesLoading = view ? view.entitiesLoading : true
-  const entitiesError = view?.entitiesError ?? null
-  const pagination = view?.pagination ?? null
+  const entitiesLoading = useDataExplorerStore((s) =>
+    s.tabData[tabId] ? s.tabData[tabId].entitiesLoading : true
+  )
+  const entitiesError = useDataExplorerStore((s) => s.tabData[tabId]?.entitiesError ?? null)
+  const pagination = useDataExplorerStore((s) => s.tabData[tabId]?.pagination ?? null)
+  const storeSelectedEntityId = useDataExplorerStore(
+    (s) => s.tabData[tabId]?.selectedEntityId ?? null
+  )
+  const queryExplain = useDataExplorerStore((s) => s.tabData[tabId]?.queryExplain ?? null)
 
   // Get total count for the current dataclass
   const dataclassTotalCount = useMemo(() => {
@@ -351,7 +354,7 @@ export function EntityList({ tabId }: { tabId: string }) {
       prevSelectedEntityIdRef.current = selectedEntityId
       setFocusedEntityIndex(indexOnPage)
       const matched = entities[indexOnPage]
-      if (matched && view?.selectedEntityId !== selectedEntityId) {
+      if (matched && storeSelectedEntityId !== selectedEntityId) {
         selectEntity(matched)
       }
       return
@@ -405,7 +408,7 @@ export function EntityList({ tabId }: { tabId: string }) {
     setFocusedEntityIndex,
     selectEntity,
     fetchEntities,
-    view?.selectedEntityId,
+    storeSelectedEntityId,
   ])
 
   const [showCreateDialog, setShowCreateDialog] = useState(false)
@@ -1146,7 +1149,7 @@ export function EntityList({ tabId }: { tabId: string }) {
             onDoubleClick={handleQueryPanelReset}
           />
         ) : null}
-        {view?.queryExplain ? <QueryExplainPanel payload={view.queryExplain} /> : null}
+        {queryExplain ? <QueryExplainPanel payload={queryExplain} /> : null}
 
         {/* Content Area */}
         {entitiesLoading && entities.length === 0 ? (

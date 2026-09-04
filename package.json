@@ -18,9 +18,9 @@
     "check:fix": "biome check --write --unsafe . && bun run lint:canonical:fix",
     "typecheck": "bun --filter '*' typecheck",
     "build": "bun --filter '*' build",
-    "test": "bun --filter '!@4d/e2e' test",
+    "test": "bun --filter '!@4d/e2e' test && bun test scripts/pack-ide-extensions.test.ts",
     "test:unit": "bun --filter '!@4d/e2e' test",
-    "test:coverage": "bun --filter '!@4d/e2e' test:coverage",
+    "test:coverage": "bun --filter '!@4d/e2e' test:coverage && bun test scripts/pack-ide-extensions.test.ts",
     "coverage:report": "bun run test:coverage && cp apps/dataexplorer/coverage/lcov.info apps/dataexplorer/coverage/lcov-main.info && cd apps/dataexplorer && bun test --preload ./src/test-setup.ts src/lib/api.test.ts --coverage --coverage-reporter=lcov && cd ../.. && bun scripts/merge-dataexplorer-coverage.ts && bun scripts/coverage-report.ts",
     "coverage:html": "bun scripts/merge-all-lcov.ts && bun scripts/generate-coverage-html.ts",
     "docs:coverage": "bun scripts/generate-coverage-html.ts --docs",
@@ -44,7 +44,9 @@
     "release:minor": "bun scripts/release.ts minor",
     "release:major": "bun scripts/release.ts major",
     "branding": "bun scripts/update-branding.ts branding/icon-source.svg",
-    "pack:4de": "bun run --filter @4d/ide-daylane pack"
+    "pack:4de": "bun run --filter @4d/ide-daylane pack",
+    "pack:ide-web": "bash scripts/pack-ide-web-zip.sh",
+    "pack:ide-extensions": "bun scripts/pack-ide-extensions.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.3",

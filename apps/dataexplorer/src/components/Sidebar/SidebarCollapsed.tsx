@@ -40,8 +40,9 @@ export function SidebarCollapsed({
   handleHighlightInGraph,
   isDataclassOpen,
 }: SidebarCollapsedProps) {
-  const { dataclasses, dataclassesLoading } = useDataExplorerStore()
-  const { openHomeTab } = useTabsStore()
+  const dataclasses = useDataExplorerStore((s) => s.dataclasses)
+  const dataclassesLoading = useDataExplorerStore((s) => s.dataclassesLoading)
+  const openHomeTab = useTabsStore((s) => s.openHomeTab)
   const activeDataclassName = useActiveDataclassName()
   const isHomeActive = useIsHomeTabActive()
   const shortcuts = useShortcuts()
