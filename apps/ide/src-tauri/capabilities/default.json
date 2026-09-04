@@ -10,6 +10,8 @@
     "core:window:allow-close",
     "core:webview:allow-set-webview-zoom",
     "window-state:default",
+    "updater:default",
+    "process:default",
     "dialog:default",
     "fs:default",
     "opener:default",
@@ -17,6 +19,7 @@
       "identifier": "opener:allow-open-url",
       "allow": [{ "url": "https://*" }, { "url": "http://*" }, { "url": "mailto:*" }]
     },
+    "allow-check-ide-update-for-tag",
     "allow-pick-project-file",
     "allow-pick-directory",
     "allow-pick-tool4d",

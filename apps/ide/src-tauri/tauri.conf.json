@@ -39,6 +39,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "createUpdaterArtifacts": true,
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -62,6 +63,14 @@
     ],
     "macOS": {
       "signingIdentity": "-"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "endpoints": [
+        "https://github.com/midrissi/4d-dataexplorer/releases/download/ide-latest/latest.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhFQkY3NUVDQjA3NkQ3NTIKUldSUzEzYXc3SFcvanNDWVhUYVExTDZBeTY3NHlwaytQdEdxN0srN1JLeHdmOXRmNXRmNXZ4NnNRY3QK"
     }
   }
 }
