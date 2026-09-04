@@ -6,7 +6,7 @@
 
 ### Aperçu
 
-La version `1.5.x` ajoute les **Flux** (canevas visuel pour des pipelines de données/requêtes avec exécution/debug, modèles, bibliothèque, import/export et IA Flows) ; **zip** sur Générer / **Répéter chacun** pour des seeds parent–enfant rapides ; logos et portraits SVG locaux ; une IA Flows qui **construit et optimise** les graphes ; ajoute les **actions et tâches IA** (Générer des données / Interroger la dataclass avec historique en pied de page) ; ajoute le **plan et chemin de requête**, **Copier au format**, **Copier la session** sur desktop, le **zoom d'image**, l'hébergement **Docker**, le **playground de templates** d'environnement et des évolutions des formulaires d'entité (champs booléens, champ d'upload, vider avant insertion) ; et peaufine les limites/aperçu d'anonymisation, les compteurs/rechargement du catalogue, le statut en ligne, la gestion des clés de relation, le clavier mobile, les filtres de journal console, les journaux de flux verbeux (y compris tout réduire) et l'ouverture des liens desktop.
+La version `1.5.x` ajoute les **Flux** (canevas visuel pour des pipelines de données/requêtes avec exécution/debug, modèles, bibliothèque, import/export et IA Flows) ; **zip** sur Générer / **Répéter chacun** pour des seeds parent–enfant rapides ; logos et portraits SVG locaux ; une IA Flows qui **construit et optimise** les graphes ; ajoute les **actions et tâches IA** (Générer des données / Interroger la dataclass avec historique en pied de page) ; ajoute **Relations** (canevas orbit pour les liens N:1, centrer, délier, historique et duplication avec sélection) ; ajoute le **plan et chemin de requête**, **Copier au format**, **Copier la session** sur desktop, le **zoom d'image**, l'hébergement **Docker**, le **playground de templates** d'environnement et des évolutions des formulaires d'entité (champs booléens, champ d'upload, vider avant insertion) ; et peaufine les limites/aperçu d'anonymisation, les compteurs/rechargement du catalogue, le statut en ligne, la gestion des clés de relation, le clavier mobile, les filtres de journal console, les journaux de flux verbeux (y compris tout réduire), les toasts compacts et l'ouverture des liens desktop.
 
 ### Fonctionnalités
 
@@ -60,6 +60,15 @@ La version `1.5.x` ajoute les **Flux** (canevas visuel pour des pipelines de don
 - **Concurrence d'upload média** — Matérialisation média parallèle et mise en cache pour la création multi-entités, l'anonymisation et les flux.
 - **Traiter la clé de relation 0 comme vide** — Option Réglages pour que les relations différées de clé `0` s'affichent vides au lieu d'être chargées.
 
+#### Relations
+
+- **Canevas Relations** — Explorez les liens many-to-one d’un enregistrement sur un graphe en orbite (centre + anneau). Ouvrez depuis la palette de commandes (**Relations**), le menu **⋯** des cartes ou du tableau, la vue entité, ou les cellules d’entité du terminal.
+- **Sélection vs Centrer** — Cliquez un enregistrement lié pour l’inspecter dans le panneau de détails sans recentrer ; **Centrer** développe son voisinage N:1 et recentre le canevas.
+- **Rayons et délier** — Cliquez un rayon de relation pour les détails du lien ; **Délier** efface la clé étrangère (avec confirmation) sans supprimer l’enregistrement lié.
+- **Historique et zoom** — Historique de sélection avant/arrière ; zoom avant, arrière et ajuster (barre d’outils, molette, ou ⌘/Ctrl +/− / 0 lorsque le canevas a le focus).
+- **Dupliquer** — Confirmation avant de dupliquer un enregistrement sur le canevas ; le toast de succès propose **Sélectionner** pour centrer le nouvel enregistrement.
+- **Actions de ligne** — Les actions de liste et de carte d’entité passent par un menu **⋯** unique (Relations, copier JSON, dupliquer, supprimer).
+
 #### Outils de sélection et UX médias
 
 - **Limite et aperçu d'anonymisation** — Plafonnez le nombre d'entités à anonymiser ; voyez limite vs ensemble d'entités vs totaux dataclass ; aperçu plus riche avant l'exécution.
@@ -74,6 +83,7 @@ La version `1.5.x` ajoute les **Flux** (canevas visuel pour des pipelines de don
 - **Rétention des journaux** — Limite des logs de flux et limite de la console : `0` conserve toutes les entrées jusqu’à ce que vous vidiez le journal.
 - **Supprimer une entrée console** — Supprimez des lignes individuelles du journal console ou réseau.
 - **Réinitialiser la sélection** — Lancer une nouvelle requête efface la multi-sélection précédente pour que les résultats restent synchronisés.
+- **Toasts compacts** — Les notifications de succès et d’erreur sont plus denses, avec des actions en ligne à côté du titre si besoin.
 
 ### Documentation
 

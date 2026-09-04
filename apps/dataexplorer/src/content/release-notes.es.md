@@ -6,7 +6,7 @@
 
 ### Resumen
 
-La versión `1.5.x` añade **Flujos** (lienzo visual para pipelines de datos/peticiones con ejecución/depuración, plantillas, biblioteca, importación/exportación e IA de Flows); **zip** en Generar / **Repetir cada** para semillas padre–hijo rápidas; logos y retratos SVG locales; IA de Flows que **construye y optimiza** grafos; añade **acciones y tareas de IA** (Generar datos / Consultar dataclass con historial en el pie); añade **plan y ruta de consulta**, **Copiar como**, **Copiar sesión** en escritorio, **zoom de imagen**, alojamiento **Docker**, el **playground de plantillas** de entorno y mejoras de formularios de entidad (campos booleanos, campo de carga, vaciar antes de insertar); y pule los límites/vista previa de anonimización, los recuentos/recarga del catálogo, el estado en línea, el manejo de claves de relación, el teclado móvil, los filtros de registro de consola, los registros de flujo detallados (incluido contraer todo) y la apertura de enlaces en escritorio.
+La versión `1.5.x` añade **Flujos** (lienzo visual para pipelines de datos/peticiones con ejecución/depuración, plantillas, biblioteca, importación/exportación e IA de Flows); **zip** en Generar / **Repetir cada** para semillas padre–hijo rápidas; logos y retratos SVG locales; IA de Flows que **construye y optimiza** grafos; añade **acciones y tareas de IA** (Generar datos / Consultar dataclass con historial en el pie); añade **Relaciones** (lienzo orbital para enlaces N:1, centrar, desvincular, historial y duplicar con selección); añade **plan y ruta de consulta**, **Copiar como**, **Copiar sesión** en escritorio, **zoom de imagen**, alojamiento **Docker**, el **playground de plantillas** de entorno y mejoras de formularios de entidad (campos booleanos, campo de carga, vaciar antes de insertar); y pule los límites/vista previa de anonimización, los recuentos/recarga del catálogo, el estado en línea, el manejo de claves de relación, el teclado móvil, los filtros de registro de consola, los registros de flujo detallados (incluido contraer todo), los toasts compactos y la apertura de enlaces en escritorio.
 
 ### Funciones
 
@@ -60,6 +60,15 @@ La versión `1.5.x` añade **Flujos** (lienzo visual para pipelines de datos/pet
 - **Concurrencia de carga de medios** — Materialización de medios en paralelo y con caché para creación multi-entidad, anonimización y flujos.
 - **Tratar la clave de relación 0 como vacía** — Opción de Ajustes para que las relaciones diferidas con clave `0` se muestren vacías en lugar de cargarse.
 
+#### Relaciones
+
+- **Lienzo Relaciones** — Explore los enlaces many-to-one de un registro en un grafo orbital (centro + anillo). Ábralo desde la paleta de comandos (**Relaciones**), el menú **⋯** de tarjetas o tabla, el visor de entidad o las celdas de entidad del terminal.
+- **Seleccionar vs Centrar** — Haga clic en un registro vinculado para inspeccionarlo en el panel de detalles sin recentrar; **Centrar** expande su vecindario N:1 y recentra el lienzo.
+- **Radios y desvincular** — Haga clic en un radio de relación para ver los detalles del enlace; **Desvincular** borra la clave foránea (con confirmación) sin eliminar el registro relacionado.
+- **Historial y zoom** — Historial de selección atrás/adelante; acercar, alejar y ajustar (barra de herramientas, rueda del ratón o ⌘/Ctrl +/− / 0 con el lienzo enfocado).
+- **Duplicar** — Confirmación antes de duplicar un registro en el lienzo; el toast de éxito ofrece **Seleccionar** para centrar el nuevo registro.
+- **Acciones de fila** — Las acciones de lista y tarjeta de entidad pasan por un único menú **⋯** (Relaciones, copiar JSON, duplicar, eliminar).
+
 #### Herramientas de selección y UX de medios
 
 - **Límite y vista previa de anonimización** — Limite cuántas entidades anonimizar; vea límite vs conjunto de entidades vs totales de dataclass; vista previa más rica antes de ejecutar.
@@ -74,6 +83,7 @@ La versión `1.5.x` añade **Flujos** (lienzo visual para pipelines de datos/pet
 - **Retención de registros** — Límite de registros de flujos y límite de la consola: `0` conserva todas las entradas hasta que vacíe el registro.
 - **Quitar entrada de consola** — Elimine líneas individuales del registro de consola o de red.
 - **Restablecer selección** — Ejecutar una nueva consulta borra la selección múltiple anterior para que los resultados sigan sincronizados.
+- **Toasts compactos** — Los toasts de éxito y error son más densos, con acciones en línea junto al título cuando hace falta.
 
 ### Documentación
 
