@@ -6,7 +6,7 @@
 
 ### Overview
 
-Version `1.5.x` adds **Flows** (visual canvas for data/request pipelines with run/debug, templates, library, import/export, and Flows AI); **Generate zip** / **Repeat each** for fast parent–child seeds; local SVG logos and portraits; Flows AI that **builds and optimizes** graphs; adds **AI actions & tasks** (dataclass Generate data / Ask dataclass with footer history); adds **query plan & path**, **Copy as**, desktop **Copy session**, **image zoom**, **Docker** hosting, environment **template playground**, and entity-form upgrades (boolean fields, upload field, empty-before-insert); and polishes anonymize limits/preview, catalog counts/reload, online status, relation-key handling, mobile keyboard, console log filters, verbose flow logs (including collapse all), and desktop link handling.
+Version `1.5.x` adds **Flows** (visual canvas for data/request pipelines with run/debug, templates, library, import/export, and Flows AI); **Generate zip** / **Repeat each** for fast parent–child seeds; local SVG logos and portraits; Flows AI that **builds and optimizes** graphs; adds **AI actions & tasks** (dataclass Generate data / Ask dataclass with footer history); adds **Relations** (orbit canvas for many-to-one links, make center, unlink, history, and duplicate-with-select); adds **query plan & path**, **Copy as**, desktop **Copy session**, **image zoom**, **Docker** hosting, environment **template playground**, and entity-form upgrades (boolean fields, upload field, empty-before-insert); and polishes anonymize limits/preview, catalog counts/reload, online status, relation-key handling, mobile keyboard, console log filters, verbose flow logs (including collapse all), compact toasts, and desktop link handling.
 
 ### Features
 
@@ -60,6 +60,15 @@ Version `1.5.x` adds **Flows** (visual canvas for data/request pipelines with ru
 - **Media upload concurrency** — Parallel, cached media materialization for multi-entity create, anonymize, and flows.
 - **Treat relation key 0 as empty** — Settings option so deferred relations with key `0` show as empty instead of loading.
 
+#### Relations
+
+- **Relations canvas** — Explore a record’s many-to-one links on an orbit graph (center + ring). Open from the command palette (**Relations**), entity cards or table **⋯** menu, entity viewer, or terminal entity cells.
+- **Select vs Make center** — Click a linked record to inspect it in the details panel without recentering; **Make center** expands that record’s N:1 neighborhood and recenters the canvas.
+- **Spokes & unlink** — Click a relation spoke for edge details; **Unlink** clears the foreign key (with confirmation) without deleting the related record.
+- **History & zoom** — Back/forward selection history; zoom in, out, and fit (toolbar, mouse wheel, or ⌘/Ctrl +/− / 0 when the canvas is focused).
+- **Duplicate** — Confirm before duplicating a record onto the canvas; a success toast offers **Select** to focus the new record as the orbit center.
+- **Row actions** — Entity list and card actions use a single **⋯** overflow menu (Relations, copy JSON, duplicate, delete).
+
 #### Selection tools & media UX
 
 - **Anonymize limit & preview** — Cap how many entities to anonymize; see limit vs entity-set vs dataclass totals; richer preview before run.
@@ -74,6 +83,7 @@ Version `1.5.x` adds **Flows** (visual canvas for data/request pipelines with ru
 - **Log retention** — Flow logs limit and Console limit: `0` keeps every entry until you clear the log.
 - **Console remove entry** — Delete individual console or network log lines.
 - **Reset selection** — Running a new query clears the previous multi-selection so results stay in sync.
+- **Compact toasts** — Success and error toasts are denser, with inline actions beside the title when needed.
 
 ### Docs
 
