@@ -1,7 +1,7 @@
 {
   "name": "@4d/ide-extension-pack",
   "private": true,
-  "version": "1.5.2",
+  "version": "1.5.3",
   "type": "module",
   "bin": {
     "4dext": "./src/cli.ts"

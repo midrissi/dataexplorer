@@ -1,7 +1,7 @@
 /** IDE desktop release catalog helpers (GitHub Releases). */
 
 export type IdeReleaseRef = {
-  /** GitHub release tag, e.g. `ide-v1.5.2-c81b33c`. */
+  /** GitHub release tag, e.g. `ide-v1.5.3-c81b33c`. */
   tag: string
   /** Version without the `ide-v` / `v` prefix, matching Tauri / latest.json. */
   version: string
