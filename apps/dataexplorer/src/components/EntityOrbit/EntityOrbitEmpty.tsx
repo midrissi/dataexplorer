@@ -1,5 +1,5 @@
 import { Button } from '@4d/ui'
-import { Orbit } from 'lucide-react'
+import { GitBranch } from 'lucide-react'
 import { EmptyPanel } from '~/components/EmptyPanel'
 import { useTranslation } from '~/i18n'
 
@@ -12,7 +12,7 @@ export function EntityOrbitEmpty({ canUseSelection, onUseSelection }: EntityOrbi
   const { t } = useTranslation()
   return (
     <EmptyPanel
-      icon={Orbit}
+      icon={GitBranch}
       badgeTone="primary"
       title={t('entityOrbit.emptyTitle')}
       description={t('entityOrbit.emptyDescription')}

@@ -35,11 +35,13 @@ export type EntityDataGridProps = {
   onCopyJson?: (entity: Entity) => void
   onDuplicate?: (entity: Entity) => void
   onDelete?: (entity: Entity) => void
+  /** Open the Relations graph for this row (optional actions-column control). */
+  onOpenRelations?: (entity: Entity) => void
   duplicateShortcut?: string
   deleteShortcut?: string
   onUpdate?: (id: string, data: Record<string, unknown>) => Promise<void>
   /**
-   * Whether to render the actions column (copy/duplicate/delete). Defaults to
+   * Whether to render the actions column (copy/duplicate/delete/relations). Defaults to
    * true when any action callback is provided. Set false to embed the grid as a
    * plain read-only table (e.g. related entity sets in the entity viewer).
    */

@@ -9,17 +9,17 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tool
 
 const toastVariants = cva(
   [
-    'group/toast pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-md border shadow-xs',
-    'border-border/70 bg-popover text-popover-foreground',
-    'fade-in-0 slide-in-from-bottom-3 zoom-in-95 animate-in duration-fast',
+    'group/toast pointer-events-auto relative w-full max-w-xs overflow-hidden',
+    'rounded-md border shadow-sm backdrop-blur-md',
+    'fade-in-0 slide-in-from-bottom-2 zoom-in-95 animate-in duration-fast',
   ].join(' '),
   {
     variants: {
       variant: {
-        default: 'border-border/70',
-        destructive: 'border-destructive/35',
-        success: 'border-success/35',
-        warning: 'border-warning/35',
+        default: 'border-border/60 bg-popover/95 text-popover-foreground',
+        destructive: 'border-destructive/30 bg-popover/95 text-popover-foreground',
+        success: 'border-success/30 bg-popover/95 text-popover-foreground',
+        warning: 'border-warning/30 bg-popover/95 text-popover-foreground',
       },
     },
     defaultVariants: {
@@ -28,7 +28,7 @@ const toastVariants = cva(
   }
 )
 
-const toastAccentVariants = cva('absolute top-1 bottom-1 left-0 w-0.5 rounded-full', {
+const toastAccentVariants = cva('absolute inset-y-0 left-0 w-0.5', {
   variants: {
     variant: {
       default: 'bg-muted-foreground/35',
@@ -42,29 +42,26 @@ const toastAccentVariants = cva('absolute top-1 bottom-1 left-0 w-0.5 rounded-fu
   },
 })
 
-const toastIconWellVariants = cva(
-  'inline-flex size-4 shrink-0 items-center justify-center rounded border [&_svg]:size-2.5',
-  {
-    variants: {
-      variant: {
-        default: 'border-border/70 bg-background text-muted-foreground',
-        destructive: 'border-destructive/30 bg-destructive/10 text-destructive',
-        success: 'border-success/30 bg-success/10 text-success',
-        warning: 'border-warning/30 bg-warning/10 text-warning',
-      },
+const toastWashVariants = cva('pointer-events-none absolute inset-0', {
+  variants: {
+    variant: {
+      default: 'bg-transparent',
+      destructive: 'bg-destructive/[0.06]',
+      success: 'bg-success/[0.06]',
+      warning: 'bg-warning/[0.06]',
     },
-    defaultVariants: {
-      variant: 'default',
-    },
-  }
-)
+  },
+  defaultVariants: {
+    variant: 'default',
+  },
+})
 
-const toastTitleVariants = cva(
-  'wrap-break-word min-w-0 flex-1 whitespace-normal font-medium text-[11px] leading-4',
+const toastIconWellVariants = cva(
+  'inline-flex size-4 shrink-0 items-center justify-center [&_svg]:size-3.5',
   {
     variants: {
       variant: {
-        default: 'text-foreground',
+        default: 'text-muted-foreground',
         destructive: 'text-destructive',
         success: 'text-success',
         warning: 'text-warning',
@@ -76,17 +73,19 @@ const toastTitleVariants = cva(
   }
 )
 
-const toastDescriptionVariants = cva(
-  'wrap-break-word text-[10px] text-muted-foreground leading-snug'
+const toastTitleVariants = cva(
+  'wrap-break-word min-w-0 font-medium text-foreground text-xs leading-4 tracking-tight'
 )
+
+const toastDescriptionVariants = cva('wrap-break-word text-[11px] text-muted-foreground leading-4')
 
 const toastProgressVariants = cva('h-full origin-left', {
   variants: {
     variant: {
       default: 'bg-foreground/25',
-      destructive: 'bg-destructive/70',
-      success: 'bg-success/70',
-      warning: 'bg-warning/70',
+      destructive: 'bg-destructive/80',
+      success: 'bg-success/80',
+      warning: 'bg-warning/80',
     },
   },
   defaultVariants: {
@@ -124,9 +123,23 @@ export type ToastProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> &
     onResume?: () => void
   }
 
-function ToastActionControl({ action, variant }: { action: ToastAction; variant: ToastVariant }) {
+function ToastActionControl({
+  action,
+  variant,
+  onAfterClick,
+}: {
+  action: ToastAction
+  variant: ToastVariant
+  onAfterClick?: () => void
+}) {
   const labelText = typeof action.label === 'string' ? action.label : undefined
   const destructive = variant === 'destructive'
+  const success = variant === 'success'
+
+  const handleClick = () => {
+    action.onClick()
+    onAfterClick?.()
+  }
 
   if (action.icon) {
     return (
@@ -138,14 +151,16 @@ function ToastActionControl({ action, variant }: { action: ToastAction; variant:
               variant="ghost"
               size="iconXs"
               className={cn(
-                'shrink-0',
+                'size-6 shrink-0',
                 destructive
                   ? 'text-destructive hover:bg-destructive/10 hover:text-destructive'
-                  : 'text-muted-foreground hover:text-foreground'
+                  : success
+                    ? 'text-success hover:bg-success/10 hover:text-success'
+                    : 'text-muted-foreground hover:text-foreground'
               )}
               aria-label={labelText}
               title={labelText}
-              onClick={action.onClick}
+              onClick={handleClick}
             >
               {action.icon}
             </Button>
@@ -160,15 +175,18 @@ function ToastActionControl({ action, variant }: { action: ToastAction; variant:
     <Button
       type="button"
       size="xs"
-      variant={destructive ? 'outline' : 'ghost'}
+      variant="outline"
       className={cn(
-        'h-5 max-w-[10rem] shrink-0 truncate px-1.5 text-[10px]',
-        destructive
-          ? 'border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive'
-          : 'text-muted-foreground hover:text-foreground'
+        'h-6 max-w-[9rem] shrink-0 truncate px-2 text-[11px]',
+        destructive &&
+          'border-destructive/35 text-destructive hover:bg-destructive/10 hover:text-destructive',
+        success && 'border-success/35 text-success hover:bg-success/10 hover:text-success',
+        !destructive &&
+          !success &&
+          'border-border/70 text-foreground hover:bg-accent hover:text-accent-foreground'
       )}
       title={labelText}
-      onClick={action.onClick}
+      onClick={handleClick}
     >
       {action.label}
     </Button>
@@ -199,7 +217,7 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
     const resolvedVariant = variant ?? 'default'
     const showIcon = icon !== false
     const resolvedIcon = icon === false ? null : (icon ?? DEFAULT_ICONS[resolvedVariant])
-    const hasBody = Boolean(description || children)
+    const hasCopy = Boolean(description || children)
     const showProgress = typeof duration === 'number' && duration > 0
 
     return (
@@ -218,54 +236,48 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
           onResume?.()
         }}
       >
+        <span aria-hidden className={cn(toastWashVariants({ variant: resolvedVariant }))} />
         <span aria-hidden className={cn(toastAccentVariants({ variant: resolvedVariant }))} />
 
-        <div
-          className={cn(
-            'flex items-center gap-2 bg-muted/40 py-1 pr-0.5 pl-2.5',
-            hasBody && 'border-border/60 border-b'
-          )}
-        >
+        <div className="relative flex items-center gap-2 py-1.5 pr-1.5 pl-2.5">
           {showIcon ? (
             <div className={cn(toastIconWellVariants({ variant: resolvedVariant }))}>
               {resolvedIcon}
             </div>
           ) : null}
-          {title ? (
-            <p className={cn(toastTitleVariants({ variant: resolvedVariant }))}>{title}</p>
-          ) : (
-            <span className="min-w-0 flex-1" />
-          )}
-          {(action || onClose) && (
-            <div className="flex shrink-0 items-center gap-px rounded-sm bg-background/80 p-px ring-1 ring-border/50">
-              {action ? <ToastActionControl action={action} variant={resolvedVariant} /> : null}
-              {onClose ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="iconXs"
-                  className="shrink-0 text-muted-foreground hover:text-foreground"
-                  aria-label={closeLabel}
-                  onClick={onClose}
-                >
-                  <X aria-hidden />
-                </Button>
-              ) : null}
-            </div>
-          )}
+
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            {title ? <p className={cn(toastTitleVariants())}>{title}</p> : null}
+            {hasCopy ? (
+              <div className="flex flex-col gap-0.5">
+                {description ? (
+                  <p className={cn(toastDescriptionVariants())}>{description}</p>
+                ) : null}
+                {children}
+              </div>
+            ) : null}
+          </div>
+
+          {action ? (
+            <ToastActionControl action={action} variant={resolvedVariant} onAfterClick={onClose} />
+          ) : null}
+
+          {onClose ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="iconXs"
+              className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
+              aria-label={closeLabel}
+              onClick={onClose}
+            >
+              <X aria-hidden />
+            </Button>
+          ) : null}
         </div>
 
-        {hasBody ? (
-          <div className="flex flex-wrap items-center gap-1.5 bg-popover px-2 py-1.5">
-            {description ? (
-              <p className={cn(toastDescriptionVariants(), 'w-full')}>{description}</p>
-            ) : null}
-            {children}
-          </div>
-        ) : null}
-
         {showProgress ? (
-          <div className="h-0.5 bg-border/40">
+          <div className="absolute inset-x-0 bottom-0 h-px bg-border/40">
             <div
               className={cn(
                 toastProgressVariants({ variant: resolvedVariant }),

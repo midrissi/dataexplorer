@@ -2,7 +2,7 @@ import { BasePage } from './base.page'
 import { CommandPalettePage } from './command-palette.page'
 
 export class EntityOrbitPage extends BasePage {
-  readonly tab = this.page.getByRole('tab', { name: /entity orbit/i })
+  readonly tab = this.page.getByRole('tab', { name: /relations/i })
 
   readonly empty = this.page.getByTestId('entity-orbit-empty')
 
@@ -10,11 +10,17 @@ export class EntityOrbitPage extends BasePage {
 
   readonly panel = this.page.getByTestId('entity-orbit')
 
-  readonly showInOrbit = this.page.getByRole('button', { name: /show in orbit/i })
+  readonly detailsPanel = this.page.getByTestId('relations-details-panel')
 
-  readonly manyToOneFilter = this.page.getByRole('button', { name: /many to one/i })
+  readonly canvas = this.page.getByTestId('relations-graph-canvas')
 
-  readonly oneToManyFilter = this.page.getByRole('button', { name: /one to many/i })
+  readonly toolbar = this.page.getByTestId('relations-graph-toolbar')
+
+  orbitNode(nodeId: string) {
+    return this.page.getByTestId(`relations-orbit-node-${nodeId}`)
+  }
+
+  readonly showInOrbit = this.page.getByRole('button', { name: /show relations/i })
 
   readonly noRelationsTitle = this.page.getByText('No related records', { exact: true })
 

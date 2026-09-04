@@ -209,6 +209,7 @@ export function FormView({
           uri={deferredRel.uri}
           kind={relKind}
           relatedDataclass={typeof attr.type === 'string' ? attr.type : undefined}
+          relatedEntityKey={deferredRel.key}
           displayMode="form"
         />
       )

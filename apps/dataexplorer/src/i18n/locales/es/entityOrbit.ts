@@ -1,10 +1,10 @@
-/** Spanish labels: record relationship orbit. */
+/** Spanish labels: Relations graph (many-to-one). */
 
 export const entityOrbit = {
   entityOrbit: {
     emptyTitle: 'Seleccione un registro',
     emptyDescription:
-      'Abra una dataclass, elija un registro y abra Órbita de entidad para ver todo lo que cuelga de él.',
+      'Abra una dataclass, elija un registro y abra Relaciones para explorar sus vínculos muchos-a-uno.',
     useSelected: 'Usar el registro seleccionado',
     loading: 'Cargando relaciones…',
     loadError: 'No se pudieron cargar las relaciones',
@@ -15,18 +15,61 @@ export const entityOrbit = {
     relatedEntityAria: '{relation}: entidad {dataclass} {status}',
     relatedEntitiesAria: '{relation}: selección {dataclass} · {count}',
     noRelationsTitle: 'Sin registros relacionados',
-    noRelationsDescription: 'Este registro no tiene registros relacionados.',
+    noRelationsDescription: 'Este registro no tiene relaciones muchos-a-uno que mostrar.',
     kindEntity: 'Entidad',
     kindSelection: 'Selección',
     emptyEntity: 'Vacío',
     kindEntityHint:
-      'Relación muchos a uno. Muestra Vacío cuando no hay nada vinculado, o la clave del registro relacionado. Clic en un registro vinculado para abrir su detalle.',
+      'Relación muchos a uno. Muestra Vacío cuando no hay nada vinculado, o la clave del registro. Clic para expandir sus relaciones.',
     kindSelectionHint:
-      'Relación uno a muchos. Muestra el recuento. Clic cuando el recuento es mayor que 0 para abrir el entity set.',
+      'Relación uno a muchos. Se muestra en el panel de detalle, no en este grafo.',
     filters: 'Tipos de relación',
     filterEntityHint: 'Mostrar u ocultar las relaciones muchos a uno',
     filterSelectionHint: 'Mostrar u ocultar las relaciones uno a muchos',
     entityCount: 'Muchos a uno · {count}',
     selectionCount: 'Uno a muchos · {count}',
+    detailsTitle: 'Detalles',
+    detailsEmpty: 'Seleccione un registro vinculado o un radio para inspeccionarlo.',
+    detailsEmptyHint:
+      'Haga clic en un registro vinculado para sus campos, o en un radio para desvincular. Las relaciones vacías son marcadores y no se pueden seleccionar.',
+    detailsEntitySubtitle: 'Campos del registro y relaciones anidadas',
+    detailsNullSubtitle: 'No hay ningún registro vinculado en esta relación',
+    legendTitle: 'Leyenda',
+    legendLinked: '{count} vinculadas',
+    legendEmpty: '{count} vacías',
+    legendLinkedShort: 'Registro vinculado',
+    legendEmptyShort: 'Relación vacía',
+    canvasHint:
+      'Clic en un registro para detalles · Convertir en centro para orbitar · clic en un radio para desvincular',
+    toolbarLabel: 'Herramientas de Relaciones',
+    toolbarBack: 'Selección anterior',
+    toolbarForward: 'Selección siguiente',
+    toolbarFitView: 'Ajustar a la vista',
+    toolbarZoomIn: 'Acercar',
+    toolbarZoomOut: 'Alejar',
+    toolbarRemove: 'Quitar del lienzo',
+    actionSelect: 'Seleccionar',
+    actionMakeCenter: 'Convertir en centro',
+    actionCollapse: 'Contraer relaciones',
+    actionRemove: 'Quitar del lienzo',
+    actionDuplicate: 'Duplicar',
+    actionCopyKey: 'Copiar clave',
+    duplicateTitle: '¿Duplicar registro?',
+    duplicateDescription:
+      'Crear una copia de {dataclass} · {key} y añadirla a este lienzo de Relaciones.',
+    duplicateSuccess: 'Duplicado como {key}',
+    duplicateSuccessHint: 'Añadido a este lienzo de Relaciones.',
+    duplicateSelect: 'Seleccionar',
+    duplicateError: 'No se pudo duplicar el registro',
+    hoverActionsLabel: 'Acciones del nodo',
+    edgeDetailsSubtitle: 'Enlace de relación',
+    edgeRelation: 'Relación',
+    edgeForeignKey: 'Clave foránea',
+    edgeSource: 'Origen',
+    edgeTarget: 'Destino',
+    unlink: 'Desvincular',
+    unlinkTitle: '¿Desvincular relación?',
+    unlinkDescription:
+      'Borrar la clave foránea de “{relation}” en el registro origen. El registro relacionado no se elimina.',
   },
 }

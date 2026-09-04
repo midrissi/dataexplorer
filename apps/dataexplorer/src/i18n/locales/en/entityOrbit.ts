@@ -1,10 +1,10 @@
-/** English labels: record relationship orbit. */
+/** English labels: Relations graph (many-to-one). */
 
 export const entityOrbit = {
   entityOrbit: {
     emptyTitle: 'Select a record',
     emptyDescription:
-      'Open a dataclass, pick a record, then open Entity orbit to see everything hanging off it.',
+      'Open a dataclass, pick a record, then open Relations to explore its many-to-one links.',
     useSelected: 'Use selected record',
     loading: 'Loading relationships…',
     loadError: 'Could not load relationships',
@@ -15,18 +15,60 @@ export const entityOrbit = {
     relatedEntityAria: '{relation}: entity {dataclass} {status}',
     relatedEntitiesAria: '{relation}: selection {dataclass} · {count}',
     noRelationsTitle: 'No related records',
-    noRelationsDescription: 'This record has no related records hanging off it.',
+    noRelationsDescription: 'This record has no many-to-one relations to show.',
     kindEntity: 'Entity',
     kindSelection: 'Selection',
     emptyEntity: 'Empty',
     kindEntityHint:
-      'Many-to-one relation. Shows Empty when nothing is linked, or the related record key. Click a linked record to open its details.',
-    kindSelectionHint:
-      'One-to-many relation. Shows the related count. Click when the count is greater than 0 to open the entity set.',
+      'Many-to-one relation. Shows Empty when nothing is linked, or the related record key. Click a linked record to expand its relations.',
+    kindSelectionHint: 'One-to-many relation. Shown in the entity detail panel, not on this graph.',
     filters: 'Relation types',
     filterEntityHint: 'Show or hide many-to-one relations',
     filterSelectionHint: 'Show or hide one-to-many relations',
     entityCount: 'Many to one · {count}',
     selectionCount: 'One to many · {count}',
+    detailsTitle: 'Details',
+    detailsEmpty: 'Select a linked record or relation spoke to inspect.',
+    detailsEmptyHint:
+      'Click a linked record for its fields, or a spoke for unlink. Empty relations are placeholders and are not selectable.',
+    detailsEntitySubtitle: 'Record fields and nested relations',
+    detailsNullSubtitle: 'No record is linked on this relation',
+    legendTitle: 'Legend',
+    legendLinked: '{count} linked',
+    legendEmpty: '{count} empty',
+    legendLinkedShort: 'Linked record',
+    legendEmptyShort: 'Empty relation',
+    canvasHint:
+      'Click a record for details · Make center to orbit around it · click a spoke to unlink',
+    toolbarLabel: 'Relations tools',
+    toolbarBack: 'Previous selection',
+    toolbarForward: 'Next selection',
+    toolbarFitView: 'Fit to view',
+    toolbarZoomIn: 'Zoom in',
+    toolbarZoomOut: 'Zoom out',
+    toolbarRemove: 'Remove from canvas',
+    actionSelect: 'Select',
+    actionMakeCenter: 'Make center',
+    actionCollapse: 'Collapse relations',
+    actionRemove: 'Remove from canvas',
+    actionDuplicate: 'Duplicate',
+    actionCopyKey: 'Copy key',
+    duplicateTitle: 'Duplicate record?',
+    duplicateDescription:
+      'Create a copy of {dataclass} · {key} and add it to this Relations canvas.',
+    duplicateSuccess: 'Duplicated as {key}',
+    duplicateSuccessHint: 'Added to this Relations canvas.',
+    duplicateSelect: 'Select',
+    duplicateError: 'Could not duplicate record',
+    hoverActionsLabel: 'Node actions',
+    edgeDetailsSubtitle: 'Relation link',
+    edgeRelation: 'Relation',
+    edgeForeignKey: 'Foreign key',
+    edgeSource: 'Source',
+    edgeTarget: 'Target',
+    unlink: 'Unlink',
+    unlinkTitle: 'Unlink relation?',
+    unlinkDescription:
+      'Clear the foreign key for “{relation}” on the source record. The related record is not deleted.',
   },
 }

@@ -29,6 +29,7 @@ export type OrbitSchemaAttribute = {
   behavior?: string
   type?: string
   identifying?: boolean
+  foreignKey?: string
 }
 
 export type OrbitSchema = {

@@ -55,7 +55,7 @@ export class CommandPalettePage extends BasePage {
   }
 
   async openEntityOrbit(): Promise<void> {
-    await this.search('orbit')
-    await this.runCommand(/display entity orbit/i)
+    await this.search('relations')
+    await this.runCommand(/display relations/i)
   }
 }

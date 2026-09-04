@@ -1,10 +1,10 @@
-/** French labels: record relationship orbit. */
+/** French labels: Relations graph (many-to-one). */
 
 export const entityOrbit = {
   entityOrbit: {
     emptyTitle: 'Sélectionnez un enregistrement',
     emptyDescription:
-      'Ouvrez une dataclass, choisissez un enregistrement, puis ouvrez l’orbite pour voir tout ce qui y est rattaché.',
+      'Ouvrez une dataclass, choisissez un enregistrement, puis ouvrez Relations pour explorer ses liens plusieurs-à-un.',
     useSelected: 'Utiliser l’enregistrement sélectionné',
     loading: 'Chargement des relations…',
     loadError: 'Impossible de charger les relations',
@@ -15,18 +15,61 @@ export const entityOrbit = {
     relatedEntityAria: '{relation} : entité {dataclass} {status}',
     relatedEntitiesAria: '{relation} : sélection {dataclass} · {count}',
     noRelationsTitle: 'Aucun enregistrement lié',
-    noRelationsDescription: 'Cet enregistrement n’a aucun enregistrement lié.',
+    noRelationsDescription: 'Cet enregistrement n’a aucune relation plusieurs-à-un à afficher.',
     kindEntity: 'Entité',
     kindSelection: 'Sélection',
     emptyEntity: 'Vide',
     kindEntityHint:
-      'Relation plusieurs à un. Affiche Vide quand rien n’est lié, ou la clé de l’enregistrement lié. Cliquez un enregistrement lié pour ouvrir son détail.',
+      'Relation plusieurs à un. Affiche Vide quand rien n’est lié, ou la clé de l’enregistrement lié. Cliquez pour développer ses relations.',
     kindSelectionHint:
-      'Relation un à plusieurs. Affiche le nombre d’enregistrements. Cliquez si le compte est supérieur à 0 pour ouvrir l’entity set.',
+      'Relation un à plusieurs. Visible dans le panneau de détail, pas sur ce graphe.',
     filters: 'Types de relation',
     filterEntityHint: 'Afficher ou masquer les relations plusieurs à un',
     filterSelectionHint: 'Afficher ou masquer les relations un à plusieurs',
     entityCount: 'Plusieurs à un · {count}',
     selectionCount: 'Un à plusieurs · {count}',
+    detailsTitle: 'Détails',
+    detailsEmpty: 'Sélectionnez un enregistrement lié ou un rayon pour l’inspecter.',
+    detailsEmptyHint:
+      'Cliquez un enregistrement lié pour ses champs, ou un rayon pour délier. Les relations vides sont des repères et ne sont pas sélectionnables.',
+    detailsEntitySubtitle: 'Champs de l’enregistrement et relations imbriquées',
+    detailsNullSubtitle: 'Aucun enregistrement n’est lié sur cette relation',
+    legendTitle: 'Légende',
+    legendLinked: '{count} liées',
+    legendEmpty: '{count} vides',
+    legendLinkedShort: 'Enregistrement lié',
+    legendEmptyShort: 'Relation vide',
+    canvasHint:
+      'Cliquez un enregistrement pour les détails · Définir comme centre pour orbiter · cliquez un rayon pour délier',
+    toolbarLabel: 'Outils Relations',
+    toolbarBack: 'Sélection précédente',
+    toolbarForward: 'Sélection suivante',
+    toolbarFitView: 'Ajuster à la vue',
+    toolbarZoomIn: 'Zoom avant',
+    toolbarZoomOut: 'Zoom arrière',
+    toolbarRemove: 'Retirer du canevas',
+    actionSelect: 'Sélectionner',
+    actionMakeCenter: 'Définir comme centre',
+    actionCollapse: 'Replier les relations',
+    actionRemove: 'Retirer du canevas',
+    actionDuplicate: 'Dupliquer',
+    actionCopyKey: 'Copier la clé',
+    duplicateTitle: 'Dupliquer l’enregistrement ?',
+    duplicateDescription:
+      'Créer une copie de {dataclass} · {key} et l’ajouter à ce canevas Relations.',
+    duplicateSuccess: 'Dupliqué sous {key}',
+    duplicateSuccessHint: 'Ajouté à ce canevas Relations.',
+    duplicateSelect: 'Sélectionner',
+    duplicateError: 'Impossible de dupliquer l’enregistrement',
+    hoverActionsLabel: 'Actions du nœud',
+    edgeDetailsSubtitle: 'Lien de relation',
+    edgeRelation: 'Relation',
+    edgeForeignKey: 'Clé étrangère',
+    edgeSource: 'Source',
+    edgeTarget: 'Cible',
+    unlink: 'Délier',
+    unlinkTitle: 'Délier la relation ?',
+    unlinkDescription:
+      'Effacer la clé étrangère de « {relation} » sur l’enregistrement source. L’enregistrement lié n’est pas supprimé.',
   },
 }

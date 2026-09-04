@@ -36,6 +36,8 @@ export type PanelSizes = {
   methodExecutor?: { width: number; height?: number }
   /** Request pane: width % side-by-side (≥1200px), height % stacked (<1200px) — HTTP Client */
   httpClient?: { width: number; height?: number }
+  /** Relations graph details (props) panel width in px */
+  relationsDetails?: { width: number }
 }
 
 /**
@@ -171,6 +173,7 @@ export const DEFAULT_PROFILE_PREFS: ProfilePrefs = {
     console: { height: 220 },
     methodExecutor: { width: 40, height: 45 },
     httpClient: { width: 50, height: 45 },
+    relationsDetails: { width: 360 },
   },
   recentCommands: [],
 }
@@ -263,6 +266,9 @@ export function getCurrentPrefs(): ProfilePrefs {
       httpClient: {
         width: raw.panels?.httpClient?.width ?? defaultPanels.httpClient?.width ?? 50,
         height: raw.panels?.httpClient?.height ?? defaultPanels.httpClient?.height ?? 45,
+      },
+      relationsDetails: {
+        width: raw.panels?.relationsDetails?.width ?? defaultPanels.relationsDetails?.width ?? 360,
       },
     },
   }
@@ -617,6 +623,26 @@ export function setMethodExecutorRequestHeight(height: number): void {
         width: prefs.panels.methodExecutor?.width ?? 40,
         height,
       },
+    },
+  })
+}
+
+/**
+ * Get Relations details (props) panel width in pixels.
+ */
+export function getRelationsDetailsWidth(): number {
+  return getCurrentPrefs().panels.relationsDetails?.width ?? 360
+}
+
+/**
+ * Set Relations details (props) panel width in pixels.
+ */
+export function setRelationsDetailsWidth(width: number): void {
+  const prefs = getCurrentPrefs()
+  saveCurrentPrefs({
+    panels: {
+      ...prefs.panels,
+      relationsDetails: { width },
     },
   })
 }

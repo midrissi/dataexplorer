@@ -26,7 +26,6 @@ import {
   Home,
   List,
   Network,
-  Orbit,
   Pin,
   Play,
   Send,
@@ -126,7 +125,12 @@ export function TabBar() {
       if (isHomeTab(tab)) return t('tabs.home')
       if (isSettingsTab(tab)) return t('tabs.settings')
       if (isGraphTab(tab)) return t('tabs.structure')
-      if (isEntityOrbitTab(tab)) return t('tabs.entityOrbit')
+      if (isEntityOrbitTab(tab)) {
+        if (tab.dataclassName && tab.entityKey) {
+          return `${tab.dataclassName} · ${tab.entityKey}`
+        }
+        return t('tabs.entityOrbit')
+      }
       if (isSchemaBuilderTab(tab)) return t('tabs.schemaBuilder')
       if (isAssistantMetadataTab(tab)) return t('tabs.assistantMetadata')
       if (isMethodExecutorTab(tab)) {
@@ -495,7 +499,7 @@ export function TabBar() {
       if (isHomeTab(tab)) return <Home className={className} />
       if (isSettingsTab(tab)) return <Settings className={className} />
       if (isGraphTab(tab)) return <Network className={className} />
-      if (isEntityOrbitTab(tab)) return <Orbit className={className} />
+      if (isEntityOrbitTab(tab)) return <GitBranch className={className} />
       if (isSchemaBuilderTab(tab)) return <Braces className={className} />
       if (isAssistantMetadataTab(tab)) return <BookText className={className} />
       if (isMethodExecutorTab(tab)) return <Play className={className} />

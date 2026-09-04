@@ -1,15 +1,23 @@
-import { Button, ClickToCopy } from '@4d/ui'
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@4d/ui'
 import type { ICellRendererParams } from 'ag-grid-community'
-import { Copy, Plus, Trash2 } from 'lucide-react'
+import { Copy, GitBranch, MoreHorizontal, Plus, Trash2 } from 'lucide-react'
 import { useTranslation } from '~/i18n'
 import type { Entity } from '~/store'
 
 export function ActionsCellRenderer(
   props: ICellRendererParams & {
     readonlyMode: boolean
-    onCopyJson: (entity: Entity) => void
-    onDuplicate: (entity: Entity) => void
-    onDelete: (entity: Entity) => void
+    onCopyJson?: (entity: Entity) => void
+    onDuplicate?: (entity: Entity) => void
+    onDelete?: (entity: Entity) => void
+    onOpenRelations?: (entity: Entity) => void
     duplicateShortcut?: string
     deleteShortcut?: string
   }
@@ -18,46 +26,67 @@ export function ActionsCellRenderer(
   const entity = props.data as Entity
   if (!entity) return null
 
+  const canCopy = Boolean(props.onCopyJson)
+  const canRelations = Boolean(props.onOpenRelations)
+  const canDuplicate = Boolean(props.onDuplicate) && !props.readonlyMode
+  const canDelete = Boolean(props.onDelete) && !props.readonlyMode
+  if (!canCopy && !canRelations && !canDuplicate && !canDelete) return null
+
+  const duplicateLabel = props.duplicateShortcut
+    ? `${t('entity.duplicate')} (${props.duplicateShortcut})`
+    : t('entity.duplicate')
+  const deleteLabel = props.deleteShortcut
+    ? `${t('entity.delete')} (${props.deleteShortcut})`
+    : t('entity.delete')
+
   return (
-    <div className="relative z-1 flex h-full w-full items-center justify-center gap-1">
-      <ClickToCopy
-        value={JSON.stringify(entity, null, 2)}
-        tooltipLabel={t('entity.copyJson')}
-        tooltipCopiedLabel={t('common.copied')}
-        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-accent hover:text-accent-foreground"
-      >
-        <Copy className="h-4 w-4" />
-      </ClickToCopy>
-      {!props.readonlyMode && (
-        <>
+    <div className="relative z-1 flex h-full w-full items-center justify-center">
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
           <Button
+            type="button"
             variant="ghost"
             size="icon"
-            className="h-7 w-7"
-            onClick={() => props.onDuplicate(entity)}
-            title={
-              props.duplicateShortcut
-                ? `${t('entity.duplicate')} (${props.duplicateShortcut})`
-                : t('entity.duplicate')
-            }
+            className="h-7 w-7 text-muted-foreground hover:text-foreground"
+            aria-label={t('entity.rowActions')}
+            title={t('entity.rowActions')}
+            onClick={(e) => e.stopPropagation()}
+            onPointerDown={(e) => e.stopPropagation()}
           >
-            <Plus className="h-4 w-4" />
+            <MoreHorizontal className="h-4 w-4" />
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7 text-destructive"
-            onClick={() => props.onDelete(entity)}
-            title={
-              props.deleteShortcut
-                ? `${t('entity.delete')} (${props.deleteShortcut})`
-                : t('entity.delete')
-            }
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        </>
-      )}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-44">
+          {canRelations ? (
+            <DropdownMenuItem className="gap-2" onClick={() => props.onOpenRelations?.(entity)}>
+              <GitBranch className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+              {t('entity.showInOrbit')}
+            </DropdownMenuItem>
+          ) : null}
+          {canCopy ? (
+            <DropdownMenuItem className="gap-2" onClick={() => props.onCopyJson?.(entity)}>
+              <Copy className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+              {t('entity.copyJson')}
+            </DropdownMenuItem>
+          ) : null}
+          {canDuplicate || canDelete ? <DropdownMenuSeparator /> : null}
+          {canDuplicate ? (
+            <DropdownMenuItem className="gap-2" onClick={() => props.onDuplicate?.(entity)}>
+              <Plus className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+              {duplicateLabel}
+            </DropdownMenuItem>
+          ) : null}
+          {canDelete ? (
+            <DropdownMenuItem
+              className="gap-2 text-destructive focus:text-destructive"
+              onClick={() => props.onDelete?.(entity)}
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden />
+              {deleteLabel}
+            </DropdownMenuItem>
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   )
 }

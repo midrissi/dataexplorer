@@ -1091,7 +1091,7 @@ const DEFAULT_SHORTCUTS: KeyboardShortcut[] = [
   },
   {
     id: 'open-entity-orbit',
-    label: 'Display Entity Orbit',
+    label: 'Display Relations',
     key: 'o',
     modifiers: getPlatformModifierWith({ shift: true }),
     enabled: true,
@@ -1414,7 +1414,7 @@ const VSCODE_SHORTCUTS: KeyboardShortcut[] = [
   },
   {
     id: 'open-entity-orbit',
-    label: 'Display Entity Orbit',
+    label: 'Display Relations',
     key: 'o',
     modifiers: getPlatformModifierWith({ shift: true }),
     enabled: true,
@@ -1738,7 +1738,7 @@ const MINIMAL_SHORTCUTS: KeyboardShortcut[] = [
   },
   {
     id: 'open-entity-orbit',
-    label: 'Display Entity Orbit',
+    label: 'Display Relations',
     key: 'o',
     modifiers: getPlatformModifierWith({ shift: true }),
     enabled: false,
@@ -2062,7 +2062,7 @@ const VIM_SHORTCUTS: KeyboardShortcut[] = [
   },
   {
     id: 'open-entity-orbit',
-    label: 'Display Entity Orbit',
+    label: 'Display Relations',
     key: 'o',
     modifiers: getPlatformModifierWith({ shift: true }),
     enabled: true,

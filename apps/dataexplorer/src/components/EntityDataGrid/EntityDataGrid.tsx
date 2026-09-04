@@ -57,6 +57,7 @@ export function EntityDataGrid({
   onCopyJson,
   onDuplicate,
   onDelete,
+  onOpenRelations,
   duplicateShortcut,
   deleteShortcut,
   onUpdate,
@@ -70,7 +71,8 @@ export function EntityDataGrid({
 
   // Show the actions column unless explicitly disabled. Defaults to true when at
   // least one action callback is supplied (keeps the main table view unchanged).
-  const actionsEnabled = showActions ?? Boolean(onCopyJson || onDuplicate || onDelete)
+  const actionsEnabled =
+    showActions ?? Boolean(onCopyJson || onDuplicate || onDelete || onOpenRelations)
 
   // Get all unique columns from entities
   const allColumns = useMemo(() => {
@@ -275,14 +277,15 @@ export function EntityDataGrid({
       cols.push(colDef)
     }
 
-    // Actions column (pinned right)
+    // Actions column (pinned right) — single overflow menu
     if (actionsEnabled) {
+      const actionsWidth = 48
       cols.push({
         colId: '__actions',
         headerName: '',
-        width: 120,
-        minWidth: 120,
-        maxWidth: 120,
+        width: actionsWidth,
+        minWidth: actionsWidth,
+        maxWidth: actionsWidth,
         pinned: 'right',
         editable: false,
         filter: false,
@@ -297,6 +300,7 @@ export function EntityDataGrid({
           onCopyJson,
           onDuplicate,
           onDelete,
+          onOpenRelations,
           duplicateShortcut,
           deleteShortcut,
         },
@@ -314,6 +318,7 @@ export function EntityDataGrid({
     onCopyJson,
     onDuplicate,
     onDelete,
+    onOpenRelations,
     duplicateShortcut,
     deleteShortcut,
     schema,

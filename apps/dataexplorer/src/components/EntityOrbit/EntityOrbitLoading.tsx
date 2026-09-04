@@ -6,14 +6,18 @@ export function EntityOrbitLoading() {
 
   return (
     <div
-      className="relative flex h-full min-h-0 items-center justify-center"
+      className="relative flex h-full min-h-0 items-center justify-center overflow-hidden"
       role="status"
       aria-live="polite"
       aria-label={t('entityOrbit.loading')}
     >
       <span className="sr-only">{t('entityOrbit.loading')}</span>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_oklch,var(--primary)_10%,transparent),transparent_60%)]"
+      />
       <div className="relative h-[min(420px,80%)] w-[min(420px,80%)]">
-        <div className="absolute inset-[18%] rounded-full border border-border/70 border-dashed" />
+        <div className="absolute inset-[18%] animate-pulse rounded-full border border-primary/25 border-dashed" />
         <div className="absolute inset-[8%] rounded-full border border-border/50 border-dashed" />
         <Skeleton className="absolute top-1/2 left-1/2 h-14 w-28 -translate-x-1/2 -translate-y-1/2 rounded-2xl" />
         <Skeleton className="absolute top-[12%] left-1/2 h-7 w-24 -translate-x-1/2 rounded-full" />

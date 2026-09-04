@@ -164,6 +164,7 @@ export function TreeNode({
         name={keyName}
         uri={deferredRel.uri}
         kind={deferredRel.key != null ? 'relatedEntity' : 'relatedEntities'}
+        relatedEntityKey={deferredRel.key}
       />
     )
   }
