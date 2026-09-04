@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-check-ide-update-for-tag"
+description = "Allow checking the IDE updater feed for a specific GitHub release tag"
+commands.allow = ["check_ide_update_for_tag"]

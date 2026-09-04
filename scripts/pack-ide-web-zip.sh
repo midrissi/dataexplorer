@@ -10,6 +10,10 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SRC="${1:-$ROOT/apps/ide/dist}"
 OUT="${2:-$ROOT/apps/ide/4D-Code.zip}"
 
+# Resolve relative paths against the caller's cwd (before we cd into STAGE).
+[[ "$SRC" = /* ]] || SRC="$(pwd)/$SRC"
+[[ "$OUT" = /* ]] || OUT="$(pwd)/$OUT"
+
 if [[ ! -f "$SRC/index.html" ]]; then
   echo "error: missing built index.html at $SRC (run bun --filter @4d/ide build first)" >&2
   exit 1

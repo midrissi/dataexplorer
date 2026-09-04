@@ -20,6 +20,8 @@ import {
 } from '@4d/ide-host'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AboutDialog } from './components/AboutDialog'
+import { IdeUpdaterController } from './components/IdeUpdaterController'
+import { IdeUpdateStatusControl } from './components/IdeUpdateStatusControl'
 import { loadBuiltInExtensions } from './lib/extension-loader'
 import { wireIdeEvents } from './lib/ide-events'
 import { IdeNativeMenu } from './lib/ide-native-menu'
@@ -76,6 +78,17 @@ export function IdeApp() {
     },
     [bumpDocuments]
   )
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('__TAURI_INTERNALS__' in window)) return
+    useWorkbenchStore.getState().registerStatusBarComponent('ide.updater', IdeUpdateStatusControl, {
+      alignment: 'left',
+      priority: 1000,
+    })
+    return () => {
+      useWorkbenchStore.getState().unregisterStatusBarComponent('ide.updater')
+    }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -517,6 +530,9 @@ export function IdeApp() {
       <IdeI18nProvider>
         <IdeNativeMenu />
         <AboutDialog />
+        {typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window ? (
+          <IdeUpdaterController />
+        ) : null}
         {showSplash ? (
           <IdeSplashScreen messageKey={splashKey} />
         ) : (

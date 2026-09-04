@@ -9,6 +9,7 @@ mod pty;
 mod state;
 mod tool4d;
 mod unpacked_extension;
+mod updater;
 
 use tauri::Manager;
 use tauri_plugin_window_state::StateFlags;
@@ -71,8 +72,24 @@ fn main() {
             pty::pty_kill,
             pty::pty_kill_all,
             open_project::take_opened_project_paths,
+            updater::check_ide_update_for_tag,
         ])
         .setup(|app| {
+            #[cfg(desktop)]
+            {
+                app.handle()
+                    .plugin(tauri_plugin_process::init())?;
+                // Releases are stamped `<semver>-<gitsha>`. Treat any different
+                // remote version as an update — rolling `ide-latest` is the source of truth.
+                app.handle().plugin(
+                    tauri_plugin_updater::Builder::new()
+                        .default_version_comparator(|current, release| {
+                            release.version.to_string() != current.to_string()
+                        })
+                        .build(),
+                )?;
+            }
+
             // Windows/Linux: paths arrive as CLI args. macOS: usually RunEvent::Opened,
             // but CLI args still help when launching the binary directly.
             let projects = open_project::collect_cli_project_paths();
