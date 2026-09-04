@@ -71,6 +71,16 @@ export const contributes: ExtensionManifest = {
       ],
     },
     settings: [{ id: EXT_ID, title: 'meta.displayName', order: 85 }],
+    menus: {
+      'explorer/context': [
+        {
+          command: 'user.cline.addToChat',
+          when: '!explorerResourceIsFolder',
+          group: 'navigation',
+          order: 50,
+        },
+      ],
+    },
     configuration: {
       title: 'meta.displayName',
       properties: {

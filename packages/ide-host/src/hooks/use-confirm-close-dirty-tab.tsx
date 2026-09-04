@@ -2,6 +2,7 @@ import type { createUri } from '@4d/ide-extension-api'
 import { useConfirm } from '@4d/ui'
 import { createContext, type ReactNode, useCallback, useContext, useMemo } from 'react'
 import { useIdeTranslation } from '../i18n/provider'
+import { friendlyEditorTabLabel } from '../lib/friendly-editor-tab-label'
 import { configurationStore } from '../services/configuration-store'
 import type { EditorTab } from '../workbench/workbench-store'
 import { useWorkbenchStore } from '../workbench/workbench-store'
@@ -59,9 +60,19 @@ export function ConfirmCloseDirtyTabProvider({
       if (dirtyTabs.length === 0 || !shouldPromptForDirty()) return true
       const only = dirtyTabs.length === 1 ? dirtyTabs[0] : undefined
       if (only) {
+        const name = friendlyEditorTabLabel(only)
+        const sentinel = '\uE000'
+        const template = t('workbench.closeDirtyTabDescription', { name: sentinel })
+        const [before = '', after = ''] = template.split(sentinel)
         return confirm({
           title: t('workbench.closeDirtyTabTitle'),
-          description: t('workbench.closeDirtyTabDescription', { name: only.label }),
+          description: (
+            <p className="text-left [overflow-wrap:anywhere]">
+              {before}
+              <span className="font-medium text-foreground">{name}</span>
+              {after}
+            </p>
+          ),
           confirmText: t('workbench.closeDirtyTabConfirm'),
           cancelText: t('workbench.cancel'),
           variant: 'destructive',

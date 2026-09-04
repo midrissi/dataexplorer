@@ -4,6 +4,7 @@ import type { GitService } from './git-service'
 import type { GitDiffPayload } from './git-types'
 import { DIFF_EDITOR_ID } from './manifest'
 import { openGitMerge } from './open-merge'
+import { gitDiffTabLabel } from './virtual-editor-label'
 
 export async function openGitDiff(
   ctx: ExtensionContext,
@@ -30,12 +31,14 @@ export async function openGitDiff(
   const payload: GitDiffPayload = options?.compareConflict
     ? await service.getDiffPayload(path, 'conflict')
     : await service.getDiffPayload(path, kind, commitHash)
+  const labelKind = options?.compareConflict ? 'conflict' : kind
   const safe = path.replace(/[\\/]/g, '__')
-  const uriPath = `${root}/.git/4d-ide-diffs/${options?.compareConflict ? 'conflict' : kind}-${safe}.json`
+  const uriPath = `${root}/.git/4d-ide-diffs/${labelKind}-${safe}.json`
   await ctx.window.reopenEditor(createUri(uriPath), {
     editorId: DIFF_EDITOR_ID,
     languageId: 'json',
     content: JSON.stringify(payload),
     preview: true,
+    label: gitDiffTabLabel(path, labelKind, commitHash),
   })
 }

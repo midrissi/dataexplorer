@@ -73,7 +73,8 @@ export async function attachmentFromFile(
 
 export type DropAttachmentTarget = { kind: 'path'; path: string } | { kind: 'file'; file: File }
 
-function readIdeDragFromTransfer(dataTransfer: DataTransfer): IdeDragPayload | null {
+export function readIdeDragFromTransfer(dataTransfer: DataTransfer | null): IdeDragPayload | null {
+  if (!dataTransfer) return null
   let raw = ''
   try {
     raw = dataTransfer.getData(IDE_EDITOR_DRAG_MIME) || dataTransfer.getData('text/plain') || ''
@@ -157,6 +158,14 @@ export function collectPasteFiles(dataTransfer: DataTransfer | null): File[] {
     if (file) files.push(file)
   }
   return files
+}
+
+export function isIdeEditorDrop(
+  dataTransfer: DataTransfer | null,
+  fallbackIdeDrag?: IdeDragPayload | null
+): boolean {
+  if (fallbackIdeDrag?.path) return true
+  return readIdeDragFromTransfer(dataTransfer) != null
 }
 
 export function hasAttachableDrop(dataTransfer: DataTransfer | null): boolean {

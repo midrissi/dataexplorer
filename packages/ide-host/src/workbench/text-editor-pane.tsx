@@ -8,6 +8,7 @@ import {
 } from '@4d/ide-project'
 import { CodeEditor, type CodeEditorInstance } from '@4d/ui/code-editor'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useDocumentDiagnosticAnnotations } from '../hooks/use-document-diagnostic-annotations'
 import { consumePendingEditorReveal, revealEditorPosition } from '../lib/pending-editor-reveal'
 import { useNativeBridge } from '../providers/native-bridge-context'
 import { attachEditorNavigationTracking } from '../services/editor-navigation'
@@ -32,6 +33,7 @@ export function TextEditorPane({
   onViewStateChange,
 }: EditorPaneProps) {
   const bridge = useNativeBridge()
+  const annotations = useDocumentDiagnosticAnnotations(document.uri.path)
   const handleChange = useCallback((value: string) => onChange(value), [onChange])
   const state = (viewState ?? {}) as TextViewState
   const [textOverride, setTextOverride] = useState<string | null>(null)
@@ -188,6 +190,7 @@ export function TextEditorPane({
           showLineNumbers
           height="100%"
           overviewRuler={hasConflictMarkers}
+          annotations={annotations}
           onMount={handleMount}
         />
       </div>

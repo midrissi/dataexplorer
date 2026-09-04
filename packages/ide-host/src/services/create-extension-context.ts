@@ -14,6 +14,7 @@ import type { WorkbenchStore } from '../workbench/workbench-store'
 import { aiPackRegistry } from './ai-pack-registry'
 import { configurationStore } from './configuration-store'
 import type { IdeServices } from './create-ide-services'
+import { diagnosticRegistry } from './diagnostic-registry'
 import { reconcileOpenDocumentsWithDisk } from './document-disk-reconcile'
 import {
   registerExtensionMessages,
@@ -261,6 +262,16 @@ export function createExtensionContext(
         return disposable
       },
       validateFiles: (requests) => fileValidationRegistry.validateFiles(requests),
+    },
+    diagnostics: {
+      createCollection: (name) => {
+        const collection = diagnosticRegistry.createCollection(`${manifest.id}:${name}`)
+        subscriptions.push(collection)
+        return collection
+      },
+      getAll: () => diagnosticRegistry.getAll(),
+      getForUri: (uri) => diagnosticRegistry.getForUri(uri),
+      onDidChangeDiagnostics: (listener) => diagnosticRegistry.onDidChangeDiagnostics(listener),
     },
     commands: {
       registerCommand: (id, handler) => {

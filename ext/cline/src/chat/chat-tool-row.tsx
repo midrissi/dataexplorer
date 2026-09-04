@@ -14,7 +14,9 @@ import { ChatToolQuestionRow } from './chat-tool-question-row'
 import { ChatToolReadRow } from './chat-tool-read-row'
 import { ChatToolSkillRow } from './chat-tool-skill-row'
 import { ChatToolTerminalRow } from './chat-tool-terminal-row'
+import { ChatToolValidateRow } from './chat-tool-validate-row'
 import { ModelStepBadge } from './model-step-badge'
+import { parseValidate4dmTool } from './parse-validate-4dm'
 import { StepDuration } from './step-duration'
 import { useToolRowOpen } from './use-tool-row-open'
 
@@ -154,6 +156,11 @@ export function ChatToolRow({
   usingSkillLabel,
   skillRequestLabel,
   answerLabel,
+  validateOkLabel,
+  validateIssuesLabel,
+  validateDisconnectedLabel,
+  validateFailedLabel,
+  validateRunningLabel,
   modelId,
   durationMs,
 }: {
@@ -173,6 +180,11 @@ export function ChatToolRow({
   usingSkillLabel: string
   skillRequestLabel: string
   answerLabel: string
+  validateOkLabel: string
+  validateIssuesLabel: string
+  validateDisconnectedLabel: string
+  validateFailedLabel: string
+  validateRunningLabel: string
   modelId?: string
   durationMs?: number
 }) {
@@ -181,6 +193,25 @@ export function ChatToolRow({
     [input, name, output, summary]
   )
   const failed = Boolean(error?.trim())
+
+  if (kind === 'validate') {
+    const parsed = parseValidate4dmTool(input, output, error, summary)
+    return (
+      <ChatToolValidateRow
+        tool={parsed}
+        done={done}
+        failed={failed || (done && !parsed.ok)}
+        openFileLabel={openFileLabel}
+        okLabel={validateOkLabel}
+        issuesLabel={validateIssuesLabel}
+        disconnectedLabel={validateDisconnectedLabel}
+        failedLabel={validateFailedLabel}
+        validatingLabel={validateRunningLabel}
+        modelId={modelId}
+        durationMs={durationMs}
+      />
+    )
+  }
 
   if (kind === 'question') {
     const parsed = parseAskQuestionTool(input, output) ?? {

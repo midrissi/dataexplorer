@@ -31,6 +31,7 @@ import {
 } from './cline-sdk'
 import type { AgentRuntimeClientSettings } from './runtime-settings'
 import { type ClineSdkHandle, ClineSessionPool, type SessionIdentity } from './session-pool'
+import { createAfter4dmWriteHook, createValidate4dmTool } from './validate-4dm-tool'
 
 export type AgentMode = 'act' | 'plan' | 'yolo' | 'zen'
 
@@ -315,6 +316,12 @@ function summarizeToolInput(input: unknown, fallback: string): string {
     if (typeof obj.file_path === 'string' && obj.file_path.trim())
       return obj.file_path.slice(0, 160)
     if (typeof obj.query === 'string') return obj.query.slice(0, 160)
+    if (Array.isArray(obj.paths)) {
+      const paths = obj.paths
+        .filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0)
+        .join(', ')
+      if (paths) return paths.slice(0, 160)
+    }
     if (typeof obj.skill === 'string' && obj.skill.trim()) {
       const args = typeof obj.args === 'string' ? obj.args.trim() : ''
       return (args ? `${obj.skill}: ${args}` : obj.skill).slice(0, 160)
@@ -344,6 +351,16 @@ function forwardSdkEvent(
 
   if (kind === 'iteration_start') {
     guard?.beginIteration()
+    if (!silent) {
+      const iteration = typeof ae.iteration === 'number' ? ae.iteration : undefined
+      emit({
+        type: 'status',
+        text:
+          iteration != null && iteration > 1
+            ? `Calling model (step ${iteration})…`
+            : 'Calling model…',
+      })
+    }
     return
   }
   if (kind === 'iteration_end') return
@@ -395,6 +412,7 @@ function forwardSdkEvent(
     kind === 'reasoning.delta'
   ) {
     if (silent) return
+    const redacted = ae.redacted === true
     const delta =
       (typeof ae.delta === 'string' && ae.delta) ||
       (typeof ae.reasoning === 'string' && ae.reasoning) ||
@@ -405,9 +423,23 @@ function forwardSdkEvent(
       state.thinkingOpen = false
       return
     }
+    if (redacted && !delta.trim()) {
+      state.thinkingOpen = true
+      emit({ type: 'status', text: 'Reasoning…' })
+      emit({
+        type: 'thinkingDelta',
+        text: 'Model is reasoning (content hidden by provider).',
+        modelId: state.modelId,
+      })
+      return
+    }
     if (delta) {
       state.thinkingOpen = true
+      emit({ type: 'status', text: 'Reasoning…' })
       emit({ type: 'thinkingDelta', text: delta, modelId: state.modelId })
+    } else if (kind === 'content_start' && contentType === 'reasoning') {
+      state.thinkingOpen = true
+      emit({ type: 'status', text: 'Reasoning…' })
     }
     return
   }
@@ -555,6 +587,11 @@ export async function runAgentTurn(
       { resolve: (value: { approved: boolean; acceptedPaths?: string[] }) => void }
     >
     pendingChoices: Map<string, { resolve: (value: string) => void }>
+    callHostTool?: (
+      name: string,
+      args: Record<string, unknown>,
+      timeoutMs?: number
+    ) => Promise<unknown>
   }
 ): Promise<RunTurnResult | null> {
   if (!activeSession?.apiKey) return null
@@ -638,6 +675,7 @@ export async function runAgentTurn(
           apiKey: activeSession.apiKey,
           workspaceRoot: activeSession.workspaceRoot,
           systemPrompt: stableSystem,
+          features: '4dm-lsp-v1',
         })
       : null
 
@@ -694,9 +732,38 @@ export async function runAgentTurn(
           })
         : []
 
+    const extraTools = [
+      ...askQuestionTools,
+      ...(!silent && options.callHostTool ? [createValidate4dmTool(options.callHostTool)] : []),
+    ]
+
+    const fourDmHooks =
+      !silent && options.callHostTool
+        ? createAfter4dmWriteHook(options.callHostTool, ({ paths, output, ok }) => {
+            const callId = `validate-4dm-${Date.now()}`
+            emit({
+              type: 'toolCall',
+              callId,
+              name: 'validate_4dm',
+              summary: paths.join(', '),
+              modelId,
+            })
+            emit({
+              type: 'toolResult',
+              callId,
+              name: 'validate_4dm',
+              summary: ok ? 'ok' : 'errors',
+              output,
+              error: ok ? undefined : '4D LSP reported errors',
+              modelId,
+            })
+          })
+        : null
+
     const localRuntime = {
       ...(instructionHandle ? { userInstructionService: instructionHandle.service } : {}),
-      ...(askQuestionTools.length > 0 ? { extraTools: askQuestionTools } : {}),
+      ...(extraTools.length > 0 ? { extraTools } : {}),
+      ...(fourDmHooks ? { hooks: fourDmHooks } : {}),
     }
 
     const compactionEnabled = activeSession.compaction !== false
@@ -806,6 +873,7 @@ export async function runAgentTurn(
           apiKey: activeSession.apiKey,
           workspaceRoot: activeSession.workspaceRoot,
           systemPrompt: built.stablePrefix,
+          features: '4dm-lsp-v1',
         }
         pool.remember({
           chatSessionId,

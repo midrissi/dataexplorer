@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "lists": [
+    {
+      "id": "later",
+      "label": "Later",
+      "hint": "Parking lot",
+      "accent": "muted",
+      "collapsed": false,
+      "countsAsDone": false
+    },
+    {
+      "id": "today",
+      "label": "Today",
+      "hint": "Focus list",
+      "accent": "sky",
+      "collapsed": false,
+      "countsAsDone": false
+    },
+    {
+      "id": "doing",
+      "label": "Doing",
+      "hint": "In flight",
+      "accent": "amber",
+      "collapsed": false,
+      "countsAsDone": false
+    },
+    {
+      "id": "done",
+      "label": "Done",
+      "hint": "Shipped",
+      "accent": "emerald",
+      "collapsed": false,
+      "countsAsDone": true
+    }
+  ],
+  "notes": [
+    {
+      "id": "08b44011-8ffc-44dd-b173-8d66feeac8e1",
+      "title": "Ship one thing",
+      "body": "Move here when you start — finish before picking another.",
+      "color": "emerald",
+      "column": "later",
+      "done": false,
+      "pinned": false,
+      "createdAt": "2026-09-01T17:30:45.310Z",
+      "updatedAt": "2026-09-01T17:30:54.662Z"
+    }
+  ]
+}

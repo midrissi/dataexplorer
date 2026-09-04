@@ -98,6 +98,15 @@ export type {
   TitleBarItemContribution,
   ViewContribution,
 } from './contributions'
+export type {
+  DiagnosticChangeEvent,
+  DiagnosticCollection,
+  DiagnosticEntry,
+  DiagnosticItem,
+  DiagnosticRange,
+  DiagnosticSeverity,
+  DiagnosticsService,
+} from './diagnostics'
 export type { Disposable } from './disposable'
 export { DisposableStore, toDisposable } from './disposable'
 export type {

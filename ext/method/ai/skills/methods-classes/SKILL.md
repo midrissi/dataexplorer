@@ -48,6 +48,17 @@ shared Function import()
   // …
 ```
 
+**Project method**
+
+```4d
+#DECLARE($city : Text)->$markdown : Text
+
+var $url : Text
+$markdown:=""
+```
+
+Do **not** use `C_TEXT:C284($1; $0)` or `$1`/`$0` for new project methods.
+
 **Trigger** (typical shape — match local project)
 
 ```4d
@@ -61,6 +72,7 @@ shared Function import()
 2. Confirm catalog table names before adding ORDA classes.
 3. For HTTP: keep class shared/singleton and update `HTTPHandlers.json` if exposing a new route.
 4. Prefer minimal edits; do not convert whole modules to a new style unasked.
+5. After writing `.4dm`, call **validate_4dm** and fix LSP errors before finishing.
 
 ## Anti-patterns
 
@@ -69,9 +81,13 @@ shared Function import()
 - Class file name ≠ class name
 - Inventing DatabaseMethods filenames
 - Breaking REST `exposed` APIs without request
+- `C_TEXT`/`$1`/`$0` instead of `#DECLARE` on new project methods
+- Mixed-type or multi-name `var` (`var $a; $b : Text` or `var $a : Real; $b : Integer`)
+- Multiline string literals (break concatenations with `$s:=$s+"…"`)
 
 ## Follow-ups
 
 - Structure changes → `catalog`
 - Routes → `http-handlers`
 - Form object methods → `forms`
+- Language / LSP errors → `4d-language` + **validate_4dm**

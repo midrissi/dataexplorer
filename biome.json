@@ -65,6 +65,7 @@
       "!**/dist",
       "!**/build",
       "!**/DataBrowser",
+      "!**/WebFolder/dataexplorer",
       "!**/.e2e-static",
       "!**/playwright-report",
       "!**/test-results",

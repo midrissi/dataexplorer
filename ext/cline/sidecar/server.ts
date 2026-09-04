@@ -287,6 +287,7 @@ async function handleChat(
     validateWriteFiles: (files) => validateWriteFiles(socket, files),
     pendingApprovals,
     pendingChoices,
+    callHostTool: (name, args, timeoutMs) => callHostTool(socket, name, args, timeoutMs),
     history,
     attachments: textAttachments,
     mentionedPaths: projectBriefPaths,

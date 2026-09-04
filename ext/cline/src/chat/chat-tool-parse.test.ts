@@ -26,6 +26,11 @@ describe('classifyToolName', () => {
     expect(classifyToolName('ask_question')).toBe('question')
     expect(classifyToolName('Ask_Question')).toBe('question')
   })
+
+  it('classifies validate_4dm as validate', () => {
+    expect(classifyToolName('validate_4dm')).toBe('validate')
+    expect(classifyToolName('Validate_4DM')).toBe('validate')
+  })
 })
 
 describe('classifyTool', () => {

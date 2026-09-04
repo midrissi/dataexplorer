@@ -22,6 +22,10 @@ export class JsonRpcTransport {
       reject: (error: Error) => void
     }
   >()
+  private readonly requestHandlers = new Map<
+    string,
+    (params: unknown) => Promise<unknown> | unknown
+  >()
 
   constructor(private readonly adapter: TransportAdapter) {
     this.adapter.onMessage((message) => this.handleMessage(message))
@@ -67,6 +71,16 @@ export class JsonRpcTransport {
     })
   }
 
+  /** Handle server → client requests (e.g. `workspace/diagnostic/refresh`). */
+  onRequest(method: string, handler: (params: unknown) => Promise<unknown> | unknown): () => void {
+    this.requestHandlers.set(method, handler)
+    return () => {
+      if (this.requestHandlers.get(method) === handler) {
+        this.requestHandlers.delete(method)
+      }
+    }
+  }
+
   private handleMessage(message: JsonRpcMessage): void {
     if (message.id !== undefined && (message.result !== undefined || message.error !== undefined)) {
       const pending = this.pending.get(message.id)
@@ -81,6 +95,35 @@ export class JsonRpcTransport {
       } else {
         pending.resolve(message.result)
       }
+      return
+    }
+
+    if (message.method && message.id !== undefined) {
+      const handler = this.requestHandlers.get(message.method)
+      const id = message.id
+      if (!handler) {
+        void this.adapter.send({
+          jsonrpc: '2.0',
+          id,
+          error: { code: -32601, message: `Method not found: ${message.method}` },
+        })
+        return
+      }
+      void Promise.resolve(handler(message.params)).then(
+        (result) => {
+          void this.adapter.send({ jsonrpc: '2.0', id, result: result ?? null })
+        },
+        (error) => {
+          void this.adapter.send({
+            jsonrpc: '2.0',
+            id,
+            error: {
+              code: -32603,
+              message: error instanceof Error ? error.message : String(error),
+            },
+          })
+        }
+      )
     }
   }
 }

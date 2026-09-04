@@ -4,6 +4,7 @@ import type {
   ConfigurationInspectResult,
   ConfigurationTarget,
 } from './configuration'
+import type { DiagnosticsService } from './diagnostics'
 import type { Disposable } from './disposable'
 import type { FileDecorationProvider } from './file-decoration'
 import type { FileValidationService } from './file-validation'
@@ -110,6 +111,8 @@ export interface ExtensionContext {
   ai: AiService
   /** Validate agent-generated files using extension-contributed providers. */
   fileValidation: FileValidationService
+  /** Problems / diagnostics contributed by LSP and extensions. */
+  diagnostics: DiagnosticsService
 }
 
 /** One file inside an embedded (in-memory) AI pack. */
@@ -560,6 +563,8 @@ export interface LspDiagnostic {
     start: { line: number; character: number }
     end: { line: number; character: number }
   }
+  source?: string
+  code?: string | number
 }
 
 export interface DebugLaunchConfig {

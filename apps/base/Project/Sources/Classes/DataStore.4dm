@@ -18,7 +18,7 @@ exposed onHTTPGet Function justATest($arg : Variant)
 	// return $blob
 	
 	// Example 2: 4D.File (binary download / file reference)
-	return File("/PACKAGE/WebFolder/PDF.pdf")
+	// return File("/PACKAGE/WebFolder/PDF.pdf")
 	
 	// Example 3: 4D.File (text file)
 	// return File("/PACKAGE/WebFolder/text.txt")
@@ -38,7 +38,7 @@ exposed onHTTPGet Function justATest($arg : Variant)
 	// Example 8: Mail attachment from file (4D.MailAttachment)
 	//return MAIL New attachment(File("/PACKAGE/WebFolder/text.txt"))
 	// or:
-	// return 4D.MailAttachment.new(File("/PACKAGE/WebFolder/text.txt"))
+	return 4D.MailAttachment.new(File("/PACKAGE/WebFolder/text.txt"))
 	
 	// Example 9: Mail attachment from blob
 	// var $attBlob : 4D.Blob

@@ -8,6 +8,7 @@ import {
 } from '@4d/ui'
 import { Check, ChevronDown } from 'lucide-react'
 import { useIdeTranslation } from '../i18n/provider'
+import { friendlyEditorTabLabel } from '../lib/friendly-editor-tab-label'
 import { ExplorerFileIcon } from './explorer-file-icon'
 import type { EditorTab } from './workbench-store'
 
@@ -76,7 +77,7 @@ export function TabOverflowMenu({
                 )}
                 title={relativePath}
               >
-                {tab.label}
+                {friendlyEditorTabLabel(tab)}
               </span>
               {dirty ? (
                 <span

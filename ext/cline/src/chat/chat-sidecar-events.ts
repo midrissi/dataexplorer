@@ -1,6 +1,7 @@
 import type { SidecarServerMessage } from '../protocol'
 import { parseAssistantChoices } from './chat-choice-parse'
 import { chatSessionStore } from './chat-session-store'
+import type { ChatTranscriptItem } from './chat-types'
 
 function resolveSessionId(message: SidecarServerMessage): string {
   const sessionId =
@@ -12,14 +13,65 @@ function resolveModelId(sessionId: string, messageModelId: string | undefined): 
   return messageModelId || chatSessionStore.getActiveModelId(sessionId) || undefined
 }
 
+function hasVisibleActivity(items: ChatTranscriptItem[]): boolean {
+  return items.some(
+    (item) =>
+      (item.kind === 'thinking' && item.streaming) ||
+      (item.kind === 'tool' && !item.done) ||
+      item.id === 'streaming'
+  )
+}
+
+function ensureWorkingPlaceholder(sessionId: string, modelId?: string): void {
+  if (!chatSessionStore.isSessionBusy(sessionId)) return
+  const turn = chatSessionStore.getSnapshot()
+  if (turn.pendingApproval || turn.pendingChoice) return
+
+  const now = Date.now()
+  const resolvedModelId = modelId ?? chatSessionStore.getActiveModelId(sessionId) ?? undefined
+  chatSessionStore.setItems((prev) => {
+    if (hasVisibleActivity(prev)) return prev
+    return [
+      ...prev,
+      {
+        id: 'thinking',
+        kind: 'thinking' as const,
+        text: '',
+        streaming: true,
+        modelId: resolvedModelId,
+        startedAt: now,
+      },
+    ]
+  }, sessionId)
+}
+
 export function applySidecarMessage(
   message: SidecarServerMessage,
-  labels: { ready: string }
+  labels: {
+    ready: string
+    callingModel: string
+    callingModelStep: (step: number) => string
+    reasoning: string
+    thinking: string
+  }
 ): string | null {
   const sessionId = resolveSessionId(message)
 
   if (message.type === 'status') {
-    chatSessionStore.setStatus(message.text, sessionId)
+    const stepMatch = /^Calling model \(step (\d+)\)…$/.exec(message.text)
+    const text = stepMatch
+      ? labels.callingModelStep(Number(stepMatch[1]))
+      : message.text === 'Calling model…'
+        ? labels.callingModel
+        : message.text === 'Thinking…'
+          ? labels.thinking
+          : message.text === 'Reasoning…'
+            ? labels.reasoning
+            : message.text
+    chatSessionStore.setStatus(text, sessionId)
+    if (text !== labels.ready) {
+      ensureWorkingPlaceholder(sessionId)
+    }
     return null
   }
   if (message.type === 'modelUsed') {
@@ -202,6 +254,7 @@ export function applySidecarMessage(
       }
       return next
     }, sessionId)
+    ensureWorkingPlaceholder(sessionId, modelId)
     return null
   }
   if (message.type === 'assistantDelta') {

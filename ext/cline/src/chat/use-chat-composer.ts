@@ -53,7 +53,7 @@ export function useChatComposer({
     setSlashOpen(false)
     setSlashQuery('')
     setSlashIndex(0)
-    setCaret(0)
+    setCaret(chatSessionStore.getComposerInput().length)
   }, [focusNonce])
 
   const setInput = useCallback((value: string | ((prev: string) => string)) => {
