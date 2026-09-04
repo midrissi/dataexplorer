@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { mkdir, rm } from 'node:fs/promises'
-import { join, relative, resolve } from 'node:path'
+import { isAbsolute, join, relative, resolve } from 'node:path'
+import type { BunPlugin } from 'bun'
 
 /** Host-provided peers — never bundle these into the extension. */
 export const EXTENSION_PEER_EXTERNALS = [
@@ -73,6 +74,34 @@ export async function resolveExtensionEntry(
 }
 
 /**
+ * Vite-compatible `import x from './file.md?raw'` for Bun.build.
+ * The runtime loader handles `?raw` natively; the bundler needs a plugin.
+ */
+export const rawTextImportPlugin: BunPlugin = {
+  name: '4dext-raw-text-import',
+  setup(build) {
+    build.onResolve({ filter: /\?raw$/ }, (args) => {
+      const bare = args.path.slice(0, -'?raw'.length)
+      const baseDir =
+        'resolveDir' in args && typeof args.resolveDir === 'string' && args.resolveDir
+          ? args.resolveDir
+          : args.importer
+            ? resolve(args.importer, '..')
+            : process.cwd()
+      const abs = isAbsolute(bare) ? bare : resolve(baseDir, bare)
+      return { path: abs, namespace: '4dext-raw-text' }
+    })
+    build.onLoad({ filter: /.*/, namespace: '4dext-raw-text' }, async (args) => {
+      const text = await Bun.file(args.path).text()
+      return {
+        contents: `export default ${JSON.stringify(text)}`,
+        loader: 'js',
+      }
+    })
+  },
+}
+
+/**
  * Bundle `activate` / `deactivate` to CommonJS for host install.
  * Uses Bun's bundler (no Vite config required in the extension).
  */
@@ -114,6 +143,7 @@ export async function buildExtensionRuntime(
     define: {
       'process.env.NODE_ENV': JSON.stringify('production'),
     },
+    plugins: [rawTextImportPlugin],
     external: [...EXTENSION_PEER_EXTERNALS, ...(options.external ?? [])],
   })
 

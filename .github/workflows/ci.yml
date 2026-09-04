@@ -68,22 +68,27 @@ jobs:
     name: Lint & Check
     uses: ./.github/workflows/lint-and-check.yml
 
-  # ── Parallel after lint ────────────────────────────────────────────────────
-  # IDE web / desktop / ext/*.4de — artifacts + optional GitHub Release.
+  # ── IDE (after create-release when uploading; same v* tag as desktop/mobile) ─
+  # Web / desktop / ext/*.4de — artifacts + optional attach to shared product release.
   # Not published to the docs site.
   ide:
     name: IDE
-    needs: [lint-and-check, changes]
+    needs: [lint-and-check, changes, create-release]
     if: >-
-      needs.changes.outputs.ide == 'true' ||
-      github.event_name == 'workflow_dispatch'
+      always() &&
+      needs.lint-and-check.result == 'success' &&
+      (needs.changes.outputs.ide == 'true' ||
+      github.event_name == 'workflow_dispatch') &&
+      (needs.create-release.result == 'success' || needs.create-release.result == 'skipped')
     permissions:
       contents: write
     uses: ./.github/workflows/ide.yml
     secrets: inherit
     with:
       build_desktop: ${{ github.event_name != 'pull_request' }}
-      upload_to_release: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+      upload_to_release: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.create-release.result == 'success' }}
+      release_tag: ${{ needs.create-release.outputs.tag }}
+      release_version: ${{ needs.create-release.outputs.version }}
 
   test:
     name: Unit Tests
@@ -371,14 +376,18 @@ jobs:
             --repo "${{ env.RELEASE_REPO }}" \
             --clobber
 
-  # ── Desktop (SHA-stamped release; gated by lint) ───────────────────────────
+  # ── Shared SHA-stamped release (desktop + mobile + IDE assets) ─────────────
   create-release:
     name: Create Desktop Release
     needs: [e2e, changes]
     if: >-
+      always() &&
       github.event_name != 'pull_request' &&
       (needs.changes.outputs.product == 'true' ||
-      github.event_name == 'workflow_dispatch')
+      needs.changes.outputs.ide == 'true' ||
+      github.event_name == 'workflow_dispatch') &&
+      (needs.e2e.result == 'success' ||
+      (needs.e2e.result == 'skipped' && needs.changes.outputs.product != 'true'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -396,6 +405,7 @@ jobs:
           # Append short git SHA so every commit gets a unique SemVer prerelease
           # (e.g. 1.3.3-a4b0436). A fourth dotted segment like 1.3.3.a4b0436 is
           # not valid SemVer and is rejected by Tauri's updater / tauri.conf.
+          # Same tag hosts Data Explorer desktop, mobile, and IDE installers.
           BASE="$(node -p "require('./apps/desktop/package.json').version")"
           REV="$(git rev-parse --short=7 HEAD)"
           VERSION="${BASE}-${REV}"
