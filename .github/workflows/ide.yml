@@ -328,6 +328,8 @@ jobs:
             --repo "${{ env.RELEASE_REPO }}" \
             --clobber
 
+      # Only walk bundle/ — never the whole Cargo target tree (that would upload
+      # hundreds of build_script_build-*.exe intermediates as release assets).
       - name: Upload desktop bundles to release
         if: needs.version.outputs.upload_to_release == 'true'
         env:
@@ -340,12 +342,18 @@ jobs:
           found=0
           while IFS= read -r file; do
             [ -z "$file" ] && continue
+            # Skip Cargo build-script helpers if any leak into bundle/
+            base="$(basename "$file")"
+            case "$base" in
+              build_script_build*|build-script-build*) continue ;;
+            esac
             gh release upload "$TAG" "$file" --repo "$REPO" --clobber
             found=1
-          done < <(find apps/ide/src-tauri/target -type f \( \
-            -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' -o \
-            -name '*.rpm' -o -name '*.exe' -o -name '*.msi' -o \
-            -name '*.sig' -o -name '*.app.tar.gz' -o -name '*.nsis.zip' \))
+          done < <(find apps/ide/src-tauri/target -type d -name bundle -print0 \
+            | xargs -0 -I{} find {} -type f \( \
+              -name '*.dmg' -o -name '*.AppImage' -o -name '*.deb' -o \
+              -name '*.rpm' -o -name '*-setup.exe' -o -name '*.msi' -o \
+              -name '*.sig' -o -name '*.app.tar.gz' -o -name '*.nsis.zip' \))
           if [ "$found" -eq 0 ]; then
             echo "No installer files to upload (macOS ZIP / tauri-action assets may cover this)"
           fi

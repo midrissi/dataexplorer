@@ -74,10 +74,23 @@ export function platformFromDesktopUpdaterAsset(name: string): string | null {
   if (n.endsWith('.appimage') || n.includes('.appimage.')) {
     return 'linux-x86_64'
   }
+  // Prefer .nsis.zip when both exist (caller should sort); -setup.exe is fallback.
   if (n.includes('.nsis.zip') || (n.includes('-setup') && n.endsWith('.zip'))) {
     return 'windows-x86_64'
   }
+  if (n.includes('-setup') && n.endsWith('.exe')) {
+    return 'windows-x86_64'
+  }
   return null
+}
+
+/** Lower = preferred when multiple assets map to the same platform. */
+export function desktopUpdaterAssetPriority(name: string): number {
+  const n = name.toLowerCase()
+  if (n.includes('.nsis.zip')) return 0
+  if (n.includes('-setup') && n.endsWith('.zip')) return 1
+  if (n.includes('-setup') && n.endsWith('.exe')) return 2
+  return 10
 }
 
 function versionFromTag(tag: string): string {
@@ -132,12 +145,14 @@ async function main() {
 
   console.log(`Publishing ${UPDATER_JSON_NAME} for ${repo}@${tag}${dryRun ? ' (dry-run)' : ''}`)
 
-  const assets = await ghJson<ReleaseAsset[]>([
-    'api',
-    `repos/${repo}/releases/tags/${tag}`,
-    '--jq',
-    '.assets',
-  ])
+  const assets = (
+    await ghJson<ReleaseAsset[]>([
+      'api',
+      `repos/${repo}/releases/tags/${tag}`,
+      '--jq',
+      '.assets',
+    ])
+  ).toSorted((a, b) => desktopUpdaterAssetPriority(a.name) - desktopUpdaterAssetPriority(b.name))
 
   const byName = new Map(assets.map((a) => [a.name, a]))
   const platforms: LatestJson['platforms'] = {}
