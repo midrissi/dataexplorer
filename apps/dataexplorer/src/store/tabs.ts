@@ -202,11 +202,23 @@ export type GraphTab = BaseTab & {
 
 /**
  * Entity orbit tab — one record in the center, relatedEntities on rings.
+ * `ui` is session chrome restored after the root hop is reloaded from the API.
  */
+export type EntityOrbitUiState = {
+  selectedId?: string | null
+  orbitCenterId?: string
+  zoom?: number
+  selectionHistory?: {
+    entries: Array<{ selectedId: string; orbitCenterId: string }>
+    index: number
+  }
+}
+
 export type EntityOrbitTab = BaseTab & {
   type: 'entity-orbit'
   dataclassName?: string
   entityKey?: string
+  ui?: EntityOrbitUiState
 }
 
 /**
@@ -667,6 +679,8 @@ type TabsState = {
   openEntityOrbitTab: (focus?: { dataclassName: string; entityKey: string }) => void
   /** Alias for {@link openEntityOrbitTab} — preferred name in UI entry points. */
   openRelationsView: (focus?: { dataclassName: string; entityKey: string }) => void
+  /** Persist Relations canvas chrome (selection, center, zoom, history) on the orbit tab. */
+  setEntityOrbitUi: (ui: EntityOrbitUiState | undefined) => void
   /** Open a dataclass tab and select the entity in the existing detail module. */
   openEntityDetail: (dataclassName: string, entityKey: string) => void
   openStaticTab: (staticId: string) => void
@@ -748,6 +762,18 @@ const updateDataclassTab = (
 ): Tab[] =>
   tabs.map((tab) => {
     if (tab.id === tabId && isDataclassTab(tab)) {
+      return { ...tab, ...updates }
+    }
+    return tab
+  })
+
+const updateEntityOrbitTab = (
+  tabs: Tab[],
+  tabId: string,
+  updates: Partial<Omit<EntityOrbitTab, 'id' | 'type'>>
+): Tab[] =>
+  tabs.map((tab) => {
+    if (tab.id === tabId && isEntityOrbitTab(tab)) {
       return { ...tab, ...updates }
     }
     return tab
@@ -1039,11 +1065,18 @@ export const useTabsStore = create<TabsState>()(
           const entityKey = resolved?.entityKey
           const existing = tabs.find(isEntityOrbitTab)
           if (existing) {
+            const focusChanged =
+              existing.dataclassName !== dataclassName || existing.entityKey !== entityKey
             set({
               activeTabId: existing.id,
               tabs: tabs.map((tab) =>
                 tab.id === existing.id && isEntityOrbitTab(tab)
-                  ? { ...tab, dataclassName, entityKey }
+                  ? {
+                      ...tab,
+                      dataclassName,
+                      entityKey,
+                      ...(focusChanged ? { ui: undefined } : {}),
+                    }
                   : tab
               ),
             })
@@ -1059,6 +1092,13 @@ export const useTabsStore = create<TabsState>()(
 
         openRelationsView: (focus) => {
           get().openEntityOrbitTab(focus)
+        },
+
+        setEntityOrbitUi: (ui) => {
+          const { tabs } = get()
+          const existing = tabs.find(isEntityOrbitTab)
+          if (!existing) return
+          set({ tabs: updateEntityOrbitTab(tabs, existing.id, { ui }) })
         },
 
         openEntityDetail: (dataclassName, entityKey) => {

@@ -1,5 +1,5 @@
 import type { RelationsNode } from '@4d/entity-orbit'
-import { cn } from '@4d/ui'
+import { cn, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@4d/ui'
 import { useRef } from 'react'
 import { DataclassIcon, getDataclassColorClasses } from '~/components/DataclassCustomizeModal'
 import type { DataclassCustomization } from '~/store/settings'
@@ -61,6 +61,8 @@ export function RelationsOrbitNode({
       : node.entityKey
         ? `${node.dataclassName} · ${node.entityKey}`
         : node.dataclassName
+  const tooltipLabel =
+    title && subtitle && title !== subtitle ? `${title}\n${subtitle}` : subtitle || title
 
   const setHovered = (hovered: boolean) => {
     if (leaveTimerRef.current != null) {
@@ -112,62 +114,75 @@ export function RelationsOrbitNode({
         </div>
       ) : null}
 
-      <button
-        type="button"
-        aria-pressed={isSelected}
-        disabled={isNull}
-        onClick={(e) => {
-          e.stopPropagation()
-          if (!isNull) onSelect()
-        }}
-        onFocus={() => setHovered(true)}
-        onBlur={() => setHovered(false)}
-        className={cn(
-          'relative flex min-w-[7.5rem] max-w-[11.5rem] items-center gap-2 rounded-xl border px-2.5 py-2 text-left shadow-sm transition-[transform,box-shadow,opacity] duration-300 ease-out',
-          isCenter && 'min-w-[8.5rem] px-3 py-2.5',
-          isNull
-            ? 'cursor-default border-border/80 border-dashed bg-muted/30 text-muted-foreground opacity-90'
-            : cn(
-                'cursor-pointer bg-card hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                isSelected
-                  ? cn('scale-[1.04] ring-2 ring-offset-1 ring-offset-background', colors.ring)
-                  : 'border-border/80'
-              )
-        )}
-        style={colors.style}
-      >
-        <span
-          aria-hidden
-          className={cn(
-            'flex size-7 shrink-0 items-center justify-center rounded-lg',
-            isNull ? 'border border-border border-dashed bg-transparent' : colors.bgTint,
-            !isNull && colors.text
-          )}
-        >
-          <DataclassIcon
-            customization={customization}
-            className={cn('size-3.5', isNull && 'opacity-60')}
-          />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span
-            className={cn(
-              'block truncate font-semibold text-[11px] leading-tight',
-              isNull ? 'text-muted-foreground' : 'text-foreground'
-            )}
-          >
-            {title}
-          </span>
-          <span
-            className={cn(
-              'mt-0.5 block truncate text-[10px] leading-tight',
-              isNull ? 'text-muted-foreground italic' : 'text-muted-foreground'
-            )}
-          >
-            {subtitle}
-          </span>
-        </span>
-      </button>
+      <TooltipProvider delayDuration={400}>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              aria-pressed={isSelected}
+              aria-label={tooltipLabel.replace('\n', ' · ')}
+              disabled={isNull}
+              onClick={(e) => {
+                e.stopPropagation()
+                if (!isNull) onSelect()
+              }}
+              onFocus={() => setHovered(true)}
+              onBlur={() => setHovered(false)}
+              className={cn(
+                'relative flex min-w-[7.5rem] max-w-[11.5rem] items-center gap-2 rounded-xl border px-2.5 py-2 text-left shadow-sm transition-[transform,box-shadow,opacity] duration-300 ease-out',
+                isCenter && 'min-w-[8.5rem] px-3 py-2.5',
+                isNull
+                  ? 'cursor-default border-border/80 border-dashed bg-muted/30 text-muted-foreground opacity-90'
+                  : cn(
+                      'cursor-pointer bg-card hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      isSelected
+                        ? cn(
+                            'scale-[1.04] ring-2 ring-offset-1 ring-offset-background',
+                            colors.ring
+                          )
+                        : 'border-border/80'
+                    )
+              )}
+              style={colors.style}
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  'flex size-7 shrink-0 items-center justify-center rounded-lg',
+                  isNull ? 'border border-border border-dashed bg-transparent' : colors.bgTint,
+                  !isNull && colors.text
+                )}
+              >
+                <DataclassIcon
+                  customization={customization}
+                  className={cn('size-3.5', isNull && 'opacity-60')}
+                />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span
+                  className={cn(
+                    'block truncate font-semibold text-[11px] leading-tight',
+                    isNull ? 'text-muted-foreground' : 'text-foreground'
+                  )}
+                >
+                  {title}
+                </span>
+                <span
+                  className={cn(
+                    'mt-0.5 block truncate text-[10px] leading-tight',
+                    isNull ? 'text-muted-foreground italic' : 'text-muted-foreground'
+                  )}
+                >
+                  {subtitle}
+                </span>
+              </span>
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="top" className="max-w-xs whitespace-pre-line text-left">
+            {tooltipLabel}
+          </TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
     </div>
   )
 }

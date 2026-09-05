@@ -21,7 +21,12 @@ import { loadRelationsDocument, loadRelationsEntityHop } from '~/lib/entity-orbi
 import { sanitizeForDuplication } from '~/lib/entitySanitizer'
 import { getRelationsDetailsWidth, setRelationsDetailsWidth } from '~/lib/storage'
 import { useDataclassCustomizations, useReadonlyMode } from '~/store/settings'
-import { isDataclassTab, isEntityOrbitTab, useActiveTab, useTabsStore } from '~/store/tabs'
+import {
+  type EntityOrbitUiState,
+  isDataclassTab,
+  isEntityOrbitTab,
+  useTabsStore,
+} from '~/store/tabs'
 import { EntityOrbitEmpty } from './EntityOrbitEmpty'
 import { EntityOrbitError } from './EntityOrbitError'
 import { EntityOrbitLoading } from './EntityOrbitLoading'
@@ -30,32 +35,56 @@ import { RelationsGraphHeader } from './RelationsGraphHeader'
 import { RelationsGraphLegend } from './RelationsGraphLegend'
 import { RelationsGraphToolbar } from './RelationsGraphToolbar'
 import { RelationsOrbitCanvas, type RelationsOrbitCanvasHandle } from './RelationsOrbitCanvas'
-import type { SelectionHistoryEntry } from './selection-history'
+import {
+  normalizeSelectionHistory,
+  type SelectionHistoryEntry,
+  type SelectionHistoryState,
+} from './selection-history'
 import { useRelationsSelectionHistory } from './use-relations-selection-history'
 
 const DETAILS_MIN = 280
 const DETAILS_MAX = 560
 const DETAILS_DEFAULT = 360
 
+function historyEntriesInDocument(
+  history: SelectionHistoryState,
+  document: RelationsDocument
+): SelectionHistoryState {
+  const entries = history.entries.filter((e) =>
+    Boolean(document.nodes[e.selectedId] && document.nodes[e.orbitCenterId])
+  )
+  if (entries.length === 0) return { entries: [], index: -1 }
+  const index = Math.min(entries.length - 1, Math.max(0, history.index))
+  return { entries, index }
+}
+
 export function EntityOrbitTabView() {
   const { t } = useTranslation()
-  const activeTab = useActiveTab()
   const tabs = useTabsStore((state) => state.tabs)
-  const orbitTab = activeTab && isEntityOrbitTab(activeTab) ? activeTab : null
+  // Read the singleton Relations tab even when inactive so keep-alive does not
+  // treat a tab switch as “no focus” and wipe / reload the graph.
+  const orbitTab = useMemo(() => tabs.find(isEntityOrbitTab) ?? null, [tabs])
   const openEntityOrbitTab = useTabsStore((state) => state.openEntityOrbitTab)
+  const setEntityOrbitUi = useTabsStore((state) => state.setEntityOrbitUi)
   const readonlyMode = useReadonlyMode()
   const customizations = useDataclassCustomizations()
   const { confirm, ConfirmDialog } = useConfirm()
   const toast = useToast()
   const canvasRef = useRef<RelationsOrbitCanvasHandle>(null)
   const [zoomState, setZoomState] = useState({ canZoomIn: true, canZoomOut: true })
-  const handleZoomChange = useCallback((state: { canZoomIn: boolean; canZoomOut: boolean }) => {
-    setZoomState((prev) =>
-      prev.canZoomIn === state.canZoomIn && prev.canZoomOut === state.canZoomOut
-        ? prev
-        : { canZoomIn: state.canZoomIn, canZoomOut: state.canZoomOut }
-    )
-  }, [])
+  const [canvasZoom, setCanvasZoom] = useState(1)
+  const [pendingZoom, setPendingZoom] = useState<number | null>(null)
+  const handleZoomChange = useCallback(
+    (state: { zoom: number; canZoomIn: boolean; canZoomOut: boolean }) => {
+      setCanvasZoom(state.zoom)
+      setZoomState((prev) =>
+        prev.canZoomIn === state.canZoomIn && prev.canZoomOut === state.canZoomOut
+          ? prev
+          : { canZoomIn: state.canZoomIn, canZoomOut: state.canZoomOut }
+      )
+    },
+    []
+  )
 
   const [doc, setDoc] = useState<RelationsDocument>(createEmptyRelationsDocument)
   const [orbitCenterId, setOrbitCenterId] = useState('')
@@ -69,15 +98,19 @@ export function EntityOrbitTabView() {
     return Math.min(DETAILS_MAX, Math.max(DETAILS_MIN, stored))
   })
   const abortRef = useRef<AbortController | null>(null)
+  const restoringRef = useRef(false)
+  const persistReadyRef = useRef(false)
   const focusKey = orbitTab ? `${orbitTab.dataclassName ?? ''}\0${orbitTab.entityKey ?? ''}` : ''
 
   const {
     push: pushSelection,
+    hydrate,
     back: historyBack,
     forward: historyForward,
     runWithoutPush,
     canGoBack,
     canGoForward,
+    history,
   } = useRelationsSelectionHistory(focusKey)
 
   const hasSelection = tabs.some((tab) => isDataclassTab(tab) && Boolean(tab.selectedEntityId))
@@ -89,35 +122,137 @@ export function EntityOrbitTabView() {
     abortRef.current = ac
     setLoading(true)
     setError(null)
+    persistReadyRef.current = false
+    restoringRef.current = true
     try {
+      const savedUi: EntityOrbitUiState | undefined = useTabsStore
+        .getState()
+        .tabs.find(isEntityOrbitTab)?.ui
+
       const result = await loadRelationsDocument(
         orbitTab.dataclassName,
         orbitTab.entityKey,
         ac.signal
       )
       if (ac.signal.aborted) return
-      setDoc(result.document)
-      setOrbitCenterId(result.document.rootId)
+
+      let nextDoc = result.document
+      let nextEntities: Record<string, Record<string, unknown>> = {
+        [result.document.rootId]: result.entity,
+      }
+      let nextCenter = result.document.rootId
+      let nextSelected = result.document.rootId
+      let nextHistory: SelectionHistoryState | null = null
+      let nextZoom: number | null = null
+
+      const wantedCenter = savedUi?.orbitCenterId
+      if (
+        wantedCenter &&
+        wantedCenter !== result.document.rootId &&
+        nextDoc.nodes[wantedCenter]?.kind === 'entity'
+      ) {
+        const node = nextDoc.nodes[wantedCenter]
+        if (node?.kind === 'entity' && node.entityKey && !node.expanded) {
+          try {
+            const hop = await loadRelationsEntityHop(node.dataclassName, node.entityKey, ac.signal)
+            if (ac.signal.aborted) return
+            nextEntities = { ...nextEntities, [wantedCenter]: hop.entity }
+            nextDoc = expandRelationsNode(nextDoc, wantedCenter, {
+              entity: hop.entity,
+              dataclassName: node.dataclassName,
+              schema: hop.schema,
+            })
+            nextCenter = wantedCenter
+          } catch {
+            // Fall back to root center if the saved center cannot be expanded.
+          }
+        } else if (node?.kind === 'entity') {
+          nextCenter = wantedCenter
+        }
+      }
+
+      const wantedSelected = savedUi?.selectedId
+      if (
+        wantedSelected &&
+        nextDoc.nodes[wantedSelected] &&
+        !nextDoc.nodes[wantedSelected]?.hidden
+      ) {
+        nextSelected = wantedSelected
+      } else {
+        nextSelected = nextCenter
+      }
+
+      nextDoc = selectRelationsNode(nextDoc, nextSelected)
+
+      if (savedUi?.selectionHistory) {
+        nextHistory = historyEntriesInDocument(
+          normalizeSelectionHistory(savedUi.selectionHistory),
+          nextDoc
+        )
+      }
+
+      if (typeof savedUi?.zoom === 'number' && Number.isFinite(savedUi.zoom) && savedUi.zoom > 0) {
+        nextZoom = savedUi.zoom
+      }
+
+      if (ac.signal.aborted) return
+
+      setDoc(nextDoc)
+      setOrbitCenterId(nextCenter)
       setSelectedEdgeId(null)
-      setEntitiesByNode({ [result.document.rootId]: result.entity })
-      if (result.document.rootId) {
-        pushSelection({
-          selectedId: result.document.rootId,
-          orbitCenterId: result.document.rootId,
-        })
+      setEntitiesByNode(nextEntities)
+      setPendingZoom(nextZoom)
+      if (nextZoom != null) setCanvasZoom(nextZoom)
+
+      if (nextHistory && nextHistory.entries.length > 0) {
+        hydrate(nextHistory)
+      } else if (nextSelected && nextCenter) {
+        pushSelection({ selectedId: nextSelected, orbitCenterId: nextCenter })
       }
     } catch (err) {
       if (ac.signal.aborted) return
       setError(err instanceof Error ? err.message : t('entityOrbit.loadError'))
     } finally {
+      restoringRef.current = false
+      persistReadyRef.current = true
       if (!ac.signal.aborted) setLoading(false)
     }
-  }, [orbitTab?.dataclassName, orbitTab?.entityKey, pushSelection, t])
+  }, [hydrate, orbitTab?.dataclassName, orbitTab?.entityKey, pushSelection, t])
+
+  useEffect(() => {
+    persistReadyRef.current = false
+  }, [])
 
   useEffect(() => {
     void reload()
     return () => abortRef.current?.abort()
   }, [reload])
+
+  // Persist chrome (selection, center, zoom, history) onto the tab for session reload.
+  useEffect(() => {
+    if (!persistReadyRef.current || restoringRef.current) return
+    if (pendingZoom != null) return
+    if (!orbitTab?.dataclassName || !orbitTab.entityKey || !doc.rootId) return
+    setEntityOrbitUi({
+      selectedId: doc.selectedId,
+      orbitCenterId: orbitCenterId || doc.rootId,
+      zoom: canvasZoom,
+      selectionHistory:
+        history.index >= 0 && history.entries.length > 0
+          ? { entries: history.entries, index: history.index }
+          : undefined,
+    })
+  }, [
+    canvasZoom,
+    doc.rootId,
+    doc.selectedId,
+    history,
+    orbitCenterId,
+    orbitTab?.dataclassName,
+    orbitTab?.entityKey,
+    pendingZoom,
+    setEntityOrbitUi,
+  ])
 
   const selectedNode = doc.selectedId ? doc.nodes[doc.selectedId] : null
   const panelNode =
@@ -213,12 +348,40 @@ export function EntityOrbitTabView() {
     async (entry: SelectionHistoryEntry | null) => {
       if (!entry) return
       await runWithoutPush(async () => {
-        setOrbitCenterId(entry.orbitCenterId)
         setSelectedEdgeId(null)
+        const centerNode = doc.nodes[entry.orbitCenterId]
+        if (
+          centerNode?.kind === 'entity' &&
+          centerNode.entityKey &&
+          !centerNode.expanded &&
+          entry.orbitCenterId !== doc.rootId
+        ) {
+          setLoading(true)
+          try {
+            const hop = await loadRelationsEntityHop(centerNode.dataclassName, centerNode.entityKey)
+            setEntitiesByNode((prev) => ({ ...prev, [entry.orbitCenterId]: hop.entity }))
+            setOrbitCenterId(entry.orbitCenterId)
+            setDoc((d) =>
+              expandRelationsNode(selectRelationsNode(d, entry.selectedId), entry.orbitCenterId, {
+                entity: hop.entity,
+                dataclassName: centerNode.dataclassName,
+                schema: hop.schema,
+              })
+            )
+          } catch (err) {
+            setError(err instanceof Error ? err.message : t('entityOrbit.loadError'))
+            setOrbitCenterId(entry.orbitCenterId)
+            await applySelectEntity(entry.selectedId)
+          } finally {
+            setLoading(false)
+          }
+          return
+        }
+        setOrbitCenterId(entry.orbitCenterId)
         await applySelectEntity(entry.selectedId)
       })
     },
-    [applySelectEntity, runWithoutPush]
+    [applySelectEntity, doc.nodes, doc.rootId, runWithoutPush, t]
   )
 
   const handleRemove = useCallback(
@@ -453,6 +616,7 @@ export function EntityOrbitTabView() {
         linkedCount={linkedCount}
         emptyCount={emptyCount}
         loading={loading}
+        customization={customizations[orbitTab.dataclassName]}
         onReload={() => void reload()}
       />
 
@@ -484,6 +648,8 @@ export function EntityOrbitTabView() {
                 onDuplicate={(id) => void handleDuplicate(id)}
                 onCopyKey={(id) => void handleCopyKey(id)}
                 onZoomChange={handleZoomChange}
+                pendingZoom={pendingZoom}
+                onPendingZoomApplied={() => setPendingZoom(null)}
               />
               <RelationsGraphToolbar
                 canGoBack={canGoBack}

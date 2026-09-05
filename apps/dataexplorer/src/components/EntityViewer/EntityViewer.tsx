@@ -41,6 +41,7 @@ import {
   X,
 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { DataclassIcon, getDataclassColorClasses } from '~/components/DataclassCustomizeModal'
 import { EmptyPanel } from '~/components/EmptyPanel'
 import { EntityForm, type EntityFormHandle } from '~/components/EntityForm'
 import { EntityDetailSkeleton } from '~/components/EntityLoadingSkeleton'
@@ -58,6 +59,7 @@ import {
   type EditMode,
   formatShortcut,
   useCodeEditorPrefs,
+  useDataclassCustomizations,
   useDefaultEditMode,
   useDefaultEntityViewMode,
   useReadonlyMode,
@@ -131,6 +133,11 @@ export function EntityViewer(props: EntityViewerProps) {
           ? standaloneEntity.__entityModel
           : null))
     : (activeDataclassTab?.dataclassName ?? null)
+  const dataclassCustomizations = useDataclassCustomizations()
+  const dataclassCustomization = selectedDataclass
+    ? dataclassCustomizations[selectedDataclass]
+    : undefined
+  const dataclassColors = getDataclassColorClasses(dataclassCustomization)
   const view = useDataExplorerStore((s) => s.tabData[tabId])
   const storeSelectedEntity = view?.selectedEntity ?? null
   const storeSelectedEntityId = view?.selectedEntityId ?? null
@@ -838,6 +845,29 @@ export function EntityViewer(props: EntityViewerProps) {
         <div className="flex shrink-0 flex-wrap items-start justify-between gap-x-2 gap-y-1.5 border-b bg-background px-2 py-1.5">
           <div className="min-w-0 flex-1 basis-28">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              {selectedDataclass ? (
+                <TooltipProvider delayDuration={300}>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span
+                        className={cn(
+                          'inline-flex max-w-[min(100%,12rem)] items-center gap-1 truncate rounded-md px-1.5 py-0.5 text-[11px] leading-none',
+                          dataclassColors.bgTint,
+                          dataclassColors.text
+                        )}
+                        style={dataclassColors.style}
+                      >
+                        <DataclassIcon
+                          customization={dataclassCustomization}
+                          className="size-3 shrink-0"
+                        />
+                        <span className="truncate font-medium">{selectedDataclass}</span>
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent>{selectedDataclass}</TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              ) : null}
               {selectedEntityId ? (
                 <ClickToCopy
                   as="code"
