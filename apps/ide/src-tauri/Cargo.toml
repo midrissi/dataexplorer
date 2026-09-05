@@ -1,6 +1,6 @@
 [package]
 name = "ide-desktop"
-version = "1.5.6"
+version = "1.5.7"
 edition = "2021"
 description = "4D Code Desktop Application"
 
