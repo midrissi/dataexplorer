@@ -1,6 +1,6 @@
 [package]
 name = "dataexplorer-desktop"
-version = "1.5.4"
+version = "1.5.5"
 edition = "2024"
 description = "4D Data Explorer Desktop Application"
 
