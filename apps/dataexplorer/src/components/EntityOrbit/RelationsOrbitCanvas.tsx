@@ -42,6 +42,9 @@ type RelationsOrbitCanvasProps = {
   onDuplicate: (nodeId: string) => void
   onCopyKey: (nodeId: string) => void
   onZoomChange?: (state: { zoom: number; canZoomIn: boolean; canZoomOut: boolean }) => void
+  /** One-shot zoom to apply instead of fit-to-view (e.g. restored session). */
+  pendingZoom?: number | null
+  onPendingZoomApplied?: () => void
   className?: string
 }
 
@@ -73,6 +76,8 @@ export const RelationsOrbitCanvas = forwardRef<
     onDuplicate,
     onCopyKey,
     onZoomChange,
+    pendingZoom = null,
+    onPendingZoomApplied,
     className,
   },
   ref
@@ -86,6 +91,10 @@ export const RelationsOrbitCanvas = forwardRef<
   const [zoom, setZoom] = useState(1)
   const viewportRef = useRef<HTMLDivElement>(null)
   const pointerOverRef = useRef(false)
+  const onPendingZoomAppliedRef = useRef(onPendingZoomApplied)
+  onPendingZoomAppliedRef.current = onPendingZoomApplied
+  const pendingZoomRef = useRef(pendingZoom)
+  pendingZoomRef.current = pendingZoom
 
   const baseSize = baseStageSize(layout.rings[0]?.childIds.length ?? 0)
   const stageSize = baseSize * zoom
@@ -133,12 +142,23 @@ export const RelationsOrbitCanvas = forwardRef<
     onZoomChangeRef.current?.({ zoom, canZoomIn, canZoomOut })
   }, [zoom, canZoomIn, canZoomOut])
 
-  // Fit once when the document root first appears / focus changes.
+  // Fit when root/center changes — skip while a restored zoom is pending.
   // biome-ignore lint/correctness/useExhaustiveDependencies: orbitCenterId + root intentionally reset zoom fit
   useEffect(() => {
+    if (pendingZoomRef.current != null && Number.isFinite(pendingZoomRef.current)) {
+      return
+    }
     const id = requestAnimationFrame(() => fitToView())
     return () => cancelAnimationFrame(id)
   }, [doc.rootId, orbitCenterId, fitToView])
+
+  // Restore zoom after fit effect has had a chance to skip (same commit).
+  useEffect(() => {
+    if (pendingZoom == null || !Number.isFinite(pendingZoom)) return
+    setZoom(clampZoom(pendingZoom))
+    pendingZoomRef.current = null
+    onPendingZoomAppliedRef.current?.()
+  }, [pendingZoom])
 
   // Re-run ring fade when the orbit center changes.
   // biome-ignore lint/correctness/useExhaustiveDependencies: orbitCenterId is the intentional trigger

@@ -15,6 +15,7 @@ import {
 import { useDataExplorerStore } from '~/store'
 import {
   isDataclassTab,
+  isEntityOrbitTab,
   isHttpClientTab,
   isMethodExecutorTab,
   useIsAssistantMetadataTabActive,
@@ -249,6 +250,9 @@ export function DataclassView() {
     return tab && isHttpClientTab(tab) ? tab.id : null
   }, [tabs, activeTabId])
 
+  // Singleton Relations tab — keep mounted while open so graph state survives tab switches.
+  const entityOrbitTab = useMemo(() => tabs.find(isEntityOrbitTab) ?? null, [tabs])
+
   // Track which dataclass tabs are kept mounted (most-recently-active first).
   const [mountedIds, setMountedIds] = useState<string[]>([])
   // Per-tab remount counter; bumped on explicit refresh to reset a tab's content
@@ -367,7 +371,8 @@ export function DataclassView() {
   }, [])
 
   // Non-dataclass active views are rendered as an overlay over the (hidden)
-  // mounted dataclass contents so the latter keep their state while inactive.
+  // mounted dataclass / keep-alive panes so those keep their state while inactive.
+  // Relations (entity-orbit) is keep-alive like method-executor / HTTP client.
   const loadingLabel = t('common.loading')
   let overlay: React.ReactNode = null
   if (tabs.length === 0 || isHomeTabActive) {
@@ -382,12 +387,6 @@ export function DataclassView() {
     overlay = (
       <Suspense fallback={<OverlayFallback label={loadingLabel} />}>
         <DataclassGraph />
-      </Suspense>
-    )
-  } else if (isEntityOrbitTabActive) {
-    overlay = (
-      <Suspense fallback={<OverlayFallback label={loadingLabel} />}>
-        <EntityOrbitTabView />
       </Suspense>
     )
   } else if (isStaticTabActive) {
@@ -499,6 +498,17 @@ export function DataclassView() {
           </div>
         )
       })}
+      {entityOrbitTab ? (
+        <div
+          className="h-full min-h-0"
+          data-testid={isEntityOrbitTabActive ? 'entity-orbit-pane' : undefined}
+          style={{ display: isEntityOrbitTabActive ? 'block' : 'none' }}
+        >
+          <Suspense fallback={<OverlayFallback label={loadingLabel} />}>
+            <EntityOrbitTabView />
+          </Suspense>
+        </div>
+      ) : null}
       {overlay ? <div className="h-full min-h-0">{overlay}</div> : null}
     </div>
   )

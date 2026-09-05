@@ -81,7 +81,9 @@ export function NullRelatedEntityCard({
           <Unlink className="h-3 w-3" />
         </span>
         <RelationIcon className="h-3 w-3 shrink-0 text-muted-foreground/80" />
-        <span className="min-w-0 truncate font-medium text-[13px] leading-none">{attr.name}</span>
+        <span className="min-w-0 truncate font-medium text-[13px] leading-none" title={attr.name}>
+          {attr.name}
+        </span>
         <span className="shrink-0 rounded-sm border bg-background/80 px-1.5 py-px font-mono text-[10px] text-muted-foreground leading-none">
           {relatedType}
         </span>

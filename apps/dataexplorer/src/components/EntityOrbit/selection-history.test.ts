@@ -1,11 +1,32 @@
 import { describe, expect, it } from 'bun:test'
 import {
   EMPTY_SELECTION_HISTORY,
+  normalizeSelectionHistory,
   pushSelectionHistory,
   stepSelectionHistory,
 } from './selection-history'
 
 describe('selection history', () => {
+  it('normalizes persisted history and clamps index', () => {
+    expect(normalizeSelectionHistory(null)).toEqual(EMPTY_SELECTION_HISTORY)
+    expect(
+      normalizeSelectionHistory({
+        entries: [
+          { selectedId: 'a', orbitCenterId: 'c' },
+          { selectedId: 1, orbitCenterId: 'c' },
+          { selectedId: 'b', orbitCenterId: 'c' },
+        ],
+        index: 99,
+      })
+    ).toEqual({
+      entries: [
+        { selectedId: 'a', orbitCenterId: 'c' },
+        { selectedId: 'b', orbitCenterId: 'c' },
+      ],
+      index: 1,
+    })
+  })
+
   it('pushes and does not duplicate the current entry', () => {
     let state = EMPTY_SELECTION_HISTORY
     state = pushSelectionHistory(state, { selectedId: 'n1', orbitCenterId: 'c1' })

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   EMPTY_SELECTION_HISTORY,
+  normalizeSelectionHistory,
   pushSelectionHistory,
   type SelectionHistoryEntry,
   type SelectionHistoryState,
@@ -28,6 +29,14 @@ export function useRelationsSelectionHistory(resetKey: string) {
     setHistory((prev) => pushSelectionHistory(prev, entry))
   }, [])
 
+  const hydrate = useCallback((raw: unknown) => {
+    const next = normalizeSelectionHistory(raw)
+    setHistory(next)
+    historyRef.current = next
+  }, [])
+
+  const snapshot = useCallback((): SelectionHistoryState => historyRef.current, [])
+
   const back = useCallback((): SelectionHistoryEntry | null => {
     const { next, target } = stepSelectionHistory(historyRef.current, -1)
     if (target) setHistory(next)
@@ -53,5 +62,15 @@ export function useRelationsSelectionHistory(resetKey: string) {
   const canGoBack = history.index > 0
   const canGoForward = history.index >= 0 && history.index < history.entries.length - 1
 
-  return { push, back, forward, runWithoutPush, canGoBack, canGoForward }
+  return {
+    push,
+    hydrate,
+    snapshot,
+    back,
+    forward,
+    runWithoutPush,
+    canGoBack,
+    canGoForward,
+    history,
+  }
 }
