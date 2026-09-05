@@ -169,12 +169,7 @@ async function main() {
   console.log(`Publishing ${UPDATER_JSON_NAME} for ${repo}@${tag}${dryRun ? ' (dry-run)' : ''}`)
 
   const assets = (
-    await ghJson<ReleaseAsset[]>([
-      'api',
-      `repos/${repo}/releases/tags/${tag}`,
-      '--jq',
-      '.assets',
-    ])
+    await ghJson<ReleaseAsset[]>(['api', `repos/${repo}/releases/tags/${tag}`, '--jq', '.assets'])
   ).toSorted((a, b) => ideUpdaterAssetPriority(a.name) - ideUpdaterAssetPriority(b.name))
 
   const byName = new Map(assets.map((a) => [a.name, a]))
