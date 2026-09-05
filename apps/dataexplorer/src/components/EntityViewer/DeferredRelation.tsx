@@ -197,7 +197,7 @@ export function DeferredRelation({
             <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           )}
           <RelationIcon className="h-3.5 w-3.5 shrink-0 text-primary" />
-          <span className="truncate font-medium text-sm" title={name}>
+          <span className="truncate font-medium text-sm" title={String(name)}>
             {name}
           </span>
           <span className="rounded-full border bg-background px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
