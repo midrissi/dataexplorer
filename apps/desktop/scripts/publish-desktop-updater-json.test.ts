@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { platformFromDesktopUpdaterAsset } from '../scripts/publish-desktop-updater-json'
+import { platformFromDesktopUpdaterAsset } from './publish-desktop-updater-json'
 
 describe('platformFromDesktopUpdaterAsset', () => {
   test('maps macOS updater packages', () => {
@@ -11,11 +11,14 @@ describe('platformFromDesktopUpdaterAsset', () => {
     )
   })
 
-  test('maps linux AppImage and windows nsis', () => {
+  test('maps linux AppImage and windows nsis / setup.exe', () => {
     expect(platformFromDesktopUpdaterAsset('Data Explorer_1.5.5-abc_amd64.AppImage')).toBe(
       'linux-x86_64'
     )
     expect(platformFromDesktopUpdaterAsset('Data Explorer_1.5.5-abc_x64-setup.nsis.zip')).toBe(
+      'windows-x86_64'
+    )
+    expect(platformFromDesktopUpdaterAsset('Data.Explorer_1.5.7-abc_x64-setup.exe')).toBe(
       'windows-x86_64'
     )
   })
