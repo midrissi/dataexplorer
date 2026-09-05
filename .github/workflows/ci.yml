@@ -574,6 +574,9 @@ jobs:
           tauriScript: bunx tauri
           args: ${{ matrix.args }}
 
+      # Signs packages and attaches them to the shared release. Do NOT upload
+      # latest.json here — each matrix leg races / hits already_exists when
+      # replacing it. finalize-release builds latest.json once from .sig files.
       - name: Build & attach desktop app to release
         if: github.event_name != 'pull_request'
         uses: tauri-apps/tauri-action@v1
@@ -591,7 +594,7 @@ jobs:
           releaseName: Release v${{ steps.version.outputs.version }}
           releaseDraft: false
           prerelease: false
-          uploadUpdaterJson: true
+          uploadUpdaterJson: false
           retryAttempts: 5
 
       - name: Package macOS app (ad-hoc sign, ZIP, SHA-256)
@@ -726,6 +729,16 @@ jobs:
       - name: Setup Bun + install
         uses: ./.github/actions/setup-bun
 
+      - name: Publish latest.json from release assets
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun apps/desktop/scripts/publish-desktop-updater-json.ts \
+            --tag "${{ needs.create-release.outputs.tag }}" \
+            --repo "${{ env.RELEASE_REPO }}"
+
       - name: Rewrite latest.json to browser download URLs
         env:
           GH_TOKEN: ${{ secrets.RELEASE_GITHUB_TOKEN }}
@@ -746,6 +759,7 @@ jobs:
           gh release edit "$TAG" --repo "${{ env.RELEASE_REPO }}" --latest
 
   # Drop SHA-stamped releases that never finished (cancel, fail, or skip).
+  # Never delete a shared release that already has IDE feed assets.
   cleanup-unfinished-release:
     name: Cleanup unfinished release
     needs: [create-release, build-desktop, upload-web-zip, finalize-release]
@@ -771,6 +785,12 @@ jobs:
           fi
           if ! gh release view "$TAG" --repo "${{ env.RELEASE_REPO }}" >/dev/null 2>&1; then
             echo "Release $TAG already gone"
+            exit 0
+          fi
+          # Shared with IDE — leave in place if IDE updater feed was published.
+          if gh release view "$TAG" --repo "${{ env.RELEASE_REPO }}" --json assets \
+            --jq '.assets[].name' | grep -qx 'ide-latest.json'; then
+            echo "Release $TAG has ide-latest.json; leaving in place"
             exit 0
           fi
           # Never delete a release that was promoted to Latest.
