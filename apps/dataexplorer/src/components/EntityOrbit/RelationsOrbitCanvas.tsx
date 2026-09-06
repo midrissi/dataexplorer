@@ -90,38 +90,102 @@ export const RelationsOrbitCanvas = forwardRef<
   const [ringVisible, setRingVisible] = useState(true)
   const [zoom, setZoom] = useState(1)
   const viewportRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const zoomRef = useRef(1)
+  const baseSizeRef = useRef(520)
   const pointerOverRef = useRef(false)
   const onPendingZoomAppliedRef = useRef(onPendingZoomApplied)
   onPendingZoomAppliedRef.current = onPendingZoomApplied
   const pendingZoomRef = useRef(pendingZoom)
   pendingZoomRef.current = pendingZoom
+  const onZoomChangeRef = useRef(onZoomChange)
+  onZoomChangeRef.current = onZoomChange
+  const lastFlagsRef = useRef({ canZoomIn: true, canZoomOut: true })
+  const zoomNotifyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const baseSize = baseStageSize(layout.rings[0]?.childIds.length ?? 0)
-  const stageSize = baseSize * zoom
+  baseSizeRef.current = baseSize
+  // Prefer live zoomRef so incidental re-renders (hover) do not clobber wheel paint.
+  const stageSize = baseSize * zoomRef.current
   const canZoomIn = zoom < ZOOM_MAX - 0.001
   const canZoomOut = zoom > ZOOM_MIN + 0.001
 
-  const zoomIn = useCallback(() => {
-    setZoom((z) => clampZoom(z + ZOOM_STEP))
+  /** Resize the orbit stage only — node cards keep a fixed pixel size. */
+  const paintZoom = useCallback((next: number) => {
+    const z = clampZoom(next)
+    zoomRef.current = z
+    const size = baseSizeRef.current * z
+    const stage = stageRef.current
+    if (stage) {
+      stage.style.width = `${size}px`
+      stage.style.height = `${size}px`
+    }
+    return z
   }, [])
 
-  const zoomOut = useCallback(() => {
-    setZoom((z) => clampZoom(z - ZOOM_STEP))
+  const notifyZoomParent = useCallback((z: number) => {
+    const nextCanZoomIn = z < ZOOM_MAX - 0.001
+    const nextCanZoomOut = z > ZOOM_MIN + 0.001
+    onZoomChangeRef.current?.({
+      zoom: z,
+      canZoomIn: nextCanZoomIn,
+      canZoomOut: nextCanZoomOut,
+    })
   }, [])
+
+  /** Commit React zoom only when toolbar flags change; otherwise debounce parent persist. */
+  const syncZoomAfterPaint = useCallback(
+    (z: number) => {
+      const nextCanZoomIn = z < ZOOM_MAX - 0.001
+      const nextCanZoomOut = z > ZOOM_MIN + 0.001
+      const flags = lastFlagsRef.current
+      const flagsChanged = flags.canZoomIn !== nextCanZoomIn || flags.canZoomOut !== nextCanZoomOut
+      if (flagsChanged) {
+        lastFlagsRef.current = { canZoomIn: nextCanZoomIn, canZoomOut: nextCanZoomOut }
+        setZoom(z)
+        notifyZoomParent(z)
+      }
+      if (zoomNotifyTimerRef.current) clearTimeout(zoomNotifyTimerRef.current)
+      zoomNotifyTimerRef.current = setTimeout(() => {
+        zoomNotifyTimerRef.current = null
+        // Keep React zoom in sync at end of gesture (stage size already on zoomRef).
+        setZoom((prev) => (prev === z ? prev : z))
+        notifyZoomParent(z)
+      }, 120)
+    },
+    [notifyZoomParent]
+  )
+
+  const applyZoom = useCallback(
+    (next: number) => {
+      const z = paintZoom(next)
+      syncZoomAfterPaint(z)
+      return z
+    },
+    [paintZoom, syncZoomAfterPaint]
+  )
+
+  const zoomIn = useCallback(() => {
+    applyZoom(zoomRef.current + ZOOM_STEP)
+  }, [applyZoom])
+
+  const zoomOut = useCallback(() => {
+    applyZoom(zoomRef.current - ZOOM_STEP)
+  }, [applyZoom])
 
   const fitToView = useCallback(() => {
     const viewport = viewportRef.current
     if (!viewport) {
-      setZoom(1)
+      applyZoom(1)
       return
     }
     const avail = Math.min(viewport.clientWidth, viewport.clientHeight) - FIT_PADDING
     if (avail <= 0) {
-      setZoom(1)
+      applyZoom(1)
       return
     }
-    setZoom(clampZoom(avail / baseSize))
-  }, [baseSize])
+    applyZoom(avail / baseSizeRef.current)
+  }, [applyZoom])
 
   useImperativeHandle(
     ref,
@@ -134,13 +198,6 @@ export const RelationsOrbitCanvas = forwardRef<
     }),
     [zoomIn, zoomOut, fitToView, canZoomIn, canZoomOut]
   )
-
-  const onZoomChangeRef = useRef(onZoomChange)
-  onZoomChangeRef.current = onZoomChange
-
-  useEffect(() => {
-    onZoomChangeRef.current?.({ zoom, canZoomIn, canZoomOut })
-  }, [zoom, canZoomIn, canZoomOut])
 
   // Fit when root/center changes — skip while a restored zoom is pending.
   // biome-ignore lint/correctness/useExhaustiveDependencies: orbitCenterId + root intentionally reset zoom fit
@@ -155,10 +212,10 @@ export const RelationsOrbitCanvas = forwardRef<
   // Restore zoom after fit effect has had a chance to skip (same commit).
   useEffect(() => {
     if (pendingZoom == null || !Number.isFinite(pendingZoom)) return
-    setZoom(clampZoom(pendingZoom))
+    applyZoom(pendingZoom)
     pendingZoomRef.current = null
     onPendingZoomAppliedRef.current?.()
-  }, [pendingZoom])
+  }, [applyZoom, pendingZoom])
 
   // Re-run ring fade when the orbit center changes.
   // biome-ignore lint/correctness/useExhaustiveDependencies: orbitCenterId is the intentional trigger
@@ -169,19 +226,30 @@ export const RelationsOrbitCanvas = forwardRef<
   }, [orbitCenterId])
 
   // Mouse wheel zooms the orbit (trackpad pinch often arrives as ctrl+wheel too).
+  // Paint stage size immediately; React/parent updates only on flag change or debounce.
   useEffect(() => {
     const el = viewportRef.current
     if (!el) return
+    let raf = 0
+    const flushUi = () => {
+      raf = 0
+      syncZoomAfterPaint(zoomRef.current)
+    }
     const onWheel = (e: globalThis.WheelEvent) => {
       e.preventDefault()
       const units = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY
       const intensity = Math.min(2.5, Math.abs(units) / 80)
       const step = ZOOM_STEP * Math.max(0.35, intensity)
-      setZoom((z) => clampZoom(z + (units > 0 ? -step : step)))
+      paintZoom(zoomRef.current + (units > 0 ? -step : step))
+      if (!raf) raf = requestAnimationFrame(flushUi)
     }
     el.addEventListener('wheel', onWheel, { passive: false })
-    return () => el.removeEventListener('wheel', onWheel)
-  }, [])
+    return () => {
+      el.removeEventListener('wheel', onWheel)
+      if (raf) cancelAnimationFrame(raf)
+      if (zoomNotifyTimerRef.current) clearTimeout(zoomNotifyTimerRef.current)
+    }
+  }, [paintZoom, syncZoomAfterPaint])
 
   // ⌘/Ctrl + / − zoom, ⌘/Ctrl + 0 fit — when canvas is focused or pointer is over it.
   useEffect(() => {
@@ -237,12 +305,11 @@ export const RelationsOrbitCanvas = forwardRef<
         onBackgroundClick()
       }}
     >
+      {/* Orbit radius zooms via stage size; node cards stay a fixed pixel size. */}
       <div
-        className="relative shrink-0 transition-[width,height] duration-200 ease-out"
-        style={{
-          width: stageSize,
-          height: stageSize,
-        }}
+        ref={stageRef}
+        className="relative shrink-0"
+        style={{ width: stageSize, height: stageSize }}
       >
         <div
           aria-hidden
