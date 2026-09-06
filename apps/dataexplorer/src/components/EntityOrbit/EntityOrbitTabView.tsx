@@ -74,17 +74,35 @@ export function EntityOrbitTabView() {
   const [zoomState, setZoomState] = useState({ canZoomIn: true, canZoomOut: true })
   const [canvasZoom, setCanvasZoom] = useState(1)
   const [pendingZoom, setPendingZoom] = useState<number | null>(null)
+  const zoomPersistTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const latestCanvasZoomRef = useRef(1)
   const handleZoomChange = useCallback(
     (state: { zoom: number; canZoomIn: boolean; canZoomOut: boolean }) => {
-      setCanvasZoom(state.zoom)
+      latestCanvasZoomRef.current = state.zoom
+      // Toolbar flags update immediately; debounced zoom avoids writing the
+      // persisted tabs store (and re-rendering the shell) on every wheel tick.
       setZoomState((prev) =>
         prev.canZoomIn === state.canZoomIn && prev.canZoomOut === state.canZoomOut
           ? prev
           : { canZoomIn: state.canZoomIn, canZoomOut: state.canZoomOut }
       )
+      if (zoomPersistTimerRef.current) clearTimeout(zoomPersistTimerRef.current)
+      zoomPersistTimerRef.current = setTimeout(() => {
+        zoomPersistTimerRef.current = null
+        setCanvasZoom(latestCanvasZoomRef.current)
+      }, 200)
     },
     []
   )
+
+  useEffect(() => {
+    return () => {
+      if (zoomPersistTimerRef.current) {
+        clearTimeout(zoomPersistTimerRef.current)
+        zoomPersistTimerRef.current = null
+      }
+    }
+  }, [])
 
   const [doc, setDoc] = useState<RelationsDocument>(createEmptyRelationsDocument)
   const [orbitCenterId, setOrbitCenterId] = useState('')
@@ -202,7 +220,10 @@ export function EntityOrbitTabView() {
       setSelectedEdgeId(null)
       setEntitiesByNode(nextEntities)
       setPendingZoom(nextZoom)
-      if (nextZoom != null) setCanvasZoom(nextZoom)
+      if (nextZoom != null) {
+        latestCanvasZoomRef.current = nextZoom
+        setCanvasZoom(nextZoom)
+      }
 
       if (nextHistory && nextHistory.entries.length > 0) {
         hydrate(nextHistory)
