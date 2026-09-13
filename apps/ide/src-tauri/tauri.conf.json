@@ -54,9 +54,9 @@
         "ext": ["4DProject"],
         "mimeType": "application/x-4d-project",
         "role": "Editor",
-        "rank": "Owner",
+        "rank": "Default",
         "exportedType": {
-          "identifier": "com.4d.ide.4dproject",
+          "identifier": "com.4d.4d.project",
           "conformsTo": ["public.json", "public.data"]
         }
       }
