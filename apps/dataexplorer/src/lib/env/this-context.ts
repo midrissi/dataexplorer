@@ -7,11 +7,23 @@ import { stringHasEnvTemplate } from './coerce-entity-data'
 
 export type EnvTemplateThis = unknown
 
+/** Caller-owned `$auto` sequence. `cursors` counts values already issued per scope. */
+export type AutoIncrementState = {
+  cursors: Record<string, number>
+  /** Field path so two attributes with the same `min` / `step` stay independent. */
+  scope: string
+}
+
 export type ResolveEnvOptions = {
   /** Root object exposed as `$this` / `$this.*`. */
   this?: EnvTemplateThis
   /** Named string lists for `$pick` / `$sample` / `$unique` (`$lists.<name>`). */
   lists?: Record<string, readonly string[]>
+  /**
+   * Shared `$auto` cursor. Omit it to preview `min` without advancing a remembered sequence.
+   * `resolveEnvTemplates` still uses a cursor local to that call.
+   */
+  auto?: AutoIncrementState
 }
 
 const LISTS_KEY_RE = /^\$lists\.([A-Za-z_][A-Za-z0-9_]*)$/

@@ -11,6 +11,7 @@ describe('isHelperTemplateKey', () => {
     expect(isHelperTemplateKey('$pick')).toBe(true)
     expect(isHelperTemplateKey('$object')).toBe(true)
     expect(isHelperTemplateKey('$vector')).toBe(true)
+    expect(isHelperTemplateKey('$auto')).toBe(true)
     expect(isHelperTemplateKey('$faker.helpers.arrayElement')).toBe(true)
     expect(isHelperTemplateKey('$faker.helpers.multiple')).toBe(true)
     expect(isHelperTemplateKey('$faker.person.firstName')).toBe(false)
@@ -21,6 +22,7 @@ describe('isHelperTemplateKey', () => {
 describe('isStructuredHelperKey', () => {
   it('marks array/object helpers as structured', () => {
     expect(isStructuredHelperKey('$pick')).toBe(false)
+    expect(isStructuredHelperKey('$auto')).toBe(false)
     expect(isStructuredHelperKey('$sample')).toBe(true)
     expect(isStructuredHelperKey('$object')).toBe(true)
     expect(isStructuredHelperKey('$vector')).toBe(true)
@@ -323,6 +325,65 @@ describe('resolveHelperTemplate', () => {
     expect(result).not.toBeNull()
     if (!result) return
     expect(['Alpha', 'Beta', 'Gamma']).toContain(result.text)
+  })
+
+  it('auto-increments from min by step and defaults to 1', () => {
+    expect(resolveHelperTemplate('$auto', [])?.text).toBe('1')
+    expect(resolveHelperTemplate('$auto', [])?.text).toBe('1')
+
+    const auto = { cursors: {}, scope: 'code' }
+    expect(resolveHelperTemplate('$auto', [], { auto })?.text).toBe('1')
+    expect(resolveHelperTemplate('$auto', [], { auto })?.text).toBe('2')
+
+    auto.scope = 'rank'
+    expect(
+      resolveHelperTemplate(
+        '$auto',
+        [
+          { name: 'min', args: ['10'] },
+          { name: 'step', args: ['10'] },
+        ],
+        { auto }
+      )?.text
+    ).toBe('10')
+    expect(
+      resolveHelperTemplate(
+        '$auto',
+        [
+          { name: 'min', args: ['10'] },
+          { name: 'step', args: ['10'] },
+        ],
+        { auto }
+      )?.text
+    ).toBe('20')
+
+    const down = { cursors: {}, scope: 'n' }
+    expect(
+      resolveHelperTemplate(
+        '$auto',
+        [
+          { name: 'min', args: ['5'] },
+          { name: 'step', args: ['-2'] },
+        ],
+        { auto: down }
+      )?.text
+    ).toBe('5')
+    expect(
+      resolveHelperTemplate(
+        '$auto',
+        [
+          { name: 'min', args: ['5'] },
+          { name: 'step', args: ['-2'] },
+        ],
+        { auto: down }
+      )?.text
+    ).toBe('3')
+  })
+
+  it('rejects a zero or non-numeric auto step', () => {
+    expect(resolveHelperTemplate('$auto', [{ name: 'step', args: ['0'] }])).toBeNull()
+    expect(resolveHelperTemplate('$auto', [{ name: 'step', args: ['x'] }])).toBeNull()
+    expect(resolveHelperTemplate('$auto', [{ name: 'min', args: ['nope'] }])).toBeNull()
   })
 
   it('rejects inline ref when not pre-loaded', () => {

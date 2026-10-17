@@ -159,6 +159,12 @@ describe('resolveEnvTemplates', () => {
     expect(result.text).toBe('[0,0,0]')
   })
 
+  it('advances $auto within one string and restarts on the next call', () => {
+    expect(resolveEnvTemplates('{{$auto}}-{{$auto}}', {}).text).toBe('1-2')
+    expect(resolveEnvTemplates('{{$auto | min:1 | step:1}}', {}).text).toBe('1')
+    expect(resolveEnvTemplates('{{$auto|step:0}}', {}).unresolved).toEqual(['$auto|step:0'])
+  })
+
   it('leaves invalid helper templates unresolved', () => {
     const result = resolveEnvTemplates('{{$pick}}', {})
     expect(result.text).toBe('{{$pick}}')
@@ -194,6 +200,22 @@ describe('resolveEnvTemplatesDeep', () => {
       n: 1,
     })
     expect(result.unresolved).toEqual([])
+  })
+
+  it('gives each field its own $auto sequence', () => {
+    const auto = { cursors: {}, scope: '' }
+    const first = resolveEnvTemplatesDeep(
+      { code: '{{$auto}}', rank: '{{$auto|min:10|step:10}}', label: 'ID-{{$auto}}-{{$auto}}' },
+      {},
+      { auto }
+    )
+    const second = resolveEnvTemplatesDeep(
+      { code: '{{$auto}}', rank: '{{$auto|min:10|step:10}}', label: 'ID-{{$auto}}-{{$auto}}' },
+      {},
+      { auto }
+    )
+    expect(first.value).toEqual({ code: '1', rank: '10', label: 'ID-1-2' })
+    expect(second.value).toEqual({ code: '2', rank: '20', label: 'ID-3-4' })
   })
 
   it('collects unresolved from deep strings', () => {

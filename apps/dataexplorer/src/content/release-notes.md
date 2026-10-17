@@ -27,6 +27,7 @@ Version `1.5.x` adds **Flows** (visual canvas for data/request pipelines with ru
 - **Generate zip** — Sequential FKs: row `i` copies `entities[i]` from a previous generate (`from` path such as `nodes.addr.stdout.entities`, `attr` default `ID`). Count follows the parent list. Prefer this over `$pick` when each parent must get a guaranteed number of children.
 - **Repeat each** — Logic block that repeats each inbound entity N times (literal or `{{$faker.number.int | between:10,50}}` per parent). Pair with Generate zip for “10–50 employees per company” without a `for` + create loop.
 - **Per-row faker on Generate** — `$faker` / `$pick` field templates stay unresolved until each entity is created, so names, addresses, and media differ across the batch (createMany).
+- **Auto-increment templates** — `{{$auto}}` and `{{$auto | min:1 | step:1}}` emit the next number in a per-field sequence (default start 1, step 1) across generate, createMany, and anonymize.
 - **Local SVG logos and portraits** — `{{$faker.company.logo}}` and `{{$faker.image.personPortrait}}` resolve to compact SVG data URIs (optional `female` / `male` on portraits). No CDN fetch before `$upload`.
 - **CSV & relations** — dataInit-style CSV imports with `$rel_*` relation columns, dependency-ordered waves, and optional skip-when-not-empty.
 - **Catalog-aware AI fields** — Remap AI field keys onto real catalog attributes; fill related-entity foreign keys from `{{item.__KEY}}` when generating linked rows.

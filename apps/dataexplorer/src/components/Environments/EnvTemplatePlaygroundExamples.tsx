@@ -11,6 +11,7 @@ export type PlaygroundExampleId =
   | 'repeat'
   | 'object'
   | 'vector'
+  | 'auto'
   | 'hash'
   | 'this'
   | 'unwrap'
@@ -85,6 +86,11 @@ export const PLAYGROUND_EXAMPLES: readonly PlaygroundExample[] = [
     preview: '{{$vector | dims:8 | normalize}}',
   },
   {
+    id: 'auto',
+    template: 'EMP-{{$auto | min:1 | step:1}}',
+    preview: 'EMP-{{$auto | min:1 | step:1}}',
+  },
+  {
     id: 'hash',
     template: '{{$faker.person.firstName | hash:md5}}',
     preview: '{{$faker.person.firstName | hash:md5}}',
@@ -141,6 +147,7 @@ const EXAMPLE_LABEL_KEYS = {
   repeat: 'environments.testTemplatesExampleRepeat',
   object: 'environments.testTemplatesExampleObject',
   vector: 'environments.testTemplatesExampleVector',
+  auto: 'environments.testTemplatesExampleAuto',
   hash: 'environments.testTemplatesExampleHash',
   this: 'environments.testTemplatesExampleThis',
   unwrap: 'environments.testTemplatesExampleUnwrap',

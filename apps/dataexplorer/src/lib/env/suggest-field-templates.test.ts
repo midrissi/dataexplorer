@@ -29,6 +29,7 @@ describe('proposeFieldTemplateKeys', () => {
 
   it('adds type defaults for numbers and dates', () => {
     expect(proposeFieldTemplateKeys({ name: 'amount', type: 'int' })).toContain('$faker.number.int')
+    expect(proposeFieldTemplateKeys({ name: 'amount', type: 'int' })).toContain('$auto')
     expect(proposeFieldTemplateKeys({ name: 'created', type: 'date' })).toContain('$isoTimestamp')
   })
 

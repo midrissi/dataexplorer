@@ -24,6 +24,27 @@ describe('prepareBulkEntities', () => {
     expect(chunks).toEqual([2, 2, 1])
   })
 
+  test('continues $auto across chunks', async () => {
+    const codes: unknown[] = []
+    await prepareBulkEntities(
+      {
+        template: { code: '{{$auto}}' },
+        count: 5,
+        env: {},
+        lists: {},
+        attributes: [],
+      },
+      {
+        chunkSize: 2,
+        preferWorker: false,
+        onChunk: async (rows) => {
+          codes.push(...rows.map((row) => row.code))
+        },
+      }
+    )
+    expect(codes).toEqual(['1', '2', '3', '4', '5'])
+  })
+
   test('prepares explicit entity rows in chunks', async () => {
     const seen: unknown[] = []
     await prepareBulkEntities(

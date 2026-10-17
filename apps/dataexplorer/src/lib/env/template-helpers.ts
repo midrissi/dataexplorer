@@ -1,5 +1,5 @@
 /**
- * Ergonomic template helpers: `$pick`, `$sample`, `$unique`, `$repeat`, `$object`, `$vector`
+ * Ergonomic template helpers: `$pick`, `$sample`, `$unique`, `$repeat`, `$object`, `$vector`, `$auto`
  * and matching `$faker.helpers.*` paths with `from` / `of` / `count` filters.
  *
  * Nested generators use bare paths (no nested braces): `of:$faker.person.firstName`.
@@ -29,7 +29,15 @@ export type HelperTemplateDef = {
   description: string
 }
 
-const ALIAS_KEYS = ['$pick', '$sample', '$unique', '$repeat', '$object', '$vector'] as const
+const ALIAS_KEYS = [
+  '$pick',
+  '$sample',
+  '$unique',
+  '$repeat',
+  '$object',
+  '$vector',
+  '$auto',
+] as const
 
 const HELPERS_PATH_RE =
   /^\$faker\.helpers\.(arrayElement|arrayElements|multiple|uniqueArray|weightedArrayElement)$/
@@ -83,6 +91,10 @@ export const HELPER_TEMPLATE_DEFS: readonly HelperTemplateDef[] = [
     key: '$vector',
     description:
       'Random float embedding (`| dims:n` or `count:n`; optional `normalize`, `min`/`max`)',
+  },
+  {
+    key: '$auto',
+    description: 'Auto-incrementing number (`| min:n | step:n`; default min 1, step 1)',
   },
 ]
 
@@ -344,6 +356,34 @@ export function resolveHelperArgValue(
   return trimmed
 }
 
+/**
+ * `step:n` for `$auto`. Missing filter defaults to 1.
+ * Returns `null` when the filter is present but not a finite non-zero number.
+ */
+function parseAutoStep(filters: readonly EnvTemplateFilter[]): number | null {
+  const filter = filters.find((f) => f.name.toLowerCase() === 'step')
+  if (!filter) return 1
+  if (filter.args.length !== 1) return null
+  const n = isFiniteNumber(filter.args[0] ?? '')
+  if (n === null || n === 0) return null
+  return n
+}
+
+function formatAutoValue(value: number): string {
+  if (Number.isInteger(value)) return String(value)
+  const rounded = Math.round(value * 1e12) / 1e12
+  return String(rounded)
+}
+
+/** Next `$auto` value. Without a cursor, always returns `min` (preview / one-shot). */
+function nextAutoValue(auto: ResolveEnvOptions['auto'], min: number, step: number): number {
+  if (!auto) return min
+  const key = `${auto.scope}\0${min}\0${step}`
+  const index = auto.cursors[key] ?? 0
+  auto.cursors[key] = index + 1
+  return min + index * step
+}
+
 function okScalar(value: string): HelperTemplateResult {
   return { text: value, structured: value, rehydrate: false }
 }
@@ -377,6 +417,7 @@ type HelperKind =
   | 'repeat'
   | 'object'
   | 'vector'
+  | 'auto'
   | 'weighted'
   | 'uniqueArrayGen'
 
@@ -395,6 +436,8 @@ function helperKindForKey(key: string): HelperKind | null {
       return 'object'
     case '$vector':
       return 'vector'
+    case '$auto':
+      return 'auto'
     default:
       break
   }
@@ -469,6 +512,7 @@ function validateHelperFilters(kind: HelperKind, filters: readonly EnvTemplateFi
     if (TRANSFORM_FILTER_NAMES.has(name) || GENERATOR_OPTION_NAMES.has(name)) continue
     if (RESERVED_HELPER_FILTERS.has(name)) continue
     if (INLINE_LIST_FILTERS.has(name)) continue
+    if (kind === 'auto' && name === 'step') continue
     // Object fields are free-form filter names.
     if (kind === 'object') continue
     return false
@@ -495,6 +539,14 @@ export function resolveHelperTemplate(
   const faker = getEnvFaker()
 
   try {
+    if (kind === 'auto') {
+      const step = parseAutoStep(filters)
+      if (step === null) return null
+      const min = options.min ?? 1
+      if (!Number.isFinite(min)) return null
+      return okScalar(formatAutoValue(nextAutoValue(resolveOptions?.auto, min, step)))
+    }
+
     if (kind === 'object') {
       const out: Record<string, unknown> = {}
       for (const filter of filters) {
