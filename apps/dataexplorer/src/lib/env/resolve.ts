@@ -13,6 +13,7 @@ import {
   resolveHelperTemplate,
 } from './template-helpers'
 import {
+  type AutoIncrementState,
   type EnvTemplateThis,
   isThisTemplateKey,
   type ResolveEnvOptions,
@@ -98,6 +99,11 @@ export function resolveEnvTemplates(
   const unresolved: string[] = []
   const seen = new Set<string>()
   const re = new RegExp(ENV_TEMPLATE_RE.source, 'g')
+  // One cursor for this call so several `{{$auto}}` tokens advance together.
+  // A caller-owned cursor keeps going across calls (generate / anonymize).
+  const resolveOptions: ResolveEnvOptions = options?.auto
+    ? options
+    : { ...options, auto: { cursors: {}, scope: '' } }
   const resolved = text.replace(re, (raw, rawInner: string) => {
     const expr = parseTemplateExpression(rawInner)
     if (!expr) return raw
@@ -107,7 +113,7 @@ export function resolveEnvTemplates(
 
     // Ergonomic helpers (`$pick`, `$object`, `$faker.helpers.*`, …) before generic filters.
     if (isHelperTemplateKey(key)) {
-      const helper = resolveHelperTemplate(key, filters, options)
+      const helper = resolveHelperTemplate(key, filters, resolveOptions)
       if (!helper) {
         pushUnresolved(seen, unresolved, label)
         return raw
@@ -255,6 +261,7 @@ export function resolveEnvTemplatesDeep<T>(
 ): { value: T; unresolved: string[] } {
   const unresolved: string[] = []
   const seen = new Set<string>()
+  const auto: AutoIncrementState = options?.auto ?? { cursors: {}, scope: '' }
 
   const pushUnresolvedKeys = (keys: string[]) => {
     for (const key of keys) {
@@ -264,9 +271,11 @@ export function resolveEnvTemplatesDeep<T>(
     }
   }
 
-  const walk = (node: unknown): unknown => {
+  const walk = (node: unknown, path: string): unknown => {
     if (typeof node === 'string') {
-      const structured = resolveExactStructuredLeaf(node, options)
+      auto.scope = path
+      const scoped: ResolveEnvOptions = { ...options, auto }
+      const structured = resolveExactStructuredLeaf(node, scoped)
       if (structured) {
         if (structured.unresolved) {
           const inner = node.trim().slice(2, -2).trim()
@@ -275,24 +284,24 @@ export function resolveEnvTemplatesDeep<T>(
         }
         return structured.value
       }
-      const result = resolveEnvTemplates(node, map, options)
+      const result = resolveEnvTemplates(node, map, scoped)
       pushUnresolvedKeys(result.unresolved)
       return result.text
     }
     if (Array.isArray(node)) {
-      return node.map(walk)
+      return node.map((item, index) => walk(item, path ? `${path}.${index}` : String(index)))
     }
     if (isPlainObject(node)) {
       const out: Record<string, unknown> = {}
       for (const [k, v] of Object.entries(node)) {
-        out[k] = walk(v)
+        out[k] = walk(v, path ? `${path}.${k}` : k)
       }
       return out
     }
     return node
   }
 
-  return { value: walk(value) as T, unresolved }
+  return { value: walk(value, '') as T, unresolved }
 }
 
 const DEFAULT_THIS_PASSES = 8
@@ -320,7 +329,7 @@ export function resolveEnvTemplatesDeepWithThis<T>(
   extra?: ResolveEnvDeepWithThisOptions
 ): { value: T; unresolved: string[] } {
   const maxPasses = extra?.maxPasses ?? DEFAULT_THIS_PASSES
-  const lists = extra?.lists
+  const { maxPasses: _maxPasses, ...rest } = extra ?? {}
   let current = value
   let unresolved: string[] = []
 
@@ -329,7 +338,7 @@ export function resolveEnvTemplatesDeepWithThis<T>(
       return { value: current, unresolved: [] }
     }
     const thisRoot = getThis(current)
-    const result = resolveEnvTemplatesDeep(current, map, { this: thisRoot, lists })
+    const result = resolveEnvTemplatesDeep(current, map, { ...rest, this: thisRoot })
     unresolved = result.unresolved
     const next = result.value
     if (stableDeepEqual(current, next)) {

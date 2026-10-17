@@ -27,6 +27,7 @@ La version `1.5.x` ajoute les **Flux** (canevas visuel pour des pipelines de don
 - **Zip sur Générer** — FK séquentielles : la ligne `i` copie `entities[i]` d'un generate précédent (chemin `from` tel que `nodes.addr.stdout.entities`, `attr` par défaut `ID`). Le nombre suit la liste parente. Préférez ceci à `$pick` quand chaque parent doit avoir un nombre garanti d'enfants.
 - **Répéter chacun** — Bloc logique qui répète chaque entité entrante N fois (valeur ou `{{$faker.number.int | between:10,50}}` par parent). À coupler avec le zip pour « 10–50 employés par société » sans boucle Pour + Créer.
 - **Faker par ligne sur Générer** — Les modèles `$faker` / `$pick` restent non résolus jusqu'à la création de chaque entité, donc noms, adresses et médias varient dans le lot (createMany).
+- **Templates auto-incrémentés** — `{{$auto}}` et `{{$auto | min:1 | step:1}}` émettent le nombre suivant d'une séquence par champ (départ 1, pas 1 par défaut) pour Générer, createMany et l'anonymisation.
 - **Logos et portraits SVG locaux** — `{{$faker.company.logo}}` et `{{$faker.image.personPortrait}}` produisent des data URI SVG compactes (`female` / `male` optionnels). Pas d'appel CDN avant `$upload`.
 - **CSV et relations** — Imports CSV style dataInit avec colonnes de relation `$rel_*`, vagues ordonnées par dépendances, et option ignorer-si-non-vide.
 - **Champs IA alignés sur le catalogue** — Remappez les clés de champs IA sur les attributs réels du catalogue ; renseignez les clés étrangères d'entités liées depuis `{{item.__KEY}}` lors de la génération de lignes liées.

@@ -161,6 +161,9 @@ Ergonomic keys for picking from lists, building arrays, and constructing JSON ob
 {{$object | name:$faker.person.fullName | email:$faker.internet.email | status:draft}}
 {{$vector | dims:8}}
 {{$vector | dims:384 | normalize | min:-1 | max:1}}
+{{$auto}}
+{{$auto | min:1 | step:1}}
+{{$auto | min:10 | step:5}}
 ```
 
 `from` accepts either a **literal** comma-separated list (`from:a,b,c`) or a **named list** (`from:$lists.<name>`).
@@ -173,6 +176,8 @@ Missing or empty `$lists.<name>` leaves the helper unresolved.
 
 `count` accepts a fixed length (`count:3`), an inclusive range (`count:2,5`), or a one-sided bound (`count:>=2`, `count:>2`, `count:<=4`, `count:<5`). Open lower bounds default the upper end to 10; open upper bounds start at 1. For `$sample` / `$unique`, the range is clamped to the `from` list length.
 `$vector` builds a float array for embedding-style fields (`dims:n` or `count:n`, max 8192). Optional `normalize` L2-normalizes the vector; `min` / `max` bound each component (default `-1`…`1`).
+
+`$auto` emits `min + n * step` (default `min=1`, `step=1`). Each attribute keeps its own sequence for one generate, createMany, or anonymize run, including across batches. Several `{{$auto}}` tokens in the same value advance that field's sequence (`ID-{{$auto}}-{{$auto}}` → `ID-1-2`, then `ID-3-4`). A single substitution outside those runs returns `min`. `step:0` or a non-numeric bound leaves the token unresolved.
 The same filters work on <code>$faker.helpers.arrayElement</code>, <code>arrayElements</code>, <code>multiple</code>, <code>uniqueArray</code>, and <code>weightedArrayElement</code> (e.g. <code>&#123;&#123;$faker.helpers.weightedArrayElement | from&#58;a&#58;3,b&#58;1&#125;&#125;</code>).
 
 In JSON / entity payloads, a leaf that is **exactly** one <code>$object</code> / <code>$sample</code> / <code>$unique</code> / <code>$repeat</code> / <code>$vector</code> template rehydrates to a real object or array (not a JSON string).

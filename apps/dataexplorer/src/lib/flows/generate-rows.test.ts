@@ -23,6 +23,12 @@ describe('prepareGenerateFields', () => {
     expect(rows[0]).not.toBe(rows[1])
   })
 
+  test('leaves $auto templates intact', () => {
+    expect(prepareGenerateFieldValue('{{$auto|min:1|step:1}}', () => '1')).toBe(
+      '{{$auto|min:1|step:1}}'
+    )
+  })
+
   test('leaves $pick templates intact', () => {
     expect(prepareGenerateFieldValue('{{$pick|from:ds.Company.ID}}', () => 'nope')).toBe(
       '{{$pick|from:ds.Company.ID}}'

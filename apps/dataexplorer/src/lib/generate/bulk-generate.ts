@@ -1,14 +1,10 @@
 import { CREATE_ENTITIES_BATCH_SIZE } from '~/lib/api/constants'
-import {
-  type PrepareEnv,
-  prepareRowsChunk,
-  prepareTemplateChunk,
-  type SchemaAttr,
-} from './prepare-rows'
+import { prepareRowsChunk, prepareTemplateChunk, type SchemaAttr } from './prepare-rows'
 import {
   BULK_PREPARE_CHUNK_SIZE,
   type BulkPrepareRequest,
   type BulkPrepareResponse,
+  prepareEnvFromRequest,
 } from './protocol'
 
 export { BULK_PREPARE_CHUNK_SIZE }
@@ -55,11 +51,7 @@ async function yieldToUi(): Promise<void> {
 }
 
 function prepareOnMain(req: BulkPrepareRequest): BulkPrepareResponse {
-  const ctx: PrepareEnv = {
-    env: req.env,
-    lists: req.lists,
-    attributes: req.attributes,
-  }
+  const ctx = prepareEnvFromRequest(req)
   return req.mode === 'template'
     ? prepareTemplateChunk(req.template, req.count, ctx)
     : prepareRowsChunk(req.rows, ctx)
@@ -153,6 +145,7 @@ export async function prepareBulkEntities(
   if (total === 0) return { unresolved }
 
   const handle = options.preferWorker === false ? null : startWorker()
+  let auto: Record<string, number> = {}
 
   const runChunk = async (req: BulkPrepareRequest): Promise<BulkPrepareResponse> => {
     if (!handle) return prepareOnMain(req)
@@ -176,7 +169,9 @@ export async function prepareBulkEntities(
           env,
           lists,
           attributes,
+          auto,
         })
+        auto = result.auto
         addUnresolved(result.unresolved)
         const current = offset + result.rows.length
         options.onProgress?.(current, total)
@@ -197,7 +192,9 @@ export async function prepareBulkEntities(
         env,
         lists,
         attributes,
+        auto,
       })
+      auto = result.auto
       addUnresolved(result.unresolved)
       const current = offset + result.rows.length
       options.onProgress?.(current, total)

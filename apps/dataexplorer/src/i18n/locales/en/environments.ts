@@ -116,6 +116,7 @@ export const environments = {
     testTemplatesExampleRepeat: 'Repeat',
     testTemplatesExampleObject: 'Object',
     testTemplatesExampleVector: 'Vector',
+    testTemplatesExampleAuto: 'Auto-increment',
     testTemplatesExampleHash: 'Hash',
     testTemplatesExampleThis: 'Context ($this)',
     testTemplatesExampleUnwrap: 'Unwrap {{…}}',

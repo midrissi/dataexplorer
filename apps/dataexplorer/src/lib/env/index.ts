@@ -123,6 +123,7 @@ export {
   resolveHelperTemplate,
 } from './template-helpers'
 export {
+  type AutoIncrementState,
   type EnvTemplateThis,
   type InlineListRefSpec,
   isInlineListRef,

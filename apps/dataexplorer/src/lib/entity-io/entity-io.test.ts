@@ -392,6 +392,13 @@ describe('anonymize', () => {
     expect(entities[0]?.email).not.toBe('a@b.com')
   })
 
+  it('auto-increments a field down the selection', () => {
+    const entities = anonymizeEntities([{ code: 'a' }, { code: 'b' }], {
+      plan: [{ name: 'code', mode: 'faker', fakerKey: '{{$auto}}' }],
+    })
+    expect(entities.map((entity) => entity.code)).toEqual(['1', '2'])
+  })
+
   it('reports progress while anonymizing large selections', async () => {
     const progress: Array<[number, number]> = []
     const entities = await anonymizeEntitiesWithProgress(

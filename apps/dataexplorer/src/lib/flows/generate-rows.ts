@@ -2,9 +2,9 @@ import { coerceToIterable } from './blocks/helpers'
 import { getPath } from './templates'
 import type { GenerateZipSpec } from './types'
 
-const DEFERRED_ENV_RE = /\{\{\s*\$(faker|pick|files|sample|unique|repeat|this|lists)\b/
+const DEFERRED_ENV_RE = /\{\{\s*\$(faker|pick|files|sample|unique|repeat|this|lists|auto)\b/
 
-/** Keep `$faker` / `$pick` / `$files` strings for per-row resolve in createMany. */
+/** Keep `$faker` / `$pick` / `$files` / `$auto` strings for per-row resolve in createMany. */
 export function prepareGenerateFieldValue(
   value: unknown,
   resolveStr: (s: string) => string

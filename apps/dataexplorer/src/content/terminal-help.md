@@ -78,6 +78,7 @@ You can also embed `{{variable}}` in snippet source — values are substituted f
 - `count:2,5` / `count:>=2` / `count:<=4` — dynamic array length (range or one-sided bound; open lower bounds cap at 10)
 - `{{$object | name:$faker.person.fullName | email:$faker.internet.email}}` — JSON object
 - `{{$vector | dims:8}}` / `{{$vector | dims:384 | normalize}}` — embedding-style float array (`dims` or `count`; optional L2 `normalize`, `min`/`max`)
+- `{{$auto}}` / `{{$auto | min:1 | step:1}}` — auto-increment (`min` default 1, `step` default 1). One sequence per field across a generate or anonymize run; a single substitution returns `min`
 
 Unknown filters leave the `{{…}}` token unresolved so typos are visible.
 
