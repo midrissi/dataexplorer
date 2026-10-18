@@ -45,10 +45,7 @@ import { PullToRefresh } from '~/components/PullToRefresh'
 import { SwipeNavigate } from '~/components/SwipeNavigate'
 import { useTranslation } from '~/i18n'
 import { api, coerceFilterParams, formatThrownError } from '~/lib/api'
-import {
-  entityCheckedKey,
-  useEntityCheckedKeys,
-} from '~/lib/entity-checked-selection'
+import { entityCheckedKey, useEntityCheckedKeys } from '~/lib/entity-checked-selection'
 import { sanitizeForDuplication } from '~/lib/entitySanitizer'
 import { eventBus } from '~/lib/eventBus'
 import { findEntityPageByKey, resolveKeyAttribute } from '~/lib/find-entity-page'
@@ -580,10 +577,7 @@ export function EntityList({ tabId }: { tabId: string }) {
   const entitySetId = activeTab?.entitySetId ?? null
   const selectionCount = activeTab?.selectionCount ?? pagination?.total ?? null
   const pageKeys = useMemo(
-    () =>
-      entities
-        .map((entity) => entityCheckedKey(entity))
-        .filter((key) => key.length > 0),
+    () => entities.map((entity) => entityCheckedKey(entity)).filter((key) => key.length > 0),
     [entities]
   )
   const pageCount = pageKeys.length
@@ -626,10 +620,7 @@ export function EntityList({ tabId }: { tabId: string }) {
   )
 
   const handleToggleChecked = useCallback(
-    (
-      key: string,
-      opts?: { shiftKey?: boolean; checked?: boolean; entity?: Entity }
-    ) => {
+    (key: string, opts?: { shiftKey?: boolean; checked?: boolean; entity?: Entity }) => {
       toggleChecked(key, { ...opts, pageEntities: entities })
     },
     [toggleChecked, entities]
@@ -1346,7 +1337,9 @@ export function EntityList({ tabId }: { tabId: string }) {
                 onClick={clearChecked}
               >
                 <X className="h-3.5 w-3.5" />
-                <span className="@[28rem]/entity-list:inline hidden">{t('entity.clearChecked')}</span>
+                <span className="@[28rem]/entity-list:inline hidden">
+                  {t('entity.clearChecked')}
+                </span>
               </Button>
             </div>
           </div>
