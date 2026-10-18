@@ -43,11 +43,7 @@ export type EntityCardProps = {
   isExpanded: boolean
   onToggleExpand: () => void
   onSelect: (entity: Entity, index: number) => void
-  onToggleChecked?: (opts?: {
-    shiftKey?: boolean
-    checked?: boolean
-    entity?: Entity
-  }) => void
+  onToggleChecked?: (opts?: { shiftKey?: boolean; checked?: boolean; entity?: Entity }) => void
   onDuplicate: () => void
   onDelete: () => void
   cardRef: (el: HTMLDivElement | null) => void

@@ -46,8 +46,7 @@ export const entity = {
     deleteManyPageTitle: 'Supprimer la page actuelle',
     deleteManySelectionTitle: 'Supprimer la sélection d’entités',
     deleteManyAllTitle: 'Supprimer tous les enregistrements',
-    deleteManyConfirmChecked:
-      'Supprimer {count} entités cochées ? Cette action est irréversible.',
+    deleteManyConfirmChecked: 'Supprimer {count} entités cochées ? Cette action est irréversible.',
     deleteManyConfirmPage:
       'Supprimer {count} entités de cette page ? Cette action est irréversible.',
     deleteManyConfirmSelection:

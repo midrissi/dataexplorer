@@ -15,6 +15,7 @@ import {
 import { AgGridReact } from 'ag-grid-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { getIntlLocale, useTranslation } from '~/i18n'
+import { entityCheckedKey } from '~/lib/entity-checked-selection'
 import {
   detectFieldType,
   isRelationshipType,
@@ -23,7 +24,6 @@ import {
   objectValueParser,
 } from '~/lib/entity-datagrid/field-types'
 import { DEFERRED_RELATION_MARKER, getByPath } from '~/lib/fieldPaths'
-import { entityCheckedKey } from '~/lib/entity-checked-selection'
 import type { Entity } from '~/store'
 import { ActionsCellRenderer } from './ActionsCellRenderer'
 import { BooleanCellRenderer } from './BooleanCellRenderer'
