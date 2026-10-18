@@ -30,6 +30,9 @@ export const entity = {
     deleteConfirmDescription:
       '¿Está seguro de que desea eliminar esta entidad? Esta acción no se puede deshacer.',
     deleteMany: 'Eliminar',
+    deleteManyChecked: 'Filas marcadas',
+    deleteManyCheckedDescription: 'Eliminar las {count} filas que marcó.',
+    deleteManyCheckedEmpty: 'Marque primero filas con las casillas.',
     deleteManyPage: 'Página actual',
     deleteManyPageDescription: 'Eliminar las {count} entidades mostradas en esta página.',
     deleteManySelection: 'Selección de entidades',
@@ -39,9 +42,12 @@ export const entity = {
       'Ejecute primero como selección para crear un conjunto de entidades.',
     deleteManyAll: 'Todos los registros',
     deleteManyAllDescription: 'Eliminar todas las entidades de {dataclass} ({count}).',
+    deleteManyCheckedTitle: 'Eliminar filas marcadas',
     deleteManyPageTitle: 'Eliminar página actual',
     deleteManySelectionTitle: 'Eliminar selección de entidades',
     deleteManyAllTitle: 'Eliminar todos los registros',
+    deleteManyConfirmChecked:
+      '¿Eliminar {count} entidades marcadas? Esta acción no se puede deshacer.',
     deleteManyConfirmPage:
       '¿Eliminar {count} entidades de esta página? Esta acción no se puede deshacer.',
     deleteManyConfirmSelection:
@@ -52,9 +58,15 @@ export const entity = {
     failedToDeleteMany: 'Error al eliminar entidades',
     deleteEntityErrorTitle: 'Error al eliminar {dataclass} ({key})',
     deleteManyErrorTitle: 'Error al eliminar entidades',
+    deleteManyCheckedErrorTitle: 'Error al eliminar {count} entidades marcadas',
     deleteManyPageErrorTitle: 'Error al eliminar {count} entidades de esta página',
     deleteManySelectionErrorTitle: 'Error al eliminar la selección de entidades',
     deleteManyAllErrorTitle: 'Error al eliminar todas las entidades de {dataclass}',
+    batchActions: 'Acciones por lotes',
+    checkedCount: '{count} seleccionadas',
+    checkRow: 'Seleccionar fila',
+    checkAllOnPage: 'Seleccionar todas en esta página',
+    clearChecked: 'Borrar',
     actionErrorReason: 'Motivo: {reason}',
     deleteEntityError: 'Error al eliminar {dataclass} ({key}). Motivo: {reason}',
     deleteManyError: 'Error al eliminar entidades. Motivo: {reason}',

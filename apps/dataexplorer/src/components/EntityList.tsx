@@ -1,5 +1,6 @@
 import {
   Button,
+  Checkbox,
   cn,
   DropdownMenu,
   DropdownMenuContent,
@@ -22,6 +23,7 @@ import {
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
+  Copy,
   FileText,
   LayoutGrid,
   Loader2,
@@ -43,6 +45,10 @@ import { PullToRefresh } from '~/components/PullToRefresh'
 import { SwipeNavigate } from '~/components/SwipeNavigate'
 import { useTranslation } from '~/i18n'
 import { api, coerceFilterParams, formatThrownError } from '~/lib/api'
+import {
+  entityCheckedKey,
+  useEntityCheckedKeys,
+} from '~/lib/entity-checked-selection'
 import { sanitizeForDuplication } from '~/lib/entitySanitizer'
 import { eventBus } from '~/lib/eventBus'
 import { findEntityPageByKey, resolveKeyAttribute } from '~/lib/find-entity-page'
@@ -576,16 +582,89 @@ export function EntityList({ tabId }: { tabId: string }) {
   const pageKeys = useMemo(
     () =>
       entities
-        .map((entity) => String(entity.__KEY ?? entity.id ?? ''))
+        .map((entity) => entityCheckedKey(entity))
         .filter((key) => key.length > 0),
     [entities]
   )
   const pageCount = pageKeys.length
   const allCount = dataclassTotalCount ?? 0
 
+  // New query / entity set binding clears batch checks (same moment as detail reset).
+  const checkedQueryFingerprint = useMemo(
+    () =>
+      JSON.stringify({
+        dataclass: selectedDataclass,
+        entitySetId,
+        filter: queryOptionsNormalized?.filter ?? '',
+        filterParams: queryOptionsNormalized?.filterParams ?? [],
+        sort: queryOptionsNormalized?.sort ?? '',
+        order: queryOptionsNormalized?.order ?? 'asc',
+      }),
+    [selectedDataclass, entitySetId, queryOptionsNormalized]
+  )
+  const {
+    checkedKeys,
+    checkedCount,
+    pageCheckState,
+    toggle: toggleChecked,
+    setPageChecked,
+    clear: clearChecked,
+    removeKeys: removeCheckedKeys,
+    getCheckedEntities,
+    syncPageSnapshots,
+  } = useEntityCheckedKeys(pageKeys, checkedQueryFingerprint)
+
+  useEffect(() => {
+    syncPageSnapshots(entities)
+  }, [entities, syncPageSnapshots])
+
+  const handleSetPageChecked = useCallback(
+    (checked: boolean) => {
+      setPageChecked(checked, entities)
+    },
+    [setPageChecked, entities]
+  )
+
+  const handleToggleChecked = useCallback(
+    (
+      key: string,
+      opts?: { shiftKey?: boolean; checked?: boolean; entity?: Entity }
+    ) => {
+      toggleChecked(key, { ...opts, pageEntities: entities })
+    },
+    [toggleChecked, entities]
+  )
+
   const handleDeleteMany = useCallback(
-    async (scope: 'page' | 'selection' | 'all') => {
+    async (scope: 'page' | 'selection' | 'all' | 'checked') => {
       if (!selectedDataclass || readonlyMode) return
+
+      if (scope === 'checked') {
+        const keys = [...checkedKeys]
+        if (keys.length === 0) return
+        const confirmed = await confirm({
+          title: t('entity.deleteManyCheckedTitle'),
+          description: t('entity.deleteManyConfirmChecked', { count: keys.length }),
+          confirmText: t('entity.delete'),
+          variant: 'destructive',
+          icon: <Trash2 className="h-5 w-5 text-destructive" />,
+        })
+        if (!confirmed) return
+        setBatchDeleting(true)
+        try {
+          await deleteManyEntities({ keys })
+          removeCheckedKeys(keys)
+        } catch (error) {
+          showActionError(
+            t('entity.deleteManyCheckedErrorTitle', { count: keys.length }),
+            error,
+            t('entity.failedToDeleteMany')
+          )
+        } finally {
+          setBatchDeleting(false)
+        }
+        return
+      }
 
       if (scope === 'page') {
         if (pageKeys.length === 0) return
@@ -600,6 +679,7 @@ export function EntityList({ tabId }: { tabId: string }) {
         setBatchDeleting(true)
         try {
           await deleteManyEntities({ keys: pageKeys })
+          removeCheckedKeys(pageKeys)
         } catch (error) {
           showActionError(
             t('entity.deleteManyPageErrorTitle', { count: pageKeys.length }),
@@ -626,6 +706,7 @@ export function EntityList({ tabId }: { tabId: string }) {
         setBatchDeleting(true)
         try {
           await deleteManyEntities({ entitySetId })
+          clearChecked()
         } catch (error) {
           showActionError(
             t('entity.deleteManySelectionErrorTitle'),
@@ -652,6 +733,7 @@ export function EntityList({ tabId }: { tabId: string }) {
       setBatchDeleting(true)
       try {
         await deleteManyEntities({ all: true })
+        clearChecked()
       } catch (error) {
         showActionError(
           t('entity.deleteManyAllErrorTitle', { dataclass: selectedDataclass }),
@@ -665,16 +747,40 @@ export function EntityList({ tabId }: { tabId: string }) {
     [
       selectedDataclass,
       readonlyMode,
+      checkedKeys,
       pageKeys,
       entitySetId,
       selectionCount,
       allCount,
       confirm,
       deleteManyEntities,
+      removeCheckedKeys,
+      clearChecked,
       showActionError,
       t,
     ]
   )
+
+  const handleCopyCheckedJson = useCallback(() => {
+    if (checkedCount === 0) return
+    const selected = getCheckedEntities(entities)
+    if (selected.length === 0) return
+    void navigator.clipboard.writeText(JSON.stringify(selected, null, 2))
+  }, [checkedCount, getCheckedEntities, entities])
+
+  // Escape clears the batch check set when nothing else is capturing it.
+  useEffect(() => {
+    if (checkedCount === 0) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      const target = event.target as HTMLElement | null
+      if (target?.closest('input, textarea, [contenteditable="true"]')) return
+      event.preventDefault()
+      clearChecked()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [checkedCount, clearChecked])
 
   const handleViewModeChange = useCallback(
     (mode: ViewMode) => {
@@ -1008,6 +1114,18 @@ export function EntityList({ tabId }: { tabId: string }) {
                 </TooltipProvider>
                 <DropdownMenuContent align="end" className="w-72">
                   <DropdownMenuItem
+                    disabled={checkedCount === 0 || batchDeleting}
+                    onClick={() => void handleDeleteMany('checked')}
+                    className="flex flex-col items-start gap-0.5"
+                  >
+                    <span className="font-medium">{t('entity.deleteManyChecked')}</span>
+                    <span className="text-muted-foreground text-xs">
+                      {checkedCount > 0
+                        ? t('entity.deleteManyCheckedDescription', { count: checkedCount })
+                        : t('entity.deleteManyCheckedEmpty')}
+                    </span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
                     disabled={pageCount === 0 || batchDeleting}
                     onClick={() => void handleDeleteMany('page')}
                     className="flex flex-col items-start gap-0.5"
@@ -1172,6 +1290,68 @@ export function EntityList({ tabId }: { tabId: string }) {
         ) : null}
         {queryExplain ? <QueryExplainPanel payload={queryExplain} /> : null}
 
+        {checkedCount > 0 && entities.length > 0 ? (
+          <div
+            className={cn(
+              'flex shrink-0 flex-wrap items-center gap-2 border-border border-b bg-primary/5 px-3 py-1.5',
+              mobile && 'px-4 py-2'
+            )}
+            role="toolbar"
+            aria-label={t('entity.batchActions')}
+          >
+            <Checkbox
+              checked={pageCheckState}
+              aria-label={t('entity.checkAllOnPage')}
+              onCheckedChange={(value) => handleSetPageChecked(value === true)}
+            />
+            <span className="font-medium text-foreground text-xs tabular-nums">
+              {t('entity.checkedCount', { count: checkedCount })}
+            </span>
+            <div className="ml-auto flex flex-wrap items-center gap-1.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                className={cn('gap-1', mobile ? 'h-9' : 'h-6')}
+                onClick={handleCopyCheckedJson}
+              >
+                <Copy className="h-3.5 w-3.5" />
+                <span className="@[28rem]/entity-list:inline hidden">{t('entity.copyJson')}</span>
+              </Button>
+              {!readonlyMode ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  className={cn(
+                    'gap-1 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive',
+                    mobile ? 'h-9' : 'h-6'
+                  )}
+                  disabled={batchDeleting}
+                  onClick={() => void handleDeleteMany('checked')}
+                >
+                  {batchDeleting ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-3.5 w-3.5" />
+                  )}
+                  <span className="@[28rem]/entity-list:inline hidden">{t('entity.delete')}</span>
+                </Button>
+              ) : null}
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                className={cn('gap-1 text-muted-foreground', mobile ? 'h-9' : 'h-6')}
+                onClick={clearChecked}
+              >
+                <X className="h-3.5 w-3.5" />
+                <span className="@[28rem]/entity-list:inline hidden">{t('entity.clearChecked')}</span>
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
         {/* Content Area */}
         {entitiesLoading && entities.length === 0 ? (
           <EntityListSkeleton label={t('entity.loadingEntities')} />
@@ -1277,6 +1457,10 @@ export function EntityList({ tabId }: { tabId: string }) {
               onDelete={handleDeleteEntity}
               onOpenRelations={handleOpenRelations}
               onUpdate={updateEntity}
+              checkedKeys={checkedKeys}
+              pageCheckState={pageCheckState}
+              onToggleChecked={handleToggleChecked}
+              onSetPageChecked={handleSetPageChecked}
             />
           </div>
         ) : mobile ? (
@@ -1291,12 +1475,14 @@ export function EntityList({ tabId }: { tabId: string }) {
               ref={listRef}
               className="space-y-3 p-4"
               role="listbox"
+              aria-multiselectable="true"
               aria-label={t('entity.entitiesInDataclass', { dataclass: selectedDataclass })}
               aria-activedescendant={selectedEntityId ? `entity-${selectedEntityId}` : undefined}
               tabIndex={0}
             >
               {entities.map((entity, index) => {
                 const id = entity.id
+                const checkKey = entityCheckedKey(entity)
                 const isSelected = selectedEntityId === id
                 const isFocused = focusedEntityIndex === index
 
@@ -1307,6 +1493,7 @@ export function EntityList({ tabId }: { tabId: string }) {
                     index={index}
                     isSelected={isSelected}
                     isFocused={isFocused}
+                    isChecked={checkedKeys.has(checkKey)}
                     readonlyMode={readonlyMode}
                     dataclassName={selectedDataclass}
                     cardFields={fieldConfig.cards}
@@ -1316,6 +1503,9 @@ export function EntityList({ tabId }: { tabId: string }) {
                       setExpandedCardId((current) => (current === id ? null : id))
                     }
                     onSelect={handleSelectEntity}
+                    onToggleChecked={(opts) =>
+                      handleToggleChecked(checkKey, { ...opts, entity: opts?.entity ?? entity })
+                    }
                     onDuplicate={() => handleDuplicate(entity)}
                     onDelete={() => handleDeleteEntity(entity)}
                     cardRef={(el) => {
@@ -1343,12 +1533,14 @@ export function EntityList({ tabId }: { tabId: string }) {
               ref={listRef}
               className="space-y-3 p-4"
               role="listbox"
+              aria-multiselectable="true"
               aria-label={t('entity.entitiesInDataclass', { dataclass: selectedDataclass })}
               aria-activedescendant={selectedEntityId ? `entity-${selectedEntityId}` : undefined}
               tabIndex={0}
             >
               {entities.map((entity, index) => {
                 const id = entity.id
+                const checkKey = entityCheckedKey(entity)
                 const isSelected = selectedEntityId === id
                 const isFocused = focusedEntityIndex === index
 
@@ -1359,6 +1551,7 @@ export function EntityList({ tabId }: { tabId: string }) {
                     index={index}
                     isSelected={isSelected}
                     isFocused={isFocused}
+                    isChecked={checkedKeys.has(checkKey)}
                     readonlyMode={readonlyMode}
                     dataclassName={selectedDataclass}
                     cardFields={fieldConfig.cards}
@@ -1368,6 +1561,9 @@ export function EntityList({ tabId }: { tabId: string }) {
                       setExpandedCardId((current) => (current === id ? null : id))
                     }
                     onSelect={handleSelectEntity}
+                    onToggleChecked={(opts) =>
+                      handleToggleChecked(checkKey, { ...opts, entity: opts?.entity ?? entity })
+                    }
                     onDuplicate={() => handleDuplicate(entity)}
                     onDelete={() => handleDeleteEntity(entity)}
                     cardRef={(el) => {

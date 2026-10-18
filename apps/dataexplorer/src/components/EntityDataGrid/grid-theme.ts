@@ -158,6 +158,40 @@ export const gridStyles = `
     justify-content: center !important;
   }
 
+  .ag-cell-select,
+  .ag-header-select {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* Batch-checked rows (not the active detail selection) */
+  .ag-row-checked:not(.ag-row-selected-custom) {
+    background-color: color-mix(in oklch, var(--primary) 10%, var(--background)) !important;
+  }
+
+  .ag-row-checked:not(.ag-row-selected-custom) .ag-cell,
+  .ag-row-checked:not(.ag-row-selected-custom) .ag-grid-pinned-left-cols-container,
+  .ag-row-checked:not(.ag-row-selected-custom) .ag-grid-pinned-right-cells,
+  .ag-row-checked:not(.ag-row-selected-custom) .ag-cell-first-right-pinned,
+  .ag-row-checked:not(.ag-row-selected-custom) .ag-cell-select,
+  .ag-row-checked:not(.ag-row-selected-custom) .ag-cell-actions {
+    background-color: color-mix(in oklch, var(--primary) 10%, var(--background)) !important;
+  }
+
+  .ag-row-hover.ag-row-checked:not(.ag-row-selected-custom) .ag-grid-pinned-right-cells,
+  .ag-row-hover.ag-row-checked:not(.ag-row-selected-custom) .ag-cell-first-right-pinned,
+  .ag-row-hover.ag-row-checked:not(.ag-row-selected-custom) .ag-cell-select,
+  .ag-row-hover.ag-row-checked:not(.ag-row-selected-custom) .ag-cell-actions {
+    background-color: color-mix(in oklch, var(--primary) 14%, var(--muted)) !important;
+  }
+
+  .ag-row-selected-custom .ag-cell-select {
+    background-color: var(--primary) !important;
+  }
+
   /*
    * Pinned-right actions are sticky over horizontally scrolled cells (AG Grid
    * uses .ag-grid-pinned-right-cells, not the older .ag-pinned-right-cols-*).

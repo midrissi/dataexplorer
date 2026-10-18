@@ -30,6 +30,9 @@ export const entity = {
     deleteConfirmDescription:
       'Êtes-vous sûr de vouloir supprimer cette entité ? Cette action est irréversible.',
     deleteMany: 'Supprimer',
+    deleteManyChecked: 'Lignes cochées',
+    deleteManyCheckedDescription: 'Supprimer les {count} lignes que vous avez cochées.',
+    deleteManyCheckedEmpty: 'Cochez d’abord des lignes avec les cases à cocher.',
     deleteManyPage: 'Page actuelle',
     deleteManyPageDescription: 'Supprimer les {count} entités affichées sur cette page.',
     deleteManySelection: 'Sélection d’entités',
@@ -39,9 +42,12 @@ export const entity = {
       'Exécutez d’abord en tant que sélection pour créer un ensemble d’entités.',
     deleteManyAll: 'Tous les enregistrements',
     deleteManyAllDescription: 'Supprimer toutes les entités de {dataclass} ({count}).',
+    deleteManyCheckedTitle: 'Supprimer les lignes cochées',
     deleteManyPageTitle: 'Supprimer la page actuelle',
     deleteManySelectionTitle: 'Supprimer la sélection d’entités',
     deleteManyAllTitle: 'Supprimer tous les enregistrements',
+    deleteManyConfirmChecked:
+      'Supprimer {count} entités cochées ? Cette action est irréversible.',
     deleteManyConfirmPage:
       'Supprimer {count} entités de cette page ? Cette action est irréversible.',
     deleteManyConfirmSelection:
@@ -52,9 +58,15 @@ export const entity = {
     failedToDeleteMany: 'Échec de la suppression des entités',
     deleteEntityErrorTitle: 'Erreur lors de la suppression de {dataclass} ({key})',
     deleteManyErrorTitle: 'Erreur lors de la suppression des entités',
+    deleteManyCheckedErrorTitle: 'Erreur lors de la suppression de {count} entités cochées',
     deleteManyPageErrorTitle: 'Erreur lors de la suppression de {count} entités sur cette page',
     deleteManySelectionErrorTitle: "Erreur lors de la suppression de la sélection d'entités",
     deleteManyAllErrorTitle: 'Erreur lors de la suppression de toutes les entités de {dataclass}',
+    batchActions: 'Actions groupées',
+    checkedCount: '{count} sélectionné(s)',
+    checkRow: 'Sélectionner la ligne',
+    checkAllOnPage: 'Tout sélectionner sur cette page',
+    clearChecked: 'Effacer',
     actionErrorReason: 'Raison : {reason}',
     deleteEntityError: 'Erreur lors de la suppression de {dataclass} ({key}). Raison : {reason}',
     deleteManyError: 'Erreur lors de la suppression des entités. Raison : {reason}',
