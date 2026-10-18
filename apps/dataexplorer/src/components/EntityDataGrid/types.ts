@@ -1,3 +1,4 @@
+import type { PageCheckState } from '~/lib/entity-checked-selection'
 import type { Entity } from '~/store'
 
 export type AttributeSchema = {
@@ -53,4 +54,15 @@ export type EntityDataGridProps = {
   autoHeight?: boolean
   /** Extra class names for the grid wrapper. */
   className?: string
+  /**
+   * When set with {@link onToggleChecked} / {@link onSetPageChecked}, shows a
+   * leading checkbox column for batch multi-select (independent of the active row).
+   */
+  checkedKeys?: ReadonlySet<string>
+  pageCheckState?: PageCheckState
+  onToggleChecked?: (
+    key: string,
+    opts?: { shiftKey?: boolean; checked?: boolean; entity?: Entity }
+  ) => void
+  onSetPageChecked?: (checked: boolean) => void
 }

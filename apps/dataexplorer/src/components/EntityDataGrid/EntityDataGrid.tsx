@@ -23,6 +23,7 @@ import {
   objectValueParser,
 } from '~/lib/entity-datagrid/field-types'
 import { DEFERRED_RELATION_MARKER, getByPath } from '~/lib/fieldPaths'
+import { entityCheckedKey } from '~/lib/entity-checked-selection'
 import type { Entity } from '~/store'
 import { ActionsCellRenderer } from './ActionsCellRenderer'
 import { BooleanCellRenderer } from './BooleanCellRenderer'
@@ -32,6 +33,11 @@ import { customTheme, gridStyles } from './grid-theme'
 import { ImageCellRenderer } from './ImageCellRenderer'
 import { NumberCellRenderer } from './NumberCellRenderer'
 import { ObjectCellRenderer } from './ObjectCellRenderer'
+import {
+  SelectionCheckboxCellRenderer,
+  type SelectionCheckboxContext,
+} from './SelectionCheckboxCellRenderer'
+import { SelectionCheckboxHeader } from './SelectionCheckboxHeader'
 import { TextCellRenderer } from './TextCellRenderer'
 import type { EntityDataGridProps } from './types'
 
@@ -64,10 +70,37 @@ export function EntityDataGrid({
   showActions,
   autoHeight = false,
   className,
+  checkedKeys,
+  pageCheckState = false,
+  onToggleChecked,
+  onSetPageChecked,
 }: EntityDataGridProps) {
   const { language } = useTranslation()
   const gridRef = useRef<AgGridReact>(null)
-  const gridContext = useMemo(() => ({ locale: getIntlLocale(language) }), [language])
+  const multiSelectEnabled = Boolean(checkedKeys && onToggleChecked && onSetPageChecked)
+  const checkedKeysRef = useRef(checkedKeys)
+  checkedKeysRef.current = checkedKeys
+  const pageCheckStateRef = useRef(pageCheckState)
+  pageCheckStateRef.current = pageCheckState
+  const onToggleCheckedRef = useRef(onToggleChecked)
+  onToggleCheckedRef.current = onToggleChecked
+  const onSetPageCheckedRef = useRef(onSetPageChecked)
+  onSetPageCheckedRef.current = onSetPageChecked
+  const entitiesLengthRef = useRef(entities.length)
+  entitiesLengthRef.current = entities.length
+
+  const gridContext = useMemo(() => {
+    const selectionCtx: SelectionCheckboxContext | Record<string, never> = multiSelectEnabled
+      ? {
+          isChecked: (key: string) => Boolean(checkedKeysRef.current?.has(key)),
+          onToggleChecked: (key, opts) => onToggleCheckedRef.current?.(key, opts),
+          getPageCheckState: () => pageCheckStateRef.current,
+          onSetPageChecked: (checked) => onSetPageCheckedRef.current?.(checked),
+          isPageEmpty: () => entitiesLengthRef.current === 0,
+        }
+      : {}
+    return { locale: getIntlLocale(language), ...selectionCtx }
+  }, [language, multiSelectEnabled])
 
   // Show the actions column unless explicitly disabled. Defaults to true when at
   // least one action callback is supplied (keeps the main table view unchanged).
@@ -148,6 +181,28 @@ export function EntityDataGrid({
         }
       }
       return 'text'
+    }
+
+    if (multiSelectEnabled) {
+      const selectWidth = 36
+      cols.push({
+        colId: '__select',
+        headerName: '',
+        width: selectWidth,
+        minWidth: selectWidth,
+        maxWidth: selectWidth,
+        pinned: 'left',
+        editable: false,
+        filter: false,
+        sortable: false,
+        resizable: false,
+        suppressSizeToFit: true,
+        flex: 0,
+        cellClass: 'ag-cell-select',
+        headerClass: 'ag-header-select',
+        cellRenderer: SelectionCheckboxCellRenderer,
+        headerComponent: SelectionCheckboxHeader,
+      })
     }
 
     // Add dynamic columns based on entity fields
@@ -315,6 +370,7 @@ export function EntityDataGrid({
     columnWidths,
     readonlyMode,
     actionsEnabled,
+    multiSelectEnabled,
     onCopyJson,
     onDuplicate,
     onDelete,
@@ -445,8 +501,14 @@ export function EntityDataGrid({
         if (!selectedEntityId || !params.data) return false
         return String(params.data.id ?? params.data.__KEY) === selectedEntityId
       },
+      'ag-row-checked': (params: RowClassParams<Entity>) => {
+        if (!multiSelectEnabled || !params.data || !checkedKeys) return false
+        const rowId = String(params.data.id ?? params.data.__KEY)
+        if (selectedEntityId && rowId === selectedEntityId) return false
+        return checkedKeys.has(entityCheckedKey(params.data))
+      },
     }),
-    [selectedEntityId]
+    [selectedEntityId, multiSelectEnabled, checkedKeys]
   )
 
   // Clear sticky inline backgrounds on non-selected rows. Selection color itself
@@ -468,6 +530,7 @@ export function EntityDataGrid({
   // Track previous selected entity to refresh only changed rows
   const prevSelectedEntityIdRef = useRef<string | null>(null)
   const prevEntitiesRef = useRef(entities)
+  const prevCheckedKeysRef = useRef(checkedKeys)
 
   // Refresh affected rows when selection or row data changes (pinned actions
   // can keep a stale selection highlight after catalog/entity refresh).
@@ -479,6 +542,9 @@ export function EntityDataGrid({
 
     const entitiesChanged = prevEntitiesRef.current !== entities
     prevEntitiesRef.current = entities
+
+    const checkedChanged = prevCheckedKeysRef.current !== checkedKeys
+    prevCheckedKeysRef.current = checkedKeys
 
     const rowNodesToRefresh: IRowNode[] = []
     const seen = new Set<IRowNode>()
@@ -502,11 +568,15 @@ export function EntityDataGrid({
     const previousNodeMissing =
       previousId != null && previousId !== selectedEntityId && !api.getRowNode(String(previousId))
 
-    if (entitiesChanged || previousNodeMissing) {
-      // Full redraw clears sticky pinned-right styles after rowData replacement.
+    if (entitiesChanged || previousNodeMissing || checkedChanged) {
+      // Full redraw clears sticky pinned styles and refreshes checkboxes / row classes.
       api.redrawRows()
     } else if (rowNodesToRefresh.length > 0) {
       api.redrawRows({ rowNodes: rowNodesToRefresh })
+    }
+
+    if (checkedChanged && multiSelectEnabled) {
+      api.refreshHeader()
     }
 
     // Keep the selected row in view (mirrors cards `scrollIntoView` on focus change).
@@ -530,7 +600,7 @@ export function EntityDataGrid({
     return () => {
       if (scrollTimeout) clearTimeout(scrollTimeout)
     }
-  }, [selectedEntityId, entities])
+  }, [selectedEntityId, entities, checkedKeys, multiSelectEnabled])
 
   // After the column definitions change (page navigation, field selection,
   // schema load), fit columns to the viewport. Columns the user manually

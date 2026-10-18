@@ -1,6 +1,7 @@
 import { EMPTY_VALUE, formatValue } from '@4d/rest'
 import {
   Button,
+  Checkbox,
   ClickToCopy,
   cn,
   DropdownMenu,
@@ -11,7 +12,7 @@ import {
   Value,
 } from '@4d/ui'
 import { Clock, Copy, GitBranch, MoreHorizontal, Plus, Trash2 } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { DeferredImage } from '~/components/DeferredImage'
 import { getIntlLocale, useTranslation } from '~/i18n'
 import { getEntityTimestamp } from '~/lib/entity-timestamp'
@@ -30,6 +31,8 @@ export type EntityCardProps = {
   index: number
   isSelected: boolean
   isFocused: boolean
+  /** Batch multi-select (checkbox); independent of detail selection. */
+  isChecked?: boolean
   readonlyMode: boolean
   /** Dataclass for Relations entry point; omit to hide the control. */
   dataclassName?: string
@@ -40,6 +43,7 @@ export type EntityCardProps = {
   isExpanded: boolean
   onToggleExpand: () => void
   onSelect: (entity: Entity, index: number) => void
+  onToggleChecked?: (opts?: { shiftKey?: boolean; checked?: boolean; entity?: Entity }) => void
   onDuplicate: () => void
   onDelete: () => void
   cardRef: (el: HTMLDivElement | null) => void
@@ -52,6 +56,7 @@ export function EntityCard({
   index,
   isSelected,
   isFocused,
+  isChecked = false,
   readonlyMode,
   dataclassName,
   cardFields,
@@ -59,6 +64,7 @@ export function EntityCard({
   isExpanded,
   onToggleExpand,
   onSelect,
+  onToggleChecked,
   onDuplicate,
   onDelete,
   cardRef,
@@ -69,6 +75,7 @@ export function EntityCard({
   const locale = getIntlLocale(language)
   const openRelationsView = useTabsStore((s) => s.openRelationsView)
   const mobile = isMobileShell()
+  const checkShiftRef = useRef(false)
   const entityKey = String(entity.__KEY ?? entity.id)
   const canOpenRelations = Boolean(dataclassName) && Boolean(entityKey) && !mobile
   // When the user has chosen specific card fields, show exactly those (in order,
@@ -136,21 +143,46 @@ export function EntityCard({
         mobile ? 'p-4' : 'p-3',
         isSelected
           ? 'border-primary ring-primary/30 ring-1'
-          : 'border-border hover:border-primary/50',
-        isFocused && !isSelected && 'bg-muted/50'
+          : isChecked
+            ? 'border-primary/40 bg-primary/5'
+            : 'border-border hover:border-primary/50',
+        isFocused && !isSelected && !isChecked && 'bg-muted/50'
       )}
     >
       {/* Header with key and actions */}
       <div className="mb-2 flex items-center justify-between gap-2">
-        <ClickToCopy
-          as="code"
-          value={String(entity.__KEY ?? '')}
-          tooltipLabel={t('common.clickToCopy')}
-          tooltipCopiedLabel={t('common.copied')}
-          className="bg-primary/10 text-primary hover:bg-primary/20 max-w-full min-w-0 truncate rounded-md px-2 py-1 font-mono text-xs font-medium"
-        >
-          {entity.__KEY}
-        </ClickToCopy>
+        <div className="flex min-w-0 items-center gap-2">
+          {onToggleChecked ? (
+            <Checkbox
+              checked={isChecked}
+              aria-label={t('entity.checkRow')}
+              className="shrink-0"
+              onPointerDown={(e) => {
+                checkShiftRef.current = e.shiftKey
+                e.stopPropagation()
+              }}
+              onClick={(e) => e.stopPropagation()}
+              onCheckedChange={(value) => {
+                const shiftKey = checkShiftRef.current
+                checkShiftRef.current = false
+                if (shiftKey) {
+                  onToggleChecked({ shiftKey: true, checked: true, entity })
+                  return
+                }
+                onToggleChecked({ checked: value === true, entity })
+              }}
+            />
+          ) : null}
+          <ClickToCopy
+            as="code"
+            value={String(entity.__KEY ?? '')}
+            tooltipLabel={t('common.clickToCopy')}
+            tooltipCopiedLabel={t('common.copied')}
+            className="bg-primary/10 text-primary hover:bg-primary/20 max-w-full min-w-0 truncate rounded-md px-2 py-1 font-mono text-xs font-medium"
+          >
+            {entity.__KEY}
+          </ClickToCopy>
+        </div>
         <div
           className={cn(
             'transition-opacity',
