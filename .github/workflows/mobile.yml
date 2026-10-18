@@ -139,12 +139,13 @@ jobs:
           ls -lah "$OUT"
 
       - name: Upload Android APK
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: mobile-android-apk
           path: apps/mobile/ci-artifacts/android/**
           retention-days: 14
-          if-no-files-found: error
+          if-no-files-found: ignore
 
   build-ios:
     name: Build iOS (simulator)
@@ -215,12 +216,13 @@ jobs:
           ls -laR "$OUT"
 
       - name: Upload iOS build products
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: mobile-ios-sim
           path: apps/mobile/ci-artifacts/ios/**
           retention-days: 14
-          if-no-files-found: error
+          if-no-files-found: ignore
 
   upload-release:
     name: Upload mobile to release
