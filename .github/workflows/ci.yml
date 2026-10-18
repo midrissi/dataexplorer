@@ -18,6 +18,8 @@ permissions:
   packages: write
   id-token: write
   attestations: write
+  # dorny/paths-filter needs PR file listing on pull_request events
+  pull-requests: read
 
 env:
   REGISTRY: ghcr.io

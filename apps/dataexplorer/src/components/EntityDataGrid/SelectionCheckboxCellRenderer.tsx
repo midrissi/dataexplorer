@@ -30,19 +30,16 @@ export function SelectionCheckboxCellRenderer(props: ICellRendererParams<Entity>
   const checked = Boolean(ctx?.isChecked?.(key))
 
   return (
-    <div
-      className="flex h-full w-full items-center justify-center"
-      onClick={(e) => e.stopPropagation()}
-      onPointerDown={(e) => e.stopPropagation()}
-      onMouseDown={(e) => e.stopPropagation()}
-    >
+    <div className="flex h-full w-full items-center justify-center">
       <Checkbox
         checked={checked}
         aria-label={t('entity.checkRow')}
+        onClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => {
           shiftRef.current = e.shiftKey
           e.stopPropagation()
         }}
+        onMouseDown={(e) => e.stopPropagation()}
         onCheckedChange={(value) => {
           const shiftKey = shiftRef.current
           shiftRef.current = false
