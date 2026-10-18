@@ -112,7 +112,9 @@ jobs:
       - name: Generate HTML coverage report
         run: bun run coverage:html
 
+      # Uploads are optional for merge (quota / storage limits must not fail the job).
       - name: Upload coverage reports
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: coverage-reports
@@ -126,12 +128,13 @@ jobs:
           if-no-files-found: ignore
 
       - name: Upload HTML coverage report
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: coverage-html
           path: coverage/html/
           retention-days: 30
-          if-no-files-found: error
+          if-no-files-found: ignore
 
   build:
     name: Build
@@ -152,6 +155,8 @@ jobs:
         run: bun run build
 
       - name: Upload DataBrowser artifact
+        id: upload-databrowser
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: DataBrowser
@@ -159,11 +164,13 @@ jobs:
           retention-days: 7
 
       - name: Upload docs artifact
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: docs-dist
           path: apps/docs/.vitepress/dist
           retention-days: 7
+          if-no-files-found: ignore
 
   # ── Consumers of the single Build artifact ─────────────────────────────────
   e2e:
@@ -181,10 +188,17 @@ jobs:
         uses: ./.github/actions/setup-bun
 
       - name: Download DataBrowser artifact
+        id: download-databrowser
+        continue-on-error: true
         uses: actions/download-artifact@v8
         with:
           name: DataBrowser
           path: apps/dataexplorer/DataBrowser
+
+      # Fallback when artifact upload was skipped (e.g. Actions storage quota).
+      - name: Build DataBrowser if artifact missing
+        if: steps.download-databrowser.outcome != 'success'
+        run: bun run build
 
       - name: Install Playwright browsers
         run: cd packages/e2e && bunx playwright install --with-deps
@@ -201,6 +215,7 @@ jobs:
 
       - name: Upload test results
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report
@@ -209,6 +224,7 @@ jobs:
 
       - name: Upload e2e server logs
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: e2e-server-logs
