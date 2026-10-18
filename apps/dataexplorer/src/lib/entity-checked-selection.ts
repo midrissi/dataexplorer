@@ -38,6 +38,7 @@ export function useEntityCheckedKeys(pageKeys: readonly string[], queryFingerpri
   const snapshotsRef = useRef(new Map<string, Entity>())
   const anchorRef = useRef<string | null>(null)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: queryFingerprint is the intentional clear trigger
   useEffect(() => {
     setCheckedKeys(new Set())
     snapshotsRef.current = new Map()
