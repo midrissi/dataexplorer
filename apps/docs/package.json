@@ -1,7 +1,7 @@
 {
   "name": "@4d/docs",
   "private": true,
-  "version": "1.5.8",
+  "version": "1.5.9",
   "type": "module",
   "scripts": {
     "predev": "bun run scripts/copy-assets.ts",

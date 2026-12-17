@@ -18,4 +18,4 @@ Data Explorer release notes are available in three languages. In the app, click 
 
 Release notes support search, a version timeline, and localized content.
 
-Current product line: **1.5.8**.
+Current product line: **1.5.9**.
