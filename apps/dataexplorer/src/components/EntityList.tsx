@@ -638,7 +638,7 @@ export function EntityList({ tabId }: { tabId: string }) {
           description: t('entity.deleteManyConfirmChecked', { count: keys.length }),
           confirmText: t('entity.delete'),
           variant: 'destructive',
-          icon: <Trash2 className="h-5 w-5 text-destructive" />,
+          icon: <Trash2 className="text-destructive h-5 w-5" />,
         })
         if (!confirmed) return
         setBatchDeleting(true)
@@ -1284,7 +1284,7 @@ export function EntityList({ tabId }: { tabId: string }) {
         {checkedCount > 0 && entities.length > 0 ? (
           <div
             className={cn(
-              'flex shrink-0 flex-wrap items-center gap-2 border-border border-b bg-primary/5 px-3 py-1.5',
+              'border-border bg-primary/5 flex shrink-0 flex-wrap items-center gap-2 border-b px-3 py-1.5',
               mobile && 'px-4 py-2'
             )}
             role="toolbar"
@@ -1295,7 +1295,7 @@ export function EntityList({ tabId }: { tabId: string }) {
               aria-label={t('entity.checkAllOnPage')}
               onCheckedChange={(value) => handleSetPageChecked(value === true)}
             />
-            <span className="font-medium text-foreground text-xs tabular-nums">
+            <span className="text-foreground text-xs font-medium tabular-nums">
               {t('entity.checkedCount', { count: checkedCount })}
             </span>
             <div className="ml-auto flex flex-wrap items-center gap-1.5">
@@ -1307,7 +1307,7 @@ export function EntityList({ tabId }: { tabId: string }) {
                 onClick={handleCopyCheckedJson}
               >
                 <Copy className="h-3.5 w-3.5" />
-                <span className="@[28rem]/entity-list:inline hidden">{t('entity.copyJson')}</span>
+                <span className="hidden @[28rem]/entity-list:inline">{t('entity.copyJson')}</span>
               </Button>
               {!readonlyMode ? (
                 <Button
@@ -1315,7 +1315,7 @@ export function EntityList({ tabId }: { tabId: string }) {
                   variant="outline"
                   size="xs"
                   className={cn(
-                    'gap-1 border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive',
+                    'border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive gap-1',
                     mobile ? 'h-9' : 'h-6'
                   )}
                   disabled={batchDeleting}
@@ -1326,18 +1326,18 @@ export function EntityList({ tabId }: { tabId: string }) {
                   ) : (
                     <Trash2 className="h-3.5 w-3.5" />
                   )}
-                  <span className="@[28rem]/entity-list:inline hidden">{t('entity.delete')}</span>
+                  <span className="hidden @[28rem]/entity-list:inline">{t('entity.delete')}</span>
                 </Button>
               ) : null}
               <Button
                 type="button"
                 variant="ghost"
                 size="xs"
-                className={cn('gap-1 text-muted-foreground', mobile ? 'h-9' : 'h-6')}
+                className={cn('text-muted-foreground gap-1', mobile ? 'h-9' : 'h-6')}
                 onClick={clearChecked}
               >
                 <X className="h-3.5 w-3.5" />
-                <span className="@[28rem]/entity-list:inline hidden">
+                <span className="hidden @[28rem]/entity-list:inline">
                   {t('entity.clearChecked')}
                 </span>
               </Button>
