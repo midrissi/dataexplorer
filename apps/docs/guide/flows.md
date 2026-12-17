@@ -1,6 +1,6 @@
 ---
-
-## title: Flows
+title: Flows
+---
 
 # Flows
 

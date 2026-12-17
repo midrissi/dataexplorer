@@ -1,6 +1,6 @@
 ---
-
-## title: Entity viewer
+title: Entity viewer
+---
 
 <script setup>
 import {

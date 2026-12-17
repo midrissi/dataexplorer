@@ -1,6 +1,6 @@
 ---
-
-## title: AI actions & tasks
+title: AI actions & tasks
+---
 
 # AI actions & tasks
 

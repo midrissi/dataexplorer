@@ -1,6 +1,6 @@
 ---
-
-## title: Selection tools
+title: Selection tools
+---
 
 # Selection tools
 

@@ -1,6 +1,6 @@
 ---
-
-## title: Method Executor
+title: Method Executor
+---
 
 # Method Executor
 

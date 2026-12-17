@@ -1,6 +1,6 @@
 ---
-
-## title: Introduction
+title: Introduction
+---
 
 <script setup>
 import { introMetaRows, metaColumns } from '../.vitepress/data/tables'

@@ -1,6 +1,6 @@
 ---
-
-## title: Trusted folders
+title: Trusted folders
+---
 
 # Trusted folders
 

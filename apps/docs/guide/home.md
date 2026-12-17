@@ -1,6 +1,6 @@
 ---
-
-## title: Home screen
+title: Home screen
+---
 
 # Home screen
 

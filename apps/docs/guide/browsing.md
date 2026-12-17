@@ -1,6 +1,6 @@
 ---
-
-## title: Browsing entities
+title: Browsing entities
+---
 
 <script setup>
 import { browsingPanelRows, panelColumns } from '../.vitepress/data/tables'

@@ -1,6 +1,6 @@
 ---
-
-## title: macOS desktop first launch
+title: macOS desktop first launch
+---
 
 # macOS desktop first launch
 

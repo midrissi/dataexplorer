@@ -1,6 +1,6 @@
 ---
-
-## title: Tabs
+title: Tabs
+---
 
 <script setup>
 import { shortcutColumns, tabsPageShortcuts } from '../.vitepress/data/tables'

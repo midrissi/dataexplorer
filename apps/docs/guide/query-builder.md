@@ -1,6 +1,6 @@
 ---
-
-## title: Query builder
+title: Query builder
+---
 
 <script setup>
 import { queryColumns, queryRows } from '../.vitepress/data/tables'

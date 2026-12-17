@@ -1,6 +1,6 @@
 ---
-
-## title: ORDA Terminal
+title: ORDA Terminal
+---
 
 # ORDA Terminal
 

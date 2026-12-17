@@ -1,6 +1,6 @@
 ---
-
-## title: REST Export
+title: REST Export
+---
 
 # REST Export
 

@@ -73,6 +73,7 @@
       "!**/.cache",
       "!**/.vitepress/cache",
       "!**/.vitepress/dist",
+      "!apps/docs/**/*.md",
       "!**/bun.lockb",
       "!**/*.tsbuildinfo",
       "!**/.DS_Store",

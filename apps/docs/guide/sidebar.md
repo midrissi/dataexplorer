@@ -1,6 +1,6 @@
 ---
-
-## title: Sidebar & dataclasses
+title: Sidebar & dataclasses
+---
 
 # Sidebar & dataclasses
 
