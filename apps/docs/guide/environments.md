@@ -1,6 +1,6 @@
 ---
-
-## title: Environment variables
+title: Environment variables
+---
 
 <script setup>
 import { dynamicEnvVarColumns, dynamicEnvVarRows } from '../.vitepress/data/dynamic-env-vars'

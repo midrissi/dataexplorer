@@ -1,6 +1,6 @@
 ---
-
-## title: Interface overview
+title: Interface overview
+---
 
 <script setup>
 import {

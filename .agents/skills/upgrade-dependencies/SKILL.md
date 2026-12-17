@@ -115,6 +115,8 @@ before shipping.
   `bun run format` / `bun run lint:fix` / `bun run check:fix`. Keep
   `biome.json` indent as spaces. Prefer turning off a new noisy recommended
   rule only when fixing all call sites is out of scope for the upgrade.
+  **Never format `apps/docs/**/*.md`** — Biome 2.6 turns VitePress YAML
+  frontmatter into `## title:` headings (already excluded in `biome.json`).
 - **Avoid `biome-ignore`** unless truly mandatory (a11y SVG/media, intentional
   thenables, etc.). Prefer real code fixes (`toSorted`, typed casts, helpers).
 - Drop `@types/*` packages when the library ships its own types (e.g.

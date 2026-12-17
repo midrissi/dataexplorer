@@ -1,6 +1,6 @@
 ---
-
-## title: Structure graph
+title: Structure graph
+---
 
 <script setup>
 import { structureToolbarColumns, structureToolbarRows } from '../.vitepress/data/tables'
