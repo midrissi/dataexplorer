@@ -66,6 +66,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Setup Node.js (current LTS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
       - name: Resolve flags
         id: flags
         shell: bash
