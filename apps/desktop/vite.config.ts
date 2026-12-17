@@ -7,7 +7,7 @@ import {
   copyAsNodeShimsAliases,
   httpsnippetOptimizeDeps,
   httpsnippetWebkitPlugin,
-} from '../dataexplorer/vite.copy-as'
+} from '../dataexplorer/vite.copy-as.ts'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const pkg = JSON.parse(readFileSync(path.join(__dirname, 'package.json'), 'utf-8')) as {
