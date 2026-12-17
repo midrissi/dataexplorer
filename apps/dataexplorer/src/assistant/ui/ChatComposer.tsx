@@ -64,7 +64,7 @@ export function ChatComposer({
       ) : null}
       <div
         className={cn(
-          'rounded-md border border-border bg-muted/30 transition-colors',
+          'border-border bg-muted/30 rounded-md border transition-colors',
           'focus-within:border-ring/50 focus-within:bg-background',
           disabled && !streaming && 'opacity-70'
         )}

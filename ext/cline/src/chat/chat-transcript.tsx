@@ -234,7 +234,7 @@ export function ChatTranscript({
       <ScrollArea ref={rootRef} className="h-full">
         <div className="space-y-2 p-2">
           {items.length === 0 ? (
-            <p className="text-[11px] text-muted-foreground">{emptyLabel}</p>
+            <p className="text-muted-foreground text-[11px]">{emptyLabel}</p>
           ) : (
             items.map((item) => {
               if (item.kind === 'thinking') {
@@ -314,7 +314,7 @@ export function ChatTranscript({
             })
           )}
           {showTotal ? (
-            <p className="px-1 text-right font-mono text-[10px] text-muted-foreground tabular-nums">
+            <p className="text-muted-foreground px-1 text-right font-mono text-[10px] tabular-nums">
               {totalDurationLabel.replace('{duration}', totalLabel)}
             </p>
           ) : null}
@@ -351,7 +351,7 @@ export function ChatTranscript({
             />
           ) : null}
           {error ? (
-            <p className="text-[10px] text-destructive" role="alert">
+            <p className="text-destructive text-[10px]" role="alert">
               {error}
             </p>
           ) : null}
@@ -369,7 +369,7 @@ export function ChatTranscript({
           size="sm"
           variant="secondary"
           className={cn(
-            'pointer-events-auto h-7 gap-1 rounded-full border border-border/70 bg-background/95 px-2.5 text-[11px] shadow-md backdrop-blur-sm',
+            'border-border/70 bg-background/95 pointer-events-auto h-7 gap-1 rounded-full border px-2.5 text-[11px] shadow-md backdrop-blur-sm',
             !showJump && 'pointer-events-none'
           )}
           aria-hidden={!showJump}

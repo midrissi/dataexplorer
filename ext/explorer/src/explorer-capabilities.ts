@@ -2,13 +2,7 @@ import type { ExplorerCreateKind } from './explorer-create-row'
 import { baseName, parentPath } from './explorer-templates'
 
 export type ExplorerZone =
-  | 'projectRoot'
-  | 'sources'
-  | 'methods'
-  | 'classes'
-  | 'databaseMethods'
-  | 'forms'
-  | 'other'
+  'projectRoot' | 'sources' | 'methods' | 'classes' | 'databaseMethods' | 'forms' | 'other'
 
 export interface ExplorerItemCapabilities {
   zone: ExplorerZone

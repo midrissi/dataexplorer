@@ -426,7 +426,7 @@ export function BinaryObjectViewer({
   const previewContent =
     meta &&
     (isDecoding || (isUrlMode && loadState === 'loading' && !fullBytes) ? (
-      <div className="flex h-28 items-center justify-center gap-1.5 rounded border bg-muted/20 text-muted-foreground">
+      <div className="bg-muted/20 text-muted-foreground flex h-28 items-center justify-center gap-1.5 rounded border">
         <Loader2 className="h-3 w-3 animate-spin" />
         {t('entity.binaryLoading')}
       </div>
@@ -444,7 +444,7 @@ export function BinaryObjectViewer({
     ) : meta.format?.kind === 'text' && fullBytes ? (
       <Suspense
         fallback={
-          <div className="flex h-[min(60vh,32rem)] items-center justify-center text-muted-foreground text-xs">
+          <div className="text-muted-foreground flex h-[min(60vh,32rem)] items-center justify-center text-xs">
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
           </div>
         }
@@ -466,10 +466,10 @@ export function BinaryObjectViewer({
         />
       </Suspense>
     ) : meta.format?.kind === 'pdf' && fullBytes ? (
-      <div className="overflow-hidden rounded border bg-muted/20">
+      <div className="bg-muted/20 overflow-hidden rounded border">
         <Suspense
           fallback={
-            <div className="flex h-[min(70vh,40rem)] items-center justify-center text-muted-foreground text-xs">
+            <div className="text-muted-foreground flex h-[min(70vh,40rem)] items-center justify-center text-xs">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
             </div>
           }
@@ -490,12 +490,12 @@ export function BinaryObjectViewer({
         />
       </div>
     ) : meta.format?.kind === 'audio' && previewUrl ? (
-      <div className="flex min-h-20 items-center justify-center rounded border bg-muted/20 p-2">
+      <div className="bg-muted/20 flex min-h-20 items-center justify-center rounded border p-2">
         {/* biome-ignore lint/a11y/useMediaCaption: binary audio has no captions track */}
         <audio src={previewUrl} controls preload="metadata" className="w-full" />
       </div>
     ) : meta.format?.kind === 'video' && previewUrl ? (
-      <div className="flex min-h-40 items-center justify-center overflow-hidden rounded border bg-muted/30 p-2">
+      <div className="bg-muted/30 flex min-h-40 items-center justify-center overflow-hidden rounded border p-2">
         {/* biome-ignore lint/a11y/useMediaCaption: binary video has no captions track */}
         <video
           src={previewUrl}
@@ -516,32 +516,32 @@ export function BinaryObjectViewer({
     ))
 
   return (
-    <div className={cn('overflow-hidden rounded-md border bg-muted/15 text-[11px]', className)}>
+    <div className={cn('bg-muted/15 overflow-hidden rounded-md border text-[11px]', className)}>
       {/* Dense header: identity + size chips + actions */}
       <div className="flex items-center gap-1.5 px-2 py-1.5">
         <button
           type="button"
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-sm text-left outline-none hover:opacity-90 focus-visible:ring-1 focus-visible:ring-ring"
+          className="focus-visible:ring-ring flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-sm text-left outline-none hover:opacity-90 focus-visible:ring-1"
           onClick={handleToggleExpand}
           aria-expanded={expanded}
         >
-          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded border bg-background text-muted-foreground">
+          <span className="bg-background text-muted-foreground flex h-5 w-5 shrink-0 items-center justify-center rounded border">
             <Binary className="h-3 w-3" />
           </span>
-          <span className="truncate font-medium text-foreground">{typeLabel}</span>
-          <span className="shrink-0 rounded border bg-background px-1 py-px font-mono text-[10px] text-muted-foreground uppercase tracking-wide">
+          <span className="text-foreground truncate font-medium">{typeLabel}</span>
+          <span className="bg-background text-muted-foreground shrink-0 rounded border px-1 py-px font-mono text-[10px] tracking-wide uppercase">
             {formatLabel}
           </span>
           {meta ? (
             <>
               <span className="text-muted-foreground/40">·</span>
-              <span className="shrink-0 font-mono text-muted-foreground tabular-nums">
+              <span className="text-muted-foreground shrink-0 font-mono tabular-nums">
                 {formatBytes(meta.byteSize)}
               </span>
               {!isUrlMode && meta.base64Length > 0 ? (
                 <>
                   <span className="text-muted-foreground/40">·</span>
-                  <span className="hidden shrink-0 font-mono text-muted-foreground tabular-nums sm:inline">
+                  <span className="text-muted-foreground hidden shrink-0 font-mono tabular-nums sm:inline">
                     b64 {meta.base64Length.toLocaleString()}
                   </span>
                 </>
@@ -550,8 +550,8 @@ export function BinaryObjectViewer({
           ) : (
             <span className="text-muted-foreground">{t('entity.binaryNotLoaded')}</span>
           )}
-          {isReloading ? <Loader2 className="h-3 w-3 shrink-0 animate-spin text-primary" /> : null}
-          <span className="ml-auto shrink-0 text-muted-foreground">
+          {isReloading ? <Loader2 className="text-primary h-3 w-3 shrink-0 animate-spin" /> : null}
+          <span className="text-muted-foreground ml-auto shrink-0">
             {expanded ? (
               <ChevronDown className="h-3.5 w-3.5" />
             ) : (
@@ -565,7 +565,7 @@ export function BinaryObjectViewer({
             value={base64 ?? ''}
             tooltipLabel={t('entity.binaryCopyBase64')}
             tooltipCopiedLabel={t('common.copied')}
-            className="inline-flex h-5 shrink-0 items-center rounded border bg-background px-1.5 font-mono text-[10px] text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            className="bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground inline-flex h-5 shrink-0 items-center rounded border px-1.5 font-mono text-[10px]"
           >
             {t('entity.binaryBase64')}
           </ClickToCopy>
@@ -622,14 +622,14 @@ export function BinaryObjectViewer({
       {expanded && (
         <div className="space-y-1.5 border-t px-2 pt-1.5 pb-2">
           {loadState === 'loading' && (
-            <div className="flex items-center gap-1.5 text-muted-foreground">
+            <div className="text-muted-foreground flex items-center gap-1.5">
               <Loader2 className="h-3 w-3 animate-spin" />
               {t('entity.binaryLoading')}
             </div>
           )}
 
           {loadState === 'error' && (
-            <div className="flex items-center justify-between gap-2 text-destructive">
+            <div className="text-destructive flex items-center justify-between gap-2">
               <span className="truncate">{loadError ?? t('entity.binaryLoadError')}</span>
               <Button
                 type="button"
@@ -656,12 +656,12 @@ export function BinaryObjectViewer({
               <div className="mt-0.5">{previewContent}</div>
             ) : (
               <div className="mt-0.5 space-y-2">
-                <div className="flex items-center gap-2 overflow-hidden rounded border bg-muted/25 px-2 py-1.5 font-mono text-[11px] leading-none">
-                  <span className="w-8 shrink-0 text-muted-foreground">0000</span>
-                  <code className="min-w-0 flex-1 overflow-x-auto text-foreground/85">
+                <div className="bg-muted/25 flex items-center gap-2 overflow-hidden rounded border px-2 py-1.5 font-mono text-[11px] leading-none">
+                  <span className="text-muted-foreground w-8 shrink-0">0000</span>
+                  <code className="text-foreground/85 min-w-0 flex-1 overflow-x-auto">
                     {meta.hex}
                   </code>
-                  <span className="shrink-0 border-border/50 border-l pl-1.5 text-emerald-700 dark:text-emerald-400">
+                  <span className="border-border/50 shrink-0 border-l pl-1.5 text-emerald-700 dark:text-emerald-400">
                     {meta.ascii}
                   </span>
                 </div>
@@ -682,10 +682,10 @@ export function BinaryObjectViewer({
                 onValueChange={(v) => setActiveTab(v as BinaryTab)}
                 className="gap-0"
               >
-                <TabsList className="h-6 w-fit justify-start gap-0.5 rounded border bg-muted/40 p-0.5">
+                <TabsList className="bg-muted/40 h-6 w-fit justify-start gap-0.5 rounded border p-0.5">
                   <TabsTrigger
                     value="hex-preview"
-                    className="h-5 gap-1 rounded-sm px-1.5 text-[10px] data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                    className="data-[state=active]:bg-background data-[state=active]:text-foreground h-5 gap-1 rounded-sm px-1.5 text-[10px] data-[state=active]:shadow-sm"
                   >
                     <Hash className="h-2.5 w-2.5 shrink-0 opacity-70" />
                     {t('entity.binaryTabHexPreview')}
@@ -693,7 +693,7 @@ export function BinaryObjectViewer({
                   {hasDecoded ? (
                     <TabsTrigger
                       value="decoded"
-                      className="h-5 gap-1 rounded-sm px-1.5 text-[10px] data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                      className="data-[state=active]:bg-background data-[state=active]:text-foreground h-5 gap-1 rounded-sm px-1.5 text-[10px] data-[state=active]:shadow-sm"
                     >
                       <Boxes className="h-2.5 w-2.5 shrink-0 opacity-70" />
                       {t('entity.binaryTabDecoded')}
@@ -701,7 +701,7 @@ export function BinaryObjectViewer({
                   ) : null}
                   <TabsTrigger
                     value="full-hex"
-                    className="h-5 gap-1 rounded-sm px-1.5 text-[10px] data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                    className="data-[state=active]:bg-background data-[state=active]:text-foreground h-5 gap-1 rounded-sm px-1.5 text-[10px] data-[state=active]:shadow-sm"
                   >
                     <ScanSearch className="h-2.5 w-2.5 shrink-0 opacity-70" />
                     {t('entity.binaryTabFullHex')}
@@ -709,7 +709,7 @@ export function BinaryObjectViewer({
                   {canPreview ? (
                     <TabsTrigger
                       value="preview"
-                      className="h-5 gap-1 rounded-sm px-1.5 text-[10px] data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+                      className="data-[state=active]:bg-background data-[state=active]:text-foreground h-5 gap-1 rounded-sm px-1.5 text-[10px] data-[state=active]:shadow-sm"
                     >
                       <Eye className="h-2.5 w-2.5 shrink-0 opacity-70" />
                       {t('entity.binaryTabPreview')}
@@ -721,12 +721,12 @@ export function BinaryObjectViewer({
                   value="hex-preview"
                   className="mt-1.5 h-fit outline-none data-[state=inactive]:hidden"
                 >
-                  <div className="flex items-center gap-2 overflow-hidden rounded border bg-muted/25 px-1.5 py-1 font-mono text-[10px] leading-none">
-                    <span className="w-8 shrink-0 text-muted-foreground">0000</span>
-                    <code className="min-w-0 flex-1 overflow-x-auto text-foreground/85">
+                  <div className="bg-muted/25 flex items-center gap-2 overflow-hidden rounded border px-1.5 py-1 font-mono text-[10px] leading-none">
+                    <span className="text-muted-foreground w-8 shrink-0">0000</span>
+                    <code className="text-foreground/85 min-w-0 flex-1 overflow-x-auto">
                       {meta.hex}
                     </code>
-                    <span className="shrink-0 border-border/50 border-l pl-1.5 text-emerald-700 dark:text-emerald-400">
+                    <span className="border-border/50 shrink-0 border-l pl-1.5 text-emerald-700 dark:text-emerald-400">
                       {meta.ascii}
                     </span>
                   </div>
@@ -746,7 +746,7 @@ export function BinaryObjectViewer({
                   className="mt-1.5 h-fit outline-none data-[state=inactive]:hidden"
                 >
                   {isDecoding || (isUrlMode && loadState === 'loading') ? (
-                    <div className="flex h-28 items-center justify-center gap-1.5 rounded border bg-muted/20 text-muted-foreground">
+                    <div className="bg-muted/20 text-muted-foreground flex h-28 items-center justify-center gap-1.5 rounded border">
                       <Loader2 className="h-3 w-3 animate-spin" />
                       {t('entity.binaryLoading')}
                     </div>
@@ -811,7 +811,7 @@ function BinaryGate({
   return (
     <div
       className={cn(
-        'flex flex-col items-center gap-1.5 rounded border border-dashed bg-muted/20 px-3 py-4 text-center',
+        'bg-muted/20 flex flex-col items-center gap-1.5 rounded border border-dashed px-3 py-4 text-center',
         mobile && 'gap-2 rounded-xl px-4 py-5'
       )}
     >
@@ -820,7 +820,7 @@ function BinaryGate({
         <p className={cn('font-medium', mobile ? 'text-sm' : 'text-[11px]')}>{title}</p>
         <p
           className={cn(
-            'max-w-xs text-muted-foreground',
+            'text-muted-foreground max-w-xs',
             mobile ? 'text-xs leading-relaxed' : 'text-[10px]'
           )}
         >

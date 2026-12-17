@@ -66,28 +66,28 @@ export function EditorWelcome() {
   return (
     <div className="relative flex h-full min-h-0 items-center justify-center overflow-hidden px-6 py-10">
       <div
-        className="pointer-events-none absolute -top-24 left-1/2 size-[28rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
+        className="bg-primary/10 pointer-events-none absolute -top-24 left-1/2 size-[28rem] -translate-x-1/2 rounded-full blur-3xl"
         aria-hidden
       />
       <div
-        className="pointer-events-none absolute right-0 bottom-0 size-72 translate-x-1/4 translate-y-1/4 rounded-full bg-muted-foreground/5 blur-3xl"
+        className="bg-muted-foreground/5 pointer-events-none absolute right-0 bottom-0 size-72 translate-x-1/4 translate-y-1/4 rounded-full blur-3xl"
         aria-hidden
       />
 
-      <section className="fade-in-0 zoom-in-95 relative flex w-full max-w-md animate-in flex-col duration-300">
+      <section className="fade-in-0 zoom-in-95 animate-in relative flex w-full max-w-md flex-col duration-300">
         <header className="mb-6 text-center">
-          <div className="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/5 text-primary shadow-sm">
+          <div className="border-primary/20 bg-primary/5 text-primary mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl border shadow-sm">
             <FolderTree className="size-6" aria-hidden />
           </div>
-          <h1 className="font-semibold text-foreground text-xl tracking-tight">
+          <h1 className="text-foreground text-xl font-semibold tracking-tight">
             {project?.name ?? t('app.title')}
           </h1>
-          <p className="mt-1.5 text-muted-foreground text-sm leading-relaxed">
+          <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
             {t('welcome.editorSubtitle')}
           </p>
         </header>
 
-        <ul className="space-y-1 rounded-xl border border-border/80 bg-card/70 p-1.5 shadow-xs backdrop-blur-sm">
+        <ul className="border-border/80 bg-card/70 space-y-1 rounded-xl border p-1.5 shadow-xs backdrop-blur-sm">
           {actions.map((action) => (
             <li key={action.id}>
               <WelcomeActionButton action={action} />
@@ -95,7 +95,7 @@ export function EditorWelcome() {
           ))}
         </ul>
 
-        <p className="mt-5 text-center text-muted-foreground text-xs leading-relaxed">
+        <p className="text-muted-foreground mt-5 text-center text-xs leading-relaxed">
           {t('welcome.editorTip', { shortcut: formatModShortcut({ key: 'P' }) })}
         </p>
       </section>
@@ -117,17 +117,17 @@ function WelcomeActionButton({ action }: { action: WelcomeAction }) {
       )}
       onClick={action.run}
     >
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border/70 bg-muted/50 text-muted-foreground">
+      <span className="border-border/70 bg-muted/50 text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-md border">
         <Icon className="size-3.5" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-medium text-foreground text-sm">{t(action.labelKey)}</span>
-        <span className="mt-0.5 block truncate text-muted-foreground text-xs">
+        <span className="text-foreground block text-sm font-medium">{t(action.labelKey)}</span>
+        <span className="text-muted-foreground mt-0.5 block truncate text-xs">
           {t(action.hintKey)}
         </span>
       </span>
       {action.shortcut ? (
-        <kbd className="shrink-0 rounded border border-border bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+        <kbd className="border-border bg-muted/70 text-muted-foreground shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
           {action.shortcut}
         </kbd>
       ) : null}

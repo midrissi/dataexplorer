@@ -97,7 +97,7 @@ export function SchemaNodeEditor({
     <div className="flex flex-col gap-1">
       <div className="flex flex-wrap items-center gap-1.5">
         <div className="flex h-6 items-center gap-1.5">
-          <span className="font-medium text-muted-foreground text-xs uppercase tracking-wider">
+          <span className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
             {t('labelType')}
           </span>
           <TypeSelector value={value} allowRef={allowRef} onChange={handleTypeChange} />

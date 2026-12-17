@@ -136,8 +136,8 @@ export function MobileConnectionForm({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background">
-      <header className="relative z-20 flex shrink-0 items-center gap-2 border-border border-b px-3 pt-[max(0.75rem,var(--app-safe-top))] pb-3">
+    <div className="bg-background flex h-full min-h-0 flex-col">
+      <header className="border-border relative z-20 flex shrink-0 items-center gap-2 border-b px-3 pt-[max(0.75rem,var(--app-safe-top))] pb-3">
         <Button
           variant="ghost"
           size="icon"
@@ -149,14 +149,14 @@ export function MobileConnectionForm({
         </Button>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="truncate font-semibold text-base">
+            <h1 className="truncate text-base font-semibold">
               {editing ? t('connectionScreen.formEditTitle') : t('connectionScreen.formNewTitle')}
             </h1>
-            <span className="rounded-sm bg-warning/15 px-1.5 py-0.5 font-medium text-[10px] text-warning uppercase tracking-wide">
+            <span className="bg-warning/15 text-warning rounded-sm px-1.5 py-0.5 text-[10px] font-medium tracking-wide uppercase">
               {t('mobile.betaBadge')}
             </span>
           </div>
-          <p className="truncate text-muted-foreground text-xs">
+          <p className="text-muted-foreground truncate text-xs">
             {t('connectionScreen.formNewSubtitle')}
           </p>
         </div>
@@ -193,9 +193,9 @@ export function MobileConnectionForm({
           />
         </div>
 
-        <div className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-border px-4 py-3">
+        <div className="border-border flex min-h-14 items-center justify-between gap-3 rounded-xl border px-4 py-3">
           <div className="min-w-0">
-            <p className="font-medium text-sm">{t('connectionScreen.formReadonlyLabel')}</p>
+            <p className="text-sm font-medium">{t('connectionScreen.formReadonlyLabel')}</p>
             <p className="text-muted-foreground text-xs leading-relaxed">
               {t('connectionScreen.formReadonlyHint')}
             </p>
@@ -203,9 +203,9 @@ export function MobileConnectionForm({
           <Switch checked={readonly} onCheckedChange={onReadonlyChange} />
         </div>
 
-        <div className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-border px-4 py-3">
+        <div className="border-border flex min-h-14 items-center justify-between gap-3 rounded-xl border px-4 py-3">
           <div className="min-w-0">
-            <p className="font-medium text-sm">{t('connectionScreen.formSkipSsl')}</p>
+            <p className="text-sm font-medium">{t('connectionScreen.formSkipSsl')}</p>
             <p className="text-muted-foreground text-xs leading-relaxed">
               {t('connectionScreen.formSkipSslHint')}
             </p>
@@ -234,7 +234,7 @@ export function MobileConnectionForm({
             id="mobile-connection-advanced"
             ref={advancedRef}
             className={cn(
-              'scroll-mt-3 space-y-5 rounded-xl border border-border p-4',
+              'border-border scroll-mt-3 space-y-5 rounded-xl border p-4',
               'fade-in slide-in-from-top-1 animate-in duration-200'
             )}
           >
@@ -247,8 +247,8 @@ export function MobileConnectionForm({
               onRandomize={onRandomizeAppearance}
             />
 
-            <div className="space-y-4 border-border border-t pt-4">
-              <p className="font-medium text-sm">{t('connectionScreen.formBasicAuth')}</p>
+            <div className="border-border space-y-4 border-t pt-4">
+              <p className="text-sm font-medium">{t('connectionScreen.formBasicAuth')}</p>
               <div className="space-y-2">
                 <Label htmlFor="mobile-user">{t('connectionScreen.formUsername')}</Label>
                 <Input
@@ -312,7 +312,7 @@ export function MobileConnectionForm({
         ) : null}
       </div>
 
-      <footer className="relative z-20 shrink-0 space-y-2.5 border-border border-t bg-background px-5 pt-3 pb-(--app-safe-bottom)">
+      <footer className="border-border bg-background relative z-20 shrink-0 space-y-2.5 border-t px-5 pt-3 pb-(--app-safe-bottom)">
         {testResult ? (
           <Alert variant={testResult.ok ? 'success' : 'destructive'}>
             {testResult.ok ? (

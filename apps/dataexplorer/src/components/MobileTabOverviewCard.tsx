@@ -71,7 +71,7 @@ export function MobileTabOverviewCard({
 
   return (
     <div
-      className="fade-in zoom-in-95 relative aspect-3/4 w-full animate-in fill-mode-both duration-300"
+      className="fade-in zoom-in-95 animate-in fill-mode-both relative aspect-3/4 w-full duration-300"
       style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
     >
       <button
@@ -80,10 +80,10 @@ export function MobileTabOverviewCard({
         aria-label={selectLabel}
         aria-current={isActive ? 'page' : undefined}
         className={cn(
-          'absolute inset-0 flex w-full flex-col overflow-hidden rounded-2xl border bg-card text-left shadow-sm transition-transform active:scale-[0.97]',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+          'bg-card absolute inset-0 flex w-full flex-col overflow-hidden rounded-2xl border text-left shadow-sm transition-transform active:scale-[0.97]',
+          'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
           isActive
-            ? 'border-primary shadow-md shadow-primary/20 ring-2 ring-primary/35'
+            ? 'border-primary shadow-primary/20 ring-primary/35 shadow-md ring-2'
             : 'border-border/80 hover:border-border hover:shadow-md'
         )}
       >
@@ -103,36 +103,36 @@ export function MobileTabOverviewCard({
           />
         </div>
 
-        <div className="relative z-10 flex h-14 w-full shrink-0 items-center border-border border-t bg-card px-2.5">
+        <div className="border-border bg-card relative z-10 flex h-14 w-full shrink-0 items-center border-t px-2.5">
           <div className="flex w-full min-w-0 items-start gap-2">
             <span className={cn('mt-0.5 shrink-0 [&_svg]:h-3.5 [&_svg]:w-3.5', iconTone)}>
               {renderTabIcon(tab, 'h-3.5 w-3.5')}
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <span className="min-w-0 flex-1 truncate font-semibold text-foreground text-xs">
+                <span className="text-foreground min-w-0 flex-1 truncate text-xs font-semibold">
                   {displayName}
                 </span>
                 {isActive ? (
-                  <span className="shrink-0 rounded-full bg-primary px-1.5 py-0.5 font-semibold text-[9px] text-primary-foreground">
+                  <span className="bg-primary text-primary-foreground shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-semibold">
                     {t('tabs.currentBadge')}
                   </span>
                 ) : null}
                 {tab.isPinned ? (
                   <span
-                    className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-muted-foreground"
+                    className="border-border bg-muted text-muted-foreground flex h-5 w-5 shrink-0 items-center justify-center rounded-full border"
                     aria-hidden
                   >
                     <Pin className="h-2.5 w-2.5" />
                   </span>
                 ) : null}
                 {count > 0 ? (
-                  <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+                  <span className="bg-muted text-muted-foreground shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
                     {formatCount(count)}
                   </span>
                 ) : null}
               </div>
-              <p className="mt-0.5 truncate text-[10px] text-muted-foreground leading-snug">
+              <p className="text-muted-foreground mt-0.5 truncate text-[10px] leading-snug">
                 {subtitle ?? '\u00a0'}
               </p>
             </div>

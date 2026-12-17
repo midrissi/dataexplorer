@@ -63,7 +63,7 @@ export function TimingBlockEditor({ config, onChange }: FlowBlockEditorProps) {
             onCheckedChange={(checked) => onChange({ ...config, includePending: checked })}
             aria-label={t('flows.timingIncludePending')}
           />
-          <span className="text-[11px] text-muted-foreground leading-snug">
+          <span className="text-muted-foreground text-[11px] leading-snug">
             {t('flows.timingIncludePendingHint')}
           </span>
         </div>

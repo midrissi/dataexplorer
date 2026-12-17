@@ -198,7 +198,7 @@ export function RestoreDbModal({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="flex max-h-[90vh] max-w-2xl flex-col overflow-hidden p-0">
-        <DialogHeader className="sticky top-0 z-10 shrink-0 border-b bg-background px-4 py-3">
+        <DialogHeader className="bg-background sticky top-0 z-10 shrink-0 border-b px-4 py-3">
           <DialogTitle className="flex items-center gap-2">
             <RotateCcw className="h-5 w-5" />
             Restore Database
@@ -211,14 +211,14 @@ export function RestoreDbModal({
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
           {/* Availability Check */}
           {isChecking && (
-            <div className="flex items-center gap-2 rounded-lg bg-muted/50 p-3 text-sm">
+            <div className="bg-muted/50 flex items-center gap-2 rounded-lg p-3 text-sm">
               <Loader2 className="h-4 w-4 animate-spin" />
               Checking mongorestore availability...
             </div>
           )}
 
           {isAvailable === false && !isChecking && (
-            <div className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-destructive text-sm">
+            <div className="bg-destructive/10 text-destructive flex items-center gap-2 rounded-lg p-3 text-sm">
               <AlertCircle className="h-4 w-4 shrink-0" />
               mongorestore is not available on this server. Please install MongoDB tools.
             </div>
@@ -249,7 +249,7 @@ export function RestoreDbModal({
 
                   {file ? (
                     <div className="space-y-2">
-                      <FileArchive className="mx-auto h-10 w-10 text-primary" />
+                      <FileArchive className="text-primary mx-auto h-10 w-10" />
                       <p className="font-medium">{file.name}</p>
                       <p className="text-muted-foreground text-sm">{formatFileSize(file.size)}</p>
                       <Button
@@ -267,7 +267,7 @@ export function RestoreDbModal({
                     </div>
                   ) : (
                     <div className="space-y-2">
-                      <Upload className="mx-auto h-10 w-10 text-muted-foreground" />
+                      <Upload className="text-muted-foreground mx-auto h-10 w-10" />
                       <p className="font-medium">Drop a dump file here</p>
                       <p className="text-muted-foreground text-sm">
                         Accepts .tar.gz, .tgz, or .gz files
@@ -278,8 +278,8 @@ export function RestoreDbModal({
               </div>
 
               {/* Options */}
-              <div className="space-y-3 rounded-lg border bg-muted/30 p-3">
-                <h3 className="font-semibold text-sm">Restore Options</h3>
+              <div className="bg-muted/30 space-y-3 rounded-lg border p-3">
+                <h3 className="text-sm font-semibold">Restore Options</h3>
 
                 <div className="grid gap-3 sm:grid-cols-2">
                   {/* Target Database */}
@@ -310,11 +310,11 @@ export function RestoreDbModal({
                           setOptions((prev) => ({ ...prev, drop: checked === true }))
                         }
                       />
-                      <Label htmlFor="drop" className="cursor-pointer font-medium text-sm">
+                      <Label htmlFor="drop" className="cursor-pointer text-sm font-medium">
                         Drop collections
                       </Label>
                     </div>
-                    <p className="ml-6 text-muted-foreground text-xs">
+                    <p className="text-muted-foreground ml-6 text-xs">
                       Drop existing collections before restoring (--drop)
                     </p>
                   </div>
@@ -329,11 +329,11 @@ export function RestoreDbModal({
                           setOptions((prev) => ({ ...prev, dryRun: checked === true }))
                         }
                       />
-                      <Label htmlFor="dryRun" className="cursor-pointer font-medium text-sm">
+                      <Label htmlFor="dryRun" className="cursor-pointer text-sm font-medium">
                         Dry run
                       </Label>
                     </div>
-                    <p className="ml-6 text-muted-foreground text-xs">
+                    <p className="text-muted-foreground ml-6 text-xs">
                       Preview restore without making changes (--dryRun)
                     </p>
                   </div>
@@ -348,11 +348,11 @@ export function RestoreDbModal({
                           setOptions((prev) => ({ ...prev, stopOnError: checked === true }))
                         }
                       />
-                      <Label htmlFor="stopOnError" className="cursor-pointer font-medium text-sm">
+                      <Label htmlFor="stopOnError" className="cursor-pointer text-sm font-medium">
                         Stop on error
                       </Label>
                     </div>
-                    <p className="ml-6 text-muted-foreground text-xs">
+                    <p className="text-muted-foreground ml-6 text-xs">
                       Stop restore on first error (--stopOnError)
                     </p>
                   </div>
@@ -369,12 +369,12 @@ export function RestoreDbModal({
                       />
                       <Label
                         htmlFor="noIndexRestore"
-                        className="cursor-pointer font-medium text-sm"
+                        className="cursor-pointer text-sm font-medium"
                       >
                         Skip indexes
                       </Label>
                     </div>
-                    <p className="ml-6 text-muted-foreground text-xs">
+                    <p className="text-muted-foreground ml-6 text-xs">
                       Skip index restoration (--noIndexRestore)
                     </p>
                   </div>
@@ -389,11 +389,11 @@ export function RestoreDbModal({
                           setOptions((prev) => ({ ...prev, preserveUUIDs: checked === true }))
                         }
                       />
-                      <Label htmlFor="preserveUUIDs" className="cursor-pointer font-medium text-sm">
+                      <Label htmlFor="preserveUUIDs" className="cursor-pointer text-sm font-medium">
                         Preserve UUIDs
                       </Label>
                     </div>
-                    <p className="ml-6 text-muted-foreground text-xs">
+                    <p className="text-muted-foreground ml-6 text-xs">
                       Preserve collection UUIDs (--preserveUUIDs)
                     </p>
                   </div>
@@ -439,7 +439,7 @@ export function RestoreDbModal({
               )}
 
               {error && (
-                <div className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-destructive text-sm">
+                <div className="bg-destructive/10 text-destructive flex items-center gap-2 rounded-lg p-3 text-sm">
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   {error}
                 </div>
@@ -459,14 +459,14 @@ export function RestoreDbModal({
                 {result.success ? (
                   <CheckCircle2 className="h-5 w-5 text-green-500" />
                 ) : (
-                  <AlertCircle className="h-5 w-5 text-destructive" />
+                  <AlertCircle className="text-destructive h-5 w-5" />
                 )}
                 <p className="font-medium">{result.message}</p>
               </div>
 
               {result.output && (
-                <div className="mt-3 max-h-48 overflow-y-auto rounded border bg-background p-2">
-                  <pre className="whitespace-pre-wrap text-muted-foreground text-xs">
+                <div className="bg-background mt-3 max-h-48 overflow-y-auto rounded border p-2">
+                  <pre className="text-muted-foreground text-xs whitespace-pre-wrap">
                     {result.output}
                   </pre>
                 </div>
@@ -475,7 +475,7 @@ export function RestoreDbModal({
           )}
         </div>
 
-        <DialogFooter className="sticky bottom-0 z-10 shrink-0 border-t bg-background px-4 py-3">
+        <DialogFooter className="bg-background sticky bottom-0 z-10 shrink-0 border-t px-4 py-3">
           {result ? (
             <>
               <Button variant="ghost" onClick={resetForm}>

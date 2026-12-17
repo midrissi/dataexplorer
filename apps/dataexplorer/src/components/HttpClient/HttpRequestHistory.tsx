@@ -71,14 +71,14 @@ function HistoryRequestRow({
             </SavedListMetaPill>
           ) : null}
           {item.durationMs != null ? (
-            <span className="w-10 text-right text-[10px] text-muted-foreground tabular-nums">
+            <span className="text-muted-foreground w-10 text-right text-[10px] tabular-nums">
               {Math.round(item.durationMs)}
               <span className="text-muted-foreground/70">ms</span>
             </span>
           ) : null}
           {!mobile ? (
             <span
-              className="w-14 truncate text-right text-[10px] text-muted-foreground/80 tabular-nums"
+              className="text-muted-foreground/80 w-14 truncate text-right text-[10px] tabular-nums"
               title={absoluteTime}
             >
               {formatRelativeTime(item.timestamp)}
@@ -151,7 +151,7 @@ export function HttpRequestHistory({
           >
             <SelectTrigger
               className={cn(
-                'h-6 w-auto gap-1 border-dashed bg-background/50 px-1.5 text-[10px] text-muted-foreground',
+                'bg-background/50 text-muted-foreground h-6 w-auto gap-1 border-dashed px-1.5 text-[10px]',
                 mobile && 'h-9 px-2 text-xs'
               )}
               aria-label={t('httpClient.historyLimit')}

@@ -934,7 +934,7 @@ export function DataclassGraph() {
   if (loading) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <Loader2 className="text-primary h-8 w-8 animate-spin" />
         <p className="text-muted-foreground text-sm">
           {t('dataclassGraph.loadingDataclassSchema')}
         </p>
@@ -945,7 +945,7 @@ export function DataclassGraph() {
   if (error) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3">
-        <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive">
+        <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-lg border p-4">
           <p className="font-medium">{t('dataclassGraph.failedToLoadSchema')}</p>
           <p className="text-sm">{error}</p>
         </div>
@@ -977,7 +977,7 @@ export function DataclassGraph() {
         className="structure-graph flex h-full w-full flex-col [&_.react-flow__attribution]:hidden"
       >
         {/* Toolbar */}
-        <div className="flex w-full items-center justify-center gap-1.5 border-b bg-card px-2 py-1">
+        <div className="bg-card flex w-full items-center justify-center gap-1.5 border-b px-2 py-1">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -1021,7 +1021,7 @@ export function DataclassGraph() {
             </TooltipContent>
           </Tooltip>
 
-          <div className="inline-flex h-6 items-center rounded-sm border border-border bg-background">
+          <div className="border-border bg-background inline-flex h-6 items-center rounded-sm border">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -1029,7 +1029,7 @@ export function DataclassGraph() {
                   size="iconXs"
                   onClick={() => setRelationFilter('all')}
                   disabled={allEdges.length === 0}
-                  className="h-6 w-6 rounded-r-none border-border border-r"
+                  className="border-border h-6 w-6 rounded-r-none border-r"
                   aria-label={
                     allEdges.length === 0
                       ? t('dataclassGraph.noRelationsToShow')
@@ -1181,9 +1181,9 @@ export function DataclassGraph() {
             {/* Info Panel */}
             <Panel
               position="bottom-left"
-              className="rounded-lg border bg-card/90 p-3 backdrop-blur"
+              className="bg-card/90 rounded-lg border p-3 backdrop-blur"
             >
-              <div className="flex items-center gap-4 text-muted-foreground text-xs">
+              <div className="text-muted-foreground flex items-center gap-4 text-xs">
                 <div className="flex items-center gap-1.5">
                   <Database className="h-3.5 w-3.5" />
                   <span>{catalog.length} dataclasses</span>
@@ -1199,7 +1199,7 @@ export function DataclassGraph() {
             {(singletons.length > 0 || catalogMethods.length > 0) && (
               <Panel
                 position="top-right"
-                className="max-h-[40vh] w-72 overflow-hidden rounded-lg border bg-card/90 shadow-sm backdrop-blur"
+                className="bg-card/90 max-h-[40vh] w-72 overflow-hidden rounded-lg border shadow-sm backdrop-blur"
               >
                 <div className="flex flex-col gap-1 p-2">
                   {singletons.length > 0 && (
@@ -1207,7 +1207,7 @@ export function DataclassGraph() {
                       <button
                         type="button"
                         onClick={() => setSingletonsSectionOpen((o) => !o)}
-                        className="flex items-center gap-1.5 rounded px-1.5 py-1 text-left font-medium text-[10px] text-muted-foreground uppercase hover:bg-muted/50"
+                        className="text-muted-foreground hover:bg-muted/50 flex items-center gap-1.5 rounded px-1.5 py-1 text-left text-[10px] font-medium uppercase"
                       >
                         {singletonsSectionOpen ? (
                           <ChevronDown className="h-3 w-3 shrink-0" />
@@ -1224,9 +1224,9 @@ export function DataclassGraph() {
                           {singletons.map((singleton) => (
                             <div
                               key={singleton.name}
-                              className="rounded border border-border/50 bg-muted/30 p-1.5"
+                              className="border-border/50 bg-muted/30 rounded border p-1.5"
                             >
-                              <div className="mb-1 flex items-center gap-1 font-medium font-mono text-[10px] text-purple-600">
+                              <div className="mb-1 flex items-center gap-1 font-mono text-[10px] font-medium text-purple-600">
                                 {singleton.name}
                               </div>
                               <div className="space-y-0.5">
@@ -1260,7 +1260,7 @@ export function DataclassGraph() {
                                   return (
                                     <Tooltip key={getMethodReactKey(method, index, paramsText)}>
                                       <TooltipTrigger asChild>
-                                        <div className="flex cursor-pointer items-center gap-1.5 rounded px-1 py-0.5 text-[10px] hover:bg-muted/50">
+                                        <div className="hover:bg-muted/50 flex cursor-pointer items-center gap-1.5 rounded px-1 py-0.5 text-[10px]">
                                           {exposed ? (
                                             <Eye
                                               className="h-2.5 w-2.5 shrink-0 text-green-600"
@@ -1268,7 +1268,7 @@ export function DataclassGraph() {
                                             />
                                           ) : (
                                             <EyeOff
-                                              className="h-2.5 w-2.5 shrink-0 text-muted-foreground"
+                                              className="text-muted-foreground h-2.5 w-2.5 shrink-0"
                                               aria-label="Not exposed"
                                             />
                                           )}
@@ -1282,7 +1282,7 @@ export function DataclassGraph() {
                                             />
                                           ) : (
                                             <GlobeLock
-                                              className="h-2.5 w-2.5 shrink-0 text-muted-foreground"
+                                              className="text-muted-foreground h-2.5 w-2.5 shrink-0"
                                               aria-label="Not allowed on HTTP GET"
                                             />
                                           )}
@@ -1318,7 +1318,7 @@ export function DataclassGraph() {
                                               <span className="text-muted-foreground">
                                                 signature:
                                               </span>
-                                              <code className="mt-0.5 block rounded bg-muted/50 px-1 py-0.5 font-mono text-[10px]">
+                                              <code className="bg-muted/50 mt-0.5 block rounded px-1 py-0.5 font-mono text-[10px]">
                                                 {paramsText != null
                                                   ? highlightMethodSignature(fullSignature)
                                                   : fullSignature}
@@ -1331,7 +1331,7 @@ export function DataclassGraph() {
                                                 <span className="text-muted-foreground">
                                                   file:{' '}
                                                 </span>
-                                                <code className="rounded bg-muted/50 px-1 font-mono text-[10px] text-blue-600 dark:text-blue-400">
+                                                <code className="bg-muted/50 rounded px-1 font-mono text-[10px] text-blue-600 dark:text-blue-400">
                                                   {line.slice(6)}
                                                 </code>
                                               </div>
@@ -1356,7 +1356,7 @@ export function DataclassGraph() {
                       <button
                         type="button"
                         onClick={() => setCatalogMethodsSectionOpen((o) => !o)}
-                        className="flex items-center gap-1.5 rounded px-1.5 py-1 text-left font-medium text-[10px] text-muted-foreground uppercase hover:bg-muted/50"
+                        className="text-muted-foreground hover:bg-muted/50 flex items-center gap-1.5 rounded px-1.5 py-1 text-left text-[10px] font-medium uppercase"
                       >
                         {catalogMethodsSectionOpen ? (
                           <ChevronDown className="h-3 w-3 shrink-0" />
@@ -1403,7 +1403,7 @@ export function DataclassGraph() {
                             return (
                               <Tooltip key={getMethodReactKey(method, index, paramsText)}>
                                 <TooltipTrigger asChild>
-                                  <div className="flex cursor-pointer items-center gap-1.5 rounded px-1 py-0.5 text-[10px] hover:bg-muted/50">
+                                  <div className="hover:bg-muted/50 flex cursor-pointer items-center gap-1.5 rounded px-1 py-0.5 text-[10px]">
                                     {exposed ? (
                                       <Eye
                                         className="h-2.5 w-2.5 shrink-0 text-green-600"
@@ -1411,7 +1411,7 @@ export function DataclassGraph() {
                                       />
                                     ) : (
                                       <EyeOff
-                                        className="h-2.5 w-2.5 shrink-0 text-muted-foreground"
+                                        className="text-muted-foreground h-2.5 w-2.5 shrink-0"
                                         aria-label="Not exposed"
                                       />
                                     )}
@@ -1425,7 +1425,7 @@ export function DataclassGraph() {
                                       />
                                     ) : (
                                       <GlobeLock
-                                        className="h-2.5 w-2.5 shrink-0 text-muted-foreground"
+                                        className="text-muted-foreground h-2.5 w-2.5 shrink-0"
                                         aria-label="Not allowed on HTTP GET"
                                       />
                                     )}
@@ -1463,7 +1463,7 @@ export function DataclassGraph() {
                                     {fullSignature != null && (
                                       <div className="mb-1">
                                         <span className="text-muted-foreground">signature:</span>
-                                        <code className="mt-0.5 block rounded bg-muted/50 px-1 py-0.5 font-mono text-[10px]">
+                                        <code className="bg-muted/50 mt-0.5 block rounded px-1 py-0.5 font-mono text-[10px]">
                                           {paramsText != null
                                             ? highlightMethodSignature(fullSignature)
                                             : fullSignature}
@@ -1474,7 +1474,7 @@ export function DataclassGraph() {
                                       line.startsWith('file: ') ? (
                                         <div key={line}>
                                           <span className="text-muted-foreground">file: </span>
-                                          <code className="rounded bg-muted/50 px-1 font-mono text-[10px] text-blue-600 dark:text-blue-400">
+                                          <code className="bg-muted/50 rounded px-1 font-mono text-[10px] text-blue-600 dark:text-blue-400">
                                             {line.slice(6)}
                                           </code>
                                         </div>

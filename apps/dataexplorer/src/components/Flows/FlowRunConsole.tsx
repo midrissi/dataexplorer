@@ -178,13 +178,13 @@ function FeedRow({
   const rowChrome = cn(
     'group flex min-h-6 items-start gap-1.5 px-1.5 py-0.5',
     mobile && 'min-h-9 py-1',
-    isFirstOfRun && 'mt-1.5 border-border/40 border-t border-dashed first:mt-0 first:border-t-0',
+    isFirstOfRun && 'border-border/40 mt-1.5 border-t border-dashed first:mt-0 first:border-t-0',
     cell.logLevel === 'error' && 'bg-destructive/5'
   )
   const timeEl = (
     <time
       dateTime={new Date(cell.timestamp).toISOString()}
-      className="flex h-4 shrink-0 items-center font-mono text-[10px] text-muted-foreground/55 tabular-nums leading-none"
+      className="text-muted-foreground/55 flex h-4 shrink-0 items-center font-mono text-[10px] leading-none tabular-nums"
     >
       {formatFeedTimestamp(cell.timestamp)}
     </time>
@@ -239,14 +239,14 @@ function FeedRow({
           'group flex min-h-6 items-start gap-1.5 px-1.5 py-0.5',
           mobile && 'min-h-9 py-1',
           isFirstOfRun &&
-            'mt-1.5 border-border/40 border-t border-dashed first:mt-0 first:border-t-0',
+            'border-border/40 mt-1.5 border-t border-dashed first:mt-0 first:border-t-0',
           cell.logLevel === 'error' && 'bg-destructive/5'
         )}
       >
         {timeEl}
         <span
           className={cn(
-            'flex h-4 w-4 shrink-0 items-center justify-center rounded-sm font-semibold text-[10px] leading-none',
+            'flex h-4 w-4 shrink-0 items-center justify-center rounded-sm text-[10px] leading-none font-semibold',
             cell.logLevel === 'error'
               ? 'bg-destructive/15 text-destructive'
               : cell.logLevel === 'warn'
@@ -265,7 +265,7 @@ function FeedRow({
         >
           <span
             className={cn(
-              'font-mono text-[11px] text-foreground/85 leading-4',
+              'text-foreground/85 font-mono text-[11px] leading-4',
               mobile ? 'wrap-break-word whitespace-pre-wrap' : 'shrink-0 pt-0.5'
             )}
           >
@@ -756,7 +756,7 @@ export function FlowRunConsole() {
     watches.length === 0 ? (
       <p
         className={cn(
-          'px-1.5 py-1 text-muted-foreground leading-snug',
+          'text-muted-foreground px-1.5 py-1 leading-snug',
           mobile ? 'text-xs' : 'text-[11px]'
         )}
       >
@@ -782,7 +782,7 @@ export function FlowRunConsole() {
     feed.length === 0 ? (
       <p
         className={cn(
-          'px-1.5 py-1 text-muted-foreground leading-snug',
+          'text-muted-foreground px-1.5 py-1 leading-snug',
           mobile ? 'text-xs' : 'text-[11px]'
         )}
       >
@@ -810,13 +810,13 @@ export function FlowRunConsole() {
   return (
     <div
       className={cn(
-        'flex h-full min-h-0 flex-1 bg-linear-to-b from-muted/20 to-background',
+        'from-muted/20 to-background flex h-full min-h-0 flex-1 bg-linear-to-b',
         mobile ? 'flex-col' : ''
       )}
     >
       {mobile ? debugToolbar : null}
       {mobile && showWatches ? (
-        <div className="shrink-0 border-border/60 border-b px-1.5 py-1">
+        <div className="border-border/60 shrink-0 border-b px-1.5 py-1">
           <SegmentedControl
             value={debugPane}
             options={paneOptions}
@@ -834,7 +834,7 @@ export function FlowRunConsole() {
             'flex min-h-0 flex-col overflow-hidden',
             mobile
               ? cn('flex-1', debugPane !== 'watches' && 'hidden')
-              : 'w-[min(36%,280px)] min-w-40 shrink-0 border-border/60 border-r'
+              : 'border-border/60 w-[min(36%,280px)] min-w-40 shrink-0 border-r'
           )}
           hidden={mobile && debugPane !== 'watches'}
         >
@@ -844,9 +844,9 @@ export function FlowRunConsole() {
               mobile ? 'h-8' : 'h-6'
             )}
           >
-            {mobile ? null : <Eye className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />}
+            {mobile ? null : <Eye className="text-muted-foreground h-3 w-3 shrink-0" aria-hidden />}
             {mobile ? null : (
-              <span className="min-w-0 truncate font-medium text-[11px] leading-none">
+              <span className="min-w-0 truncate text-[11px] leading-none font-medium">
                 {t('flows.watches')}
               </span>
             )}
@@ -967,7 +967,7 @@ export function FlowRunConsole() {
         {showDebugger ? (
           mobile ? (
             <div className="shrink-0 border-t px-1.5 py-1">
-              <div className="scrollbar-none mb-1 flex touch-pan-x gap-1 overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+              <div className="mb-1 flex touch-pan-x scrollbar-none gap-1 overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 {EVAL_CHIPS.map((chip) => (
                   <Button
                     key={chip}
@@ -983,7 +983,7 @@ export function FlowRunConsole() {
               </div>
               <div className={cn('flex items-center gap-1', evaluating && 'opacity-80')}>
                 <span
-                  className="select-none font-mono text-emerald-600 text-sm dark:text-emerald-400"
+                  className="font-mono text-sm text-emerald-600 select-none dark:text-emerald-400"
                   aria-hidden
                 >
                   {'>'}
@@ -1034,7 +1034,7 @@ export function FlowRunConsole() {
             <div className="shrink-0 overflow-visible border-t">
               <button
                 type="button"
-                className="group flex h-1.5 w-full cursor-ns-resize items-center justify-center hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+                className="group hover:bg-muted/50 focus-visible:bg-muted/50 flex h-1.5 w-full cursor-ns-resize items-center justify-center focus-visible:outline-none"
                 aria-label={t('terminal.resizeInput')}
                 onMouseDown={(event) => {
                   event.preventDefault()
@@ -1042,14 +1042,14 @@ export function FlowRunConsole() {
                 }}
               >
                 <span
-                  className="h-0.5 w-6 rounded-full bg-border transition-colors group-hover:bg-primary/50"
+                  className="bg-border group-hover:bg-primary/50 h-0.5 w-6 rounded-full transition-colors"
                   aria-hidden
                 />
               </button>
 
               <div className="flex h-6 items-center gap-1 px-1.5">
                 <span
-                  className="hidden shrink-0 rounded border border-primary/20 bg-primary/5 px-1 py-px font-mono text-[10px] text-primary leading-none sm:inline"
+                  className="border-primary/20 bg-primary/5 text-primary hidden shrink-0 rounded border px-1 py-px font-mono text-[10px] leading-none sm:inline"
                   aria-hidden
                 >
                   js
@@ -1080,7 +1080,7 @@ export function FlowRunConsole() {
                     <Play className="h-2.5 w-2.5" aria-hidden />
                   )}
                   {t('flows.run')}
-                  <kbd className="ml-0.5 hidden rounded bg-primary-foreground/15 px-0.5 font-mono text-[9px] opacity-80 sm:inline">
+                  <kbd className="bg-primary-foreground/15 ml-0.5 hidden rounded px-0.5 font-mono text-[9px] opacity-80 sm:inline">
                     ↵
                   </kbd>
                 </Button>
@@ -1089,15 +1089,15 @@ export function FlowRunConsole() {
               <div
                 style={{ height: inputHeight }}
                 className={cn(
-                  'relative flex overflow-hidden border-border/50 border-t bg-background/40',
+                  'border-border/50 bg-background/40 relative flex overflow-hidden border-t',
                   evaluating && 'opacity-80'
                 )}
               >
                 <div
                   className={cn(
-                    'flex shrink-0 select-none items-center font-mono text-[12px]',
+                    'flex shrink-0 items-center font-mono text-[12px] select-none',
                     multiLine
-                      ? 'items-start py-1 pr-0.5 pl-1.5 text-emerald-600 leading-4.5 dark:text-emerald-400'
+                      ? 'items-start py-1 pr-0.5 pl-1.5 leading-4.5 text-emerald-600 dark:text-emerald-400'
                       : 'pr-0.5 pl-1.5 text-emerald-600 dark:text-emerald-400'
                   )}
                   aria-hidden
@@ -1124,12 +1124,12 @@ export function FlowRunConsole() {
                       'min-h-0 flex-1 rounded-none border-0 [&_.monaco-editor]:outline-none',
                       '[&_.monaco-editor_.overflow-guard]:pl-0!',
                       !multiLine &&
-                        '[&_.monaco-editor_.margin-view-overlays]:w-0! [&_.monaco-editor_.margin]:w-0!'
+                        '[&_.monaco-editor_.margin]:w-0! [&_.monaco-editor_.margin-view-overlays]:w-0!'
                     )}
                   />
                 </div>
                 {!multiLine ? (
-                  <div className="pointer-events-none absolute right-1.5 bottom-0.5 flex items-center gap-0.5 rounded bg-background/70 px-1 py-px text-[9px] text-muted-foreground/80 backdrop-blur-sm">
+                  <div className="bg-background/70 text-muted-foreground/80 pointer-events-none absolute right-1.5 bottom-0.5 flex items-center gap-0.5 rounded px-1 py-px text-[9px] backdrop-blur-sm">
                     <CornerDownLeft className="h-2 w-2" aria-hidden />
                     {t('terminal.runHint')}
                   </div>

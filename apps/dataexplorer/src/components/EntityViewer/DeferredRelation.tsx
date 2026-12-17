@@ -182,32 +182,32 @@ export function DeferredRelation({
   }, [status, collapse, load])
 
   return (
-    <div className="group/relation my-1 rounded-lg border border-border/60 bg-muted/20">
+    <div className="group/relation border-border/60 bg-muted/20 my-1 rounded-lg border">
       <div className="flex items-center gap-2 px-2.5 py-1.5">
         <button
           type="button"
           onClick={toggleFromHeader}
           disabled={status === 'loading'}
           aria-expanded={status === 'loaded'}
-          className="-ml-1 flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-1 py-0.5 text-left transition-colors hover:bg-muted/60 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+          className="hover:bg-muted/60 -ml-1 flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-md px-1 py-0.5 text-left transition-colors disabled:cursor-not-allowed disabled:hover:bg-transparent"
         >
           {status === 'loaded' ? (
-            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            <ChevronDown className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
           ) : (
-            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            <ChevronRight className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
           )}
-          <RelationIcon className="h-3.5 w-3.5 shrink-0 text-primary" />
-          <span className="truncate font-medium text-sm" title={String(name)}>
+          <RelationIcon className="text-primary h-3.5 w-3.5 shrink-0" />
+          <span className="truncate text-sm font-medium" title={String(name)}>
             {name}
           </span>
-          <span className="rounded-full border bg-background px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+          <span className="bg-background text-muted-foreground rounded-full border px-2 py-0.5 font-mono text-[10px]">
             {relatedDataclass ?? (isSet ? t('entity.relatedEntities') : t('entity.relatedEntity'))}
             {isSet && status === 'loaded' ? ` · ${total}` : ''}
           </span>
         </button>
         <div className="ml-auto flex items-center gap-0.5">
           {(status === 'loading' || isReloading) && (
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
+            <Loader2 className="text-muted-foreground h-3.5 w-3.5 animate-spin" />
           )}
           {relationsDataclass && relationsKey ? (
             <div
@@ -215,7 +215,7 @@ export function DeferredRelation({
                 'transition-opacity duration-150',
                 status === 'loaded'
                   ? 'opacity-100'
-                  : 'opacity-0 focus-within:opacity-100 group-hover/relation:opacity-100'
+                  : 'opacity-0 group-hover/relation:opacity-100 focus-within:opacity-100'
               )}
             >
               <OpenInRelationsButton dataclassName={relationsDataclass} entityKey={relationsKey} />
@@ -232,7 +232,7 @@ export function DeferredRelation({
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="h-6 w-6 text-muted-foreground"
+                          className="text-muted-foreground h-6 w-6"
                           onClick={openInTab}
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
@@ -257,7 +257,7 @@ export function DeferredRelation({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6 text-muted-foreground"
+                      className="text-muted-foreground h-6 w-6"
                       onClick={() => load('reload')}
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
@@ -273,7 +273,7 @@ export function DeferredRelation({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6 text-muted-foreground"
+                      className="text-muted-foreground h-6 w-6"
                       onClick={collapse}
                     >
                       <ChevronsDownUp className="h-3.5 w-3.5" />
@@ -302,7 +302,7 @@ export function DeferredRelation({
         <div className="border-border/40 border-t px-2.5 py-1.5">
           {isSet ? (
             items.length === 0 ? (
-              <p className="py-1 text-muted-foreground text-sm italic">
+              <p className="text-muted-foreground py-1 text-sm italic">
                 {t('entity.noRelatedEntities')}
               </p>
             ) : (
@@ -343,7 +343,7 @@ export function DeferredRelation({
               </div>
             )
           ) : (
-            <p className="py-1 text-muted-foreground text-sm italic">
+            <p className="text-muted-foreground py-1 text-sm italic">
               {t('entity.noRelatedEntity')}
             </p>
           )}

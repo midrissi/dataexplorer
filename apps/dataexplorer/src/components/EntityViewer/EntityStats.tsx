@@ -12,7 +12,7 @@ export function EntityStats({ entity }: { entity: Record<string, unknown> }) {
   }, [entity])
 
   return (
-    <div className="flex items-center gap-4 text-muted-foreground text-xs">
+    <div className="text-muted-foreground flex items-center gap-4 text-xs">
       <span>{t('entity.fieldsCount', { count: stats.fields })}</span>
       <span className="text-border">•</span>
       <span>{t('entity.levelsDeep', { count: stats.depth })}</span>

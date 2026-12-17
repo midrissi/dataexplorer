@@ -16,8 +16,8 @@ export function EmptyState({ onRetry, onBack }: EmptyStateProps) {
     <div
       className={
         isMobileShell()
-          ? 'flex h-full w-full flex-col items-center justify-center overflow-y-auto bg-background px-4 pt-(--app-safe-top) pb-(--app-safe-bottom)'
-          : 'flex h-screen w-full flex-col items-center justify-center bg-background'
+          ? 'bg-background flex h-full w-full flex-col items-center justify-center overflow-y-auto px-4 pt-(--app-safe-top) pb-(--app-safe-bottom)'
+          : 'bg-background flex h-screen w-full flex-col items-center justify-center'
       }
     >
       <EmptyPanel
@@ -43,9 +43,9 @@ export function EmptyState({ onRetry, onBack }: EmptyStateProps) {
           </>
         }
       >
-        <div className="mt-3 w-full max-w-sm rounded-md border border-border bg-muted/30 p-2.5 text-left">
-          <p className="mb-2 font-medium text-xs">{t('emptyState.howToExpose')}</p>
-          <ol className="space-y-1.5 text-muted-foreground text-xs">
+        <div className="border-border bg-muted/30 mt-3 w-full max-w-sm rounded-md border p-2.5 text-left">
+          <p className="mb-2 text-xs font-medium">{t('emptyState.howToExpose')}</p>
+          <ol className="text-muted-foreground space-y-1.5 text-xs">
             <li className="flex items-start gap-1.5">
               <span className="text-primary">1.</span>
               <span>{t('emptyState.step1')}</span>

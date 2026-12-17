@@ -48,11 +48,11 @@ function PathBinaryView({ data, kind, className }: PathBinaryViewProps) {
         : 'border-sky-500/30 text-sky-700 dark:text-sky-300'
 
   return (
-    <div className={cn('overflow-hidden rounded-md border bg-muted/20 text-xs', className)}>
-      <div className="flex items-start gap-2 border-b bg-muted/30 p-2">
+    <div className={cn('bg-muted/20 overflow-hidden rounded-md border text-xs', className)}>
+      <div className="bg-muted/30 flex items-start gap-2 border-b p-2">
         <div
           className={cn(
-            'flex h-7 w-7 shrink-0 items-center justify-center rounded-md border bg-background',
+            'bg-background flex h-7 w-7 shrink-0 items-center justify-center rounded-md border',
             iconTile
           )}
         >
@@ -60,17 +60,17 @@ function PathBinaryView({ data, kind, className }: PathBinaryViewProps) {
         </div>
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex flex-wrap items-center gap-1">
-            <span className="font-medium text-xs">{data.name}</span>
+            <span className="text-xs font-medium">{data.name}</span>
             <span
               className={cn(
-                'rounded-full border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wide',
+                'rounded-full border px-1.5 py-0.5 font-mono text-[10px] tracking-wide uppercase',
                 accent
               )}
             >
               {typeLabel}
             </span>
           </div>
-          <p className="truncate font-medium text-[11px]" title={leaf}>
+          <p className="truncate text-[11px] font-medium" title={leaf}>
             {leaf || t('entity.binaryPathEmpty')}
           </p>
         </div>
@@ -78,7 +78,7 @@ function PathBinaryView({ data, kind, className }: PathBinaryViewProps) {
           value={data.path}
           tooltipLabel={t('entity.binaryPathCopy')}
           tooltipCopiedLabel={t('common.copied')}
-          className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border bg-background px-1.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+          className="bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground inline-flex h-6 shrink-0 items-center gap-1 rounded-md border px-1.5 text-[11px]"
         >
           {t('entity.binaryPathCopyShort')}
         </ClickToCopy>
@@ -86,10 +86,10 @@ function PathBinaryView({ data, kind, className }: PathBinaryViewProps) {
 
       <div className="space-y-2.5 p-2">
         <div className="space-y-1">
-          <div className="text-[10px] text-muted-foreground uppercase tracking-wider">
+          <div className="text-muted-foreground text-[10px] tracking-wider uppercase">
             {t('entity.binaryPath')}
           </div>
-          <div className="flex flex-wrap items-center gap-1 rounded-md border bg-background/70 p-1.5 font-mono text-[11px]">
+          <div className="bg-background/70 flex flex-wrap items-center gap-1 rounded-md border p-1.5 font-mono text-[11px]">
             {data.path.startsWith('/') || data.path.startsWith('\\') ? (
               <span className="text-muted-foreground">/</span>
             ) : null}
@@ -105,7 +105,7 @@ function PathBinaryView({ data, kind, className }: PathBinaryViewProps) {
                       className={cn(
                         'rounded px-1 py-0.5',
                         index === segments.length - 1
-                          ? 'bg-muted font-medium text-foreground'
+                          ? 'bg-muted text-foreground font-medium'
                           : 'text-muted-foreground'
                       )}
                     >
@@ -119,14 +119,14 @@ function PathBinaryView({ data, kind, className }: PathBinaryViewProps) {
         </div>
 
         <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <div className="space-y-0.5 rounded-md border bg-background/60 px-2 py-1.5">
-            <dt className="text-[10px] text-muted-foreground uppercase tracking-wider">
+          <div className="bg-background/60 space-y-0.5 rounded-md border px-2 py-1.5">
+            <dt className="text-muted-foreground text-[10px] tracking-wider uppercase">
               {t('entity.binaryFileType')}
             </dt>
             <dd className="font-mono text-[11px]">{data.type}</dd>
           </div>
-          <div className="space-y-0.5 rounded-md border bg-background/60 px-2 py-1.5">
-            <dt className="flex items-center gap-1 text-[10px] text-muted-foreground uppercase tracking-wider">
+          <div className="bg-background/60 space-y-0.5 rounded-md border px-2 py-1.5">
+            <dt className="text-muted-foreground flex items-center gap-1 text-[10px] tracking-wider uppercase">
               <Database className="h-3 w-3" />
               {t('entity.binaryDatabaseId')}
             </dt>

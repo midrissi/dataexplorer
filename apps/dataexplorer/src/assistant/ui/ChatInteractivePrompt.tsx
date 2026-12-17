@@ -27,7 +27,7 @@ export function ChatInteractivePrompt({ step }: { step: ChatActivityStep }) {
       return null
     }
     return (
-      <div className="mt-1.5 space-y-2 rounded-md border border-border bg-muted/30 p-2">
+      <div className="border-border bg-muted/30 mt-1.5 space-y-2 rounded-md border p-2">
         <p className="text-foreground text-sm">{args.message}</p>
         {args.action ? <p className="text-muted-foreground text-xs">{args.action}</p> : null}
         <div className="flex justify-end gap-1.5">
@@ -67,7 +67,7 @@ export function ChatInteractivePrompt({ step }: { step: ChatActivityStep }) {
       })
     }
     return (
-      <div className="mt-1.5 space-y-2 rounded-md border border-border bg-muted/30 p-2">
+      <div className="border-border bg-muted/30 mt-1.5 space-y-2 rounded-md border p-2">
         <p className="text-foreground text-sm">{args.message}</p>
         {args.allowMultiple ? (
           <ul className="space-y-1">
@@ -83,9 +83,9 @@ export function ChatInteractivePrompt({ step }: { step: ChatActivityStep }) {
                     onCheckedChange={() => toggle(option.id)}
                   />
                   <span>
-                    <span className="font-medium text-foreground">{option.label}</span>
+                    <span className="text-foreground font-medium">{option.label}</span>
                     {option.description ? (
-                      <span className="mt-0.5 block text-muted-foreground text-xs">
+                      <span className="text-muted-foreground mt-0.5 block text-xs">
                         {option.description}
                       </span>
                     ) : null}
@@ -104,9 +104,9 @@ export function ChatInteractivePrompt({ step }: { step: ChatActivityStep }) {
               >
                 <RadioGroupItem id={`radio-${option.id}`} value={option.id} />
                 <span>
-                  <span className="font-medium text-foreground">{option.label}</span>
+                  <span className="text-foreground font-medium">{option.label}</span>
                   {option.description ? (
-                    <span className="mt-0.5 block text-muted-foreground text-xs">
+                    <span className="text-muted-foreground mt-0.5 block text-xs">
                       {option.description}
                     </span>
                   ) : null}

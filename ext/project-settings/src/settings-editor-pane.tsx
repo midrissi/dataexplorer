@@ -75,14 +75,14 @@ export function SettingsEditorPane({
 
   return (
     <div className="flex h-full">
-      <aside className="w-48 shrink-0 overflow-auto border-border border-r p-2">
-        <div className="mb-2 font-medium text-muted-foreground text-xs uppercase">Sections</div>
+      <aside className="border-border w-48 shrink-0 overflow-auto border-r p-2">
+        <div className="text-muted-foreground mb-2 text-xs font-medium uppercase">Sections</div>
         {SECTIONS.map((section) => (
           <button
             key={section.id}
             type="button"
             className={cn(
-              'block w-full rounded px-2 py-1 text-left text-sm hover:bg-muted',
+              'hover:bg-muted block w-full rounded px-2 py-1 text-left text-sm',
               section.id === activeSection && 'bg-muted font-medium'
             )}
             onClick={() => selectSection(section.id)}
@@ -96,7 +96,7 @@ export function SettingsEditorPane({
         className="min-w-0 flex-1 overflow-auto p-6"
         onScroll={() => persistViewState({})}
       >
-        <h2 className="mb-4 font-semibold text-lg">Project Settings</h2>
+        <h2 className="mb-4 text-lg font-semibold">Project Settings</h2>
         <div className="max-w-lg space-y-4">
           {activeSection === 'rest' ? (
             <SettingRow
@@ -122,7 +122,7 @@ export function SettingsEditorPane({
         </div>
         <button
           type="button"
-          className="mt-6 rounded-md bg-primary px-3 py-1.5 text-primary-foreground text-sm"
+          className="bg-primary text-primary-foreground mt-6 rounded-md px-3 py-1.5 text-sm"
           onClick={() => void onSave()}
         >
           Save settings
@@ -142,7 +142,7 @@ function SettingRow({
   onCheckedChange: (checked: boolean) => void
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-md border border-border p-3">
+    <div className="border-border flex items-center justify-between gap-4 rounded-md border p-3">
       <Label htmlFor={label}>{label}</Label>
       <Switch id={label} checked={checked} onCheckedChange={onCheckedChange} />
     </div>

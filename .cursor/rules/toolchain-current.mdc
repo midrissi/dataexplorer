@@ -1,0 +1,37 @@
+---
+description: Always use current stable/LTS toolchains (Node LTS, Bun latest, Rust stable, …)
+alwaysApply: true
+---
+
+# Current toolchains only
+
+For **runtime / toolchain** versions (not every library pin), always track the
+**current supported channel** — never leave CI, Docker, `.nvmrc`, or setup
+actions on a stale major after a newer channel is active.
+
+| Tool | Channel | Typical pin |
+|------|---------|-------------|
+| **Node.js** | Current **LTS** | `lts/*` (Actions / `.nvmrc`) — not Node “Current” |
+| **Bun** | **latest** stable | `bun-version: latest`, `oven/bun:latest`, `BUN_VERSION: latest` |
+| **Rust** | **stable** | `dtolnay/rust-toolchain@stable` |
+| **Java** (Android CI) | Current **LTS** Temurin | e.g. setup-java with latest LTS major |
+
+Package dependencies (`package.json` / Cargo) still follow
+`upgrade-dependencies` + [pins.md](../../.agents/skills/upgrade-dependencies/pins.md).
+
+## Do
+
+- Prefer floating selectors so CI stays current without a manual bump each cutover:
+  - Node: `actions/setup-node` → `node-version: lts/*`; repo `.nvmrc` → `lts/*`
+  - Bun: `oven-sh/setup-bun` → `bun-version: latest`; images `oven/bun:latest`
+  - Rust: `@stable` (not a frozen nightly or old stable pin unless required)
+- On toolchain / dependency upgrades, refresh any **hardcoded** Node/Bun/Rust/Java
+  majors to today’s channel (resolve from nodejs.org / bun.sh / rustup as needed).
+- Keep Bun as the package manager; Node LTS is for `node` scripts and Actions that need Node.
+
+## Don't
+
+- Pin Bun to an old `1.x.y` in CI once `latest` has moved on (unless debugging a Bun regression).
+- Pin Node to `20` / `22` / etc. after a newer LTS is current.
+- Use Node non-LTS “Current” for CI/Docker unless the user explicitly asks.
+- Leave Dockerfiles, GitLab `BUN_VERSION`, or workflow setup steps behind after a cutover.

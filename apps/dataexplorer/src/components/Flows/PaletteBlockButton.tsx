@@ -32,12 +32,12 @@ export function PaletteBlockButton({
       draggable={false}
       disabled={disabled}
       className={cn(
-        'group flex w-full items-center gap-1.5 rounded-md border border-border/50 bg-background/70 text-left transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'group border-border/50 bg-background/70 flex w-full items-center gap-1.5 rounded-md border text-left transition-colors',
+        'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
         row ? 'min-h-11 gap-2 px-2 py-1.5' : 'px-1.5 py-1',
         disabled
           ? 'cursor-not-allowed opacity-50'
-          : 'cursor-pointer hover:border-border hover:bg-muted/60 sm:cursor-grab sm:active:cursor-grabbing'
+          : 'hover:border-border hover:bg-muted/60 cursor-pointer sm:cursor-grab sm:active:cursor-grabbing'
       )}
       aria-label={disabled ? t('flows.aiRequiresLlm') : t('flows.addNode', { type: label })}
       onPointerDown={(e) => {
@@ -67,7 +67,7 @@ export function PaletteBlockButton({
     >
       <span
         className={cn(
-          'flex shrink-0 items-center justify-center rounded-sm border border-border/60 bg-muted/40 text-muted-foreground transition-colors',
+          'border-border/60 bg-muted/40 text-muted-foreground flex shrink-0 items-center justify-center rounded-sm border transition-colors',
           row ? 'h-7 w-7' : 'h-6 w-6',
           !disabled &&
             'group-hover:border-border group-hover:bg-background group-hover:text-foreground'
@@ -76,11 +76,11 @@ export function PaletteBlockButton({
         <Icon className="h-3.5 w-3.5" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium text-foreground/90 text-xs leading-4">
+        <span className="text-foreground/90 block truncate text-xs leading-4 font-medium">
           {label}
         </span>
         {row ? (
-          <span className="mt-0.5 block truncate text-[11px] text-muted-foreground leading-4">
+          <span className="text-muted-foreground mt-0.5 block truncate text-[11px] leading-4">
             {disabled ? t('flows.aiRequiresLlm') : useCase}
           </span>
         ) : null}
@@ -98,13 +98,13 @@ export function PaletteBlockButton({
         <span className="block w-35">{button}</span>
       </TooltipTrigger>
       <TooltipContent side="top" className="max-w-55 space-y-1 p-2">
-        <div className="font-medium text-xs">{label}</div>
+        <div className="text-xs font-medium">{label}</div>
         {disabled ? (
           <div className="text-muted-foreground text-xs">{t('flows.aiRequiresLlm')}</div>
         ) : (
           <>
             <div className="text-xs">{useCase}</div>
-            <div className="text-[11px] text-muted-foreground">{doc}</div>
+            <div className="text-muted-foreground text-[11px]">{doc}</div>
             {block.rxjsDocsUrl ? <FlowRxjsDocsLink href={block.rxjsDocsUrl} /> : null}
           </>
         )}

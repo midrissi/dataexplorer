@@ -23,7 +23,7 @@ export function ChatMentionMenu({
 
   if (items.length === 0) {
     return (
-      <div className="absolute right-0 bottom-full left-0 z-20 mb-1 rounded-md border border-border bg-popover p-2 text-[11px] text-muted-foreground shadow-md">
+      <div className="border-border bg-popover text-muted-foreground absolute right-0 bottom-full left-0 z-20 mb-1 rounded-md border p-2 text-[11px] shadow-md">
         {emptyLabel}
       </div>
     )
@@ -32,7 +32,7 @@ export function ChatMentionMenu({
   return (
     <div
       id={listboxId}
-      className="absolute right-0 bottom-full left-0 z-20 mb-1 max-h-48 overflow-auto rounded-md border border-border bg-popover p-1 shadow-md"
+      className="border-border bg-popover absolute right-0 bottom-full left-0 z-20 mb-1 max-h-48 overflow-auto rounded-md border p-1 shadow-md"
       role="listbox"
     >
       {items.map((item, index) => (
@@ -52,7 +52,7 @@ export function ChatMentionMenu({
           }}
         >
           <span className="font-medium">@{item.name}</span>
-          <span className="truncate text-[10px] text-muted-foreground">{item.path}</span>
+          <span className="text-muted-foreground truncate text-[10px]">{item.path}</span>
         </button>
       ))}
     </div>

@@ -24,18 +24,18 @@ export default function App() {
   )
 
   return (
-    <div className="flex min-h-screen flex-col bg-muted/30 text-foreground">
-      <header className="shrink-0 border-border/50 border-b bg-card/80 px-6 py-5 shadow-sm backdrop-blur-sm">
-        <h1 className="font-semibold text-foreground text-xl tracking-tight">
+    <div className="bg-muted/30 text-foreground flex min-h-screen flex-col">
+      <header className="border-border/50 bg-card/80 shrink-0 border-b px-6 py-5 shadow-sm backdrop-blur-sm">
+        <h1 className="text-foreground text-xl font-semibold tracking-tight">
           JSON Schema Builder
         </h1>
-        <p className="mt-1 max-w-2xl text-muted-foreground text-sm">
+        <p className="text-muted-foreground mt-1 max-w-2xl text-sm">
           Choose the root type, edit properties, convert blocks to definitions, and use the View
           JSON and Copy schema plugins.
         </p>
       </header>
       <main className="min-h-0 flex-1 p-5">
-        <div className="mx-auto max-w-[1600px] rounded-xl border border-border/60 bg-card shadow-sm">
+        <div className="border-border/60 bg-card mx-auto max-w-[1600px] rounded-xl border shadow-sm">
           <SchemaBuilder value={schema} onChange={setSchema} plugins={plugins} />
         </div>
       </main>

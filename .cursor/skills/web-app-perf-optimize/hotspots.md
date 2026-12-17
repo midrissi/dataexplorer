@@ -4,27 +4,27 @@ Use when scoping an app-wide or “make it faster” pass. Confirm in code befor
 
 ## Apps
 
-| App | Stack | Notes |
-|-----|--------|--------|
-| `apps/dataexplorer` | Vite + React SPA | Primary UI; most perf work lands here |
-| `apps/desktop` | Tauri shell around dataexplorer | Extra I/O, no Vite `/rest` proxy — image/deferred URLs must stay absolute |
-| `apps/mobile` | Mobile shell | Prefer lighter views; avoid heavy graph/editor on first paint |
-| `apps/docs` | Docs site | Usually out of scope unless named |
+| App                 | Stack                           | Notes                                                                     |
+| ------------------- | ------------------------------- | ------------------------------------------------------------------------- |
+| `apps/dataexplorer` | Vite + React SPA                | Primary UI; most perf work lands here                                     |
+| `apps/desktop`      | Tauri shell around dataexplorer | Extra I/O, no Vite `/rest` proxy — image/deferred URLs must stay absolute |
+| `apps/mobile`       | Mobile shell                    | Prefer lighter views; avoid heavy graph/editor on first paint             |
+| `apps/docs`         | Docs site                       | Usually out of scope unless named                                         |
 
 `packages/rest` and `packages/ui` only when they are the bottleneck (HTTP client waterfalls, barrel exports).
 
 ## UI surfaces (dataexplorer)
 
-| Area | Why it is expensive | Levers |
-|------|---------------------|--------|
-| Entity list + AG Grid | Large entity pages, column defs rebuilt, cell renderers | Narrow Zustand `tabData[tabId]`; stable `colDef`; virtualization (AG Grid); avoid work in `onInput` |
-| Entity viewer | Full-entity fetch when `$attributes` selection is active; deep tree | Don’t block chrome on details fetch; defer tree/json tabs; keep previous entity while loading |
-| Dataclass graph | ELK worker, xyflow, large catalogs | Keep `onlyRenderVisibleElements`; don’t relayout on unrelated store ticks; terminate ELK when leaving graph |
-| Method executor | Monaco/JSON editors, argument rows, result preview | Dynamic-import editors; uncontrolled argument inputs (already); don’t stringify huge results on every render |
-| Terminal | Monaco + ORDA completion + scrollback | Dynamic import; slim stored results (`result-format`) |
-| Console | High-frequency log/network rows | Virtualize or `content-visibility`; cheap row components; don’t expand all by default |
-| Welcome | Charts + dataclass rows | Don’t subscribe to full store; lazy charts if below fold |
-| Settings | Code editor prefs, long shortcut lists | Keep editors out of first paint |
+| Area                  | Why it is expensive                                                 | Levers                                                                                                       |
+| --------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Entity list + AG Grid | Large entity pages, column defs rebuilt, cell renderers             | Narrow Zustand `tabData[tabId]`; stable `colDef`; virtualization (AG Grid); avoid work in `onInput`          |
+| Entity viewer         | Full-entity fetch when `$attributes` selection is active; deep tree | Don’t block chrome on details fetch; defer tree/json tabs; keep previous entity while loading                |
+| Dataclass graph       | ELK worker, xyflow, large catalogs                                  | Keep `onlyRenderVisibleElements`; don’t relayout on unrelated store ticks; terminate ELK when leaving graph  |
+| Method executor       | Monaco/JSON editors, argument rows, result preview                  | Dynamic-import editors; uncontrolled argument inputs (already); don’t stringify huge results on every render |
+| Terminal              | Monaco + ORDA completion + scrollback                               | Dynamic import; slim stored results (`result-format`)                                                        |
+| Console               | High-frequency log/network rows                                     | Virtualize or `content-visibility`; cheap row components; don’t expand all by default                        |
+| Welcome               | Charts + dataclass rows                                             | Don’t subscribe to full store; lazy charts if below fold                                                     |
+| Settings              | Code editor prefs, long shortcut lists                              | Keep editors out of first paint                                                                              |
 
 ## Data & state
 

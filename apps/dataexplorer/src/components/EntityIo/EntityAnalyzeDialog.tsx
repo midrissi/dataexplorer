@@ -193,21 +193,21 @@ export function EntityAnalyzeDialog({
             }))}
           />
           {attrs.length === 0 && !loadingSchema ? (
-            <p className="mt-1 text-muted-foreground text-xs">{t('entity.analyze.noAttributes')}</p>
+            <p className="text-muted-foreground mt-1 text-xs">{t('entity.analyze.noAttributes')}</p>
           ) : null}
         </EntityIoPanel>
 
         {error ? (
           <p
             role="alert"
-            className="rounded-md border border-destructive/30 bg-destructive/5 px-2 py-1.5 text-destructive text-xs"
+            className="border-destructive/30 bg-destructive/5 text-destructive rounded-md border px-2 py-1.5 text-xs"
           >
             {error}
           </p>
         ) : null}
 
         {loading || loadingSchema ? (
-          <div className="flex items-center gap-1.5 rounded-md border border-border/70 bg-muted/10 px-2 py-1.5 text-muted-foreground text-xs">
+          <div className="border-border/70 bg-muted/10 text-muted-foreground flex items-center gap-1.5 rounded-md border px-2 py-1.5 text-xs">
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
             {t('entity.analyze.loading')}
           </div>
@@ -252,11 +252,11 @@ export function EntityAnalyzeDialog({
           action={
             <div className="relative max-w-48 flex-1">
               <Search
-                className="pointer-events-none absolute top-1.5 left-2 h-3.5 w-3.5 text-muted-foreground"
+                className="text-muted-foreground pointer-events-none absolute top-1.5 left-2 h-3.5 w-3.5"
                 aria-hidden
               />
               <Input
-                className="h-7 border-border/70 bg-background/80 pl-7 text-xs shadow-none"
+                className="border-border/70 bg-background/80 h-7 pl-7 text-xs shadow-none"
                 placeholder={t('entity.analyze.search')}
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
@@ -266,14 +266,14 @@ export function EntityAnalyzeDialog({
         >
           <ul className="max-h-64 overflow-auto overscroll-contain">
             {filteredDistinct.length === 0 ? (
-              <li className="px-2 py-4 text-center text-muted-foreground text-xs">
+              <li className="text-muted-foreground px-2 py-4 text-center text-xs">
                 {t('entity.analyze.noDistinct')}
               </li>
             ) : (
               filteredDistinct.map((value) => (
                 <li
                   key={`${typeof value}:${JSON.stringify(value)}`}
-                  className="flex min-h-8 items-center justify-between gap-2 border-border/50 border-b px-2 py-1 transition-colors last:border-b-0 hover:bg-muted/35"
+                  className="border-border/50 hover:bg-muted/35 flex min-h-8 items-center justify-between gap-2 border-b px-2 py-1 transition-colors last:border-b-0"
                 >
                   <span className="truncate font-mono text-xs">{String(value ?? '∅')}</span>
                   <Button

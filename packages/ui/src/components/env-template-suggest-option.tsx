@@ -39,8 +39,8 @@ export const EnvTemplateSuggestOption = React.memo(function EnvTemplateSuggestOp
       {showGroup && item.group ? (
         <div
           className={cn(
-            'sticky top-0 z-10 flex items-center gap-1.5 bg-popover/95 px-2 pt-1.5 pb-1 backdrop-blur-sm',
-            index > 0 && 'mt-0.5 border-border/60 border-t'
+            'bg-popover/95 sticky top-0 z-10 flex items-center gap-1.5 px-2 pt-1.5 pb-1 backdrop-blur-sm',
+            index > 0 && 'border-border/60 mt-0.5 border-t'
           )}
         >
           <span
@@ -58,7 +58,7 @@ export const EnvTemplateSuggestOption = React.memo(function EnvTemplateSuggestOp
             )}
             aria-hidden
           />
-          <span className="font-medium text-[10px] text-muted-foreground uppercase tracking-wider">
+          <span className="text-muted-foreground text-[10px] font-medium tracking-wider uppercase">
             {groupLabels?.[item.group]}
           </span>
         </div>
@@ -76,15 +76,15 @@ export const EnvTemplateSuggestOption = React.memo(function EnvTemplateSuggestOp
         onMouseEnter={() => onHover(index)}
         className={cn(
           'flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-sm px-1.5 py-1.5 text-left outline-none',
-          'transition-colors duration-fast',
+          'duration-fast transition-colors',
           'hover:bg-accent hover:text-accent-foreground',
-          'focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:ring-1 focus-visible:ring-ring',
+          'focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:ring-ring focus-visible:ring-1',
           selected && 'bg-accent text-accent-foreground'
         )}
       >
         <span
           className={cn(
-            'flex size-5 shrink-0 items-center justify-center rounded-sm border transition-colors duration-fast',
+            'duration-fast flex size-5 shrink-0 items-center justify-center rounded-sm border transition-colors',
             isField
               ? 'border-emerald-400/25 bg-emerald-400/10 text-emerald-600 dark:text-emerald-400'
               : isDynamic

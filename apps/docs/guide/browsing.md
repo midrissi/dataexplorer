@@ -60,4 +60,3 @@ Use **Selection tools** on the list toolbar (or the tab / command palette) when 
 See [Selection tools](./selection-tools) for formats, field mapping, and in-place anonymize.
 
 ---
-

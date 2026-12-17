@@ -4,7 +4,7 @@ title: macOS desktop first launch
 
 # macOS desktop first launch
 
-Desktop builds from GitHub Releases are **ad-hoc signed** but **not Apple-notarized**. After download, macOS Gatekeeper may say the app *can’t be opened* or is *damaged*.
+Desktop builds from GitHub Releases are **ad-hoc signed** but **not Apple-notarized**. After download, macOS Gatekeeper may say the app _can’t be opened_ or is _damaged_.
 
 Clear the quarantine attribute, then open the app. Prefer **Terminal** (commands you paste are not blocked the same way as double-clicking a downloaded helper script).
 

@@ -1,4 +1,5 @@
 ---
+
 id: singleton
 title: $singleton
 ---
@@ -25,9 +26,6 @@ Keep in mind that only functions with the [`exposed` keyword](../ORDA/ordaClasse
 
 :::
 
-
-
-
 ## Function calls
 
 Singleton functions can be called using REST **POST** or **GET** requests.
@@ -40,20 +38,17 @@ The formal syntax is:
 
 with data in the body of the POST request: `["myparam"]`
 
-
 #### GET request
 
 `/rest/$singleton/SingletonClass/SingletonClassFunction?$params='["myparam"]'`
 
 :::note
 
-The `SingletonClassFunction()` function must have been declared with the `onHTTPGet` keyword to be callable with `GET` (see [Function configuration](ClassFunctions#function-configuration)). 
+The `SingletonClassFunction()` function must have been declared with the `onHTTPGet` keyword to be callable with `GET` (see [Function configuration](ClassFunctions#function-configuration)).
 
 :::
 
-
-
-> All 4D code called from REST requests **must be thread-safe** if the project runs in compiled mode, because the REST Server always uses preemptive processes in this case (the [*Use preemptive process* setting value](../WebServer/webServerConfig.md#use-preemptive-processes) is ignored by the REST Server).
+> All 4D code called from REST requests **must be thread-safe** if the project runs in compiled mode, because the REST Server always uses preemptive processes in this case (the [_Use preemptive process_ setting value](../WebServer/webServerConfig.md#use-preemptive-processes) is ignored by the REST Server).
 
 :::info
 
@@ -67,8 +62,7 @@ You can send parameters to singleton functions. On the server side, they will be
 
 Sending parameters to singleton functions is exactly the same as sending parameter to ORDA class functions. Please refer to [the **Parameters** paragraph of the "Calling class functions" page](ClassFunctions.md#parameters) for a detailed description.
 
-
-## Example  
+## Example
 
 You have created a simple shared singleton with an exposed function:
 
@@ -88,18 +82,16 @@ The `mySingleton` class and `sayHello` function are listed when you call the [`$
 
 :::
 
-
-You can then run this request:  
+You can then run this request:
 
 **POST** `/rest/$singleton/mySingleton/sayHello`
 
 Body of the request: ["John"]
 
-
 #### Response
 
 ```json
 {
-	"result": "Hello John"
+  "result": "Hello John"
 }
 ```

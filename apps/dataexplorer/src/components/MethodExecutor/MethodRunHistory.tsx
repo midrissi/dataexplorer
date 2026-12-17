@@ -49,11 +49,11 @@ function HistoryRunRow({
       meta={
         <>
           {argMeta ? (
-            <span className="hidden text-[10px] text-muted-foreground sm:inline">{argMeta}</span>
+            <span className="text-muted-foreground hidden text-[10px] sm:inline">{argMeta}</span>
           ) : null}
           {!mobile ? (
             <span
-              className="w-14 truncate text-right text-[10px] text-muted-foreground/80 tabular-nums"
+              className="text-muted-foreground/80 w-14 truncate text-right text-[10px] tabular-nums"
               title={absoluteTime}
             >
               {formatRelativeTime(run.timestamp)}

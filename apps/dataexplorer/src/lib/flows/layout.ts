@@ -35,7 +35,7 @@ function sourcePortIndex(node: Node | undefined, handle: string | null | undefin
   if (!outputs.length) return 0
   if (handle && handle !== 'default') {
     const idx = outputs.findIndex((p) => p.name === handle)
-    return idx >= 0 ? idx : 0
+    return Math.max(idx, 0)
   }
   return 0
 }
@@ -380,7 +380,7 @@ export function layoutFlowDocumentHorizontal(doc: FlowDocument): FlowDocument {
       const handle =
         e.sourceHandle && e.sourceHandle !== 'default' ? e.sourceHandle : outputs[0]?.name
       const idx = handle ? outputs.findIndex((p) => p.name === handle) : 0
-      best = Math.min(best, idx >= 0 ? idx : 0)
+      best = Math.min(best, Math.max(idx, 0))
     }
     return Number.isFinite(best) ? best : 0
   }

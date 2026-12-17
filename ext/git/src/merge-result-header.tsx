@@ -19,16 +19,16 @@ export function MergeResultHeader({
   onUndo: () => void
 }) {
   return (
-    <div className="flex shrink-0 items-center gap-2 border-border border-b bg-muted/15 px-2 py-1.5">
+    <div className="border-border bg-muted/15 flex shrink-0 items-center gap-2 border-b px-2 py-1.5">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold text-[11px] text-foreground">{title}</p>
-        <p className="truncate text-[10px] text-muted-foreground">{path}</p>
+        <p className="text-foreground truncate text-[11px] font-semibold">{title}</p>
+        <p className="text-muted-foreground truncate text-[10px]">{path}</p>
       </div>
       <p
         className={
           remainingUrgent
-            ? 'shrink-0 font-medium text-[11px] text-warning tabular-nums'
-            : 'shrink-0 font-medium text-[11px] text-muted-foreground tabular-nums'
+            ? 'text-warning shrink-0 text-[11px] font-medium tabular-nums'
+            : 'text-muted-foreground shrink-0 text-[11px] font-medium tabular-nums'
         }
       >
         {remainingLabel}

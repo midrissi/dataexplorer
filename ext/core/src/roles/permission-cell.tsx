@@ -62,7 +62,7 @@ export function RolesPermissionCell({
               <TooltipTrigger asChild>
                 <button
                   type="button"
-                  className="inline-flex size-3.5 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground inline-flex size-3.5 shrink-0 items-center justify-center rounded-full"
                   aria-label={inheritedFromLabel}
                 >
                   <Info className="size-3" aria-hidden />

@@ -16,7 +16,7 @@ export function FavouriteTagFilterBar({
   if (tags.length === 0) return null
 
   return (
-    <div className="flex flex-wrap items-center gap-1 border-border/50 border-b bg-muted/15 px-2 py-1">
+    <div className="border-border/50 bg-muted/15 flex flex-wrap items-center gap-1 border-b px-2 py-1">
       <Button
         variant={activeTag == null ? 'secondary' : 'ghost'}
         size="sm"

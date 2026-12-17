@@ -21,7 +21,7 @@ export function WebformMetaBar({ webform }: { webform: MethodWebformMeta }) {
       {notification ? (
         <Alert variant={alertVariant} className="py-2.5">
           <NotificationIcon type={notification.type} />
-          <AlertTitle className="flex flex-wrap items-center gap-1.5 text-foreground text-xs">
+          <AlertTitle className="text-foreground flex flex-wrap items-center gap-1.5 text-xs">
             {t('methodExecutor.notification')}
             {typeLabel ? (
               <Badge
@@ -34,7 +34,7 @@ export function WebformMetaBar({ webform }: { webform: MethodWebformMeta }) {
                         ? 'success'
                         : 'secondary'
                 }
-                className="h-4 px-1.5 font-medium text-[10px] uppercase tracking-wide"
+                className="h-4 px-1.5 text-[10px] font-medium tracking-wide uppercase"
               >
                 {typeLabel}
               </Badge>
@@ -50,11 +50,11 @@ export function WebformMetaBar({ webform }: { webform: MethodWebformMeta }) {
           role="status"
           aria-label={`${t('methodExecutor.privilegeStamp')}: ${stamp}`}
           className={cn(
-            'flex shrink-0 flex-wrap items-center gap-2 rounded-md border border-border/80 bg-muted/30',
+            'border-border/80 bg-muted/30 flex shrink-0 flex-wrap items-center gap-2 rounded-md border',
             'px-2.5 py-1.5'
           )}
         >
-          <span className="font-medium text-foreground text-xs">
+          <span className="text-foreground text-xs font-medium">
             {t('methodExecutor.privilegeStamp')}
           </span>
           <ClickToCopy
@@ -63,11 +63,11 @@ export function WebformMetaBar({ webform }: { webform: MethodWebformMeta }) {
             tooltipCopiedLabel={t('common.copied')}
             aria-label={`${t('methodExecutor.privilegeStamp')}: ${stamp}`}
             className={cn(
-              'inline-flex min-w-0 max-w-full items-center gap-1.5 rounded border bg-background font-mono text-foreground hover:bg-accent',
+              'bg-background text-foreground hover:bg-accent inline-flex max-w-full min-w-0 items-center gap-1.5 rounded border font-mono',
               mobile ? 'min-h-9 px-2 py-1.5 text-xs' : 'px-2 py-0.5 text-xs'
             )}
           >
-            <Shield className="h-3 w-3 shrink-0 text-foreground/70" aria-hidden />
+            <Shield className="text-foreground/70 h-3 w-3 shrink-0" aria-hidden />
             <span className="min-w-0 truncate tabular-nums">{stamp}</span>
           </ClickToCopy>
         </div>

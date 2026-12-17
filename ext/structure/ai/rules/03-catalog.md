@@ -1,4 +1,5 @@
 ---
+
 name: 4d-catalog
 description: Hard constraints for Project/Sources/catalog.4DCatalog (XML structure).
 ---
@@ -15,19 +16,19 @@ File: `Project/Sources/catalog.4DCatalog` (XML). Root element is `<base>` with `
 
 ## Field types (numeric `type` attribute)
 
-| Code | Meaning |
-|------|---------|
-| 1 | Boolean |
-| 3 | Integer |
-| 4 | Longint |
-| 5 | Long64 |
-| 6 | Real |
-| 8 | Date |
-| 9 | Time |
-| 10 | Alpha / Text (`limiting_length` common) |
-| 12 | Picture |
-| 18 | Blob |
-| 21 | Object |
+| Code | Meaning                                 |
+| ---- | --------------------------------------- |
+| 1    | Boolean                                 |
+| 3    | Integer                                 |
+| 4    | Longint                                 |
+| 5    | Long64                                  |
+| 6    | Real                                    |
+| 8    | Date                                    |
+| 9    | Time                                    |
+| 10   | Alpha / Text (`limiting_length` common) |
+| 12   | Picture                                 |
+| 18   | Blob                                    |
+| 21   | Object                                  |
 
 ## Anti-patterns
 

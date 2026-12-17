@@ -17,32 +17,32 @@ export function AppWelcomeScreen({
   const { t } = useIdeTranslation()
 
   return (
-    <div className="relative flex h-screen flex-col items-center justify-center overflow-hidden bg-background px-6 text-foreground">
+    <div className="bg-background text-foreground relative flex h-screen flex-col items-center justify-center overflow-hidden px-6">
       <div
-        className="pointer-events-none absolute -top-32 left-1/2 size-[36rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
+        className="bg-primary/10 pointer-events-none absolute -top-32 left-1/2 size-[36rem] -translate-x-1/2 rounded-full blur-3xl"
         aria-hidden
       />
       <div
-        className="pointer-events-none absolute right-[-10%] bottom-[-10%] size-80 rounded-full bg-muted-foreground/5 blur-3xl"
+        className="bg-muted-foreground/5 pointer-events-none absolute right-[-10%] bottom-[-10%] size-80 rounded-full blur-3xl"
         aria-hidden
       />
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border to-transparent"
+        className="via-border pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent"
         aria-hidden
       />
 
-      <div className="fade-in-0 slide-in-from-bottom-2 relative flex w-full max-w-lg animate-in flex-col items-center duration-300">
+      <div className="fade-in-0 slide-in-from-bottom-2 animate-in relative flex w-full max-w-lg flex-col items-center duration-300">
         <div
           className={cn(
             'mb-6 flex size-16 items-center justify-center rounded-2xl',
-            'border border-primary/25 bg-primary/5 text-primary shadow-sm'
+            'border-primary/25 bg-primary/5 text-primary border shadow-sm'
           )}
         >
           <Code2 className="size-7" aria-hidden />
         </div>
 
-        <h1 className="text-center font-semibold text-3xl tracking-tight">{t('app.title')}</h1>
-        <p className="mt-2 max-w-sm text-center text-muted-foreground text-sm leading-relaxed">
+        <h1 className="text-center text-3xl font-semibold tracking-tight">{t('app.title')}</h1>
+        <p className="text-muted-foreground mt-2 max-w-sm text-center text-sm leading-relaxed">
           {t('welcome.appSubtitle')}
         </p>
 

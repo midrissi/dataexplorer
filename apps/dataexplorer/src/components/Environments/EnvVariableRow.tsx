@@ -19,7 +19,7 @@ import { isMobileShell } from '~/lib/platform'
 
 function EnvVarFieldLabel({ children }: { children: ReactNode }) {
   return (
-    <span className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+    <span className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
       {children}
     </span>
   )
@@ -82,7 +82,7 @@ export function EnvVariableRow({
         data-env-var-row
         data-env-var-id={row.id}
         className={cn(
-          'space-y-2.5 border-border/50 border-b px-3 py-3',
+          'border-border/50 space-y-2.5 border-b px-3 py-3',
           !row.enabled && 'opacity-55'
         )}
       >
@@ -106,7 +106,7 @@ export function EnvVariableRow({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
+            className="text-muted-foreground hover:text-destructive h-9 w-9 shrink-0"
             onClick={onRemoveClick}
             aria-label={t('environments.removeVariable')}
           >
@@ -170,7 +170,7 @@ export function EnvVariableRow({
       data-env-var-row
       data-env-var-id={row.id}
       className={cn(
-        'group grid grid-cols-[1.5rem_minmax(7rem,0.9fr)_minmax(0,1fr)_minmax(0,1fr)_5.5rem_1.75rem] items-center gap-1 border-border/50 border-b px-2 py-1',
+        'group border-border/50 grid grid-cols-[1.5rem_minmax(7rem,0.9fr)_minmax(0,1fr)_minmax(0,1fr)_5.5rem_1.75rem] items-center gap-1 border-b px-2 py-1',
         'hover:bg-muted/30',
         !row.enabled && 'opacity-55'
       )}
@@ -225,7 +225,7 @@ export function EnvVariableRow({
         type="button"
         variant="ghost"
         size="icon"
-        className="h-5 w-5 text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-focus-within:opacity-100 group-hover:opacity-100"
+        className="text-muted-foreground hover:text-destructive h-5 w-5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
         onClick={onRemoveClick}
         aria-label={t('environments.removeVariable')}
       >

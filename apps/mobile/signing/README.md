@@ -18,10 +18,10 @@ bash scripts/generate-mobile-signing.sh secrets-list
 
 ## 🚦 What CI does today
 
-| Platform | Workflow | Signed? | Artifact |
-| --- | --- | --- | --- |
-| 🤖 Android | `.github/workflows/mobile.yml` | ✅ Yes | `Data-Explorer_<ver>_android-aarch64.apk` on the GitHub Release |
-| 🍎 iOS | same workflow | ❌ No (simulator only) | `Data-Explorer_<ver>_ios-sim-release.zip` |
+| Platform   | Workflow                       | Signed?                | Artifact                                                        |
+| ---------- | ------------------------------ | ---------------------- | --------------------------------------------------------------- |
+| 🤖 Android | `.github/workflows/mobile.yml` | ✅ Yes                 | `Data-Explorer_<ver>_android-aarch64.apk` on the GitHub Release |
+| 🍎 iOS     | same workflow                  | ❌ No (simulator only) | `Data-Explorer_<ver>_ios-sim-release.zip`                       |
 
 Android signing is applied by `scripts/patch-android-signing.sh` during
 `android-prepare.sh`:
@@ -40,11 +40,11 @@ Android signing is applied by `scripts/patch-android-signing.sh` during
 APKs on GitHub Releases are signed with the committed keystore so anyone can
 install them without Play App Signing.
 
-| Field | Value |
-| --- | --- |
-| File | [`sideload.p12`](./sideload.p12) (PKCS12) |
-| Alias | `sideload` |
-| Password | `dataexplorer-sideload` |
+| Field    | Value                                     |
+| -------- | ----------------------------------------- |
+| File     | [`sideload.p12`](./sideload.p12) (PKCS12) |
+| Alias    | `sideload`                                |
+| Password | `dataexplorer-sideload`                   |
 
 ⚠️ This key is **public**. Do **not** upload apps signed with it to Play Console.
 
@@ -75,11 +75,11 @@ The script writes (gitignored under `signing/private/`):
 
 Then add repository secrets (Settings → Secrets and variables → Actions), paste from the report, or use `--gh`:
 
-| Secret | Contents |
-| --- | --- |
-| `ANDROID_KEY_BASE64` | `base64` of the `.p12` (script prints this) |
-| `ANDROID_KEY_ALIAS` | e.g. `upload` |
-| `ANDROID_KEY_PASSWORD` | keystore password |
+| Secret                 | Contents                                    |
+| ---------------------- | ------------------------------------------- |
+| `ANDROID_KEY_BASE64`   | `base64` of the `.p12` (script prints this) |
+| `ANDROID_KEY_ALIAS`    | e.g. `upload`                               |
+| `ANDROID_KEY_PASSWORD` | keystore password                           |
 
 `mobile.yml` already forwards these into `android-prepare`. After the next green
 `main` mobile upload, release APKs use the private key.
@@ -108,8 +108,9 @@ cd apps/mobile && bun run tauri:android:build
 ## 🍎 iOS
 
 Apple does **not** let you invent signing keys offline. You create a certificate
-+ provisioning profile in the Apple Developer portal (paid program), export them,
-then encode for CI / Tauri.
+
+- provisioning profile in the Apple Developer portal (paid program), export them,
+  then encode for CI / Tauri.
 
 ### ✅ Checklist + encode
 
@@ -127,22 +128,22 @@ Prints a **GitHub secrets report** (and writes `signing/private/github-secrets-i
 
 ### 🔐 GitHub secrets (manual signing)
 
-| Secret | Contents |
-| --- | --- |
-| `IOS_CERTIFICATE` | `base64` of the Keychain-exported `.p12` |
+| Secret                     | Contents                                  |
+| -------------------------- | ----------------------------------------- |
+| `IOS_CERTIFICATE`          | `base64` of the Keychain-exported `.p12`  |
 | `IOS_CERTIFICATE_PASSWORD` | password chosen when exporting the `.p12` |
-| `IOS_MOBILE_PROVISION` | `base64` of the `.mobileprovision` |
+| `IOS_MOBILE_PROVISION`     | `base64` of the `.mobileprovision`        |
 
 Tauri reads these env vars during `tauri ios build` for device / IPA export
 ([iOS code signing](https://v2.tauri.app/distribute/sign/ios/)).
 
 **Certificate type by goal**
 
-| Goal | Certificate | Profile |
-| --- | --- | --- |
+| Goal                   | Certificate        | Profile           |
+| ---------------------- | ------------------ | ----------------- |
 | TestFlight / App Store | Apple Distribution | App Store Connect |
-| Ad hoc device list | Apple Distribution | Ad Hoc |
-| Dev cable install | Apple Development | Development |
+| Ad hoc device list     | Apple Distribution | Ad Hoc            |
+| Dev cable install      | Apple Development  | Development       |
 
 📎 Bundle ID must match `com.fourd.dataexplorer.mobile`.
 
@@ -185,14 +186,14 @@ builds.
 bash scripts/generate-mobile-signing.sh secrets-list
 ```
 
-| Secret | Platform | Required for |
-| --- | --- | --- |
-| `ANDROID_KEY_BASE64` | 🤖 Android | Private / Play upload signing |
-| `ANDROID_KEY_ALIAS` | 🤖 Android | Private / Play upload signing |
-| `ANDROID_KEY_PASSWORD` | 🤖 Android | Private / Play upload signing |
-| `IOS_CERTIFICATE` | 🍎 iOS | Manual device / IPA signing |
-| `IOS_CERTIFICATE_PASSWORD` | 🍎 iOS | Manual device / IPA signing |
-| `IOS_MOBILE_PROVISION` | 🍎 iOS | Manual device / IPA signing |
-| `APPLE_API_ISSUER` / `APPLE_API_KEY` / `APPLE_API_KEY_PATH` | 🍎 iOS | Automatic Xcode signing in CI |
+| Secret                                                      | Platform   | Required for                  |
+| ----------------------------------------------------------- | ---------- | ----------------------------- |
+| `ANDROID_KEY_BASE64`                                        | 🤖 Android | Private / Play upload signing |
+| `ANDROID_KEY_ALIAS`                                         | 🤖 Android | Private / Play upload signing |
+| `ANDROID_KEY_PASSWORD`                                      | 🤖 Android | Private / Play upload signing |
+| `IOS_CERTIFICATE`                                           | 🍎 iOS     | Manual device / IPA signing   |
+| `IOS_CERTIFICATE_PASSWORD`                                  | 🍎 iOS     | Manual device / IPA signing   |
+| `IOS_MOBILE_PROVISION`                                      | 🍎 iOS     | Manual device / IPA signing   |
+| `APPLE_API_ISSUER` / `APPLE_API_KEY` / `APPLE_API_KEY_PATH` | 🍎 iOS     | Automatic Xcode signing in CI |
 
 🚫 Never commit files under `signing/private/`.

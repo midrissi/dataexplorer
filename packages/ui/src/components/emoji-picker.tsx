@@ -134,7 +134,7 @@ export function EmojiPicker({
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-2 flex items-center justify-between gap-2">
-          <p className="font-medium text-[11px] text-muted-foreground uppercase tracking-wide">
+          <p className="text-muted-foreground text-[11px] font-medium tracking-wide uppercase">
             {labels.title}
           </p>
           {value ? (
@@ -145,7 +145,7 @@ export function EmojiPicker({
         </div>
         <div className="relative mb-2">
           <Search
-            className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
+            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2"
             aria-hidden
           />
           <Input
@@ -169,8 +169,8 @@ export function EmojiPicker({
                 title={labels.categories[category.id]}
                 className={cn(
                   'inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-base leading-none',
-                  'text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  active && 'bg-muted ring-1 ring-border'
+                  'text-foreground hover:bg-muted focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
+                  active && 'bg-muted ring-border ring-1'
                 )}
                 onClick={() => {
                   setCategoryId(category.id)
@@ -184,7 +184,7 @@ export function EmojiPicker({
         </nav>
         <ScrollArea className="h-56 pr-1">
           {emojis.length === 0 ? (
-            <p className="px-1 py-6 text-center text-muted-foreground text-xs" role="status">
+            <p className="text-muted-foreground px-1 py-6 text-center text-xs" role="status">
               {labels.empty}
             </p>
           ) : (
@@ -199,9 +199,9 @@ export function EmojiPicker({
                     aria-label={emoji}
                     className={cn(
                       'inline-flex h-8 w-8 items-center justify-center rounded-sm text-base leading-none',
-                      'text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                      'transition-colors duration-fast',
-                      selected && 'bg-muted ring-1 ring-border'
+                      'text-foreground hover:bg-muted focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
+                      'duration-fast transition-colors',
+                      selected && 'bg-muted ring-border ring-1'
                     )}
                     onClick={(event) => pick(emoji, modifiersFromEvent(event))}
                   >
@@ -213,13 +213,13 @@ export function EmojiPicker({
           )}
         </ScrollArea>
         {hint ? (
-          <div className="mt-2 text-[10px] text-muted-foreground leading-snug">{hint}</div>
+          <div className="text-muted-foreground mt-2 text-[10px] leading-snug">{hint}</div>
         ) : null}
         <Button
           type="button"
           variant="ghost"
           size="sm"
-          className="mt-1.5 h-8 w-full select-none text-xs"
+          className="mt-1.5 h-8 w-full text-xs select-none"
           onPointerDown={(event) => {
             if (!event.shiftKey) return
             event.preventDefault()

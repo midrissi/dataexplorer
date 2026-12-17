@@ -35,9 +35,9 @@ export function TabOverflowMenu({
         <button
           type="button"
           className={cn(
-            'flex h-8 w-8 shrink-0 items-center justify-center border-border/60 border-l',
-            'text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground',
-            'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'
+            'border-border/60 flex h-8 w-8 shrink-0 items-center justify-center border-l',
+            'text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors',
+            'focus-visible:ring-ring focus-visible:ring-1 focus-visible:outline-none focus-visible:ring-inset'
           )}
           aria-label={t('workbench.openTabsMenu')}
           title={t('workbench.openTabsMenu')}
@@ -45,7 +45,7 @@ export function TabOverflowMenu({
           <ChevronDown className="size-3.5" aria-hidden />
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="max-h-80 min-w-52 max-w-80 overflow-y-auto">
+      <DropdownMenuContent align="end" className="max-h-80 max-w-80 min-w-52 overflow-y-auto">
         {tabs.map((tab) => {
           const relativePath = getRelativePath(tab)
           const active = tab.uri.path === activeTabUri
@@ -58,7 +58,7 @@ export function TabOverflowMenu({
               onSelect={() => onSelect(tab.uri)}
             >
               {active ? (
-                <Check className="size-3.5 shrink-0 text-primary" aria-hidden />
+                <Check className="text-primary size-3.5 shrink-0" aria-hidden />
               ) : (
                 <span className="size-3.5 shrink-0" aria-hidden />
               )}
@@ -81,13 +81,13 @@ export function TabOverflowMenu({
               </span>
               {dirty ? (
                 <span
-                  className="size-1.5 shrink-0 rounded-full bg-primary"
+                  className="bg-primary size-1.5 shrink-0 rounded-full"
                   title={deleted ? t('editor.deletedTitle') : t('workbench.modified')}
                   aria-hidden
                 />
               ) : null}
               {tab.isPinned ? (
-                <span className="shrink-0 text-[10px] text-muted-foreground">
+                <span className="text-muted-foreground shrink-0 text-[10px]">
                   {t('workbench.pinned')}
                 </span>
               ) : null}

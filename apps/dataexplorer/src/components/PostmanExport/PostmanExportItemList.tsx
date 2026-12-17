@@ -43,8 +43,8 @@ export function PostmanExportItemList({
   }
 
   return (
-    <div className="overflow-hidden rounded-md bg-muted/20">
-      <div className="flex items-center justify-between gap-2 border-border/50 border-b px-1.5 py-0.5">
+    <div className="bg-muted/20 overflow-hidden rounded-md">
+      <div className="border-border/50 flex items-center justify-between gap-2 border-b px-1.5 py-0.5">
         <div className="flex min-w-0 items-center gap-1.5">
           <Checkbox
             id="postman-export-select-all"
@@ -53,7 +53,7 @@ export function PostmanExportItemList({
           />
           <label
             htmlFor="postman-export-select-all"
-            className="cursor-pointer truncate font-medium text-xs"
+            className="cursor-pointer truncate text-xs font-medium"
           >
             {t('postmanExport.selectAll')}
           </label>
@@ -78,7 +78,7 @@ export function PostmanExportItemList({
                   htmlFor={`postman-export-item-${item.id}`}
                   title={title}
                   className={cn(
-                    'group relative flex cursor-pointer items-center gap-1.5 border-border/50 border-b px-1.5 py-0.5 last:border-b-0',
+                    'group border-border/50 relative flex cursor-pointer items-center gap-1.5 border-b px-1.5 py-0.5 last:border-b-0',
                     selected ? 'bg-primary/10' : 'hover:bg-muted/35'
                   )}
                 >
@@ -95,7 +95,7 @@ export function PostmanExportItemList({
                   ) : null}
                   <span
                     className={cn(
-                      'min-w-0 flex-1 overflow-x-auto font-mono text-[11px] text-foreground/90',
+                      'text-foreground/90 min-w-0 flex-1 overflow-x-auto font-mono text-[11px]',
                       item.displayName && 'overflow-hidden'
                     )}
                   >

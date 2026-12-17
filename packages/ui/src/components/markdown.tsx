@@ -1,7 +1,7 @@
 /// <reference path="../markdown-it-plugins.d.ts" />
 import hljs from 'highlight.js'
 import DOMPurify from 'isomorphic-dompurify'
-import MarkdownIt from 'markdown-it'
+import MarkdownIt, { type MarkdownIt as MarkdownItInstance } from 'markdown-it'
 import markdownItAbbr from 'markdown-it-abbr'
 import markdownItContainer from 'markdown-it-container'
 import markdownItDeflist from 'markdown-it-deflist'
@@ -22,7 +22,15 @@ import './markdown.css'
 
 const CONTAINER_NAMES = ['warning', 'info', 'tip', 'note', 'danger'] as const
 
-function createMarkdownIt(): MarkdownIt {
+function attrString(
+  token: { attrGet(name: string): string | number | null },
+  name: string
+): string {
+  const value = token.attrGet(name)
+  return value == null ? '' : String(value)
+}
+
+function createMarkdownIt(): MarkdownItInstance {
   const md = new MarkdownIt({
     html: false,
     linkify: true,
@@ -75,7 +83,7 @@ function createMarkdownIt(): MarkdownIt {
 
   md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
     const token = tokens[idx]
-    const href = token.attrGet('href') ?? ''
+    const href = attrString(token, 'href')
     if (/^https?:\/\//i.test(href)) {
       token.attrSet('target', '_blank')
       token.attrSet('rel', 'noopener noreferrer')
@@ -85,8 +93,8 @@ function createMarkdownIt(): MarkdownIt {
 
   md.renderer.rules.image = (tokens, idx, options, env, self) => {
     const token = tokens[idx]
-    const src = token.attrGet('src') ?? ''
-    const title = token.attrGet('title')
+    const src = attrString(token, 'src')
+    const title = attrString(token, 'title')
     const alt = token.children ? self.renderInlineAsText(token.children, options, env) : ''
     const safeSrc = md.utils.escapeHtml(src)
     const safeAlt = md.utils.escapeHtml(alt)
@@ -166,8 +174,7 @@ function fenceLang(info: string | undefined): string {
 }
 
 export type MarkdownBlock =
-  | { type: 'html'; html: string; key: string }
-  | { type: 'mermaid'; source: string; key: string }
+  { type: 'html'; html: string; key: string } | { type: 'mermaid'; source: string; key: string }
 
 function blockKey(kind: 'html' | 'mermaid', body: string, seen: Map<string, number>): string {
   let hash = 5381

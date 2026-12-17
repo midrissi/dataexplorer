@@ -137,7 +137,7 @@ export function HttpHandlersEditForm({
             )}
             {classInvalid ? <FieldErrorIcon message={requiredMessage} /> : null}
           </div>
-          <span className="shrink-0 text-[11px] text-muted-foreground/60" aria-hidden>
+          <span className="text-muted-foreground/60 shrink-0 text-[11px]" aria-hidden>
             .
           </span>
           <div className="relative min-w-0 flex-1">
@@ -228,7 +228,7 @@ export function HttpHandlersEditForm({
           className={cn(
             HTTP_HANDLERS_VERBS,
             'relative m-0 min-w-0 border-0 p-0',
-            verbsInvalid && 'rounded-sm ring-1 ring-destructive/50'
+            verbsInvalid && 'ring-destructive/50 rounded-sm ring-1'
           )}
         >
           <legend className="sr-only">{t('http.verbs')}</legend>
@@ -241,8 +241,8 @@ export function HttpHandlersEditForm({
                 aria-pressed={active}
                 onClick={() => toggleVerb(verb)}
                 className={cn(
-                  'inline-flex h-3.5 shrink-0 items-center rounded border px-1 font-semibold text-[9px] uppercase leading-none tracking-wide transition-colors',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
+                  'inline-flex h-3.5 shrink-0 items-center rounded border px-1 text-[9px] leading-none font-semibold tracking-wide uppercase transition-colors',
+                  'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none',
                   verbBadgeClass(verb, active),
                   !active && 'hover:bg-muted/50'
                 )}
@@ -267,8 +267,8 @@ function FieldErrorIcon({ message, className }: { message: string; className?: s
         <button
           type="button"
           className={cn(
-            'absolute top-1/2 right-0.5 z-10 inline-flex size-3.5 -translate-y-1/2 items-center justify-center rounded-full text-destructive',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'text-destructive absolute top-1/2 right-0.5 z-10 inline-flex size-3.5 -translate-y-1/2 items-center justify-center rounded-full',
+            'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
             className
           )}
           aria-label={message}

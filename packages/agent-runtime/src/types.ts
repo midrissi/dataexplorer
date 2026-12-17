@@ -9,13 +9,7 @@ export type AgentMode = 'act' | 'plan' | 'yolo' | 'zen'
 
 /** Classification of a user turn. */
 export type TaskClass =
-  | 'utility'
-  | 'explore'
-  | 'summarize'
-  | 'simple_edit'
-  | 'complex_edit'
-  | 'debug'
-  | 'architecture'
+  'utility' | 'explore' | 'summarize' | 'simple_edit' | 'complex_edit' | 'debug' | 'architecture'
 
 export type HistoryTurnRole = 'user' | 'assistant' | 'tool' | 'system'
 

@@ -24,14 +24,14 @@ export function ChatActivityTraceDialogStep({ step }: { step: ChatActivityStep }
         type="button"
         className={cn(
           'flex min-h-7 w-full items-center gap-1.5 px-2 py-0.5 text-left text-xs transition-colors',
-          'hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+          'hover:bg-muted/60 focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none'
         )}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
         <ChevronRight
           className={cn(
-            'h-3 w-3 shrink-0 text-muted-foreground transition-transform duration-fast',
+            'text-muted-foreground duration-fast h-3 w-3 shrink-0 transition-transform',
             open && 'rotate-90'
           )}
           aria-hidden
@@ -39,7 +39,7 @@ export function ChatActivityTraceDialogStep({ step }: { step: ChatActivityStep }
         <StatusGlyph status={step.status} />
         <span
           className={cn(
-            'min-w-0 flex-1 truncate text-foreground',
+            'text-foreground min-w-0 flex-1 truncate',
             step.status === 'error' && 'text-destructive'
           )}
         >
@@ -50,7 +50,7 @@ export function ChatActivityTraceDialogStep({ step }: { step: ChatActivityStep }
             step.status === 'error' ? 'destructive' : step.status === 'active' ? 'outline' : 'muted'
           }
           className={cn(
-            'h-4 shrink-0 px-1 font-normal text-[10px]',
+            'h-4 shrink-0 px-1 text-[10px] font-normal',
             step.status === 'active' && 'border-primary/40 text-primary'
           )}
         >
@@ -58,7 +58,7 @@ export function ChatActivityTraceDialogStep({ step }: { step: ChatActivityStep }
         </Badge>
       </button>
       {open ? (
-        <div className="mb-1.5 ml-3 border-border/50 border-l px-2 pb-1">
+        <div className="border-border/50 mb-1.5 ml-3 border-l px-2 pb-1">
           <ChatActivityStepDetails step={step} interactive={false} />
         </div>
       ) : null}
@@ -68,10 +68,10 @@ export function ChatActivityTraceDialogStep({ step }: { step: ChatActivityStep }
 
 function StatusGlyph({ status }: { status: ChatActivityStep['status'] }) {
   if (status === 'active') {
-    return <Loader2 className="h-3 w-3 shrink-0 animate-spin text-primary" aria-hidden />
+    return <Loader2 className="text-primary h-3 w-3 shrink-0 animate-spin" aria-hidden />
   }
   if (status === 'error') {
-    return <Wrench className="h-3 w-3 shrink-0 text-destructive" aria-hidden />
+    return <Wrench className="text-destructive h-3 w-3 shrink-0" aria-hidden />
   }
-  return <Check className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
+  return <Check className="text-muted-foreground h-3 w-3 shrink-0" aria-hidden />
 }

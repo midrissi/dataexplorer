@@ -38,7 +38,7 @@ const BooleanValue = React.forwardRef<HTMLSpanElement, BooleanValueProps>(
       <span
         ref={ref}
         className={cn(
-          'inline-flex items-center rounded-full px-2 py-0.5 font-medium text-xs',
+          'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium',
           value ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground',
           className
         )}
@@ -65,7 +65,7 @@ const NumberValue = React.forwardRef<HTMLSpanElement, NumberValueProps>(
     return (
       <span
         ref={ref}
-        className={cn('font-mono text-amber-600 text-sm dark:text-amber-400', className)}
+        className={cn('font-mono text-sm text-amber-600 dark:text-amber-400', className)}
         {...props}
       >
         {displayValue}
@@ -117,7 +117,7 @@ const DateValue = React.forwardRef<HTMLSpanElement, DateValueProps>(
     return (
       <span
         ref={ref}
-        className={cn('text-emerald-600 text-sm dark:text-emerald-400', className)}
+        className={cn('text-sm text-emerald-600 dark:text-emerald-400', className)}
         {...props}
       >
         {displayValue}
@@ -141,7 +141,7 @@ const DurationValue = React.forwardRef<HTMLSpanElement, DurationValueProps>(
     return (
       <span
         ref={ref}
-        className={cn('font-mono text-cyan-600 text-sm dark:text-cyan-400', className)}
+        className={cn('font-mono text-sm text-cyan-600 dark:text-cyan-400', className)}
         {...props}
       >
         {displayValue}
@@ -171,7 +171,7 @@ const UrlValue = React.forwardRef<
       href={value}
       target="_blank"
       rel="noopener noreferrer"
-      className={cn('text-blue-600 text-sm hover:underline dark:text-blue-400', className)}
+      className={cn('text-sm text-blue-600 hover:underline dark:text-blue-400', className)}
       {...props}
     >
       {displayValue}

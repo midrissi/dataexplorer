@@ -42,7 +42,7 @@ export function RelationsDetailsPanel({
 
   return (
     <aside
-      className="flex h-full min-h-0 shrink-0 flex-col border-l bg-background"
+      className="bg-background flex h-full min-h-0 shrink-0 flex-col border-l"
       style={{ width }}
       data-testid="relations-details-panel"
     >

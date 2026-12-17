@@ -68,7 +68,7 @@ export function ConsoleLogSourcesMenu() {
       <DropdownMenuContent align="end" className="min-w-56 p-1">
         <div className="flex items-baseline justify-between gap-2 px-2 py-1">
           <DropdownMenuLabel className="p-0">{label}</DropdownMenuLabel>
-          <span className="text-[10px] text-muted-foreground tabular-nums">{countLabel}</span>
+          <span className="text-muted-foreground text-[10px] tabular-nums">{countLabel}</span>
         </div>
         <DropdownMenuCheckboxItem
           className="font-medium"

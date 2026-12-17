@@ -21,7 +21,7 @@ export function SettingsField({
       <div className="space-y-0.5">
         <span
           className={cn(
-            mobile ? 'font-medium text-foreground text-sm' : 'text-muted-foreground text-xs'
+            mobile ? 'text-foreground text-sm font-medium' : 'text-muted-foreground text-xs'
           )}
         >
           {label}

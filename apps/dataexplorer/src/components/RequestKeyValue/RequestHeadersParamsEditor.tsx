@@ -70,11 +70,11 @@ export function RequestHeadersParamsEditor({
               role="tab"
               aria-selected={active}
               className={cn(
-                'shrink-0 cursor-pointer whitespace-nowrap border-b-2 text-xs transition-colors',
+                'shrink-0 cursor-pointer border-b-2 text-xs whitespace-nowrap transition-colors',
                 mobile ? 'min-h-11 px-3 py-2.5' : 'px-3 py-1.5',
                 active
-                  ? 'border-primary font-medium text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground'
+                  ? 'border-primary text-foreground font-medium'
+                  : 'text-muted-foreground hover:text-foreground border-transparent'
               )}
               onClick={() => setTab(item.id)}
             >

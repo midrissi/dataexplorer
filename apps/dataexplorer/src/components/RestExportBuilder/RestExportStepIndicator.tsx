@@ -31,7 +31,7 @@ export function RestExportStepIndicator({
           return (
             <li key={step.id} className="flex min-w-0 items-center gap-1">
               {index > 0 ? (
-                <span className="h-px w-3 shrink-0 bg-border sm:w-5" aria-hidden />
+                <span className="bg-border h-px w-3 shrink-0 sm:w-5" aria-hidden />
               ) : null}
               <button
                 type="button"
@@ -39,7 +39,7 @@ export function RestExportStepIndicator({
                 className={cn(
                   'flex items-center gap-1.5 rounded-md text-xs transition-colors',
                   mobile ? 'min-h-11 px-2 py-2' : 'px-1.5 py-1',
-                  active && 'bg-muted font-medium text-foreground',
+                  active && 'bg-muted text-foreground font-medium',
                   !active && 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                 )}
                 aria-current={active ? 'step' : undefined}
@@ -61,7 +61,7 @@ export function RestExportStepIndicator({
           )
         })}
       </ol>
-      <p className="mt-1.5 text-[11px] text-muted-foreground">
+      <p className="text-muted-foreground mt-1.5 text-[11px]">
         {t('restExportBuilder.stepHint', {
           current: currentIndex + 1,
           total: steps.length,

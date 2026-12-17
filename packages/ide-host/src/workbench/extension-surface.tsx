@@ -56,11 +56,11 @@ function ExtensionCrashFallback({
       role="alert"
     >
       <div className="space-y-1">
-        <p className="font-medium text-destructive">
+        <p className="text-destructive font-medium">
           {t('extensions.surfaceCrashTitle', { id: extensionId })}
         </p>
         <p className="text-muted-foreground">{t('extensions.surfaceCrashBody')}</p>
-        <p className="font-mono text-muted-foreground text-xs">{error.message}</p>
+        <p className="text-muted-foreground font-mono text-xs">{error.message}</p>
       </div>
       <Button type="button" size="sm" variant="outline" onClick={onRetry}>
         {t('extensions.surfaceCrashRetry')}

@@ -69,13 +69,13 @@ export function TypeSelector({ value, allowRef, onChange, disabled }: TypeSelect
       </SelectTrigger>
       <SelectContent
         align="center"
-        className="min-w-(--radix-select-trigger-width) bg-popover opacity-100"
+        className="bg-popover min-w-(--radix-select-trigger-width) opacity-100"
       >
         {options.map((opt) => (
           <SelectItem
             key={opt.value}
             value={opt.value}
-            className="justify-center text-center data-[state=checked]:bg-accent data-highlighted:bg-accent data-[state=checked]:text-accent-foreground data-highlighted:text-accent-foreground"
+            className="data-[state=checked]:bg-accent data-highlighted:bg-accent data-[state=checked]:text-accent-foreground data-highlighted:text-accent-foreground justify-center text-center"
           >
             {opt.label}
           </SelectItem>

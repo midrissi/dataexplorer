@@ -58,14 +58,14 @@ function actionIcon(action: DryRunLogAction) {
 
 function Count({ value }: { value: unknown }) {
   if (value == null || value === '') {
-    return <span className="font-semibold text-foreground tabular-nums">?</span>
+    return <span className="text-foreground font-semibold tabular-nums">?</span>
   }
-  return <span className="font-semibold text-foreground tabular-nums">{String(value)}</span>
+  return <span className="text-foreground font-semibold tabular-nums">{String(value)}</span>
 }
 
 function DataClassName({ name }: { name: string }) {
   if (!name) return null
-  return <span className="font-medium text-primary">{name}</span>
+  return <span className="text-primary font-medium">{name}</span>
 }
 
 function FileName({ name }: { name: string }) {
@@ -157,7 +157,7 @@ function DryRunSentence({ payload }: { payload: DryRunLogPayload }) {
       return (
         <span>
           would <Verb className="text-indigo-700 dark:text-indigo-400">call</Verb>{' '}
-          <span className="font-medium text-foreground">{label || 'method'}</span>
+          <span className="text-foreground font-medium">{label || 'method'}</span>
           <span className="text-muted-foreground"> (side effects unknown)</span>
         </span>
       )
@@ -167,7 +167,7 @@ function DryRunSentence({ payload }: { payload: DryRunLogPayload }) {
         <span>
           would{' '}
           <Verb className="text-sky-700 dark:text-sky-400">{String(payload.method ?? 'GET')}</Verb>{' '}
-          <span className="font-medium text-foreground">{String(payload.path ?? '')}</span>
+          <span className="text-foreground font-medium">{String(payload.path ?? '')}</span>
         </span>
       )
     case 'awaitJob':
@@ -197,7 +197,7 @@ function DryRunSummaryDetails({ details }: { details: Record<string, unknown> })
   return (
     <div
       className={cn(
-        'fade-in-0 slide-in-from-top-1 mt-1 animate-in space-y-0.5 border-border/40 border-l pb-1 pl-2 duration-150',
+        'fade-in-0 slide-in-from-top-1 animate-in border-border/40 mt-1 space-y-0.5 border-l pb-1 pl-2 duration-150',
         mobile ? 'ml-3' : 'ml-5'
       )}
     >
@@ -234,7 +234,7 @@ export function FlowDryRunLogMessage({
       {canExpand ? (
         <button
           type="button"
-          className="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="text-muted-foreground hover:bg-muted hover:text-foreground flex h-4 w-4 shrink-0 items-center justify-center rounded-sm"
           aria-expanded={open}
           aria-label={open ? t('flows.dryRunSummaryCollapse') : t('flows.dryRunSummaryExpand')}
           onClick={() => setOpen((v) => !v)}

@@ -31,7 +31,7 @@ function CreateLeadingIcon({ kind, depth }: { kind: ExplorerCreateKind; depth: n
       <>
         {twistie}
         <span className="inline-flex size-4 shrink-0 items-center justify-center">
-          <FolderPlus className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+          <FolderPlus className="text-muted-foreground size-3 shrink-0" aria-hidden />
         </span>
       </>
     )
@@ -41,7 +41,7 @@ function CreateLeadingIcon({ kind, depth }: { kind: ExplorerCreateKind; depth: n
       <>
         {twistie}
         <span className="inline-flex size-4 shrink-0 items-center justify-center">
-          <FilePlus2 className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+          <FilePlus2 className="text-muted-foreground size-3 shrink-0" aria-hidden />
         </span>
       </>
     )
@@ -99,8 +99,8 @@ export function ExplorerCreateRow({
         className={cn(
           'min-w-0 flex-1 rounded-sm px-0.5',
           'bg-background/80',
-          'ring-1 ring-ring/60 ring-inset',
-          'focus-visible:ring-1 focus-visible:ring-ring'
+          'ring-ring/60 ring-1 ring-inset',
+          'focus-visible:ring-ring focus-visible:ring-1'
         )}
         onSubmit={onSubmit}
         onCancel={onCancel}

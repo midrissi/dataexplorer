@@ -35,9 +35,9 @@ export function ScmTreeExpandToggle({
       onClick={onToggle}
     >
       {state === 'collapsed' ? (
-        <UnfoldVertical className="size-3.5 text-muted-foreground" aria-hidden />
+        <UnfoldVertical className="text-muted-foreground size-3.5" aria-hidden />
       ) : state === 'mixed' ? (
-        <ListCollapse className="size-3.5 text-muted-foreground" aria-hidden />
+        <ListCollapse className="text-muted-foreground size-3.5" aria-hidden />
       ) : (
         <FoldVertical className="size-3.5" aria-hidden />
       )}

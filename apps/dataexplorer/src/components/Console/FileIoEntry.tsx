@@ -28,7 +28,7 @@ function FileIoPath({ details }: { details: FileIoDetails }) {
 
   if (!folder) {
     return (
-      <span className="min-w-0 truncate px-0.5 font-mono text-[11px] text-foreground" title={title}>
+      <span className="text-foreground min-w-0 truncate px-0.5 font-mono text-[11px]" title={title}>
         {details.path}
       </span>
     )
@@ -64,16 +64,16 @@ export function FileIoEntry({
   const failed = isFailedFile(details)
 
   const statusBadge = pending ? (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded bg-sky-500/15 px-1.5 py-px font-semibold text-[10px] text-sky-700 dark:text-sky-300">
+    <span className="inline-flex shrink-0 items-center gap-1 rounded bg-sky-500/15 px-1.5 py-px text-[10px] font-semibold text-sky-700 dark:text-sky-300">
       <Loader2 className="h-2.5 w-2.5 animate-spin" aria-hidden="true" />
       {t('console.pending')}
     </span>
   ) : failed ? (
-    <span className="shrink-0 rounded bg-destructive/15 px-1.5 py-px font-semibold text-[10px] text-destructive">
+    <span className="bg-destructive/15 text-destructive shrink-0 rounded px-1.5 py-px text-[10px] font-semibold">
       ERR
     </span>
   ) : (
-    <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-px font-semibold text-[10px] text-emerald-700 dark:text-emerald-400">
+    <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-px text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
       OK
     </span>
   )
@@ -91,17 +91,17 @@ export function FileIoEntry({
   const durationAndSize = (
     <>
       {!pending ? (
-        <span className="rounded bg-muted/80 px-1.5 py-px text-[10px] text-muted-foreground tabular-nums">
+        <span className="bg-muted/80 text-muted-foreground rounded px-1.5 py-px text-[10px] tabular-nums">
           {details.durationMs.toFixed(0)} ms
         </span>
       ) : null}
       {details.sizeBytes !== undefined ? (
-        <span className="rounded bg-muted/80 px-1.5 py-px text-[10px] text-muted-foreground tabular-nums">
+        <span className="bg-muted/80 text-muted-foreground rounded px-1.5 py-px text-[10px] tabular-nums">
           {formatByteSize(details.sizeBytes)}
         </span>
       ) : null}
       {details.itemCount !== undefined ? (
-        <span className="rounded bg-muted/80 px-1.5 py-px text-[10px] text-muted-foreground tabular-nums">
+        <span className="bg-muted/80 text-muted-foreground rounded px-1.5 py-px text-[10px] tabular-nums">
           {t('console.fileItemCount', { count: details.itemCount })}
         </span>
       ) : null}
@@ -121,13 +121,13 @@ export function FileIoEntry({
             <div className="flex min-w-0 items-center gap-1.5">
               <ChevronRight
                 className={cn(
-                  'h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-150',
+                  'text-muted-foreground h-3.5 w-3.5 shrink-0 transition-transform duration-150',
                   open && 'rotate-90'
                 )}
               />
               <span
                 className={cn(
-                  'rounded px-1.5 py-px font-semibold text-[10px] uppercase tracking-wide',
+                  'rounded px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase',
                   networkMethodToneClass(details.method)
                 )}
               >
@@ -139,7 +139,7 @@ export function FileIoEntry({
               </div>
               {copyButton}
             </div>
-            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 pl-5 text-[10px] text-muted-foreground tabular-nums">
+            <div className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 pl-5 text-[10px] tabular-nums">
               {!pending ? <span>{details.durationMs.toFixed(0)} ms</span> : null}
               {details.sizeBytes !== undefined ? (
                 <span>{formatByteSize(details.sizeBytes)}</span>
@@ -161,13 +161,13 @@ export function FileIoEntry({
           <span className="flex shrink-0 items-center gap-1">
             <ChevronRight
               className={cn(
-                'h-3 w-3 shrink-0 text-muted-foreground transition-transform duration-150',
+                'text-muted-foreground h-3 w-3 shrink-0 transition-transform duration-150',
                 open && 'rotate-90'
               )}
             />
             <span
               className={cn(
-                'rounded px-1.5 py-px font-semibold text-[10px] uppercase tracking-wide',
+                'rounded px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase',
                 networkMethodToneClass(details.method)
               )}
             >
@@ -187,7 +187,7 @@ export function FileIoEntry({
         <div data-file-details="" className={cn('mt-1 space-y-2 pb-2', mobile ? 'pl-7' : 'pl-8')}>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-[11px]">
             <dt className="text-muted-foreground">{t('console.filePath')}</dt>
-            <dd className="min-w-0 break-all font-mono">{details.absolutePath ?? details.path}</dd>
+            <dd className="min-w-0 font-mono break-all">{details.absolutePath ?? details.path}</dd>
             {details.mime ? (
               <>
                 <dt className="text-muted-foreground">{t('console.fileType')}</dt>
@@ -197,7 +197,7 @@ export function FileIoEntry({
           </dl>
           {details.error !== undefined ? (
             <div>
-              <p className="mb-0.5 font-medium text-[10px] text-destructive uppercase tracking-wide">
+              <p className="text-destructive mb-0.5 text-[10px] font-medium tracking-wide uppercase">
                 {t('console.errorDetails')}
               </p>
               <ObjectTree value={details.error} />

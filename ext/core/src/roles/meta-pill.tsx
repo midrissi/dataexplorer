@@ -12,7 +12,7 @@ export function MetaPill({ children, className, title }: Props) {
     <span
       title={title}
       className={cn(
-        'inline-flex h-3.5 shrink-0 items-center rounded border border-border/50 bg-muted/40 px-1 font-medium text-[9px] text-muted-foreground tabular-nums leading-none',
+        'border-border/50 bg-muted/40 text-muted-foreground inline-flex h-3.5 shrink-0 items-center rounded border px-1 text-[9px] leading-none font-medium tabular-nums',
         className
       )}
     >

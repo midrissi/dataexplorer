@@ -39,8 +39,9 @@ export async function checkForUpdate(): Promise<Update | null> {
   // different remote version; `/releases/latest` is the source of truth.
   // Prefer octet-stream so GitHub Releases does not serve a stale
   // Accept: application/json CDN mapping after latest.json is replaced.
+  // allowDowngrades was removed from CheckOptions in plugin-updater 2.14;
+  // SHA-stamped tags still resolve via checkForUpdateAtTag / custom invoke.
   return check({
-    allowDowngrades: true,
     headers: { Accept: 'application/octet-stream' },
   })
 }

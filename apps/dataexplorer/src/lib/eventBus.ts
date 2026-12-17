@@ -1,12 +1,7 @@
 import { filter, map, Subject } from 'rxjs'
 
 type CommandPaletteMode =
-  | 'default'
-  | 'go-to'
-  | 'go-to-page'
-  | 'dataclass-select'
-  | 'dataclass-data'
-  | 'switch-tabs'
+  'default' | 'go-to' | 'go-to-page' | 'dataclass-select' | 'dataclass-data' | 'switch-tabs'
 
 type GraphRelationFilter = 'all' | 'selected' | 'none'
 

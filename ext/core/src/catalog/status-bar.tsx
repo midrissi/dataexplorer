@@ -34,25 +34,25 @@ export function CatalogStatusBar({ snapshot, onReload, t, className }: Props) {
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center gap-2 border-border/60 border-b px-2.5 py-1 text-[11px]',
+        'border-border/60 flex flex-wrap items-center gap-2 border-b px-2.5 py-1 text-[11px]',
         showError ? 'bg-destructive/5' : 'bg-muted/15',
         className
       )}
     >
       {loading ? (
-        <p className="flex min-w-0 flex-1 items-center gap-1.5 text-muted-foreground">
+        <p className="text-muted-foreground flex min-w-0 flex-1 items-center gap-1.5">
           <Loader2 className="size-3 shrink-0 animate-spin" aria-hidden />
           <span className="truncate">{t('catalog.loading')}</span>
         </p>
       ) : showError ? (
-        <p className="flex min-w-0 flex-1 items-center gap-1.5 text-destructive" role="alert">
+        <p className="text-destructive flex min-w-0 flex-1 items-center gap-1.5" role="alert">
           <AlertCircle className="size-3 shrink-0" aria-hidden />
           <span className="truncate">
             {errorMessage(t, snapshot.errorCode, snapshot.errorDetail)}
           </span>
         </p>
       ) : (
-        <p className="flex min-w-0 flex-1 items-center gap-1.5 text-muted-foreground">
+        <p className="text-muted-foreground flex min-w-0 flex-1 items-center gap-1.5">
           <CheckCircle2
             className="size-3 shrink-0 text-emerald-600 dark:text-emerald-400"
             aria-hidden
@@ -64,7 +64,7 @@ export function CatalogStatusBar({ snapshot, onReload, t, className }: Props) {
         type="button"
         variant="ghost"
         size="sm"
-        className="h-6 shrink-0 gap-1 px-1.5 text-[11px] text-muted-foreground"
+        className="text-muted-foreground h-6 shrink-0 gap-1 px-1.5 text-[11px]"
         onClick={onReload}
         disabled={loading}
         aria-label={t('catalog.reload')}

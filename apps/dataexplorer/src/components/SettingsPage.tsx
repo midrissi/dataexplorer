@@ -615,7 +615,7 @@ export function SettingsPage() {
     : null
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background">
+    <div className="bg-background flex h-full min-h-0 flex-col">
       <ConfirmDialog />
       <ShortcutRecordModal
         open={!!recordingShortcutId}
@@ -647,7 +647,7 @@ export function SettingsPage() {
                   }
                   onCheckedChange={(c) => setImportSelectAll(c === true)}
                 />
-                <label htmlFor="import-select-all" className="cursor-pointer font-medium text-sm">
+                <label htmlFor="import-select-all" className="cursor-pointer text-sm font-medium">
                   {t('settings.selectAll')}
                 </label>
               </div>
@@ -656,7 +656,7 @@ export function SettingsPage() {
                   {importPendingProfiles.map((p) => (
                     <div
                       key={p.id}
-                      className="flex items-center gap-2 rounded-md p-2 hover:bg-muted/50"
+                      className="hover:bg-muted/50 flex items-center gap-2 rounded-md p-2"
                     >
                       <Checkbox
                         id={`import-${p.id}`}
@@ -671,7 +671,7 @@ export function SettingsPage() {
                           {p.id === DEFAULT_PROFILE_ID ? t(DEFAULT_PROFILE_NAME_KEY) : p.name}
                         </span>
                         {p.willOverwrite && (
-                          <span className="mt-0.5 flex items-center gap-1 text-destructive text-xs">
+                          <span className="text-destructive mt-0.5 flex items-center gap-1 text-xs">
                             <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                             {t('settings.willReplaceProfile')}
                           </span>
@@ -699,7 +699,7 @@ export function SettingsPage() {
       </Dialog>
       <header
         className={cn(
-          'flex shrink-0 items-center justify-between gap-3 border-border border-b',
+          'border-border flex shrink-0 items-center justify-between gap-3 border-b',
           mobile ? 'px-4 py-3' : 'px-4 py-2'
         )}
       >
@@ -729,18 +729,18 @@ export function SettingsPage() {
                 {t('settings.exportProfiles')}
               </DropdownMenuLabel>
               <DropdownMenuItem className={mobileMenuItemClass()} onClick={handleExportCurrent}>
-                <Download className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <Download className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                 {t('settings.currentProfile')}
               </DropdownMenuItem>
               <DropdownMenuItem className={mobileMenuItemClass()} onClick={handleExportAll}>
-                <Download className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <Download className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                 {t('settings.allProfiles')}
               </DropdownMenuItem>
               <DropdownMenuItem
                 className={mobileMenuItemClass()}
                 onClick={() => setExportSelectOpen(true)}
               >
-                <UserCircle className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <UserCircle className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                 {t('settings.selectProfiles')}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -748,7 +748,7 @@ export function SettingsPage() {
                 className={mobileMenuItemClass()}
                 onClick={() => fileInputRef.current?.click()}
               >
-                <Upload className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <Upload className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                 {t('settings.import')}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -798,7 +798,7 @@ export function SettingsPage() {
               variant="outline"
               size="xs"
               onClick={handleResetAllSettings}
-              className="h-6 gap-1 border-destructive px-2 text-destructive text-xs hover:bg-destructive/10 hover:text-destructive"
+              className="border-destructive text-destructive hover:bg-destructive/10 hover:text-destructive h-6 gap-1 px-2 text-xs"
             >
               {t('settings.resetAllTitle')}
             </Button>
@@ -826,7 +826,7 @@ export function SettingsPage() {
       )}
       <div className={cn('flex min-h-0 flex-1', mobile && 'flex-col')}>
         {mobile ? (
-          <div className="shrink-0 border-border border-b px-4 py-2">
+          <div className="border-border shrink-0 border-b px-4 py-2">
             <SettingsNav page={page} onPageChange={handlePageChange} />
           </div>
         ) : (
@@ -873,11 +873,11 @@ export function SettingsPage() {
                         {t('settings.add')}
                       </Button>
                     </div>
-                    <div className="min-h-48 space-y-1 overflow-y-auto rounded-md border bg-muted/30 p-2">
+                    <div className="bg-muted/30 min-h-48 space-y-1 overflow-y-auto rounded-md border p-2">
                       {profiles.map((p) => (
                         <div
                           key={p.id}
-                          className="flex items-center justify-between gap-2 rounded px-2 py-1.5 text-sm hover:bg-muted/50"
+                          className="hover:bg-muted/50 flex items-center justify-between gap-2 rounded px-2 py-1.5 text-sm"
                         >
                           {renamingId === p.id ? (
                             <div className="flex min-w-0 flex-1 items-center gap-1">
@@ -919,7 +919,7 @@ export function SettingsPage() {
                               <ProfileBadge profile={p} />
                               <button
                                 type="button"
-                                className="min-w-0 flex-1 cursor-pointer select-text truncate rounded text-left font-medium text-xs hover:underline focus:outline-none focus:ring-1 focus:ring-ring"
+                                className="focus:ring-ring min-w-0 flex-1 cursor-pointer truncate rounded text-left text-xs font-medium select-text hover:underline focus:ring-1 focus:outline-none"
                                 onDoubleClick={() => {
                                   setRenamingId(p.id)
                                   setRenamingName(p.name)
@@ -928,12 +928,12 @@ export function SettingsPage() {
                               >
                                 {p.id === DEFAULT_PROFILE_ID ? t(DEFAULT_PROFILE_NAME_KEY) : p.name}
                                 {p.id === DEFAULT_PROFILE_ID && (
-                                  <span className="ml-1 text-muted-foreground">
+                                  <span className="text-muted-foreground ml-1">
                                     {t('settings.default')}
                                   </span>
                                 )}
                                 {p.id === currentProfileId && (
-                                  <span className="ml-1 font-semibold text-primary">
+                                  <span className="text-primary ml-1 font-semibold">
                                     {t('settings.current')}
                                   </span>
                                 )}
@@ -950,7 +950,7 @@ export function SettingsPage() {
                                   }
                                 />
                                 {p.id === currentProfileId ? (
-                                  <span className="text-[10px] text-muted-foreground">
+                                  <span className="text-muted-foreground text-[10px]">
                                     {t('settings.current')}
                                   </span>
                                 ) : (
@@ -967,7 +967,7 @@ export function SettingsPage() {
                                 <Button
                                   variant="ghost"
                                   size="xs"
-                                  className="h-6 w-6 p-0 text-muted-foreground"
+                                  className="text-muted-foreground h-6 w-6 p-0"
                                   onClick={() => {
                                     setRenamingId(p.id)
                                     setRenamingName(p.name)
@@ -979,7 +979,7 @@ export function SettingsPage() {
                                 <Button
                                   variant="ghost"
                                   size="xs"
-                                  className="h-6 w-6 p-0 text-muted-foreground"
+                                  className="text-muted-foreground h-6 w-6 p-0"
                                   onClick={() => duplicateProfile(p.id)}
                                   title={t('settings.duplicateProfile')}
                                 >
@@ -988,7 +988,7 @@ export function SettingsPage() {
                                 <Button
                                   variant="ghost"
                                   size="xs"
-                                  className="h-6 w-6 p-0 text-muted-foreground"
+                                  className="text-muted-foreground h-6 w-6 p-0"
                                   disabled={
                                     p.id === DEFAULT_PROFILE_ID || p.id === currentProfileId
                                   }
@@ -1033,7 +1033,7 @@ export function SettingsPage() {
                             key={dataclass.name}
                             style={colorClasses.style}
                             className={cn(
-                              'group flex items-center justify-between rounded-md px-2 hover:bg-muted/50',
+                              'group hover:bg-muted/50 flex items-center justify-between rounded-md px-2',
                               mobile ? 'min-h-12 py-2' : 'py-1.5'
                             )}
                           >
@@ -1075,7 +1075,7 @@ export function SettingsPage() {
                                 <Button
                                   variant="ghost"
                                   size="iconXs"
-                                  className="h-6 w-6 text-muted-foreground"
+                                  className="text-muted-foreground h-6 w-6"
                                   onClick={() => removeDataclassCustomization(dataclass.name)}
                                 >
                                   <Trash2 className="h-3 w-3" />
@@ -1112,7 +1112,7 @@ export function SettingsPage() {
                     </div>
                   ) : null}
                   {dataclasses.length === 0 ? (
-                    <p className="mt-2 text-muted-foreground text-xs">
+                    <p className="text-muted-foreground mt-2 text-xs">
                       {t('settings.noDataclassesLoaded')}
                     </p>
                   ) : null}
@@ -1143,7 +1143,7 @@ export function SettingsPage() {
                       key={p.id}
                       htmlFor={`export-profile-${p.id}`}
                       className={cn(
-                        'flex cursor-pointer items-center gap-2 rounded-md px-2 hover:bg-muted/50',
+                        'hover:bg-muted/50 flex cursor-pointer items-center gap-2 rounded-md px-2',
                         mobile ? 'min-h-12 gap-3 px-3 py-3' : 'py-1.5'
                       )}
                     >
@@ -1201,7 +1201,7 @@ export function SettingsPage() {
                   {/* Preset Selector */}
                   <div className="mb-3 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="pl-1 font-medium text-sm">{t('settings.preset')}</span>
+                      <span className="pl-1 text-sm font-medium">{t('settings.preset')}</span>
                       <Select
                         value={activeShortcutPreset}
                         onValueChange={(value) => {
@@ -1227,7 +1227,7 @@ export function SettingsPage() {
                         </SelectContent>
                       </Select>
                     </div>
-                    <p className="pl-1 text-[10px] text-muted-foreground">
+                    <p className="text-muted-foreground pl-1 text-[10px]">
                       {activeShortcutPreset === 'custom'
                         ? t('settings.usingCustomShortcuts')
                         : t(
@@ -1238,8 +1238,8 @@ export function SettingsPage() {
                   </div>
 
                   {/* Master toggle */}
-                  <div className="mb-3 flex items-center justify-between rounded-md bg-muted/50 px-2 py-2">
-                    <span className="pl-1 font-medium text-sm">
+                  <div className="bg-muted/50 mb-3 flex items-center justify-between rounded-md px-2 py-2">
+                    <span className="pl-1 text-sm font-medium">
                       {t('settings.enableAllShortcuts')}
                     </span>
                     <div className="mr-3 flex min-w-17.5 justify-end">
@@ -1265,7 +1265,7 @@ export function SettingsPage() {
 
                   {visibleShortcutCategories.length > 1 ? (
                     <div className="mb-3">
-                      <p className="mb-1.5 pl-1 text-muted-foreground text-xs">
+                      <p className="text-muted-foreground mb-1.5 pl-1 text-xs">
                         {t('settings.jumpToSection')}
                       </p>
                       <nav
@@ -1314,10 +1314,10 @@ export function SettingsPage() {
                           key={category}
                           ref={(node) => setShortcutSectionRef(category, node)}
                           data-shortcut-category={category}
-                          className="rounded-md border border-border bg-card/30"
+                          className="border-border bg-card/30 rounded-md border"
                         >
                           {/* Category Header */}
-                          <div className="flex items-center gap-2 border-border/50 border-b px-3 py-2">
+                          <div className="border-border/50 flex items-center gap-2 border-b px-3 py-2">
                             <div
                               className={cn(
                                 'flex h-6 w-6 shrink-0 items-center justify-center rounded-sm',
@@ -1327,7 +1327,7 @@ export function SettingsPage() {
                               <Icon className={cn('h-3.5 w-3.5', config.iconColor)} />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <h3 className="font-medium text-sm">{t(`category.${category}`)}</h3>
+                              <h3 className="text-sm font-medium">{t(`category.${category}`)}</h3>
                               <p className="text-muted-foreground text-xs">
                                 {t(`categoryDesc.${category}`)}
                               </p>
@@ -1351,8 +1351,8 @@ export function SettingsPage() {
                                 <div
                                   key={shortcut.id}
                                   className={cn(
-                                    'flex items-center justify-between gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-muted/50',
-                                    isModalOpen && 'bg-primary/10 ring-1 ring-primary'
+                                    'hover:bg-muted/50 flex items-center justify-between gap-3 rounded-md px-2 py-1.5 transition-colors',
+                                    isModalOpen && 'bg-primary/10 ring-primary ring-1'
                                   )}
                                 >
                                   <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -1372,7 +1372,7 @@ export function SettingsPage() {
                                     >
                                       {t(`shortcut.${shortcut.id}`) || shortcut.label}
                                       {shortcut.chord && shortcut.chord.length === 2 && (
-                                        <span className="ml-1.5 text-muted-foreground/70 text-xs">
+                                        <span className="text-muted-foreground/70 ml-1.5 text-xs">
                                           {t('settings.twoStep')}
                                         </span>
                                       )}
@@ -1388,20 +1388,20 @@ export function SettingsPage() {
                                     }}
                                     className={cn(
                                       'h-auto min-h-6 shrink-0 px-2 py-1 text-end font-mono text-xs transition-all',
-                                      isModalOpen && 'animate-pulse ring-2 ring-primary ring-inset',
+                                      isModalOpen && 'ring-primary animate-pulse ring-2 ring-inset',
                                       !shortcut.enabled && 'opacity-70'
                                     )}
                                     title={t('settings.clickToChangeShortcut')}
                                   >
                                     {shortcut.chord && shortcut.chord.length === 2 ? (
                                       <span className="inline-flex items-center gap-1.5">
-                                        <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-[11px]">
+                                        <kbd className="border-border rounded border px-1.5 py-0.5 font-mono text-[11px]">
                                           {formatKeyCombo(shortcut.chord[0])}
                                         </kbd>
-                                        <span className="text-[10px] text-muted-foreground/80">
+                                        <span className="text-muted-foreground/80 text-[10px]">
                                           {t('settings.shortcutThen')}
                                         </span>
-                                        <kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-[11px]">
+                                        <kbd className="border-border rounded border px-1.5 py-0.5 font-mono text-[11px]">
                                           {formatKeyCombo(shortcut.chord[1])}
                                         </kbd>
                                       </span>
@@ -1417,12 +1417,12 @@ export function SettingsPage() {
                       )
                     })}
                     {filteredShortcuts.length === 0 ? (
-                      <div className="flex min-h-36 flex-col items-center justify-center rounded-lg border border-border border-dashed bg-muted/10 px-6 text-center">
-                        <Keyboard className="mb-2 h-6 w-6 text-muted-foreground/70" aria-hidden />
-                        <p className="font-medium text-sm">
+                      <div className="border-border bg-muted/10 flex min-h-36 flex-col items-center justify-center rounded-lg border border-dashed px-6 text-center">
+                        <Keyboard className="text-muted-foreground/70 mb-2 h-6 w-6" aria-hidden />
+                        <p className="text-sm font-medium">
                           {t('settings.shortcutFinderNoResults')}
                         </p>
-                        <p className="mt-1 max-w-sm text-muted-foreground text-xs">
+                        <p className="text-muted-foreground mt-1 max-w-sm text-xs">
                           {t('settings.shortcutFinderNoResultsHint')}
                         </p>
                         <Button
@@ -1439,7 +1439,7 @@ export function SettingsPage() {
                   </div>
 
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t pt-2">
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-muted-foreground text-[10px]">
                       {t('settings.clickShortcutToChange')}
                     </p>
                     <Button
@@ -1498,7 +1498,7 @@ export function SettingsPage() {
                               'relative h-auto flex-col gap-1 rounded-md border transition-all',
                               mobile ? 'min-h-16 gap-1.5 p-2.5' : 'p-1.5',
                               themeName === key
-                                ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                                ? 'border-primary bg-primary/5 ring-primary ring-1'
                                 : 'border-border'
                             )}
                           >
@@ -1527,7 +1527,7 @@ export function SettingsPage() {
                               {themeOption.name}
                             </span>
                             {themeName === key && (
-                              <Check className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full bg-primary p-0.5 text-primary-foreground" />
+                              <Check className="bg-primary text-primary-foreground absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full p-0.5" />
                             )}
                           </Button>
                         ))}
@@ -1539,10 +1539,10 @@ export function SettingsPage() {
                       <span className={cn('font-medium', mobile ? 'text-sm' : 'text-sm')}>
                         {t('settings.codeEditor')}
                       </span>
-                      <p className="mt-0.5 text-muted-foreground text-xs">
+                      <p className="text-muted-foreground mt-0.5 text-xs">
                         {t('settings.codeEditorPreviewHint')}
                       </p>
-                      <div className="mt-2 overflow-hidden rounded-md border border-border bg-background">
+                      <div className="border-border bg-background mt-2 overflow-hidden rounded-md border">
                         <CodeEditor
                           defaultValue={CODE_EDITOR_PREVIEW_JSON}
                           language="json"
@@ -1655,7 +1655,7 @@ export function SettingsPage() {
                     <SettingsField label={t('settings.editMode')}>
                       <div
                         className={cn(
-                          'flex items-center justify-between rounded-md border border-border px-3',
+                          'border-border flex items-center justify-between rounded-md border px-3',
                           mobile ? 'min-h-11' : 'h-6 px-2',
                           readonlyMode && 'border-amber-500/50 bg-amber-500/10'
                         )}
@@ -1702,7 +1702,7 @@ export function SettingsPage() {
                   <div className={cn('space-y-3', mobile && 'mt-3 space-y-4')}>
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0 space-y-0.5">
-                        <p className="font-medium text-sm">
+                        <p className="text-sm font-medium">
                           {t('settings.treatZeroRelationKeyAsNull')}
                         </p>
                         <p className="text-muted-foreground text-xs leading-relaxed">
@@ -1718,7 +1718,7 @@ export function SettingsPage() {
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0 space-y-0.5">
-                        <p className="font-medium text-sm">{t('settings.logNetwork')}</p>
+                        <p className="text-sm font-medium">{t('settings.logNetwork')}</p>
                         <p className="text-muted-foreground text-xs leading-relaxed">
                           {t('settings.logNetworkHelp')}
                         </p>
@@ -1732,7 +1732,7 @@ export function SettingsPage() {
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0 space-y-0.5">
-                        <p className="font-medium text-sm">{t('settings.logFilesystem')}</p>
+                        <p className="text-sm font-medium">{t('settings.logFilesystem')}</p>
                         <p className="text-muted-foreground text-xs leading-relaxed">
                           {t('settings.logFilesystemHelp')}
                         </p>
@@ -1746,7 +1746,7 @@ export function SettingsPage() {
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0 space-y-0.5">
-                        <p className="font-medium text-sm">{t('settings.logConsole')}</p>
+                        <p className="text-sm font-medium">{t('settings.logConsole')}</p>
                         <p className="text-muted-foreground text-xs leading-relaxed">
                           {t('settings.logConsoleHelp')}
                         </p>
@@ -1761,7 +1761,7 @@ export function SettingsPage() {
                     {isDesktop() ? (
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0 space-y-0.5">
-                          <p className="font-medium text-sm">{t('settings.confirmDisconnect')}</p>
+                          <p className="text-sm font-medium">{t('settings.confirmDisconnect')}</p>
                           <p className="text-muted-foreground text-xs leading-relaxed">
                             {t('settings.confirmDisconnectHelp')}
                           </p>

@@ -46,7 +46,7 @@ export function RelatedEntityForm({ entity }: { entity: Record<string, unknown> 
             key={key}
             className="grid grid-cols-[minmax(140px,auto)_1fr] items-start gap-3 text-sm"
           >
-            <span className="font-medium text-muted-foreground">{key}</span>
+            <span className="text-muted-foreground font-medium">{key}</span>
             <div className="min-w-0">
               <RelationCellValue value={value} />
             </div>

@@ -190,7 +190,7 @@ export function TagInput({
               maxHeight: placement.maxHeight,
             }}
             className={cn(
-              'z-50 overflow-y-auto overscroll-contain rounded-md border border-border/80 bg-popover p-1 text-popover-foreground shadow-md',
+              'border-border/80 bg-popover text-popover-foreground z-50 overflow-y-auto overscroll-contain rounded-md border p-1 shadow-md',
               dense && 'text-xs'
             )}
           >
@@ -229,7 +229,7 @@ export function TagInput({
                   >
                     {isCreate ? (
                       <>
-                        <Plus className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+                        <Plus className="text-primary h-3.5 w-3.5 shrink-0" aria-hidden />
                         <span>{t('tags.createTag', { tag: label })}</span>
                       </>
                     ) : (
@@ -237,7 +237,7 @@ export function TagInput({
                         <span
                           aria-hidden
                           className={cn(
-                            'font-medium text-xs',
+                            'text-xs font-medium',
                             isPreset
                               ? 'text-sky-600 dark:text-sky-300'
                               : 'text-amber-700 dark:text-amber-300'
@@ -254,10 +254,10 @@ export function TagInput({
                       type="button"
                       className={cn(
                         'group/forget mr-1.5 inline-flex h-5 min-w-14 shrink-0 items-center justify-center gap-0.5 rounded-sm px-1.5',
-                        'font-medium text-[9px] uppercase tracking-wide transition-colors duration-150',
+                        'text-[9px] font-medium tracking-wide uppercase transition-colors duration-150',
                         'bg-amber-500/15 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
                         'hover:bg-destructive/15 hover:text-destructive',
-                        'focus-visible:bg-destructive/15 focus-visible:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        'focus-visible:bg-destructive/15 focus-visible:text-destructive focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
                         'group-hover/option:bg-destructive/15 group-hover/option:text-destructive'
                       )}
                       aria-label={t('tags.forgetSuggestion', { tag: label })}
@@ -281,7 +281,7 @@ export function TagInput({
                     <span
                       className={cn(
                         'mr-1.5 inline-flex h-5 min-w-14 shrink-0 items-center justify-center rounded-sm px-1.5',
-                        'font-medium text-[9px] uppercase tracking-wide',
+                        'text-[9px] font-medium tracking-wide uppercase',
                         'bg-sky-500/15 text-sky-700 dark:text-sky-300'
                       )}
                     >
@@ -303,11 +303,11 @@ export function TagInput({
         <div
           ref={fieldRef}
           className={cn(
-            'flex w-full flex-wrap items-center gap-1.5 rounded-sm border border-input bg-background px-2 transition-shadow',
+            'border-input bg-background flex w-full flex-wrap items-center gap-1.5 rounded-sm border px-2 transition-shadow',
             dense ? 'min-h-7 gap-1 px-1.5 py-1' : 'min-h-9 py-1.5',
             dense
-              ? 'focus-within:ring-1 focus-within:ring-ring focus-within:ring-inset'
-              : 'focus-within:ring-2 focus-within:ring-ring focus-within:ring-inset',
+              ? 'focus-within:ring-ring focus-within:ring-1 focus-within:ring-inset'
+              : 'focus-within:ring-ring focus-within:ring-2 focus-within:ring-inset',
             disabled && 'cursor-not-allowed opacity-50'
           )}
           onMouseDown={(event) => {
@@ -319,7 +319,7 @@ export function TagInput({
         >
           {value.length === 0 && !draft ? (
             <Tags
-              className={cn('shrink-0 text-muted-foreground/70', dense ? 'h-3 w-3' : 'h-3.5 w-3.5')}
+              className={cn('text-muted-foreground/70 shrink-0', dense ? 'h-3 w-3' : 'h-3.5 w-3.5')}
               aria-hidden
             />
           ) : null}
@@ -339,7 +339,7 @@ export function TagInput({
             disabled={disabled || atLimit}
             placeholder={value.length === 0 ? placeholder : undefined}
             className={cn(
-              'flex-1 bg-transparent outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed',
+              'placeholder:text-muted-foreground flex-1 bg-transparent outline-none disabled:cursor-not-allowed',
               dense ? 'min-w-20 text-xs' : 'min-w-28 text-sm'
             )}
             role="combobox"
@@ -368,8 +368,8 @@ export function TagInput({
 
       {dense ? null : (
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[11px] text-muted-foreground">{t('tags.hint')}</p>
-          <span className="font-mono text-[10px] text-muted-foreground/80 tabular-nums">
+          <p className="text-muted-foreground text-[11px]">{t('tags.hint')}</p>
+          <span className="text-muted-foreground/80 font-mono text-[10px] tabular-nums">
             {value.length}/{max}
           </span>
         </div>

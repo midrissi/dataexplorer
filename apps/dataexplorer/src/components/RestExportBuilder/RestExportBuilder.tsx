@@ -240,11 +240,11 @@ export function RestExportBuilder() {
   const footerBtn = mobile ? 'h-9 px-3' : 'h-7 px-2.5 text-xs'
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background">
+    <div className="bg-background flex h-full min-h-0 flex-col">
       <div
         className={cn('flex shrink-0 items-center gap-2 border-b px-3', mobile ? 'h-12' : 'h-9')}
       >
-        <h1 className="min-w-0 truncate font-medium text-sm">{t('restExportBuilder.title')}</h1>
+        <h1 className="min-w-0 truncate text-sm font-medium">{t('restExportBuilder.title')}</h1>
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
           <Button
             type="button"
@@ -265,7 +265,7 @@ export function RestExportBuilder() {
       <div className="min-h-0 flex-1 overflow-auto p-3">
         {error ? (
           <div className="space-y-1">
-            <p className="font-medium text-sm">{t('restExportBuilder.catalogError')}</p>
+            <p className="text-sm font-medium">{t('restExportBuilder.catalogError')}</p>
             <p className="text-muted-foreground text-xs">{error}</p>
           </div>
         ) : loading && !catalog ? (

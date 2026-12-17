@@ -47,7 +47,7 @@ export function MobileTabOverviewCardMenu({
             type="button"
             variant="secondary"
             size="icon"
-            className="h-8 w-8 rounded-full border border-border/70 bg-background shadow-sm"
+            className="border-border/70 bg-background h-8 w-8 rounded-full border shadow-sm"
             aria-label={t('tabs.tabMenuAria')}
             onClick={(event) => {
               event.preventDefault()
@@ -94,7 +94,7 @@ export function MobileTabOverviewCardMenu({
           type="button"
           variant="secondary"
           size="icon"
-          className="h-8 w-8 rounded-full border border-border/70 bg-background shadow-sm"
+          className="border-border/70 bg-background h-8 w-8 rounded-full border shadow-sm"
           aria-label={t('tabs.closeTab')}
           onClick={(event) => {
             event.preventDefault()

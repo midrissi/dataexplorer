@@ -61,7 +61,7 @@ export function MetadataJsonView({ metadata, onChange }: MetadataJsonViewProps) 
         </Button>
       </div>
       {parseError ? (
-        <p className={cn('px-1 text-destructive text-xs')} role="alert">
+        <p className={cn('text-destructive px-1 text-xs')} role="alert">
           {parseError}
         </p>
       ) : null}

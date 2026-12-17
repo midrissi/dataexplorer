@@ -107,7 +107,7 @@ function SortableListItem<T>({ item, getItemId, renderItem }: SortableListItemPr
       ref={setNodeRef}
       style={style}
       className={cn(
-        'flex items-start gap-1 rounded-sm bg-muted/20 p-1 transition-shadow',
+        'bg-muted/20 flex items-start gap-1 rounded-sm p-1 transition-shadow',
         isDragging && 'z-10 opacity-60 shadow-sm'
       )}
     >

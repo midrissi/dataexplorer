@@ -68,10 +68,10 @@ export function FlowInspectorPortList({
   return (
     <div className="space-y-1">
       <div className={cn('flex items-center gap-1.5', mobile ? 'min-h-9' : 'h-6')}>
-        <span className="min-w-0 flex-1 font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+        <span className="text-muted-foreground min-w-0 flex-1 text-[10px] font-medium tracking-wide uppercase">
           {label}
         </span>
-        <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+        <span className="text-muted-foreground font-mono text-[10px] tabular-nums">
           {ports.length}
         </span>
         {editable ? (
@@ -80,7 +80,7 @@ export function FlowInspectorPortList({
             variant="ghost"
             size="sm"
             className={cn(
-              'gap-0.5 text-muted-foreground',
+              'text-muted-foreground gap-0.5',
               mobile ? 'min-h-8 px-2 text-xs' : 'h-5 px-1 text-[10px]'
             )}
             onClick={addPort}
@@ -91,12 +91,12 @@ export function FlowInspectorPortList({
         ) : null}
       </div>
       {ports.length === 0 ? (
-        <p className="py-1 text-[10px] text-muted-foreground">{t('flows.noPorts')}</p>
+        <p className="text-muted-foreground py-1 text-[10px]">{t('flows.noPorts')}</p>
       ) : (
         <ul className="space-y-1">
           {ports.map((port, index) => (
             <li key={port.name} className={cn('flex items-center gap-1', mobile && 'min-h-11')}>
-              <span className="w-3.5 shrink-0 text-center font-mono text-[10px] text-muted-foreground/70 tabular-nums">
+              <span className="text-muted-foreground/70 w-3.5 shrink-0 text-center font-mono text-[10px] tabular-nums">
                 {index}
               </span>
               {editable ? (
@@ -118,7 +118,7 @@ export function FlowInspectorPortList({
                     variant="ghost"
                     size="icon"
                     className={cn(
-                      'shrink-0 text-muted-foreground',
+                      'text-muted-foreground shrink-0',
                       'hover:bg-destructive/10 hover:text-destructive',
                       mobile ? 'h-9 w-9' : 'h-6 w-6'
                     )}
@@ -129,7 +129,7 @@ export function FlowInspectorPortList({
                   </Button>
                 </>
               ) : (
-                <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-foreground">
+                <span className="text-foreground min-w-0 flex-1 truncate font-mono text-[11px]">
                   {port.name}
                 </span>
               )}

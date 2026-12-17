@@ -78,7 +78,7 @@ export const TerminalOutputRow = forwardRef<HTMLLIElement, TerminalOutputRowProp
         className={cn(
           'group flex min-h-6 items-start gap-1.5 px-1.5 py-0.5',
           isFirstOfRun &&
-            'mt-1.5 border-border/40 border-t border-dashed first:mt-0 first:border-t-0',
+            'border-border/40 mt-1.5 border-t border-dashed first:mt-0 first:border-t-0',
           cell.kind === 'error' && 'bg-destructive/5',
           cell.kind === 'result' && 'hover:bg-muted/25',
           cell.kind === 'input' && 'bg-muted/15',
@@ -87,7 +87,7 @@ export const TerminalOutputRow = forwardRef<HTMLLIElement, TerminalOutputRowProp
       >
         <time
           dateTime={new Date(cell.timestamp).toISOString()}
-          className="flex h-4 shrink-0 items-center font-mono text-[10px] text-muted-foreground/55 tabular-nums leading-none transition-colors group-hover:text-muted-foreground"
+          className="text-muted-foreground/55 group-hover:text-muted-foreground flex h-4 shrink-0 items-center font-mono text-[10px] leading-none tabular-nums transition-colors"
         >
           {formatTimestamp(cell.timestamp)}
         </time>
@@ -96,13 +96,13 @@ export const TerminalOutputRow = forwardRef<HTMLLIElement, TerminalOutputRowProp
         </span>
         {cell.kind === 'input' ? (
           <div className="min-w-0 flex-1">
-            <pre className="wrap-break-word whitespace-pre-wrap font-mono text-[11px] text-foreground/90 leading-4">
+            <pre className="text-foreground/90 font-mono text-[11px] leading-4 wrap-break-word whitespace-pre-wrap">
               {cell.source}
             </pre>
           </div>
         ) : cell.kind === 'error' ? (
           <div
-            className="min-w-0 flex-1 font-mono text-[11px] text-destructive leading-4"
+            className="text-destructive min-w-0 flex-1 font-mono text-[11px] leading-4"
             role="alert"
           >
             {cell.errorMessage}
@@ -110,11 +110,11 @@ export const TerminalOutputRow = forwardRef<HTMLLIElement, TerminalOutputRowProp
         ) : cell.kind === 'system' && cell.markdown ? (
           <TerminalMarkdownCell markdown={cell.markdown} />
         ) : cell.kind === 'system' && cell.systemMessage != null ? (
-          <pre className="wrap-break-word min-w-0 flex-1 whitespace-pre-wrap font-mono text-[11px] text-foreground/85 leading-4">
+          <pre className="text-foreground/85 min-w-0 flex-1 font-mono text-[11px] leading-4 wrap-break-word whitespace-pre-wrap">
             {cell.systemMessage}
           </pre>
         ) : cell.formatted ? (
-          <div className="flex min-h-4 min-w-0 flex-1 select-text items-start">
+          <div className="flex min-h-4 min-w-0 flex-1 items-start select-text">
             <TerminalResultCell formatted={cell.formatted} />
           </div>
         ) : null}

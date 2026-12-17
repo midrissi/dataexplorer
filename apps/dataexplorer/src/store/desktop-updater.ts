@@ -2,14 +2,7 @@ import { create } from 'zustand'
 
 /** Lifecycle of the desktop updater, owned by the headless controller. */
 export type DesktopUpdaterPhase =
-  | 'idle'
-  | 'checking'
-  | 'up-to-date'
-  | 'available'
-  | 'skipped'
-  | 'downloading'
-  | 'ready'
-  | 'error'
+  'idle' | 'checking' | 'up-to-date' | 'available' | 'skipped' | 'downloading' | 'ready' | 'error'
 
 export type DesktopUpdaterProgress = {
   downloaded: number

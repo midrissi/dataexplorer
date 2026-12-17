@@ -1,4 +1,5 @@
 ---
+
 title: Use SWR for Automatic Deduplication
 impact: MEDIUM-HIGH
 impactDescription: automatic deduplication
@@ -16,7 +17,7 @@ function UserList() {
   const [users, setUsers] = useState([])
   useEffect(() => {
     fetch('/api/users')
-      .then(r => r.json())
+      .then((r) => r.json())
       .then(setUsers)
   }, [])
 }

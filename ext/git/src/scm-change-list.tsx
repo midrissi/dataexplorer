@@ -349,7 +349,7 @@ function ShowMoreButton({ count, onClick }: { count: number; onClick: () => void
         type="button"
         variant="ghost"
         size="sm"
-        className="h-6 text-[10px] text-muted-foreground"
+        className="text-muted-foreground h-6 text-[10px]"
         onClick={onClick}
       >
         {t('ui.showMoreFiles', { count: String(count) })}

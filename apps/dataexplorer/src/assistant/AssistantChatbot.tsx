@@ -225,7 +225,7 @@ export function AssistantChatbot({ open, onOpenChange, onLoadingChange }: Assist
         open && isFullscreen
           ? 'assistant-chatbot--fullscreen'
           : open
-            ? 'fade-in slide-in-from-bottom-3 right-3 bottom-10 animate-in duration-300'
+            ? 'fade-in slide-in-from-bottom-3 animate-in right-3 bottom-10 duration-300'
             : 'right-3 bottom-10',
         isResizing && 'assistant-chatbot--resizing'
       )}

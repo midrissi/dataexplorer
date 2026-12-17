@@ -92,7 +92,7 @@ export function TemplatedValueDisplay({
             multiline
               ? // Stay in normal inline flow so newlines / spaces hug chips.
                 'whitespace-pre-wrap'
-              : 'inline-flex items-center whitespace-pre leading-none'
+              : 'inline-flex items-center leading-none whitespace-pre'
           }
         >
           {segment.text}
@@ -119,15 +119,15 @@ export function TemplatedValueDisplay({
   })
 
   const surfaceClassName = cn(
-    'w-full min-w-0 cursor-text rounded-sm border border-input bg-background px-2.5 font-mono text-foreground text-sm',
+    'border-input bg-background text-foreground w-full min-w-0 cursor-text rounded-sm border px-2.5 font-mono text-sm',
     multiline
       ? // Inline flow (not flex-wrap): "Hello {{var}}!" stays one visual line.
-        'block overflow-auto whitespace-pre-wrap break-words py-2 leading-relaxed'
+        'block overflow-auto py-2 leading-relaxed break-words whitespace-pre-wrap'
       : 'flex flex-nowrap items-center overflow-x-auto overflow-y-hidden py-0 leading-none',
     // Overlay must fill the real control without growing past it (e.g. h-6 arg rows).
     overlay ? 'h-full max-h-full min-h-0' : 'min-h-7',
     !overlay &&
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+      'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset',
     className
   )
 

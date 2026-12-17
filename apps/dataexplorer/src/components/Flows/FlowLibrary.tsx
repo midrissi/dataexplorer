@@ -153,14 +153,14 @@ export function FlowLibrary() {
           }}
         />
       ) : null}
-      <div className="flex items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1.5">
-        <div className="relative min-w-0 max-w-56 flex-1">
+      <div className="border-border/60 bg-muted/25 flex items-center gap-2 border-b px-2 py-1.5">
+        <div className="relative max-w-56 min-w-0 flex-1">
           <Search
-            className="pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground/70"
+            className="text-muted-foreground/70 pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2"
             aria-hidden
           />
           <Input
-            className="h-7 border-border/60 bg-background/80 pl-8 text-xs shadow-none"
+            className="border-border/60 bg-background/80 h-7 pl-8 text-xs shadow-none"
             placeholder={t('flows.searchPlaceholder')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -168,7 +168,7 @@ export function FlowLibrary() {
           />
         </div>
         {flows.length > 0 ? (
-          <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+          <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
             {flows.length}
           </span>
         ) : null}
@@ -179,7 +179,7 @@ export function FlowLibrary() {
                 type="button"
                 size="sm"
                 variant="ghost"
-                className="h-7 w-7 px-0 text-muted-foreground"
+                className="text-muted-foreground h-7 w-7 px-0"
                 onClick={() => setOpenTrusted(true)}
                 aria-label={t('flows.openFromTrustedFolder')}
                 title={t('flows.openFromTrustedFolder')}
@@ -190,7 +190,7 @@ export function FlowLibrary() {
                 type="button"
                 size="sm"
                 variant="ghost"
-                className="h-7 w-7 px-0 text-muted-foreground"
+                className="text-muted-foreground h-7 w-7 px-0"
                 disabled={!selectedFlowId}
                 onClick={() => setSaveFlowId(selectedFlowId)}
                 aria-label={t('flows.saveToTrustedFolder')}
@@ -204,7 +204,7 @@ export function FlowLibrary() {
             type="button"
             size="sm"
             variant="ghost"
-            className="h-7 w-7 px-0 text-muted-foreground"
+            className="text-muted-foreground h-7 w-7 px-0"
             onClick={() => fileRef.current?.click()}
             aria-label={t('flows.import')}
             title={t('flows.import')}
@@ -219,7 +219,7 @@ export function FlowLibrary() {
             type="button"
             size="sm"
             variant="ghost"
-            className="h-7 px-2 text-[11px] text-muted-foreground"
+            className="text-muted-foreground h-7 px-2 text-[11px]"
             disabled={flows.length === 0}
             onClick={() => void confirmClear()}
           >
@@ -229,14 +229,14 @@ export function FlowLibrary() {
       </div>
       {importError ? (
         <p
-          className="border-border/60 border-b px-2 py-1 text-[11px] text-destructive"
+          className="border-border/60 text-destructive border-b px-2 py-1 text-[11px]"
           role="alert"
         >
           {importError}
         </p>
       ) : null}
 
-      <ScrollArea className="min-h-0 flex-1 bg-background/40">
+      <ScrollArea className="bg-background/40 min-h-0 flex-1">
         {flows.length === 0 ? (
           <div className="flex flex-col gap-2 p-2">
             <EmptyPanel
@@ -265,7 +265,7 @@ export function FlowLibrary() {
             />
           </div>
         ) : filtered.length === 0 ? (
-          <p className="px-3 py-4 text-center text-muted-foreground text-xs">
+          <p className="text-muted-foreground px-3 py-4 text-center text-xs">
             {t('flows.noSearchMatches')}
           </p>
         ) : (

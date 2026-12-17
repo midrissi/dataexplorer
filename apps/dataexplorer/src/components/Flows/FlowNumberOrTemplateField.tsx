@@ -72,7 +72,7 @@ export function FlowNumberOrTemplateField({
   return (
     <div className="block space-y-0.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+        <span className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
           {label}
         </span>
         <SegmentedControl
@@ -114,7 +114,7 @@ export function FlowNumberOrTemplateField({
           }}
         />
       )}
-      {hint ? <p className="text-[10px] text-muted-foreground/80 leading-snug">{hint}</p> : null}
+      {hint ? <p className="text-muted-foreground/80 text-[10px] leading-snug">{hint}</p> : null}
     </div>
   )
 }

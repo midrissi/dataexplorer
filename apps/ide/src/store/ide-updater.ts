@@ -1,14 +1,7 @@
 import { create } from 'zustand'
 
 export type IdeUpdaterPhase =
-  | 'idle'
-  | 'checking'
-  | 'up-to-date'
-  | 'available'
-  | 'skipped'
-  | 'downloading'
-  | 'ready'
-  | 'error'
+  'idle' | 'checking' | 'up-to-date' | 'available' | 'skipped' | 'downloading' | 'ready' | 'error'
 
 export type IdeUpdaterProgress = {
   downloaded: number

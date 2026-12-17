@@ -15,14 +15,14 @@ export function MarkdownFrontmatterFields({ rows }: Props) {
         row.section ? (
           <div
             key={row.key}
-            className="col-span-2 mt-1 font-mono text-[9px] text-muted-foreground uppercase leading-none tracking-wider first:mt-0"
+            className="text-muted-foreground col-span-2 mt-1 font-mono text-[9px] leading-none tracking-wider uppercase first:mt-0"
           >
             {row.label}
           </div>
         ) : (
           <div key={row.key} className="contents">
             <dt
-              className="m-0 truncate font-mono text-[10px] text-muted-foreground leading-snug"
+              className="text-muted-foreground m-0 truncate font-mono text-[10px] leading-snug"
               style={row.depth > 0 ? { paddingLeft: `${row.depth * 0.5}rem` } : undefined}
               title={row.key}
             >

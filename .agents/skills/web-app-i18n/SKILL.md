@@ -1,4 +1,5 @@
 ---
+
 name: web-app-i18n
 description: Add and keep en/fr/nl/de/es/it user-facing labels consistent (carya_min LOV languages). Use when adding UI copy, pages, or error messages.
 ---

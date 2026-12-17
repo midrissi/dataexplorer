@@ -17,8 +17,8 @@ export function EntityOrbitLoading() {
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,color-mix(in_oklch,var(--primary)_10%,transparent),transparent_60%)]"
       />
       <div className="relative h-[min(420px,80%)] w-[min(420px,80%)]">
-        <div className="absolute inset-[18%] animate-pulse rounded-full border border-primary/25 border-dashed" />
-        <div className="absolute inset-[8%] rounded-full border border-border/50 border-dashed" />
+        <div className="border-primary/25 absolute inset-[18%] animate-pulse rounded-full border border-dashed" />
+        <div className="border-border/50 absolute inset-[8%] rounded-full border border-dashed" />
         <Skeleton className="absolute top-1/2 left-1/2 h-14 w-28 -translate-x-1/2 -translate-y-1/2 rounded-2xl" />
         <Skeleton className="absolute top-[12%] left-1/2 h-7 w-24 -translate-x-1/2 rounded-full" />
         <Skeleton className="absolute top-1/2 right-[4%] h-7 w-20 -translate-y-1/2 rounded-full" />

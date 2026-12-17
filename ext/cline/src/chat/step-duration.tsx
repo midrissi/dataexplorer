@@ -14,7 +14,7 @@ export function StepDuration({
     <span
       className={
         className ??
-        'shrink-0 rounded bg-muted/60 px-1 py-px font-mono text-[9px] text-muted-foreground tabular-nums'
+        'bg-muted/60 text-muted-foreground shrink-0 rounded px-1 py-px font-mono text-[9px] tabular-nums'
       }
       title={label}
     >

@@ -204,15 +204,15 @@ export function AttributeTagsInput({
         className={cn(
           'flex min-h-6 flex-wrap items-center gap-1.5 rounded-md border bg-transparent px-2 py-1.5',
           'transition-[color,box-shadow,border-color]',
-          'focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/40'
+          'focus-within:border-ring focus-within:ring-ring/40 focus-within:ring-2'
         )}
       >
         {tags.map((tag) => (
           <span
             key={tag}
             className={cn(
-              'group inline-flex max-w-full items-center gap-1 rounded-md border border-border/70',
-              'bg-muted/50 px-1.5 py-0.5 font-mono text-[11px] text-foreground'
+              'group border-border/70 inline-flex max-w-full items-center gap-1 rounded-md border',
+              'bg-muted/50 text-foreground px-1.5 py-0.5 font-mono text-[11px]'
             )}
           >
             <span className="min-w-0 truncate" title={tag}>
@@ -221,9 +221,9 @@ export function AttributeTagsInput({
             <button
               type="button"
               className={cn(
-                'rounded p-0.5 text-muted-foreground/70 transition-colors',
+                'text-muted-foreground/70 rounded p-0.5 transition-colors',
                 'hover:bg-background/80 hover:text-destructive',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none'
               )}
               aria-label={t('query.removeAttribute', { name: tag })}
               onClick={() => {
@@ -277,7 +277,7 @@ export function AttributeTagsInput({
           aria-label={ariaLabel}
           className={cn(
             'min-w-28 flex-1 bg-transparent py-0.5 font-mono text-xs outline-none',
-            'placeholder:font-sans placeholder:text-muted-foreground'
+            'placeholder:text-muted-foreground placeholder:font-sans'
           )}
         />
       </div>
@@ -295,7 +295,7 @@ export function AttributeTagsInput({
                 width: Math.max(placement.width, 220),
                 maxHeight: placement.maxHeight,
               }}
-              className="z-50 overflow-y-auto overscroll-contain rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+              className="bg-popover text-popover-foreground z-50 overflow-y-auto overscroll-contain rounded-md border p-1 shadow-md"
             >
               {suggestions.map((item, index) => (
                 <button
@@ -317,7 +317,7 @@ export function AttributeTagsInput({
                 >
                   <span className="truncate font-mono text-xs">{item.label}</span>
                   {item.detail ? (
-                    <span className="truncate text-[10px] text-muted-foreground">
+                    <span className="text-muted-foreground truncate text-[10px]">
                       {item.detail}
                     </span>
                   ) : null}

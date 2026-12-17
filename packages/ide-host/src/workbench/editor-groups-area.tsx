@@ -75,7 +75,7 @@ function GroupDropOverlay({ zone }: { zone: EditorDropZone | null }) {
     >
       <div
         className={cn(
-          'absolute bg-primary/30 shadow-[inset_0_0_0_2px_var(--primary)] transition-all duration-75',
+          'bg-primary/30 absolute shadow-[inset_0_0_0_2px_var(--primary)] transition-all duration-75',
           zone === 'center' && 'inset-0',
           zone === 'left' && 'top-0 bottom-0 left-0 w-1/2',
           zone === 'right' && 'top-0 right-0 bottom-0 w-1/2',
@@ -182,7 +182,7 @@ function EditorGroupPane({
       data-editor-group-id={groupId}
       className={cn(
         'relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden',
-        dropZone ? 'ring-2 ring-primary/50 ring-inset' : null
+        dropZone ? 'ring-primary/50 ring-2 ring-inset' : null
       )}
       onMouseDown={() => setActiveGroup(groupId)}
       onDragEnter={(event) => {

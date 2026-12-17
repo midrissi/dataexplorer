@@ -77,7 +77,7 @@ export function SearchableMethodSelect({
     if (nextOpen) {
       setSearch('')
       const selectedIndex = methods.findIndex((method) => method.methodName === value)
-      setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0)
+      setActiveIndex(Math.max(selectedIndex, 0))
     }
   }
 
@@ -122,11 +122,11 @@ export function SearchableMethodSelect({
                 }
                 className={cn(
                   'inline-flex h-5 max-w-52 items-center gap-1 align-middle',
-                  'font-mono text-[length:inherit] leading-none',
+                  'font-mono leading-none text-[length:inherit]',
                   'rounded-sm transition-colors duration-150',
-                  'hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
+                  'hover:bg-muted/50 focus-visible:ring-ring/40 focus-visible:ring-2 focus-visible:outline-none',
                   isMissing
-                    ? 'bg-destructive/10 text-destructive underline decoration-destructive/60 decoration-wavy underline-offset-2'
+                    ? 'bg-destructive/10 text-destructive decoration-destructive/60 underline decoration-wavy underline-offset-2'
                     : 'text-amber-600 dark:text-amber-400'
                 )}
               >
@@ -145,7 +145,7 @@ export function SearchableMethodSelect({
           >
             <div className="relative">
               <Search
-                className="pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+                className="text-muted-foreground pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2"
                 aria-hidden="true"
               />
               <Input
@@ -172,7 +172,7 @@ export function SearchableMethodSelect({
               id={listboxId}
               role="listbox"
               aria-label={t('methodExecutor.methods')}
-              className="mt-1.5 max-h-52 overflow-hidden overflow-y-auto overscroll-contain rounded-md border bg-background"
+              className="bg-background mt-1.5 max-h-52 overflow-hidden overflow-y-auto overscroll-contain rounded-md border"
             >
               {filteredMethods.length === 0 ? (
                 <EmptyPanel
@@ -203,8 +203,8 @@ export function SearchableMethodSelect({
                         })
                       }
                       className={cn(
-                        'flex h-7 w-full min-w-0 items-center gap-1.5 border-border/60 border-b px-1.5 text-left text-xs last:border-b-0',
-                        'hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+                        'border-border/60 flex h-7 w-full min-w-0 items-center gap-1.5 border-b px-1.5 text-left text-xs last:border-b-0',
+                        'hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset',
                         index === activeIndex && 'bg-muted/70'
                       )}
                     >
@@ -217,7 +217,7 @@ export function SearchableMethodSelect({
                       </span>
                       {signature ? (
                         <span
-                          className="max-w-[50%] shrink-0 truncate font-mono text-[10px] text-muted-foreground/75"
+                          className="text-muted-foreground/75 max-w-[50%] shrink-0 truncate font-mono text-[10px]"
                           title={method.paramsText}
                         >
                           {signature}
@@ -235,7 +235,7 @@ export function SearchableMethodSelect({
           </PopoverContent>
         </Popover>
         <TooltipContent side="top" className="w-fit max-w-64 px-2.5 py-1.5">
-          <div className="flex items-start gap-1.5 text-destructive">
+          <div className="text-destructive flex items-start gap-1.5">
             <CircleAlert className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="text-xs leading-snug">
               {t('methodExecutor.methodNotFound', { name: value })}

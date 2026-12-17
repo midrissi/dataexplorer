@@ -1,4 +1,5 @@
 ---
+
 title: useEffectEvent for Stable Callback Refs
 impact: LOW
 impactDescription: prevents effect re-runs
@@ -25,7 +26,7 @@ function SearchInput({ onSearch }: { onSearch: (q: string) => void }) {
 **Correct (using React's useEffectEvent):**
 
 ```tsx
-import { useEffectEvent } from 'react';
+import { useEffectEvent } from 'react'
 
 function SearchInput({ onSearch }: { onSearch: (q: string) => void }) {
   const [query, setQuery] = useState('')

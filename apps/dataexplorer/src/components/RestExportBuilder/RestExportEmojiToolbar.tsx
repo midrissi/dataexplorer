@@ -19,7 +19,7 @@ export function RestExportEmojiToolbar({
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <div className="flex items-center gap-2">
-        <span className="font-medium text-[11px] text-muted-foreground uppercase tracking-wide">
+        <span className="text-muted-foreground text-[11px] font-medium tracking-wide uppercase">
           {t('restExportBuilder.emojiLabel')}
         </span>
         <SegmentedControl
@@ -47,7 +47,7 @@ export function RestExportEmojiToolbar({
         </span>
       </label>
       <div className="flex items-center gap-2">
-        <span className="font-medium text-[11px] text-muted-foreground uppercase tracking-wide">
+        <span className="text-muted-foreground text-[11px] font-medium tracking-wide uppercase">
           {t('restExportBuilder.docsLabel')}
         </span>
         <SegmentedControl

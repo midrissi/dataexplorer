@@ -146,7 +146,7 @@ export function CommandPalette({
       setSwitchTabsMode(true)
       const { tabs: currentTabs, activeTabId: currentActive } = useTabsStore.getState()
       const currentTabIndex = currentTabs.findIndex((t) => t.id === currentActive)
-      setSwitchTabsSelectedIndex(currentTabIndex >= 0 ? currentTabIndex : 0)
+      setSwitchTabsSelectedIndex(Math.max(currentTabIndex, 0))
       setTimeout(() => switchTabsInputRef.current?.focus(), 0)
     } else if (startInDataclassDataMode) {
       setDataclassDataMode(true)
@@ -224,7 +224,7 @@ export function CommandPalette({
       setSearch('')
       const { tabs: currentTabs, activeTabId: currentActive } = useTabsStore.getState()
       const currentTabIndex = currentTabs.findIndex((t) => t.id === currentActive)
-      setSwitchTabsSelectedIndex(currentTabIndex >= 0 ? currentTabIndex : 0)
+      setSwitchTabsSelectedIndex(Math.max(currentTabIndex, 0))
       setSwitchTabsSearch('')
       setTimeout(() => switchTabsInputRef.current?.focus(), 0)
     }
@@ -329,7 +329,7 @@ export function CommandPalette({
           if (switchTabsSearch.trim()) {
             setSwitchTabsSearch('')
             const currentTabIndex = tabs.findIndex((t) => t.id === activeTabId)
-            setSwitchTabsSelectedIndex(currentTabIndex >= 0 ? currentTabIndex : 0)
+            setSwitchTabsSelectedIndex(Math.max(currentTabIndex, 0))
           } else {
             setSwitchTabsMode(false)
             setSwitchTabsSelectedIndex(0)
@@ -543,7 +543,7 @@ export function CommandPalette({
     <div
       className={cn(
         mobile
-          ? 'flex items-center gap-1 border-border/60 border-b px-2 pt-1 pb-1'
+          ? 'border-border/60 flex items-center gap-1 border-b px-2 pt-1 pb-1'
           : 'w-full min-w-0'
       )}
     >
@@ -593,7 +593,7 @@ export function CommandPalette({
 
       {/* Keyboard hints are irrelevant on touch; de-emphasize by hiding entirely. */}
       {!mobile ? (
-        <div className="flex shrink-0 items-center justify-between border-border/60 border-t px-2 py-1.5 text-muted-foreground text-xs">
+        <div className="border-border/60 text-muted-foreground flex shrink-0 items-center justify-between border-t px-2 py-1.5 text-xs">
           {goToMode ? (
             <GoToModeFooter variant={goToVariant} t={t} />
           ) : switchTabsMode ? (
@@ -629,7 +629,7 @@ export function CommandPalette({
     return createPortal(
       <>
         <div
-          className="data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/80 data-[state=closed]:animate-out data-[state=open]:animate-in"
+          className="data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=open]:animate-in fixed inset-0 z-50 bg-black/80"
           aria-hidden
           onClick={() => onOpenChange(false)}
         />
@@ -637,7 +637,7 @@ export function CommandPalette({
           role="dialog"
           aria-labelledby="command-palette-title"
           aria-modal="true"
-          className="command-palette fixed z-50 flex max-h-[70vh] min-w-[var(--anchor-width)] max-w-xl flex-col overflow-hidden rounded-md border bg-background shadow-sm"
+          className="command-palette bg-background fixed z-50 flex max-h-[70vh] max-w-xl min-w-[var(--anchor-width)] flex-col overflow-hidden rounded-md border shadow-sm"
           style={{
             top,
             left,
@@ -647,7 +647,7 @@ export function CommandPalette({
         >
           {/* Search row overlays global search bar with same dimensions (replacement feel) */}
           <div
-            className="flex w-full shrink-0 items-center rounded-t-md bg-background px-2 ring-1 ring-ring ring-offset-1 ring-offset-background"
+            className="bg-background ring-ring ring-offset-background flex w-full shrink-0 items-center rounded-t-md px-2 ring-1 ring-offset-1"
             style={{ height, minHeight: height }}
           >
             {renderPaletteHeader(headerClassNameWhenAnchored)}

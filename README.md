@@ -22,33 +22,33 @@ BACKEND_URL=http://localhost:7080 bun --filter @4d/dataexplorer dev
 
 Open **http://localhost:3002/dataexplorer/**.
 
-| Service | Default URL |
-| --- | --- |
-| Data Explorer (Vite) | http://localhost:3002/dataexplorer/ |
-| Mock REST server | http://localhost:7080 |
-| Docs (VitePress) | http://localhost:5173/4d-dataexplorer/ |
+| Service              | Default URL                            |
+| -------------------- | -------------------------------------- |
+| Data Explorer (Vite) | http://localhost:3002/dataexplorer/    |
+| Mock REST server     | http://localhost:7080                  |
+| Docs (VitePress)     | http://localhost:5173/4d-dataexplorer/ |
 
 Point `BACKEND_URL` at a real 4D REST host instead of the mock when needed.
 
 ## Repository layout
 
-| Path | Package | Role |
-| --- | --- | --- |
-| `apps/dataexplorer` | `@4d/dataexplorer` | Web UI (Vite + React) |
-| `apps/desktop` | `@4d/desktop` | Tauri desktop shell |
-| `apps/mobile` | `@4d/mobile` | Tauri mobile shell (iOS/Android beta) |
-| `apps/docs` | `@4d/docs` | User docs (VitePress) |
-| `apps/ide` | `@4d/ide` | 4D Code desktop app (Tauri) |
-| `packages/rest` | `@4d/rest` | REST client |
-| `packages/rest-server` | `@4d/rest-server` | Mock REST API for local/e2e |
-| `packages/ui` | `@4d/ui` | Shared UI kit |
-| `packages/json-schema-builder` | `@4d/json-schema-builder` | JSON Schema builder |
-| `packages/orda-language-service` | `@4d/orda-language-service` | ORDA language helpers |
-| `packages/ide-extension-api` | `@4d/ide-extension-api` | 4D Code extension host API |
-| `packages/ide-host` | `@4d/ide-host` | 4D Code workbench shell |
-| `packages/ide-project` | `@4d/ide-project` | 4D project file model |
-| `packages/ide-protocol` | `@4d/ide-protocol` | LSP/DAP + tool4d lifecycle |
-| `packages/e2e` | `@4d/e2e` | Playwright tests |
+| Path                             | Package                     | Role                                  |
+| -------------------------------- | --------------------------- | ------------------------------------- |
+| `apps/dataexplorer`              | `@4d/dataexplorer`          | Web UI (Vite + React)                 |
+| `apps/desktop`                   | `@4d/desktop`               | Tauri desktop shell                   |
+| `apps/mobile`                    | `@4d/mobile`                | Tauri mobile shell (iOS/Android beta) |
+| `apps/docs`                      | `@4d/docs`                  | User docs (VitePress)                 |
+| `apps/ide`                       | `@4d/ide`                   | 4D Code desktop app (Tauri)           |
+| `packages/rest`                  | `@4d/rest`                  | REST client                           |
+| `packages/rest-server`           | `@4d/rest-server`           | Mock REST API for local/e2e           |
+| `packages/ui`                    | `@4d/ui`                    | Shared UI kit                         |
+| `packages/json-schema-builder`   | `@4d/json-schema-builder`   | JSON Schema builder                   |
+| `packages/orda-language-service` | `@4d/orda-language-service` | ORDA language helpers                 |
+| `packages/ide-extension-api`     | `@4d/ide-extension-api`     | 4D Code extension host API            |
+| `packages/ide-host`              | `@4d/ide-host`              | 4D Code workbench shell               |
+| `packages/ide-project`           | `@4d/ide-project`           | 4D project file model                 |
+| `packages/ide-protocol`          | `@4d/ide-protocol`          | LSP/DAP + tool4d lifecycle            |
+| `packages/e2e`                   | `@4d/e2e`                   | Playwright tests                      |
 
 ## Root scripts
 
@@ -56,28 +56,28 @@ Run from the repo root with `bun run <script>`.
 
 ### Quality
 
-| Script | Description |
-| --- | --- |
-| `format` | Format with Biome (write) |
-| `format:check` | Check formatting only |
-| `lint` | Lint with Biome |
-| `lint:fix` | Lint and apply unsafe fixes |
-| `check` | Biome check (format + lint + organize) |
-| `check:fix` | Biome check with writes |
-| `typecheck` | Typecheck all workspaces |
-| `quick-ci` | format:check → lint → check → typecheck → unit tests |
-| `quick-ci:fix` | `check:fix` then `quick-ci` |
+| Script         | Description                                          |
+| -------------- | ---------------------------------------------------- |
+| `format`       | Format with Biome (write)                            |
+| `format:check` | Check formatting only                                |
+| `lint`         | Lint with Biome                                      |
+| `lint:fix`     | Lint and apply unsafe fixes                          |
+| `check`        | Biome check (format + lint + organize)               |
+| `check:fix`    | Biome check with writes                              |
+| `typecheck`    | Typecheck all workspaces                             |
+| `quick-ci`     | format:check → lint → check → typecheck → unit tests |
+| `quick-ci:fix` | `check:fix` then `quick-ci`                          |
 
 ### Build & test
 
-| Script | Description |
-| --- | --- |
-| `build` | Build all packages/apps that define a `build` script |
-| `test` / `test:unit` | Unit tests (excludes e2e) |
-| `test:coverage` | Unit tests with coverage |
-| `coverage:html` | Merge LCOV and generate HTML coverage report |
-| `coverage:report` | Extended dataexplorer coverage merge + text report |
-| `docs:coverage` | Docs/screenshot coverage HTML report |
+| Script               | Description                                          |
+| -------------------- | ---------------------------------------------------- |
+| `build`              | Build all packages/apps that define a `build` script |
+| `test` / `test:unit` | Unit tests (excludes e2e)                            |
+| `test:coverage`      | Unit tests with coverage                             |
+| `coverage:html`      | Merge LCOV and generate HTML coverage report         |
+| `coverage:report`    | Extended dataexplorer coverage merge + text report   |
+| `docs:coverage`      | Docs/screenshot coverage HTML report                 |
 
 ### E2E
 
@@ -85,22 +85,22 @@ Install Playwright browsers once: `cd packages/e2e && bunx playwright install --
 
 Typical flow: build DataExplorer, start rest-server (serves `DataBrowser` at `/dataexplorer/`), then run e2e.
 
-| Script | Description |
-| --- | --- |
-| `test:e2e` | Playwright (headless) |
-| `test:e2e:ui` | Playwright UI mode |
-| `test:e2e:headed` | Headed browser |
-| `test:e2e:debug` | Debug mode |
-| `test:e2e:report` | Open last HTML report |
+| Script             | Description                         |
+| ------------------ | ----------------------------------- |
+| `test:e2e`         | Playwright (headless)               |
+| `test:e2e:ui`      | Playwright UI mode                  |
+| `test:e2e:headed`  | Headed browser                      |
+| `test:e2e:debug`   | Debug mode                          |
+| `test:e2e:report`  | Open last HTML report               |
 | `test:e2e:codegen` | Codegen against `$DATAEXPLORER_URL` |
-| `test:e2e:docker` | Build & run e2e in `Dockerfile.e2e` |
+| `test:e2e:docker`  | Build & run e2e in `Dockerfile.e2e` |
 
 ### Docs & release
 
-| Script | Description |
-| --- | --- |
-| `docs:dev` | VitePress docs in watch mode |
-| `docs:build` | Build static docs site |
+| Script                                                          | Description                                 |
+| --------------------------------------------------------------- | ------------------------------------------- |
+| `docs:dev`                                                      | VitePress docs in watch mode                |
+| `docs:build`                                                    | Build static docs site                      |
 | `release` / `release:patch` / `release:minor` / `release:major` | Version bump helpers (`scripts/release.ts`) |
 
 ## App & package scripts
@@ -172,11 +172,11 @@ docker run --rm -p 8080:80 \
 
 Then open http://localhost:8080/dataexplorer/.
 
-| Variable / flag | Purpose |
-| --- | --- |
-| `BACKEND_URL` | 4D (or mock) REST origin — no trailing slash |
-| `PUBLISHED_PORT` | Host port shown in the welcome banner (keep in sync with `-p`) |
-| `--add-host=host.docker.internal:host-gateway` | Lets the container reach the Docker host (needed on Linux) |
+| Variable / flag                                | Purpose                                                        |
+| ---------------------------------------------- | -------------------------------------------------------------- |
+| `BACKEND_URL`                                  | 4D (or mock) REST origin — no trailing slash                   |
+| `PUBLISHED_PORT`                               | Host port shown in the welcome banner (keep in sync with `-p`) |
+| `--add-host=host.docker.internal:host-gateway` | Lets the container reach the Docker host (needed on Linux)     |
 
 Published images: `ghcr.io/midrissi/4d-dataexplorer` (`linux/amd64` + `linux/arm64`; see GitHub Packages / CI `ci.yml`).
 

@@ -320,7 +320,7 @@ export function DesktopUpdateFooterControl() {
           <TriggerIcon phase={phase} />
           <span>{triggerLabel}</span>
           {phase === 'available' && latestVersion ? (
-            <span className="font-mono text-primary tabular-nums">v{latestVersion}</span>
+            <span className="text-primary font-mono tabular-nums">v{latestVersion}</span>
           ) : null}
           {phase === 'skipped' && (skippedVersion || latestVersion) ? (
             <span className="font-mono tabular-nums line-through opacity-70">
@@ -329,7 +329,7 @@ export function DesktopUpdateFooterControl() {
           ) : null}
           {phase === 'available' ? (
             <span
-              className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-primary"
+              className="bg-primary absolute top-1 right-1 h-1.5 w-1.5 rounded-full"
               aria-hidden
             />
           ) : null}
@@ -340,9 +340,9 @@ export function DesktopUpdateFooterControl() {
         side="top"
         align="start"
         sideOffset={8}
-        className="w-90 overflow-hidden border-border/70 p-0 shadow-lg"
+        className="border-border/70 w-90 overflow-hidden p-0 shadow-lg"
       >
-        <div className="relative overflow-hidden bg-primary/10 px-4 pt-4 pb-3">
+        <div className="bg-primary/10 relative overflow-hidden px-4 pt-4 pb-3">
           <div
             className="pointer-events-none absolute inset-0 opacity-[0.35]"
             style={{
@@ -365,19 +365,19 @@ export function DesktopUpdateFooterControl() {
               <TriggerIcon phase={phase} />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
-              <p className="font-medium text-sm/snug tracking-tight">{statusTitle}</p>
+              <p className="text-sm/snug font-medium tracking-tight">{statusTitle}</p>
               <p className="text-muted-foreground text-xs/relaxed">{statusDescription}</p>
             </div>
           </div>
 
           <div className="relative mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-            <div className="rounded-md border border-border/60 bg-background/80 px-2.5 py-2">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wide">
+            <div className="border-border/60 bg-background/80 rounded-md border px-2.5 py-2">
+              <p className="text-muted-foreground text-[10px] tracking-wide uppercase">
                 {t('desktopUpdater.currentLabel')}
               </p>
               <p className="mt-0.5 truncate font-mono text-[11px] tabular-nums">{displayCurrent}</p>
             </div>
-            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" aria-hidden />
+            <ArrowRight className="text-muted-foreground/70 h-3.5 w-3.5 shrink-0" aria-hidden />
             <div
               className={cn(
                 'rounded-md border px-2.5 py-2',
@@ -388,7 +388,7 @@ export function DesktopUpdateFooterControl() {
             >
               <p
                 className={cn(
-                  'text-[10px] uppercase tracking-wide',
+                  'text-[10px] tracking-wide uppercase',
                   onLatest ? 'text-emerald-600 dark:text-emerald-400' : 'text-primary'
                 )}
               >
@@ -404,10 +404,10 @@ export function DesktopUpdateFooterControl() {
         <div className="space-y-3 px-4 py-3">
           {phase === 'available' && releaseNotes ? (
             <div className="space-y-1">
-              <p className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+              <p className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
                 {t('desktopUpdater.releaseNotes')}
               </p>
-              <div className="max-h-16 overflow-y-auto whitespace-pre-wrap rounded-md border border-border/60 bg-muted/25 px-2.5 py-2 text-[11px]/relaxed text-muted-foreground">
+              <div className="border-border/60 bg-muted/25 text-muted-foreground max-h-16 overflow-y-auto rounded-md border px-2.5 py-2 text-[11px]/relaxed whitespace-pre-wrap">
                 {releaseNotes}
               </div>
             </div>
@@ -421,27 +421,27 @@ export function DesktopUpdateFooterControl() {
                   <span className="font-mono tabular-nums">{percent}%</span>
                 ) : null}
               </div>
-              <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted">
+              <div className="bg-muted relative h-1.5 w-full overflow-hidden rounded-full">
                 {phase === 'downloading' && percent != null ? (
                   <div
                     className="updater-progress-determinate h-full rounded-full transition-[width] duration-300 ease-out"
                     style={{ width: `${percent}%` }}
                   />
                 ) : (
-                  <div className="updater-progress-indeterminate absolute inset-y-0 w-1/3 rounded-full bg-primary" />
+                  <div className="updater-progress-indeterminate bg-primary absolute inset-y-0 w-1/3 rounded-full" />
                 )}
               </div>
             </div>
           ) : null}
 
           {phase === 'ready' ? (
-            <p className="rounded-md border border-border/60 bg-muted/25 px-2.5 py-2 text-[11px]/relaxed text-muted-foreground">
+            <p className="border-border/60 bg-muted/25 text-muted-foreground rounded-md border px-2.5 py-2 text-[11px]/relaxed">
               {t('desktopUpdater.restartHint')}
             </p>
           ) : null}
 
           {phase === 'error' && error ? (
-            <p className="rounded-md border border-destructive/35 bg-destructive/10 px-2.5 py-2 text-[11px]/relaxed text-destructive">
+            <p className="border-destructive/35 bg-destructive/10 text-destructive rounded-md border px-2.5 py-2 text-[11px]/relaxed">
               {error}
             </p>
           ) : null}
@@ -504,12 +504,12 @@ export function DesktopUpdateFooterControl() {
           {catalogOpen ? (
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <p className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+                <p className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
                   {t('desktopUpdater.versionCatalog')}
                 </p>
                 <button
                   type="button"
-                  className="text-[10px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                  className="text-muted-foreground hover:text-foreground text-[10px] underline-offset-2 hover:underline"
                   onClick={() => void loadReleases()}
                   disabled={releasesLoading || busy || !online}
                   title={offlineHint}
@@ -520,7 +520,7 @@ export function DesktopUpdateFooterControl() {
 
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-2.5 size-3 -translate-y-1/2 text-muted-foreground"
+                  className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3 -translate-y-1/2"
                   aria-hidden
                 />
                 <input
@@ -528,20 +528,20 @@ export function DesktopUpdateFooterControl() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t('desktopUpdater.searchVersions')}
-                  className="h-7 w-full rounded-md border border-border/70 bg-background pr-2.5 pl-7 text-[11px] outline-none ring-offset-background placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring"
+                  className="border-border/70 bg-background ring-offset-background placeholder:text-muted-foreground/70 focus-visible:ring-ring h-7 w-full rounded-md border pr-2.5 pl-7 text-[11px] outline-none focus-visible:ring-2"
                   disabled={busy}
                 />
               </div>
 
-              <div className="overflow-hidden rounded-md border border-border/70">
+              <div className="border-border/70 overflow-hidden rounded-md border">
                 {releasesLoading && !releases ? (
-                  <div className="flex items-center gap-2 px-3 py-4 text-[11px] text-muted-foreground">
+                  <div className="text-muted-foreground flex items-center gap-2 px-3 py-4 text-[11px]">
                     <BusySpinner className="size-3" />
                     {t('desktopUpdater.loadingCatalog')}
                   </div>
                 ) : releasesError ? (
                   <div className="space-y-2 px-3 py-3">
-                    <p className="text-[11px] text-destructive">{releasesError}</p>
+                    <p className="text-destructive text-[11px]">{releasesError}</p>
                     <Button
                       size="sm"
                       variant="outline"
@@ -555,12 +555,12 @@ export function DesktopUpdateFooterControl() {
                     </Button>
                   </div>
                 ) : filteredReleases.length === 0 ? (
-                  <p className="px-3 py-4 text-center text-[11px] text-muted-foreground">
+                  <p className="text-muted-foreground px-3 py-4 text-center text-[11px]">
                     {t('desktopUpdater.noVersions')}
                   </p>
                 ) : (
                   <ScrollArea className="h-40">
-                    <ul className="divide-y divide-border/60">
+                    <ul className="divide-border/60 divide-y">
                       {filteredReleases.map((release) => {
                         const isCurrent =
                           normalizeDesktopVersion(release.version) ===
@@ -591,18 +591,18 @@ export function DesktopUpdateFooterControl() {
                                     {release.version}
                                   </span>
                                   {isChannelLatest ? (
-                                    <span className="rounded bg-primary/15 px-1 py-px font-medium text-[9px] text-primary uppercase tracking-wide">
+                                    <span className="bg-primary/15 text-primary rounded px-1 py-px text-[9px] font-medium tracking-wide uppercase">
                                       {t('desktopUpdater.badgeLatest')}
                                     </span>
                                   ) : null}
                                   {isCurrent ? (
-                                    <span className="rounded bg-muted px-1 py-px font-medium text-[9px] text-muted-foreground uppercase tracking-wide">
+                                    <span className="bg-muted text-muted-foreground rounded px-1 py-px text-[9px] font-medium tracking-wide uppercase">
                                       {t('desktopUpdater.badgeCurrent')}
                                     </span>
                                   ) : null}
                                 </div>
                                 {published ? (
-                                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                                  <p className="text-muted-foreground mt-0.5 text-[10px]">
                                     {published}
                                   </p>
                                 ) : null}
@@ -646,7 +646,7 @@ export function DesktopUpdateFooterControl() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 text-[11px] text-muted-foreground"
+                className="text-muted-foreground h-7 text-[11px]"
                 onClick={() => {
                   skipUpdate()
                 }}
@@ -684,13 +684,13 @@ export function DesktopUpdateFooterControl() {
             </Button>
           </div>
 
-          <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground/80">
+          <div className="text-muted-foreground/80 flex items-center justify-between gap-2 text-[10px]">
             <span>{t('desktopUpdater.lastChecked', { time: checkedLabel })}</span>
             <a
               href={DESKTOP_RELEASES_INDEX_URL}
               target="_blank"
               rel="noreferrer"
-              className="underline-offset-2 hover:text-foreground hover:underline"
+              className="hover:text-foreground underline-offset-2 hover:underline"
             >
               {t('desktopUpdater.viewOnGitHub')}
             </a>

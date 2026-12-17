@@ -43,14 +43,7 @@ export function resolveAttributeNode(
  * Map a 4D attribute type to a simplified category for comparison compatibility.
  */
 export type AttributeCategory =
-  | 'string'
-  | 'number'
-  | 'bool'
-  | 'date'
-  | 'object'
-  | 'image'
-  | 'blob'
-  | 'other'
+  'string' | 'number' | 'bool' | 'date' | 'object' | 'image' | 'blob' | 'other'
 
 export function categoriseType(type: AttributeType): AttributeCategory {
   switch (type) {

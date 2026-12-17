@@ -77,13 +77,13 @@ function EnvironmentColorPicker({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className={cn('shrink-0 rounded-full hover:bg-muted', md ? 'p-1.5' : 'p-0.5')}
+          className={cn('hover:bg-muted shrink-0 rounded-full', md ? 'p-1.5' : 'p-0.5')}
           onClick={(event) => event.stopPropagation()}
           aria-label={t('environments.color')}
           title={t('environments.color')}
         >
           <span
-            className={cn('block rounded-full border border-border', md ? 'size-5' : 'size-2.5')}
+            className={cn('border-border block rounded-full border', md ? 'size-5' : 'size-2.5')}
             style={{ backgroundColor: color || '#94a3b8' }}
           />
         </button>
@@ -102,9 +102,9 @@ function EnvironmentColorPicker({
               key={swatch}
               type="button"
               className={cn(
-                'rounded-full border border-border transition-transform hover:scale-110',
+                'border-border rounded-full border transition-transform hover:scale-110',
                 md ? 'size-11' : 'size-3.5',
-                color === swatch && 'ring-2 ring-ring ring-offset-2 ring-offset-background'
+                color === swatch && 'ring-ring ring-offset-background ring-2 ring-offset-2'
               )}
               style={{ backgroundColor: swatch }}
               onClick={() => {
@@ -207,9 +207,9 @@ function VariablesList({
 
   return (
     <>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background/40 [-webkit-overflow-scrolling:touch]">
+      <div className="bg-background/40 min-h-0 flex-1 overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]">
         {mobile ? null : (
-          <div className="sticky top-0 z-10 grid grid-cols-[1.5rem_minmax(7rem,0.9fr)_minmax(0,1fr)_minmax(0,1fr)_5.5rem_1.75rem] gap-1 border-border/60 border-b bg-muted/25 px-2 py-1 text-[10px] text-muted-foreground">
+          <div className="border-border/60 bg-muted/25 text-muted-foreground sticky top-0 z-10 grid grid-cols-[1.5rem_minmax(7rem,0.9fr)_minmax(0,1fr)_minmax(0,1fr)_5.5rem_1.75rem] gap-1 border-b px-2 py-1 text-[10px]">
             <span />
             <span>{t('environments.variable')}</span>
             <span>{t('environments.initialValue')}</span>
@@ -302,10 +302,10 @@ function EnvironmentListRow({
     <li
       aria-current={isSelected ? 'true' : undefined}
       className={cn(
-        'group relative flex h-8 items-center gap-1 border-border/40 border-b border-l-2 px-1.5 transition-colors',
+        'group border-border/40 relative flex h-8 items-center gap-1 border-b border-l-2 px-1.5 transition-colors',
         isSelected
           ? 'border-l-primary bg-accent text-accent-foreground'
-          : 'border-l-transparent hover:bg-muted/50'
+          : 'hover:bg-muted/50 border-l-transparent'
       )}
     >
       <EnvironmentColorPicker color={env.color} onChange={onColorChange} />
@@ -346,11 +346,11 @@ function EnvironmentListRow({
       )}
 
       {isActive ? (
-        <SavedListBadge className="shrink-0 border-primary/30 bg-primary/10 text-primary normal-case group-hover:hidden">
+        <SavedListBadge className="border-primary/30 bg-primary/10 text-primary shrink-0 normal-case group-hover:hidden">
           {t('environments.active')}
         </SavedListBadge>
       ) : (
-        <span className="shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums group-hover:hidden">
+        <span className="text-muted-foreground shrink-0 font-mono text-[10px] tabular-nums group-hover:hidden">
           {enabledCount}
         </span>
       )}
@@ -361,7 +361,7 @@ function EnvironmentListRow({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-5 w-5 shrink-0 text-muted-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100"
+            className="text-muted-foreground h-5 w-5 shrink-0 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100"
             aria-label={t('environments.listActions')}
             onClick={(e) => e.stopPropagation()}
           >
@@ -556,7 +556,7 @@ function EnvironmentsEditor({
               type="button"
               variant="ghost"
               size="icon"
-              className="h-9 w-9 shrink-0 text-muted-foreground"
+              className="text-muted-foreground h-9 w-9 shrink-0"
               aria-label={t('environments.listActions')}
             >
               <MoreHorizontal className="h-4 w-4" />
@@ -618,7 +618,7 @@ function EnvironmentsEditor({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-6 gap-1 px-1.5 text-[11px] text-muted-foreground"
+            className="text-muted-foreground h-6 gap-1 px-1.5 text-[11px]"
             aria-label={
               selected.id === activeEnvironmentId
                 ? t('environments.unsetActive')
@@ -650,7 +650,7 @@ function EnvironmentsEditor({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-5 w-5 text-muted-foreground"
+            className="text-muted-foreground h-5 w-5"
             onClick={() => duplicateEnvironment(selected)}
             aria-label={t('environments.duplicate')}
             title={t('environments.duplicate')}
@@ -661,7 +661,7 @@ function EnvironmentsEditor({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-5 w-5 text-muted-foreground"
+            className="text-muted-foreground h-5 w-5"
             onClick={() =>
               updateSelected({
                 variables: selected.variables.map((v) => ({
@@ -679,7 +679,7 @@ function EnvironmentsEditor({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-5 w-5 text-muted-foreground hover:text-destructive"
+            className="text-muted-foreground hover:text-destructive h-5 w-5"
             onClick={() => deleteEnvironment(selected.id)}
             aria-label={t('environments.delete')}
             title={t('environments.delete')}
@@ -704,7 +704,7 @@ function EnvironmentsEditor({
     return (
       <div className="flex min-h-0 flex-1 flex-col">
         <ConfirmDialog />
-        <div className="shrink-0 space-y-2 border-border/60 border-b bg-muted/15 px-2 py-2">
+        <div className="border-border/60 bg-muted/15 shrink-0 space-y-2 border-b px-2 py-2">
           <div className="flex items-center gap-2">
             <Select value={selected?.id} onValueChange={(id) => setSelectedId(id)}>
               <SelectTrigger
@@ -744,16 +744,16 @@ function EnvironmentsEditor({
   return (
     <div className="flex min-h-0 flex-1">
       <ConfirmDialog />
-      <div className="flex w-52 shrink-0 flex-col border-border/60 border-r bg-muted/10">
-        <div className="flex items-center justify-between border-border/60 border-b px-2 py-1">
-          <span className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+      <div className="border-border/60 bg-muted/10 flex w-52 shrink-0 flex-col border-r">
+        <div className="border-border/60 flex items-center justify-between border-b px-2 py-1">
+          <span className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
             {t('environments.list')}
           </span>
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="h-5 w-5 text-muted-foreground"
+            className="text-muted-foreground h-5 w-5"
             onClick={addEnvironment}
             aria-label={t('environments.add')}
           >
@@ -792,7 +792,7 @@ function EnvironmentsEditor({
       <div className="flex min-w-0 flex-1 flex-col">
         {selected ? (
           <>
-            <div className="flex flex-wrap items-center gap-1.5 border-border/60 border-b bg-muted/15 px-2 py-1">
+            <div className="border-border/60 bg-muted/15 flex flex-wrap items-center gap-1.5 border-b px-2 py-1">
               {editorToolbar}
             </div>
             {variablesEditor}
@@ -945,23 +945,23 @@ export function EnvironmentsPage() {
     <div
       className={cn('flex h-full min-h-0 flex-col overflow-hidden', mobile ? 'p-2' : 'p-3 md:p-4')}
     >
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
+      <div className="border-border/70 bg-muted/10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border shadow-xs">
         <div
           className={cn(
-            'flex shrink-0 items-center gap-2 border-border/60 border-b bg-muted/25 px-2',
+            'border-border/60 bg-muted/25 flex shrink-0 items-center gap-2 border-b px-2',
             mobile ? 'py-1.5' : 'flex-wrap py-1'
           )}
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <Variable
-              className={cn('shrink-0 text-muted-foreground', mobile ? 'h-4 w-4' : 'h-3.5 w-3.5')}
+              className={cn('text-muted-foreground shrink-0', mobile ? 'h-4 w-4' : 'h-3.5 w-3.5')}
               aria-hidden
             />
             <p className={cn('font-medium', mobile ? 'text-sm' : 'text-xs')}>
               {t('environments.title')}
             </p>
             {count > 0 ? (
-              <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+              <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
                 {count}
               </span>
             ) : null}
@@ -1005,7 +1005,7 @@ export function EnvironmentsPage() {
 
         <div
           className={cn(
-            'flex shrink-0 gap-1.5 border-border/50 border-b px-2',
+            'border-border/50 flex shrink-0 gap-1.5 border-b px-2',
             mobile ? 'flex-col py-2' : 'flex-wrap items-center gap-2 py-1.5'
           )}
         >

@@ -27,8 +27,7 @@ export type { ResolveEnvOptions } from './this-context'
 export const ENV_TEMPLATE_RE = /\{\{([^{}]+)\}\}/g
 
 export type EnvTemplateSegment =
-  | { kind: 'text'; text: string }
-  | { kind: 'variable'; key: string; raw: string }
+  { kind: 'text'; text: string } | { kind: 'variable'; key: string; raw: string }
 
 /** Split text into plain text and `{{var}}` segments (for UI highlighting). */
 export function parseEnvTemplateSegments(text: string): EnvTemplateSegment[] {

@@ -31,7 +31,7 @@ export function ActivityBar() {
 
   return (
     <nav
-      className="flex w-12 shrink-0 flex-col items-center gap-1.5 border-border border-r bg-sidebar py-2.5"
+      className="border-border bg-sidebar flex w-12 shrink-0 flex-col items-center gap-1.5 border-r py-2.5"
       aria-label={t('workbench.explorer')}
     >
       {views.map((view) => {
@@ -53,7 +53,7 @@ export function ActivityBar() {
         )
       })}
       {views.length === 0 ? (
-        <span className="px-1 text-[10px] text-muted-foreground">{t('workbench.explorer')}</span>
+        <span className="text-muted-foreground px-1 text-[10px]">{t('workbench.explorer')}</span>
       ) : null}
     </nav>
   )

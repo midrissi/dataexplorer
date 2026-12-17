@@ -38,7 +38,7 @@ function ToolButton({
           type="button"
           variant="ghost"
           size="icon"
-          className="h-7 w-7 text-muted-foreground hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground h-7 w-7"
           disabled={disabled}
           aria-label={label}
           onClick={onClick}
@@ -52,7 +52,7 @@ function ToolButton({
 }
 
 function Divider() {
-  return <div className="mx-0.5 h-4 w-px shrink-0 bg-border" aria-hidden />
+  return <div className="bg-border mx-0.5 h-4 w-px shrink-0" aria-hidden />
 }
 
 export function RelationsGraphToolbar({
@@ -78,7 +78,7 @@ export function RelationsGraphToolbar({
       <div
         className={cn(
           'pointer-events-auto absolute top-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-0.5',
-          'rounded-lg border border-border/80 bg-background/90 px-1 py-0.5 shadow-sm backdrop-blur-sm',
+          'border-border/80 bg-background/90 rounded-lg border px-1 py-0.5 shadow-sm backdrop-blur-sm',
           className
         )}
         data-testid="relations-graph-toolbar"

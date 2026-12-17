@@ -36,13 +36,13 @@ export function MergeEditorToolbar({
   onAcceptAllIncoming: () => void
 }) {
   return (
-    <div className="flex shrink-0 items-center gap-1 border-border border-b bg-muted/20 px-2 py-1">
-      <p className="min-w-0 flex-1 truncate px-1 font-medium text-[11px] text-foreground">
+    <div className="border-border bg-muted/20 flex shrink-0 items-center gap-1 border-b px-2 py-1">
+      <p className="text-foreground min-w-0 flex-1 truncate px-1 text-[11px] font-medium">
         {title}
       </p>
       {conflictLabel ? (
         <p
-          className="shrink-0 px-1 font-medium text-[11px] text-muted-foreground tabular-nums"
+          className="text-muted-foreground shrink-0 px-1 text-[11px] font-medium tabular-nums"
           aria-live="polite"
         >
           {conflictLabel}

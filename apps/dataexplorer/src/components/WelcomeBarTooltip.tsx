@@ -16,8 +16,8 @@ export function WelcomeBarTooltip({
   if (!active || !payload?.length) return null
 
   return (
-    <div className="rounded-lg border bg-popover px-3 py-2">
-      <p className="font-medium text-popover-foreground text-sm">{label}</p>
+    <div className="bg-popover rounded-lg border px-3 py-2">
+      <p className="text-popover-foreground text-sm font-medium">{label}</p>
       <p className="text-muted-foreground text-xs">
         {formatCount(payload[0].value)} {entitiesLabel}
       </p>

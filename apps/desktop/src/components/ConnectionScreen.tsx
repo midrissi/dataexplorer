@@ -612,26 +612,26 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
 
   if (loading) {
     return (
-      <div className="flex h-screen w-full items-center justify-center border-t bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      <div className="bg-background flex h-screen w-full items-center justify-center border-t">
+        <Loader2 className="text-muted-foreground h-8 w-8 animate-spin" />
       </div>
     )
   }
 
   return (
-    <div className="flex h-screen w-full flex-col border-t bg-background">
+    <div className="bg-background flex h-screen w-full flex-col border-t">
       <div className="flex min-h-0 flex-1">
         {/* Left panel: Recent connections */}
         <div
-          className="relative flex shrink-0 flex-col border-r bg-muted/30"
+          className="bg-muted/30 relative flex shrink-0 flex-col border-r"
           style={{ width: sidebarWidth }}
         >
-          <div className="flex items-center justify-between border-b bg-background/80 px-3 py-2">
+          <div className="bg-background/80 flex items-center justify-between border-b px-3 py-2">
             <div className="min-w-0">
-              <h2 className="font-semibold text-xs tracking-tight">
+              <h2 className="text-xs font-semibold tracking-tight">
                 {t('connectionScreen.sidebarTitle')}
               </h2>
-              <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
+              <p className="text-muted-foreground mt-0.5 truncate text-[10px]">
                 {connections.length === 0
                   ? t('connectionScreen.sidebarEmptySubtitle')
                   : connections.length === 1
@@ -654,7 +654,7 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
             <div className="border-b px-3 py-2">
               <div className="relative">
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
+                  className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2"
                   aria-hidden
                 />
                 <Input
@@ -662,28 +662,28 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                   value={connectionQuery}
                   onChange={(e) => setConnectionQuery(e.target.value)}
                   placeholder={t('connectionScreen.sidebarSearch')}
-                  className="h-6 bg-background pl-8 text-xs"
+                  className="bg-background h-6 pl-8 text-xs"
                   aria-label={t('connectionScreen.sidebarSearch')}
                 />
               </div>
               <div className="mt-1.5 flex flex-wrap gap-1">
-                <span className="inline-flex items-center gap-1 rounded-sm border bg-background px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                <span className="bg-background text-muted-foreground inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[10px]">
                   <Key className="size-2.5" />
                   {t('connectionScreen.sidebarStatKeys', { count: sidebarStats.withKey })}
                 </span>
                 {sidebarStats.skipSsl > 0 ? (
-                  <span className="inline-flex items-center gap-1 rounded-sm border border-warning/30 bg-warning/10 px-1.5 py-0.5 text-[10px] text-warning">
+                  <span className="border-warning/30 bg-warning/10 text-warning inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[10px]">
                     <ShieldAlert className="size-2.5" />
                     {t('connectionScreen.sidebarStatSkipSsl', { count: sidebarStats.skipSsl })}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-sm border bg-background px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                  <span className="bg-background text-muted-foreground inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[10px]">
                     <ShieldCheck className="size-2.5" />
                     {t('connectionScreen.sidebarStatTrusted')}
                   </span>
                 )}
                 {sidebarStats.readonly > 0 ? (
-                  <span className="inline-flex items-center gap-1 rounded-sm border bg-background px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                  <span className="bg-background text-muted-foreground inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[10px]">
                     {t('connectionScreen.sidebarStatReadonly', { count: sidebarStats.readonly })}
                   </span>
                 ) : null}
@@ -699,20 +699,20 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                     <div className="relative mb-3 h-12 w-12">
                       <div className="absolute inset-0 rounded-md border border-dashed" />
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <ServerCog className="h-6 w-6 text-muted-foreground/70" />
+                        <ServerCog className="text-muted-foreground/70 h-6 w-6" />
                       </div>
-                      <span className="absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full border bg-muted text-muted-foreground">
+                      <span className="bg-muted text-muted-foreground absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full border">
                         <Plus className="h-3 w-3" />
                       </span>
                     </div>
-                    <p className="font-medium text-sm">{t('connectionScreen.sidebarEmptyTitle')}</p>
-                    <p className="mt-1 text-balance text-muted-foreground text-xs">
+                    <p className="text-sm font-medium">{t('connectionScreen.sidebarEmptyTitle')}</p>
+                    <p className="text-muted-foreground mt-1 text-xs text-balance">
                       {t('connectionScreen.sidebarEmptyBody')}
                     </p>
                     <button
                       type="button"
                       onClick={startNewConnection}
-                      className="mt-3 flex h-6 w-full items-center justify-center gap-2 rounded-sm border border-dashed px-3 text-muted-foreground text-xs transition-colors hover:bg-accent hover:text-foreground"
+                      className="text-muted-foreground hover:bg-accent hover:text-foreground mt-3 flex h-6 w-full items-center justify-center gap-2 rounded-sm border border-dashed px-3 text-xs transition-colors"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       {t('connectionScreen.newConnection')}
@@ -722,10 +722,10 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
 
                 {connections.length > 0 && filteredConnections.length === 0 ? (
                   <div className="rounded-md border border-dashed px-3 py-4 text-center">
-                    <p className="font-medium text-xs">{t('connectionScreen.sidebarNoMatch')}</p>
+                    <p className="text-xs font-medium">{t('connectionScreen.sidebarNoMatch')}</p>
                     <button
                       type="button"
-                      className="mt-2 text-[11px] text-primary underline-offset-2 hover:underline"
+                      className="text-primary mt-2 text-[11px] underline-offset-2 hover:underline"
                       onClick={() => setConnectionQuery('')}
                     >
                       {t('connectionScreen.sidebarClearSearch')}
@@ -747,8 +747,8 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
               </div>
             </div>
 
-            <div className="shrink-0 space-y-2 border-t bg-background p-2.5">
-              <p className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+            <div className="bg-background shrink-0 space-y-2 border-t p-2.5">
+              <p className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
                 {t('connectionScreen.sidebarQuickHeading')}
               </p>
               <div className="space-y-1">
@@ -757,21 +757,21 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                     key={url}
                     type="button"
                     onClick={() => startNewConnectionWithUrl(url)}
-                    className="group flex h-6 w-full items-center gap-2 rounded-sm border bg-card px-2 text-left transition-colors hover:bg-accent"
+                    className="group bg-card hover:bg-accent flex h-6 w-full items-center gap-2 rounded-sm border px-2 text-left transition-colors"
                   >
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-muted text-muted-foreground">
+                    <span className="bg-muted text-muted-foreground flex h-5 w-5 shrink-0 items-center justify-center rounded-sm">
                       <Globe className="h-3 w-3" />
                     </span>
-                    <span className="min-w-0 flex-1 truncate font-mono text-[10px] text-muted-foreground group-hover:text-foreground">
+                    <span className="text-muted-foreground group-hover:text-foreground min-w-0 flex-1 truncate font-mono text-[10px]">
                       {url}
                     </span>
-                    <ArrowRight className="h-3 w-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                    <ArrowRight className="text-muted-foreground h-3 w-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
                   </button>
                 ))}
               </div>
-              <div className="flex items-start gap-2 rounded-sm border bg-muted/40 px-2 py-1.5">
-                <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-                <p className="text-[10px] text-muted-foreground leading-relaxed">
+              <div className="bg-muted/40 flex items-start gap-2 rounded-sm border px-2 py-1.5">
+                <Clock3 className="text-muted-foreground mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+                <p className="text-muted-foreground text-[10px] leading-relaxed">
                   {t('connectionScreen.sidebarTip')}
                 </p>
               </div>
@@ -788,7 +788,7 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
             setIsResizingSidebar(true)
           }}
           className={cn(
-            'group relative w-1 shrink-0 cursor-col-resize bg-transparent transition-colors hover:bg-border',
+            'group hover:bg-border relative w-1 shrink-0 cursor-col-resize bg-transparent transition-colors',
             isResizingSidebar && 'bg-muted-foreground/40'
           )}
         >
@@ -796,7 +796,7 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
         </button>
 
         {/* Right panel: Connection form / home */}
-        <div className="relative flex min-h-0 flex-1 overflow-hidden bg-background">
+        <div className="bg-background relative flex min-h-0 flex-1 overflow-hidden">
           <div className="relative z-10 flex min-h-0 w-full justify-center overflow-y-auto p-3 sm:px-4">
             <div className="my-auto flex w-full max-w-4xl flex-col gap-3">
               <header
@@ -812,7 +812,7 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                     <AppBrandIcon className="h-full w-full" />
                   </div>
                   <div>
-                    <h1 className="font-semibold text-lg tracking-tight sm:text-xl">
+                    <h1 className="text-lg font-semibold tracking-tight sm:text-xl">
                       Data Explorer
                     </h1>
                     <p className="text-muted-foreground text-xs">
@@ -826,10 +826,10 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                 </div>
                 {!showForm ? (
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-sm border bg-muted/50 px-2 py-0.5 font-mono text-[11px] text-muted-foreground tabular-nums">
+                    <span className="bg-muted/50 text-muted-foreground rounded-sm border px-2 py-0.5 font-mono text-[11px] tabular-nums">
                       v{normalizeDesktopVersion(__APP_VERSION__)}
                     </span>
-                    <span className="rounded-sm border px-2 py-0.5 font-medium text-[11px] text-muted-foreground">
+                    <span className="text-muted-foreground rounded-sm border px-2 py-0.5 text-[11px] font-medium">
                       {t('connectionScreen.desktopBadge')}
                     </span>
                   </div>
@@ -862,31 +862,31 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                       handleCancel()
                     }
                   }}
-                  className="overflow-hidden rounded-md border bg-card shadow-xs"
+                  className="bg-card overflow-hidden rounded-md border shadow-xs"
                 >
-                  <div className="flex items-center justify-between gap-3 border-b bg-muted/40 px-3 py-2">
+                  <div className="bg-muted/40 flex items-center justify-between gap-3 border-b px-3 py-2">
                     <div className="min-w-0">
-                      <p className="font-semibold text-xs tracking-tight">
+                      <p className="text-xs font-semibold tracking-tight">
                         {editingId
                           ? t('connectionScreen.formEditTitle')
                           : t('connectionScreen.formNewTitle')}
                       </p>
-                      <p className="truncate text-[11px] text-muted-foreground">
+                      <p className="text-muted-foreground truncate text-[11px]">
                         {t('connectionScreen.formLead')}
                       </p>
                     </div>
-                    <span className="hidden rounded-sm border bg-background px-2 py-0.5 font-mono text-[10px] text-muted-foreground sm:inline">
+                    <span className="bg-background text-muted-foreground hidden rounded-sm border px-2 py-0.5 font-mono text-[10px] sm:inline">
                       {baseUrl.trim() || t('connectionScreen.formUrlPending')}
                     </span>
                   </div>
 
                   <div className="grid gap-0 lg:grid-cols-[minmax(0,1.35fr)_minmax(17rem,0.9fr)]">
                     {/* Primary column */}
-                    <div className="space-y-2.5 border-border/60 p-3 lg:border-r">
+                    <div className="border-border/60 space-y-2.5 p-3 lg:border-r">
                       <div className="space-y-1.5">
                         <Label htmlFor="baseUrl">{t('connectionScreen.formUrlLabel')}</Label>
                         <div className="relative">
-                          <Globe className="absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                          <Globe className="text-muted-foreground absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2" />
                           <Input
                             id="baseUrl"
                             type="url"
@@ -926,7 +926,7 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                               type="button"
                               onClick={() => setBaseUrl(url)}
                               className={cn(
-                                'rounded-sm border px-2 py-0.5 font-mono text-[11px] transition-colors hover:bg-accent',
+                                'hover:bg-accent rounded-sm border px-2 py-0.5 font-mono text-[11px] transition-colors',
                                 baseUrl === url
                                   ? 'border-foreground/30 bg-muted text-foreground'
                                   : 'border-border text-muted-foreground'
@@ -955,7 +955,7 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                             {t('connectionScreen.formAccessKeyLabel')}
                           </Label>
                           <div className="relative">
-                            <Key className="pointer-events-none absolute top-1/2 left-2.5 z-10 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                            <Key className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 z-10 h-3.5 w-3.5 -translate-y-1/2" />
                             <PasswordInput
                               id="accessKey"
                               autoComplete="off"
@@ -968,12 +968,12 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 px-2.5 py-2">
+                      <div className="bg-muted/30 flex items-center justify-between gap-3 rounded-md border px-2.5 py-2">
                         <div className="min-w-0 space-y-0.5">
                           <Label htmlFor="readonly" className="cursor-pointer">
                             {t('connectionScreen.formReadonlyLabel')}
                           </Label>
-                          <p className="text-[11px] text-muted-foreground leading-relaxed">
+                          <p className="text-muted-foreground text-[11px] leading-relaxed">
                             {t('connectionScreen.formReadonlyHint')}
                           </p>
                         </div>
@@ -987,10 +987,10 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                     </div>
 
                     {/* Identity / appearance column */}
-                    <div className="space-y-2.5 border-l bg-muted/20 p-3">
-                      <div className="overflow-hidden rounded-md border bg-background">
+                    <div className="bg-muted/20 space-y-2.5 border-l p-3">
+                      <div className="bg-background overflow-hidden rounded-md border">
                         <div className="border-b px-2.5 py-1.5">
-                          <p className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+                          <p className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
                             {t('connectionScreen.formIdentityPreview')}
                           </p>
                         </div>
@@ -1011,7 +1011,7 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                             })()}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate font-semibold text-sm">
+                            <p className="truncate text-sm font-semibold">
                               {name.trim() ||
                                 (baseUrl.trim()
                                   ? (() => {
@@ -1023,22 +1023,22 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                                     })()
                                   : t('connectionScreen.formPreviewUntitled'))}
                             </p>
-                            <p className="truncate font-mono text-[11px] text-muted-foreground">
+                            <p className="text-muted-foreground truncate font-mono text-[11px]">
                               {baseUrl.trim() || t('connectionScreen.formUrlPending')}
                             </p>
                             <div className="mt-1.5 flex flex-wrap gap-1">
                               {accessKey ? (
-                                <span className="rounded bg-muted px-1.5 py-px text-[9px] text-muted-foreground uppercase">
+                                <span className="bg-muted text-muted-foreground rounded px-1.5 py-px text-[9px] uppercase">
                                   {t('connectionScreen.formBadgeKey')}
                                 </span>
                               ) : null}
                               {readonly ? (
-                                <span className="rounded bg-warning/10 px-1.5 py-px text-[9px] text-warning uppercase">
+                                <span className="bg-warning/10 text-warning rounded px-1.5 py-px text-[9px] uppercase">
                                   {t('connectionScreen.formBadgeReadonly')}
                                 </span>
                               ) : null}
                               {skipSSL ? (
-                                <span className="rounded bg-warning/10 px-1.5 py-px text-[9px] text-warning uppercase">
+                                <span className="bg-warning/10 text-warning rounded px-1.5 py-px text-[9px] uppercase">
                                   {t('connectionScreen.formBadgeSkipSsl')}
                                 </span>
                               ) : null}
@@ -1054,7 +1054,7 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="h-6 gap-1 px-2 text-muted-foreground text-xs hover:text-foreground"
+                            className="text-muted-foreground hover:text-foreground h-6 gap-1 px-2 text-xs"
                             onClick={randomizeAppearance}
                           >
                             <Dices className="h-3.5 w-3.5" />
@@ -1094,7 +1094,7 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                               onCloseAutoFocus={() => setIconSearch('')}
                             >
                               <div className="relative mb-2">
-                                <Search className="absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                                <Search className="text-muted-foreground absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2" />
                                 <Input
                                   placeholder={t('connectionScreen.formSearchIcons')}
                                   value={iconSearch}
@@ -1109,7 +1109,7 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                                 height={176}
                                 scrollNonce={iconScrollNonce}
                               />
-                              <p className="mt-1.5 px-1 text-[10px] text-muted-foreground">
+                              <p className="text-muted-foreground mt-1.5 px-1 text-[10px]">
                                 {filteredIcons.length} icons
                               </p>
                             </PopoverContent>
@@ -1124,10 +1124,10 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                                 aria-label={COLOR_PRESETS[key].name}
                                 title={COLOR_PRESETS[key].name}
                                 className={cn(
-                                  'h-5 w-5 rounded-full border border-border/80 transition-colors hover:border-foreground/40',
+                                  'border-border/80 hover:border-foreground/40 h-5 w-5 rounded-full border transition-colors',
                                   COLOR_PRESETS[key].bg,
                                   color === key &&
-                                    'ring-2 ring-ring ring-offset-1 ring-offset-background'
+                                    'ring-ring ring-offset-background ring-2 ring-offset-1'
                                 )}
                               />
                             ))}
@@ -1137,24 +1137,24 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
 
                       <button
                         type="button"
-                        className="flex h-6 w-full items-center gap-2 rounded-sm border bg-background px-2.5 text-left text-xs transition-colors hover:bg-accent"
+                        className="bg-background hover:bg-accent flex h-6 w-full items-center gap-2 rounded-sm border px-2.5 text-left text-xs transition-colors"
                         onClick={() => setShowAdvanced(!showAdvanced)}
                       >
-                        <Settings className="h-3.5 w-3.5 text-muted-foreground" />
+                        <Settings className="text-muted-foreground h-3.5 w-3.5" />
                         <span className="flex-1 font-medium">
                           {t('connectionScreen.formAdvanced')}
                         </span>
                         {showAdvanced ? (
-                          <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" />
+                          <ChevronUp className="text-muted-foreground h-3.5 w-3.5" />
                         ) : (
-                          <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+                          <ChevronDown className="text-muted-foreground h-3.5 w-3.5" />
                         )}
                       </button>
                     </div>
                   </div>
 
                   {showAdvanced ? (
-                    <div className="space-y-2.5 border-border/60 border-t bg-muted/20 p-3">
+                    <div className="border-border/60 bg-muted/20 space-y-2.5 border-t p-3">
                       <div className="grid gap-3 lg:grid-cols-2">
                         <div className="space-y-1.5">
                           <Label>{t('connectionScreen.formBasicAuth')}</Label>
@@ -1196,7 +1196,7 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                           <div className="flex items-center justify-between">
                             <div>
                               <Label>{t('connectionScreen.formHeaders')}</Label>
-                              <p className="text-[11px] text-muted-foreground">
+                              <p className="text-muted-foreground text-[11px]">
                                 {t('connectionScreen.formHeadersHint')}
                               </p>
                             </div>
@@ -1244,7 +1244,7 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                           <div className="flex items-center justify-between">
                             <div>
                               <Label>{t('connectionScreen.formCookies')}</Label>
-                              <p className="text-[11px] text-muted-foreground">
+                              <p className="text-muted-foreground text-[11px]">
                                 {t('connectionScreen.formCookiesHint')}
                               </p>
                             </div>
@@ -1300,7 +1300,7 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                             <Label htmlFor="skipSSL" className="cursor-pointer">
                               {t('connectionScreen.formSkipSsl')}
                             </Label>
-                            <p className="text-[11px] text-muted-foreground leading-relaxed">
+                            <p className="text-muted-foreground text-[11px] leading-relaxed">
                               {t('connectionScreen.formSkipSslHint')}
                             </p>
                           </div>
@@ -1312,7 +1312,7 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                           />
                         </div>
                         {skipSSL ? (
-                          <p className="mt-2 flex items-start gap-2 border-warning/20 border-t pt-2 text-warning text-xs leading-relaxed">
+                          <p className="border-warning/20 text-warning mt-2 flex items-start gap-2 border-t pt-2 text-xs leading-relaxed">
                             <ShieldAlert
                               className="mt-0.5 h-3.5 w-3.5 shrink-0"
                               aria-hidden="true"
@@ -1339,14 +1339,14 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
 
                   {error ? (
                     <p
-                      className="border-destructive/30 border-t bg-destructive/10 px-3 py-2 text-destructive text-xs"
+                      className="border-destructive/30 bg-destructive/10 text-destructive border-t px-3 py-2 text-xs"
                       role="alert"
                     >
                       {error}
                     </p>
                   ) : null}
 
-                  <div className="flex flex-col gap-2 border-border/60 border-t bg-background/50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="border-border/60 bg-background/50 flex flex-col gap-2 border-t px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex flex-wrap gap-1.5">
                       {testing ? (
                         <Button
@@ -1426,12 +1426,12 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
 
                     return (
                       <>
-                        <section className="overflow-hidden rounded-md border bg-card shadow-xs">
-                          <div className="border-b bg-muted/40 px-3 py-2">
-                            <p className="font-semibold text-base tracking-tight">
+                        <section className="bg-card overflow-hidden rounded-md border shadow-xs">
+                          <div className="bg-muted/40 border-b px-3 py-2">
+                            <p className="text-base font-semibold tracking-tight">
                               {t('connectionScreen.welcomeTitle')}
                             </p>
-                            <p className="mt-0.5 text-muted-foreground text-xs">
+                            <p className="text-muted-foreground mt-0.5 text-xs">
                               {connections.length === 1
                                 ? t('connectionScreen.welcomeDescriptionOne')
                                 : t('connectionScreen.welcomeDescription', {
@@ -1441,14 +1441,14 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                           </div>
 
                           <div className="space-y-2.5 p-3">
-                            <p className="font-medium text-[11px] text-muted-foreground uppercase tracking-wide">
+                            <p className="text-muted-foreground text-[11px] font-medium tracking-wide uppercase">
                               {t('connectionScreen.continueHeading')}
                             </p>
                             <button
                               type="button"
                               onClick={() => handleConnect(featured)}
                               disabled={submitting}
-                              className="group relative flex w-full items-center gap-2.5 overflow-hidden rounded-md border bg-muted/30 px-2.5 py-2 text-left transition-colors hover:bg-accent"
+                              className="group bg-muted/30 hover:bg-accent relative flex w-full items-center gap-2.5 overflow-hidden rounded-md border px-2.5 py-2 text-left transition-colors"
                             >
                               <span
                                 className={cn(
@@ -1459,13 +1459,13 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                                 <FeaturedIcon className={cn('h-5 w-5', featuredColor.class)} />
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block truncate font-semibold text-xs">
+                                <span className="block truncate text-xs font-semibold">
                                   {featured.name || featured.baseUrl}
                                 </span>
-                                <span className="mt-0.5 block truncate font-mono text-[11px] text-muted-foreground">
+                                <span className="text-muted-foreground mt-0.5 block truncate font-mono text-[11px]">
                                   {featured.baseUrl}
                                 </span>
-                                <span className="mt-1 inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                                <span className="text-muted-foreground mt-1 inline-flex items-center gap-1 text-[10px]">
                                   {t('connectionScreen.openFeatured')}
                                   <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                                 </span>
@@ -1474,7 +1474,7 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
 
                             {rest.length > 0 ? (
                               <div className="space-y-1.5">
-                                <p className="font-medium text-[11px] text-muted-foreground uppercase tracking-wide">
+                                <p className="text-muted-foreground text-[11px] font-medium tracking-wide uppercase">
                                   {t('connectionScreen.recentHeading')}
                                 </p>
                                 <div className="grid gap-1.5 sm:grid-cols-2">
@@ -1491,7 +1491,7 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                                         type="button"
                                         onClick={() => handleConnect(conn)}
                                         disabled={submitting}
-                                        className="group flex items-center gap-2 rounded-md border bg-background px-2.5 py-2 text-left transition-colors hover:bg-accent"
+                                        className="group bg-background hover:bg-accent flex items-center gap-2 rounded-md border px-2.5 py-2 text-left transition-colors"
                                       >
                                         <span
                                           className={cn(
@@ -1502,14 +1502,14 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                                           <Icon className={cn('h-3.5 w-3.5', colorPreset.class)} />
                                         </span>
                                         <span className="min-w-0 flex-1">
-                                          <span className="block truncate font-medium text-xs">
+                                          <span className="block truncate text-xs font-medium">
                                             {conn.name || conn.baseUrl}
                                           </span>
-                                          <span className="block truncate font-mono text-[10px] text-muted-foreground">
+                                          <span className="text-muted-foreground block truncate font-mono text-[10px]">
                                             {conn.baseUrl}
                                           </span>
                                         </span>
-                                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                                        <ArrowRight className="text-muted-foreground h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
                                       </button>
                                     )
                                   })}
@@ -1548,12 +1548,12 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                               },
                             ] as const
                           ).map((item) => (
-                            <div key={item.title} className="rounded-md border bg-card px-3 py-2.5">
-                              <span className="mb-1 flex h-6 w-6 items-center justify-center rounded-sm border bg-muted text-muted-foreground">
+                            <div key={item.title} className="bg-card rounded-md border px-3 py-2.5">
+                              <span className="bg-muted text-muted-foreground mb-1 flex h-6 w-6 items-center justify-center rounded-sm border">
                                 <item.icon className="h-3.5 w-3.5" />
                               </span>
-                              <p className="font-medium text-xs tracking-tight">{item.title}</p>
-                              <p className="mt-0.5 text-[11px] text-muted-foreground leading-relaxed">
+                              <p className="text-xs font-medium tracking-tight">{item.title}</p>
+                              <p className="text-muted-foreground mt-0.5 text-[11px] leading-relaxed">
                                 {item.body}
                               </p>
                             </div>
@@ -1565,25 +1565,25 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="rounded-md border bg-card p-3 shadow-xs">
+                  <div className="bg-card rounded-md border p-3 shadow-xs">
                     <div className="mb-3 flex items-center justify-center gap-2.5">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-md border bg-muted">
-                        <Database className="h-4 w-4 text-muted-foreground" />
+                      <div className="bg-muted flex h-10 w-10 items-center justify-center rounded-md border">
+                        <Database className="text-muted-foreground h-4 w-4" />
                       </div>
                       <div className="flex items-center gap-1" aria-hidden>
-                        <span className="h-1.5 w-1.5 rounded-full bg-border" />
-                        <span className="h-1.5 w-1.5 rounded-full bg-border" />
-                        <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/50" />
+                        <span className="bg-border h-1.5 w-1.5 rounded-full" />
+                        <span className="bg-border h-1.5 w-1.5 rounded-full" />
+                        <span className="bg-muted-foreground/50 h-1.5 w-1.5 rounded-full" />
                       </div>
-                      <div className="flex h-10 w-10 items-center justify-center rounded-md border bg-muted">
-                        <ServerCog className="h-4 w-4 text-muted-foreground" />
+                      <div className="bg-muted flex h-10 w-10 items-center justify-center rounded-md border">
+                        <ServerCog className="text-muted-foreground h-4 w-4" />
                       </div>
                     </div>
 
-                    <p className="text-center font-semibold text-sm">
+                    <p className="text-center text-sm font-semibold">
                       {t('connectionScreen.emptyTitle')}
                     </p>
-                    <p className="mx-auto mt-1 mb-3 max-w-sm text-center text-muted-foreground text-xs">
+                    <p className="text-muted-foreground mx-auto mt-1 mb-3 max-w-sm text-center text-xs">
                       {t('connectionScreen.emptyDescription')}
                     </p>
 
@@ -1594,11 +1594,11 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
 
                     <div className="mt-3">
                       <div className="mb-1.5 flex items-center gap-2">
-                        <span className="h-px flex-1 bg-border" />
+                        <span className="bg-border h-px flex-1" />
                         <span className="text-muted-foreground text-xs">
                           {t('connectionScreen.orQuickConnect')}
                         </span>
-                        <span className="h-px flex-1 bg-border" />
+                        <span className="bg-border h-px flex-1" />
                       </div>
                       <div className="space-y-1">
                         {PREDEFINED_URLS.map((url) => (
@@ -1606,13 +1606,13 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                             key={url}
                             type="button"
                             onClick={() => startNewConnectionWithUrl(url)}
-                            className="group flex h-6 w-full items-center gap-2 rounded-sm border border-border bg-background/50 px-2.5 text-left transition-colors hover:border-primary/50 hover:bg-accent"
+                            className="group border-border bg-background/50 hover:border-primary/50 hover:bg-accent flex h-6 w-full items-center gap-2 rounded-sm border px-2.5 text-left transition-colors"
                           >
-                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm bg-muted text-muted-foreground">
+                            <span className="bg-muted text-muted-foreground flex h-6 w-6 shrink-0 items-center justify-center rounded-sm">
                               <Globe className="h-3.5 w-3.5" />
                             </span>
                             <span className="min-w-0 flex-1 truncate font-mono text-xs">{url}</span>
-                            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                            <ArrowRight className="text-muted-foreground h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
                           </button>
                         ))}
                       </div>
@@ -1639,12 +1639,12 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
                         },
                       ] as const
                     ).map((item) => (
-                      <div key={item.title} className="rounded-md border bg-card px-3 py-2.5">
-                        <span className="mb-1 flex h-6 w-6 items-center justify-center rounded-sm border bg-muted text-muted-foreground">
+                      <div key={item.title} className="bg-card rounded-md border px-3 py-2.5">
+                        <span className="bg-muted text-muted-foreground mb-1 flex h-6 w-6 items-center justify-center rounded-sm border">
                           <item.icon className="h-3.5 w-3.5" />
                         </span>
-                        <p className="font-medium text-xs tracking-tight">{item.title}</p>
-                        <p className="mt-0.5 text-[11px] text-muted-foreground leading-relaxed">
+                        <p className="text-xs font-medium tracking-tight">{item.title}</p>
+                        <p className="text-muted-foreground mt-0.5 text-[11px] leading-relaxed">
                           {item.body}
                         </p>
                       </div>
@@ -1654,32 +1654,32 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
               )}
 
               {/* Resource links */}
-              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-muted-foreground text-xs">
+              <div className="text-muted-foreground flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs">
                 <a
                   href="https://midrissi.github.io/4d-dataexplorer/"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+                  className="hover:text-foreground inline-flex items-center gap-1.5 transition-colors"
                 >
                   <BookOpen className="h-3.5 w-3.5" />
                   {t('connectionScreen.linkDocs')}
                 </a>
-                <span className="h-3 w-px bg-border" />
+                <span className="bg-border h-3 w-px" />
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   {t('connectionScreen.featureSecure')}
                 </span>
-                <span className="h-3 w-px bg-border" />
+                <span className="bg-border h-3 w-px" />
                 <span className="inline-flex items-center gap-1.5">
                   <Zap className="h-3.5 w-3.5" />
                   {t('connectionScreen.featureFast')}
                 </span>
-                <span className="h-3 w-px bg-border" />
+                <span className="bg-border h-3 w-px" />
                 <a
                   href="https://developer.4d.com/docs/REST/overview"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+                  className="hover:text-foreground inline-flex items-center gap-1.5 transition-colors"
                 >
                   <ServerCog className="h-3.5 w-3.5" />
                   {t('connectionScreen.featureRest')}
@@ -1691,7 +1691,7 @@ export function ConnectionScreen({ onConnect, initialEdit }: ConnectionScreenPro
       </div>
 
       {/* Footer: app updates + appearance controls */}
-      <footer className="flex h-8 w-full shrink-0 items-center justify-between gap-2 border-t bg-muted/30 px-2">
+      <footer className="bg-muted/30 flex h-8 w-full shrink-0 items-center justify-between gap-2 border-t px-2">
         <div className="flex min-w-0 items-center gap-1">
           <OnlineStatusFooterControl />
           <DesktopUpdateFooterControl />

@@ -71,7 +71,7 @@ export const OutputLogRow = memo(function OutputLogRow({
       <div
         className={cn(
           ROW_GRID,
-          'group/entry cursor-default hover:bg-muted/50',
+          'group/entry hover:bg-muted/50 cursor-default',
           selected && 'hover:bg-primary/20',
           line.kind === 'error' && !selected && 'hover:bg-destructive/10',
           line.kind === 'warn' && !selected && 'hover:bg-amber-500/10'
@@ -81,7 +81,7 @@ export const OutputLogRow = memo(function OutputLogRow({
           {hasPayload ? (
             <button
               type="button"
-              className="flex size-2.5 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground flex size-2.5 items-center justify-center rounded-sm"
               aria-expanded={open}
               aria-label={t('output.payload')}
               onClick={toggle}
@@ -103,16 +103,16 @@ export const OutputLogRow = memo(function OutputLogRow({
           <OutputLineIcon kind={line.kind} />
         </span>
         <span className="flex min-w-0 items-center gap-1.5">
-          <span className="min-w-0 select-text truncate">
+          <span className="min-w-0 truncate select-text">
             {channelName ? (
-              <span className="mr-1.5 text-muted-foreground" title={channelName}>
+              <span className="text-muted-foreground mr-1.5" title={channelName}>
                 [{channelName}]
               </span>
             ) : null}
             {line.text}
           </span>
           <span
-            className="shrink-0 rounded bg-muted/80 px-1.5 py-px text-[10px] text-muted-foreground tabular-nums"
+            className="bg-muted/80 text-muted-foreground shrink-0 rounded px-1.5 py-px text-[10px] tabular-nums"
             title={t('output.entrySize', { size: sizeLabel })}
           >
             {sizeLabel}
@@ -120,7 +120,7 @@ export const OutputLogRow = memo(function OutputLogRow({
         </span>
         <time
           dateTime={new Date(line.timestamp).toISOString()}
-          className="shrink-0 text-[10px] text-muted-foreground tabular-nums"
+          className="text-muted-foreground shrink-0 text-[10px] tabular-nums"
         >
           {formatOutputTimestamp(line.timestamp)}
         </time>

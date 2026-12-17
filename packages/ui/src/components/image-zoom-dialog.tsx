@@ -168,7 +168,7 @@ export function ImageZoomDialog({
         onKeyDown={onKeyDown}
       >
         <div className="flex h-10 shrink-0 items-center border-b px-3 pr-10">
-          <DialogTitle className="truncate font-medium text-sm">{title}</DialogTitle>
+          <DialogTitle className="truncate text-sm font-medium">{title}</DialogTitle>
           <DialogDescription className="sr-only">{labels.zoomHint}</DialogDescription>
         </div>
 
@@ -177,7 +177,7 @@ export function ImageZoomDialog({
           role="application"
           aria-label={title}
           className={cn(
-            'flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-muted/30',
+            'bg-muted/30 flex min-h-0 flex-1 items-center justify-center overflow-hidden',
             fitted ? 'cursor-zoom-in' : dragging ? 'cursor-grabbing' : 'cursor-grab',
             !fitted && 'touch-none'
           )}
@@ -191,7 +191,7 @@ export function ImageZoomDialog({
             <div
               className={cn(
                 'max-h-full max-w-full will-change-transform',
-                dragging ? 'transition-none' : 'transition-transform duration-fast'
+                dragging ? 'transition-none' : 'duration-fast transition-transform'
               )}
               style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})` }}
             >
@@ -199,13 +199,13 @@ export function ImageZoomDialog({
                 src={src}
                 alt=""
                 draggable={false}
-                className="max-h-[min(70vh,40rem)] max-w-[min(90vw,60rem)] select-none object-contain"
+                className="max-h-[min(70vh,40rem)] max-w-[min(90vw,60rem)] object-contain select-none"
               />
             </div>
           ) : null}
         </div>
 
-        <div className="flex shrink-0 items-center justify-center gap-1 border-t bg-background px-3 py-2">
+        <div className="bg-background flex shrink-0 items-center justify-center gap-1 border-t px-3 py-2">
           <Button
             type="button"
             variant="ghost"
@@ -220,7 +220,7 @@ export function ImageZoomDialog({
           </Button>
           <button
             type="button"
-            className="min-w-12 cursor-pointer rounded px-1 text-center text-muted-foreground text-xs tabular-nums hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-80"
+            className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring min-w-12 cursor-pointer rounded px-1 text-center text-xs tabular-nums focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-80"
             disabled={atDefault}
             onClick={resetView}
             aria-label={labels.resetZoom}

@@ -37,21 +37,21 @@ export function ExtensionManagerListEmpty({
 
   return (
     <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-4 py-8">
-      <div className="fade-in-0 zoom-in-95 relative flex max-w-[16rem] animate-in flex-col items-center text-center duration-200">
+      <div className="fade-in-0 zoom-in-95 animate-in relative flex max-w-[16rem] flex-col items-center text-center duration-200">
         <div className="relative mb-3">
-          <div className="flex size-12 items-center justify-center rounded-2xl border border-border/60 bg-muted/40 shadow-sm">
+          <div className="border-border/60 bg-muted/40 flex size-12 items-center justify-center rounded-2xl border shadow-sm">
             {reason === 'search' ? (
-              <SearchX className="size-5 text-muted-foreground" aria-hidden />
+              <SearchX className="text-muted-foreground size-5" aria-hidden />
             ) : reason === 'filter' ? (
-              <FilterX className="size-5 text-muted-foreground" aria-hidden />
+              <FilterX className="text-muted-foreground size-5" aria-hidden />
             ) : (
-              <Blocks className="size-5 text-muted-foreground" aria-hidden />
+              <Blocks className="text-muted-foreground size-5" aria-hidden />
             )}
           </div>
         </div>
 
-        <h3 className="font-medium text-foreground text-sm">{title}</h3>
-        <p className="mt-1 text-muted-foreground text-xs leading-relaxed">{description}</p>
+        <h3 className="text-foreground text-sm font-medium">{title}</h3>
+        <p className="text-muted-foreground mt-1 text-xs leading-relaxed">{description}</p>
 
         <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
           {reason === 'search' && onClearSearch ? (

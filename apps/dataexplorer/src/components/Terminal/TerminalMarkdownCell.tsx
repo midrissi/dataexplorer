@@ -13,7 +13,7 @@ export function TerminalMarkdownCell({
   return (
     <div
       className={cn(
-        'min-w-0 flex-1 overflow-auto rounded-md border border-border/60 bg-muted/15 px-2.5 py-1.5',
+        'border-border/60 bg-muted/15 min-w-0 flex-1 overflow-auto rounded-md border px-2.5 py-1.5',
         className
       )}
     >

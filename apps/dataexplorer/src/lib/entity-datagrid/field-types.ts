@@ -1,14 +1,7 @@
 import { getImageUri, isDeferredRelationValue } from '~/lib/fieldPaths'
 
 export type FieldType =
-  | 'text'
-  | 'number'
-  | 'boolean'
-  | 'date'
-  | 'duration'
-  | 'object'
-  | 'image'
-  | 'null'
+  'text' | 'number' | 'boolean' | 'date' | 'duration' | 'object' | 'image' | 'null'
 
 export type RelationSchemaAttribute = {
   name: string

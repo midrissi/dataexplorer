@@ -139,10 +139,10 @@ export function EntityCard({
         }
       }}
       className={cn(
-        'group relative w-full cursor-pointer rounded-lg border bg-card text-left shadow-sm outline-none transition-all hover:shadow-md',
+        'group bg-card relative w-full cursor-pointer rounded-lg border text-left shadow-sm transition-all outline-none hover:shadow-md',
         mobile ? 'p-4' : 'p-3',
         isSelected
-          ? 'border-primary ring-1 ring-primary/30'
+          ? 'border-primary ring-primary/30 ring-1'
           : isChecked
             ? 'border-primary/40 bg-primary/5'
             : 'border-border hover:border-primary/50',
@@ -178,7 +178,7 @@ export function EntityCard({
             value={String(entity.__KEY ?? '')}
             tooltipLabel={t('common.clickToCopy')}
             tooltipCopiedLabel={t('common.copied')}
-            className="min-w-0 max-w-full truncate rounded-md bg-primary/10 px-2 py-1 font-medium font-mono text-primary text-xs hover:bg-primary/20"
+            className="bg-primary/10 text-primary hover:bg-primary/20 max-w-full min-w-0 truncate rounded-md px-2 py-1 font-mono text-xs font-medium"
           >
             {entity.__KEY}
           </ClickToCopy>
@@ -220,7 +220,7 @@ export function EntityCard({
                     })
                   }
                 >
-                  <GitBranch className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                  <GitBranch className="text-muted-foreground h-3.5 w-3.5" aria-hidden />
                   {t('entity.showInOrbit')}
                 </DropdownMenuItem>
               ) : null}
@@ -230,18 +230,18 @@ export function EntityCard({
                   void navigator.clipboard.writeText(JSON.stringify(entity, null, 2))
                 }}
               >
-                <Copy className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                <Copy className="text-muted-foreground h-3.5 w-3.5" aria-hidden />
                 {t('entity.copyJson')}
               </DropdownMenuItem>
               {!readonlyMode ? (
                 <>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem className="gap-2" onClick={onDuplicate}>
-                    <Plus className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                    <Plus className="text-muted-foreground h-3.5 w-3.5" aria-hidden />
                     {duplicateLabel}
                   </DropdownMenuItem>
                   <DropdownMenuItem
-                    className="gap-2 text-destructive focus:text-destructive"
+                    className="text-destructive focus:text-destructive gap-2"
                     onClick={onDelete}
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden />
@@ -260,8 +260,8 @@ export function EntityCard({
           if (value === DEFERRED_RELATION_MARKER) {
             return (
               <div key={key} className="text-sm">
-                <span className="font-medium text-muted-foreground">{key}:</span>{' '}
-                <span className="font-mono text-muted-foreground text-xs">
+                <span className="text-muted-foreground font-medium">{key}:</span>{' '}
+                <span className="text-muted-foreground font-mono text-xs">
                   {t('fieldManager.relationNotLoaded')}
                 </span>
               </div>
@@ -270,7 +270,7 @@ export function EntityCard({
           if (getImageUri(value)) {
             return (
               <div key={key} className="text-sm">
-                <span className="font-medium text-muted-foreground">{key}:</span>{' '}
+                <span className="text-muted-foreground font-medium">{key}:</span>{' '}
                 <DeferredImage
                   value={value}
                   alt={String(key)}
@@ -283,11 +283,11 @@ export function EntityCard({
           const isNull = value === null || value === undefined || formatted === EMPTY_VALUE
           return (
             <div key={key} className="text-sm">
-              <span className="font-medium text-muted-foreground">{key}:</span>{' '}
+              <span className="text-muted-foreground font-medium">{key}:</span>{' '}
               {isNull ? (
                 <Value.Null />
               ) : (
-                <span className="wrap-break-word text-foreground">{formatted}</span>
+                <span className="text-foreground wrap-break-word">{formatted}</span>
               )}
             </div>
           )
@@ -302,7 +302,7 @@ export function EntityCard({
               e.stopPropagation()
               onToggleExpand()
             }}
-            className="mt-1 font-medium text-primary text-xs hover:underline"
+            className="text-primary mt-1 text-xs font-medium hover:underline"
           >
             {isExpanded
               ? t('entity.showLessFields')
@@ -312,14 +312,14 @@ export function EntityCard({
       </div>
 
       {/* Footer with stamp and timestamp */}
-      <div className="mt-3 flex items-center justify-between border-border/50 border-t pt-2">
+      <div className="border-border/50 mt-3 flex items-center justify-between border-t pt-2">
         <div className="flex items-center gap-3">
           <span className="text-muted-foreground text-xs">
             {t('entity.stampLabel')} {entity.__STAMP}
           </span>
           {timestamp && (
             <span
-              className="flex items-center gap-1 text-muted-foreground text-xs"
+              className="text-muted-foreground flex items-center gap-1 text-xs"
               title={t('entity.timestamp')}
             >
               <Clock className="h-3 w-3" />
@@ -328,7 +328,7 @@ export function EntityCard({
           )}
         </div>
         {isSelected && (
-          <span className="rounded-full bg-primary/10 px-2 py-0.5 font-medium text-primary text-xs">
+          <span className="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-xs font-medium">
             {t('entity.selected')}
           </span>
         )}

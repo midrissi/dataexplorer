@@ -55,6 +55,7 @@ Then access the app at `http://localhost:7080/dataexplorer/`
 ## Sample Data
 
 The server comes pre-loaded with sample dataclasses:
+
 - **Users** - User entities with ID, firstName, lastName, email, age, createdAt
 - **Products** - Product entities with ID, name, price, description, stock
 - **Orders** - Order entities with ID, orderNumber, userId, total, status, createdAt
@@ -98,21 +99,25 @@ The server comes pre-loaded with sample dataclasses:
 ## Example Requests
 
 ### Get catalog
+
 ```bash
 curl http://localhost:7080/rest/\$catalog
 ```
 
 ### Get entities with pagination
+
 ```bash
 curl "http://localhost:7080/rest/Users?\$top=10&\$skip=0"
 ```
 
 ### Get entity count
+
 ```bash
 curl "http://localhost:7080/rest/Users?\$count=true"
 ```
 
 ### Create entity
+
 ```bash
 curl -X POST http://localhost:7080/rest/Users \
   -H "Content-Type: application/json" \
@@ -120,6 +125,7 @@ curl -X POST http://localhost:7080/rest/Users \
 ```
 
 ### Update entity
+
 ```bash
 curl -X POST "http://localhost:7080/rest/Users?\$method=update" \
   -H "Content-Type: application/json" \
@@ -127,6 +133,7 @@ curl -X POST "http://localhost:7080/rest/Users?\$method=update" \
 ```
 
 ### Login
+
 ```bash
 curl -X POST http://localhost:7080/api/login \
   -F "accessKey=123"

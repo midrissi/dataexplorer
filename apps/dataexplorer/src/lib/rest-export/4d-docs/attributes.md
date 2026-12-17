@@ -1,41 +1,36 @@
 ---
+
 id: attributes
-title: $attributes 
+title: $attributes
 ---
 
-Allows selecting the attribute(s) to get from the dataclass (*e.g.*, `Company(1)?$attributes=name,city`, `Company(1)?$attributes=employees.lastname`, or `Employee?$attributes=employer.name`).
+Allows selecting the attribute(s) to get from the dataclass (_e.g._, `Company(1)?$attributes=name,city`, `Company(1)?$attributes=employees.lastname`, or `Employee?$attributes=employer.name`).
 
-
-## Description   
+## Description
 
 If you have relation attributes in a dataclass, use `$attributes` to define the path of attributes whose values you want to get for the related entity or entities.
 
-You can apply `$attributes` to an entity (*e.g.*, People(1)) or an entity selection (*e.g.*, People/$entityset/0AF4679A5C394746BFEB68D2162A19FF) .
-
+You can apply `$attributes` to an entity (_e.g._, People(1)) or an entity selection (_e.g._, People/$entityset/0AF4679A5C394746BFEB68D2162A19FF) .
 
 - If `$attributes` is not specified in a query, or if the "*" value is passed, all available attributes are extracted. **Related entity** attributes are extracted with the simple form: an object with property `__KEY` (primary key) and `URI`. **Related entities** attributes are not extracted.
 
 - If `$attributes` is specified for **related entity** attributes:
-	- `$attributes=relatedEntity`: the related entity is returned with simple form (deferred __KEY property (primary key)) and `URI`.
-	- `$attributes=relatedEntity.*`: all the attributes of the related entity are returned
-	- `$attributes=relatedEntity.attributePath1, relatedEntity.attributePath2, ...`: only those attributes of the related entity are returned.
-
+  - `$attributes=relatedEntity`: the related entity is returned with simple form (deferred __KEY property (primary key)) and `URI`.
+  - `$attributes=relatedEntity.*`: all the attributes of the related entity are returned
+  - `$attributes=relatedEntity.attributePath1, relatedEntity.attributePath2, ...`: only those attributes of the related entity are returned.
 
 - If `$attributes` is specified for **related entities** attributes:
-	- `$attributes=relatedEntities.*`: all the properties of all the related entities are returned
-	- `$attributes=relatedEntities.attributePath1, relatedEntities.attributePath2, ...`: only those attributes of the related entities are returned.
-
+  - `$attributes=relatedEntities.*`: all the properties of all the related entities are returned
+  - `$attributes=relatedEntities.attributePath1, relatedEntities.attributePath2, ...`: only those attributes of the related entities are returned.
 
 - If `$attributes` is specified for **storage** attributes:
-	- `$attributes=attribute1, attribute2, ...`: only those attributes of the entities are returned.
+  - `$attributes=attribute1, attribute2, ...`: only those attributes of the entities are returned.
 
-
-  
 ## Example with related entities
 
 If we pass the following REST request for our Company dataclass (which has a relation attribute "employees"):
 
- `GET  /rest/Company(1)/?$attributes=employees.lastname`
+`GET  /rest/Company(1)/?$attributes=employees.lastname`
 
 **Response**:
 
@@ -70,19 +65,17 @@ If we pass the following REST request for our Company dataclass (which has a rel
 
 If you want to get all attributes from employees:
 
- `GET  /rest/Company(1)/?$attributes=employees.*`
+`GET  /rest/Company(1)/?$attributes=employees.*`
 
 If you want to get last name and job name attributes from employees:
 
- `GET  /rest/Company(1)/?$attributes=employees.lastname,employees.jobname`
- 
+`GET  /rest/Company(1)/?$attributes=employees.lastname,employees.jobname`
 
 ## Example with related entity
 
 If we pass the following REST request for our Employee dataclass (which has several relation attributes, including "employer"):
 
-
- `GET  /rest/Employee(1)?$attributes=employer.name`
+`GET  /rest/Employee(1)?$attributes=employer.name`
 
 **Response**:
 
@@ -103,8 +96,8 @@ If we pass the following REST request for our Employee dataclass (which has seve
 
 If you want to get all attributes of the employer:
 
- `GET  /rest/Employee(1)?$attributes=employer.*`
+`GET  /rest/Employee(1)?$attributes=employer.*`
 
 If you want to get the last names of all employees of the employer:
 
- `GET  /rest/Employee(1)?$attributes=employer.employees.lastname`
+`GET  /rest/Employee(1)?$attributes=employer.employees.lastname`

@@ -58,13 +58,13 @@ function TreeGuide({ index, total }: { index: number; total: number }) {
       {/* Vertical stem: full height except last row stops at the tee */}
       <span
         className={cn(
-          'absolute left-[3px] w-px bg-border',
+          'bg-border absolute left-[3px] w-px',
           isFirst ? 'top-1/2' : 'top-0',
           isLast ? 'h-1/2' : 'bottom-0'
         )}
       />
       {/* Horizontal tee toward the icon */}
-      <span className="absolute top-1/2 right-0 left-[3px] h-px bg-border" />
+      <span className="bg-border absolute top-1/2 right-0 left-[3px] h-px" />
     </span>
   )
 }
@@ -149,7 +149,7 @@ function SessionLabel({
         <span
           aria-hidden
           className={cn(
-            'absolute left-0 w-px bg-border',
+            'bg-border absolute left-0 w-px',
             treeIndex === 0 ? 'top-1/2' : 'top-0',
             treeIndex === (treeTotal ?? 1) - 1 ? 'h-1/2' : 'bottom-0'
           )}
@@ -164,7 +164,7 @@ function SessionLabel({
         selectButton
       )}
       {compact ? null : (
-        <div className="flex shrink-0 items-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+        <div className="flex shrink-0 items-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -237,7 +237,7 @@ export function TerminalSessionList() {
 
   return (
     <aside
-      className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden py-1"
+      className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto py-1"
       aria-label={t('terminal.sessionList')}
     >
       <TooltipProvider>
@@ -257,7 +257,7 @@ export function TerminalSessionList() {
               return (
                 <div
                   key={row.session.id}
-                  className={showSep ? 'mt-1 border-border/60 border-t pt-1' : undefined}
+                  className={showSep ? 'border-border/60 mt-1 border-t pt-1' : undefined}
                 >
                   <SessionLabel
                     session={row.session}
@@ -274,7 +274,7 @@ export function TerminalSessionList() {
             return (
               <div
                 key={row.groupId}
-                className={cn('flex flex-col', showSep && 'mt-1 border-border/60 border-t pt-1')}
+                className={cn('flex flex-col', showSep && 'border-border/60 mt-1 border-t pt-1')}
               >
                 {row.sessionIds.map((id, index) => {
                   const session = sessions.get(id)

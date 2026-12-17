@@ -39,15 +39,15 @@ export function HistoryDetailFileRow({
       type="button"
       className={cn(
         'group flex min-h-6 w-full items-center gap-1.5 rounded-sm px-1.5 py-0.5 text-left text-[11px]',
-        'outline-none transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-ring',
-        emphasized && 'bg-primary/8 ring-1 ring-primary/20 ring-inset'
+        'hover:bg-muted/70 focus-visible:ring-ring transition-colors outline-none focus-visible:ring-2',
+        emphasized && 'bg-primary/8 ring-primary/20 ring-1 ring-inset'
       )}
       title={file.origPath ? `${file.origPath} → ${file.path}` : file.path}
       onClick={onOpen}
     >
       <span
         className={cn(
-          'inline-flex size-4 shrink-0 items-center justify-center rounded-[3px] font-mono font-semibold text-[9px]',
+          'inline-flex size-4 shrink-0 items-center justify-center rounded-[3px] font-mono text-[9px] font-semibold',
           scmStatusBadgeClass(kind)
         )}
         title={file.status}
@@ -55,8 +55,8 @@ export function HistoryDetailFileRow({
         {letter}
       </span>
       <span className="min-w-0 flex-1 truncate leading-snug">
-        <span className="font-medium text-foreground">{name}</span>
-        {dir ? <span className="ml-1 text-[10px] text-muted-foreground">{dir}</span> : null}
+        <span className="text-foreground font-medium">{name}</span>
+        {dir ? <span className="text-muted-foreground ml-1 text-[10px]">{dir}</span> : null}
       </span>
     </button>
   )

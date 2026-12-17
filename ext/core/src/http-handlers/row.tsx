@@ -101,10 +101,10 @@ export function HttpHandlersRow({
       ref={setNodeRef}
       style={style}
       className={cn(
-        'group relative border-border/50 border-b last:border-b-0',
+        'group border-border/50 relative border-b last:border-b-0',
         'transition-colors duration-150',
         isEditing ? 'bg-primary/5' : 'hover:bg-muted/25',
-        isDragging && 'z-10 bg-muted/80 opacity-90 shadow-sm'
+        isDragging && 'bg-muted/80 z-10 opacity-90 shadow-sm'
       )}
     >
       <span
@@ -121,10 +121,10 @@ export function HttpHandlersRow({
           <button
             type="button"
             className={cn(
-              'inline-flex size-3.5 shrink-0 touch-none items-center justify-center rounded-sm text-muted-foreground/50',
+              'text-muted-foreground/50 inline-flex size-3.5 shrink-0 touch-none items-center justify-center rounded-sm',
               dragDisabled
                 ? 'cursor-default opacity-30'
-                : 'cursor-grab hover:bg-muted hover:text-muted-foreground active:cursor-grabbing'
+                : 'hover:bg-muted hover:text-muted-foreground cursor-grab active:cursor-grabbing'
             )}
             aria-label={t('http.dragToReorder')}
             title={t('http.dragToReorder')}
@@ -134,7 +134,7 @@ export function HttpHandlersRow({
           >
             <GripVertical className="size-3" aria-hidden />
           </button>
-          <span className="inline-flex h-3.5 min-w-3.5 shrink-0 items-center justify-center rounded-full border border-border/60 bg-background/80 px-0.5 font-mono text-[10px] text-muted-foreground tabular-nums leading-none">
+          <span className="border-border/60 bg-background/80 text-muted-foreground inline-flex h-3.5 min-w-3.5 shrink-0 items-center justify-center rounded-full border px-0.5 font-mono text-[10px] leading-none tabular-nums">
             {index + 1}
           </span>
         </div>
@@ -199,7 +199,7 @@ export function HttpHandlersRow({
 
               <div className="flex h-8 min-w-0 items-center gap-1.5 overflow-hidden">
                 <span
-                  className={cn(HTTP_HANDLERS_TEXT, 'flex-1 text-foreground/85')}
+                  className={cn(HTTP_HANDLERS_TEXT, 'text-foreground/85 flex-1')}
                   title={pattern || undefined}
                 >
                   {pattern || '—'}
@@ -224,12 +224,12 @@ export function HttpHandlersRow({
 
         <div className={HTTP_HANDLERS_ACTIONS}>
           {isEditing ? (
-            <div className="flex items-center rounded-sm bg-muted/95 p-px shadow-sm ring-1 ring-border/50">
+            <div className="bg-muted/95 ring-border/50 flex items-center rounded-sm p-px shadow-sm ring-1">
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="size-5 text-muted-foreground hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground size-5"
                 aria-label={t('common.cancel')}
                 title={t('common.cancel')}
                 onClick={onCancel}
@@ -240,7 +240,7 @@ export function HttpHandlersRow({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="size-5 text-muted-foreground hover:text-emerald-600 disabled:opacity-40 dark:hover:text-emerald-400"
+                className="text-muted-foreground size-5 hover:text-emerald-600 disabled:opacity-40 dark:hover:text-emerald-400"
                 aria-label={t('common.save')}
                 title={editErrorMessage ?? t('common.save')}
                 onClick={onConfirm}
@@ -250,13 +250,13 @@ export function HttpHandlersRow({
               </Button>
             </div>
           ) : (
-            <div className="pointer-events-none flex items-center opacity-0 transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
-              <div className="flex items-center rounded-sm bg-muted/95 p-px shadow-sm ring-1 ring-border/50">
+            <div className="pointer-events-none flex items-center opacity-0 transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100">
+              <div className="bg-muted/95 ring-border/50 flex items-center rounded-sm p-px shadow-sm ring-1">
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="size-5 text-muted-foreground"
+                  className="text-muted-foreground size-5"
                   aria-label={t('common.moveUp')}
                   title={t('common.moveUp')}
                   onClick={() => onMove(-1)}
@@ -268,7 +268,7 @@ export function HttpHandlersRow({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="size-5 text-muted-foreground"
+                  className="text-muted-foreground size-5"
                   aria-label={t('common.moveDown')}
                   title={t('common.moveDown')}
                   onClick={() => onMove(1)}
@@ -280,7 +280,7 @@ export function HttpHandlersRow({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="size-5 text-muted-foreground"
+                  className="text-muted-foreground size-5"
                   aria-label={t('common.edit')}
                   title={t('common.edit')}
                   onClick={onStartEdit}
@@ -292,7 +292,7 @@ export function HttpHandlersRow({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="size-5 text-muted-foreground"
+                  className="text-muted-foreground size-5"
                   aria-label={t('common.duplicate')}
                   title={t('common.duplicate')}
                   onClick={onDuplicate}
@@ -304,7 +304,7 @@ export function HttpHandlersRow({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="size-5 text-muted-foreground hover:text-destructive"
+                  className="text-muted-foreground hover:text-destructive size-5"
                   aria-label={t('common.delete')}
                   title={t('common.delete')}
                   onClick={onRemove}

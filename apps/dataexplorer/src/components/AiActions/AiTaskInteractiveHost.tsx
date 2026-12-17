@@ -89,7 +89,7 @@ function InteractionShell({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-background p-4 shadow-xl"
+        className="border-border bg-background relative z-10 w-full max-w-md rounded-2xl border p-4 shadow-xl"
       >
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
@@ -103,7 +103,7 @@ function InteractionShell({
             >
               {icon}
             </span>
-            <h2 className="font-semibold text-base tracking-tight">{title}</h2>
+            <h2 className="text-base font-semibold tracking-tight">{title}</h2>
           </div>
           <Button type="button" variant="ghost" size="iconXs" onClick={onDismiss}>
             <X className="h-4 w-4" />
@@ -155,7 +155,7 @@ function AiConfirmationDialog({ pending }: { pending: PendingAiInteraction }) {
       {args.action ? (
         <p
           className={cn(
-            'rounded-md border px-2.5 py-1.5 font-medium text-xs',
+            'rounded-md border px-2.5 py-1.5 text-xs font-medium',
             destructive
               ? 'border-destructive/30 bg-destructive/10 text-destructive'
               : 'border-border bg-muted/40 text-muted-foreground'
@@ -243,9 +243,9 @@ function AiChoicesDialog({ pending }: { pending: PendingAiInteraction }) {
                   : 'border-border hover:border-primary/30 hover:bg-muted/40'
               )}
             >
-              <div className="font-medium text-sm">{option.label}</div>
+              <div className="text-sm font-medium">{option.label}</div>
               {option.description ? (
-                <div className="mt-0.5 text-muted-foreground text-xs">{option.description}</div>
+                <div className="text-muted-foreground mt-0.5 text-xs">{option.description}</div>
               ) : null}
             </button>
           )

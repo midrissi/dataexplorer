@@ -261,7 +261,7 @@ function ConfigurationField({
             muted={inherited}
           />
           {description ? (
-            <p id={descriptionId} className="text-[10px] text-muted-foreground leading-snug">
+            <p id={descriptionId} className="text-muted-foreground text-[10px] leading-snug">
               {description}
             </p>
           ) : null}
@@ -367,7 +367,7 @@ function FieldHeader({
         muted={muted}
       />
       {description ? (
-        <p id={descriptionId} className="text-[10px] text-muted-foreground leading-snug">
+        <p id={descriptionId} className="text-muted-foreground text-[10px] leading-snug">
           {description}
         </p>
       ) : null}
@@ -561,7 +561,7 @@ function ExecutablePathField({
         ref={dropRef}
         className={cn(
           'flex max-w-2xl gap-2 rounded-md transition-[box-shadow,background-color]',
-          dragOver && 'bg-primary/5 ring-2 ring-primary/35 ring-offset-1 ring-offset-background'
+          dragOver && 'bg-primary/5 ring-primary/35 ring-offset-background ring-2 ring-offset-1'
         )}
       >
         <Input

@@ -199,19 +199,19 @@ export function PostmanExportModal({
       >
         <DialogHeader
           className={cn(
-            'shrink-0 border-b bg-gradient-to-br from-primary/8 via-muted/30 to-background px-3 py-2 pr-10',
+            'from-primary/8 via-muted/30 to-background shrink-0 border-b bg-gradient-to-br px-3 py-2 pr-10',
             mobile && 'pt-[max(0.75rem,var(--app-safe-top))]'
           )}
         >
           <div className="flex items-start gap-2">
-            <div className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10">
-              <Download className="h-3.5 w-3.5 text-primary" aria-hidden />
+            <div className="bg-primary/10 relative flex h-7 w-7 shrink-0 items-center justify-center rounded-md">
+              <Download className="text-primary h-3.5 w-3.5" aria-hidden />
             </div>
             <div className="min-w-0 flex-1">
               <DialogTitle className="text-sm leading-none tracking-tight">
                 {t('postmanExport.title')}
               </DialogTitle>
-              <p className="mt-1 max-w-2xl text-[11px] text-muted-foreground leading-snug">
+              <p className="text-muted-foreground mt-1 max-w-2xl text-[11px] leading-snug">
                 {t('postmanExport.help')}
               </p>
             </div>
@@ -223,8 +223,8 @@ export function PostmanExportModal({
           onValueChange={(value) => setTab(value as PostmanExportTab)}
           className="flex min-h-0 flex-1 flex-col"
         >
-          <div className="shrink-0 border-b bg-muted/20 px-3 py-1.5">
-            <TabsList className="flex h-auto w-full gap-0.5 rounded-md bg-muted/50 p-0.5">
+          <div className="bg-muted/20 shrink-0 border-b px-3 py-1.5">
+            <TabsList className="bg-muted/50 flex h-auto w-full gap-0.5 rounded-md p-0.5">
               <TabsTrigger
                 value="items"
                 className={cn(
@@ -233,13 +233,13 @@ export function PostmanExportModal({
                 )}
               >
                 <Star
-                  className="size-3 shrink-0 text-muted-foreground group-data-[state=active]:text-primary"
+                  className="text-muted-foreground group-data-[state=active]:text-primary size-3 shrink-0"
                   aria-hidden
                 />
                 <span className="truncate">{resolvedItemsSection}</span>
                 <Badge
                   variant="secondary"
-                  className="ml-0.5 h-3.5 min-w-3.5 justify-center border-0 bg-muted/80 px-1 font-mono text-[9px] tabular-nums group-data-[state=active]:bg-primary/15 group-data-[state=active]:text-primary"
+                  className="bg-muted/80 group-data-[state=active]:bg-primary/15 group-data-[state=active]:text-primary ml-0.5 h-3.5 min-w-3.5 justify-center border-0 px-1 font-mono text-[9px] tabular-nums"
                 >
                   {selectedIds.size}
                 </Badge>
@@ -252,7 +252,7 @@ export function PostmanExportModal({
                 )}
               >
                 <FolderTree
-                  className="size-3 shrink-0 text-muted-foreground group-data-[state=active]:text-sky-600 dark:group-data-[state=active]:text-sky-400"
+                  className="text-muted-foreground size-3 shrink-0 group-data-[state=active]:text-sky-600 dark:group-data-[state=active]:text-sky-400"
                   aria-hidden
                 />
                 <span className="truncate">{t('postmanExport.collectionSection')}</span>
@@ -265,7 +265,7 @@ export function PostmanExportModal({
                 )}
               >
                 <KeyRound
-                  className="size-3 shrink-0 text-muted-foreground group-data-[state=active]:text-amber-600 dark:group-data-[state=active]:text-amber-400"
+                  className="text-muted-foreground size-3 shrink-0 group-data-[state=active]:text-amber-600 dark:group-data-[state=active]:text-amber-400"
                   aria-hidden
                 />
                 <span className="truncate">{t('postmanExport.variablesTab')}</span>
@@ -276,10 +276,10 @@ export function PostmanExportModal({
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-1.5">
             <TabsContent
               value="items"
-              className="fade-in-0 slide-in-from-bottom-1 mt-0 h-full animate-in outline-none duration-150"
+              className="fade-in-0 slide-in-from-bottom-1 animate-in mt-0 h-full duration-150 outline-none"
             >
               <div className="space-y-1">
-                <p className="text-[11px] text-muted-foreground leading-snug">
+                <p className="text-muted-foreground text-[11px] leading-snug">
                   {t('postmanExport.itemsSectionHelp')}
                 </p>
                 <PostmanExportItemList
@@ -292,7 +292,7 @@ export function PostmanExportModal({
 
             <TabsContent
               value="collection"
-              className="fade-in-0 slide-in-from-bottom-1 mt-0 h-full animate-in outline-none duration-150"
+              className="fade-in-0 slide-in-from-bottom-1 animate-in mt-0 h-full duration-150 outline-none"
             >
               <PostmanExportCollectionForm
                 collectionName={collectionName}
@@ -307,7 +307,7 @@ export function PostmanExportModal({
 
             <TabsContent
               value="variables"
-              className="fade-in-0 slide-in-from-bottom-1 mt-0 h-full animate-in outline-none duration-150"
+              className="fade-in-0 slide-in-from-bottom-1 animate-in mt-0 h-full duration-150 outline-none"
             >
               <PostmanExportVariablesForm
                 variables={variables}
@@ -321,11 +321,11 @@ export function PostmanExportModal({
 
         <DialogFooter
           className={cn(
-            'shrink-0 gap-2 border-t bg-muted/25 px-3 py-1.5 sm:flex-row sm:items-center sm:justify-between',
+            'bg-muted/25 shrink-0 gap-2 border-t px-3 py-1.5 sm:flex-row sm:items-center sm:justify-between',
             mobile && 'flex-col pb-[max(0.5rem,var(--app-safe-bottom))] sm:flex-col'
           )}
         >
-          <p className="hidden min-w-0 flex-1 truncate text-[11px] text-muted-foreground sm:block">
+          <p className="text-muted-foreground hidden min-w-0 flex-1 truncate text-[11px] sm:block">
             {t('postmanExport.footerSummary', {
               count: selectedIds.size,
               name: footerName,

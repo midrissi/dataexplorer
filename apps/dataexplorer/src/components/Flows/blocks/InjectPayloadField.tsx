@@ -57,7 +57,7 @@ export function InjectPayloadField({
 
   const kindSelect = (
     <Select value={selectedKind} onValueChange={(value) => changeKind(value as InjectKindOption)}>
-      <SelectTrigger className="h-6 w-34 shrink-0 justify-between gap-1 border-0 bg-transparent px-1.5 text-[11px] text-muted-foreground shadow-none hover:bg-muted/60 hover:text-foreground focus:ring-0">
+      <SelectTrigger className="text-muted-foreground hover:bg-muted/60 hover:text-foreground h-6 w-34 shrink-0 justify-between gap-1 border-0 bg-transparent px-1.5 text-[11px] shadow-none focus:ring-0">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -72,17 +72,17 @@ export function InjectPayloadField({
 
   return (
     <div
-      className="w-full overflow-hidden rounded-md border bg-background"
+      className="bg-background w-full overflow-hidden rounded-md border"
       data-runtime-arguments=""
     >
       <div className="flex min-w-0 items-stretch">
         <div className="flex min-w-0 flex-1 items-center overflow-x-auto overflow-y-hidden px-1">
           {selectedKind === 'timestamp' ? (
-            <p className="px-1 py-1 text-[11px] text-muted-foreground leading-snug">
+            <p className="text-muted-foreground px-1 py-1 text-[11px] leading-snug">
               {t('flows.injectTimestampHint')}
             </p>
           ) : selectedKind === 'custom' ? (
-            <span className="px-1 font-mono text-muted-foreground text-xs">
+            <span className="text-muted-foreground px-1 font-mono text-xs">
               {argument.sourceType ?? 'Variant'}
             </span>
           ) : isScalarArgument(argument) ? (

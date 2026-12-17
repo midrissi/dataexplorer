@@ -97,7 +97,7 @@ export function TerminalToolbar() {
   const profiles = listContributedProfiles()
 
   return (
-    <div className="flex h-7 shrink-0 items-center justify-end border-border/50 border-b px-0.5">
+    <div className="border-border/50 flex h-7 shrink-0 items-center justify-end border-b px-0.5">
       <TooltipProvider>
         <div className="flex shrink-0 items-center gap-0.5">
           <DropdownMenu>
@@ -123,7 +123,7 @@ export function TerminalToolbar() {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="size-6 rounded-l-none border-border/60 border-l"
+                  className="border-border/60 size-6 rounded-l-none border-l"
                   aria-label={t('terminal.newWithProfile')}
                   disabled={!isDesktop}
                 >

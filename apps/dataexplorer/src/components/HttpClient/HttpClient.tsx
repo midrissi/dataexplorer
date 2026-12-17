@@ -161,7 +161,7 @@ function SettingsSection({
         : 'bg-primary/10 text-primary'
 
   const header = (
-    <div className="flex items-start gap-2.5 bg-muted/20 px-3 py-2">
+    <div className="bg-muted/20 flex items-start gap-2.5 px-3 py-2">
       <span
         className={cn(
           'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-sm',
@@ -171,15 +171,15 @@ function SettingsSection({
         <Icon className="h-3.5 w-3.5" />
       </span>
       <div className="min-w-0 flex-1">
-        <h3 className="font-medium text-xs leading-none">{title}</h3>
+        <h3 className="text-xs leading-none font-medium">{title}</h3>
         {description ? (
-          <p className="mt-1 text-muted-foreground text-xs leading-relaxed">{description}</p>
+          <p className="text-muted-foreground mt-1 text-xs leading-relaxed">{description}</p>
         ) : null}
       </div>
       {mobile ? (
         <ChevronDown
           className={cn(
-            'mt-0.5 h-4 w-4 shrink-0 text-muted-foreground transition-transform',
+            'text-muted-foreground mt-0.5 h-4 w-4 shrink-0 transition-transform',
             open && 'rotate-180'
           )}
         />
@@ -188,7 +188,7 @@ function SettingsSection({
   )
 
   return (
-    <section className="overflow-hidden rounded-md border border-border/70 bg-card/60 shadow-xs">
+    <section className="border-border/70 bg-card/60 overflow-hidden rounded-md border shadow-xs">
       {mobile ? (
         <button
           type="button"
@@ -201,7 +201,7 @@ function SettingsSection({
       ) : (
         <div className="border-border/60 border-b">{header}</div>
       )}
-      {open ? <div className="divide-y divide-border/60">{children}</div> : null}
+      {open ? <div className="divide-border/60 divide-y">{children}</div> : null}
     </section>
   )
 }
@@ -229,11 +229,11 @@ function SettingsToggleRow({
     >
       <button
         type="button"
-        className="min-w-0 flex-1 rounded-sm text-left outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        className="focus-visible:ring-ring min-w-0 flex-1 rounded-sm text-left outline-none focus-visible:ring-1"
         onClick={() => onCheckedChange(!checked)}
       >
-        <p className="font-medium text-sm">{label}</p>
-        <p className="mt-0.5 text-muted-foreground text-xs leading-relaxed">{hint}</p>
+        <p className="text-sm font-medium">{label}</p>
+        <p className="text-muted-foreground mt-0.5 text-xs leading-relaxed">{hint}</p>
       </button>
       <Switch checked={checked} onCheckedChange={onCheckedChange} className="shrink-0" />
     </div>
@@ -706,7 +706,7 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
           <div className="flex flex-col gap-3">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-semibold text-base">{t('httpClient.title')}</p>
+                <p className="text-base font-semibold">{t('httpClient.title')}</p>
                 <p className="text-muted-foreground text-xs">{t('httpClient.subtitle')}</p>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
@@ -804,13 +804,13 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
               )}
             >
               {sidePanel !== 'none' && !mobile ? (
-                <p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
+                <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                   {t('httpClient.requestComposer')}
                 </p>
               ) : null}
 
               {seedWarnings.length > 0 ? (
-                <div className="space-y-1 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-amber-800 text-xs dark:text-amber-200">
+                <div className="space-y-1 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
                   <div className="flex items-center gap-1.5 font-medium">
                     <AlertTriangle className="h-3.5 w-3.5" />
                     {t('httpClient.replayWarnings')}
@@ -826,17 +826,17 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
               <div className="space-y-1">
                 <div
                   className={cn(
-                    'flex min-w-0 items-stretch overflow-hidden rounded-md border bg-muted/40 transition-colors',
+                    'bg-muted/40 flex min-w-0 items-stretch overflow-hidden rounded-md border transition-colors',
                     mobile ? 'h-10' : 'h-6',
                     'hover:bg-muted/55',
-                    'focus-within:border-ring/60 focus-within:bg-background focus-within:ring-1 focus-within:ring-ring/30'
+                    'focus-within:border-ring/60 focus-within:bg-background focus-within:ring-ring/30 focus-within:ring-1'
                   )}
                 >
                   <SuggestInput
                     className="w-18 shrink-0"
                     inputClassName={cn(
                       borderlessInputClass,
-                      'text-center font-semibold text-xs uppercase tracking-wide',
+                      'text-center text-xs font-semibold tracking-wide uppercase',
                       methodToneClass(methodInputValue || 'GET')
                     )}
                     placeholder="GET"
@@ -847,7 +847,7 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
                     minListWidth={112}
                   />
 
-                  <div className="my-1 w-px shrink-0 bg-border/80" aria-hidden />
+                  <div className="bg-border/80 my-1 w-px shrink-0" aria-hidden />
 
                   <SuggestInput
                     className="w-[min(22rem,40%)] shrink-0"
@@ -864,7 +864,7 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
                     minListWidth={280}
                   />
 
-                  <div className="my-1 w-px shrink-0 bg-border/80" aria-hidden />
+                  <div className="bg-border/80 my-1 w-px shrink-0" aria-hidden />
 
                   <SuggestInput
                     className="min-w-0 flex-1"
@@ -892,7 +892,7 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
                     variableGroupLabels={envField.variableGroupLabels}
                   />
 
-                  <div className="flex shrink-0 items-center gap-0.5 border-border/80 border-l bg-background/40 p-0.5">
+                  <div className="border-border/80 bg-background/40 flex shrink-0 items-center gap-0.5 border-l p-0.5">
                     <Button
                       type="button"
                       variant="ghost"
@@ -970,13 +970,13 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
                 </div>
 
                 <div className="group/url flex min-w-0 items-center gap-1 px-0.5">
-                  <span className="shrink-0 rounded-sm bg-muted px-1 py-px font-medium text-[9px] text-muted-foreground uppercase tracking-wide">
+                  <span className="bg-muted text-muted-foreground shrink-0 rounded-sm px-1 py-px text-[9px] font-medium tracking-wide uppercase">
                     {t('httpClient.fullUrl')}
                   </span>
                   {decodedPreviewUrl ? (
                     <>
                       <p
-                        className="min-w-0 truncate font-mono text-[10px] text-muted-foreground"
+                        className="text-muted-foreground min-w-0 truncate font-mono text-[10px]"
                         title={decodedPreviewUrl}
                       >
                         {decodedPreviewUrl}
@@ -986,14 +986,14 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
                         value={decodedPreviewUrl}
                         tooltipLabel={t('common.clickToCopy')}
                         tooltipCopiedLabel={t('common.copied')}
-                        className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 group-hover/url:opacity-100"
+                        className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm opacity-0 transition-opacity group-hover/url:opacity-100 focus-visible:opacity-100"
                         aria-label={t('common.clickToCopy')}
                       >
                         <Copy className="h-3 w-3" />
                       </ClickToCopy>
                     </>
                   ) : (
-                    <p className="min-w-0 flex-1 truncate font-mono text-[10px] text-muted-foreground">
+                    <p className="text-muted-foreground min-w-0 flex-1 truncate font-mono text-[10px]">
                       {t('httpClient.fullUrlEmpty')}
                     </p>
                   )}
@@ -1006,11 +1006,11 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
                     key={tab.id}
                     type="button"
                     className={cn(
-                      'shrink-0 cursor-pointer whitespace-nowrap border-b-2 text-xs transition-colors',
+                      'shrink-0 cursor-pointer border-b-2 text-xs whitespace-nowrap transition-colors',
                       mobile ? 'min-h-11 px-3 py-2.5' : 'px-3 py-1.5',
                       requestTab === tab.id
-                        ? 'border-primary font-medium text-foreground'
-                        : 'border-transparent text-muted-foreground hover:text-foreground'
+                        ? 'border-primary text-foreground font-medium'
+                        : 'text-muted-foreground hover:text-foreground border-transparent'
                     )}
                     onClick={() => setRequestTab(tab.id)}
                   >
@@ -1057,7 +1057,7 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
                     />
                     <div className="space-y-2">
                       {builtInHeaders.length > 0 ? (
-                        <p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
+                        <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                           {t('httpClient.customHeaders')}
                         </p>
                       ) : null}
@@ -1235,7 +1235,7 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
                           }}
                         />
                         <div className="space-y-1 px-1">
-                          <Label className="text-[11px] text-muted-foreground">
+                          <Label className="text-muted-foreground text-[11px]">
                             {t('httpClient.fileTemplate')}
                           </Label>
                           <TrustedFileTemplateField
@@ -1250,7 +1250,7 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
                               })
                             }}
                           />
-                          <p className="text-[11px] text-muted-foreground">
+                          <p className="text-muted-foreground text-[11px]">
                             {t('httpClient.fileTemplateHint')}
                           </p>
                         </div>
@@ -1263,17 +1263,17 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
                   <div className="space-y-3">
                     <div className="flex flex-wrap gap-1.5">
                       {draft.settings.sendCookies ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/40 px-2 py-0.5 text-[10px] text-muted-foreground">
+                        <span className="border-border/70 bg-muted/40 text-muted-foreground inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px]">
                           <Cookie className="h-3 w-3" />
                           {t('httpClient.sendCookies')}
                         </span>
                       ) : null}
-                      <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/40 px-2 py-0.5 text-[10px] text-muted-foreground tabular-nums">
+                      <span className="border-border/70 bg-muted/40 text-muted-foreground inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] tabular-nums">
                         <Timer className="h-3 w-3" />
                         {draft.settings.timeoutMs ?? '—'} {t('httpClient.timeoutUnit')}
                       </span>
                       {draft.settings.followRedirects ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/40 px-2 py-0.5 text-[10px] text-muted-foreground tabular-nums">
+                        <span className="border-border/70 bg-muted/40 text-muted-foreground inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] tabular-nums">
                           <RefreshCw className="h-3 w-3" />
                           {t('httpClient.maxRedirects')}: {draft.settings.maxRedirects}
                         </span>
@@ -1322,10 +1322,10 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
                     >
                       <div className="flex items-center justify-between gap-4 px-3.5 py-3">
                         <div className="min-w-0">
-                          <Label htmlFor="http-timeout" className="font-medium text-sm">
+                          <Label htmlFor="http-timeout" className="text-sm font-medium">
                             {t('httpClient.timeout')}
                           </Label>
-                          <p className="mt-0.5 text-muted-foreground text-xs leading-relaxed">
+                          <p className="text-muted-foreground mt-0.5 text-xs leading-relaxed">
                             {t('httpClient.timeoutHint')}
                           </p>
                         </div>
@@ -1344,7 +1344,7 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
                               })
                             }}
                           />
-                          <span className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[10px] text-muted-foreground uppercase">
+                          <span className="text-muted-foreground pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-[10px] uppercase">
                             {t('httpClient.timeoutUnit')}
                           </span>
                         </div>
@@ -1363,12 +1363,12 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
                         onCheckedChange={(checked) => setSettings({ followRedirects: checked })}
                       />
                       {draft.settings.followRedirects ? (
-                        <div className="flex items-center justify-between gap-4 bg-muted/15 px-3.5 py-3">
+                        <div className="bg-muted/15 flex items-center justify-between gap-4 px-3.5 py-3">
                           <div className="min-w-0">
-                            <Label htmlFor="http-max-redirects" className="font-medium text-sm">
+                            <Label htmlFor="http-max-redirects" className="text-sm font-medium">
                               {t('httpClient.maxRedirects')}
                             </Label>
-                            <p className="mt-0.5 text-muted-foreground text-xs leading-relaxed">
+                            <p className="text-muted-foreground mt-0.5 text-xs leading-relaxed">
                               {t('httpClient.maxRedirectsHint')}
                             </p>
                           </div>
@@ -1404,15 +1404,15 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
                         />
                       </SettingsSection>
                     ) : (
-                      <div className="flex gap-3 rounded-md border border-border/70 border-dashed bg-muted/20 px-3.5 py-3">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
+                      <div className="border-border/70 bg-muted/20 flex gap-3 rounded-md border border-dashed px-3.5 py-3">
+                        <span className="bg-muted text-muted-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-md">
                           <AlertTriangle className="h-4 w-4" />
                         </span>
                         <div className="min-w-0">
-                          <p className="font-medium text-sm">
+                          <p className="text-sm font-medium">
                             {t('httpClient.settingsGroupSecurity')}
                           </p>
-                          <p className="mt-0.5 text-muted-foreground text-xs leading-relaxed">
+                          <p className="text-muted-foreground mt-0.5 text-xs leading-relaxed">
                             {t('httpClient.webLimitation')}
                           </p>
                         </div>
@@ -1440,11 +1440,11 @@ export function HttpClient({ tabId, seed }: { tabId: string; seed?: HttpClientSe
                     <ArrowLeft className="h-4 w-4" aria-hidden />
                   </Button>
                   <div className="min-w-0 flex-1">
-                    <h2 className="truncate font-semibold text-base tracking-tight">
+                    <h2 className="truncate text-base font-semibold tracking-tight">
                       {t('httpClient.response')}
                     </h2>
                     {!response ? (
-                      <p className="truncate text-muted-foreground text-xs leading-snug">
+                      <p className="text-muted-foreground truncate text-xs leading-snug">
                         {t('httpClient.responseHint')}
                       </p>
                     ) : null}

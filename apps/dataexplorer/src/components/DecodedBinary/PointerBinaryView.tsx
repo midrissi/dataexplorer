@@ -17,7 +17,7 @@ export function PointerBinaryView({
       iconClassName="border-indigo-500/30 text-indigo-700 dark:text-indigo-300"
       title={data.name}
       badges={
-        <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[10px] text-indigo-800 uppercase tracking-wide dark:text-indigo-200">
+        <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[10px] tracking-wide text-indigo-800 uppercase dark:text-indigo-200">
           {data.kind}
         </span>
       }
@@ -30,7 +30,7 @@ export function PointerBinaryView({
         <Field label={t('entity.binaryPointerFieldNo')} value={String(data.fieldNo)} />
       </dl>
       {data.remainingBytes != null && data.remainingBytes > 0 ? (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-muted-foreground text-[11px]">
           {t('entity.binaryPointerRemaining', { count: data.remainingBytes })}
         </p>
       ) : null}

@@ -187,7 +187,7 @@ export function TerminalContextMenu({
         <DropdownMenuSeparator />
 
         <DropdownMenuItem
-          className="flex items-center gap-2 text-destructive focus:text-destructive"
+          className="text-destructive focus:text-destructive flex items-center gap-2"
           onClick={() => run(() => killSession(sessionId))}
         >
           <Trash2 className="size-4 shrink-0" aria-hidden />
@@ -195,7 +195,7 @@ export function TerminalContextMenu({
         </DropdownMenuItem>
         {sessionCount > 1 ? (
           <DropdownMenuItem
-            className="flex items-center gap-2 text-destructive focus:text-destructive"
+            className="text-destructive focus:text-destructive flex items-center gap-2"
             onClick={() => run(() => killAll())}
           >
             <Trash2 className="size-4 shrink-0" aria-hidden />

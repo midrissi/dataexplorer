@@ -36,7 +36,7 @@ export function SwitchTabsModeHeader({
   const mobile = isMobileShell()
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <PanelLeft className="h-4 w-4 shrink-0 text-primary" />
+      <PanelLeft className="text-primary h-4 w-4 shrink-0" />
       <span className="text-primary text-sm">@</span>
       <input
         ref={switchTabsInputRef}
@@ -44,13 +44,13 @@ export function SwitchTabsModeHeader({
         onChange={(e) => setSwitchTabsSearch(e.target.value)}
         placeholder={t('commandPalette.switchTabPlaceholder')}
         className={cn(
-          'min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground',
+          'placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent outline-none',
           mobile ? 'text-sm' : 'text-xs',
           className ? 'min-h-0' : mobile ? 'h-11' : 'h-8'
         )}
       />
       {!mobile ? (
-        <kbd className="ml-auto hidden shrink-0 rounded bg-muted px-1 py-0.5 font-mono text-muted-foreground text-xs sm:inline">
+        <kbd className="bg-muted text-muted-foreground ml-auto hidden shrink-0 rounded px-1 py-0.5 font-mono text-xs sm:inline">
           {t('commandPalette.escKey')}
         </kbd>
       ) : null}
@@ -130,7 +130,7 @@ export function SwitchTabsModeContent({
                 onMouseEnter={() => setSwitchTabsSelectedIndex(index)}
                 style={colorClasses.style}
                 className={cn(
-                  'group relative flex w-full cursor-pointer items-center gap-1.5 rounded-sm border border-l-2 bg-transparent px-1.5 py-0 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  'group hover:bg-muted/50 focus-visible:ring-ring relative flex w-full cursor-pointer items-center gap-1.5 rounded-sm border border-l-2 bg-transparent px-1.5 py-0 text-left transition-colors focus-visible:ring-1 focus-visible:outline-none',
                   mobile ? 'h-11' : 'h-7',
                   isSelected ? 'border-primary bg-accent' : 'border-border',
                   !isSelected && isCurrentTab && 'border-l-primary'
@@ -161,7 +161,7 @@ export function SwitchTabsModeContent({
                 {(isCurrentTab || canClose) && (
                   <div className="relative ml-auto flex shrink-0 items-center pr-0.5">
                     {isCurrentTab && (
-                      <span className="rounded bg-primary/20 px-1 py-0.5 font-medium text-[10px] text-primary">
+                      <span className="bg-primary/20 text-primary rounded px-1 py-0.5 text-[10px] font-medium">
                         {t('settings.current')}
                       </span>
                     )}
@@ -171,7 +171,7 @@ export function SwitchTabsModeContent({
                       <span
                         role="button"
                         tabIndex={0}
-                        className="absolute top-1/2 right-0 flex size-5 shrink-0 -translate-y-1/2 cursor-pointer items-center justify-center rounded opacity-0 transition-colors hover:bg-accent hover:text-accent-foreground group-hover:z-10 group-hover:opacity-100 [&_svg]:size-2.5"
+                        className="hover:bg-accent hover:text-accent-foreground absolute top-1/2 right-0 flex size-5 shrink-0 -translate-y-1/2 cursor-pointer items-center justify-center rounded opacity-0 transition-colors group-hover:z-10 group-hover:opacity-100 [&_svg]:size-2.5"
                         onClick={(e) => {
                           e.stopPropagation()
                           onCloseTab(e, tab)
@@ -203,15 +203,15 @@ export function SwitchTabsModeFooter({ t }: { t: TFunction }) {
   return (
     <>
       <div className="flex items-center gap-1.5">
-        <kbd className="rounded bg-muted px-1 py-0.5 font-mono text-xs">↑↓←→</kbd>
+        <kbd className="bg-muted rounded px-1 py-0.5 font-mono text-xs">↑↓←→</kbd>
         <span>{t('commandPalette.navigate')}</span>
       </div>
       <div className="flex items-center gap-1.5">
-        <kbd className="rounded bg-muted px-1 py-0.5 font-mono text-xs">↵</kbd>
+        <kbd className="bg-muted rounded px-1 py-0.5 font-mono text-xs">↵</kbd>
         <span>{t('commandPalette.switch')}</span>
       </div>
       <div className="flex items-center gap-1.5">
-        <kbd className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
+        <kbd className="bg-muted rounded px-1 py-0.5 font-mono text-xs">
           {t('commandPalette.escKey')}
         </kbd>
         <span>{t('commandPalette.back')}</span>

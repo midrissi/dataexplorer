@@ -153,7 +153,7 @@ export function FlowOutline({
 
   const listBody =
     filtered.length === 0 ? (
-      <p className="px-2.5 py-3 text-muted-foreground text-xs leading-snug">
+      <p className="text-muted-foreground px-2.5 py-3 text-xs leading-snug">
         {nodes.length === 0 ? t('flows.outlineEmpty') : t('flows.outlineNoMatch')}
       </p>
     ) : (
@@ -190,10 +190,10 @@ export function FlowOutline({
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <ConfirmDialog />
-      <div className="shrink-0 space-y-1.5 border-border/50 border-b px-1.5 py-1.5">
+      <div className="border-border/50 shrink-0 space-y-1.5 border-b px-1.5 py-1.5">
         <div className="relative">
           <Search
-            className="pointer-events-none absolute top-1/2 left-2 h-3 w-3 -translate-y-1/2 text-muted-foreground"
+            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2 h-3 w-3 -translate-y-1/2"
             aria-hidden
           />
           <Input
@@ -213,7 +213,7 @@ export function FlowOutline({
                 aria-label={t('flows.outlineSelectAll')}
               />
             </span>
-            <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground">
+            <span className="text-muted-foreground min-w-0 flex-1 truncate text-[11px]">
               {checkedRemovable.length > 0
                 ? t('flows.outlineSelectedCount', { count: checkedRemovable.length })
                 : t('flows.outlineSelectAll')}
@@ -234,7 +234,7 @@ export function FlowOutline({
               variant="ghost"
               size="sm"
               className={cn(
-                'shrink-0 gap-1 text-[11px] text-destructive hover:bg-destructive/10 hover:text-destructive',
+                'text-destructive hover:bg-destructive/10 hover:text-destructive shrink-0 gap-1 text-[11px]',
                 mobile ? 'min-h-8 px-2' : 'h-7 px-1.5'
               )}
               disabled={!canBulkDelete}
@@ -262,11 +262,11 @@ export function FlowOutline({
       </div>
 
       {mobile ? (
-        <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain bg-background/40 [-webkit-overflow-scrolling:touch]">
+        <div className="bg-background/40 min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]">
           {listBody}
         </div>
       ) : (
-        <ScrollArea className="min-h-0 flex-1 bg-background/40">{listBody}</ScrollArea>
+        <ScrollArea className="bg-background/40 min-h-0 flex-1">{listBody}</ScrollArea>
       )}
     </div>
   )

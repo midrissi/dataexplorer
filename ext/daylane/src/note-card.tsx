@@ -98,7 +98,7 @@ export function NoteCard({
           'cursor-grab transition-[box-shadow,opacity] duration-200 hover:z-10 hover:shadow-lg active:cursor-grabbing',
           colors.sticker,
           done && 'opacity-75',
-          dragging && 'pointer-events-none opacity-40 ring-2 ring-primary/40'
+          dragging && 'ring-primary/40 pointer-events-none opacity-40 ring-2'
         )}
         title={t('card.dragHint')}
       >
@@ -137,7 +137,7 @@ export function NoteCard({
               }}
               onPointerDown={(event) => event.stopPropagation()}
               className={cn(
-                'h-7 min-w-0 flex-1 border-transparent bg-transparent px-1 font-semibold text-sm shadow-none',
+                'h-7 min-w-0 flex-1 border-transparent bg-transparent px-1 text-sm font-semibold shadow-none',
                 'placeholder:text-current/40 focus-visible:border-current/20 focus-visible:bg-black/5 focus-visible:ring-0 dark:focus-visible:bg-white/5',
                 done && 'text-current/55 line-through'
               )}
@@ -148,7 +148,7 @@ export function NoteCard({
             // biome-ignore lint/a11y/noStaticElementInteractions: double-click to rename
             <span
               className={cn(
-                'min-w-0 flex-1 cursor-grab truncate px-1 py-1 text-left font-semibold text-sm leading-5 active:cursor-grabbing',
+                'min-w-0 flex-1 cursor-grab truncate px-1 py-1 text-left text-sm leading-5 font-semibold active:cursor-grabbing',
                 done && 'text-current/55 line-through'
               )}
               onDoubleClick={(event) => {
@@ -168,7 +168,7 @@ export function NoteCard({
                     type="button"
                     variant="ghost"
                     size="iconXs"
-                    className="text-current/45 hover:bg-black/5 hover:text-destructive dark:hover:bg-white/10"
+                    className="hover:text-destructive text-current/45 hover:bg-black/5 dark:hover:bg-white/10"
                     aria-label={t('card.deleteAria')}
                     data-no-drag="true"
                     onPointerDown={(event) => event.stopPropagation()}
@@ -205,7 +205,7 @@ export function NoteCard({
         />
 
         <div
-          className="mt-1.5 flex flex-col gap-1 border-current/10 border-t pt-1.5"
+          className="mt-1.5 flex flex-col gap-1 border-t border-current/10 pt-1.5"
           data-no-drag="true"
         >
           <div className="flex items-center justify-between gap-1">

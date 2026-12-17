@@ -323,7 +323,7 @@ export function SuggestInput({
                 width: Math.max(placement.width, minListWidth ?? 0),
                 maxHeight: placement.maxHeight,
               }}
-              className="z-50 overflow-y-auto overscroll-contain rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+              className="bg-popover text-popover-foreground z-50 overflow-y-auto overscroll-contain rounded-md border p-1 shadow-md"
             >
               {filtered.map((item, index) => {
                 const prevGroup = index > 0 ? filtered[index - 1]?.group : undefined
@@ -332,7 +332,7 @@ export function SuggestInput({
                 return (
                   <div key={`${item.group ?? ''}:${item.value}`}>
                     {showGroup && item.group ? (
-                      <div className="px-2 pt-1.5 pb-1 font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+                      <div className="text-muted-foreground px-2 pt-1.5 pb-1 text-[10px] font-medium tracking-wide uppercase">
                         {groupLabels?.[item.group]}
                       </div>
                     ) : null}

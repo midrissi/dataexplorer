@@ -133,7 +133,7 @@ export function ChatMessageScroll({
     <div className="relative h-0 min-h-0 flex-1">
       <div
         ref={viewportRef}
-        className="h-full overflow-y-auto overflow-x-hidden overscroll-contain"
+        className="h-full overflow-x-hidden overflow-y-auto overscroll-contain"
         aria-live="polite"
       >
         <div ref={contentRef}>{children}</div>
@@ -143,7 +143,7 @@ export function ChatMessageScroll({
           type="button"
           size="icon"
           variant="outline"
-          className="absolute right-3 bottom-3 z-10 bg-background shadow-xs"
+          className="bg-background absolute right-3 bottom-3 z-10 shadow-xs"
           aria-label={t('assistant.chat.scrollToBottom')}
           onClick={() => scrollToBottom('smooth')}
         >

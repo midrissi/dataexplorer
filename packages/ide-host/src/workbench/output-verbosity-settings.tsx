@@ -76,13 +76,13 @@ export function OutputVerbositySettings() {
           {OUTPUT_VERBOSITY_LEVELS.map((level) => (
             <li
               key={level}
-              className="flex min-w-0 items-center gap-1.5 text-[10px] text-muted-foreground"
+              className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-[10px]"
             >
               <span
                 className={`h-1.5 w-1.5 shrink-0 rounded-full ${levelDotClass(level)}`}
                 aria-hidden
               />
-              <span className="font-medium font-mono text-foreground/80 uppercase tracking-wider">
+              <span className="text-foreground/80 font-mono font-medium tracking-wider uppercase">
                 {t(`output.verbosity.${level}`)}
               </span>
               <span className="truncate">{t(`output.verbosity.${level}.description`)}</span>

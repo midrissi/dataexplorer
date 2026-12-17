@@ -57,7 +57,7 @@ export function RolesPermissionsTable({
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
         <div className="relative min-w-[10rem] flex-1">
           <Search
-            className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
+            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2"
             aria-hidden
           />
           <Input
@@ -84,7 +84,7 @@ export function RolesPermissionsTable({
           type="button"
           variant="outline"
           size="icon"
-          className="size-8 shrink-0 text-destructive hover:text-destructive"
+          className="text-destructive hover:text-destructive size-8 shrink-0"
           disabled={!hasMissing}
           onClick={onDeleteMissing}
           aria-label={t('roles.deleteMissing')}
@@ -95,23 +95,23 @@ export function RolesPermissionsTable({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="flex w-full flex-col items-center gap-2 rounded-md border border-border/60 border-dashed bg-muted/15 px-3 py-8 text-center">
-          <div className="flex size-8 items-center justify-center rounded-full border border-border/50 bg-background/80">
-            <Database className="size-3.5 text-muted-foreground" aria-hidden />
+        <div className="border-border/60 bg-muted/15 flex w-full flex-col items-center gap-2 rounded-md border border-dashed px-3 py-8 text-center">
+          <div className="border-border/50 bg-background/80 flex size-8 items-center justify-center rounded-full border">
+            <Database className="text-muted-foreground size-3.5" aria-hidden />
           </div>
-          <p className="font-medium text-foreground/80 text-xs">
+          <p className="text-foreground/80 text-xs font-medium">
             {resources.length === 0 ? t('roles.permissionsEmptyTitle') : t('roles.searchNoResults')}
           </p>
-          <p className="max-w-[16rem] text-[11px] text-muted-foreground leading-relaxed">
+          <p className="text-muted-foreground max-w-[16rem] text-[11px] leading-relaxed">
             {resources.length === 0
               ? t('roles.permissionsEmptyDescription')
               : t('roles.searchNoResultsHint')}
           </p>
         </div>
       ) : (
-        <div className="w-full min-w-0 overflow-hidden rounded-md border border-border/70 bg-background/80 shadow-xs">
+        <div className="border-border/70 bg-background/80 w-full min-w-0 overflow-hidden rounded-md border shadow-xs">
           <TooltipProvider delayDuration={200}>
-            <div className="flex w-full min-w-0 items-center border-border/60 border-b bg-muted/35 text-[10px] text-muted-foreground">
+            <div className="border-border/60 bg-muted/35 text-muted-foreground flex w-full min-w-0 items-center border-b text-[10px]">
               <div className="min-w-[12rem] flex-1 truncate px-2 py-1.5 font-medium tracking-wide">
                 {t('roles.resource')}
               </div>
@@ -141,7 +141,7 @@ export function RolesPermissionsTable({
                   <div
                     key={`${resource.type}:${resource.resource}`}
                     className={cn(
-                      'group flex w-full min-w-0 items-center border-border/30 border-t text-[11px] transition-colors',
+                      'group border-border/30 flex w-full min-w-0 items-center border-t text-[11px] transition-colors',
                       index % 2 === 1 ? 'bg-muted/15' : 'bg-background/40',
                       missing && 'opacity-70',
                       'hover:bg-accent/40'
@@ -151,7 +151,7 @@ export function RolesPermissionsTable({
                       <RolesResourceIcon type={resource.type} />
                       <span
                         className={cn(
-                          'min-w-0 truncate whitespace-nowrap font-mono',
+                          'min-w-0 truncate font-mono whitespace-nowrap',
                           missing ? 'text-destructive' : 'text-foreground/90'
                         )}
                         title={resource.resource}
@@ -159,12 +159,12 @@ export function RolesPermissionsTable({
                         {resource.resource}
                       </span>
                       {checkedCount > 0 ? (
-                        <span className="inline-flex h-3.5 shrink-0 items-center rounded border border-emerald-500/25 bg-emerald-500/10 px-1 font-medium text-[9px] text-emerald-700 tabular-nums leading-none dark:text-emerald-400">
+                        <span className="inline-flex h-3.5 shrink-0 items-center rounded border border-emerald-500/25 bg-emerald-500/10 px-1 text-[9px] leading-none font-medium text-emerald-700 tabular-nums dark:text-emerald-400">
                           {checkedCount}
                         </span>
                       ) : null}
                       {missing ? (
-                        <span className="inline-flex h-3.5 shrink-0 items-center rounded border border-destructive/30 bg-destructive/10 px-1 font-medium text-[9px] text-destructive leading-none">
+                        <span className="border-destructive/30 bg-destructive/10 text-destructive inline-flex h-3.5 shrink-0 items-center rounded border px-1 text-[9px] leading-none font-medium">
                           {t('roles.missingBadge')}
                         </span>
                       ) : null}
@@ -180,7 +180,7 @@ export function RolesPermissionsTable({
                           return (
                             <div
                               key={action.key}
-                              className={cn(ACTION_COL, 'py-1.5 text-muted-foreground/40')}
+                              className={cn(ACTION_COL, 'text-muted-foreground/40 py-1.5')}
                             >
                               ·
                             </div>
@@ -210,7 +210,7 @@ export function RolesPermissionsTable({
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="size-6 text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 disabled:opacity-0 group-hover:opacity-100"
+                          className="text-muted-foreground hover:text-destructive size-6 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-0"
                           disabled={!removable}
                           onClick={() => onRemove(resource)}
                           aria-label={

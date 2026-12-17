@@ -66,21 +66,21 @@ export function HttpPreviewStage({
   return (
     <div
       className={cn(
-        'relative flex h-full min-h-0 flex-col overflow-hidden rounded-md border border-border/80',
+        'border-border/80 relative flex h-full min-h-0 flex-col overflow-hidden rounded-md border',
         'bg-muted/25 shadow-xs',
         className
       )}
     >
-      <div className="relative z-10 shrink-0 border-border/70 border-b bg-background/75 backdrop-blur-md">
+      <div className="border-border/70 bg-background/75 relative z-10 shrink-0 border-b backdrop-blur-md">
         <div className="flex items-center gap-2 px-2 py-1">
           <div className="flex items-center gap-1" aria-hidden>
-            <span className="h-2 w-2 rounded-full bg-muted-foreground/35" />
-            <span className="h-2 w-2 rounded-full bg-muted-foreground/25" />
-            <span className="h-2 w-2 rounded-full bg-muted-foreground/20" />
+            <span className="bg-muted-foreground/35 h-2 w-2 rounded-full" />
+            <span className="bg-muted-foreground/25 h-2 w-2 rounded-full" />
+            <span className="bg-muted-foreground/20 h-2 w-2 rounded-full" />
           </div>
 
-          <div className="flex min-w-0 flex-1 items-center gap-2 rounded-sm border border-border/60 bg-muted/40 px-2 py-0.5">
-            <span className="shrink-0 text-muted-foreground">
+          <div className="border-border/60 bg-muted/40 flex min-w-0 flex-1 items-center gap-2 rounded-sm border px-2 py-0.5">
+            <span className="text-muted-foreground shrink-0">
               <StageIcon kind={kind} />
             </span>
             <div className="min-w-0 flex-1">
@@ -88,15 +88,15 @@ export function HttpPreviewStage({
                 <>
                   <div className="flex min-w-0 items-center gap-1.5">
                     {title ? (
-                      <span className="truncate font-medium text-foreground text-xs">{title}</span>
+                      <span className="text-foreground truncate text-xs font-medium">{title}</span>
                     ) : null}
                     {badge ? (
-                      <span className="shrink-0 rounded-full border border-border/50 bg-background/80 px-1.5 py-px font-mono text-[9px] text-muted-foreground uppercase tracking-wide">
+                      <span className="border-border/50 bg-background/80 text-muted-foreground shrink-0 rounded-full border px-1.5 py-px font-mono text-[9px] tracking-wide uppercase">
                         {badge}
                       </span>
                     ) : null}
                   </div>
-                  <div className="flex min-w-0 items-center gap-1.5 text-[10px] text-muted-foreground">
+                  <div className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-[10px]">
                     {meta ? <span className="truncate">{meta}</span> : null}
                     {meta && url ? <span className="shrink-0 opacity-50">·</span> : null}
                     <span
@@ -108,12 +108,12 @@ export function HttpPreviewStage({
                   </div>
                 </>
               ) : (
-                <div className="flex min-w-0 items-center gap-1.5 text-muted-foreground">
+                <div className="text-muted-foreground flex min-w-0 items-center gap-1.5">
                   <span className="min-w-0 flex-1 truncate font-mono text-[11px] tracking-tight">
                     {urlLabel}
                   </span>
                   {badge ? (
-                    <span className="shrink-0 rounded border border-border/50 bg-background/80 px-1.5 py-0.5 font-medium text-[9px] text-foreground/80 uppercase tracking-wider">
+                    <span className="border-border/50 bg-background/80 text-foreground/80 shrink-0 rounded border px-1.5 py-0.5 text-[9px] font-medium tracking-wider uppercase">
                       {badge}
                     </span>
                   ) : null}
@@ -126,14 +126,14 @@ export function HttpPreviewStage({
         </div>
 
         {details ? (
-          <div className="border-border/60 border-t bg-background/50 px-3 py-2.5">{details}</div>
+          <div className="border-border/60 bg-background/50 border-t px-3 py-2.5">{details}</div>
         ) : null}
       </div>
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col p-2.5 pt-2">
         <div
           className={cn(
-            'flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border/70 bg-background shadow-[0_1px_0_color-mix(in_oklab,var(--foreground)_6%,transparent),0_12px_32px_-16px_color-mix(in_oklab,var(--foreground)_35%,transparent)]',
+            'border-border/70 bg-background flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border shadow-[0_1px_0_color-mix(in_oklab,var(--foreground)_6%,transparent),0_12px_32px_-16px_color-mix(in_oklab,var(--foreground)_35%,transparent)]',
             kind === 'image' && 'http-preview-checkerboard',
             kind === 'html' && 'bg-white',
             kind === 'video' && 'bg-black',

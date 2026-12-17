@@ -45,7 +45,7 @@ function UniqueItemsLabelWithReset({ onReset }: { onReset: () => void }) {
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="min-w-0 whitespace-nowrap rounded bg-muted px-1.5 py-0.5 text-left font-medium text-foreground text-xs hover:bg-muted/80 hover:underline hover:underline-offset-1 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1"
+          className="bg-muted text-foreground hover:bg-muted/80 focus:ring-ring min-w-0 rounded px-1.5 py-0.5 text-left text-xs font-medium whitespace-nowrap hover:underline hover:underline-offset-1 focus:ring-2 focus:ring-offset-1 focus:outline-none"
           aria-label={`${t('arrayUniqueItems')} ${t('commonHasValueClickToReset')}`}
         >
           {t('arrayUniqueItems')}
@@ -54,7 +54,7 @@ function UniqueItemsLabelWithReset({ onReset }: { onReset: () => void }) {
       <PopoverContent align="start" className="w-auto px-3 py-2">
         <button
           type="button"
-          className="text-muted-foreground text-xs hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground text-xs"
           onClick={() => {
             onReset()
             setOpen(false)
@@ -181,7 +181,7 @@ export function ArrayEditor({ value, path, onChange }: ArrayEditorProps) {
           />
         </div>
         {!isTuple ? (
-          <div className="mt-1 rounded bg-muted/10 pl-2">
+          <div className="bg-muted/10 mt-1 rounded pl-2">
             <SchemaNodeEditor
               value={singleSchema ?? { type: 'string' }}
               path={[...path, 'items']}
@@ -197,7 +197,7 @@ export function ArrayEditor({ value, path, onChange }: ArrayEditorProps) {
               renderItem={({ schema, index }) => (
                 <div className="flex flex-col gap-1 py-0">
                   <div className="flex items-center justify-between">
-                    <span className="font-medium text-muted-foreground text-xs">
+                    <span className="text-muted-foreground text-xs font-medium">
                       {t('arrayItemN', { n: String(index + 1) })}
                     </span>
                     <Tooltip>
@@ -205,7 +205,7 @@ export function ArrayEditor({ value, path, onChange }: ArrayEditorProps) {
                         <button
                           type="button"
                           onClick={() => removeTupleItem(index)}
-                          className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                          className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded p-1.5 transition-colors"
                           aria-label={t('arrayRemoveItem')}
                         >
                           <Trash2 className="size-3.5 shrink-0" />
@@ -214,7 +214,7 @@ export function ArrayEditor({ value, path, onChange }: ArrayEditorProps) {
                       <TooltipContent>{t('arrayRemoveItem')}</TooltipContent>
                     </Tooltip>
                   </div>
-                  <div className="rounded bg-muted/10 pl-2">
+                  <div className="bg-muted/10 rounded pl-2">
                     <SchemaNodeEditor value={schema} path={[...path, 'items', String(index)]} />
                   </div>
                 </div>
@@ -245,7 +245,7 @@ export function ArrayEditor({ value, path, onChange }: ArrayEditorProps) {
       {/* Additional items */}
       <CollapsibleSection
         label={t('arrayAdditionalItems')}
-        className="rounded-sm bg-muted/20 px-1.5 py-1"
+        className="bg-muted/20 rounded-sm px-1.5 py-1"
       >
         <div className="flex flex-wrap items-center gap-1.5">
           <SegmentedControl
@@ -268,7 +268,7 @@ export function ArrayEditor({ value, path, onChange }: ArrayEditorProps) {
             ]}
           />
           {additionalItemsSchema && (
-            <div className="w-full rounded bg-muted/10 pl-2">
+            <div className="bg-muted/10 w-full rounded pl-2">
               <SchemaNodeEditor
                 value={additionalItemsSchema}
                 path={[...path, 'additionalItems']}
@@ -280,9 +280,9 @@ export function ArrayEditor({ value, path, onChange }: ArrayEditorProps) {
       </CollapsibleSection>
 
       {/* Contains */}
-      <div className="rounded bg-muted/20 p-1.5">
+      <div className="bg-muted/20 rounded p-1.5">
         <div className="flex items-center justify-between gap-1">
-          <Label className="font-medium text-muted-foreground text-xs">{t('arrayContains')}</Label>
+          <Label className="text-muted-foreground text-xs font-medium">{t('arrayContains')}</Label>
           {containsSchema ? (
             <Button
               type="button"
@@ -306,7 +306,7 @@ export function ArrayEditor({ value, path, onChange }: ArrayEditorProps) {
           )}
         </div>
         {containsSchema && (
-          <div className="mt-1 rounded bg-muted/10 pl-2">
+          <div className="bg-muted/10 mt-1 rounded pl-2">
             <SchemaNodeEditor
               value={containsSchema}
               path={[...path, 'contains']}
@@ -316,7 +316,7 @@ export function ArrayEditor({ value, path, onChange }: ArrayEditorProps) {
         )}
       </div>
 
-      <div className="grid max-w-sm grid-cols-2 gap-1.5 rounded bg-muted/20 p-1.5">
+      <div className="bg-muted/20 grid max-w-sm grid-cols-2 gap-1.5 rounded p-1.5">
         <div>
           <LabelWithClear
             label={t('arrayMinItems')}
@@ -367,7 +367,7 @@ export function ArrayEditor({ value, path, onChange }: ArrayEditorProps) {
             />
           ) : (
             <div className="py-0.5">
-              <Label htmlFor="array-unique" className="whitespace-nowrap text-xs">
+              <Label htmlFor="array-unique" className="text-xs whitespace-nowrap">
                 {t('arrayUniqueItems')}
               </Label>
             </div>
@@ -416,7 +416,7 @@ export function ArrayEditor({ value, path, onChange }: ArrayEditorProps) {
       {/* Unevaluated items */}
       <CollapsibleSection
         label={t('arrayUnevaluatedItems')}
-        className="rounded-sm bg-muted/20 px-1.5 py-1"
+        className="bg-muted/20 rounded-sm px-1.5 py-1"
       >
         <div className="flex flex-wrap items-center gap-1.5">
           <SegmentedControl
@@ -439,7 +439,7 @@ export function ArrayEditor({ value, path, onChange }: ArrayEditorProps) {
             ]}
           />
           {unevalItemsSchema && (
-            <div className="w-full rounded bg-muted/10 pl-2">
+            <div className="bg-muted/10 w-full rounded pl-2">
               <SchemaNodeEditor
                 value={unevalItemsSchema}
                 path={[...path, 'unevaluatedItems']}
@@ -504,7 +504,7 @@ function PrefixItemsSection({
           <TooltipContent>{t('arrayAdd')}</TooltipContent>
         </Tooltip>
       }
-      className="rounded bg-muted/20 p-1.5"
+      className="bg-muted/20 rounded p-1.5"
     >
       {prefixItems.length === 0 ? (
         <p className="text-muted-foreground text-xs">{t('arrayNoPrefixItems')}</p>
@@ -514,16 +514,16 @@ function PrefixItemsSection({
             // Prefix items are positional tuple schemas: index is the item's stable identity.
             <div
               key={`${path.join('-')}-prefix-${index}`}
-              className="flex flex-col gap-1 rounded bg-muted/10 p-1.5"
+              className="bg-muted/10 flex flex-col gap-1 rounded p-1.5"
             >
               <div className="flex items-center justify-between">
-                <span className="font-medium text-muted-foreground text-xs">
+                <span className="text-muted-foreground text-xs font-medium">
                   {t('arrayPrefixN', { n: String(index + 1) })}
                 </span>
                 <button
                   type="button"
                   onClick={() => remove(index)}
-                  className="rounded p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                  className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded p-1.5"
                   aria-label={t('remove')}
                 >
                   <Trash2 className="size-3.5 shrink-0" />

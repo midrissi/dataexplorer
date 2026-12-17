@@ -24,7 +24,7 @@ function DiffPreview({ lines }: { lines: DiffLine[] }) {
   }, [lines, numbered])
 
   return (
-    <div className="overflow-hidden rounded-sm border border-border/60 bg-[#0d1117]/[0.03] dark:bg-[#0d1117]/80">
+    <div className="border-border/60 overflow-hidden rounded-sm border bg-[#0d1117]/[0.03] dark:bg-[#0d1117]/80">
       <div className="max-h-56 overflow-auto font-mono text-[11px] leading-[1.45]">
         {lines.map((line) => (
           <div
@@ -40,7 +40,7 @@ function DiffPreview({ lines }: { lines: DiffLine[] }) {
           >
             <span
               className={cn(
-                'shrink-0 select-none border-border/20 border-r px-1.5 py-px text-right text-muted-foreground/55 tabular-nums',
+                'border-border/20 text-muted-foreground/55 shrink-0 border-r px-1.5 py-px text-right tabular-nums select-none',
                 numbered ? 'w-[calc(var(--gutter)+1.5rem)]' : 'w-5'
               )}
               style={{ ['--gutter' as string]: `${gutterWidth}ch` }}
@@ -49,7 +49,7 @@ function DiffPreview({ lines }: { lines: DiffLine[] }) {
             </span>
             <span
               className={cn(
-                'w-4 shrink-0 select-none py-px text-center tabular-nums',
+                'w-4 shrink-0 py-px text-center tabular-nums select-none',
                 line.type === 'add' && 'text-emerald-600 dark:text-emerald-400',
                 line.type === 'del' && 'text-red-600 dark:text-red-400',
                 line.type === 'context' && 'text-transparent'
@@ -57,7 +57,7 @@ function DiffPreview({ lines }: { lines: DiffLine[] }) {
             >
               {line.type === 'add' ? '+' : line.type === 'del' ? '−' : ' '}
             </span>
-            <span className="min-w-0 flex-1 whitespace-pre-wrap break-all py-px pr-2">
+            <span className="min-w-0 flex-1 py-px pr-2 break-all whitespace-pre-wrap">
               {line.text || ' '}
             </span>
           </div>
@@ -140,24 +140,24 @@ export function ChatToolEditRow({
       <div className="flex items-start gap-1">
         <button
           type="button"
-          className="flex min-w-0 flex-1 items-center gap-1.5 px-2 py-1.5 text-left hover:bg-muted/40"
+          className="hover:bg-muted/40 flex min-w-0 flex-1 items-center gap-1.5 px-2 py-1.5 text-left"
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
         >
           {failed ? (
-            <XCircle className="size-3.5 shrink-0 text-destructive" aria-hidden />
+            <XCircle className="text-destructive size-3.5 shrink-0" aria-hidden />
           ) : done ? (
-            <CheckCircle2 className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+            <CheckCircle2 className="text-muted-foreground size-3.5 shrink-0" aria-hidden />
           ) : (
             <Loader2 className="size-3.5 shrink-0 animate-spin text-sky-600" aria-hidden />
           )}
           <span
-            className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-[3px] bg-sky-600/90 px-1 font-semibold text-[8px] text-white uppercase leading-none tracking-wide"
+            className="inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-[3px] bg-sky-600/90 px-1 text-[8px] leading-none font-semibold tracking-wide text-white uppercase"
             aria-hidden
           >
             {ext}
           </span>
-          <span className="min-w-0 flex-1 truncate font-medium text-foreground" title={tool.path}>
+          <span className="text-foreground min-w-0 flex-1 truncate font-medium" title={tool.path}>
             {fileName}
           </span>
           {tool.additions || tool.deletions ? (
@@ -175,7 +175,7 @@ export function ChatToolEditRow({
           <StepDuration durationMs={durationMs} />
           <ChevronDown
             className={cn(
-              'size-3.5 shrink-0 text-muted-foreground transition-transform',
+              'text-muted-foreground size-3.5 shrink-0 transition-transform',
               open && 'rotate-180'
             )}
             aria-hidden
@@ -183,8 +183,8 @@ export function ChatToolEditRow({
         </button>
       </div>
       {open ? (
-        <div className="space-y-1.5 border-border/40 border-t px-2 py-1.5">
-          <p className="truncate text-[10px] text-muted-foreground" title={tool.path}>
+        <div className="border-border/40 space-y-1.5 border-t px-2 py-1.5">
+          <p className="text-muted-foreground truncate text-[10px]" title={tool.path}>
             {tool.path}
           </p>
           <DiffPreview lines={tool.lines} />

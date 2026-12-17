@@ -68,7 +68,7 @@ export function CompositeEditor({ value, path, onChange }: CompositeEditorProps)
         renderItem={({ schema, index }) => (
           <div className="flex flex-col gap-1 py-0">
             <div className="flex items-center justify-between">
-              <span className="font-medium text-muted-foreground text-xs">
+              <span className="text-muted-foreground text-xs font-medium">
                 {t('compositeBranchN', { n: String(index + 1) })}
               </span>
               <Tooltip>
@@ -76,7 +76,7 @@ export function CompositeEditor({ value, path, onChange }: CompositeEditorProps)
                   <button
                     type="button"
                     onClick={() => removeBranch(index)}
-                    className="rounded p-1.5 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                    className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded p-1.5 transition-colors"
                     aria-label={t('removeBranch')}
                   >
                     <Trash2 className="size-3.5 shrink-0" />
@@ -85,7 +85,7 @@ export function CompositeEditor({ value, path, onChange }: CompositeEditorProps)
                 <TooltipContent>{t('removeBranch')}</TooltipContent>
               </Tooltip>
             </div>
-            <div className="rounded bg-muted/10 pl-2">
+            <div className="bg-muted/10 rounded pl-2">
               <SchemaNodeEditor value={schema} path={[...path, keyword, String(index)]} />
             </div>
           </div>

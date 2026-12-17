@@ -16,15 +16,15 @@ This package does **not** call LLM APIs. It classifies work, shapes prompts,
 enforces caps, and meters usage. Provider HTTP stays inside Cline (or another
 host runtime).
 
-| Module | Role |
-|--------|------|
-| `model-router` | Heuristic `fast` / `strong` selection |
-| `model-catalog` | Per-provider role defaults (Anthropic / OpenAI / OpenRouter) |
-| `prompt-builder` | Stable system prefix vs dynamic user suffix |
-| `context-manager` | Attachment outline/dedupe, truncation |
-| `compaction` | Summarize older turns; keep decisions/errors/edits |
-| `limits` | Iteration / mistake / repeated-action guards |
-| `cost-meter` | Token + pluggable price table → estimated USD |
+| Module            | Role                                                         |
+| ----------------- | ------------------------------------------------------------ |
+| `model-router`    | Heuristic `fast` / `strong` selection                        |
+| `model-catalog`   | Per-provider role defaults (Anthropic / OpenAI / OpenRouter) |
+| `prompt-builder`  | Stable system prefix vs dynamic user suffix                  |
+| `context-manager` | Attachment outline/dedupe, truncation                        |
+| `compaction`      | Summarize older turns; keep decisions/errors/edits           |
+| `limits`          | Iteration / mistake / repeated-action guards                 |
+| `cost-meter`      | Token + pluggable price table → estimated USD                |
 
 ## Routing strategy
 
@@ -66,15 +66,15 @@ cost meter. Others still benefit from smaller unique payloads.
 
 ## Safety limits (defaults)
 
-| Limit | Default |
-|-------|---------|
-| Max iterations | 20 |
-| Max output tokens / turn | 8192 |
-| Max consecutive mistakes | 6 |
-| Loop / repeated tool detection | on |
-| Max history tokens (cold start) | ~8000 |
-| Attachment inline / outline | 24k / 8k chars |
-| Tool output | 6k chars |
+| Limit                           | Default        |
+| ------------------------------- | -------------- |
+| Max iterations                  | 20             |
+| Max output tokens / turn        | 8192           |
+| Max consecutive mistakes        | 6              |
+| Loop / repeated tool detection  | on             |
+| Max history tokens (cold start) | ~8000          |
+| Attachment inline / outline     | 24k / 8k chars |
+| Tool output                     | 6k chars       |
 
 All mergeable via `mergeSafetyLimits()`.
 
@@ -101,12 +101,12 @@ Long debugging and multi-file refactors still use the strong model by design.
 
 ## Configuration (Cline extension)
 
-| Setting | Default | Meaning |
-|---------|---------|---------|
-| `fastModel` | catalog default | Override fast role model id |
-| `routing` | `auto` | auto / alwaysStrong / alwaysFast |
-| `compaction` | `true` | Enable Cline basic compaction + summarizer on fast model |
-| `showCost` | `true` | Show estimated $ in the chat header |
+| Setting      | Default         | Meaning                                                  |
+| ------------ | --------------- | -------------------------------------------------------- |
+| `fastModel`  | catalog default | Override fast role model id                              |
+| `routing`    | `auto`          | auto / alwaysStrong / alwaysFast                         |
+| `compaction` | `true`          | Enable Cline basic compaction + summarizer on fast model |
+| `showCost`   | `true`          | Show estimated $ in the chat header                      |
 
 ## Tests
 

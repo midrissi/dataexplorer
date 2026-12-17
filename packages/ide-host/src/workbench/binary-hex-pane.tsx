@@ -74,7 +74,7 @@ export function BinaryHexPane({ path, onOpenAsText }: { path: string; onOpenAsTe
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center gap-2 text-muted-foreground text-sm">
+      <div className="text-muted-foreground flex h-full items-center justify-center gap-2 text-sm">
         <Loader2 className="size-4 animate-spin" aria-hidden />
         {t('editor.binaryLoading')}
       </div>

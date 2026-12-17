@@ -28,23 +28,23 @@ export function MetadataPanel({
   if (entries.length === 0) return null
 
   return (
-    <div className="mb-3 overflow-hidden rounded-lg border border-dashed bg-muted/30">
+    <div className="bg-muted/30 mb-3 overflow-hidden rounded-lg border border-dashed">
       <button
         type="button"
         onClick={() => setIsExpanded((prev) => !prev)}
-        className="flex w-full items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-muted/50"
+        className="hover:bg-muted/50 flex w-full items-center gap-2 px-3 py-2 text-left transition-colors"
         aria-expanded={isExpanded}
       >
         {isExpanded ? (
-          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          <ChevronDown className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
         ) : (
-          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          <ChevronRight className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
         )}
-        <Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-        <span className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
+        <Lock className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
+        <span className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
           {t('entity.systemMetadata')}
         </span>
-        <span className="rounded-full border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+        <span className="bg-background text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px]">
           {entries.length}
         </span>
       </button>
@@ -57,14 +57,14 @@ export function MetadataPanel({
             return (
               <div
                 key={key}
-                className="group flex items-center gap-2 rounded-md border bg-background/60 px-2.5 py-1.5"
+                className="group bg-background/60 flex items-center gap-2 rounded-md border px-2.5 py-1.5"
               >
-                <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                <Icon className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-mono text-[10px] text-muted-foreground uppercase">
+                  <span className="text-muted-foreground truncate font-mono text-[10px] uppercase">
                     {prettyMetadataLabel(key)}
                   </span>
-                  <span className="truncate font-medium text-foreground text-xs" title={display}>
+                  <span className="text-foreground truncate text-xs font-medium" title={display}>
                     {display}
                   </span>
                 </div>
@@ -72,9 +72,9 @@ export function MetadataPanel({
                   value={typeof value === 'string' ? value : JSON.stringify(value)}
                   tooltipLabel={t('common.clickToCopy')}
                   tooltipCopiedLabel={t('common.copied')}
-                  className="shrink-0 rounded p-1 opacity-0 transition-opacity hover:bg-muted group-hover:opacity-100"
+                  className="hover:bg-muted shrink-0 rounded p-1 opacity-0 transition-opacity group-hover:opacity-100"
                 >
-                  <Copy className="h-3 w-3 text-muted-foreground" />
+                  <Copy className="text-muted-foreground h-3 w-3" />
                 </ClickToCopy>
               </div>
             )

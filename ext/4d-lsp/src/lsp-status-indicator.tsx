@@ -109,7 +109,7 @@ function MetaRow({
   return (
     <div
       className={cn(
-        'relative flex min-h-6 items-center gap-2 border-border/50 border-b px-2 py-0.5 last:border-b-0',
+        'border-border/50 relative flex min-h-6 items-center gap-2 border-b px-2 py-0.5 last:border-b-0',
         'hover:bg-muted/35'
       )}
       title={title ?? value}
@@ -120,7 +120,7 @@ function MetaRow({
           className={cn('absolute top-1 bottom-1 left-0 w-0.5 rounded-full', accentClassName)}
         />
       ) : null}
-      <span className="inline-flex h-4 min-w-10 shrink-0 items-center justify-center rounded border border-border/60 bg-background/80 px-1 font-semibold text-[9px] text-muted-foreground uppercase leading-none tracking-wide">
+      <span className="border-border/60 bg-background/80 text-muted-foreground inline-flex h-4 min-w-10 shrink-0 items-center justify-center rounded border px-1 text-[9px] leading-none font-semibold tracking-wide uppercase">
         {label}
       </span>
       {copyValue ? (
@@ -196,9 +196,9 @@ export function LspStatusIndicator() {
           type="button"
           className={cn(
             'inline-flex h-6 items-center gap-1.5 rounded px-1.5',
-            'text-[11px] text-muted-foreground transition-colors',
+            'text-muted-foreground text-[11px] transition-colors',
             'hover:bg-muted hover:text-foreground',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+            'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none'
           )}
           aria-label={t('status.aria', { summary })}
           title={t('status.aria', { summary })}
@@ -221,15 +221,15 @@ export function LspStatusIndicator() {
       <PopoverContent
         align="end"
         side="top"
-        className="w-[19.5rem] overflow-hidden rounded-md border-border/70 bg-popover p-0 shadow-xs"
+        className="border-border/70 bg-popover w-[19.5rem] overflow-hidden rounded-md p-0 shadow-xs"
       >
         {/* Favourites-style chrome header */}
-        <div className="flex h-7 items-center gap-1.5 border-border/60 border-b bg-muted/25 px-2">
-          <Cable className="size-3 shrink-0 text-muted-foreground" aria-hidden />
-          <p className="min-w-0 flex-1 truncate font-medium text-[11px]">{t('status.title')}</p>
+        <div className="border-border/60 bg-muted/25 flex h-7 items-center gap-1.5 border-b px-2">
+          <Cable className="text-muted-foreground size-3 shrink-0" aria-hidden />
+          <p className="min-w-0 flex-1 truncate text-[11px] font-medium">{t('status.title')}</p>
           <span
             className={cn(
-              'inline-flex max-w-[42%] items-center gap-1 truncate rounded border px-1 py-px font-medium text-[9px] tabular-nums',
+              'inline-flex max-w-[42%] items-center gap-1 truncate rounded border px-1 py-px text-[9px] font-medium tabular-nums',
               busy ? TONE_PILL.warn : TONE_PILL[tone]
             )}
           >
@@ -249,7 +249,7 @@ export function LspStatusIndicator() {
         </div>
 
         {/* Dense meta list */}
-        <div className="border-border/50 border-b bg-background/40">
+        <div className="border-border/50 bg-background/40 border-b">
           {!isRedundantDetail(status) && status.detail ? (
             <MetaRow
               label={t('status.detail')}
@@ -286,7 +286,7 @@ export function LspStatusIndicator() {
         </div>
 
         {/* Icon action strip */}
-        <div className="flex items-center justify-end gap-0.5 bg-muted/15 px-1.5 py-1">
+        <div className="bg-muted/15 flex items-center justify-end gap-0.5 px-1.5 py-1">
           <TooltipProvider delayDuration={300}>
             <Tooltip>
               <TooltipTrigger asChild>
@@ -363,7 +363,7 @@ export function LspStatusIndicator() {
                   type="button"
                   size="iconXs"
                   variant="ghost"
-                  className="size-6 text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground size-6"
                   aria-label={t('status.openSettings')}
                   onClick={() => {
                     void executeCommand(OPEN_TOOL4D_SETTINGS)

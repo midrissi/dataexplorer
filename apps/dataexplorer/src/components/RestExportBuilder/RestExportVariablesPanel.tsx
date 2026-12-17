@@ -65,7 +65,7 @@ export function RestExportVariablesPanel({
         onIncludeAccessKeyLoginChange={onIncludeAccessKeyLoginChange}
       />
       {dataclassMode === 'collectionVar' ? (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-muted-foreground text-[11px]">
           {t('restExportBuilder.dataclassVariableHint')}
         </p>
       ) : null}

@@ -87,7 +87,7 @@ export function TriStateIconButton({
               type="button"
               variant="ghost"
               size="sm"
-              className={cn('h-5 gap-1 px-1.5 text-[10px] text-muted-foreground', className)}
+              className={cn('text-muted-foreground h-5 gap-1 px-1.5 text-[10px]', className)}
               aria-label={tooltipLabel}
               disabled={effectivelyDisabled}
               onClick={handleActivate}

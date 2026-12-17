@@ -103,7 +103,7 @@ export function ParamValueField({
                 variant="ghost"
                 size="icon"
                 className={cn(
-                  'ml-auto h-6 w-6 shrink-0 self-center rounded-none text-muted-foreground hover:text-foreground',
+                  'text-muted-foreground hover:text-foreground ml-auto h-6 w-6 shrink-0 self-center rounded-none',
                   forceText && 'text-foreground'
                 )}
                 aria-pressed={forceText}

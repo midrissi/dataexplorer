@@ -1,10 +1,5 @@
 export type LspConnectionState =
-  | 'idle'
-  | 'disabled'
-  | 'connecting'
-  | 'connected'
-  | 'recovering'
-  | 'unavailable'
+  'idle' | 'disabled' | 'connecting' | 'connected' | 'recovering' | 'unavailable'
 
 export type LspStatusSnapshot = {
   tool4dPath: string | null

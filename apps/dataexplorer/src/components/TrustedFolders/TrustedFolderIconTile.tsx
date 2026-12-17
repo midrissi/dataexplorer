@@ -42,9 +42,9 @@ export function TrustedFolderIconTile({
       title={entry.name}
       data-tf-path={entry.path}
       className={cn(
-        'flex h-full w-full min-w-0 flex-col items-center gap-1 rounded-lg border border-transparent p-1.5 text-center transition-colors duration-fast',
-        'hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        selected && 'border-primary/30 bg-primary/10 ring-1 ring-primary/25'
+        'duration-fast flex h-full w-full min-w-0 flex-col items-center gap-1 rounded-lg border border-transparent p-1.5 text-center transition-colors',
+        'hover:bg-muted/70 focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
+        selected && 'border-primary/30 bg-primary/10 ring-primary/25 ring-1'
       )}
       onClick={() => onSelect(entry)}
       onDoubleClick={() => {
@@ -58,16 +58,16 @@ export function TrustedFolderIconTile({
         style={{ height: TRUSTED_FOLDER_ICON_THUMB_PX }}
       >
         {isDir ? (
-          <div className="flex h-full items-center justify-center rounded-md border border-primary/20 bg-primary/10">
-            <Folder className="h-8 w-8 text-primary" aria-hidden />
+          <div className="border-primary/20 bg-primary/10 flex h-full items-center justify-center rounded-md border">
+            <Folder className="text-primary h-8 w-8" aria-hidden />
           </div>
         ) : isImageFileName(entry.name) ? (
-          <div className="h-full overflow-hidden rounded-md border bg-muted/30">
+          <div className="bg-muted/30 h-full overflow-hidden rounded-md border">
             <TrustedFolderImagePreview path={entry.path} compact />
           </div>
         ) : (
-          <div className="flex h-full items-center justify-center rounded-md border bg-muted/40">
-            <File className="h-7 w-7 text-muted-foreground" aria-hidden />
+          <div className="bg-muted/40 flex h-full items-center justify-center rounded-md border">
+            <File className="text-muted-foreground h-7 w-7" aria-hidden />
           </div>
         )}
       </div>
@@ -75,12 +75,12 @@ export function TrustedFolderIconTile({
         <TrustedFolderIconName name={entry.name} />
         <div className="flex max-w-full items-center justify-center gap-1">
           {meta ? (
-            <span className="min-w-0 truncate text-[10px] text-muted-foreground leading-tight">
+            <span className="text-muted-foreground min-w-0 truncate text-[10px] leading-tight">
               {meta}
             </span>
           ) : null}
           {!isDir ? (
-            <Badge variant="muted" className="h-4 shrink-0 px-1 font-mono font-normal text-[9px]">
+            <Badge variant="muted" className="h-4 shrink-0 px-1 font-mono text-[9px] font-normal">
               {extensionLabel(entry.name)}
             </Badge>
           ) : null}

@@ -35,16 +35,16 @@ export function RolesRoleDetail({ role, data, catalog, t, onChange, onDelete }: 
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
-        <div className="flex h-7 items-center gap-2 border-border/60 border-b bg-muted/25 px-2.5">
-          <UserRound className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-          <p className="font-medium text-xs leading-none">{t('roles.roleName')}</p>
+      <section className="border-border/70 bg-muted/10 overflow-hidden rounded-md border shadow-xs">
+        <div className="border-border/60 bg-muted/25 flex h-7 items-center gap-2 border-b px-2.5">
+          <UserRound className="text-muted-foreground size-3.5 shrink-0" aria-hidden />
+          <p className="text-xs leading-none font-medium">{t('roles.roleName')}</p>
           <div className="ml-auto">
             <Button
               type="button"
               variant="ghost"
               size="sm"
-              className="h-6 gap-1 px-2 text-[11px] text-muted-foreground hover:text-destructive"
+              className="text-muted-foreground hover:text-destructive h-6 gap-1 px-2 text-[11px]"
               onClick={onDelete}
             >
               <Trash2 className="size-3" aria-hidden />
@@ -71,17 +71,17 @@ export function RolesRoleDetail({ role, data, catalog, t, onChange, onDelete }: 
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
-        <div className="flex h-7 items-center gap-2 border-border/60 border-b bg-muted/25 px-2.5">
-          <p className="font-medium text-xs leading-none">{t('roles.privileges')}</p>
-          <span className="inline-flex h-3.5 shrink-0 items-center rounded-full border border-border/60 bg-background/80 px-1.5 font-mono text-[10px] text-muted-foreground tabular-nums leading-none">
+      <section className="border-border/70 bg-muted/10 overflow-hidden rounded-md border shadow-xs">
+        <div className="border-border/60 bg-muted/25 flex h-7 items-center gap-2 border-b px-2.5">
+          <p className="text-xs leading-none font-medium">{t('roles.privileges')}</p>
+          <span className="border-border/60 bg-background/80 text-muted-foreground inline-flex h-3.5 shrink-0 items-center rounded-full border px-1.5 font-mono text-[10px] leading-none tabular-nums">
             {role.privileges.length}
             <span className="text-muted-foreground/60">/{privileges.length}</span>
           </span>
         </div>
-        <div className="flex flex-wrap gap-1.5 bg-background/40 p-2.5">
+        <div className="bg-background/40 flex flex-wrap gap-1.5 p-2.5">
           {privileges.length === 0 ? (
-            <p className="px-1 py-2 text-[11px] text-muted-foreground">{t('common.empty')}</p>
+            <p className="text-muted-foreground px-1 py-2 text-[11px]">{t('common.empty')}</p>
           ) : (
             privileges.map((priv) => {
               const checked = role.privileges.includes(priv.id)
@@ -126,15 +126,15 @@ export function RolesRoleDetail({ role, data, catalog, t, onChange, onDelete }: 
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
-        <div className="flex h-7 items-center gap-2 border-border/60 border-b bg-muted/25 px-2.5">
-          <p className="font-medium text-xs leading-none">{t('roles.computedPermissions')}</p>
+      <section className="border-border/70 bg-muted/10 overflow-hidden rounded-md border shadow-xs">
+        <div className="border-border/60 bg-muted/25 flex h-7 items-center gap-2 border-b px-2.5">
+          <p className="text-xs leading-none font-medium">{t('roles.computedPermissions')}</p>
           <TooltipProvider delayDuration={200}>
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
                   type="button"
-                  className="inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground inline-flex size-5 items-center justify-center rounded"
                   aria-label={t('roles.computedPermissionsHint')}
                 >
                   <Info className="size-3" aria-hidden />
@@ -146,7 +146,7 @@ export function RolesRoleDetail({ role, data, catalog, t, onChange, onDelete }: 
             </Tooltip>
           </TooltipProvider>
         </div>
-        <div className="space-y-2 bg-background/40 p-2.5">
+        <div className="bg-background/40 space-y-2 p-2.5">
           <RolesComputedTable
             catalog={catalog}
             rolePrivs={rolePrivs}
@@ -154,7 +154,7 @@ export function RolesRoleDetail({ role, data, catalog, t, onChange, onDelete }: 
             restrictedByDefault={data.restrictedByDefault}
             t={t}
           />
-          <p className="px-0.5 text-[10px] text-muted-foreground leading-snug">
+          <p className="text-muted-foreground px-0.5 text-[10px] leading-snug">
             {t('roles.computedPermissionsNote')}
           </p>
         </div>

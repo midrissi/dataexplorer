@@ -74,7 +74,7 @@ export function FlowPalette({
     <TooltipProvider delayDuration={250}>
       {mobile ? (
         <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
-          <div className="shrink-0 border-border/60 border-b px-2 py-1.5">
+          <div className="border-border/60 shrink-0 border-b px-2 py-1.5">
             <SegmentedControl
               value={pane}
               options={paneOptions}
@@ -108,12 +108,12 @@ export function FlowPalette({
       ) : (
         <div className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden sm:flex-row">
           <section
-            className="flex max-h-40 min-h-0 w-full shrink-0 flex-col overflow-hidden border-border/60 border-b sm:max-h-none sm:w-80 sm:border-r sm:border-b-0"
+            className="border-border/60 flex max-h-40 min-h-0 w-full shrink-0 flex-col overflow-hidden border-b sm:max-h-none sm:w-80 sm:border-r sm:border-b-0"
             aria-label={t('flows.outline')}
           >
-            <div className="flex h-8 shrink-0 items-center gap-1.5 border-border/50 border-b px-2">
-              <ListTree className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-              <h2 className="font-medium text-xs">{t('flows.outline')}</h2>
+            <div className="border-border/50 flex h-8 shrink-0 items-center gap-1.5 border-b px-2">
+              <ListTree className="text-muted-foreground h-3.5 w-3.5" aria-hidden />
+              <h2 className="text-xs font-medium">{t('flows.outline')}</h2>
             </div>
             {outline}
           </section>
@@ -121,9 +121,9 @@ export function FlowPalette({
             className="flex min-h-0 min-w-0 flex-1 flex-col"
             aria-label={t('flows.paletteAdd')}
           >
-            <div className="flex h-8 shrink-0 items-center gap-1.5 border-border/50 border-b px-2">
-              <Plus className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-              <h2 className="font-medium text-xs">{t('flows.paletteAdd')}</h2>
+            <div className="border-border/50 flex h-8 shrink-0 items-center gap-1.5 border-b px-2">
+              <Plus className="text-muted-foreground h-3.5 w-3.5" aria-hidden />
+              <h2 className="text-xs font-medium">{t('flows.paletteAdd')}</h2>
             </div>
             {add}
           </section>

@@ -50,7 +50,7 @@ export function mobileFullscreenDialogClass(extra?: string) {
 export function mobileCenteredDialogClass(extra?: string) {
   return cn(
     'top-1/2 left-1/2 w-[min(calc(100vw-2rem),24rem)] max-w-[calc(100vw-2rem)] origin-center',
-    'translate-x-[-50%] translate-y-[-50%] rounded-2xl border-border p-5 shadow-lg',
+    'border-border translate-x-[-50%] translate-y-[-50%] rounded-2xl p-5 shadow-lg',
     'data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0',
     'data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95',
     extra

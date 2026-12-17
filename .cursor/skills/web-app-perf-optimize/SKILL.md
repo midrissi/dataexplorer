@@ -1,4 +1,5 @@
 ---
+
 name: web-app-perf-optimize
 description: Finds performance hotspots in the monorepo apps (dataexplorer, desktop, mobile), compares alternative fixes, and applies the highest-impact safe change. Use when asked to optimize, speed up, reduce jank, fix slow renders, shrink bundle size, eliminate waterfalls, or improve TTI/LCP/FPS.
 ---
@@ -38,23 +39,23 @@ Perf pass:
 
 Rank by **user-visible impact**, then risk:
 
-| Pri | Class | Typical smell |
-|-----|--------|----------------|
-| P0 | Waterfalls | Independent REST/catalog/entity calls awaited in series |
-| P0 | Bundle | Heavy libs on initial route; barrel imports (`@4d/ui`, `lucide-react`) |
-| P1 | Re-renders | `useStore()` / wide Zustand selectors; new object/array each render |
-| P1 | Lists | Unvirtualized long lists; AG Grid work on every keystroke |
-| P2 | Main-thread | ELK/layout, JSON highlight, big `JSON.stringify` on the UI thread |
-| P2 | I/O | Uncached `localStorage` in render; duplicate fetches |
+| Pri | Class       | Typical smell                                                          |
+| --- | ----------- | ---------------------------------------------------------------------- |
+| P0  | Waterfalls  | Independent REST/catalog/entity calls awaited in series                |
+| P0  | Bundle      | Heavy libs on initial route; barrel imports (`@4d/ui`, `lucide-react`) |
+| P1  | Re-renders  | `useStore()` / wide Zustand selectors; new object/array each render    |
+| P1  | Lists       | Unvirtualized long lists; AG Grid work on every keystroke              |
+| P2  | Main-thread | ELK/layout, JSON highlight, big `JSON.stringify` on the UI thread      |
+| P2  | I/O         | Uncached `localStorage` in render; duplicate fetches                   |
 
 ### 3. Analyze solutions
 
 For the **top hotspot only** (unless the user asked for a full pass), write 2–3 options:
 
 | Option | Impact | Risk | Fits stack? |
-|--------|--------|------|-------------|
-| A | … | … | … |
-| B | … | … | … |
+| ------ | ------ | ---- | ----------- |
+| A      | …      | …    | …           |
+| B      | …      | …    | …           |
 
 **Pick “best” using this order:**
 
@@ -92,14 +93,17 @@ If options are close, choose the smaller diff.
 
 ```markdown
 ## Hotspots
+
 - [P0] `path` — smell + why it hurts
 - [P1] …
 
 ## Chosen
+
 **Hotspot:** …
 **Options:** A … / B … (rejected because …)
 **Applied:** … (why it won)
 
 ## Verify
+
 typecheck / tests …
 ```

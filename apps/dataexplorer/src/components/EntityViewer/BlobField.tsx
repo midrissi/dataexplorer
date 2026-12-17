@@ -112,7 +112,7 @@ export function BlobField({
           <section
             className={cn(
               'rounded-lg transition-colors',
-              isDragging && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+              isDragging && 'ring-primary ring-offset-background ring-2 ring-offset-2',
               isEditing && !isReadonly && 'cursor-pointer'
             )}
             onDragEnter={handleDragEnter}
@@ -153,7 +153,7 @@ export function BlobField({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="inline-flex h-6 items-center gap-1 rounded-md border border-border bg-background px-2 text-xs transition-colors hover:bg-muted"
+                        className="border-border bg-background hover:bg-muted inline-flex h-6 items-center gap-1 rounded-md border px-2 text-xs transition-colors"
                         title={t('common.openInNewTab')}
                       >
                         <FileText className="h-3 w-3" />

@@ -60,7 +60,7 @@ export function OutputVerbosityMatrixLine({
   const fieldId = `output-verbosity-${entry.key.replace(/[^a-zA-Z0-9_-]/g, '-')}`
 
   return (
-    <div className="group relative flex items-center gap-2 border-border/50 border-b px-2 py-1.5 last:border-b-0 hover:bg-muted/35">
+    <div className="group border-border/50 hover:bg-muted/35 relative flex items-center gap-2 border-b px-2 py-1.5 last:border-b-0">
       <span
         className={cn('h-8 w-0.5 shrink-0 self-center rounded-full', accentClass(value))}
         aria-hidden
@@ -79,13 +79,13 @@ export function OutputVerbosityMatrixLine({
             muted={!hasOverride && hint === 'inherited'}
           />
           {entry.version ? (
-            <span className="shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
+            <span className="text-muted-foreground shrink-0 font-mono text-[10px] tabular-nums">
               v{entry.version}
             </span>
           ) : null}
           <span
             className={cn(
-              'inline-flex h-4 shrink-0 items-center justify-center rounded border px-1 font-semibold text-[9px] uppercase leading-none tracking-wide',
+              'inline-flex h-4 shrink-0 items-center justify-center rounded border px-1 text-[9px] leading-none font-semibold tracking-wide uppercase',
               levelBadgeClass(value)
             )}
           >
@@ -93,11 +93,11 @@ export function OutputVerbosityMatrixLine({
           </span>
         </div>
         {entry.description ? (
-          <p className="mt-0.5 line-clamp-1 text-[10px] text-muted-foreground leading-snug">
+          <p className="text-muted-foreground mt-0.5 line-clamp-1 text-[10px] leading-snug">
             {entry.description}
           </p>
         ) : (
-          <p className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground/70">
+          <p className="text-muted-foreground/70 mt-0.5 truncate font-mono text-[10px]">
             {entry.extensionId}
           </p>
         )}

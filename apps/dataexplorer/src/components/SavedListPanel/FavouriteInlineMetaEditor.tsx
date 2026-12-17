@@ -58,8 +58,8 @@ export function FavouriteInlineMetaEditor({
   return (
     <div
       className={cn(
-        'relative border-border/50 border-b bg-muted/25 px-2 py-2',
-        'before:absolute before:top-1 before:bottom-1 before:left-0 before:w-0.5 before:rounded-full before:bg-primary/70'
+        'border-border/50 bg-muted/25 relative border-b px-2 py-2',
+        'before:bg-primary/70 before:absolute before:top-1 before:bottom-1 before:left-0 before:w-0.5 before:rounded-full'
       )}
     >
       <div className="flex items-start gap-2 pl-1.5">
@@ -81,14 +81,14 @@ export function FavouriteInlineMetaEditor({
                   handleSave()
                 }
               }}
-              className="h-7 border-border/60 bg-background/80 font-sans text-xs shadow-none focus-visible:ring-1"
+              className="border-border/60 bg-background/80 h-7 font-sans text-xs shadow-none focus-visible:ring-1"
             />
             <div className="flex shrink-0 items-center gap-0.5">
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground h-7 w-7"
                 onClick={onCancel}
                 aria-label={t('common.cancel')}
                 title={t('common.cancel')}

@@ -26,7 +26,7 @@ export function DescriptionField({
 }: DescriptionFieldProps) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="flex items-center gap-2 font-medium text-sm">
+      <label htmlFor={id} className="flex items-center gap-2 text-sm font-medium">
         {label}
         {isMissingDescription(value) ? <MissingBadge /> : null}
       </label>

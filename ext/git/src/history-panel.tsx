@@ -50,7 +50,7 @@ export function GitHistoryPanel(_props: ViewPaneProps) {
   if (!service) {
     return (
       <div className="flex h-full items-center justify-center p-4" role="status">
-        <p className="text-[11px] text-muted-foreground">{t('ui.starting')}</p>
+        <p className="text-muted-foreground text-[11px]">{t('ui.starting')}</p>
       </div>
     )
   }
@@ -122,8 +122,8 @@ function GitHistoryPanelBody({ service }: { service: GitService }) {
       onValueChange={(value) => setSubTab(value as HistorySubTab)}
       className="flex h-full min-h-0 flex-col overflow-hidden"
     >
-      <div className="flex shrink-0 items-center gap-2 border-border border-b bg-muted/10 px-2.5 py-1.5">
-        <TabsList className="h-7 bg-muted/50">
+      <div className="border-border bg-muted/10 flex shrink-0 items-center gap-2 border-b px-2.5 py-1.5">
+        <TabsList className="bg-muted/50 h-7">
           <TabsTrigger value="commits" className="gap-1.5 px-2.5 text-[11px]">
             <GitCommitHorizontal className="size-3 opacity-70" aria-hidden />
             {t('ui.commits')}
@@ -135,7 +135,7 @@ function GitHistoryPanelBody({ service }: { service: GitService }) {
         </TabsList>
         {subTab === 'file' && activeFilePath ? (
           <span
-            className="min-w-0 truncate font-mono text-[10px] text-muted-foreground"
+            className="text-muted-foreground min-w-0 truncate font-mono text-[10px]"
             title={activeFilePath}
           >
             {basenamePath(activeFilePath)}
@@ -162,9 +162,9 @@ function GitHistoryPanelBody({ service }: { service: GitService }) {
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-2 px-6 text-center">
-            <FileDiff className="size-8 text-muted-foreground/50" aria-hidden />
-            <p className="text-[12px] text-foreground">{t('ui.noActiveFile')}</p>
-            <p className="max-w-xs text-[11px] text-muted-foreground">{t('ui.noActiveFileHint')}</p>
+            <FileDiff className="text-muted-foreground/50 size-8" aria-hidden />
+            <p className="text-foreground text-[12px]">{t('ui.noActiveFile')}</p>
+            <p className="text-muted-foreground max-w-xs text-[11px]">{t('ui.noActiveFileHint')}</p>
           </div>
         )}
       </TabsContent>
@@ -439,7 +439,7 @@ function HistoryBrowser({
   const onListKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
       if (commits.length === 0) return
-      const current = selectedIndex < 0 ? 0 : selectedIndex
+      const current = Math.max(selectedIndex, 0)
       let next = current
 
       switch (event.key) {
@@ -512,10 +512,10 @@ function HistoryBrowser({
   return (
     <div ref={splitRef} className="flex h-full min-h-0 overflow-hidden">
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <div className="flex shrink-0 items-center justify-between gap-2 border-border border-b bg-muted/5 px-2.5 py-1">
+        <div className="border-border bg-muted/5 flex shrink-0 items-center justify-between gap-2 border-b px-2.5 py-1">
           <div className="flex min-w-0 items-center gap-2">
             {loaded ? (
-              <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+              <span className="text-muted-foreground font-mono text-[10px] tabular-nums">
                 {commits.length}
               </span>
             ) : null}
@@ -540,7 +540,7 @@ function HistoryBrowser({
           tabIndex={0}
           aria-label={listAriaLabel}
           aria-activedescendant={selected ? `git-commit-${selected}` : undefined}
-          className="min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-1 focus-visible:ring-ring/40 focus-visible:ring-inset"
+          className="focus-visible:ring-ring/40 min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-1 focus-visible:ring-inset"
           onKeyDown={onListKeyDown}
         >
           {!loaded ? (
@@ -559,7 +559,7 @@ function HistoryBrowser({
               ))}
             </div>
           ) : commits.length === 0 ? (
-            <p className="p-6 text-center text-[11px] text-muted-foreground">{emptyMessage}</p>
+            <p className="text-muted-foreground p-6 text-center text-[11px]">{emptyMessage}</p>
           ) : (
             <div className="relative" style={{ height: rowVirtualizer.getTotalSize() }}>
               {virtualRows.map((virtualRow) => {
@@ -621,7 +621,7 @@ function HistoryBrowser({
       />
 
       <div
-        className="flex h-full min-h-0 shrink-0 flex-col overflow-hidden bg-background"
+        className="bg-background flex h-full min-h-0 shrink-0 flex-col overflow-hidden"
         style={{ width: detailWidth }}
       >
         <HistoryDetailPane

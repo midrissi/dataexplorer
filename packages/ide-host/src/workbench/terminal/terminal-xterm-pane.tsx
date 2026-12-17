@@ -103,7 +103,7 @@ export function TerminalXtermPane({ sessionId, active, className }: TerminalXter
       aria-label={sessionId}
       tabIndex={-1}
       className={cn(
-        'relative h-full min-h-0 min-w-0 flex-1 overflow-hidden bg-background',
+        'bg-background relative h-full min-h-0 min-w-0 flex-1 overflow-hidden',
         className
       )}
       data-terminal-session={sessionId}

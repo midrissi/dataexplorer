@@ -1,4 +1,5 @@
 ---
+
 name: http-handlers
 description: Configure HTTP routes in Project/Sources/HTTPHandlers.json — map URL patterns to shared/singleton class methods. Use when adding or changing API endpoints.
 ---

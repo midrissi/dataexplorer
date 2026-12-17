@@ -28,7 +28,7 @@ export function DataclassCountCell({
 
   if (loading) {
     return (
-      <span className={cn('inline-flex items-center gap-1 text-muted-foreground', className)}>
+      <span className={cn('text-muted-foreground inline-flex items-center gap-1', className)}>
         <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
         <span className="sr-only">{t('sidebar.loadingCount')}</span>
       </span>

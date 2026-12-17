@@ -55,7 +55,7 @@ export function RestExportEmojiPicker({
         type="button"
         className={cn(
           'inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-sm px-0.5 text-[13px] leading-none',
-          'hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'hover:bg-muted focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
           current ? 'text-foreground/80' : 'text-muted-foreground/55 hover:text-muted-foreground'
         )}
         aria-label={triggerLabel}

@@ -101,6 +101,12 @@ function isHashAlgorithm(value: string): value is HashAlgorithm {
   return Object.hasOwn(HASH_ALGORITHMS, value)
 }
 
+/** Lexicographic bounds for YYYY-MM-DD (Math.min/max are number-only in newer libs). */
+function isoDateBounds(a: string, b: string): { after: string; before: string } {
+  if (a <= b) return { after: a, before: b }
+  return { after: b, before: a }
+}
+
 function isFiniteNumber(value: string): number | null {
   if (!/^-?\d+(\.\d+)?$/.test(value.trim())) return null
   const n = Number(value)
@@ -425,8 +431,9 @@ export function extractGeneratorOptions(filters: readonly EnvTemplateFilter[]): 
         continue
       }
       if (/^\d{4}-\d{2}-\d{2}$/.test(a) && /^\d{4}-\d{2}-\d{2}$/.test(b)) {
-        options.after = a <= b ? a : b
-        options.before = a <= b ? b : a
+        const bounds = isoDateBounds(a, b)
+        options.after = bounds.after
+        options.before = bounds.before
         continue
       }
       return null

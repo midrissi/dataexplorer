@@ -52,13 +52,13 @@ export function TrustedFoldersPage() {
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden p-3 md:p-4">
       <ConfirmDialog />
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1">
+      <div className="border-border/70 bg-muted/10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border shadow-xs">
+        <div className="border-border/60 bg-muted/25 flex shrink-0 flex-wrap items-center gap-2 border-b px-2 py-1">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <FolderTree className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-            <p className="font-medium text-xs">{t('trustedFolders.title')}</p>
+            <FolderTree className="text-muted-foreground h-3.5 w-3.5 shrink-0" aria-hidden />
+            <p className="text-xs font-medium">{t('trustedFolders.title')}</p>
             {folders.length > 0 ? (
-              <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+              <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
                 {folders.length}
               </span>
             ) : null}
@@ -68,7 +68,7 @@ export function TrustedFoldersPage() {
               type="button"
               variant="ghost"
               size="sm"
-              className="h-6 px-2 text-[11px] text-muted-foreground"
+              className="text-muted-foreground h-6 px-2 text-[11px]"
               onClick={() => void pickFolder()}
             >
               <FolderPlus className="mr-1 h-3.5 w-3.5" aria-hidden />
@@ -92,7 +92,7 @@ export function TrustedFoldersPage() {
             className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row"
             style={{ ['--tf-sidebar' as string]: `${sidebarWidth}px` }}
           >
-            <div className="h-44 min-h-0 w-full shrink-0 overflow-hidden border-border/60 border-b md:h-auto md:w-(--tf-sidebar) md:border-r md:border-b-0">
+            <div className="border-border/60 h-44 min-h-0 w-full shrink-0 overflow-hidden border-b md:h-auto md:w-(--tf-sidebar) md:border-r md:border-b-0">
               <TrustedFolderSidebar
                 folders={folders}
                 selectedId={selected?.id ?? null}

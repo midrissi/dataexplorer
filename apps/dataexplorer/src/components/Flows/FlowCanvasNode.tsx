@@ -125,7 +125,7 @@ function outputHandleClass(nodeType: FlowNodeType, portName: string): string {
 
 function PortValuePreview({ value, t }: { value: unknown; t: Translate }) {
   if (value === undefined) {
-    return <p className="text-[11px] text-muted-foreground">{t('flows.portValuePending')}</p>
+    return <p className="text-muted-foreground text-[11px]">{t('flows.portValuePending')}</p>
   }
   if (
     value === null ||
@@ -134,13 +134,13 @@ function PortValuePreview({ value, t }: { value: unknown; t: Translate }) {
     typeof value === 'boolean'
   ) {
     return (
-      <pre className="max-h-32 overflow-auto whitespace-pre-wrap break-all font-mono text-[11px] text-foreground">
+      <pre className="text-foreground max-h-32 overflow-auto font-mono text-[11px] break-all whitespace-pre-wrap">
         {value === null ? 'null' : String(value)}
       </pre>
     )
   }
   return (
-    <div className="max-h-40 overflow-auto rounded border border-border/50 bg-muted/20 px-1.5 py-1 font-mono text-[11px]">
+    <div className="border-border/50 bg-muted/20 max-h-40 overflow-auto rounded border px-1.5 py-1 font-mono text-[11px]">
       <ObjectTree value={value} defaultOpen={false} />
     </div>
   )
@@ -171,23 +171,23 @@ function PortTooltipBody({
   return (
     <div className="space-y-1.5 p-0.5">
       <div className="flex items-center gap-1.5">
-        <span className="rounded bg-muted px-1 py-0.5 font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+        <span className="bg-muted text-muted-foreground rounded px-1 py-0.5 text-[10px] font-medium tracking-wide uppercase">
           {kind}
         </span>
-        <span className="font-medium text-xs">{label}</span>
+        <span className="text-xs font-medium">{label}</span>
       </div>
-      {description ? <p className="text-[11px] text-muted-foreground">{description}</p> : null}
+      {description ? <p className="text-muted-foreground text-[11px]">{description}</p> : null}
       <dl className="grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-[10px]">
         <dt className="text-muted-foreground">{t('flows.portFieldName')}</dt>
-        <dd className="truncate font-mono text-foreground">{port.name}</dd>
+        <dd className="text-foreground truncate font-mono">{port.name}</dd>
         <dt className="text-muted-foreground">{t('flows.portFieldIndex')}</dt>
-        <dd className="font-mono text-foreground">{index}</dd>
+        <dd className="text-foreground font-mono">{index}</dd>
         <dt className="text-muted-foreground">{t('flows.portFieldAccess')}</dt>
-        <dd className="break-all font-mono text-foreground">{access}</dd>
+        <dd className="text-foreground font-mono break-all">{access}</dd>
       </dl>
       {showRuntime ? (
-        <div className="space-y-1 border-border/50 border-t pt-1.5">
-          <div className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+        <div className="border-border/50 space-y-1 border-t pt-1.5">
+          <div className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
             {t('flows.portFieldValue')}
           </div>
           <PortValuePreview value={runtimeValue} t={t} />
@@ -279,30 +279,30 @@ function NodeTypeIcon({
         className={cn('p-2.5', noteMarkdown ? 'max-w-[360px]' : 'max-w-[280px]')}
       >
         <div className="space-y-1.5">
-          <div className="font-medium text-[11px] text-foreground">{typeLabel}</div>
+          <div className="text-foreground text-[11px] font-medium">{typeLabel}</div>
           <dl className="grid grid-cols-[auto_1fr] gap-x-2.5 gap-y-1 text-[11px]">
             <div className="contents">
               <dt className="text-muted-foreground">{t('flows.blockId')}</dt>
-              <dd className="break-all font-mono text-foreground">{nodeId}</dd>
+              <dd className="text-foreground font-mono break-all">{nodeId}</dd>
             </div>
             {noteMarkdown
               ? null
               : fields.map(({ key, value }) => (
                   <div key={key} className="contents">
                     <dt className="text-muted-foreground">{configFieldLabel(t, key)}</dt>
-                    <dd className="break-all font-mono text-foreground">
+                    <dd className="text-foreground font-mono break-all">
                       {value.length > 200 ? `${value.slice(0, 199)}…` : value}
                     </dd>
                   </div>
                 ))}
           </dl>
           {noteMarkdown ? (
-            <div className="max-h-64 overflow-auto border-border/50 border-t pt-1.5 text-left">
+            <div className="border-border/50 max-h-64 overflow-auto border-t pt-1.5 text-left">
               <Markdown density="compact">{noteMarkdown}</Markdown>
             </div>
           ) : null}
           {!noteMarkdown && fields.length === 0 ? (
-            <p className="text-[11px] text-muted-foreground">{t('flows.emptyNodeConfig')}</p>
+            <p className="text-muted-foreground text-[11px]">{t('flows.emptyNodeConfig')}</p>
           ) : null}
           {rxjsDocsUrl ? <FlowRxjsDocsLink href={rxjsDocsUrl} /> : null}
         </div>
@@ -340,7 +340,7 @@ function NodeHoverActions({
           variant="ghost"
           size="icon"
           className={cn(
-            'h-7 w-7 text-muted-foreground hover:text-foreground',
+            'text-muted-foreground hover:text-foreground h-7 w-7',
             breakpoint && 'text-red-500 hover:text-red-500'
           )}
           aria-label={breakpointLabel}
@@ -361,7 +361,7 @@ function NodeHoverActions({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-7 w-7 text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+            className="text-muted-foreground hover:bg-muted/60 hover:text-foreground h-7 w-7"
             aria-label={t('flows.nodeActions')}
             onClick={(e) => e.stopPropagation()}
             onMouseDown={(e) => e.stopPropagation()}
@@ -394,7 +394,7 @@ function NodeHoverActions({
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="gap-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
+                className="text-destructive focus:bg-destructive/10 focus:text-destructive gap-2"
                 onSelect={() => actions.requestDeleteNode(nodeId)}
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -466,25 +466,25 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
   return (
     <div
       className={cn(
-        'group relative overflow-hidden rounded-lg border bg-card shadow-sm',
+        'group bg-card relative overflow-hidden rounded-lg border shadow-sm',
         isNote
           ? 'flex h-full min-h-0 w-full min-w-0 flex-col'
           : isCompact
-            ? 'min-w-[140px] max-w-[220px]'
-            : 'min-w-[180px] max-w-[260px]',
-        selected && 'border-primary ring-2 ring-primary/35',
+            ? 'max-w-[220px] min-w-[140px]'
+            : 'max-w-[260px] min-w-[180px]',
+        selected && 'border-primary ring-primary/35 ring-2',
         data.disabled && 'opacity-50',
         run === 'running' && 'border-primary/60',
         run === 'done' && 'border-emerald-500/50',
         run === 'error' && 'border-destructive',
         run === 'paused' && !atBreakpointPause && 'ring-2 ring-amber-500/70',
         atBreakpointPause &&
-          'z-10 border-red-500/70 ring-2 ring-red-500/60 ring-offset-1 ring-offset-background',
+          'ring-offset-background z-10 border-red-500/70 ring-2 ring-red-500/60 ring-offset-1',
         run === 'skipped' && !isNote && 'opacity-40',
-        isNote && 'border-amber-500/35 bg-background',
+        isNote && 'bg-background border-amber-500/35',
         isCurrentStep &&
           !atBreakpointPause &&
-          'z-10 border-primary shadow-md ring-2 ring-primary/55 ring-offset-1 ring-offset-background'
+          'border-primary ring-primary/55 ring-offset-background z-10 shadow-md ring-2 ring-offset-1'
       )}
       style={
         data.color && !selected && !isCurrentStep && !atBreakpointPause
@@ -510,7 +510,7 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
 
       <div
         className={cn(
-          'relative shrink-0 border-border/50 pl-3',
+          'border-border/50 relative shrink-0 pl-3',
           showBody ? 'border-b' : '',
           isCompact ? 'py-1 pr-2' : 'py-2 pr-2'
         )}
@@ -526,7 +526,7 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
               aria-label={t('flows.run')}
               title={t('flows.run')}
             >
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" aria-hidden />
+              <Loader2 className="text-primary h-3.5 w-3.5 animate-spin" aria-hidden />
             </div>
           ) : run === 'paused' ? (
             <div
@@ -574,13 +574,13 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
             />
           )}
           <div className="min-w-0 flex-1">
-            <div className="truncate font-medium text-[12px] text-foreground leading-tight">
+            <div className="text-foreground truncate text-[12px] leading-tight font-medium">
               {title}
             </div>
-            <div className="truncate font-mono text-[10px] text-muted-foreground leading-tight">
+            <div className="text-muted-foreground truncate font-mono text-[10px] leading-tight">
               {id}
               {!isCompact && title !== typeLabel ? (
-                <span className="font-sans text-muted-foreground/70"> · {typeLabel}</span>
+                <span className="text-muted-foreground/70 font-sans"> · {typeLabel}</span>
               ) : null}
             </div>
           </div>
@@ -642,7 +642,7 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
                         index={i}
                         {...runtimeProps}
                       >
-                        <span className="flex h-5 min-w-0 cursor-default items-center truncate text-left text-[10px] text-muted-foreground leading-none hover:text-foreground">
+                        <span className="text-muted-foreground hover:text-foreground flex h-5 min-w-0 cursor-default items-center truncate text-left text-[10px] leading-none">
                           {portLabel(t, port)}
                         </span>
                       </PortTooltip>
@@ -650,11 +650,11 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
                   )
                 })}
                 {isStart && inputs.length === 0 ? (
-                  <div className="flex h-5 items-center text-[10px] text-muted-foreground">
+                  <div className="text-muted-foreground flex h-5 items-center text-[10px]">
                     {t('flows.startHint')}
                   </div>
                 ) : inputs.length === 0 && data.nodeType !== 'note' ? (
-                  <div className="flex h-5 items-center text-[10px] text-muted-foreground">
+                  <div className="text-muted-foreground flex h-5 items-center text-[10px]">
                     {t('flows.inputSourceHint')}
                   </div>
                 ) : null}
@@ -680,7 +680,7 @@ export const FlowCanvasNode = memo(function FlowCanvasNode({
                         index={i}
                         {...runtimeProps}
                       >
-                        <span className="flex h-5 min-w-0 cursor-default items-center justify-end truncate text-right text-[10px] text-muted-foreground leading-none hover:text-foreground">
+                        <span className="text-muted-foreground hover:text-foreground flex h-5 min-w-0 cursor-default items-center justify-end truncate text-right text-[10px] leading-none">
                           {portLabel(t, port)}
                         </span>
                       </PortTooltip>

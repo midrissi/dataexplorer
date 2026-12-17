@@ -1,4 +1,5 @@
 ---
+
 name: sources-json
 description: Edit 4D Sources sidecar JSON — dependencies.json, folders.json, menus.json, lists.json, filters.json, tips.json. Use when changing explorer folders, menus, lists, formats, or form tip strings.
 ---
@@ -14,14 +15,14 @@ description: Edit 4D Sources sidecar JSON — dependencies.json, folders.json, m
 
 ## Files
 
-| File | Typical shape |
-|------|----------------|
-| `dependencies.json` | `{ "dependencies": { … } }` |
-| `folders.json` | Folder tree / `trash` grouping |
-| `menus.json` | `bars[]` with items / links |
-| `lists.json` | Named lists + items |
-| `filters.json` | Format string maps |
-| `tips.json` | String map; form `$ref` targets |
+| File                | Typical shape                   |
+| ------------------- | ------------------------------- |
+| `dependencies.json` | `{ "dependencies": { … } }`     |
+| `folders.json`      | Folder tree / `trash` grouping  |
+| `menus.json`        | `bars[]` with items / links     |
+| `lists.json`        | Named lists + items             |
+| `filters.json`      | Format string maps              |
+| `tips.json`         | String map; form `$ref` targets |
 
 ## Procedure
 

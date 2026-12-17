@@ -44,7 +44,7 @@ function SectionLabelWithReset({ label, onReset }: { label: string; onReset: () 
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="min-w-0 whitespace-nowrap rounded bg-muted px-0 py-0.5 text-left font-medium text-foreground text-xs hover:bg-muted/80 hover:underline hover:underline-offset-1 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1"
+          className="bg-muted text-foreground hover:bg-muted/80 focus:ring-ring min-w-0 rounded px-0 py-0.5 text-left text-xs font-medium whitespace-nowrap hover:underline hover:underline-offset-1 focus:ring-2 focus:ring-offset-1 focus:outline-none"
           aria-label={`${label} ${t('commonHasValueClickToReset')}`}
         >
           {label}
@@ -53,7 +53,7 @@ function SectionLabelWithReset({ label, onReset }: { label: string; onReset: () 
       <PopoverContent align="start" className="w-auto px-3 py-2">
         <button
           type="button"
-          className="text-muted-foreground text-xs hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground text-xs"
           onClick={() => {
             onReset()
             setOpen(false)
@@ -272,7 +272,7 @@ export function ObjectEditor({ value, path, onChange }: ObjectEditorProps) {
                       <button
                         type="button"
                         onClick={() => togglePropertyExpanded(key)}
-                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground focus:outline-none"
+                        className="text-muted-foreground hover:bg-accent hover:text-accent-foreground flex h-6 w-6 shrink-0 items-center justify-center rounded-sm focus:outline-none"
                         aria-expanded={isExpanded}
                         aria-label={
                           isExpanded ? t('propsCollapseDetails') : t('propsExpandDetails')
@@ -307,7 +307,7 @@ export function ObjectEditor({ value, path, onChange }: ObjectEditorProps) {
                       <button
                         type="button"
                         onClick={() => removeProperty(key)}
-                        className="rounded p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded p-1 transition-colors"
                         aria-label={t('propsRemoveProperty')}
                       >
                         <Trash2 className="size-3.5 shrink-0" />
@@ -317,7 +317,7 @@ export function ObjectEditor({ value, path, onChange }: ObjectEditorProps) {
                   </Tooltip>
                 </div>
                 {isExpanded ? (
-                  <div className="rounded bg-muted/10 pl-2">
+                  <div className="bg-muted/10 rounded pl-2">
                     <SchemaNodeEditor value={propSchema} path={[...path, 'properties', key]} />
                   </div>
                 ) : null}
@@ -326,7 +326,7 @@ export function ObjectEditor({ value, path, onChange }: ObjectEditorProps) {
           }}
         />
       </CollapsibleSection>
-      <div className="flex flex-wrap items-center gap-1.5 rounded-sm bg-muted/20 px-1.5 py-1">
+      <div className="bg-muted/20 flex flex-wrap items-center gap-1.5 rounded-sm px-1.5 py-1">
         <div className="flex h-6 w-full items-center gap-1">
           {value.additionalProperties !== undefined ? (
             <SectionLabelWithReset
@@ -338,7 +338,7 @@ export function ObjectEditor({ value, path, onChange }: ObjectEditorProps) {
             />
           ) : (
             <div className="py-0.5">
-              <Label className="whitespace-nowrap py-0.5 font-medium text-muted-foreground text-xs">
+              <Label className="text-muted-foreground py-0.5 text-xs font-medium whitespace-nowrap">
                 {t('propsAdditionalProperties')}
               </Label>
             </div>
@@ -364,7 +364,7 @@ export function ObjectEditor({ value, path, onChange }: ObjectEditorProps) {
           ]}
         />
         {additionalPropsSchema && (
-          <div className="w-full rounded bg-muted/10 pl-2">
+          <div className="bg-muted/10 w-full rounded pl-2">
             <SchemaNodeEditor
               value={additionalPropsSchema}
               path={[...path, 'additionalProperties']}
@@ -374,7 +374,7 @@ export function ObjectEditor({ value, path, onChange }: ObjectEditorProps) {
         )}
       </div>
 
-      <div className="grid max-w-xs grid-cols-2 gap-1.5 rounded bg-muted/20 p-1.5">
+      <div className="bg-muted/20 grid max-w-xs grid-cols-2 gap-1.5 rounded p-1.5">
         <div>
           <LabelWithClear
             label={t('propsMinProperties')}
@@ -421,7 +421,7 @@ export function ObjectEditor({ value, path, onChange }: ObjectEditorProps) {
         onChange={setDependentSchemas}
       />
 
-      <div className="flex flex-wrap items-center gap-1.5 rounded-sm bg-muted/20 px-1.5 py-1">
+      <div className="bg-muted/20 flex flex-wrap items-center gap-1.5 rounded-sm px-1.5 py-1">
         <div className="flex h-6 w-full items-center gap-1">
           {value.unevaluatedProperties !== undefined ? (
             <SectionLabelWithReset
@@ -433,7 +433,7 @@ export function ObjectEditor({ value, path, onChange }: ObjectEditorProps) {
             />
           ) : (
             <div className="py-0.5">
-              <Label className="whitespace-nowrap py-0.5 font-medium text-muted-foreground text-xs">
+              <Label className="text-muted-foreground py-0.5 text-xs font-medium whitespace-nowrap">
                 {t('propsUnevaluatedProperties')}
               </Label>
             </div>
@@ -459,7 +459,7 @@ export function ObjectEditor({ value, path, onChange }: ObjectEditorProps) {
           ]}
         />
         {unevalSchema && (
-          <div className="w-full rounded bg-muted/10 pl-2">
+          <div className="bg-muted/10 w-full rounded pl-2">
             <SchemaNodeEditor
               value={unevalSchema}
               path={[...path, 'unevaluatedProperties']}
@@ -576,7 +576,7 @@ function PatternPropertiesEditor({
           </Tooltip>
         </div>
       }
-      className="rounded bg-muted/20 p-1.5"
+      className="bg-muted/20 rounded p-1.5"
     >
       {entries.length === 0 ? (
         <p className="text-muted-foreground text-xs">{t('emptyNoPatternProperties')}</p>
@@ -585,12 +585,12 @@ function PatternPropertiesEditor({
           {entries.map(([pattern, schema]) => {
             const isExpanded = expanded.has(pattern)
             return (
-              <div key={pattern} className="flex flex-col gap-1 rounded bg-muted/10 p-1.5">
+              <div key={pattern} className="bg-muted/10 flex flex-col gap-1 rounded p-1.5">
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => toggle(pattern)}
-                    className="shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground focus:outline-none"
+                    className="text-muted-foreground hover:text-foreground shrink-0 rounded p-0.5 focus:outline-none"
                     aria-expanded={isExpanded}
                     aria-label={isExpanded ? t('propsCollapseDetails') : t('propsExpandDetails')}
                   >
@@ -609,7 +609,7 @@ function PatternPropertiesEditor({
                   <button
                     type="button"
                     onClick={() => remove(pattern)}
-                    className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded p-1"
                     aria-label={t('remove')}
                   >
                     <Trash2 className="size-3.5 shrink-0" />
@@ -737,7 +737,7 @@ function DependentRequiredEditor({
           </Tooltip>
         </div>
       }
-      className="rounded bg-muted/20 p-1.5"
+      className="bg-muted/20 rounded p-1.5"
     >
       {entries.length === 0 ? (
         <p className="text-muted-foreground text-xs">{t('emptyNoDependentRequired')}</p>
@@ -746,12 +746,12 @@ function DependentRequiredEditor({
           {entries.map(([prop, required]) => {
             const isExpanded = expanded.has(prop)
             return (
-              <div key={prop} className="flex flex-col gap-1 rounded bg-muted/10 p-1.5">
+              <div key={prop} className="bg-muted/10 flex flex-col gap-1 rounded p-1.5">
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => toggle(prop)}
-                    className="shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground focus:outline-none"
+                    className="text-muted-foreground hover:text-foreground shrink-0 rounded p-0.5 focus:outline-none"
                     aria-expanded={isExpanded}
                     aria-label={isExpanded ? t('propsCollapseDetails') : t('propsExpandDetails')}
                   >
@@ -770,7 +770,7 @@ function DependentRequiredEditor({
                   <button
                     type="button"
                     onClick={() => remove(prop)}
-                    className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded p-1"
                     aria-label={t('remove')}
                   >
                     <Trash2 className="size-3.5 shrink-0" />
@@ -905,7 +905,7 @@ function DependentSchemasEditor({
           </Tooltip>
         </div>
       }
-      className="rounded bg-muted/20 p-1.5"
+      className="bg-muted/20 rounded p-1.5"
     >
       {entries.length === 0 ? (
         <p className="text-muted-foreground text-xs">{t('emptyNoDependentSchemas')}</p>
@@ -914,12 +914,12 @@ function DependentSchemasEditor({
           {entries.map(([prop, schema]) => {
             const isExpanded = expanded.has(prop)
             return (
-              <div key={prop} className="flex flex-col gap-1 rounded bg-muted/10 p-1.5">
+              <div key={prop} className="bg-muted/10 flex flex-col gap-1 rounded p-1.5">
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => toggle(prop)}
-                    className="shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground focus:outline-none"
+                    className="text-muted-foreground hover:text-foreground shrink-0 rounded p-0.5 focus:outline-none"
                     aria-expanded={isExpanded}
                     aria-label={isExpanded ? t('propsCollapseDetails') : t('propsExpandDetails')}
                   >
@@ -938,7 +938,7 @@ function DependentSchemasEditor({
                   <button
                     type="button"
                     onClick={() => remove(prop)}
-                    className="rounded p-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded p-1"
                     aria-label={t('remove')}
                   >
                     <Trash2 className="size-3.5 shrink-0" />

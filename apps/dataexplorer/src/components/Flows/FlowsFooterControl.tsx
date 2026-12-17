@@ -216,15 +216,15 @@ export function FlowsFooterControl() {
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline justify-between gap-2">
-              <p className="truncate font-medium text-xs leading-none">{run.flowName}</p>
-              <span className="shrink-0 text-[10px] text-muted-foreground tabular-nums">
+              <p className="truncate text-xs leading-none font-medium">{run.flowName}</p>
+              <span className="text-muted-foreground shrink-0 text-[10px] tabular-nums">
                 {t('flows.stepProgress', {
                   completed: run.completed,
                   total: run.total,
                 })}
               </span>
             </div>
-            <p className="mt-0.5 truncate text-[11px] text-muted-foreground leading-none">
+            <p className="text-muted-foreground mt-0.5 truncate text-[11px] leading-none">
               {statusText}
               {run.currentNodeName?.trim() ? (
                 <>
@@ -301,7 +301,7 @@ export function FlowsFooterControl() {
             type="button"
             size="sm"
             variant="ghost"
-            className="h-7 w-full justify-between rounded-none px-2.5 text-[11px] text-muted-foreground shadow-none hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground h-7 w-full justify-between rounded-none px-2.5 text-[11px] shadow-none"
             onClick={openFlow}
           >
             {t('flows.openFlows')}

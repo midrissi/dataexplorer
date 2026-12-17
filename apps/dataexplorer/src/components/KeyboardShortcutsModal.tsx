@@ -69,7 +69,7 @@ export const CATEGORY_ORDER: ShortcutCategory[] = [
 function KeyCap({ children, disabled }: { children: React.ReactNode; disabled?: boolean }) {
   return (
     <kbd
-      className={`inline-flex min-w-6.5 items-center justify-center rounded-md border border-border bg-muted/50 px-1.5 py-0.5 font-medium font-mono text-[11px] shadow-[0_1px_0_0_hsl(var(--border))] ${disabled ? 'text-muted-foreground/40' : 'text-muted-foreground'}
+      className={`border-border bg-muted/50 inline-flex min-w-6.5 items-center justify-center rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-medium shadow-[0_1px_0_0_hsl(var(--border))] ${disabled ? 'text-muted-foreground/40' : 'text-muted-foreground'}
       `}
     >
       {children}
@@ -171,8 +171,8 @@ export function KeyboardShortcutsModal({ open, onOpenChange }: KeyboardShortcuts
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader className="pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-              <Keyboard className="h-5 w-5 text-primary" />
+            <div className="bg-primary/10 flex h-10 w-10 items-center justify-center rounded-lg">
+              <Keyboard className="text-primary h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
               <DialogTitle>{t('settings.keyboardShortcuts')}</DialogTitle>
@@ -188,16 +188,16 @@ export function KeyboardShortcutsModal({ open, onOpenChange }: KeyboardShortcuts
               const Icon = config.icon
 
               return (
-                <div key={category} className="rounded-lg border bg-card/30">
+                <div key={category} className="bg-card/30 rounded-lg border">
                   {/* Category Header */}
-                  <div className="flex items-center gap-2.5 border-border/50 border-b px-4 py-2.5">
+                  <div className="border-border/50 flex items-center gap-2.5 border-b px-4 py-2.5">
                     <div
                       className={`flex h-7 w-7 items-center justify-center rounded-md ${config.bgColor}`}
                     >
                       <Icon className={`h-3.5 w-3.5 ${config.iconColor}`} />
                     </div>
                     <div className="flex-1">
-                      <h3 className="font-medium text-sm">{t(`category.${category}`)}</h3>
+                      <h3 className="text-sm font-medium">{t(`category.${category}`)}</h3>
                       <p className="text-muted-foreground text-xs">
                         {t(`categoryDesc.${category}`)}
                       </p>
@@ -211,12 +211,12 @@ export function KeyboardShortcutsModal({ open, onOpenChange }: KeyboardShortcuts
                     {categoryShortcuts.map((shortcut) => (
                       <div
                         key={shortcut.id}
-                        className="flex items-center justify-between gap-3 rounded-md px-2 py-1.5 transition-colors hover:bg-muted/50"
+                        className="hover:bg-muted/50 flex items-center justify-between gap-3 rounded-md px-2 py-1.5 transition-colors"
                       >
-                        <span className="min-w-0 flex-1 text-muted-foreground text-sm">
+                        <span className="text-muted-foreground min-w-0 flex-1 text-sm">
                           {t(`shortcut.${shortcut.id}`) || shortcut.label}
                           {shortcut.chord && shortcut.chord.length === 2 && (
-                            <span className="ml-1.5 text-muted-foreground/70 text-xs">
+                            <span className="text-muted-foreground/70 ml-1.5 text-xs">
                               {t('settings.twoStep')}
                             </span>
                           )}
@@ -231,7 +231,7 @@ export function KeyboardShortcutsModal({ open, onOpenChange }: KeyboardShortcuts
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center py-4 text-center">
-            <Keyboard className="mb-3 h-10 w-10 text-muted-foreground/30" />
+            <Keyboard className="text-muted-foreground/30 mb-3 h-10 w-10" />
             <p className="text-muted-foreground text-sm">{t('settings.allShortcutsDisabled')}</p>
             <Button
               variant="link"
@@ -261,7 +261,7 @@ export function KeyboardShortcutsModal({ open, onOpenChange }: KeyboardShortcuts
             )}
             {openingSettings ? t('settings.openingSettings') : t('settings.customize')}
           </Button>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-muted-foreground text-xs">
+          <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs">
             <span>
               {t('settings.shortcutsEnabledOfTotal', { enabled: enabledCount, total: totalCount })}
             </span>

@@ -57,7 +57,7 @@ export function ScmFolderRow({
     <div
       className={cn(
         'group relative flex min-h-6 items-center gap-1 rounded-sm px-1 py-0.5',
-        'transition-colors focus-within:bg-muted/70 hover:bg-muted/70',
+        'focus-within:bg-muted/70 hover:bg-muted/70 transition-colors',
         selected && 'bg-primary/10 focus-within:bg-primary/15 hover:bg-primary/15',
         actionsVisible && !selected && 'bg-muted/70'
       )}
@@ -81,7 +81,7 @@ export function ScmFolderRow({
       }}
     >
       <span
-        className="inline-flex size-4 shrink-0 items-center justify-center rounded-[3px] bg-success/15 text-success"
+        className="bg-success/15 text-success inline-flex size-4 shrink-0 items-center justify-center rounded-[3px]"
         title={t('ui.untrackedFolder', { count: String(count) })}
       >
         <Folder className="size-2.5" aria-hidden />
@@ -91,7 +91,7 @@ export function ScmFolderRow({
         type="button"
         className={cn(
           'min-w-0 flex-1 truncate rounded-sm text-left text-[11px] leading-snug outline-none',
-          'focus-visible:ring-2 focus-visible:ring-ring'
+          'focus-visible:ring-ring focus-visible:ring-2'
         )}
         onClick={(event) => {
           event.stopPropagation()
@@ -105,9 +105,9 @@ export function ScmFolderRow({
         }}
         title={`${path}/ — ${t('ui.untrackedFolder', { count: String(count) })}`}
       >
-        <span className="font-medium text-foreground">{name}/</span>
-        {dir ? <span className="ml-1 text-[10px] text-muted-foreground">{dir}</span> : null}
-        <span className="ml-1.5 text-[10px] text-muted-foreground tabular-nums">
+        <span className="text-foreground font-medium">{name}/</span>
+        {dir ? <span className="text-muted-foreground ml-1 text-[10px]">{dir}</span> : null}
+        <span className="text-muted-foreground ml-1.5 text-[10px] tabular-nums">
           {t('ui.fileCount', { count: String(count) })}
         </span>
       </button>

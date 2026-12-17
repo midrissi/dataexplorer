@@ -1,4 +1,5 @@
 ---
+
 name: 4d-language
 description: Write and fix 4D method language (.4dm) with LSP-aware conventions — declarations, ORDA usage, shared/exposed modifiers. Use when editing 4D code or resolving language issues.
 ---

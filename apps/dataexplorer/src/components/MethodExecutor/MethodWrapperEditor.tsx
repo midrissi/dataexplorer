@@ -87,9 +87,9 @@ export function MethodWrapperEditor({
           <div className="flex items-center justify-between gap-2">
             <Label
               htmlFor="method-wrapper-enabled"
-              className="flex cursor-pointer items-center gap-1.5 font-medium text-xs"
+              className="flex cursor-pointer items-center gap-1.5 text-xs font-medium"
             >
-              <Braces className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+              <Braces className="text-muted-foreground h-3.5 w-3.5" aria-hidden />
               {t('methodExecutor.wrapper')}
             </Label>
             {enabled ? (
@@ -99,7 +99,7 @@ export function MethodWrapperEditor({
               />
             ) : null}
           </div>
-          <p className="mt-0.5 text-[11px] text-muted-foreground leading-snug">
+          <p className="text-muted-foreground mt-0.5 text-[11px] leading-snug">
             {t('methodExecutor.wrapperHint')}
           </p>
         </div>

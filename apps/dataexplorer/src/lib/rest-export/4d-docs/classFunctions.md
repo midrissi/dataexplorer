@@ -1,8 +1,8 @@
 ---
+
 id: classFunctions
 title: Calling class functions
 ---
-
 
 You can call [data model class functions](ORDA/ordaClasses.md) defined for the ORDA Data Model and [singleton class functions]($singleton.md) through REST requests, so that you can benefit from the exposed API of the targeted 4D application.
 
@@ -13,29 +13,24 @@ Functions can be called in two ways:
 
 POST requests provide a better security level because they avoid running sensitive code through an action as simple as clicking on a link. However, GET requests can be more compliant with user experience, allowing to call functions by entering an URL in a browser (note: the developer must ensure no sensitive action is done in such functions).
 
-
-
-
-
 ## Function calls
 
 The following ORDA and singleton functions can be called in REST:
 
-|Class function|Syntax|
-|---|----|
-|[datastore class](ORDA/ordaClasses.md#datastore-class)|`/rest/$catalog/DataStoreClassFunction`|
-|[dataclass class](ORDA/ordaClasses.md#dataclass-class)|`/rest/{dataClass}/DataClassClassFunction`|
-|[entitySelection class](ORDA/ordaClasses.md#entityselection-class)|`/rest/{dataClass}/EntitySelectionClassFunction`|
-||`/rest/{dataClass}/EntitySelectionClassFunction/$entityset/entitySetNumber`|
-||`/rest/{dataClass}/EntitySelectionClassFunction/$filter`|
-||`/rest/{dataClass}/EntitySelectionClassFunction/$orderby`|
-|[entity class](ORDA/ordaClasses.md#entity-class)|`/rest/{dataClass}(key)/EntityClassFunction/`|
-|[Singleton class](../Concepts/classes.md#singleton-classes)|`/rest/$singleton/SingletonClass/SingletonClassFunction` (see [$singleton page]($singleton.md))|
-
+| Class function                                                     | Syntax                                                                                          |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| [datastore class](ORDA/ordaClasses.md#datastore-class)             | `/rest/$catalog/DataStoreClassFunction`                                                         |
+| [dataclass class](ORDA/ordaClasses.md#dataclass-class)             | `/rest/{dataClass}/DataClassClassFunction`                                                      |
+| [entitySelection class](ORDA/ordaClasses.md#entityselection-class) | `/rest/{dataClass}/EntitySelectionClassFunction`                                                |
+|                                                                    | `/rest/{dataClass}/EntitySelectionClassFunction/$entityset/entitySetNumber`                     |
+|                                                                    | `/rest/{dataClass}/EntitySelectionClassFunction/$filter`                                        |
+|                                                                    | `/rest/{dataClass}/EntitySelectionClassFunction/$orderby`                                       |
+| [entity class](ORDA/ordaClasses.md#entity-class)                   | `/rest/{dataClass}(key)/EntityClassFunction/`                                                   |
+| [Singleton class](../Concepts/classes.md#singleton-classes)        | `/rest/$singleton/SingletonClass/SingletonClassFunction` (see [$singleton page]($singleton.md)) |
 
 :::note
 
- `/rest/{dataClass}/Function` can be used to call either a dataclass or an entity selection function (`/rest/{dataClass}` returns all entities of the DataClass as an entity selection). The function is searched in the entity selection class first. If not found, it is searched in the dataclass. In other words, if a function with the same name is defined in both the DataClass class and the EntitySelection class, the dataclass class function will never be executed.
+`/rest/{dataClass}/Function` can be used to call either a dataclass or an entity selection function (`/rest/{dataClass}` returns all entities of the DataClass as an entity selection). The function is searched in the entity selection class first. If not found, it is searched in the dataclass. In other words, if a function with the same name is defined in both the DataClass class and the EntitySelection class, the dataclass class function will never be executed.
 
 :::
 
@@ -55,7 +50,7 @@ with data in the body of the POST request: `["Aguada"]`
 
 :::note
 
-The `getCity()` function must have been declared with the `onHTTPGet` keyword (see [Function configuration](#function-configuration) below). 
+The `getCity()` function must have been declared with the `onHTTPGet` keyword (see [Function configuration](#function-configuration) below).
 
 :::
 
@@ -64,8 +59,6 @@ In 4D language, this call is equivalent to:
 ```4d
 $city:=ds.City.getCity("Aguada")
 ```
-
-
 
 ## Function configuration
 
@@ -79,7 +72,6 @@ exposed Function getSomeInfo() : 4D.OutgoingMessage
 
 See [Exposed vs non-exposed functions](../ORDA/ordaClasses.md#exposed-vs-non-exposed-functions) section.
 
-
 ### `onHTTPGet`
 
 Functions allowed to be called from HTTP `GET` requests must also be specifically declared with the [`onHTTPGet` keyword](../ORDA/ordaClasses.md#onhttpget-keyword). For example:
@@ -89,12 +81,9 @@ Functions allowed to be called from HTTP `GET` requests must also be specificall
 exposed onHTTPGet Function getSomeInfo() : 4D.OutgoingMessage
 ```
 
-
 ### Thread-safe
 
-All 4D code called from REST requests **must be thread-safe** if the project runs in compiled mode, because the REST Server always uses preemptive processes in this case (the [*Use preemptive process* setting value](../WebServer/webServerConfig.md#use-preemptive-processes) is ignored by the REST Server).
-
-
+All 4D code called from REST requests **must be thread-safe** if the project runs in compiled mode, because the REST Server always uses preemptive processes in this case (the [_Use preemptive process_ setting value](../WebServer/webServerConfig.md#use-preemptive-processes) is ignored by the REST Server).
 
 :::info
 
@@ -104,58 +93,53 @@ You can restrict calls to specific ORDA functions by configuring appropriate pri
 
 ## Parameters
 
-
 You can send parameters to functions defined in ORDA user classes or singletons. On the server side, they will be received in the [declared parameters](../Concepts/parameters.md#declaring-parameters) of the class functions.
 
 The following rules apply:
 
 - In functions called through POST requests, parameters must be passed **in the body of the POST request**.
-- In functions called through GET requests, parameters must be passed **in the URL with "?$params=" syntax**. 
+- In functions called through GET requests, parameters must be passed **in the URL with "?$params=" syntax**.
 - Parameters must be enclosed within a collection (JSON format).
 - All scalar data types supported in JSON collections can be passed as parameters.
 - Entity and entity selection can be passed as parameters. The parameter list must contain specific attributes used by the REST server to assign data to the corresponding ORDA objects: `__DATACLASS`, `__ENTITY`, `__ENTITIES`, `__DATASET`.
 
 See [this example](#using-an-entity-to-be-created-on-the-server) and [this example](#receiving-an-entity-selection-as-parameter).
 
-
 ### Scalar value parameter
 
 Scalar value parameter(s) must simply be enclosed in a collection. All JSON data types are supported in parameters, including JSON pointers. Dates can be passed as strings in ISO 8601 date format (e.g. "2020-08-22T22:00:000Z").
 
-For example, with a  dataclass function `getCities()` receiving text parameters:
+For example, with a dataclass function `getCities()` receiving text parameters:
 
 #### POST request
 
-`/rest/City/getCities`  
+`/rest/City/getCities`
 
 **Parameters in body:** ["Aguada","Paris"]
 
 #### GET request
 
-`/rest/City/getCities?$params='["Aguada","Paris"]'`  
-
-
+`/rest/City/getCities?$params='["Aguada","Paris"]'`
 
 ### Entity parameter
 
-Entities passed in parameters are referenced on the server through their key (*i.e.* __KEY property). If the key parameter is omitted in a request, a new entity is loaded in memory on the server.
+Entities passed in parameters are referenced on the server through their key (_i.e._ __KEY property). If the key parameter is omitted in a request, a new entity is loaded in memory on the server.
 You can also pass values for any attributes of the entity. These values will automatically be used for the entity handled on the server.
 
 > If the request sends modified attribute values for an existing entity on the server, the called ORDA data model function will be automatically executed on the server with modified values. This feature allows you, for example, to check the result of an operation on an entity, after applying all business rules, from the client application. You can then decide to save or not the entity on the server.
 
-
-|Properties|Type|Description|
-|---|---|---|
-|Attributes of the entity|mixed|Optional - Values to modify|
-|__DATACLASS|Text|Mandatory - Indicates the Dataclass of the entity|
-|__ENTITY|Boolean|Mandatory - True to indicate to the server that the parameter is an entity|
-|__KEY|mixed (same type as the primary key)|Optional - Primary key of the entity|
+| Properties               | Type                                 | Description                                                                |
+| ------------------------ | ------------------------------------ | -------------------------------------------------------------------------- |
+| Attributes of the entity | mixed                                | Optional - Values to modify                                                |
+| __DATACLASS              | Text                                 | Mandatory - Indicates the Dataclass of the entity                          |
+| __ENTITY                 | Boolean                              | Mandatory - True to indicate to the server that the parameter is an entity |
+| __KEY                    | mixed (same type as the primary key) | Optional - Primary key of the entity                                       |
 
 - If `__KEY` is not provided, a new entity is created on the server with the given attributes.
 - If `__KEY` is provided, the entity corresponding to `__KEY` is loaded on the server with the given attributes
 
 See examples below for creating or updating entities with POST requests.
-See an example of contents downloading using an entity with a GET request. 
+See an example of contents downloading using an entity with a GET request.
 
 #### Related entity parameter
 
@@ -163,23 +147,20 @@ Same properties as for an [entity parameter](#entity-parameter). In addition, th
 
 See examples for [creating](#creating-an-entity-with-a-related-entity) or [updating](#updating-an-entity-with-a-related-entity) entities with related entities.
 
-
 ### Entity selection parameter
 
 The entity selection must have been defined beforehand using [$method=entityset]($method.md#methodentityset).
 
 > If the request sends a modified entity selection to the server, the called ORDA data model function will be automatically executed on the server with the modified entity selection.
 
-
-|Properties|Type|Description|
-|---|---|---|
-|Attributes of the entity|mixed|Optional - Values to modify|
-|__DATASET|Text|Mandatory - entitySetID (UUID) of the entity selection|
-|__ENTITIES|Boolean|Mandatory - True to indicate to the server that the parameter is an entity selection|
+| Properties               | Type    | Description                                                                          |
+| ------------------------ | ------- | ------------------------------------------------------------------------------------ |
+| Attributes of the entity | mixed   | Optional - Values to modify                                                          |
+| __DATASET                | Text    | Mandatory - entitySetID (UUID) of the entity selection                               |
+| __ENTITIES               | Boolean | Mandatory - True to indicate to the server that the parameter is an entity selection |
 
 See example for [receiving an entity selection](#receiving-an-entity-selection-as-parameter) with a POST request.
 See example for [getting a list built upon an entity selection](#using-an-entity-selection-to-get-a-list) with a GET request.
-
 
 ## POST request examples
 
@@ -191,7 +172,7 @@ This database is exposed as a remote datastore on localhost (port 8111):
 
 The US_Cities `DataStore` class provides an API:
 
-```  
+```
 // DataStore class
 
 Class extends DataStoreImplementation
@@ -200,7 +181,7 @@ exposed Function getName() : Text
     return "US cities and zip codes manager"
 ```
 
-You can then run this request:  
+You can then run this request:
 
 **POST** `127.0.0.1:8111/rest/$catalog/getName`
 
@@ -225,7 +206,7 @@ exposed Function getCity($city : Text ) : cs.CityEntity
 	return This.query("name = :1";$city).first()
 ```
 
-You can then run this request:  
+You can then run this request:
 
 **POST** `127.0.0.1:8111/rest/City/getCity`
 
@@ -234,6 +215,7 @@ Body of the request: ["Aguada"]
 #### Result
 
 The result is an entity:
+
 ```
 {
     "__entityModel": "City",
@@ -271,7 +253,7 @@ exposed Function getPopulation()
     return This.zips.sum("population")
 ```
 
-You can then run this request:  
+You can then run this request:
 
 **POST** `127.0.0.1:8111/rest/City(2)/getPopulation`
 
@@ -282,7 +264,6 @@ You can then run this request:
     "result": 48814
 }
 ```
-
 
 ### Using an entitySelection class function
 
@@ -297,7 +278,7 @@ exposed Function getPopulation()
     return This.zips.sum("population")
 ```
 
-You can then run this request:  
+You can then run this request:
 
 **POST** `127.0.0.1:8111/rest/City/getPopulation/?$filter="ID<3"`
 
@@ -313,7 +294,7 @@ You can then run this request:
 
 The `StudentsSelection` class has a `getAgeAverage` function:
 
-```  
+```
 // StudentsSelection Class
 
 Class extends EntitySelection
@@ -345,7 +326,7 @@ Once you have created an entityset, you can run this request:
 
 The `StudentsSelection` class has a `getLastSummary` function:
 
-```  
+```
 // StudentsSelection Class
 
 
@@ -362,7 +343,6 @@ You can then run this request:
 
 **POST** `127.0.0.1:8044/rest/Students/getLastSummary/$entityset/?$filter="lastname=b@"&$orderby="lastname"`
 
-
 #### Result
 
 ```
@@ -371,10 +351,7 @@ You can then run this request:
 }
 ```
 
-
-
 ### Using an entity to be created on the server
-
 
 The Dataclass class `Students` has the function `pushData()` receiving an entity containing data from the client. The `checkData()` method runs some controls. If they are OK, the entity is saved and returned.
 
@@ -416,7 +393,6 @@ Body of the request:
 
 Since no `__KEY` is given, a new Students entity is loaded on the server **with the attributes received from the client**. Because the `pushData()` function runs a `save()` action, the new entity is created.
 
-
 #### Result
 
 ```
@@ -443,6 +419,7 @@ You run this request:
 **POST:**`http://127.0.0.1:8044/rest/Students/pushData`
 
 Body of the request:
+
 ```
 [{
 "__DATACLASS":"Students",
@@ -480,6 +457,7 @@ You run this request:
 **POST:**`http://127.0.0.1:8044/rest/Students/pushData`
 
 Body of the request:
+
 ```
 [{
 "__DATACLASS":"Students",
@@ -512,7 +490,6 @@ Body of the request:
 }
 ```
 
-
 ### Updating an entity with a related entity
 
 In this example, we associate an existing school to a Students entity. The `StudentsEntity` class has an API:
@@ -534,6 +511,7 @@ exposed Function putToSchool($school : Object) -> $status : Object
 You run this request, called on a Students entity :
 **POST** `http://127.0.0.1:8044/rest/Students(1)/putToSchool`
 Body of the request:
+
 ```
 [{
 "__DATACLASS":"Schools",
@@ -552,10 +530,9 @@ Body of the request:
 }
 ```
 
-
 ### Receiving an entity selection as parameter
 
-In the `Students` Dataclass class, the `setFinalExam()` function updates a received entity selection ($1). It actually updates the *finalExam* attribute with the received value ($2). It returns the primary keys of the updated entities.
+In the `Students` Dataclass class, the `setFinalExam()` function updates a received entity selection ($1). It actually updates the _finalExam_ attribute with the received value ($2). It returns the primary keys of the updated entities.
 
 ```
 // Students class
@@ -581,7 +558,7 @@ exposed Function setFinalExam($es : Object ; $examResult : Text) -> $keys : Coll
     End for each
 ```
 
-An entity set is first created with this request:   
+An entity set is first created with this request:
 
 `http://127.0.0.1:8044/rest/Students/?$filter="ID<3"&$method=entityset`
 
@@ -617,7 +594,7 @@ The entities with primary keys 1 and 2 have been updated.
 
 ### Using an entity selection updated on the client
 
-Using the `getAgeAverage()` function [defined above](#using-an-entityselection-class-function-and-an-entityset).  
+Using the `getAgeAverage()` function [defined above](#using-an-entityselection-class-function-and-an-entityset).
 
 ```4d
 var $remoteDS, $newStudent, $students : Object
@@ -636,12 +613,11 @@ $students.add($newStudent)
 $ageAverage:=$students.getAgeAverage()
 ```
 
-
 ## GET request examples
 
 ### Returning a document
 
-You want to propose a link to download the user manual for a selected product with several formats available. You write a `getUserManual()` function of the Products dataclass. You return an object of the [`OutgoingMessage` class](../API/OutgoingMessageClass.md). 
+You want to propose a link to download the user manual for a selected product with several formats available. You write a `getUserManual()` function of the Products dataclass. You return an object of the [`OutgoingMessage` class](../API/OutgoingMessageClass.md).
 
 ```4d
 // Product dataclass
@@ -671,10 +647,9 @@ You can call the function using a request like:
 
 **GET** `http://127.0.0.1:8044/rest/Products/getUserManual?$params='[1,"pdf"]'`
 
-
 ### Using an entity to download a PDF document 
 
-Same example as above but you want to pass an entity as parameter to the datastore function. 
+Same example as above but you want to pass an entity as parameter to the datastore function.
 
 ```4d
 // Product dataclass
@@ -694,10 +669,9 @@ You can call the function using this request:
 
 **GET** `http://127.0.0.1:8044/rest/Product/getUserManual?$params='[{"__DATACLASS":"Product","__ENTITY":true,"__KEY":41}]'`
 
-
 ### Using an entity selection to get a list
 
-You want to send an entity selection as parameter to a singleton function using a REST GET request and return a list using an object of the [`OutgoingMessage` class](../API/OutgoingMessageClass.md). 
+You want to send an entity selection as parameter to a singleton function using a REST GET request and return a list using an object of the [`OutgoingMessage` class](../API/OutgoingMessageClass.md).
 
 ```4d
 shared singleton Class constructor()

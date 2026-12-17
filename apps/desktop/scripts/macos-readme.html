@@ -667,7 +667,7 @@
       document.querySelectorAll('[data-copy]').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const block = btn.closest('.code-block')
-          const code = block?.querySelector('code')?.innerText ?? ''
+          const code = block?.querySelector('code')?.textContent ?? ''
           try {
             await navigator.clipboard.writeText(code.trim())
             btn.textContent = 'Copied'

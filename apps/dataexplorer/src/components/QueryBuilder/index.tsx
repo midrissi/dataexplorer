@@ -704,12 +704,12 @@ export function QueryBuilder() {
   const historyPanelBody = (
     <>
       <div className="mb-2 flex items-center justify-between">
-        <span className="font-medium text-sm">{t('query.queryHistory')}</span>
+        <span className="text-sm font-medium">{t('query.queryHistory')}</span>
         {history.length > 0 && (
           <Button
             variant="ghost"
             size="sm"
-            className="h-6 gap-1 text-destructive"
+            className="text-destructive h-6 gap-1"
             onClick={handleClearHistory}
           >
             <Trash2 className="h-3 w-3" />
@@ -732,7 +732,7 @@ export function QueryBuilder() {
             {history.map((item) => (
               <div
                 key={item.id}
-                className="group flex items-center gap-2 rounded-md p-2 hover:bg-muted"
+                className="group hover:bg-muted flex items-center gap-2 rounded-md p-2"
               >
                 <Button
                   type="button"
@@ -795,7 +795,7 @@ export function QueryBuilder() {
       {/* Collapsed header — stays pinned so Run / Close remain reachable on mobile */}
       <div
         className={cn(
-          '@container/query flex shrink-0 flex-wrap items-center gap-1.5 bg-background p-2 pr-4.5',
+          'bg-background @container/query flex shrink-0 flex-wrap items-center gap-1.5 p-2 pr-4.5',
           mobile && 'z-10 gap-1.5 border-b'
         )}
       >
@@ -824,7 +824,7 @@ export function QueryBuilder() {
         ) : null}
         <div className="flex min-w-0 flex-1 basis-24 items-center gap-1.5">
           {!isExpanded && queryOptions.explain ? (
-            <span className="inline-flex h-6 shrink-0 items-center rounded-sm bg-primary/10 px-1.5 font-medium text-[10px] text-primary uppercase leading-none">
+            <span className="bg-primary/10 text-primary inline-flex h-6 shrink-0 items-center rounded-sm px-1.5 text-[10px] leading-none font-medium uppercase">
               {t('queryExplain.badge')}
             </span>
           ) : null}
@@ -832,14 +832,14 @@ export function QueryBuilder() {
             <TooltipProvider delayDuration={250}>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <code className="inline-flex h-6 min-w-0 max-w-full cursor-default items-center truncate rounded bg-muted px-2 font-mono text-muted-foreground text-xs leading-none">
+                  <code className="bg-muted text-muted-foreground inline-flex h-6 max-w-full min-w-0 cursor-default items-center truncate rounded px-2 font-mono text-xs leading-none">
                     {t('query.entitySetId')}:{' '}
                     {boundEntitySetId.length > 16
                       ? `${boundEntitySetId.slice(0, 16)}…`
                       : boundEntitySetId}
                   </code>
                 </TooltipTrigger>
-                <TooltipContent className="wrap-break-word max-w-sm font-mono text-xs">
+                <TooltipContent className="max-w-sm font-mono text-xs wrap-break-word">
                   {boundEntitySetId}
                 </TooltipContent>
               </Tooltip>
@@ -849,13 +849,13 @@ export function QueryBuilder() {
             <TooltipProvider delayDuration={250}>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <code className="inline-flex h-6 min-w-0 max-w-full cursor-default items-center truncate rounded bg-muted px-2 font-mono text-muted-foreground text-xs leading-none">
+                  <code className="bg-muted text-muted-foreground inline-flex h-6 max-w-full min-w-0 cursor-default items-center truncate rounded px-2 font-mono text-xs leading-none">
                     {queryOptions.filter.length > 50
                       ? `${queryOptions.filter.slice(0, 50)}…`
                       : queryOptions.filter}
                   </code>
                 </TooltipTrigger>
-                <TooltipContent className="wrap-break-word max-w-sm font-mono text-xs">
+                <TooltipContent className="max-w-sm font-mono text-xs wrap-break-word">
                   {queryOptions.filter}
                 </TooltipContent>
               </Tooltip>
@@ -892,7 +892,7 @@ export function QueryBuilder() {
                   variant="ghost"
                   size="xs"
                   className={cn(
-                    'gap-1 @[28rem]/query:px-2 px-1.5 text-xs',
+                    'gap-1 px-1.5 text-xs @[28rem]/query:px-2',
                     mobile ? 'h-9 w-9 px-0' : 'h-6'
                   )}
                   onClick={handleReset}
@@ -900,7 +900,7 @@ export function QueryBuilder() {
                   aria-label={t('query.reset')}
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  <span className="@[28rem]/query:inline hidden">{t('query.reset')}</span>
+                  <span className="hidden @[28rem]/query:inline">{t('query.reset')}</span>
                 </Button>
               </TooltipTrigger>
               <TooltipContent>{t('entity.resetQuery')}</TooltipContent>
@@ -913,14 +913,14 @@ export function QueryBuilder() {
                 variant="default"
                 size="xs"
                 className={cn(
-                  'gap-1 rounded-r-none @[28rem]/query:px-2 px-1.5 text-xs',
+                  'gap-1 rounded-r-none px-1.5 text-xs @[28rem]/query:px-2',
                   mobile ? 'h-9 px-2.5' : 'h-6'
                 )}
                 onClick={() => handleRun()}
                 disabled={entitiesLoading}
               >
                 <Play className="h-3.5 w-3.5" />
-                <span className={mobile ? 'inline' : '@[22rem]/query:inline hidden'}>
+                <span className={mobile ? 'inline' : 'hidden @[22rem]/query:inline'}>
                   {defaultCreateEntitySet ? t('query.runAsSelection') : t('query.run')}
                 </span>
               </Button>
@@ -930,7 +930,7 @@ export function QueryBuilder() {
                     variant="default"
                     size="xs"
                     className={cn(
-                      'rounded-l-none border-primary-foreground/20 border-l px-1.5',
+                      'border-primary-foreground/20 rounded-l-none border-l px-1.5',
                       mobile ? 'h-9 w-8' : 'h-6'
                     )}
                     disabled={entitiesLoading}
@@ -980,14 +980,14 @@ export function QueryBuilder() {
       {/* History panel — a full-screen sheet on mobile (no hover affordances
           there), an inline dropdown panel on desktop. */}
       {showHistory && !mobile && (
-        <div className="border-t bg-muted/30 px-3 py-2">{historyPanelBody}</div>
+        <div className="bg-muted/30 border-t px-3 py-2">{historyPanelBody}</div>
       )}
       {mobile && (
         <Dialog open={showHistory} onOpenChange={setShowHistory}>
           <DialogContent className={mobileFullscreenDialogClass('overflow-hidden')} hideCloseButton>
             <DialogTitle className="sr-only">{t('query.queryHistory')}</DialogTitle>
-            <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-border border-b px-2">
-              <span className="pl-1 font-medium text-base">{t('query.queryHistory')}</span>
+            <div className="border-border flex h-12 shrink-0 items-center justify-between gap-2 border-b px-2">
+              <span className="pl-1 text-base font-medium">{t('query.queryHistory')}</span>
               <Button
                 type="button"
                 variant="ghost"
@@ -1030,7 +1030,7 @@ export function QueryBuilder() {
                 onKeyDown={handleEntitySetKeyDown}
                 placeholder={t('query.entitySetIdPlaceholder')}
                 className={cn(
-                  'h-7 w-full font-mono text-foreground text-xs',
+                  'text-foreground h-7 w-full font-mono text-xs',
                   entitySetInputPadding,
                   !entitySetIdEditing && 'cursor-default'
                 )}
@@ -1081,7 +1081,7 @@ export function QueryBuilder() {
                         value={displayedEntitySetId}
                         tooltipLabel={t('query.copyEntitySetId')}
                         tooltipCopiedLabel={t('common.copied')}
-                        className="pointer-events-auto inline-flex h-7 w-7 items-center justify-center rounded-md hover:bg-accent"
+                        className="hover:bg-accent pointer-events-auto inline-flex h-7 w-7 items-center justify-center rounded-md"
                         aria-label={t('query.copyEntitySetId')}
                       >
                         <Copy className="h-3.5 w-3.5" />
@@ -1145,7 +1145,7 @@ export function QueryBuilder() {
                           type="button"
                           variant="outline"
                           size="sm"
-                          className="h-7 gap-1 border-primary/20 bg-primary/5 text-primary text-xs hover:border-primary/35 hover:bg-primary/10 hover:text-primary"
+                          className="border-primary/20 bg-primary/5 text-primary hover:border-primary/35 hover:bg-primary/10 hover:text-primary h-7 gap-1 text-xs"
                           disabled={cloudLlmOffline && !queryGenerating}
                           onClick={handleOpenGenerateQuery}
                           aria-label={
@@ -1160,7 +1160,7 @@ export function QueryBuilder() {
                             {queryGenerating ? (
                               <span
                                 aria-hidden
-                                className="size-3.5 animate-spin rounded-full border-2 border-primary/30 border-t-primary"
+                                className="border-primary/30 border-t-primary size-3.5 animate-spin rounded-full border-2"
                               />
                             ) : (
                               <AssistantSparklesIcon className="size-3.5" twinkle />
@@ -1269,7 +1269,7 @@ export function QueryBuilder() {
             <div className="flex items-baseline justify-between gap-2">
               <Label className="text-xs">{t('query.attributes')}</Label>
               {selectedAttributeCount > 0 ? (
-                <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+                <span className="text-muted-foreground font-mono text-[10px] tabular-nums">
                   {selectedAttributeCount}
                 </span>
               ) : null}
@@ -1296,7 +1296,7 @@ export function QueryBuilder() {
 
       {/* Mobile Run bar — pinned under the scrollable fields so Close / Run stay tappable */}
       {mobile && isExpanded ? (
-        <div className="flex shrink-0 items-stretch gap-2 border-t bg-background p-2 pb-[max(0.5rem,var(--app-safe-bottom))]">
+        <div className="bg-background flex shrink-0 items-stretch gap-2 border-t p-2 pb-[max(0.5rem,var(--app-safe-bottom))]">
           <Button
             type="button"
             variant="outline"
@@ -1320,7 +1320,7 @@ export function QueryBuilder() {
             <DropdownMenuTrigger asChild>
               <Button
                 variant="default"
-                className="h-11 w-11 shrink-0 border-primary-foreground/20 border-l px-0"
+                className="border-primary-foreground/20 h-11 w-11 shrink-0 border-l px-0"
                 disabled={entitiesLoading}
                 aria-label={t('query.runOptions')}
               >

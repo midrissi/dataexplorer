@@ -125,7 +125,7 @@ export function ListTagsInput({
         disabled={disabled}
         aria-label={ariaLabel}
         placeholder={tags.length === 0 ? placeholder : undefined}
-        className="min-w-20 flex-1 bg-transparent font-mono text-xs outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
+        className="placeholder:text-muted-foreground min-w-20 flex-1 bg-transparent font-mono text-xs outline-none disabled:cursor-not-allowed"
         onChange={(event) => setDraft(event.target.value.replace(/,/g, ''))}
         onKeyDown={onKeyDown}
         onPaste={onPaste}

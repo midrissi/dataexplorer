@@ -12,23 +12,23 @@ Build and send HTTP requests from a dedicated tab — against the current connec
 
 The top bar mirrors a browser/API client URL bar:
 
-| Part | Purpose |
-|------|---------|
-| **Method** | HTTP verb (`GET`, `POST`, …) with autocomplete |
-| **Server** | Current connection origin, or a custom base URL you type |
+| Part         | Purpose                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------- |
+| **Method**   | HTTP verb (`GET`, `POST`, …) with autocomplete                                              |
+| **Server**   | Current connection origin, or a custom base URL you type                                    |
 | **URL path** | Path and query (for example `/rest/Car` or `/rest/$catalog`) with catalog-aware suggestions |
-| **Send** | Run the request (or **Cancel** while in flight) |
+| **Send**     | Run the request (or **Cancel** while in flight)                                             |
 
 The full resolved URL is shown under the bar. Use **⌘/Ctrl+Enter** to send when the request is valid. **Copy as** (code icon next to Export) copies the current request as runnable code in 4D, cURL, HTTP, JavaScript, Python, and other languages and libraries.
 
 ### Request tabs
 
-| Tab | Purpose |
-|-----|---------|
-| **Params** | Query string key/value pairs (for example `$filter`, `$top`); table rows can be reordered |
-| **Headers** | Custom request headers; same sortable table as params |
-| **Body** | None, form data (Key / Type / Value table), `x-www-form-urlencoded`, raw (Monaco), or binary (picked file or a [trusted folder](/guide/trusted-folders) <code v-pre>{{$files…}}</code> template on desktop/mobile) |
-| **Settings** | Cookies, timeout, redirects, desktop TLS, and optional 4D REST query plan/path |
+| Tab          | Purpose                                                                                                                                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Params**   | Query string key/value pairs (for example `$filter`, `$top`); table rows can be reordered                                                                                                                          |
+| **Headers**  | Custom request headers; same sortable table as params                                                                                                                                                              |
+| **Body**     | None, form data (Key / Type / Value table), `x-www-form-urlencoded`, raw (Monaco), or binary (picked file or a [trusted folder](/guide/trusted-folders) <code v-pre>{{$files…}}</code> template on desktop/mobile) |
+| **Settings** | Cookies, timeout, redirects, desktop TLS, and optional 4D REST query plan/path                                                                                                                                     |
 
 ![HTTP Client settings](/screenshots/28-http-client-settings.png)
 
@@ -40,12 +40,12 @@ When **Query plan & path** is enabled in Settings (or `$queryplan` / `$querypath
 
 #### Text and structured bodies
 
-| Format | Preview |
-|--------|---------|
-| **JSON** | Collapsible tree (entities and entity selections open in the same result panel as Method Executor) |
-| **HTML** | Sandboxed iframe preview |
-| **CSV** | Table preview |
-| **Plain text** | Read-only code editor |
+| Format         | Preview                                                                                            |
+| -------------- | -------------------------------------------------------------------------------------------------- |
+| **JSON**       | Collapsible tree (entities and entity selections open in the same result panel as Method Executor) |
+| **HTML**       | Sandboxed iframe preview                                                                           |
+| **CSV**        | Table preview                                                                                      |
+| **Plain text** | Read-only code editor                                                                              |
 
 Plain text example (`GET http://localhost/text.txt`):
 

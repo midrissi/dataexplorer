@@ -74,7 +74,7 @@ function ToolRow({
   onEnabledChange: (enabled: boolean) => void
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-md px-2 py-1.5 hover:bg-muted/50">
+    <div className="hover:bg-muted/50 flex items-center justify-between gap-3 rounded-md px-2 py-1.5">
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <Switch checked={enabled} onCheckedChange={onEnabledChange} className="shrink-0 scale-75" />
         <div className="min-w-0">
@@ -83,7 +83,7 @@ function ToolRow({
           >
             {name}
           </span>
-          <span className="block truncate text-muted-foreground text-xs">{description}</span>
+          <span className="text-muted-foreground block truncate text-xs">{description}</span>
         </div>
       </div>
     </div>
@@ -214,10 +214,10 @@ export function AssistantToolsSettings({ alwaysOpen = false }: { alwaysOpen?: bo
   const totalCount = ASSISTANT_TOOL_CATALOG.length + dynamicMethodTools.length
 
   return (
-    <div className={cn(!alwaysOpen && 'mb-4 rounded-lg border bg-card p-4')}>
+    <div className={cn(!alwaysOpen && 'bg-card mb-4 rounded-lg border p-4')}>
       {alwaysOpen ? (
         <div className="mb-3">
-          <h2 className="font-semibold text-sm">{t('settings.assistantTools')}</h2>
+          <h2 className="text-sm font-semibold">{t('settings.assistantTools')}</h2>
         </div>
       ) : (
         <Button
@@ -227,14 +227,14 @@ export function AssistantToolsSettings({ alwaysOpen = false }: { alwaysOpen?: bo
           className="flex h-auto w-full items-center justify-between rounded-none px-0 py-0 hover:bg-transparent"
         >
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-muted text-muted-foreground">
+            <div className="bg-muted text-muted-foreground flex h-7 w-7 items-center justify-center rounded-md">
               <Bot className="h-4 w-4" />
             </div>
-            <h2 className="font-semibold text-sm">{t('settings.assistantTools')}</h2>
+            <h2 className="text-sm font-semibold">{t('settings.assistantTools')}</h2>
           </div>
           <ChevronDown
             className={cn(
-              'h-4 w-4 text-muted-foreground transition-transform',
+              'text-muted-foreground h-4 w-4 transition-transform',
               expanded && 'rotate-180'
             )}
           />
@@ -243,12 +243,12 @@ export function AssistantToolsSettings({ alwaysOpen = false }: { alwaysOpen?: bo
 
       {expanded && (
         <div className="mt-3">
-          <p className="mb-3 pl-1 text-muted-foreground text-xs">
+          <p className="text-muted-foreground mb-3 pl-1 text-xs">
             {t('settings.assistantToolsDescription')}
           </p>
 
-          <div className="mb-3 flex items-center justify-between rounded-md bg-muted/50 px-2 py-2">
-            <span className="pl-1 font-medium text-sm">
+          <div className="bg-muted/50 mb-3 flex items-center justify-between rounded-md px-2 py-2">
+            <span className="pl-1 text-sm font-medium">
               {t('settings.enableAllAssistantTools')}
             </span>
             <Checkbox
@@ -266,7 +266,7 @@ export function AssistantToolsSettings({ alwaysOpen = false }: { alwaysOpen?: bo
 
           {visibleNamespaces.length > 1 ? (
             <div className="mb-3">
-              <p className="mb-1.5 pl-1 text-muted-foreground text-xs">
+              <p className="text-muted-foreground mb-1.5 pl-1 text-xs">
                 {t('settings.jumpToSection')}
               </p>
               <nav
@@ -316,9 +316,9 @@ export function AssistantToolsSettings({ alwaysOpen = false }: { alwaysOpen?: bo
                   ref={(node) => setSectionRef(namespace, node)}
                   data-namespace={namespace}
                   id={`assistant-tools-${namespace}`}
-                  className={cn('rounded-lg border bg-card/30', namespaceDisabled && 'opacity-70')}
+                  className={cn('bg-card/30 rounded-lg border', namespaceDisabled && 'opacity-70')}
                 >
-                  <div className="flex items-center gap-2.5 border-border/50 border-b px-4 py-2.5">
+                  <div className="border-border/50 flex items-center gap-2.5 border-b px-4 py-2.5">
                     <div
                       className={cn(
                         'flex h-7 w-7 shrink-0 items-center justify-center rounded-md',
@@ -328,7 +328,7 @@ export function AssistantToolsSettings({ alwaysOpen = false }: { alwaysOpen?: bo
                       <Icon className={cn('h-3.5 w-3.5', config.iconColor)} />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-medium text-sm">
+                      <h3 className="text-sm font-medium">
                         @{namespace}
                         <span className="text-muted-foreground">/*</span>
                       </h3>
@@ -387,7 +387,7 @@ export function AssistantToolsSettings({ alwaysOpen = false }: { alwaysOpen?: bo
       )}
 
       {!alwaysOpen && !expanded && (
-        <p className="mt-2 text-muted-foreground text-xs">
+        <p className="text-muted-foreground mt-2 text-xs">
           {t('settings.assistantToolsEnabledCount', {
             enabled: enabledCount,
             total: totalCount,

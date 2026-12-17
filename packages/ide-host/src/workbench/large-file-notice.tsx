@@ -14,10 +14,10 @@ export function LargeFileNotice({
   const { t } = useIdeTranslation()
 
   return (
-    <div className="flex h-full min-h-0 flex-col items-center justify-center gap-4 bg-background px-6 text-center">
-      <FileWarning className="size-8 text-muted-foreground" aria-hidden />
+    <div className="bg-background flex h-full min-h-0 flex-col items-center justify-center gap-4 px-6 text-center">
+      <FileWarning className="text-muted-foreground size-8" aria-hidden />
       <div className="max-w-md space-y-1.5">
-        <p className="font-medium text-foreground text-sm">{t('editor.largeTitle')}</p>
+        <p className="text-foreground text-sm font-medium">{t('editor.largeTitle')}</p>
         <p className="text-muted-foreground text-sm leading-relaxed">
           {t('editor.largeBody', { size: sizeLabel, limit: limitLabel })}
         </p>

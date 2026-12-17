@@ -69,7 +69,7 @@ export function FlowsEditorDock({
 
   return (
     <div
-      className="flex min-h-0 min-w-0 shrink-0 flex-col border-t bg-muted/10"
+      className="bg-muted/10 flex min-h-0 min-w-0 shrink-0 flex-col border-t"
       style={{ height: bodyHeight }}
     >
       {collapsed ? null : (
@@ -84,7 +84,7 @@ export function FlowsEditorDock({
         className="flex min-h-0 min-w-0 flex-1 flex-col"
       >
         <div className="flex h-9 min-w-0 shrink-0 items-center gap-1 border-b px-2">
-          <div className="scrollbar-none min-w-0 flex-1 touch-pan-x overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden">
+          <div className="min-w-0 flex-1 touch-pan-x scrollbar-none overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden">
             <TabsList className="h-8 w-max bg-transparent p-0">
               <TabsTrigger value="library" className={triggerClass} aria-label={t('flows.library')}>
                 <GitBranch className={TAB_ICON} aria-hidden />
@@ -122,7 +122,7 @@ export function FlowsEditorDock({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7 shrink-0 text-muted-foreground"
+                  className="text-muted-foreground h-7 w-7 shrink-0"
                   aria-label={collapsed ? t('flows.expandDock') : t('flows.collapseDock')}
                   aria-expanded={!collapsed}
                   onClick={onToggleCollapsed}

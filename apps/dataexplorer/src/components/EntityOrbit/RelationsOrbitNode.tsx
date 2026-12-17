@@ -129,15 +129,15 @@ export function RelationsOrbitNode({
               onFocus={() => setHovered(true)}
               onBlur={() => setHovered(false)}
               className={cn(
-                'relative flex min-w-[7.5rem] max-w-[11.5rem] items-center gap-2 rounded-xl border px-2.5 py-2 text-left shadow-sm transition-[transform,box-shadow,opacity] duration-300 ease-out',
+                'relative flex max-w-[11.5rem] min-w-[7.5rem] items-center gap-2 rounded-xl border px-2.5 py-2 text-left shadow-sm transition-[transform,box-shadow,opacity] duration-300 ease-out',
                 isCenter && 'min-w-[8.5rem] px-3 py-2.5',
                 isNull
-                  ? 'cursor-default border-border/80 border-dashed bg-muted/30 text-muted-foreground opacity-90'
+                  ? 'border-border/80 bg-muted/30 text-muted-foreground cursor-default border-dashed opacity-90'
                   : cn(
-                      'cursor-pointer bg-card hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      'bg-card focus-visible:ring-ring cursor-pointer hover:shadow-md focus-visible:ring-2 focus-visible:outline-none',
                       isSelected
                         ? cn(
-                            'scale-[1.04] ring-2 ring-offset-1 ring-offset-background',
+                            'ring-offset-background scale-[1.04] ring-2 ring-offset-1',
                             colors.ring
                           )
                         : 'border-border/80'
@@ -149,7 +149,7 @@ export function RelationsOrbitNode({
                 aria-hidden
                 className={cn(
                   'flex size-7 shrink-0 items-center justify-center rounded-lg',
-                  isNull ? 'border border-border border-dashed bg-transparent' : colors.bgTint,
+                  isNull ? 'border-border border border-dashed bg-transparent' : colors.bgTint,
                   !isNull && colors.text
                 )}
               >
@@ -161,7 +161,7 @@ export function RelationsOrbitNode({
               <span className="min-w-0 flex-1">
                 <span
                   className={cn(
-                    'block truncate font-semibold text-[11px] leading-tight',
+                    'block truncate text-[11px] leading-tight font-semibold',
                     isNull ? 'text-muted-foreground' : 'text-foreground'
                   )}
                 >
@@ -178,7 +178,7 @@ export function RelationsOrbitNode({
               </span>
             </button>
           </TooltipTrigger>
-          <TooltipContent side="top" className="max-w-xs whitespace-pre-line text-left">
+          <TooltipContent side="top" className="max-w-xs text-left whitespace-pre-line">
             {tooltipLabel}
           </TooltipContent>
         </Tooltip>

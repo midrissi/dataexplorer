@@ -107,7 +107,7 @@ export function MobileServerUrlField({
       <div className="space-y-2">
         <div className="relative">
           <Wifi
-            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
             aria-hidden
           />
           <Input
@@ -146,7 +146,7 @@ export function MobileServerUrlField({
             id={listboxId}
             role="listbox"
             aria-label={t('mobile.urlSuggestListAria')}
-            className="max-h-64 overflow-y-auto rounded-xl border border-border bg-popover p-1.5 shadow-md"
+            className="border-border bg-popover max-h-64 overflow-y-auto rounded-xl border p-1.5 shadow-md"
           >
             {suggestions.map((suggestion, index) => {
               const Icon = kindIcon(suggestion.kind)
@@ -179,8 +179,8 @@ export function MobileServerUrlField({
                     <Icon className="h-4 w-4" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium text-sm">{suggestion.title}</span>
-                    <span className="block truncate text-muted-foreground text-xs">
+                    <span className="block truncate text-sm font-medium">{suggestion.title}</span>
+                    <span className="text-muted-foreground block truncate text-xs">
                       {kindLabel(suggestion.kind)}
                       {suggestion.subtitle ? ` · ${suggestion.subtitle}` : ''}
                     </span>
@@ -193,7 +193,7 @@ export function MobileServerUrlField({
       </div>
 
       <div className="space-y-2">
-        <p className="font-medium text-[11px] text-muted-foreground uppercase tracking-wide">
+        <p className="text-muted-foreground text-[11px] font-medium tracking-wide uppercase">
           {t('mobile.urlBuilderLabel')}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -221,7 +221,7 @@ export function MobileServerUrlField({
           >
             https://
           </Button>
-          <span className="mx-0.5 self-center text-border" aria-hidden>
+          <span className="text-border mx-0.5 self-center" aria-hidden>
             |
           </span>
           {SERVER_URL_PORTS.map((port) => (

@@ -42,7 +42,7 @@ export function ListRowActionsMenu({
           type="button"
           variant="ghost"
           size="icon"
-          className={mobile ? 'h-9 w-9 text-muted-foreground' : 'h-7 w-7 text-muted-foreground'}
+          className={mobile ? 'text-muted-foreground h-9 w-9' : 'text-muted-foreground h-7 w-7'}
           aria-label={t('lists.rowActions')}
           title={t('lists.rowActions')}
         >

@@ -31,13 +31,13 @@ export function LoadingStepCard({ step, mobile, stacked = false }: LoadingStepCa
         // Left accent — avoids WebKit double-hairline from colored full borders
         stacked &&
           isLoading &&
-          'before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-primary before:content-[""]',
+          'before:bg-primary before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:content-[""]',
         stacked &&
           isDone &&
-          'before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-success/70 before:content-[""]',
+          'before:bg-success/70 before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:content-[""]',
         stacked &&
           isError &&
-          'before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-destructive before:content-[""]'
+          'before:bg-destructive before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:content-[""]'
       )}
       aria-current={isLoading ? 'step' : undefined}
     >
@@ -65,7 +65,7 @@ export function LoadingStepCard({ step, mobile, stacked = false }: LoadingStepCa
       <div className="min-w-0 flex-1 text-left">
         <p
           className={cn(
-            'font-medium leading-snug',
+            'leading-snug font-medium',
             mobile ? 'text-sm' : 'text-xs',
             isPending ? 'text-muted-foreground' : 'text-foreground'
           )}
@@ -75,7 +75,7 @@ export function LoadingStepCard({ step, mobile, stacked = false }: LoadingStepCa
         {step.detail ? (
           <p
             className={cn(
-              'truncate text-muted-foreground',
+              'text-muted-foreground truncate',
               mobile ? 'mt-0.5 text-xs' : 'text-[11px] leading-tight'
             )}
           >

@@ -16,14 +16,14 @@ export function QueryExplainExpr({
     <span
       title={title}
       className={cn(
-        'inline-flex min-w-0 max-w-full items-center gap-1 overflow-hidden rounded-sm bg-muted/70 px-1 py-px font-mono text-[10px] text-foreground/90 leading-none',
+        'bg-muted/70 text-foreground/90 inline-flex max-w-full min-w-0 items-center gap-1 overflow-hidden rounded-sm px-1 py-px font-mono text-[10px] leading-none',
         className
       )}
     >
       <span className="min-w-0 truncate" translate="no">
         {left}
       </span>
-      <span className="shrink-0 text-muted-foreground">{operator}</span>
+      <span className="text-muted-foreground shrink-0">{operator}</span>
       <span className="min-w-0 truncate" translate="no">
         {right}
       </span>

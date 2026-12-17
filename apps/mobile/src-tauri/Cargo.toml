@@ -1,6 +1,6 @@
 [package]
 name = "dataexplorer-mobile"
-version = "1.5.7"
+version = "1.5.8"
 edition = "2024"
 description = "Data Explorer Mobile Application"
 
@@ -25,7 +25,7 @@ tauri-plugin-http = { version = "2", default-features = false, features = [
     "dangerous-settings",
 ] }
 tauri-plugin-store = "2"
-tauri-plugin-opener = "2.5.4"
+tauri-plugin-opener = "2.7.3"
 tauri-plugin-dialog = "2"
 tauri-plugin-deep-link = "2"
 tauri-plugin-fs = "2"

@@ -100,10 +100,10 @@ export function ExtensionInstallReviewDialog({
 
         <ul className="max-h-48 space-y-2 overflow-y-auto text-[11px]">
           {requirements.map((item) => (
-            <li key={item.id} className="rounded border border-border/60 bg-muted/20 px-2 py-1.5">
-              <p className="font-medium text-foreground">{requirementTitle(item, resolve, t)}</p>
+            <li key={item.id} className="border-border/60 bg-muted/20 rounded border px-2 py-1.5">
+              <p className="text-foreground font-medium">{requirementTitle(item, resolve, t)}</p>
               {item.descriptionKey ? (
-                <p className="mt-0.5 text-muted-foreground">
+                <p className="text-muted-foreground mt-0.5">
                   {t(item.descriptionKey, item.descriptionParams)}
                 </p>
               ) : null}
@@ -113,7 +113,7 @@ export function ExtensionInstallReviewDialog({
 
         {setupReqs.length > 0 ? (
           <div className="space-y-2">
-            <p className="font-medium text-[11px] text-muted-foreground">
+            <p className="text-muted-foreground text-[11px] font-medium">
               {t('extensions.installSetupHeading')}
             </p>
             {setupReqs.map((item) => {

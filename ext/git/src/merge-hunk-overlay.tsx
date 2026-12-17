@@ -14,8 +14,8 @@ export function MergeHunkOverlay({
       <div
         className={
           tone === 'plain'
-            ? 'pointer-events-auto inline-flex max-w-full items-center gap-1 rounded-sm bg-background/90 px-1 py-0.5'
-            : 'pointer-events-auto inline-flex max-w-full items-center gap-1 rounded-sm border border-warning/40 bg-warning/10 px-1.5 py-0.5 shadow-sm'
+            ? 'bg-background/90 pointer-events-auto inline-flex max-w-full items-center gap-1 rounded-sm px-1 py-0.5'
+            : 'border-warning/40 bg-warning/10 pointer-events-auto inline-flex max-w-full items-center gap-1 rounded-sm border px-1.5 py-0.5 shadow-sm'
         }
       >
         {children}

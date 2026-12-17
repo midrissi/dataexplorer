@@ -98,16 +98,16 @@ export function DesktopSslWarningFooterControl() {
               <ShieldOff className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1 space-y-1">
-              <p className="font-medium text-sm/snug tracking-tight">{t('sslWarning.title')}</p>
+              <p className="text-sm/snug font-medium tracking-tight">{t('sslWarning.title')}</p>
               <p className="text-muted-foreground text-xs/relaxed">{t('sslWarning.description')}</p>
             </div>
           </div>
 
           <div className="relative mt-3 grid grid-cols-2 gap-2">
-            <div className="flex h-11 min-w-0 items-center gap-2 rounded-md border border-amber-500/25 bg-background px-2.5">
+            <div className="bg-background flex h-11 min-w-0 items-center gap-2 rounded-md border border-amber-500/25 px-2.5">
               <Unplug className="h-3 w-3 shrink-0 text-amber-600 dark:text-amber-300" />
               <div className="min-w-0">
-                <p className="text-[10px]/none text-muted-foreground uppercase tracking-wide">
+                <p className="text-[10px]/none text-muted-foreground tracking-wide uppercase">
                   {t('sslWarning.hostLabel')}
                 </p>
                 <p className="mt-0.5 truncate font-mono text-[11px]/tight tabular-nums">
@@ -115,10 +115,10 @@ export function DesktopSslWarningFooterControl() {
                 </p>
               </div>
             </div>
-            <div className="flex h-11 min-w-0 items-center gap-2 rounded-md border border-amber-500/25 bg-background px-2.5">
+            <div className="bg-background flex h-11 min-w-0 items-center gap-2 rounded-md border border-amber-500/25 px-2.5">
               <EyeOff className="h-3 w-3 shrink-0 text-amber-600 dark:text-amber-300" />
               <div className="min-w-0">
-                <p className="text-[10px]/none text-muted-foreground uppercase tracking-wide">
+                <p className="text-[10px]/none text-muted-foreground tracking-wide uppercase">
                   {t('sslWarning.reasonLabel')}
                 </p>
                 <p className="mt-0.5 truncate text-[11px]/tight text-amber-800 dark:text-amber-200">
@@ -131,22 +131,22 @@ export function DesktopSslWarningFooterControl() {
 
         <div className="space-y-3 px-4 py-3">
           <ul className="space-y-2">
-            <li className="flex items-start gap-2.5 rounded-md border border-border/60 bg-muted/20 px-2.5 py-2">
+            <li className="border-border/60 bg-muted/20 flex items-start gap-2.5 rounded-md border px-2.5 py-2">
               <LockKeyhole className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
               <div className="min-w-0 space-y-0.5">
-                <p className="font-medium text-[11px]/snug">
+                <p className="text-[11px]/snug font-medium">
                   {t('sslWarning.stillEncryptedTitle')}
                 </p>
-                <p className="text-[11px]/relaxed text-muted-foreground">
+                <p className="text-muted-foreground text-[11px]/relaxed">
                   {t('sslWarning.stillEncryptedBody')}
                 </p>
               </div>
             </li>
-            <li className="flex items-start gap-2.5 rounded-md border border-border/60 bg-muted/20 px-2.5 py-2">
+            <li className="border-border/60 bg-muted/20 flex items-start gap-2.5 rounded-md border px-2.5 py-2">
               <KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-300" />
               <div className="min-w-0 space-y-0.5">
-                <p className="font-medium text-[11px]/snug">{t('sslWarning.trustOffTitle')}</p>
-                <p className="text-[11px]/relaxed text-muted-foreground">
+                <p className="text-[11px]/snug font-medium">{t('sslWarning.trustOffTitle')}</p>
+                <p className="text-muted-foreground text-[11px]/relaxed">
                   {t('sslWarning.trustOffBody')}
                 </p>
               </div>

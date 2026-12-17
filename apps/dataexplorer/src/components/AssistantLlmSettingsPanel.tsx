@@ -146,11 +146,11 @@ export function AssistantLlmSettingsPanel() {
   const testOffline = Boolean(form && !online && !isLocalLlmBaseUrl(form.baseUrl))
 
   return (
-    <div className={cn('rounded-md border border-border bg-card', mobile ? 'p-4' : 'mb-3 p-3')}>
+    <div className={cn('border-border bg-card rounded-md border', mobile ? 'p-4' : 'mb-3 p-3')}>
       <div className={cn('flex items-start gap-2.5', mobile ? 'mb-3' : 'mb-2')}>
         <div
           className={cn(
-            'flex shrink-0 items-center justify-center rounded-sm bg-muted text-muted-foreground',
+            'bg-muted text-muted-foreground flex shrink-0 items-center justify-center rounded-sm',
             mobile ? 'h-8 w-8' : 'h-6 w-6'
           )}
           aria-hidden
@@ -168,7 +168,7 @@ export function AssistantLlmSettingsPanel() {
       </div>
 
       {form == null ? (
-        <div className="flex items-center gap-2 py-4 text-muted-foreground text-xs">
+        <div className="text-muted-foreground flex items-center gap-2 py-4 text-xs">
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
           {t('common.loading')}
         </div>

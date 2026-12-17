@@ -40,35 +40,35 @@ export function NotesEditorHeader({
   const progressLabel = progressCaption(progress, summary, t)
 
   return (
-    <header className="relative shrink-0 overflow-hidden border-border/80 border-b">
+    <header className="border-border/80 relative shrink-0 overflow-hidden border-b">
       <div
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_0%_0%,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_55%),radial-gradient(90%_70%_at_100%_-10%,color-mix(in_oklab,var(--muted-foreground)_8%,transparent),transparent_45%)]"
         aria-hidden
       />
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border to-transparent"
+        className="via-border pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent"
         aria-hidden
       />
 
-      <div className="relative space-y-3 bg-background/70 px-3 py-3 backdrop-blur-md md:px-4">
+      <div className="bg-background/70 relative space-y-3 px-3 py-3 backdrop-blur-md md:px-4">
         <div className="flex flex-wrap items-start gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <DaylaneMark />
             <div className="min-w-0 space-y-0.5">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <h1 className="font-semibold text-base tracking-tight">{t('meta.displayName')}</h1>
-                <span className="hidden text-[10px] text-muted-foreground uppercase tracking-[0.14em] sm:inline">
+                <h1 className="text-base font-semibold tracking-tight">{t('meta.displayName')}</h1>
+                <span className="text-muted-foreground hidden text-[10px] tracking-[0.14em] uppercase sm:inline">
                   {t('header.dailyBoard')}
                 </span>
               </div>
-              <p className="truncate text-[11px] text-muted-foreground leading-snug">{subtitle}</p>
+              <p className="text-muted-foreground truncate text-[11px] leading-snug">{subtitle}</p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 sm:ml-auto">
             {displayLists.slice(0, 6).map((list, index) => (
               <span key={list.id} className="inline-flex items-center gap-2.5">
-                {index > 0 ? <span className="h-3 w-px bg-border/80" aria-hidden /> : null}
+                {index > 0 ? <span className="bg-border/80 h-3 w-px" aria-hidden /> : null}
                 <LanePulse list={list} count={countsByList[list.id] ?? 0} />
               </span>
             ))}
@@ -77,7 +77,7 @@ export function NotesEditorHeader({
 
         <div className="flex items-center gap-3">
           <div
-            className="relative h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted/80 shadow-[inset_0_1px_1px_color-mix(in_oklab,var(--foreground)_8%,transparent)]"
+            className="bg-muted/80 relative h-2 min-w-0 flex-1 overflow-hidden rounded-full shadow-[inset_0_1px_1px_color-mix(in_oklab,var(--foreground)_8%,transparent)]"
             role="progressbar"
             aria-valuenow={progress}
             aria-valuemin={0}
@@ -101,10 +101,10 @@ export function NotesEditorHeader({
             />
           </div>
           <div className="flex shrink-0 flex-col items-end gap-0.5 text-right">
-            <span className="font-medium text-[11px] text-foreground/80 tabular-nums leading-none">
+            <span className="text-foreground/80 text-[11px] leading-none font-medium tabular-nums">
               {summary.done}/{summary.total || 0}
             </span>
-            <span className="text-[10px] text-muted-foreground leading-none">{progressLabel}</span>
+            <span className="text-muted-foreground text-[10px] leading-none">{progressLabel}</span>
           </div>
         </div>
       </div>
