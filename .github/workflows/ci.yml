@@ -71,12 +71,15 @@ jobs:
   # ── IDE (after create-release when uploading; same v* tag as desktop/mobile) ─
   # Web / desktop / ext/*.4de — artifacts + optional attach to shared product release.
   # Not published to the docs site.
+  # Gate on early jobs: never continue IDE when lint/build/unit failed.
   ide:
     name: IDE
-    needs: [lint-and-check, changes, create-release]
+    needs: [lint-and-check, changes, build, test, create-release]
     if: >-
       always() &&
       needs.lint-and-check.result == 'success' &&
+      (needs.build.result == 'success' || needs.build.result == 'skipped') &&
+      (needs.test.result == 'success' || needs.test.result == 'skipped') &&
       (needs.changes.outputs.ide == 'true' ||
       github.event_name == 'workflow_dispatch') &&
       (needs.create-release.result == 'success' || needs.create-release.result == 'skipped')
@@ -384,10 +387,12 @@ jobs:
   # ── Shared SHA-stamped release (desktop + mobile + IDE assets) ─────────────
   create-release:
     name: Create Desktop Release
-    needs: [e2e, changes]
+    needs: [e2e, changes, build, test]
     if: >-
       always() &&
       github.event_name != 'pull_request' &&
+      (needs.build.result == 'success' || needs.build.result == 'skipped') &&
+      (needs.test.result == 'success' || needs.test.result == 'skipped') &&
       (needs.changes.outputs.product == 'true' ||
       needs.changes.outputs.ide == 'true' ||
       github.event_name == 'workflow_dispatch') &&
