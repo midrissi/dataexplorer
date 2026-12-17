@@ -425,11 +425,10 @@ export function extractGeneratorOptions(filters: readonly EnvTemplateFilter[]): 
         continue
       }
       if (/^\d{4}-\d{2}-\d{2}$/.test(a) && /^\d{4}-\d{2}-\d{2}$/.test(b)) {
-        // ISO dates compare lexicographically; Math.min/max are number-only in newer libs.
-        // biome-ignore lint/complexity/useMathMinMax: string ISO dates, not numbers
-        options.after = a <= b ? a : b
-        // biome-ignore lint/complexity/useMathMinMax: string ISO dates, not numbers
-        options.before = a <= b ? b : a
+        // ISO dates compare lexicographically (Math.min/max are number-only in newer libs).
+        const [after, before] = [a, b].toSorted()
+        options.after = after
+        options.before = before
         continue
       }
       return null

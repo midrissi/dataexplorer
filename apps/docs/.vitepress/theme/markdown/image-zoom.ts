@@ -1,22 +1,46 @@
+type MdToken = {
+  attrGet(name: string): string | number | null
+  content: string
+  attrSet(name: string, value: string): void
+}
+
+type MdRenderSelf = {
+  renderToken(tokens: MdToken[], idx: number, options: unknown): string
+}
+
+type MdRenderRule = (
+  tokens: MdToken[],
+  idx: number,
+  options: unknown,
+  env: unknown,
+  self: MdRenderSelf
+) => string
+
+type MdLike = {
+  renderer: {
+    rules: {
+      image?: MdRenderRule
+      [key: string]: MdRenderRule | undefined
+    }
+  }
+}
+
 function escapeAttr(value: string): string {
   return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 }
 
-/**
- * VitePress markdown-it plugin: screenshot components + zoomable images.
- * Uses a structural `md` param so VitePress and markdown-it package types both work.
- */
-export function imageZoomPlugin(md: {
-  renderer: {
-    // biome-ignore lint/suspicious/noExplicitAny: bridge VitePress vs markdown-it types
-    rules: Record<string, ((...args: any[]) => string) | undefined>
-  }
-}): void {
-  const defaultRender =
-    md.renderer.rules.image ??
+function asMdLike(md: unknown): MdLike {
+  return md as MdLike
+}
+
+/** VitePress markdown-it plugin: screenshot components + zoomable images. */
+export function imageZoomPlugin(md: unknown): void {
+  const { renderer } = asMdLike(md)
+  const defaultRender: MdRenderRule =
+    renderer.rules.image ??
     ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
 
-  md.renderer.rules.image = (tokens, idx, options, env, self) => {
+  renderer.rules.image = (tokens, idx, options, env, self) => {
     const token = tokens[idx]
     const rawSrc = token.attrGet('src')
     const src = rawSrc == null ? '' : String(rawSrc)
