@@ -65,7 +65,8 @@
   "overrides": {
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
-    "entities": "7.0.1"
+    "entities": "7.0.1",
+    "parse5": "8.0.0"
   },
   "patchedDependencies": {
     "@monaco-editor/react@4.7.0": "patches/@monaco-editor%2Freact@4.7.0.patch",
