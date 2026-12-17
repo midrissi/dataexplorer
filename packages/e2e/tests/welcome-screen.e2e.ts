@@ -17,9 +17,9 @@ test.describe('Welcome Screen', () => {
   test('should display stat cards', async ({ page }) => {
     await waitForDataclassesLoaded(page)
 
-    // Check for stat cards (they may show loading state first)
-    const statCards = page.locator('[class*="rounded-xl border bg-card"]')
-    await expect(statCards.first()).toBeVisible({ timeout: 10000 })
+    // Prefer labels over class substrings — Tailwind class order changes with Biome.
+    await expect(page.getByText('Total tables')).toBeVisible({ timeout: 10000 })
+    await expect(page.getByText('Dataclasses', { exact: true }).first()).toBeVisible()
   })
 
   test('should display loading state initially', async ({ page }) => {
