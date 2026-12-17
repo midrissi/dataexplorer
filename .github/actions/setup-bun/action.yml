@@ -5,6 +5,11 @@ description: Install Bun and workspace dependencies with install-cache
 runs:
   using: composite
   steps:
+    - name: Setup Node.js (current LTS)
+      uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+
     - name: Setup Bun
       uses: oven-sh/setup-bun@v2
       with:

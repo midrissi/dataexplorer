@@ -111,6 +111,9 @@ before shipping.
 
 ## 6. Tooling follow-ups
 
+- **Toolchains** (see `.cursor/rules/toolchain-current.mdc`): Node **LTS**
+  (`lts/*`), Bun **latest**, Rust **stable**, Java **LTS** on Android CI.
+  Refresh any hardcoded Node/Bun/Rust/Java pins to today’s channel.
 - **Biome major**: `bunx biome migrate --write`, then
   `bun run format` / `bun run lint:fix` / `bun run check:fix`. Keep
   `biome.json` indent as spaces. Prefer turning off a new noisy recommended
