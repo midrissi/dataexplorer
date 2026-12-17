@@ -1,4 +1,5 @@
 ---
+
 title: Avoid Duplicate Serialization in RSC Props
 impact: LOW
 impactDescription: reduces network payload by avoiding duplicate serialization
@@ -15,17 +16,17 @@ RSC→client serialization deduplicates by object reference, not value. Same ref
 
 ```tsx
 // RSC: sends 6 strings (2 arrays × 3 items)
-<ClientList usernames={usernames} usernamesOrdered={usernames.toSorted()} />
+;<ClientList usernames={usernames} usernamesOrdered={usernames.toSorted()} />
 ```
 
 **Correct (sends 3 strings):**
 
 ```tsx
 // RSC: send once
-<ClientList usernames={usernames} />
+;<ClientList usernames={usernames} />
 
 // Client: transform there
-'use client'
+;('use client')
 const sorted = useMemo(() => [...usernames].sort(), [usernames])
 ```
 

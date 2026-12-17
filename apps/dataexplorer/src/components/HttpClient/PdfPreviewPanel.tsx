@@ -146,14 +146,14 @@ export function PdfPreviewPanel({ bytes, className, title }: PdfPreviewPanelProp
   return (
     <div
       className={cn(
-        'flex h-full min-h-0 flex-col overflow-hidden rounded-lg border bg-muted/20',
+        'bg-muted/20 flex h-full min-h-0 flex-col overflow-hidden rounded-lg border',
         className
       )}
       data-pdf-preview
       data-pdf-ready={ready ? 'true' : 'false'}
       data-pdf-pages={pageCount || undefined}
     >
-      <div className="flex shrink-0 items-center gap-1 border-b bg-background/80 px-2 py-1">
+      <div className="bg-background/80 flex shrink-0 items-center gap-1 border-b px-2 py-1">
         <Button
           type="button"
           variant="ghost"
@@ -166,7 +166,7 @@ export function PdfPreviewPanel({ bytes, className, title }: PdfPreviewPanelProp
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
-        <span className="min-w-20 text-center text-muted-foreground text-xs tabular-nums">
+        <span className="text-muted-foreground min-w-20 text-center text-xs tabular-nums">
           {pageCount > 0
             ? t('entity.pageOf', { page: pageNumber, total: pageCount })
             : t('httpClient.pdfLoading')}
@@ -183,7 +183,7 @@ export function PdfPreviewPanel({ bytes, className, title }: PdfPreviewPanelProp
         >
           <ChevronRight className="h-4 w-4" />
         </Button>
-        <div className="mx-1 h-4 w-px bg-border" aria-hidden />
+        <div className="bg-border mx-1 h-4 w-px" aria-hidden />
         <Button
           type="button"
           variant="ghost"
@@ -198,7 +198,7 @@ export function PdfPreviewPanel({ bytes, className, title }: PdfPreviewPanelProp
         </Button>
         <button
           type="button"
-          className="min-w-12 cursor-pointer rounded px-1 text-center text-muted-foreground text-xs tabular-nums hover:bg-muted hover:text-foreground"
+          className="text-muted-foreground hover:bg-muted hover:text-foreground min-w-12 cursor-pointer rounded px-1 text-center text-xs tabular-nums"
           disabled={!doc}
           onClick={resetZoom}
           aria-label={t('editor.resetZoom')}
@@ -244,7 +244,7 @@ export function PdfPreviewPanel({ bytes, className, title }: PdfPreviewPanelProp
         </Button>
         <div className="flex-1" />
         {title ? (
-          <span className="max-w-48 truncate text-[11px] text-muted-foreground" title={title}>
+          <span className="text-muted-foreground max-w-48 truncate text-[11px]" title={title}>
             {title}
           </span>
         ) : null}

@@ -36,7 +36,7 @@ export function MethodEditor({
 
   return (
     <div
-      className="rounded-lg border border-border/60 bg-muted/20"
+      className="border-border/60 bg-muted/20 rounded-lg border"
       data-metadata-missing={isMissingDescription(metadata.description) || undefined}
     >
       <button
@@ -45,14 +45,14 @@ export function MethodEditor({
         onClick={() => setOpen((v) => !v)}
       >
         {open ? (
-          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <ChevronDown className="text-muted-foreground h-4 w-4 shrink-0" />
         ) : (
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0" />
         )}
         <div className="min-w-0 flex-1">
           <div className="font-mono text-sm">{methodName}</div>
           {(signature || applyTo) && (
-            <div className="truncate text-muted-foreground text-xs">
+            <div className="text-muted-foreground truncate text-xs">
               {[applyTo, signature].filter(Boolean).join(' · ')}
             </div>
           )}
@@ -61,7 +61,7 @@ export function MethodEditor({
       </button>
 
       {open ? (
-        <div className="space-y-4 border-border/60 border-t px-3 py-3">
+        <div className="border-border/60 space-y-4 border-t px-3 py-3">
           <DescriptionField
             id={`method-desc-${methodName}`}
             label={t('assistantMetadata.methodDescription')}

@@ -146,12 +146,12 @@ export function AboutDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
         className={cn(
-          'overflow-hidden border-border p-0 sm:max-w-md',
+          'border-border overflow-hidden p-0 sm:max-w-md',
           mobile && mobileCenteredDialogClass('max-h-[min(90dvh,40rem)] overflow-y-auto p-0')
         )}
       >
-        <div className="relative bg-primary/10 p-3">
-          <div className="absolute -top-8 -right-8 h-20 w-20 rounded-full bg-primary/20 blur-2xl" />
+        <div className="bg-primary/10 relative p-3">
+          <div className="bg-primary/20 absolute -top-8 -right-8 h-20 w-20 rounded-full blur-2xl" />
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-sm">
               <AppBrandIcon className="h-5 w-5" />
@@ -161,27 +161,27 @@ export function AboutDialog() {
           </DialogHeader>
 
           <div className="relative mt-3 grid gap-1.5 sm:grid-cols-2">
-            <div className="rounded-md border border-border/60 bg-background/80 px-2.5 py-2">
+            <div className="border-border/60 bg-background/80 rounded-md border px-2.5 py-2">
               <p className="text-muted-foreground text-xs">{t('desktopAbout.versionLabel')}</p>
-              <p className="font-semibold text-xs">{meta.version}</p>
+              <p className="text-xs font-semibold">{meta.version}</p>
             </div>
-            <div className="rounded-md border border-border/60 bg-background/80 px-2.5 py-2">
+            <div className="border-border/60 bg-background/80 rounded-md border px-2.5 py-2">
               <p className="text-muted-foreground text-xs">{t('desktopAbout.tauriLabel')}</p>
-              <p className="font-semibold text-xs">{meta.tauriVersion}</p>
+              <p className="text-xs font-semibold">{meta.tauriVersion}</p>
             </div>
           </div>
 
-          <div className="relative mt-2 rounded-md border border-border/60 bg-background/80 px-2.5 py-2">
+          <div className="border-border/60 bg-background/80 relative mt-2 rounded-md border px-2.5 py-2">
             <p className="text-muted-foreground text-xs">{t('desktopAbout.identifierLabel')}</p>
             <p className="font-mono text-xs">{meta.identifier}</p>
           </div>
 
           <div className="relative mt-2.5 flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 rounded-sm border border-border/60 bg-background/80 px-2 py-0.5 text-xs">
+            <span className="border-border/60 bg-background/80 inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs">
               <Package className="h-3 w-3" />
               {meta.appName}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-sm border border-border/60 bg-background/80 px-2 py-0.5 text-xs">
+            <span className="border-border/60 bg-background/80 inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-xs">
               <Info className="h-3 w-3" />
               {t('desktopAbout.builtWith')}
             </span>
@@ -192,24 +192,24 @@ export function AboutDialog() {
           <button
             type="button"
             onClick={() => void openExternal(WEBSITE_URL)}
-            className="flex w-full items-center gap-2.5 rounded-md border border-border/60 bg-muted/20 px-2.5 py-2 text-left transition-colors hover:bg-muted/40"
+            className="border-border/60 bg-muted/20 hover:bg-muted/40 flex w-full items-center gap-2.5 rounded-md border px-2.5 py-2 text-left transition-colors"
           >
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-primary/20 bg-primary/10 text-primary">
+            <span className="border-primary/20 bg-primary/10 text-primary flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border">
               <Globe className="h-3.5 w-3.5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-muted-foreground text-xs">
+              <span className="text-muted-foreground block text-xs">
                 {t('desktopAbout.websiteLabel')}
               </span>
-              <span className="block truncate font-medium text-xs">
+              <span className="block truncate text-xs font-medium">
                 {t('desktopAbout.websiteTitle')}
               </span>
             </span>
-            <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            <ExternalLink className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
           </button>
 
           <div className="space-y-1.5">
-            <p className="font-medium text-[11px] text-muted-foreground uppercase tracking-wide">
+            <p className="text-muted-foreground text-[11px] font-medium tracking-wide uppercase">
               {t('desktopAbout.resourcesLabel')}
             </p>
             <ul className="space-y-0.5">
@@ -220,13 +220,13 @@ export function AboutDialog() {
                     <button
                       type="button"
                       onClick={() => void openExternal(resource.url)}
-                      className="flex h-7 w-full items-center gap-2 rounded-sm px-2 text-left text-xs transition-colors hover:bg-muted/50"
+                      className="hover:bg-muted/50 flex h-7 w-full items-center gap-2 rounded-sm px-2 text-left text-xs transition-colors"
                     >
-                      <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                      <Icon className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
                       <span className="min-w-0 flex-1 truncate">
                         {t(`desktopAbout.resources.${resource.id}`)}
                       </span>
-                      <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground/70" />
+                      <ExternalLink className="text-muted-foreground/70 h-3 w-3 shrink-0" />
                     </button>
                   </li>
                 )

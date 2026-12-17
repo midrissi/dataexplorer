@@ -201,7 +201,7 @@ export function ConnectionHomeUpdateCard({ variant = 'promo' }: { variant?: 'pro
       >
         <span
           className={cn(
-            'flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border bg-muted',
+            'bg-muted flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border',
             phase === 'error' ? 'border-destructive/25 text-destructive' : 'text-muted-foreground'
           )}
         >
@@ -211,20 +211,20 @@ export function ConnectionHomeUpdateCard({ variant = 'promo' }: { variant?: 'pro
           <p className="truncate text-xs leading-snug">
             <span className="font-medium">{inlineLabel}</span>
             {phase === 'available' ? (
-              <span className="ml-1.5 text-muted-foreground">
+              <span className="text-muted-foreground ml-1.5">
                 {t('connectionScreen.updateInlineHint', { currentVersion: displayCurrent })}
               </span>
             ) : null}
           </p>
           {phase === 'downloading' ? (
-            <div className="relative mt-1.5 h-1 w-full overflow-hidden rounded-full bg-muted">
+            <div className="bg-muted relative mt-1.5 h-1 w-full overflow-hidden rounded-full">
               {percent != null ? (
                 <div
                   className="updater-progress-determinate h-full rounded-full transition-[width] duration-300 ease-out"
                   style={{ width: `${percent}%` }}
                 />
               ) : (
-                <div className="updater-progress-indeterminate absolute inset-y-0 w-1/3 rounded-full bg-primary" />
+                <div className="updater-progress-indeterminate bg-primary absolute inset-y-0 w-1/3 rounded-full" />
               )}
             </div>
           ) : null}
@@ -256,7 +256,7 @@ export function ConnectionHomeUpdateCard({ variant = 'promo' }: { variant?: 'pro
           <Button
             size="sm"
             variant="ghost"
-            className="h-6 shrink-0 px-2 text-[11px] text-muted-foreground"
+            className="text-muted-foreground h-6 shrink-0 px-2 text-[11px]"
             onClick={() => installUpdate()}
             disabled={busy}
           >
@@ -283,7 +283,7 @@ export function ConnectionHomeUpdateCard({ variant = 'promo' }: { variant?: 'pro
     <section
       aria-live="polite"
       className={cn(
-        'relative overflow-hidden rounded-md border bg-card shadow-xs',
+        'bg-card relative overflow-hidden rounded-md border shadow-xs',
         phase === 'error'
           ? 'border-destructive/40'
           : phase === 'ready' || onLatest
@@ -297,7 +297,7 @@ export function ConnectionHomeUpdateCard({ variant = 'promo' }: { variant?: 'pro
         <div className="flex items-start gap-3.5">
           <div
             className={cn(
-              'flex h-9 w-9 shrink-0 items-center justify-center rounded-md border bg-muted',
+              'bg-muted flex h-9 w-9 shrink-0 items-center justify-center rounded-md border',
               phase === 'error'
                 ? 'border-destructive/30 text-destructive'
                 : phase === 'ready' || onLatest
@@ -309,15 +309,15 @@ export function ConnectionHomeUpdateCard({ variant = 'promo' }: { variant?: 'pro
           </div>
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="font-semibold text-sm tracking-tight">{title}</p>
+              <p className="text-sm font-semibold tracking-tight">{title}</p>
               {phase === 'available' ? (
-                <span className="inline-flex items-center gap-1 rounded-sm border bg-muted px-2 py-0.5 font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+                <span className="bg-muted text-muted-foreground inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[10px] font-medium tracking-wide uppercase">
                   <Sparkles className="h-3 w-3" />
                   {t('connectionScreen.updateNewBadge')}
                 </span>
               ) : null}
               {onLatest && phase !== 'available' && phase !== 'downloading' ? (
-                <span className="inline-flex items-center gap-1 rounded-sm border bg-muted px-2 py-0.5 font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+                <span className="bg-muted text-muted-foreground inline-flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[10px] font-medium tracking-wide uppercase">
                   {t('desktopUpdater.badgeLatest')}
                 </span>
               ) : null}
@@ -327,20 +327,20 @@ export function ConnectionHomeUpdateCard({ variant = 'promo' }: { variant?: 'pro
         </div>
 
         <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <div className="rounded-sm border bg-muted/30 px-3 py-2.5">
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wide">
+          <div className="bg-muted/30 rounded-sm border px-3 py-2.5">
+            <p className="text-muted-foreground text-[10px] tracking-wide uppercase">
               {t('desktopUpdater.currentLabel')}
             </p>
             <p className="mt-0.5 truncate font-mono text-xs tabular-nums">{displayCurrent}</p>
           </div>
-          <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground/70" aria-hidden />
+          <ArrowRight className="text-muted-foreground/70 h-4 w-4 shrink-0" aria-hidden />
           <div
             className={cn(
               'rounded-sm border px-3 py-2.5',
               phase === 'skipped' ? 'border-border bg-muted/40' : 'border-border bg-muted/30'
             )}
           >
-            <p className="text-[10px] text-muted-foreground uppercase tracking-wide">
+            <p className="text-muted-foreground text-[10px] tracking-wide uppercase">
               {t('desktopUpdater.latestLabel')}
             </p>
             <p
@@ -356,10 +356,10 @@ export function ConnectionHomeUpdateCard({ variant = 'promo' }: { variant?: 'pro
 
         {phase === 'available' && releaseNotes ? (
           <div className="mt-3 space-y-1">
-            <p className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+            <p className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
               {t('desktopUpdater.releaseNotes')}
             </p>
-            <div className="max-h-20 overflow-y-auto whitespace-pre-wrap rounded-sm border border-border/60 bg-muted/20 px-3 py-2 text-[11px] text-muted-foreground leading-relaxed">
+            <div className="border-border/60 bg-muted/20 text-muted-foreground max-h-20 overflow-y-auto rounded-sm border px-3 py-2 text-[11px] leading-relaxed whitespace-pre-wrap">
               {releaseNotes}
             </div>
           </div>
@@ -383,21 +383,21 @@ export function ConnectionHomeUpdateCard({ variant = 'promo' }: { variant?: 'pro
                 <span className="font-mono tabular-nums">{percent}%</span>
               ) : null}
             </div>
-            <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted">
+            <div className="bg-muted relative h-1.5 w-full overflow-hidden rounded-full">
               {phase === 'downloading' && percent != null ? (
                 <div
                   className="updater-progress-determinate h-full rounded-full transition-[width] duration-300 ease-out"
                   style={{ width: `${percent}%` }}
                 />
               ) : (
-                <div className="updater-progress-indeterminate absolute inset-y-0 w-1/3 rounded-full bg-primary" />
+                <div className="updater-progress-indeterminate bg-primary absolute inset-y-0 w-1/3 rounded-full" />
               )}
             </div>
           </div>
         ) : null}
 
         {phase === 'error' && error ? (
-          <p className="mt-3 rounded-sm border border-destructive/35 bg-destructive/10 px-3 py-2 text-[11px] text-destructive leading-relaxed">
+          <p className="border-destructive/35 bg-destructive/10 text-destructive mt-3 rounded-sm border px-3 py-2 text-[11px] leading-relaxed">
             {error}
           </p>
         ) : null}
@@ -435,7 +435,7 @@ export function ConnectionHomeUpdateCard({ variant = 'promo' }: { variant?: 'pro
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 text-muted-foreground"
+              className="text-muted-foreground h-6"
               onClick={() => skipUpdate()}
               disabled={busy}
             >
@@ -446,7 +446,7 @@ export function ConnectionHomeUpdateCard({ variant = 'promo' }: { variant?: 'pro
             <Button
               variant="ghost"
               size="sm"
-              className="h-6 text-muted-foreground"
+              className="text-muted-foreground h-6"
               onClick={() => unskipUpdate()}
             >
               {t('desktopUpdater.unskip')}
@@ -484,14 +484,14 @@ export function ConnectionHomeUpdateCard({ variant = 'promo' }: { variant?: 'pro
         </div>
 
         {catalogOpen ? (
-          <div className="mt-3 overflow-hidden rounded-md border border-border/70 bg-background/50">
-            <div className="flex items-center justify-between gap-2 border-border/60 border-b px-3 py-2">
-              <p className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+          <div className="border-border/70 bg-background/50 mt-3 overflow-hidden rounded-md border">
+            <div className="border-border/60 flex items-center justify-between gap-2 border-b px-3 py-2">
+              <p className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
                 {t('desktopUpdater.versionCatalog')}
               </p>
               <button
                 type="button"
-                className="text-[10px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                className="text-muted-foreground hover:text-foreground text-[10px] underline-offset-2 hover:underline"
                 onClick={() => void loadReleases()}
                 disabled={releasesLoading || busy || offline}
                 title={offlineTitle}
@@ -500,19 +500,19 @@ export function ConnectionHomeUpdateCard({ variant = 'promo' }: { variant?: 'pro
               </button>
             </div>
             {releasesLoading && !releases ? (
-              <div className="flex items-center gap-2 px-3 py-4 text-[11px] text-muted-foreground">
+              <div className="text-muted-foreground flex items-center gap-2 px-3 py-4 text-[11px]">
                 <Loader2 className="size-3 animate-spin" />
                 {t('desktopUpdater.loadingCatalog')}
               </div>
             ) : releasesError ? (
-              <p className="px-3 py-2.5 text-[11px] text-destructive">{releasesError}</p>
+              <p className="text-destructive px-3 py-2.5 text-[11px]">{releasesError}</p>
             ) : catalogReleases.length === 0 ? (
-              <p className="px-3 py-4 text-center text-[11px] text-muted-foreground">
+              <p className="text-muted-foreground px-3 py-4 text-center text-[11px]">
                 {t('desktopUpdater.noVersions')}
               </p>
             ) : (
               <ScrollArea className="h-36">
-                <ul className="divide-y divide-border/60">
+                <ul className="divide-border/60 divide-y">
                   {catalogReleases.map((release) => {
                     const isCurrent =
                       normalizeDesktopVersion(release.version) ===
@@ -536,18 +536,18 @@ export function ConnectionHomeUpdateCard({ variant = 'promo' }: { variant?: 'pro
                                 {release.version}
                               </span>
                               {isChannelLatest ? (
-                                <span className="rounded bg-primary/15 px-1 py-px font-medium text-[9px] text-primary uppercase">
+                                <span className="bg-primary/15 text-primary rounded px-1 py-px text-[9px] font-medium uppercase">
                                   {t('desktopUpdater.badgeLatest')}
                                 </span>
                               ) : null}
                               {isCurrent ? (
-                                <span className="rounded bg-muted px-1 py-px font-medium text-[9px] text-muted-foreground uppercase">
+                                <span className="bg-muted text-muted-foreground rounded px-1 py-px text-[9px] font-medium uppercase">
                                   {t('desktopUpdater.badgeCurrent')}
                                 </span>
                               ) : null}
                             </div>
                             {published ? (
-                              <p className="text-[10px] text-muted-foreground">{published}</p>
+                              <p className="text-muted-foreground text-[10px]">{published}</p>
                             ) : null}
                           </div>
                           <Button

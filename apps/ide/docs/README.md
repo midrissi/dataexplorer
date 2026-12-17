@@ -2,10 +2,10 @@
 
 Guides for building, packing, and installing extensions for 4D Code (`apps/ide`).
 
-| Doc | Contents |
-| --- | --- |
+| Doc                                                       | Contents                                                                                             |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | [Extension development tutorial](./extension-tutorial.md) | `4dext init`, folder layout, activate/deactivate, contributions, i18n, unpacked load, packing `.4de` |
-| [Extension API reference](./extension-api.md) | Manifest contributions and the most important runtime APIs (`ExtensionContext`, peers) |
+| [Extension API reference](./extension-api.md)             | Manifest contributions and the most important runtime APIs (`ExtensionContext`, peers)               |
 
 ## Quick pointers
 

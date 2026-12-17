@@ -91,7 +91,7 @@ export function MergeResultPane({
         />
         {overlayTop == null || resolved ? null : (
           <MergeHunkOverlay top={overlayTop}>
-            <p className="text-[11px] text-warning">{statusLabel}</p>
+            <p className="text-warning text-[11px]">{statusLabel}</p>
           </MergeHunkOverlay>
         )}
         <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-end px-3">

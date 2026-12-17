@@ -28,14 +28,7 @@ const STATS_BASE = DOWNLOAD_STATS_RAW_URL.replace(/\/releases\/download-stats\.j
 const GH_LATEST_API = `https://api.github.com/repos/${REPO}/releases/latest`
 
 type PlatformId =
-  | 'mac-arm'
-  | 'mac-intel'
-  | 'windows'
-  | 'linux'
-  | 'android'
-  | 'ios'
-  | 'web'
-  | 'unknown'
+  'mac-arm' | 'mac-intel' | 'windows' | 'linux' | 'android' | 'ios' | 'web' | 'unknown'
 
 interface ReleaseAsset {
   name: string

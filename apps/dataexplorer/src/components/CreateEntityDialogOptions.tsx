@@ -106,7 +106,7 @@ export function CreateEntityDialogOptions({
             <Label
               htmlFor="create-entity-empty-before"
               className={cn(
-                'cursor-pointer font-normal text-xs leading-none',
+                'cursor-pointer text-xs leading-none font-normal',
                 emptyBeforeInsert ? 'text-destructive' : 'text-muted-foreground'
               )}
               title={t('createEntity.emptyBeforeInsertHint', { dataclassName })}
@@ -119,7 +119,7 @@ export function CreateEntityDialogOptions({
 
       <p
         id="create-entity-count-hint"
-        className="w-full text-muted-foreground text-xs leading-snug"
+        className="text-muted-foreground w-full text-xs leading-snug"
       >
         {isBulk
           ? t('createEntity.createCountHintTemplates', {

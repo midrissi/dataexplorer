@@ -26,7 +26,7 @@ export function ConsoleEntryRemoveButton({ entryId }: { entryId: string }) {
             size="icon"
             data-console-remove
             className={cn(
-              'shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive',
+              'text-muted-foreground hover:bg-destructive/10 hover:text-destructive shrink-0',
               mobile
                 ? 'h-8 w-8'
                 : 'h-4 w-4 opacity-0 group-focus-within/entry:opacity-100 group-hover/entry:opacity-100'

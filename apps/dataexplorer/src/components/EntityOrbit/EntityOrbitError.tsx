@@ -13,7 +13,7 @@ export function EntityOrbitError({ message, onRetry }: EntityOrbitErrorProps) {
     <div className="flex h-full items-center justify-center px-6">
       <Alert variant="destructive" className="max-w-md">
         <AlertTitle>{t('entityOrbit.loadError')}</AlertTitle>
-        <AlertDescription className="mt-1 text-destructive">{message}</AlertDescription>
+        <AlertDescription className="text-destructive mt-1">{message}</AlertDescription>
         <Button size="sm" variant="outline" className="mt-3" onClick={onRetry}>
           {t('entityOrbit.retry')}
         </Button>

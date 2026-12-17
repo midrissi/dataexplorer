@@ -65,7 +65,7 @@ export function PurgeBlockEditor({ config, onChange }: FlowBlockEditorProps) {
 
   return (
     <div className="space-y-2">
-      <p className="text-[10px] text-amber-700 leading-snug dark:text-amber-300">
+      <p className="text-[10px] leading-snug text-amber-700 dark:text-amber-300">
         {t('flows.purgeWarning')}
       </p>
 
@@ -91,8 +91,8 @@ export function PurgeBlockEditor({ config, onChange }: FlowBlockEditorProps) {
               <span
                 key={name}
                 className={cn(
-                  'inline-flex max-w-full items-center gap-1 rounded-md border border-border/70',
-                  'bg-muted/30 py-0.5 pr-0.5 pl-1.5 font-mono text-[10px] text-foreground'
+                  'border-border/70 inline-flex max-w-full items-center gap-1 rounded-md border',
+                  'bg-muted/30 text-foreground py-0.5 pr-0.5 pl-1.5 font-mono text-[10px]'
                 )}
               >
                 <span className="truncate">{name}</span>
@@ -100,7 +100,7 @@ export function PurgeBlockEditor({ config, onChange }: FlowBlockEditorProps) {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-4 w-4 shrink-0 text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground h-4 w-4 shrink-0"
                   aria-label={t('flows.purgeRemoveDataClass', { name })}
                   onClick={() => removeDataclass(name)}
                 >
@@ -145,7 +145,7 @@ export function PurgeBlockEditor({ config, onChange }: FlowBlockEditorProps) {
       ) : null}
 
       {mode === 'all' ? (
-        <p className="text-[10px] text-muted-foreground leading-snug">{t('flows.purgeAllHint')}</p>
+        <p className="text-muted-foreground text-[10px] leading-snug">{t('flows.purgeAllHint')}</p>
       ) : null}
     </div>
   )

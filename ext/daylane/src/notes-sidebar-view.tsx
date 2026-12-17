@@ -198,8 +198,8 @@ export function NotesSidebarView({ project }: ViewPaneProps) {
   return (
     <div className="flex h-full flex-col">
       <ConfirmDialog />
-      <div className="flex items-center justify-between gap-2 border-border border-b px-3 py-2">
-        <div className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
+      <div className="border-border flex items-center justify-between gap-2 border-b px-3 py-2">
+        <div className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
           {t('sidebar.title')}
         </div>
         <Button
@@ -216,10 +216,10 @@ export function NotesSidebarView({ project }: ViewPaneProps) {
       </div>
 
       {!project ? (
-        <p className="px-3 py-4 text-muted-foreground text-xs">{t('sidebar.openProject')}</p>
+        <p className="text-muted-foreground px-3 py-4 text-xs">{t('sidebar.openProject')}</p>
       ) : files.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 px-4 text-center">
-          <Kanban className="size-8 text-muted-foreground/50" aria-hidden />
+          <Kanban className="text-muted-foreground/50 size-8" aria-hidden />
           <p className="text-muted-foreground text-xs">{t('sidebar.empty')}</p>
           <Button
             type="button"
@@ -258,7 +258,7 @@ export function NotesSidebarView({ project }: ViewPaneProps) {
                       type="button"
                       className={cn(
                         'flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors',
-                        'hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                        'hover:bg-accent hover:text-accent-foreground focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none'
                       )}
                       onClick={() => runCommand('user.daylane.openFile', entry.path)}
                     >
@@ -274,7 +274,7 @@ export function NotesSidebarView({ project }: ViewPaneProps) {
                           type="button"
                           size="iconXs"
                           variant="ghost"
-                          className="shrink-0 text-muted-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100"
+                          className="text-muted-foreground shrink-0 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 data-[state=open]:opacity-100"
                           aria-label={t('sidebar.manageAria', { name: entry.name })}
                           onClick={(event) => event.stopPropagation()}
                         >
@@ -310,7 +310,7 @@ export function NotesSidebarView({ project }: ViewPaneProps) {
         </ul>
       )}
 
-      <div className="border-border border-t px-3 py-2 text-[10px] text-muted-foreground leading-relaxed">
+      <div className="border-border text-muted-foreground border-t px-3 py-2 text-[10px] leading-relaxed">
         {t('sidebar.flowHint')}
       </div>
     </div>

@@ -61,7 +61,7 @@ export function EntityIoFilePicker({
     // biome-ignore lint/a11y/noStaticElementInteractions: drop zone wraps choose/change controls
     <div
       className={cn(
-        'flex min-h-11 items-center gap-2 rounded-sm border border-border/70 border-dashed bg-background/50 p-1.5 transition-colors',
+        'border-border/70 bg-background/50 flex min-h-11 items-center gap-2 rounded-sm border border-dashed p-1.5 transition-colors',
         dragging && 'border-primary bg-primary/5'
       )}
       onDragEnter={onDragEnter}
@@ -71,25 +71,25 @@ export function EntityIoFilePicker({
     >
       <div
         className={cn(
-          'flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border bg-muted/25 transition-colors',
+          'bg-muted/25 flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border transition-colors',
           dragging && 'border-primary/40 bg-primary/10 text-primary'
         )}
       >
         {fileName && !dragging ? (
-          <FileUp className="h-4 w-4 text-muted-foreground" aria-hidden />
+          <FileUp className="text-muted-foreground h-4 w-4" aria-hidden />
         ) : (
           <Upload
-            className={cn('h-4 w-4 text-muted-foreground', dragging && 'text-primary')}
+            className={cn('text-muted-foreground h-4 w-4', dragging && 'text-primary')}
             aria-hidden
           />
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium text-xs">
+        <p className="truncate text-xs font-medium">
           {dragging ? dropLabel : (fileName ?? chooseLabel)}
         </p>
         {!dragging && detail ? (
-          <p className="mt-0.5 truncate text-[10px] text-muted-foreground">{detail}</p>
+          <p className="text-muted-foreground mt-0.5 truncate text-[10px]">{detail}</p>
         ) : null}
       </div>
       <input

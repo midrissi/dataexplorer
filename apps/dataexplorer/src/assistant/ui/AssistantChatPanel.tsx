@@ -220,7 +220,7 @@ export function AssistantChatPanel({
   const hasLlmSetupInChat = visible.some((message) => isLlmUnavailableMessage(message))
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background">
+    <div className="bg-background flex h-full min-h-0 flex-col">
       {showHeader ? (
         <ChatPanelHeader
           title={title}
@@ -252,7 +252,7 @@ export function AssistantChatPanel({
               </ChatHeaderIconButton>
               {headerActions ? (
                 <>
-                  <span className="mx-0.5 h-4 w-px bg-border" aria-hidden />
+                  <span className="bg-border mx-0.5 h-4 w-px" aria-hidden />
                   {headerActions}
                 </>
               ) : null}
@@ -297,7 +297,7 @@ export function AssistantChatPanel({
             )
           )}
           {contextCompacting ? (
-            <p className="flex items-center gap-1.5 text-muted-foreground text-xs">
+            <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
               <Loader2 className="h-3 w-3 animate-spin" />
               {t('assistant.chat.compacting')}
             </p>
@@ -305,7 +305,7 @@ export function AssistantChatPanel({
         </div>
       </ChatMessageScroll>
 
-      <footer className="shrink-0 space-y-2 border-border border-t bg-muted/10 px-3 py-2">
+      <footer className="border-border bg-muted/10 shrink-0 space-y-2 border-t px-3 py-2">
         {!llmEnabled && !hasLlmSetupInChat ? (
           <ChatLlmSetupBanner onOpenSettings={onOpenLlmSettings} />
         ) : null}

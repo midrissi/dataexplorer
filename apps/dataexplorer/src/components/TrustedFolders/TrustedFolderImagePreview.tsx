@@ -87,7 +87,7 @@ function TrustedFolderImagePreviewComponent({
   return (
     <div
       className={cn(
-        'relative overflow-hidden bg-muted/20',
+        'bg-muted/20 relative overflow-hidden',
         compact ? 'h-full w-full' : 'h-36 w-full rounded-md border'
       )}
     >
@@ -95,7 +95,7 @@ function TrustedFolderImagePreviewComponent({
         <Skeleton className="absolute inset-0 rounded-[inherit]" aria-hidden />
       ) : null}
       {failed ? (
-        <div className="absolute inset-0 flex items-center justify-center bg-muted/40">
+        <div className="bg-muted/40 absolute inset-0 flex items-center justify-center">
           <File
             className={cn('text-muted-foreground', compact ? 'h-5 w-5' : 'h-9 w-9')}
             aria-hidden
@@ -120,7 +120,7 @@ function TrustedFolderImagePreviewComponent({
         ) : (
           <button
             type="button"
-            className="absolute inset-0 cursor-zoom-in text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="focus-visible:ring-ring absolute inset-0 cursor-zoom-in text-left focus-visible:ring-2 focus-visible:outline-none"
             onClick={() => setZoomOpen(true)}
             aria-label={t('entity.viewImage')}
             title={t('entity.viewImage')}

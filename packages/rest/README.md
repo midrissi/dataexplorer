@@ -22,7 +22,7 @@ import { RESTClient } from '@4d/rest'
 
 const client = new RESTClient({
   baseUrl: 'http://localhost:8044',
-  auth: { username: 'admin', password: 'password' }
+  auth: { username: 'admin', password: 'password' },
 })
 
 // Query with fluent API
@@ -62,7 +62,7 @@ const employees = await client
   .fetch()
 
 // employees.__ENTITIES is typed as Employee[]
-employees.__ENTITIES.forEach(emp => {
+employees.__ENTITIES.forEach((emp) => {
   console.log(`${emp.firstName} ${emp.lastName}: $${emp.salary}`)
 })
 ```
@@ -73,32 +73,19 @@ employees.__ENTITIES.forEach(emp => {
 const dc = client.dataclass('Employee')
 
 // Filter with parameters
-const results = await dc
-  .filter('lastName = :1 AND salary > :2')
-  .params('Smith', 50000)
-  .fetch()
+const results = await dc.filter('lastName = :1 AND salary > :2').params('Smith', 50000).fetch()
 
 // Order by multiple fields
-const sorted = await dc
-  .orderBy('department asc, salary desc')
-  .fetch()
+const sorted = await dc.orderBy('department asc, salary desc').fetch()
 
 // Pagination
-const page2 = await dc
-  .orderBy('lastName')
-  .skip(20)
-  .top(10)
-  .fetch()
+const page2 = await dc.orderBy('lastName').skip(20).top(10).fetch()
 
 // Select specific attributes
-const partial = await dc
-  .select('firstName', 'lastName', 'email')
-  .fetch()
+const partial = await dc.select('firstName', 'lastName', 'email').fetch()
 
 // Expand relations
-const withRelations = await dc
-  .expand('employer.*')
-  .fetch()
+const withRelations = await dc.expand('employer.*').fetch()
 ```
 
 ### CRUD Operations
@@ -110,7 +97,7 @@ const dc = client.dataclass('Employee')
 const newEmp = await dc.create({
   firstName: 'John',
   lastName: 'Doe',
-  salary: 75000
+  salary: 75000,
 })
 
 // Read
@@ -119,7 +106,7 @@ const emp = await dc.get(42)
 // Update
 const updated = await dc.update(42, {
   salary: 80000,
-  __STAMP: emp.__STAMP // Required for optimistic locking
+  __STAMP: emp.__STAMP, // Required for optimistic locking
 })
 
 // Delete
@@ -128,7 +115,7 @@ await dc.delete(42)
 // Batch create/update — POST ?$method=entityset&$top=0 with { __ENTITIES }
 const { entities, entitySet } = await dc.updateMany([
   { __KEY: '1', salary: 80000 },
-  { __KEY: '2', salary: 85000 }
+  { __KEY: '2', salary: 85000 },
 ])
 console.log(entitySet.id, entities.length)
 ```
@@ -206,22 +193,17 @@ Calls return a `FunctionCallResult` with the HTTP response and helpers:
 
 ```typescript
 // Dataclass function
-const res = await client
-  .dataclass('Employee')
-  .call('getTopPerformers', 2024, 10)
+const res = await client.dataclass('Employee').call('getTopPerformers', 2024, 10)
 
-const performers = res.unwrap()   // business payload (`result`, or entity-set body)
-res.time()                        // round-trip duration in ms
-res.status()                      // HTTP status
-res.headers()                     // response Headers
-res.notifications()               // `__WEBFORM.__NOTIFICATION` when present
-res.body                          // raw parsed JSON body
+const performers = res.unwrap() // business payload (`result`, or entity-set body)
+res.time() // round-trip duration in ms
+res.status() // HTTP status
+res.headers() // response Headers
+res.notifications() // `__WEBFORM.__NOTIFICATION` when present
+res.body // raw parsed JSON body
 
 // Entity function
-const bonus = await client
-  .dataclass('Employee')
-  .entity(42)
-  .call('calculateBonus', 2024)
+const bonus = await client.dataclass('Employee').entity(42).call('calculateBonus', 2024)
 console.log(bonus.unwrap())
 ```
 
@@ -229,9 +211,7 @@ console.log(bonus.unwrap())
 
 ```typescript
 // Call singleton function
-const res = await client
-  .singleton('AppConfig')
-  .call('getSettings')
+const res = await client.singleton('AppConfig').call('getSettings')
 const settings = res.unwrap()
 
 // Or via singletons service
@@ -244,7 +224,7 @@ console.log(value.unwrap())
 ```typescript
 // List all dataclasses
 const catalog = await client.catalog.getDataClasses()
-console.log(catalog.dataClasses.map(dc => dc.name))
+console.log(catalog.dataClasses.map((dc) => dc.name))
 
 // Get dataclass definition
 const empDef = await client.catalog.getDataClass('Employee')
@@ -260,7 +240,7 @@ const full = await client.catalog.getAllCached()
 // Basic auth (set in config)
 const client = new RESTClient({
   baseUrl: 'http://localhost:8044',
-  auth: { username: 'admin', password: 'password' }
+  auth: { username: 'admin', password: 'password' },
 })
 
 // Or login with $catalog/authentify (4D 20 R6+)
@@ -298,7 +278,7 @@ const mockHttp = {
     __COUNT: 1,
     __SENT: 1,
     __FIRST: 0,
-    __ENTITIES: [{ __KEY: '1', firstName: 'John' }]
+    __ENTITIES: [{ __KEY: '1', firstName: 'John' }],
   }),
   post: vi.fn(),
   put: vi.fn(),
@@ -308,7 +288,7 @@ const mockHttp = {
 // Inject mock
 const client = new RESTClient({
   baseUrl: 'http://test',
-  httpClient: mockHttp
+  httpClient: mockHttp,
 })
 
 // Test
@@ -327,7 +307,7 @@ import {
   RESTAPIError,
   AuthenticationError,
   NotFoundError,
-  NetworkError
+  NetworkError,
 } from '@4d/rest'
 
 try {
@@ -350,53 +330,53 @@ try {
 
 ### RESTClient
 
-| Method | Description |
-|--------|-------------|
-| `dataclass<T>(name)` | Get a DataClassResource for queries and CRUD |
-| `singleton(name)` | Get a SingletonResource |
-| `releaseEntitySet(dataClass, entitySetId)` | Release an entity set from server cache |
-| `login(user, pass)` | Login with credentials |
-| `logout()` | Clear authentication |
-| `catalog` | CatalogService for introspection |
-| `auth` | AuthService for authentication |
-| `info` | InfoService for server info |
-| `singletons` | SingletonService for singleton calls |
+| Method                                     | Description                                  |
+| ------------------------------------------ | -------------------------------------------- |
+| `dataclass<T>(name)`                       | Get a DataClassResource for queries and CRUD |
+| `singleton(name)`                          | Get a SingletonResource                      |
+| `releaseEntitySet(dataClass, entitySetId)` | Release an entity set from server cache      |
+| `login(user, pass)`                        | Login with credentials                       |
+| `logout()`                                 | Clear authentication                         |
+| `catalog`                                  | CatalogService for introspection             |
+| `auth`                                     | AuthService for authentication               |
+| `info`                                     | InfoService for server info                  |
+| `singletons`                               | SingletonService for singleton calls         |
 
 ### QueryBuilder
 
-| Method | Description |
-|--------|-------------|
-| `filter(expr)` | Set filter expression |
-| `params(...values)` | Set filter parameter values |
-| `orderBy(attr, dir?)` | Set ordering |
-| `select(...attrs)` | Select specific attributes |
-| `expand(...relations)` | Expand relations |
-| `top(n)` / `limit(n)` | Limit results |
-| `skip(n)` | Skip results |
-| `distinct()` | Return distinct values |
-| `fetch()` | Execute and return EntityCollection |
-| `fetchOne()` | Execute and return first entity |
-| `fetchAll()` | Execute and return entity array |
-| `count()` | Return count of matching entities |
-| `toEntitySet(timeout?)` | Create cached entity set |
-| `delete()` | Delete matching entities |
-| `compute(op, attr)` | Compute aggregation |
+| Method                  | Description                         |
+| ----------------------- | ----------------------------------- |
+| `filter(expr)`          | Set filter expression               |
+| `params(...values)`     | Set filter parameter values         |
+| `orderBy(attr, dir?)`   | Set ordering                        |
+| `select(...attrs)`      | Select specific attributes          |
+| `expand(...relations)`  | Expand relations                    |
+| `top(n)` / `limit(n)`   | Limit results                       |
+| `skip(n)`               | Skip results                        |
+| `distinct()`            | Return distinct values              |
+| `fetch()`               | Execute and return EntityCollection |
+| `fetchOne()`            | Execute and return first entity     |
+| `fetchAll()`            | Execute and return entity array     |
+| `count()`               | Return count of matching entities   |
+| `toEntitySet(timeout?)` | Create cached entity set            |
+| `delete()`              | Delete matching entities            |
+| `compute(op, attr)`     | Compute aggregation                 |
 
 ### DataClassResource
 
-| Method | Description |
-|--------|-------------|
-| `all()` | Start query for all entities |
-| `filter(expr)` | Start query with filter |
-| `get(key)` | Get entity by key |
-| `getBy(attr, value)` | Get entity by attribute |
-| `entity(key)` | Get EntityResource |
-| `create(data)` | Create new entity |
-| `update(key, data)` | Update entity |
-| `delete(key)` | Delete entity |
-| `call(fn, ...params)` | Call class function; returns `FunctionCallResult` |
-| `sum/average/min/max(attr)` | Aggregations |
-| `count()` | Count entities |
+| Method                      | Description                                       |
+| --------------------------- | ------------------------------------------------- |
+| `all()`                     | Start query for all entities                      |
+| `filter(expr)`              | Start query with filter                           |
+| `get(key)`                  | Get entity by key                                 |
+| `getBy(attr, value)`        | Get entity by attribute                           |
+| `entity(key)`               | Get EntityResource                                |
+| `create(data)`              | Create new entity                                 |
+| `update(key, data)`         | Update entity                                     |
+| `delete(key)`               | Delete entity                                     |
+| `call(fn, ...params)`       | Call class function; returns `FunctionCallResult` |
+| `sum/average/min/max(attr)` | Aggregations                                      |
+| `count()`                   | Count entities                                    |
 
 ## License
 

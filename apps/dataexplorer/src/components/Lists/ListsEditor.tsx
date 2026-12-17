@@ -67,13 +67,13 @@ export function ListsEditor({
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <div
           className={cn(
-            'flex shrink-0 gap-1.5 border-border/50 border-b px-2',
+            'border-border/50 flex shrink-0 gap-1.5 border-b px-2',
             mobile ? 'flex-col py-2' : 'flex-wrap items-center gap-1 py-1.5'
           )}
         >
           <p
             className={cn(
-              'min-w-0 text-muted-foreground',
+              'text-muted-foreground min-w-0',
               mobile ? 'text-[11px] leading-snug' : 'flex-1 truncate text-[10px]'
             )}
           >

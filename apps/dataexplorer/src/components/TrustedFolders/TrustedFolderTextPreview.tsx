@@ -106,7 +106,7 @@ function TrustedFolderTextPreviewComponent({
 
   if (state.status === 'loading') {
     return (
-      <div className="flex h-72 flex-col gap-1.5 rounded-md border border-border/70 bg-muted/15 p-2">
+      <div className="border-border/70 bg-muted/15 flex h-72 flex-col gap-1.5 rounded-md border p-2">
         <Skeleton className="h-3 w-3/4" />
         <Skeleton className="h-3 w-full" />
         <Skeleton className="h-3 w-5/6" />
@@ -123,7 +123,7 @@ function TrustedFolderTextPreviewComponent({
   if (state.status === 'error') {
     return (
       <div
-        className="flex h-36 flex-col items-center justify-center gap-2 rounded-md border border-border/70 border-dashed bg-muted/20"
+        className="border-border/70 bg-muted/20 flex h-36 flex-col items-center justify-center gap-2 rounded-md border border-dashed"
         role="status"
       >
         <span
@@ -131,7 +131,7 @@ function TrustedFolderTextPreviewComponent({
         >
           {extensionLabel(fileName)}
         </span>
-        <p className="px-3 text-center text-[11px] text-muted-foreground">
+        <p className="text-muted-foreground px-3 text-center text-[11px]">
           {t('trustedFolders.textPreviewError')}
         </p>
       </div>
@@ -141,7 +141,7 @@ function TrustedFolderTextPreviewComponent({
   const jsonLike = fileExtension(fileName) === 'json' || fileExtension(fileName) === 'jsonl'
   return (
     <section
-      className="flex h-72 min-h-0 flex-col overflow-hidden rounded-md border border-border"
+      className="border-border flex h-72 min-h-0 flex-col overflow-hidden rounded-md border"
       aria-label={t('trustedFolders.textPreviewLabel')}
     >
       <TextPreviewPanel
@@ -151,7 +151,7 @@ function TrustedFolderTextPreviewComponent({
         className="min-h-0 flex-1 rounded-none border-0"
       />
       {state.truncated ? (
-        <p className="shrink-0 border-border/50 border-t bg-muted/30 px-2 py-1 text-[10px] text-muted-foreground">
+        <p className="border-border/50 bg-muted/30 text-muted-foreground shrink-0 border-t px-2 py-1 text-[10px]">
           {t('trustedFolders.textPreviewTruncated', { count: state.lineCount })}
         </p>
       ) : null}

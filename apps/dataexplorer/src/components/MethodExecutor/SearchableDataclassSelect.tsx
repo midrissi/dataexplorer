@@ -69,7 +69,7 @@ export function SearchableDataclassSelect({
           ? dataClasses.indexOf(value) + 1
           : 0
         : dataClasses.indexOf(value)
-      setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0)
+      setActiveIndex(Math.max(selectedIndex, 0))
     }
   }
 
@@ -105,9 +105,9 @@ export function SearchableDataclassSelect({
           aria-label={t('methodExecutor.chooseArgumentDataclass', { name: argumentName })}
           className={cn(
             'inline-flex h-5 max-w-44 items-center gap-1 align-middle',
-            'font-mono text-[length:inherit] leading-none',
+            'font-mono leading-none text-[length:inherit]',
             'rounded-sm transition-colors duration-150',
-            'hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
+            'hover:bg-muted/50 focus-visible:ring-ring/40 focus-visible:ring-2 focus-visible:outline-none',
             value ? selectedColorClasses.text : 'text-muted-foreground'
           )}
           style={selectedColorClasses.style}
@@ -129,7 +129,7 @@ export function SearchableDataclassSelect({
       >
         <div className="relative">
           <Search
-            className="pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2"
             aria-hidden="true"
           />
           <Input
@@ -181,7 +181,7 @@ export function SearchableDataclassSelect({
                     onClick={() => selectDataclass('')}
                     className={cn(
                       'flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-1.5 text-left text-xs',
-                      'hover:bg-muted focus-visible:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      'hover:bg-muted focus-visible:bg-muted focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
                       index === activeIndex && 'bg-muted/70'
                     )}
                   >
@@ -189,7 +189,7 @@ export function SearchableDataclassSelect({
                       className={cn('h-3.5 w-3.5 shrink-0', !value ? 'opacity-100' : 'opacity-0')}
                       aria-hidden="true"
                     />
-                    <span className="min-w-0 flex-1 truncate text-muted-foreground">
+                    <span className="text-muted-foreground min-w-0 flex-1 truncate">
                       {emptyOptionLabel}
                     </span>
                   </button>
@@ -210,7 +210,7 @@ export function SearchableDataclassSelect({
                   style={colorClasses.style}
                   className={cn(
                     'flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-1.5 text-left text-xs',
-                    'hover:bg-muted focus-visible:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'hover:bg-muted focus-visible:bg-muted focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
                     index === activeIndex && 'bg-muted/70'
                   )}
                 >

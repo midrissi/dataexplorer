@@ -117,8 +117,7 @@ function parseVariables(raw: unknown): FlowVariable[] | undefined {
 }
 
 export type ParseFlowDocumentResult =
-  | { ok: true; document: FlowDocument }
-  | { ok: false; error: string }
+  { ok: true; document: FlowDocument } | { ok: false; error: string }
 
 /** Accept schema v1 (migrate ports) and v2. */
 export function parseFlowDocument(input: unknown): ParseFlowDocumentResult {

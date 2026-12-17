@@ -181,7 +181,7 @@ export function EntityImportDialog({
         {parseError ? (
           <p
             role="alert"
-            className="rounded-md border border-destructive/30 bg-destructive/5 px-2 py-1.5 text-destructive text-xs"
+            className="border-destructive/30 bg-destructive/5 text-destructive rounded-md border px-2 py-1.5 text-xs"
           >
             {parseError}
           </p>

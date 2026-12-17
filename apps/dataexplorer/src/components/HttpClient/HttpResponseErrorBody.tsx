@@ -134,46 +134,46 @@ export function HttpResponseErrorBody({
       <div className="relative flex flex-col gap-4 p-4 sm:p-5">
         <div className="flex items-start gap-3">
           <div className="relative shrink-0">
-            <div className="flex h-12 w-12 items-center justify-center rounded-md border border-destructive/25 bg-destructive/10 shadow-[0_0_0_1px_hsl(var(--destructive)/0.08)]">
-              <Icon className="h-5 w-5 text-destructive" />
+            <div className="border-destructive/25 bg-destructive/10 flex h-12 w-12 items-center justify-center rounded-md border shadow-[0_0_0_1px_hsl(var(--destructive)/0.08)]">
+              <Icon className="text-destructive h-5 w-5" />
             </div>
-            <span className="absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full border border-background bg-destructive text-[9px] text-destructive-foreground shadow-sm">
+            <span className="border-background bg-destructive text-destructive-foreground absolute -right-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full border text-[9px] shadow-sm">
               !
             </span>
           </div>
           <div className="min-w-0 flex-1 space-y-1.5">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="rounded-md bg-destructive/15 px-2 py-0.5 font-semibold text-[10px] text-destructive uppercase tracking-wide">
+              <span className="bg-destructive/15 text-destructive rounded-md px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase">
                 {t('httpClient.error')}
               </span>
               {info.name ? (
-                <span className="rounded-md border border-border/70 bg-background/70 px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+                <span className="border-border/70 bg-background/70 text-muted-foreground rounded-md border px-2 py-0.5 font-mono text-[10px]">
                   {info.name}
                 </span>
               ) : null}
               {info.kind !== 'unknown' && info.kind !== 'cancelled' ? (
-                <span className="rounded-md border border-border/70 bg-muted/50 px-2 py-0.5 text-[10px] text-muted-foreground capitalize">
+                <span className="border-border/70 bg-muted/50 text-muted-foreground rounded-md border px-2 py-0.5 text-[10px] capitalize">
                   {info.kind.replace('-', ' ')}
                 </span>
               ) : null}
             </div>
-            <h3 className="font-semibold text-foreground text-sm leading-snug">{headline}</h3>
+            <h3 className="text-foreground text-sm leading-snug font-semibold">{headline}</h3>
             {info.message && info.message !== headline ? (
-              <p className="font-mono text-muted-foreground text-xs leading-relaxed">
+              <p className="text-muted-foreground font-mono text-xs leading-relaxed">
                 {info.message}
               </p>
             ) : null}
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-md border border-border/80 bg-background/70 shadow-sm backdrop-blur-sm">
-          <div className="border-border/60 border-b bg-muted/30 px-3 py-2 font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+        <div className="border-border/80 bg-background/70 overflow-hidden rounded-md border shadow-sm backdrop-blur-sm">
+          <div className="border-border/60 bg-muted/30 text-muted-foreground border-b px-3 py-2 text-[10px] font-medium tracking-wide uppercase">
             {t('httpClient.errorRequestDetails')}
           </div>
-          <div className="divide-y divide-border/60">
+          <div className="divide-border/60 divide-y">
             {info.url ? (
               <div className="flex items-start gap-3 px-3 py-2.5">
-                <span className="w-16 shrink-0 pt-0.5 text-[10px] text-muted-foreground uppercase tracking-wide">
+                <span className="text-muted-foreground w-16 shrink-0 pt-0.5 text-[10px] tracking-wide uppercase">
                   {t('httpClient.errorUrl')}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -183,10 +183,10 @@ export function HttpResponseErrorBody({
                     tooltipCopiedLabel={t('common.copied')}
                     className="group inline-flex max-w-full items-start gap-1.5 rounded-md text-left"
                   >
-                    <span className="break-all font-mono text-foreground text-xs leading-relaxed">
+                    <span className="text-foreground font-mono text-xs leading-relaxed break-all">
                       {info.url}
                     </span>
-                    <Copy className="mt-0.5 h-3 w-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                    <Copy className="text-muted-foreground mt-0.5 h-3 w-3 shrink-0 opacity-0 transition-opacity group-hover:opacity-100" />
                   </ClickToCopy>
                 </div>
               </div>
@@ -194,15 +194,15 @@ export function HttpResponseErrorBody({
 
             {showOrigins ? (
               <div className="flex items-start gap-3 px-3 py-2.5">
-                <span className="w-16 shrink-0 pt-0.5 text-[10px] text-muted-foreground uppercase tracking-wide">
+                <span className="text-muted-foreground w-16 shrink-0 pt-0.5 text-[10px] tracking-wide uppercase">
                   {t('httpClient.errorOrigins')}
                 </span>
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-                  <span className="max-w-full truncate rounded-md border border-border/70 bg-muted/40 px-2 py-1 font-mono text-[11px] text-foreground">
+                  <span className="border-border/70 bg-muted/40 text-foreground max-w-full truncate rounded-md border px-2 py-1 font-mono text-[11px]">
                     {info.pageOrigin}
                   </span>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                  <span className="max-w-full truncate rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1 font-mono text-[11px] text-foreground">
+                  <ArrowRight className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
+                  <span className="text-foreground max-w-full truncate rounded-md border border-amber-500/30 bg-amber-500/10 px-2 py-1 font-mono text-[11px]">
                     {info.targetOrigin}
                   </span>
                 </div>
@@ -211,14 +211,14 @@ export function HttpResponseErrorBody({
 
             {info.causes.length > 0 ? (
               <div className="flex items-start gap-3 px-3 py-2.5">
-                <span className="w-16 shrink-0 pt-0.5 text-[10px] text-muted-foreground uppercase tracking-wide">
+                <span className="text-muted-foreground w-16 shrink-0 pt-0.5 text-[10px] tracking-wide uppercase">
                   {t('httpClient.errorCause')}
                 </span>
                 <ul className="min-w-0 flex-1 space-y-1">
                   {info.causes.map((cause) => (
                     <li
                       key={cause}
-                      className="break-all font-mono text-muted-foreground text-xs leading-relaxed"
+                      className="text-muted-foreground font-mono text-xs leading-relaxed break-all"
                     >
                       {cause}
                     </li>
@@ -231,7 +231,7 @@ export function HttpResponseErrorBody({
 
         {info.hints.length > 0 ? (
           <div className="space-y-2">
-            <div className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+            <div className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
               {t('httpClient.errorWhatNext')}
             </div>
             {info.hints.map((hint) => {
@@ -247,7 +247,7 @@ export function HttpResponseErrorBody({
                 >
                   <HintIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-80" />
                   <div className="min-w-0 space-y-0.5">
-                    <div className="font-medium text-foreground text-xs">{copy.title}</div>
+                    <div className="text-foreground text-xs font-medium">{copy.title}</div>
                     <p className="text-[11px] leading-relaxed opacity-90">{copy.body}</p>
                   </div>
                 </div>

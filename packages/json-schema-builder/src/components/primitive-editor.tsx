@@ -35,7 +35,7 @@ export function PrimitiveEditor({ value, onChange }: PrimitiveEditorProps) {
       enumIdsRef.current = enumIdsRef.current.slice(0, enumArr.length)
     }
     return (
-      <div className="flex flex-col gap-1 rounded bg-muted/10 p-1.5">
+      <div className="bg-muted/10 flex flex-col gap-1 rounded p-1.5">
         <div className="grid grid-cols-2 gap-1.5">
           <div>
             <LabelWithClear
@@ -160,7 +160,7 @@ export function PrimitiveEditor({ value, onChange }: PrimitiveEditorProps) {
   if (type === 'number' || type === 'integer') {
     const n = value as JSONSchemaNumber
     return (
-      <div className="flex flex-col gap-1 rounded bg-muted/10 p-1.5">
+      <div className="bg-muted/10 flex flex-col gap-1 rounded p-1.5">
         <div className="grid grid-cols-2 gap-1.5">
           <div>
             <LabelWithClear
@@ -224,7 +224,7 @@ export function PrimitiveEditor({ value, onChange }: PrimitiveEditorProps) {
 
   if (type === 'boolean' || type === 'null') {
     return (
-      <div className="rounded bg-muted/10 px-1.5 py-1 text-muted-foreground text-xs">
+      <div className="bg-muted/10 text-muted-foreground rounded px-1.5 py-1 text-xs">
         {t('primitiveNoOptionsFor', { type })}
       </div>
     )

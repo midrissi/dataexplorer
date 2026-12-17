@@ -75,11 +75,11 @@ function GenericToolRow({
         }}
       >
         {failed ? (
-          <XCircle className="mt-0.5 size-3 shrink-0 text-destructive" aria-hidden />
+          <XCircle className="text-destructive mt-0.5 size-3 shrink-0" aria-hidden />
         ) : done ? (
-          <CheckCircle2 className="mt-0.5 size-3 shrink-0 text-muted-foreground" aria-hidden />
+          <CheckCircle2 className="text-muted-foreground mt-0.5 size-3 shrink-0" aria-hidden />
         ) : (
-          <Loader2 className="mt-0.5 size-3 shrink-0 animate-spin text-primary" aria-hidden />
+          <Loader2 className="text-primary mt-0.5 size-3 shrink-0 animate-spin" aria-hidden />
         )}
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-1 font-medium">
@@ -89,7 +89,7 @@ function GenericToolRow({
             <StepDuration durationMs={durationMs} />
           </p>
           {summary && summary !== name && !/^(done|failed)$/i.test(summary) ? (
-            <p className="truncate text-muted-foreground">{summary}</p>
+            <p className="text-muted-foreground truncate">{summary}</p>
           ) : null}
         </div>
         {inspectable ? (
@@ -103,32 +103,32 @@ function GenericToolRow({
         ) : null}
       </button>
       {open && inspectable ? (
-        <div className="space-y-1.5 border-border/40 border-t px-2 py-1.5">
+        <div className="border-border/40 space-y-1.5 border-t px-2 py-1.5">
           {input?.trim() ? (
             <div>
-              <p className="mb-0.5 font-medium text-muted-foreground uppercase tracking-wide">
+              <p className="text-muted-foreground mb-0.5 font-medium tracking-wide uppercase">
                 {inputLabel}
               </p>
-              <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all rounded-sm bg-background/60 p-1.5 font-mono text-[11px] text-foreground leading-relaxed">
+              <pre className="bg-background/60 text-foreground max-h-40 overflow-auto rounded-sm p-1.5 font-mono text-[11px] leading-relaxed break-all whitespace-pre-wrap">
                 {input}
               </pre>
             </div>
           ) : null}
           {error?.trim() ? (
             <div>
-              <p className="mb-0.5 font-medium text-destructive uppercase tracking-wide">
+              <p className="text-destructive mb-0.5 font-medium tracking-wide uppercase">
                 {outputLabel}
               </p>
-              <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all rounded-sm bg-background/60 p-1.5 font-mono text-[11px] text-destructive leading-relaxed">
+              <pre className="bg-background/60 text-destructive max-h-40 overflow-auto rounded-sm p-1.5 font-mono text-[11px] leading-relaxed break-all whitespace-pre-wrap">
                 {error}
               </pre>
             </div>
           ) : output?.trim() ? (
             <div>
-              <p className="mb-0.5 font-medium text-muted-foreground uppercase tracking-wide">
+              <p className="text-muted-foreground mb-0.5 font-medium tracking-wide uppercase">
                 {outputLabel}
               </p>
-              <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all rounded-sm bg-background/60 p-1.5 font-mono text-[11px] text-foreground leading-relaxed">
+              <pre className="bg-background/60 text-foreground max-h-48 overflow-auto rounded-sm p-1.5 font-mono text-[11px] leading-relaxed break-all whitespace-pre-wrap">
                 {output}
               </pre>
             </div>

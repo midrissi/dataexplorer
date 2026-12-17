@@ -33,7 +33,7 @@ export function MobileConnectionHome({
   const empty = !loading && connections.length === 0
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background">
+    <div className="bg-background flex h-full min-h-0 flex-col">
       <header className="relative z-20 shrink-0 px-5 pt-[max(1.25rem,var(--app-safe-top))] pb-3">
         <div className="flex items-center gap-3">
           <div className="h-11 w-11 shrink-0 shadow-xs" aria-hidden>
@@ -41,8 +41,8 @@ export function MobileConnectionHome({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-semibold text-lg tracking-tight">{t('app.title')}</h1>
-              <span className="rounded-sm bg-warning/15 px-1.5 py-0.5 font-medium text-[10px] text-warning uppercase tracking-wide">
+              <h1 className="text-lg font-semibold tracking-tight">{t('app.title')}</h1>
+              <span className="bg-warning/15 text-warning rounded-sm px-1.5 py-0.5 text-[10px] font-medium tracking-wide uppercase">
                 {t('mobile.betaBadge')}
               </span>
             </div>
@@ -59,7 +59,7 @@ export function MobileConnectionHome({
       >
         {loading ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3 py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" aria-hidden />
+            <Loader2 className="text-muted-foreground h-8 w-8 animate-spin" aria-hidden />
             <p className="text-muted-foreground text-sm">{t('mobile.loading')}</p>
           </div>
         ) : empty ? (
@@ -67,10 +67,10 @@ export function MobileConnectionHome({
             <div className="mb-5 h-16 w-16" aria-hidden>
               <AppBrandIcon className="h-full w-full" />
             </div>
-            <h2 className="max-w-[18rem] font-semibold text-foreground text-xl tracking-tight">
+            <h2 className="text-foreground max-w-[18rem] text-xl font-semibold tracking-tight">
               {t('connectionScreen.emptyTitle')}
             </h2>
-            <p className="mt-2 max-w-[20rem] text-muted-foreground text-sm leading-relaxed">
+            <p className="text-muted-foreground mt-2 max-w-[20rem] text-sm leading-relaxed">
               {t('connectionScreen.emptyDescription')}
             </p>
             <Button
@@ -81,19 +81,19 @@ export function MobileConnectionHome({
               <Plus className="h-5 w-5" aria-hidden />
               {t('connectionScreen.newConnection')}
             </Button>
-            <Alert className="mt-6 w-full max-w-sm border-border/80 bg-muted/40 text-left">
-              <Info className="h-4 w-4 text-muted-foreground" aria-hidden />
+            <Alert className="border-border/80 bg-muted/40 mt-6 w-full max-w-sm text-left">
+              <Info className="text-muted-foreground h-4 w-4" aria-hidden />
               <AlertDescription className="text-muted-foreground text-xs leading-relaxed">
                 {t('mobile.lanHint')}
               </AlertDescription>
             </Alert>
-            <p className="mt-4 max-w-[20rem] text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-muted-foreground mt-4 max-w-[20rem] text-[11px] leading-relaxed">
               {t('mobile.betaDisclaimer')}
             </p>
           </div>
         ) : (
           <div className="flex flex-1 flex-col gap-3 pt-1">
-            <h2 className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
+            <h2 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
               {t('connectionScreen.sidebarTitle')}
             </h2>
             <ul className="space-y-2.5">
@@ -107,13 +107,13 @@ export function MobileConnectionHome({
                   <li key={connection.id}>
                     <div
                       className={cn(
-                        'flex items-stretch overflow-hidden rounded-xl border border-border bg-card transition-colors',
-                        index === 0 && 'border-primary/40 ring-1 ring-primary/20'
+                        'border-border bg-card flex items-stretch overflow-hidden rounded-xl border transition-colors',
+                        index === 0 && 'border-primary/40 ring-primary/20 ring-1'
                       )}
                     >
                       <button
                         type="button"
-                        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 px-3.5 py-3 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="hover:bg-accent/40 focus-visible:ring-ring flex min-h-14 min-w-0 flex-1 items-center gap-3 px-3.5 py-3 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
                         disabled={submitting}
                         onClick={() => onConnect(connection)}
                       >
@@ -127,22 +127,22 @@ export function MobileConnectionHome({
                           <Icon className="h-5 w-5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate font-medium text-sm">{connection.name}</p>
-                          <p className="truncate text-muted-foreground text-xs">
+                          <p className="truncate text-sm font-medium">{connection.name}</p>
+                          <p className="text-muted-foreground truncate text-xs">
                             {connection.baseUrl}
                           </p>
                         </div>
                         <ArrowRight
-                          className="h-4 w-4 shrink-0 text-muted-foreground"
+                          className="text-muted-foreground h-4 w-4 shrink-0"
                           aria-hidden
                         />
                       </button>
-                      <div className="flex shrink-0 items-center border-border border-l">
+                      <div className="border-border flex shrink-0 items-center border-l">
                         <Button
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="h-14 w-11 rounded-none text-muted-foreground"
+                          className="text-muted-foreground h-14 w-11 rounded-none"
                           onClick={() => onEdit(connection)}
                           aria-label={t('layout.editConnection')}
                         >
@@ -152,7 +152,7 @@ export function MobileConnectionHome({
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="h-14 w-11 rounded-none text-destructive"
+                          className="text-destructive h-14 w-11 rounded-none"
                           onClick={() => onDelete(connection.id)}
                           aria-label={t('mobile.deleteConnection')}
                         >
@@ -164,8 +164,8 @@ export function MobileConnectionHome({
                 )
               })}
             </ul>
-            <Alert className="mt-2 border-border/80 bg-muted/30">
-              <Info className="h-4 w-4 text-muted-foreground" aria-hidden />
+            <Alert className="border-border/80 bg-muted/30 mt-2">
+              <Info className="text-muted-foreground h-4 w-4" aria-hidden />
               <AlertDescription className="text-muted-foreground text-xs leading-relaxed">
                 {t('mobile.lanHint')}
               </AlertDescription>
@@ -174,14 +174,14 @@ export function MobileConnectionHome({
         )}
       </PullToRefresh>
 
-      <footer className="relative z-20 shrink-0 space-y-3 border-border border-t bg-background px-4 pt-3 pb-[var(--app-safe-bottom)]">
+      <footer className="border-border bg-background relative z-20 shrink-0 space-y-3 border-t px-4 pt-3 pb-[var(--app-safe-bottom)]">
         {!empty ? (
           <>
             <Button type="button" className="h-12 w-full gap-2 text-base" onClick={onNew}>
               <Plus className="h-5 w-5" aria-hidden />
               {t('connectionScreen.newConnection')}
             </Button>
-            <p className="px-1 text-center text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-muted-foreground px-1 text-center text-[11px] leading-relaxed">
               {t('mobile.betaDisclaimer')}
             </p>
           </>

@@ -6,7 +6,7 @@ function LinkAction({ label, onClick }: { label: string; onClick: () => void }) 
       type="button"
       variant="link"
       size="xs"
-      className="h-auto px-0 text-[11px] text-muted-foreground hover:text-foreground"
+      className="text-muted-foreground hover:text-foreground h-auto px-0 text-[11px]"
       onClick={onClick}
     >
       {label}

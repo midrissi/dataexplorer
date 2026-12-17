@@ -87,7 +87,7 @@ export function JobProgress({
           type="button"
           variant="ghost"
           size="icon"
-          className="job-progress__cancel h-6 w-6 shrink-0 text-muted-foreground hover:text-destructive"
+          className="job-progress__cancel text-muted-foreground hover:text-destructive h-6 w-6 shrink-0"
           onClick={onCancel}
           aria-label={cancelLabel}
         >

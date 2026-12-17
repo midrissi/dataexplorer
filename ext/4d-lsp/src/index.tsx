@@ -43,8 +43,8 @@ function Tool4dSettings() {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="font-semibold text-lg tracking-tight">{t('tool4d.sessionsTitle')}</h2>
-        <p className="mt-1 max-w-xl text-muted-foreground text-sm leading-relaxed">
+        <h2 className="text-lg font-semibold tracking-tight">{t('tool4d.sessionsTitle')}</h2>
+        <p className="text-muted-foreground mt-1 max-w-xl text-sm leading-relaxed">
           {t('tool4d.sessionsDescription')}
         </p>
       </div>

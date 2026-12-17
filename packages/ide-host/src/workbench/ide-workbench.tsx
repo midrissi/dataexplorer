@@ -476,7 +476,7 @@ function IdeWorkbenchInner({
   }
 
   return (
-    <div className="flex h-screen flex-col bg-background text-foreground">
+    <div className="bg-background text-foreground flex h-screen flex-col">
       <TitleBar
         onOpenProject={onOpenProject}
         onOpenProjectPath={onOpenProjectPath}

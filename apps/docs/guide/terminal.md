@@ -1,6 +1,6 @@
 ---
-title: ORDA Terminal
----
+
+## title: ORDA Terminal
 
 # ORDA Terminal
 
@@ -18,10 +18,10 @@ The **Terminal** is a Console dock tab (alongside the [Console](/guide/console))
 
 The composer switches between:
 
-| Mode | Purpose | Run |
-|------|---------|-----|
+| Mode     | Purpose                                      | Run                                       |
+| -------- | -------------------------------------------- | ----------------------------------------- |
 | **REPL** | Quick one-liners and short multi-line blocks | Enter runs; Shift+Enter inserts a newline |
-| **Code** | Named `.js` snippet files with highlighting | Enter inserts a newline; Shift+Enter runs |
+| **Code** | Named `.js` snippet files with highlighting  | Enter inserts a newline; Shift+Enter runs |
 
 `⌘/Ctrl+Enter` always runs in both modes. On touch devices, use the **Run** button.
 
@@ -41,9 +41,9 @@ Dot commands such as `.help` work as a single line in either mode.
 
 ```js
 ds.Car.all()
-ds.Car.query("ID > 0").select("name")
-ds.Car.query("color.label=:1", "black")
-await ds.Car.get(12).select("name")
+ds.Car.query('ID > 0').select('name')
+ds.Car.query('color.label=:1', 'black')
+await ds.Car.get(12).select('name')
 ```
 
 The REPL also injects **`faker`** ([Faker.js](https://fakerjs.dev/api/)) — the same English instance used by <code>&#123;&#123;$faker…&#125;&#125;</code> templates — with module/method autocomplete:
@@ -61,9 +61,9 @@ const rows = Array.from({ length: 5 }, () => ({
 Multi-line snippets with `await` and `console.log`:
 
 ```js
-const car = await ds.Car.get(12).select("name")
+const car = await ds.Car.get(12).select('name')
 console.log(car)
-const reservations = await ds.Reservation.query("car.ID=:1", car.getKey())
+const reservations = await ds.Reservation.query('car.ID=:1', car.getKey())
 console.log(reservations)
 ```
 
@@ -82,12 +82,12 @@ Exposed catalog methods appear in autocomplete after `ds.` / `ds.Car.` / `ds.Car
 
 ## Result cells
 
-| Result | Display | Actions |
-|--------|---------|---------|
-| Entity | `ds.Car.entity(12)` | Open in a dataclass tab |
-| Selection | `ds.Car.sel(…)` | Open in a new tab (server entity set) |
-| Binary / image | Typed chip | Expand viewer |
-| Other | Tree / JSON | Expand like the console |
+| Result         | Display             | Actions                               |
+| -------------- | ------------------- | ------------------------------------- |
+| Entity         | `ds.Car.entity(12)` | Open in a dataclass tab               |
+| Selection      | `ds.Car.sel(…)`     | Open in a new tab (server entity set) |
+| Binary / image | Typed chip          | Expand viewer                         |
+| Other          | Tree / JSON         | Expand like the console               |
 
 REST calls use the same logging fetch as the rest of the app, so they appear under **Console → Network**.
 

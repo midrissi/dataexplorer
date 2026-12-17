@@ -18,16 +18,16 @@ export function TrustedFolderEmptyPick({
       type="button"
       onClick={onPick}
       className={cn(
-        'relative flex min-h-0 flex-1 cursor-pointer flex-col overflow-hidden bg-muted/15 p-2 text-left',
-        'transition-colors duration-150 hover:bg-muted/25',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+        'bg-muted/15 relative flex min-h-0 flex-1 cursor-pointer flex-col overflow-hidden p-2 text-left',
+        'hover:bg-muted/25 transition-colors duration-150',
+        'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset',
         className
       )}
       aria-label={t('trustedFolders.add')}
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-2 rounded-lg border border-border/50 border-dashed bg-background/80"
+        className="border-border/50 bg-background/80 pointer-events-none absolute inset-2 rounded-lg border border-dashed"
       />
       <EmptyPanel
         icon={FolderTree}

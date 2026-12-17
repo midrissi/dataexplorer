@@ -117,9 +117,9 @@ export function ReleaseNotesView({ markdown }: ReleaseNotesViewProps) {
   }
 
   return (
-    <div className="relative h-full overflow-auto bg-background">
+    <div className="bg-background relative h-full overflow-auto">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute top-[8%] left-[5%] h-72 w-72 rounded-full bg-primary/5 blur-3xl" />
+        <div className="bg-primary/5 absolute top-[8%] left-[5%] h-72 w-72 rounded-full blur-3xl" />
         <div className="absolute top-[35%] right-[8%] h-80 w-80 rounded-full bg-violet-500/5 blur-3xl" />
       </div>
 
@@ -127,32 +127,32 @@ export function ReleaseNotesView({ markdown }: ReleaseNotesViewProps) {
         {/* Hero header */}
         <header className="mb-6 text-center">
           <div className="relative mx-auto mb-4 h-20 w-20">
-            <div className="absolute inset-0 animate-pulse rounded-3xl bg-primary/20" />
-            <div className="absolute inset-2 flex items-center justify-center rounded-2xl bg-background shadow-lg">
-              <Rocket className="h-9 w-9 text-primary" />
+            <div className="bg-primary/20 absolute inset-0 animate-pulse rounded-3xl" />
+            <div className="bg-background absolute inset-2 flex items-center justify-center rounded-2xl shadow-lg">
+              <Rocket className="text-primary h-9 w-9" />
             </div>
           </div>
-          <h1 className="font-semibold text-3xl text-foreground tracking-tight">{parsed.title}</h1>
-          <p className="mx-auto mt-2 max-w-xl text-muted-foreground text-sm">
+          <h1 className="text-foreground text-3xl font-semibold tracking-tight">{parsed.title}</h1>
+          <p className="text-muted-foreground mx-auto mt-2 max-w-xl text-sm">
             {t('releaseNotes.subtitle')}
           </p>
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
             {parsed.versions[0] && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-mono text-primary text-xs">
+              <span className="border-primary/30 bg-primary/10 text-primary inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-xs">
                 <Sparkles className="h-3.5 w-3.5" />v{parsed.versions[0].version}
-                <span className="rounded-full bg-primary/20 px-1.5 py-0.5 font-sans text-[10px] uppercase tracking-wide">
+                <span className="bg-primary/20 rounded-full px-1.5 py-0.5 font-sans text-[10px] tracking-wide uppercase">
                   {t('releaseNotes.latest')}
                 </span>
               </span>
             )}
-            <span className="rounded-full border bg-card px-3 py-1 text-muted-foreground text-xs">
+            <span className="bg-card text-muted-foreground rounded-full border px-3 py-1 text-xs">
               {t('releaseNotes.versionCount', { count: parsed.versions.length })}
             </span>
-            <span className="rounded-full border bg-card px-3 py-1 text-muted-foreground text-xs">
+            <span className="bg-card text-muted-foreground rounded-full border px-3 py-1 text-xs">
               {t('releaseNotes.featureCount', { count: stats.features })}
             </span>
-            <span className="rounded-full border bg-card px-3 py-1 text-muted-foreground text-xs">
+            <span className="bg-card text-muted-foreground rounded-full border px-3 py-1 text-xs">
               {t('releaseNotes.fixCount', { count: stats.fixes })}
             </span>
           </div>
@@ -181,8 +181,8 @@ export function ReleaseNotesView({ markdown }: ReleaseNotesViewProps) {
         ) : (
           <div className="grid gap-4 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-5">
             <nav className="hidden lg:block" aria-label={t('releaseNotes.versionNav')}>
-              <div className="sticky top-4 space-y-1 rounded-xl border bg-card/80 p-3 backdrop-blur-sm">
-                <p className="mb-2 px-2 font-medium text-muted-foreground text-xs uppercase tracking-wider">
+              <div className="bg-card/80 sticky top-4 space-y-1 rounded-xl border p-3 backdrop-blur-sm">
+                <p className="text-muted-foreground mb-2 px-2 text-xs font-medium tracking-wider uppercase">
                   {t('releaseNotes.timeline')}
                 </p>
                 {parsed.versions.map((version, index) => (
@@ -191,15 +191,15 @@ export function ReleaseNotesView({ markdown }: ReleaseNotesViewProps) {
                     type="button"
                     onClick={() => scrollToVersion(version.version)}
                     className={cn(
-                      'flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm transition-colors hover:bg-muted/80',
-                      index === 0 ? 'font-medium text-foreground' : 'text-muted-foreground'
+                      'hover:bg-muted/80 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm transition-colors',
+                      index === 0 ? 'text-foreground font-medium' : 'text-muted-foreground'
                     )}
                   >
                     <span
                       className={cn(
                         'h-2 w-2 shrink-0 rounded-full',
                         index === 0
-                          ? 'bg-primary shadow-[0_0_8px] shadow-primary/50'
+                          ? 'bg-primary shadow-primary/50 shadow-[0_0_8px]'
                           : 'bg-muted-foreground/40'
                       )}
                     />
@@ -237,21 +237,21 @@ function ReleaseNotesSearch({
   const { t } = useTranslation()
 
   return (
-    <div className="flex h-9 w-full items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 transition-colors focus-within:bg-background focus-within:ring-2 focus-within:ring-ring">
-      <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+    <div className="border-border bg-muted/50 focus-within:bg-background focus-within:ring-ring flex h-9 w-full items-center gap-2 rounded-lg border px-3 transition-colors focus-within:ring-2">
+      <Search className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
       <input
         type="search"
         value={query}
         onChange={(e) => onChange(e.target.value)}
         placeholder={t('releaseNotes.searchPlaceholder')}
         aria-label={t('releaseNotes.searchPlaceholder')}
-        className="h-full min-w-0 flex-1 bg-transparent text-foreground text-sm outline-none placeholder:text-muted-foreground"
+        className="text-foreground placeholder:text-muted-foreground h-full min-w-0 flex-1 bg-transparent text-sm outline-none"
       />
       {query ? (
         <button
           type="button"
           onClick={() => onChange('')}
-          className="shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground shrink-0 rounded p-0.5"
           aria-label={t('releaseNotes.clearSearch')}
         >
           <X className="h-3.5 w-3.5" />
@@ -283,14 +283,14 @@ function VersionCard({ version, isLatest, isExpanded, onToggle }: VersionCardPro
     <article
       id={versionAnchor(version.version)}
       className={cn(
-        'scroll-mt-4 overflow-hidden rounded-xl border bg-card/80 shadow-sm backdrop-blur-sm',
-        isLatest && 'ring-1 ring-primary/25'
+        'bg-card/80 scroll-mt-4 overflow-hidden rounded-xl border shadow-sm backdrop-blur-sm',
+        isLatest && 'ring-primary/25 ring-1'
       )}
     >
       <button
         type="button"
         onClick={onToggle}
-        className="flex w-full items-center gap-3 border-b bg-muted/20 px-4 py-3.5 text-left transition-colors hover:bg-muted/40"
+        className="bg-muted/20 hover:bg-muted/40 flex w-full items-center gap-3 border-b px-4 py-3.5 text-left transition-colors"
         aria-expanded={open}
       >
         <div
@@ -309,17 +309,17 @@ function VersionCard({ version, isLatest, isExpanded, onToggle }: VersionCardPro
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-semibold text-foreground text-lg">v{version.version}</h2>
+            <h2 className="text-foreground text-lg font-semibold">v{version.version}</h2>
             {isLatest && (
-              <span className="rounded-full bg-primary/15 px-2 py-0.5 font-medium text-[10px] text-primary uppercase tracking-wide">
+              <span className="bg-primary/15 text-primary rounded-full px-2 py-0.5 text-[10px] font-medium tracking-wide uppercase">
                 {t('releaseNotes.latest')}
               </span>
             )}
           </div>
-          <div className="mt-0.5 flex flex-wrap gap-2 text-muted-foreground text-xs">
+          <div className="text-muted-foreground mt-0.5 flex flex-wrap gap-2 text-xs">
             {featureCount > 0 && (
               <span className="inline-flex items-center gap-1">
-                <Sparkles className="h-3 w-3 text-primary" />
+                <Sparkles className="text-primary h-3 w-3" />
                 {t('releaseNotes.featureCount', { count: featureCount })}
               </span>
             )}
@@ -333,7 +333,7 @@ function VersionCard({ version, isLatest, isExpanded, onToggle }: VersionCardPro
         </div>
         <ChevronDown
           className={cn(
-            'h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200',
+            'text-muted-foreground h-5 w-5 shrink-0 transition-transform duration-200',
             open && 'rotate-180'
           )}
         />
@@ -363,7 +363,7 @@ function SectionBlock({ section }: { section: ReleaseNoteSection }) {
           accent={meta.accent}
           chipClass={meta.chip}
         />
-        <p className="rounded-lg border border-dashed bg-muted/30 px-4 py-3 text-muted-foreground text-sm leading-relaxed">
+        <p className="bg-muted/30 text-muted-foreground rounded-lg border border-dashed px-4 py-3 text-sm leading-relaxed">
           {renderInlineMarkdown(section.overviewText)}
         </p>
       </section>
@@ -386,9 +386,9 @@ function SectionBlock({ section }: { section: ReleaseNoteSection }) {
           return (
             <div key={group.title ?? 'default'}>
               {group.title && (
-                <h4 className="mb-2 flex items-center gap-2 font-medium text-foreground text-sm">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-muted">
-                    <GroupIcon className="h-3.5 w-3.5 text-muted-foreground" />
+                <h4 className="text-foreground mb-2 flex items-center gap-2 text-sm font-medium">
+                  <span className="bg-muted flex h-6 w-6 items-center justify-center rounded-md">
+                    <GroupIcon className="text-muted-foreground h-3.5 w-3.5" />
                   </span>
                   {group.title}
                 </h4>
@@ -404,7 +404,7 @@ function SectionBlock({ section }: { section: ReleaseNoteSection }) {
                   <li
                     key={item.title}
                     className={cn(
-                      'rounded-lg border bg-background/60 px-3 py-2.5 transition-colors hover:border-primary/20 hover:bg-background',
+                      'bg-background/60 hover:border-primary/20 hover:bg-background rounded-lg border px-3 py-2.5 transition-colors',
                       isFixes && 'flex gap-2.5'
                     )}
                   >
@@ -412,8 +412,8 @@ function SectionBlock({ section }: { section: ReleaseNoteSection }) {
                       <Wrench className="mt-0.5 h-4 w-4 shrink-0 text-amber-500/80" aria-hidden />
                     )}
                     <div className="min-w-0">
-                      <p className="font-medium text-foreground text-sm">{item.title}</p>
-                      <p className="mt-0.5 text-muted-foreground text-xs leading-relaxed">
+                      <p className="text-foreground text-sm font-medium">{item.title}</p>
+                      <p className="text-muted-foreground mt-0.5 text-xs leading-relaxed">
                         {renderInlineMarkdown(item.description)}
                       </p>
                     </div>
@@ -444,7 +444,7 @@ function SectionHeader({
       <span className={cn('flex h-7 w-7 items-center justify-center rounded-lg', chipClass)}>
         <Icon className={cn('h-4 w-4', accent)} />
       </span>
-      <h3 className="font-semibold text-base text-foreground">{title}</h3>
+      <h3 className="text-foreground text-base font-semibold">{title}</h3>
     </div>
   )
 }

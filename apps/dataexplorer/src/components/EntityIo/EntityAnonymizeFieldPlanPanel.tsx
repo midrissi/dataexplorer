@@ -97,7 +97,7 @@ export function EntityAnonymizeFieldPlanPanel({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6 text-muted-foreground"
+                      className="text-muted-foreground h-6 w-6"
                       disabled={plan.length === 0}
                       aria-label={t('entity.io.removeAllFields')}
                       onClick={onClearPlan}
@@ -113,7 +113,7 @@ export function EntityAnonymizeFieldPlanPanel({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-6 w-6 text-muted-foreground"
+                      className="text-muted-foreground h-6 w-6"
                       disabled={mappableAttributes.length === 0}
                       aria-label={t('entity.io.resetFieldPlan')}
                       onClick={onResetPlan}
@@ -131,7 +131,7 @@ export function EntityAnonymizeFieldPlanPanel({
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="h-6 w-6 text-muted-foreground"
+                          className="text-muted-foreground h-6 w-6"
                           disabled={availableToAdd.length === 0}
                           aria-label={t('entity.io.addField')}
                         >
@@ -149,7 +149,7 @@ export function EntityAnonymizeFieldPlanPanel({
                         onSelect={() => onAddField(attr.name)}
                       >
                         {attr.name}
-                        <span className="ml-2 text-muted-foreground">{attr.type}</span>
+                        <span className="text-muted-foreground ml-2">{attr.type}</span>
                       </DropdownMenuItem>
                     ))}
                   </DropdownMenuContent>
@@ -160,7 +160,7 @@ export function EntityAnonymizeFieldPlanPanel({
                 value={planJson}
                 tooltipLabel={t('entity.io.copyFieldPlan')}
                 tooltipCopiedLabel={t('common.copied')}
-                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                className="text-muted-foreground hover:bg-accent hover:text-foreground inline-flex h-6 w-6 items-center justify-center rounded-md"
                 aria-label={t('entity.io.copyFieldPlan')}
               >
                 <Copy className="h-3.5 w-3.5" aria-hidden />
@@ -190,13 +190,13 @@ export function EntityAnonymizeFieldPlanPanel({
             onBlur={onApplyPlanJson}
           />
           {planJsonError ? (
-            <p className="px-2 py-1 text-destructive text-xs" role="alert">
+            <p className="text-destructive px-2 py-1 text-xs" role="alert">
               {t('entity.io.fieldPlanJsonInvalid')}
             </p>
           ) : null}
         </div>
       ) : plan.length === 0 ? (
-        <p className="p-2 text-muted-foreground text-xs">{t('entity.io.fieldPlanEmpty')}</p>
+        <p className="text-muted-foreground p-2 text-xs">{t('entity.io.fieldPlanEmpty')}</p>
       ) : (
         <>
           {plan.map((field) => (
@@ -218,7 +218,7 @@ export function EntityAnonymizeFieldPlanPanel({
               onRemoveExcept={onRemoveExcept}
             />
           ))}
-          <p className="border-border/50 border-t px-2 py-1.5 text-muted-foreground text-xs">
+          <p className="border-border/50 text-muted-foreground border-t px-2 py-1.5 text-xs">
             {t('entity.io.fieldPlanKeepOnlyHint')}
           </p>
         </>

@@ -26,12 +26,12 @@ export function SidebarFooter({
   return (
     <div
       className={cn(
-        'flex items-center justify-between gap-2 border-border/60 border-t bg-muted/30',
+        'border-border/60 bg-muted/30 flex items-center justify-between gap-2 border-t',
         mobile ? 'min-h-11 px-3 py-2' : 'h-8 px-2'
       )}
     >
       <span
-        className={cn('min-w-0 truncate text-muted-foreground', mobile ? 'text-sm' : 'text-xs')}
+        className={cn('text-muted-foreground min-w-0 truncate', mobile ? 'text-sm' : 'text-xs')}
       >
         {t('sidebar.dataclassesCount', { filtered: filteredCount, total: totalCount })}
       </span>
@@ -39,7 +39,7 @@ export function SidebarFooter({
         {sortOption !== 'none' ? (
           <span
             className={cn(
-              'flex items-center gap-1 rounded-md bg-primary/10 px-2 py-1 text-primary',
+              'bg-primary/10 text-primary flex items-center gap-1 rounded-md px-2 py-1',
               mobile ? 'text-xs' : 'rounded-sm px-1.5 py-0.5 text-xs'
             )}
           >

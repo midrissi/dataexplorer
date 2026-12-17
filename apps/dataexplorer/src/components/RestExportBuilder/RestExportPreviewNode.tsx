@@ -38,8 +38,8 @@ export function RestExportPreviewNode({
           <button
             type="button"
             className={cn(
-              'inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground',
-              'hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+              'text-muted-foreground inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-sm',
+              'hover:bg-muted hover:text-foreground focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none'
             )}
             aria-expanded={open}
             aria-label={
@@ -48,7 +48,7 @@ export function RestExportPreviewNode({
             onClick={() => onToggleFolder(node.id)}
           >
             <ChevronRight
-              className={cn('h-3 w-3 transition-transform duration-fast', open && 'rotate-90')}
+              className={cn('duration-fast h-3 w-3 transition-transform', open && 'rotate-90')}
               aria-hidden
             />
           </button>
@@ -61,7 +61,7 @@ export function RestExportPreviewNode({
           ) : null}
           <button
             type="button"
-            className="min-w-0 truncate text-left font-medium text-xs hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="hover:text-foreground focus-visible:ring-ring min-w-0 truncate text-left text-xs font-medium focus-visible:ring-2 focus-visible:outline-none"
             onClick={() => onToggleFolder(node.id)}
           >
             {displayTitle(node.name, currentEmoji)}
@@ -98,14 +98,14 @@ export function RestExportPreviewNode({
         />
       ) : null}
       <p
-        className="min-w-0 truncate font-mono text-[11px] text-muted-foreground"
+        className="text-muted-foreground min-w-0 truncate font-mono text-[11px]"
         title={
           node.operation.description
             ? `${node.operation.method} ${node.operation.path}\n${node.operation.description}`
             : `${node.operation.method} ${node.operation.path}`
         }
       >
-        <span className="mr-1.5 font-sans font-semibold text-[10px] text-foreground/70 uppercase">
+        <span className="text-foreground/70 mr-1.5 font-sans text-[10px] font-semibold uppercase">
           {node.operation.method}
         </span>
         {displayTitle(node.operation.label, currentEmoji)}
@@ -116,8 +116,8 @@ export function RestExportPreviewNode({
           target="_blank"
           rel="noopener noreferrer"
           className={cn(
-            'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground',
-            'hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+            'text-muted-foreground inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm',
+            'hover:bg-muted hover:text-foreground focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none'
           )}
           aria-label={t('restExportBuilder.openDocs')}
           title={t('restExportBuilder.openDocs')}

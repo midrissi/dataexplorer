@@ -2,13 +2,7 @@ import type { ComponentType } from 'react'
 
 /** JSON Schema draft-07 / 2020-12 compatible type */
 export type JSONSchemaTypeName =
-  | 'string'
-  | 'number'
-  | 'integer'
-  | 'boolean'
-  | 'null'
-  | 'object'
-  | 'array'
+  'string' | 'number' | 'integer' | 'boolean' | 'null' | 'object' | 'array'
 
 /** Composite schema keyword (no type, only one of these) */
 export type JSONSchemaCompositeKeyword = 'oneOf' | 'anyOf' | 'allOf'

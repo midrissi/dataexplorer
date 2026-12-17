@@ -1,6 +1,6 @@
 ---
-title: Settings & appearance
----
+
+## title: Settings & appearance
 
 # Settings & appearance
 

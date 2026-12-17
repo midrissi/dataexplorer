@@ -1,6 +1,6 @@
 ---
-title: Command palette
----
+
+## title: Command palette
 
 <script setup>
 import { paletteModeColumns, paletteModeRows } from '../.vitepress/data/tables'

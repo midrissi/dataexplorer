@@ -37,7 +37,7 @@ export function TerminalHistoryNavigator({
 
   return (
     <fieldset
-      className="m-0 flex min-h-11 min-w-0 touch-none select-none items-center gap-2 border-0 border-border/50 border-t bg-muted/15 px-2 py-0"
+      className="border-border/50 bg-muted/15 m-0 flex min-h-11 min-w-0 touch-none items-center gap-2 border-0 border-t px-2 py-0 select-none"
       onPointerDown={(event) => {
         if (event.pointerType !== 'touch') return
         if ((event.target as Element).closest('button')) return
@@ -58,7 +58,7 @@ export function TerminalHistoryNavigator({
       <legend className="sr-only">{t('terminal.historyNav.label')}</legend>
       <div
         className={cn(
-          'flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary transition-transform duration-150',
+          'bg-primary/10 text-primary flex h-7 w-7 shrink-0 items-center justify-center rounded-md transition-transform duration-150',
           direction === 'previous' && '-translate-y-0.5',
           direction === 'next' && 'translate-y-0.5'
         )}
@@ -69,19 +69,19 @@ export function TerminalHistoryNavigator({
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <span className="font-medium text-xs">{t('terminal.historyNav.title')}</span>
-          <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+          <span className="text-xs font-medium">{t('terminal.historyNav.title')}</span>
+          <span className="bg-muted text-muted-foreground rounded px-1.5 py-0.5 font-mono text-[10px]">
             {index === null
               ? t('terminal.historyNav.latest')
               : t('terminal.historyNav.position', { current: index + 1, count })}
           </span>
         </div>
-        <p className="truncate text-[10px] text-muted-foreground">
+        <p className="text-muted-foreground truncate text-[10px]">
           {t('terminal.historyNav.swipeHint')}
         </p>
       </div>
 
-      <div className="flex shrink-0 items-center rounded-md border border-border/70 bg-background/70 p-0.5 shadow-xs">
+      <div className="border-border/70 bg-background/70 flex shrink-0 items-center rounded-md border p-0.5 shadow-xs">
         <Button
           type="button"
           size="sm"
@@ -94,7 +94,7 @@ export function TerminalHistoryNavigator({
         >
           <ChevronUp className="h-4 w-4" aria-hidden />
         </Button>
-        <div className="h-5 w-px bg-border/70" aria-hidden />
+        <div className="bg-border/70 h-5 w-px" aria-hidden />
         <Button
           type="button"
           size="sm"

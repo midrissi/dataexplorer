@@ -50,7 +50,7 @@ export const AnonymizeFieldRow = memo(function AnonymizeFieldRow({
   })
 
   return (
-    <div className="grid min-h-8 grid-cols-[minmax(7rem,1fr)_7rem_minmax(9rem,1.2fr)_1.75rem] items-center gap-1.5 border-border/50 border-b px-2 py-1 text-xs transition-colors last:border-b-0 hover:bg-muted/35">
+    <div className="border-border/50 hover:bg-muted/35 grid min-h-8 grid-cols-[minmax(7rem,1fr)_7rem_minmax(9rem,1.2fr)_1.75rem] items-center gap-1.5 border-b px-2 py-1 text-xs transition-colors last:border-b-0">
       <EntityIoSelect
         ariaLabel={`${fieldLabel} ${field.name}`}
         value={field.name}
@@ -89,7 +89,7 @@ export const AnonymizeFieldRow = memo(function AnonymizeFieldRow({
         type="button"
         variant="ghost"
         size="icon"
-        className="h-7 w-7 shrink-0 text-muted-foreground hover:text-destructive"
+        className="text-muted-foreground hover:text-destructive h-7 w-7 shrink-0"
         aria-label={`${removeLabel} ${field.name}`}
         onClick={(event) => {
           if (event.shiftKey) {

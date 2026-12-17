@@ -219,9 +219,9 @@ export function TrustedFolderFilePickerDialog({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
           className={cn(
-            'flex max-h-[calc(100vh-1.5rem)] flex-col gap-0 overflow-hidden border-border/70 bg-background p-0 shadow-md',
+            'border-border/70 bg-background flex max-h-[calc(100vh-1.5rem)] flex-col gap-0 overflow-hidden p-0 shadow-md',
             'max-w-none',
-            axis ? 'select-none duration-0' : null
+            axis ? 'duration-0 select-none' : null
           )}
           style={{ width: size.width, height: size.height }}
           onOpenAutoFocus={(event) => {
@@ -231,16 +231,16 @@ export function TrustedFolderFilePickerDialog({
           onPointerDown={(event) => event.stopPropagation()}
           onClick={(event) => event.stopPropagation()}
         >
-          <DialogHeader className="shrink-0 space-y-0 border-border/60 border-b bg-muted/25 px-2 py-1 pr-10 text-left">
+          <DialogHeader className="border-border/60 bg-muted/25 shrink-0 space-y-0 border-b px-2 py-1 pr-10 text-left">
             <div className="flex min-w-0 items-center gap-2">
               {icon ?? (
-                <FolderTree className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                <FolderTree className="text-muted-foreground h-3.5 w-3.5 shrink-0" aria-hidden />
               )}
-              <DialogTitle className="font-medium text-xs leading-none">
+              <DialogTitle className="text-xs leading-none font-medium">
                 {title ?? t('trustedFolders.pickerTitle')}
               </DialogTitle>
               {folders.length > 0 ? (
-                <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+                <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
                   {folders.length}
                 </span>
               ) : null}
@@ -252,7 +252,7 @@ export function TrustedFolderFilePickerDialog({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-6 px-2 text-[11px] text-muted-foreground"
+                className="text-muted-foreground h-6 px-2 text-[11px]"
                 onClick={() => void pickFolder()}
               >
                 <FolderPlus className="mr-1 h-3.5 w-3.5" aria-hidden />
@@ -286,13 +286,13 @@ export function TrustedFolderFilePickerDialog({
 
           {actionError ? (
             <p
-              className="shrink-0 border-border/50 border-t bg-muted/15 px-2 pt-1.5 text-[11px] text-destructive leading-snug"
+              className="border-border/50 bg-muted/15 text-destructive shrink-0 border-t px-2 pt-1.5 text-[11px] leading-snug"
               role="alert"
             >
               {actionError}
             </p>
           ) : null}
-          <DialogFooter className="shrink-0 gap-2 border-border/50 border-t bg-muted/15 px-2 py-1.5 sm:flex-row sm:items-center sm:justify-between">
+          <DialogFooter className="border-border/50 bg-muted/15 shrink-0 gap-2 border-t px-2 py-1.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
               {mode === 'save' ? (
                 <Input
@@ -334,7 +334,7 @@ export function TrustedFolderFilePickerDialog({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 px-2 text-[11px] text-muted-foreground"
+                className="text-muted-foreground h-7 px-2 text-[11px]"
                 onClick={close}
               >
                 {t('common.cancel')}

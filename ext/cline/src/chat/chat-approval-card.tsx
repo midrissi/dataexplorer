@@ -43,16 +43,16 @@ export function ChatApprovalCard({
 
   return (
     <div className="space-y-2 rounded border border-amber-500/40 bg-amber-500/10 p-2 text-amber-950 dark:text-amber-100">
-      <p className="font-medium text-[11px]">{approval.summary}</p>
+      <p className="text-[11px] font-medium">{approval.summary}</p>
       {(approval.files?.length ?? 0) > 0 ? (
         <p className="text-[10px] opacity-80">
           {pendingEditsLabel}: {approval.files?.map((file) => file.path).join(', ')}
         </p>
       ) : null}
       {issues.length > 0 ? (
-        <div className="space-y-1 rounded border border-destructive/30 bg-destructive/5 p-1.5">
-          <p className="font-medium text-[10px] text-destructive">{validationErrorsLabel}</p>
-          <ul className="space-y-0.5 text-[10px] text-destructive/90">
+        <div className="border-destructive/30 bg-destructive/5 space-y-1 rounded border p-1.5">
+          <p className="text-destructive text-[10px] font-medium">{validationErrorsLabel}</p>
+          <ul className="text-destructive/90 space-y-0.5 text-[10px]">
             {issues.map((issue) => (
               <li key={`${issue.path}:${issue.line ?? ''}:${issue.column ?? ''}:${issue.message}`}>
                 <span className="font-mono">{issue.path}</span>

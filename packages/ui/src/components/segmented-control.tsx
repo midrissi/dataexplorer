@@ -49,7 +49,7 @@ export function SegmentedControl<T extends string>({
       id={id}
       title={title}
       className={cn(
-        'm-0 inline-flex w-fit min-w-0 max-w-full flex-wrap items-center gap-0.5 rounded-md border bg-muted/40 p-0.5',
+        'bg-muted/40 m-0 inline-flex w-fit max-w-full min-w-0 flex-wrap items-center gap-0.5 rounded-md border p-0.5',
         md ? 'min-h-9' : 'min-h-6 rounded-sm p-px',
         fullWidth && 'flex w-full flex-nowrap',
         className

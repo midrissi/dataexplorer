@@ -64,7 +64,7 @@ export function MethodListPopover({
     >
       <Play className="h-3.5 w-3.5" />
       {compact ? null : methodsLabel}
-      <ChevronDown className="h-3 w-3 text-muted-foreground" />
+      <ChevronDown className="text-muted-foreground h-3 w-3" />
     </Button>
   )
 
@@ -137,7 +137,7 @@ export function MethodListPopover({
               >
                 <div className="min-w-0">
                   <div className="truncate font-medium">{method.methodName}</div>
-                  <div className="truncate text-muted-foreground text-xs">
+                  <div className="text-muted-foreground truncate text-xs">
                     {method.applyTo ?? method.scope}
                     {needsEntity && !entityKey ? ` · ${t('methodExecutor.selectEntityFirst')}` : ''}
                   </div>

@@ -34,20 +34,20 @@ export function FlowVerboseLogMessage({
       : null
 
   const statusBadge = pending ? (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded bg-sky-500/15 px-1.5 py-px font-semibold text-[10px] text-sky-700 dark:text-sky-300">
+    <span className="inline-flex shrink-0 items-center gap-1 rounded bg-sky-500/15 px-1.5 py-px text-[10px] font-semibold text-sky-700 dark:text-sky-300">
       <Loader2 className="h-2.5 w-2.5 animate-spin" aria-hidden />
       {t('flows.verbosePending')}
     </span>
   ) : failed ? (
-    <span className="shrink-0 rounded bg-destructive/15 px-1.5 py-px font-semibold text-[10px] text-destructive">
+    <span className="bg-destructive/15 text-destructive shrink-0 rounded px-1.5 py-px text-[10px] font-semibold">
       {t('flows.verboseError')}
     </span>
   ) : payload.phase === 'cancelled' ? (
-    <span className="shrink-0 rounded bg-muted px-1.5 py-px font-semibold text-[10px] text-muted-foreground">
+    <span className="bg-muted text-muted-foreground shrink-0 rounded px-1.5 py-px text-[10px] font-semibold">
       {t('flows.statusCancelled')}
     </span>
   ) : (
-    <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-px font-semibold text-[10px] text-emerald-700 dark:text-emerald-400">
+    <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-px text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
       {t('flows.verboseDone')}
     </span>
   )
@@ -56,7 +56,7 @@ export function FlowVerboseLogMessage({
     <button
       type="button"
       className={cn(
-        'min-w-0 truncate text-left font-medium text-foreground/90 text-xs hover:underline',
+        'text-foreground/90 min-w-0 truncate text-left text-xs font-medium hover:underline',
         nodeId && selectNode ? 'cursor-pointer' : 'cursor-default'
       )}
       title={nodeId ? t('flows.logSelectNode', { id: nodeId }) : payload.nodeName}
@@ -76,7 +76,7 @@ export function FlowVerboseLogMessage({
           {canInspect ? (
             <button
               type="button"
-              className="flex h-4 w-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="text-muted-foreground hover:bg-muted hover:text-foreground flex h-4 w-4 shrink-0 items-center justify-center rounded-sm"
               aria-expanded={open}
               aria-label={open ? t('flows.verboseCollapse') : t('flows.verboseExpand')}
               onClick={() => setOpen((v) => !v)}
@@ -88,13 +88,13 @@ export function FlowVerboseLogMessage({
           )}
           {statusBadge}
           {title}
-          <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
+          <span className="text-muted-foreground shrink-0 font-mono text-[10px]">
             {payload.nodeType}
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           {duration ? (
-            <span className="rounded bg-muted/80 px-1.5 py-px font-mono text-[10px] text-muted-foreground tabular-nums">
+            <span className="bg-muted/80 text-muted-foreground rounded px-1.5 py-px font-mono text-[10px] tabular-nums">
               {duration}
             </span>
           ) : null}

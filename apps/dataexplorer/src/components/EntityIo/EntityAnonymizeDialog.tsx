@@ -167,7 +167,7 @@ export function EntityAnonymizeDialog({
           {!hasEntitySet ? (
             <p
               role="alert"
-              className="rounded-md border border-warning/30 bg-warning/10 px-2 py-1.5 text-warning text-xs"
+              className="border-warning/30 bg-warning/10 text-warning rounded-md border px-2 py-1.5 text-xs"
             >
               {t('entity.deleteManySelectionUnavailable')}
             </p>

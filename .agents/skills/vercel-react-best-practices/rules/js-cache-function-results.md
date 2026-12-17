@@ -1,4 +1,5 @@
 ---
+
 title: Cache Repeated Function Calls
 impact: MEDIUM
 impactDescription: avoid redundant computation
@@ -64,7 +65,7 @@ function isLoggedIn(): boolean {
   if (isLoggedInCache !== null) {
     return isLoggedInCache
   }
-  
+
   isLoggedInCache = document.cookie.includes('auth=')
   return isLoggedInCache
 }

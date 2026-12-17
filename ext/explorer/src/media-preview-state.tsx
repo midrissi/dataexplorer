@@ -4,9 +4,9 @@ import type { ReactNode } from 'react'
 
 export function MediaPreviewChrome({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background">
-      <div className="flex shrink-0 items-center border-border/70 border-b bg-muted/25 px-3 py-1.5 text-muted-foreground text-xs">
-        <span className="truncate font-medium text-foreground/80">{title}</span>
+    <div className="bg-background flex h-full min-h-0 flex-col">
+      <div className="border-border/70 bg-muted/25 text-muted-foreground flex shrink-0 items-center border-b px-3 py-1.5 text-xs">
+        <span className="text-foreground/80 truncate font-medium">{title}</span>
       </div>
       <div className="relative min-h-0 flex-1">{children}</div>
     </div>
@@ -16,9 +16,9 @@ export function MediaPreviewChrome({ title, children }: { title: string; childre
 export function MediaPreviewLoading({ label }: { label: string }) {
   return (
     <div className="flex h-full items-center justify-center px-4">
-      <div className="fade-in-0 zoom-in-95 flex max-w-xs animate-in flex-col items-center text-center duration-200">
-        <div className="mb-3 flex size-12 items-center justify-center rounded-2xl border border-border/60 bg-muted/40 shadow-sm">
-          <LoaderCircle className="size-5 animate-spin text-muted-foreground" aria-hidden />
+      <div className="fade-in-0 zoom-in-95 animate-in flex max-w-xs flex-col items-center text-center duration-200">
+        <div className="border-border/60 bg-muted/40 mb-3 flex size-12 items-center justify-center rounded-2xl border shadow-sm">
+          <LoaderCircle className="text-muted-foreground size-5 animate-spin" aria-hidden />
         </div>
         <p className="text-muted-foreground text-sm">{label}</p>
       </div>
@@ -38,16 +38,16 @@ export function MediaPreviewError({
   return (
     <div className="flex h-full items-center justify-center overflow-hidden px-4 py-8">
       <div
-        className="fade-in-0 zoom-in-95 flex max-w-sm animate-in flex-col items-center text-center duration-200"
+        className="fade-in-0 zoom-in-95 animate-in flex max-w-sm flex-col items-center text-center duration-200"
         role="alert"
       >
         <div className="relative mb-3">
-          <div className="flex size-12 items-center justify-center rounded-2xl border border-destructive/25 bg-destructive/10 shadow-sm">
-            <Icon className="size-5 text-destructive" aria-hidden />
+          <div className="border-destructive/25 bg-destructive/10 flex size-12 items-center justify-center rounded-2xl border shadow-sm">
+            <Icon className="text-destructive size-5" aria-hidden />
           </div>
         </div>
-        <h3 className="font-medium text-foreground text-sm">{title}</h3>
-        <p className="mt-1 text-muted-foreground text-xs leading-relaxed">{description}</p>
+        <h3 className="text-foreground text-sm font-medium">{title}</h3>
+        <p className="text-muted-foreground mt-1 text-xs leading-relaxed">{description}</p>
       </div>
     </div>
   )

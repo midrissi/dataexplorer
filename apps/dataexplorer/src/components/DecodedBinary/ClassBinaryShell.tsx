@@ -20,11 +20,11 @@ export function ClassShell({
   className?: string
 }) {
   return (
-    <div className={cn('overflow-hidden rounded-md border bg-muted/20 text-xs', className)}>
-      <div className="flex items-start gap-2 border-b bg-muted/30 p-2">
+    <div className={cn('bg-muted/20 overflow-hidden rounded-md border text-xs', className)}>
+      <div className="bg-muted/30 flex items-start gap-2 border-b p-2">
         <div
           className={cn(
-            'flex h-7 w-7 shrink-0 items-center justify-center rounded-md border bg-background',
+            'bg-background flex h-7 w-7 shrink-0 items-center justify-center rounded-md border',
             iconClassName
           )}
         >
@@ -32,7 +32,7 @@ export function ClassShell({
         </div>
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex flex-wrap items-center gap-1">
-            <span className="font-medium text-xs">{title}</span>
+            <span className="text-xs font-medium">{title}</span>
             {badges}
           </div>
         </div>
@@ -53,8 +53,8 @@ export function Field({
   mono?: boolean
 }) {
   return (
-    <div className="space-y-0.5 rounded-md border bg-background/60 px-2 py-1.5">
-      <dt className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</dt>
+    <div className="bg-background/60 space-y-0.5 rounded-md border px-2 py-1.5">
+      <dt className="text-muted-foreground text-[10px] tracking-wider uppercase">{label}</dt>
       <dd
         className={cn('truncate text-[11px]', mono && 'font-mono')}
         title={typeof value === 'string' ? value : undefined}

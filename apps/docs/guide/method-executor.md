@@ -1,6 +1,6 @@
 ---
-title: Method Executor
----
+
+## title: Method Executor
 
 # Method Executor
 
@@ -10,12 +10,12 @@ The left panel selects the method and arguments; the right panel shows the resul
 
 ### Scopes
 
-| Scope | Expression | Use when |
-|-------|------------|----------|
-| **Datastore** | `ds.method` | Catalog / datastore functions |
-| **Dataclass** | `ds.Table.method` | Class functions on a dataclass |
-| **Entity** | `ds.Table.entity(key).method` | Methods on a single entity |
-| **Entity selection** | `ds.Table.sel(key).method` | Methods on a server entity selection / entity set |
+| Scope                | Expression                    | Use when                                          |
+| -------------------- | ----------------------------- | ------------------------------------------------- |
+| **Datastore**        | `ds.method`                   | Catalog / datastore functions                     |
+| **Dataclass**        | `ds.Table.method`             | Class functions on a dataclass                    |
+| **Entity**           | `ds.Table.entity(key).method` | Methods on a single entity                        |
+| **Entity selection** | `ds.Table.sel(key).method`    | Methods on a server entity selection / entity set |
 
 ### Arguments
 

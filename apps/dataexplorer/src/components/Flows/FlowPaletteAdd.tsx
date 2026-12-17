@@ -73,7 +73,7 @@ export function FlowPaletteAdd({ onAdd }: { onAdd: (type: FlowNodeType) => void 
 
   const paletteList =
     matchCount === 0 ? (
-      <p className="px-2.5 py-3 text-muted-foreground text-xs leading-snug">
+      <p className="text-muted-foreground px-2.5 py-3 text-xs leading-snug">
         {t('flows.paletteNoMatch')}
       </p>
     ) : (
@@ -82,10 +82,10 @@ export function FlowPaletteAdd({ onAdd }: { onAdd: (type: FlowNodeType) => void 
           <section key={cat.id} aria-labelledby={`flow-palette-${cat.id}`}>
             <h3
               id={`flow-palette-${cat.id}`}
-              className="mb-1.5 px-0.5 font-medium text-[11px] text-muted-foreground uppercase tracking-wide"
+              className="text-muted-foreground mb-1.5 px-0.5 text-[11px] font-medium tracking-wide uppercase"
             >
               {t(`flows.categories.${cat.id}`)}
-              <span className="ml-1.5 font-mono text-muted-foreground/70 tabular-nums">
+              <span className="text-muted-foreground/70 ml-1.5 font-mono tabular-nums">
                 {cat.blocks.length}
               </span>
             </h3>
@@ -112,10 +112,10 @@ export function FlowPaletteAdd({ onAdd }: { onAdd: (type: FlowNodeType) => void 
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <div className="shrink-0 border-border/50 border-b px-2 py-1.5">
+      <div className="border-border/50 shrink-0 border-b px-2 py-1.5">
         <div className="relative">
           <Search
-            className="pointer-events-none absolute top-1/2 left-2 h-3 w-3 -translate-y-1/2 text-muted-foreground"
+            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2 h-3 w-3 -translate-y-1/2"
             aria-hidden
           />
           <Input
@@ -129,11 +129,11 @@ export function FlowPaletteAdd({ onAdd }: { onAdd: (type: FlowNodeType) => void 
       </div>
 
       {mobile ? (
-        <div className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain bg-background/40 [-webkit-overflow-scrolling:touch]">
+        <div className="bg-background/40 min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain [-webkit-overflow-scrolling:touch]">
           {paletteList}
         </div>
       ) : (
-        <ScrollArea className="min-h-0 flex-1 bg-background/40">{paletteList}</ScrollArea>
+        <ScrollArea className="bg-background/40 min-h-0 flex-1">{paletteList}</ScrollArea>
       )}
     </div>
   )

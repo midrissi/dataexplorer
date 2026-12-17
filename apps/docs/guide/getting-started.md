@@ -1,6 +1,6 @@
 ---
-title: Getting started
----
+
+## title: Getting started
 
 # Getting started
 
@@ -60,12 +60,12 @@ docker run --rm -p 8080:80 \
 
 The terminal shows a welcome banner with the URL to open. Then open `http://localhost:8080/dataexplorer/`.
 
-| Flag | Purpose |
-| --- | --- |
-| `-p 8080:80` | Map container port 80 to a free host port (change `8080` if needed) |
-| `-e BACKEND_URL=…` | 4D server that should receive `/rest`, `/api`, and related paths |
-| `-e PUBLISHED_PORT=…` | Host port shown in the welcome banner (keep in sync with `-p`) |
-| `--add-host=host.docker.internal:host-gateway` | Required on Linux so the container can reach the Docker host |
+| Flag                                           | Purpose                                                             |
+| ---------------------------------------------- | ------------------------------------------------------------------- |
+| `-p 8080:80`                                   | Map container port 80 to a free host port (change `8080` if needed) |
+| `-e BACKEND_URL=…`                             | 4D server that should receive `/rest`, `/api`, and related paths    |
+| `-e PUBLISHED_PORT=…`                          | Host port shown in the welcome banner (keep in sync with `-p`)      |
+| `--add-host=host.docker.internal:host-gateway` | Required on Linux so the container can reach the Docker host        |
 
 On Docker Desktop (macOS / Windows), `host.docker.internal` is already available; the `--add-host` flag is still safe to keep.
 

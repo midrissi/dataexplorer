@@ -87,7 +87,7 @@ export const ClickToCopy = React.forwardRef<HTMLElement, ClickToCopyProps>(
     const triggerProps: React.HTMLAttributes<HTMLElement> & { ref: React.Ref<HTMLElement> } = {
       ref: ref as React.Ref<HTMLElement>,
       className: cn(
-        'cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+        'focus-visible:ring-ring cursor-pointer transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
         className
       ),
       onClick: handleClick,

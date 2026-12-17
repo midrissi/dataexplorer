@@ -103,7 +103,7 @@ export function CopyAsMenu({
         className="max-h-[min(24rem,70vh)] min-w-64 overflow-y-auto"
         {...dataProps}
       >
-        <DropdownMenuLabel className="text-[10px] text-muted-foreground uppercase tracking-wide">
+        <DropdownMenuLabel className="text-muted-foreground text-[10px] tracking-wide uppercase">
           {t('copyAs.menu')}
         </DropdownMenuLabel>
         <DropdownMenuItem

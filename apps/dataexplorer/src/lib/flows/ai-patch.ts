@@ -114,8 +114,7 @@ export type FlowPatch = {
 }
 
 export type ApplyFlowPatchResult =
-  | { ok: true; document: FlowDocument; summary: string }
-  | { ok: false; error: string }
+  { ok: true; document: FlowDocument; summary: string } | { ok: false; error: string }
 
 function uniqueNodeId(prefix: string, existing: Set<string>): string {
   const cleaned = prefix.replace(/[^A-Za-z0-9_]/g, '_')

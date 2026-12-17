@@ -73,16 +73,16 @@ function TrustedFolderPreviewSelectedComponent({
         />
 
         <div className="min-w-0 space-y-1">
-          <Badge variant="muted" className="font-normal text-[10px]">
+          <Badge variant="muted" className="text-[10px] font-normal">
             {entry.kind === 'directory'
               ? t('trustedFolders.kindFolder')
               : t('trustedFolders.kindFile')}
           </Badge>
-          <h2 className="break-all font-medium text-sm leading-snug" title={entry.name}>
+          <h2 className="text-sm leading-snug font-medium break-all" title={entry.name}>
             {entry.name}
           </h2>
           {showSubtitle ? (
-            <p className="truncate font-mono text-[10px] text-muted-foreground" title={subtitle}>
+            <p className="text-muted-foreground truncate font-mono text-[10px]" title={subtitle}>
               {subtitle}
             </p>
           ) : null}
@@ -100,7 +100,7 @@ function TrustedFolderPreviewSelectedComponent({
       </div>
 
       {onPickFile && entry.kind === 'file' ? (
-        <div className="shrink-0 border-border/60 border-t p-2">
+        <div className="border-border/60 shrink-0 border-t p-2">
           <Button type="button" size="xs" className="w-full" onClick={() => onPickFile(entry)}>
             {pickLabel ?? t('trustedFolders.useFile')}
           </Button>

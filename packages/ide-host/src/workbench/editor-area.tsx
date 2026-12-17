@@ -87,7 +87,7 @@ export function EditorArea({
             const doc = getDocument(activeTab.uri)
             if (!doc) {
               return (
-                <div className="flex h-full items-center justify-center text-muted-foreground text-sm">
+                <div className="text-muted-foreground flex h-full items-center justify-center text-sm">
                   Loading editor…
                 </div>
               )

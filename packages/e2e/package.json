@@ -20,8 +20,8 @@
     "capture:screenshots:environments": "bun ./scripts/capture-environments-screenshot.ts"
   },
   "devDependencies": {
-    "@playwright/test": "1.61.1",
-    "@types/node": "26.1.1",
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
     "typescript": "7.0.2"
   }
 }

@@ -280,33 +280,33 @@ export function SwipeNavigate({
     <div
       ref={rootRef}
       className={cn(
-        'relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background',
+        'bg-background relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden',
         className
       )}
     >
       {/* Backdrop so slide-away never exposes a blank void. */}
-      <div className="pointer-events-none absolute inset-0 bg-muted/30" aria-hidden />
+      <div className="bg-muted/30 pointer-events-none absolute inset-0" aria-hidden />
 
       {loading ? (
         <div
-          className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-background/80 backdrop-blur-[2px]"
+          className="bg-background/80 absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 backdrop-blur-[2px]"
           role="status"
           aria-busy="true"
           aria-live="polite"
         >
-          <Loader2 className="h-6 w-6 animate-spin text-primary" aria-hidden />
+          <Loader2 className="text-primary h-6 w-6 animate-spin" aria-hidden />
           {loadingLabel ? <p className="text-muted-foreground text-sm">{loadingLabel}</p> : null}
         </div>
       ) : null}
 
       <div
         ref={leftHintRef}
-        className="pointer-events-none absolute inset-y-0 left-1 z-10 flex items-center opacity-0 transition-opacity duration-fast"
+        className="duration-fast pointer-events-none absolute inset-y-0 left-1 z-10 flex items-center opacity-0 transition-opacity"
         aria-hidden
       >
         <div
           className={cn(
-            'flex h-11 w-11 items-center justify-center rounded-full border border-primary/25',
+            'border-primary/25 flex h-11 w-11 items-center justify-center rounded-full border',
             'bg-primary/10 text-primary shadow-sm backdrop-blur-sm'
           )}
           title={previousLabel}
@@ -316,12 +316,12 @@ export function SwipeNavigate({
       </div>
       <div
         ref={rightHintRef}
-        className="pointer-events-none absolute inset-y-0 right-1 z-10 flex items-center opacity-0 transition-opacity duration-fast"
+        className="duration-fast pointer-events-none absolute inset-y-0 right-1 z-10 flex items-center opacity-0 transition-opacity"
         aria-hidden
       >
         <div
           className={cn(
-            'flex h-11 w-11 items-center justify-center rounded-full border border-primary/25',
+            'border-primary/25 flex h-11 w-11 items-center justify-center rounded-full border',
             'bg-primary/10 text-primary shadow-sm backdrop-blur-sm'
           )}
           title={nextLabel}
@@ -332,7 +332,7 @@ export function SwipeNavigate({
 
       <div
         ref={sheetRef}
-        className="relative z-1 flex h-full min-h-0 min-w-0 flex-1 flex-col bg-background will-change-transform"
+        className="bg-background relative z-1 flex h-full min-h-0 min-w-0 flex-1 flex-col will-change-transform"
         style={{ transform: 'translate3d(0,0,0)' }}
       >
         {children}

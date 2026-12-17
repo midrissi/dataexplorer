@@ -1,6 +1,6 @@
 ---
-title: Structure graph
----
+
+## title: Structure graph
 
 <script setup>
 import { structureToolbarColumns, structureToolbarRows } from '../.vitepress/data/tables'
@@ -27,7 +27,7 @@ The **Structure graph** renders an interactive diagram of dataclasses, attribute
 - **Click a dataclass node** — storage vs calculated attributes, exposed flags, relation cardinalities
 - **Info panel** — summary of the selected node
 - **Singletons & catalog methods panel** — browse global singletons and datastore/catalog methods with signatures
-- **Highlight** — context menu on a dataclass tab → *Show in structure*, or the list toolbar structure button
+- **Highlight** — context menu on a dataclass tab → _Show in structure_, or the list toolbar structure button
 
 Drag nodes manually; positions are remembered per database.
 

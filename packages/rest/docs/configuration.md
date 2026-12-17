@@ -1,18 +1,16 @@
 ---
+
 id: configuration
 title: Server Configuration
 ---
 
-Using standard HTTP requests, the 4D REST Server allows external applications to access the data of your application directly, *i.e.* to retrieve information about the dataclasses in your project, manipulate data, log into your web application, and much more. 
+Using standard HTTP requests, the 4D REST Server allows external applications to access the data of your application directly, _i.e._ to retrieve information about the dataclasses in your project, manipulate data, log into your web application, and much more.
 
-To start using the REST features, you need to start and configure the 4D REST server. 
-
-
-
+To start using the REST features, you need to start and configure the 4D REST server.
 
 ## Starting the REST Server
 
-For security reasons, by default, 4D does not respond to REST requests. If you want to start the REST Server, you must check the **Expose as REST server** option in the **Web** > **Web Features** page of the structure settings in order for REST requests to be processed. 
+For security reasons, by default, 4D does not respond to REST requests. If you want to start the REST Server, you must check the **Expose as REST server** option in the **Web** > **Web Features** page of the structure settings in order for REST requests to be processed.
 
 ![alt-text](../assets/en/REST/Settings.png)
 
@@ -22,20 +20,17 @@ The warning message "Caution, check the access privileges" is displayed when you
 
 > You must restart the 4D application for your changes to take effect. 
 
-
 ## Controlling REST access
 
-By default, REST accesses are open to all users which is obviously not recommended for security reasons, and also to control client licenses usage. 
+By default, REST accesses are open to all users which is obviously not recommended for security reasons, and also to control client licenses usage.
 
-As of 4D 20 R6, you configure REST accesses by enabling the [**force login** mode](authUsers.md#force-login-mode) and create an [`authentify()`](authUsers.md#function-authentify) datastore class function to authenticate users and assign privileges to their web session. 
+As of 4D 20 R6, you configure REST accesses by enabling the [**force login** mode](authUsers.md#force-login-mode) and create an [`authentify()`](authUsers.md#function-authentify) datastore class function to authenticate users and assign privileges to their web session.
 
 :::note Compatibility
 
-The **Access** area in the Settings dialog box is only available in converted projects for compatibility. See [Access](../settings/web.md#access) for more information. 
+The **Access** area in the Settings dialog box is only available in converted projects for compatibility. See [Access](../settings/web.md#access) for more information.
 
 :::
-
-
 
 ## Exposing tables and fields
 
@@ -45,7 +40,7 @@ Once REST services are enabled in the 4D application, by default a REST session 
 http://127.0.0.1:8044/rest/Employee/?$filter="salary>10000"
 
 ```
-This request will return all employees whose salary field is higher than 10000. 
+This request will return all employees whose salary field is higher than 10000.
 
 > 4D tables and/or fields that have the "Invisible" attribute are also exposed in REST by default. 
 
@@ -62,26 +57,24 @@ To remove the REST exposure for a table:
 1. Display the Table Inspector in the Structure editor and select the table you want to modify.
 
 2. Uncheck the **Expose as REST resource** option:
-	![alt-text](../assets/en/REST/table.png)
-Do this for each table whose exposure needs to be modified.
-
+   ![alt-text](../assets/en/REST/table.png)
+   Do this for each table whose exposure needs to be modified.
 
 ### Exposing fields 
 
 By default, all 4D database fields are exposed in REST.
 
-You may not want to expose certain fields of your tables to REST. For example, you may not want to expose the [Employees]Salary field. 
+You may not want to expose certain fields of your tables to REST. For example, you may not want to expose the [Employees]Salary field.
 
 To remove the REST exposure for a field:
 
 1. Display the Field Inspector in the Structure editor and select the field you want to modify.
 
 2. Uncheck the **Expose as REST resource** for the field.
-	![alt-text](../assets/en/REST/field.png)
-Repeat this for each field whose exposure needs to be modified.
+   ![alt-text](../assets/en/REST/field.png)
+   Repeat this for each field whose exposure needs to be modified.
 
 > In order for a field to be accessible through REST, the parent table must be as well. If the parent table is not exposed, none of its fields will be, regardless of their status.
-
 
 ## Preemptive mode
 

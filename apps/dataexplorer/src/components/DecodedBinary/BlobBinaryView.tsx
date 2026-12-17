@@ -13,7 +13,7 @@ export function BlobBinaryView({ data, className }: { data: BlobDecoded; classNa
       iconClassName="border-slate-500/30 text-slate-700 dark:text-slate-300"
       title={data.name}
       badges={
-        <span className="rounded-full border border-slate-500/30 bg-slate-500/10 px-1.5 py-0.5 font-mono text-[10px] text-slate-800 uppercase tracking-wide dark:text-slate-200">
+        <span className="rounded-full border border-slate-500/30 bg-slate-500/10 px-1.5 py-0.5 font-mono text-[10px] tracking-wide text-slate-800 uppercase dark:text-slate-200">
           {formatBytes(data.size)}
         </span>
       }

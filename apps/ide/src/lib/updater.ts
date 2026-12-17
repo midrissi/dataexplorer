@@ -20,8 +20,9 @@ export type DownloadProgress = {
 export async function checkForUpdate(): Promise<Update | null> {
   if (!isTauriDesktop()) return null
   const { check } = await import('@tauri-apps/plugin-updater')
+  // allowDowngrades was removed from CheckOptions in plugin-updater 2.14;
+  // SHA-stamped tags still resolve via checkForUpdateAtTag / custom invoke.
   return check({
-    allowDowngrades: true,
     headers: { Accept: 'application/octet-stream' },
   })
 }

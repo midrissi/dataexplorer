@@ -58,7 +58,7 @@ function IdentityRow({
         value={value}
         tooltipLabel={copyLabel}
         tooltipCopiedLabel={copiedLabel}
-        className="mt-0.5 inline-flex max-w-full truncate rounded-md bg-primary/10 px-2 py-1 font-mono text-primary text-xs hover:bg-primary/20"
+        className="bg-primary/10 text-primary hover:bg-primary/20 mt-0.5 inline-flex max-w-full truncate rounded-md px-2 py-1 font-mono text-xs"
       >
         {value}
       </ClickToCopy>
@@ -86,9 +86,9 @@ export function DatabaseIdentityHeaderChip({ className }: { className?: string }
       tooltipCopiedLabel={t('common.copied')}
       aria-label={t('welcome.baseId')}
       className={cn(
-        'hidden max-w-44 items-center gap-1.5 truncate rounded-md border border-border/70 bg-muted/40 px-2 py-1 font-mono text-[11px] text-muted-foreground',
-        'transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'border-border/70 bg-muted/40 text-muted-foreground hidden max-w-44 items-center gap-1.5 truncate rounded-md border px-2 py-1 font-mono text-[11px]',
+        'hover:border-primary/40 hover:bg-primary/10 hover:text-primary transition-colors',
+        'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
         'sm:inline-flex',
         className
       )}
@@ -119,10 +119,10 @@ export function DatabaseIdentityPanel({
   const copiedLabel = t('common.copied')
 
   return (
-    <div className={cn(compact ? 'space-y-3' : 'rounded-xl border bg-card p-4', className)}>
+    <div className={cn(compact ? 'space-y-3' : 'bg-card rounded-xl border p-4', className)}>
       {!compact ? (
-        <h3 className="mb-3 flex items-center gap-2 font-medium text-foreground">
-          <Database className="h-4 w-4 text-primary" />
+        <h3 className="text-foreground mb-3 flex items-center gap-2 font-medium">
+          <Database className="text-primary h-4 w-4" />
           {t('welcome.database')}
         </h3>
       ) : null}
@@ -130,7 +130,7 @@ export function DatabaseIdentityPanel({
         {identity.name ? (
           <div className="min-w-0">
             <p className="text-muted-foreground text-xs">{t('welcome.databaseName')}</p>
-            <p className="mt-0.5 truncate font-medium text-foreground text-sm">{identity.name}</p>
+            <p className="text-foreground mt-0.5 truncate text-sm font-medium">{identity.name}</p>
           </div>
         ) : null}
         {identity.baseId ? (

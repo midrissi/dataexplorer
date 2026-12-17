@@ -159,14 +159,14 @@ export function DatePicker({
             className
           )}
         >
-          <CalendarDays className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+          <CalendarDays className="text-muted-foreground size-3.5 shrink-0" aria-hidden />
           <span className="min-w-0 flex-1 truncate text-left">{display ?? triggerPlaceholder}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent
         align="start"
         className={cn(
-          'fade-in-0 zoom-in-95 w-[min(100vw-2rem,18.5rem)] animate-in p-2 duration-fast',
+          'fade-in-0 zoom-in-95 animate-in duration-fast w-[min(100vw-2rem,18.5rem)] p-2',
           contentClassName
         )}
         onOpenAutoFocus={(event) => event.preventDefault()}
@@ -234,7 +234,7 @@ export function DatePicker({
                     <th
                       key={`weekday-${weekday}`}
                       scope="col"
-                      className="h-7 p-0 text-center font-medium text-[10px] text-muted-foreground uppercase tracking-wide"
+                      className="text-muted-foreground h-7 p-0 text-center text-[10px] font-medium tracking-wide uppercase"
                     >
                       <span aria-hidden>{label}</span>
                     </th>
@@ -262,9 +262,9 @@ export function DatePicker({
                             aria-current={isToday ? 'date' : undefined}
                             onClick={() => selectDay(cell.day as number)}
                             className={cn(
-                              'flex h-7 w-full items-center justify-center rounded-sm font-medium text-xs outline-none transition-colors duration-fast',
+                              'duration-fast flex h-7 w-full items-center justify-center rounded-sm text-xs font-medium transition-colors outline-none',
                               'hover:bg-accent hover:text-accent-foreground',
-                              'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+                              'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-inset',
                               isSelected &&
                                 'bg-primary text-primary-foreground hover:bg-primary/90',
                               !isSelected && isToday && 'bg-accent/60 text-accent-foreground',
@@ -282,7 +282,7 @@ export function DatePicker({
             </tbody>
           </table>
 
-          <div className="flex items-center justify-between gap-2 border-border/70 border-t pt-2">
+          <div className="border-border/70 flex items-center justify-between gap-2 border-t pt-2">
             <Button
               type="button"
               variant="ghost"

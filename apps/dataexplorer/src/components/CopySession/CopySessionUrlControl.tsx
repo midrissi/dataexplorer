@@ -133,8 +133,8 @@ export function CopySessionUrlControl({
           collisionPadding={mobile ? 16 : undefined}
           className={cn('space-y-2 p-3', mobile ? 'w-[min(calc(100vw-2rem),20rem)]' : 'w-80')}
         >
-          <p className="font-medium text-xs">{t('connectionScreen.copySessionEditPath')}</p>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs font-medium">{t('connectionScreen.copySessionEditPath')}</p>
+          <p className="text-muted-foreground text-[11px]">
             {t('connectionScreen.copySessionEditPathHint')}
           </p>
           <Input
@@ -246,7 +246,7 @@ export function CopySessionStatusBanner({
   if (status === 'waiting') {
     return (
       <div
-        className={cn('flex items-center justify-between gap-2 text-muted-foreground', textClass)}
+        className={cn('text-muted-foreground flex items-center justify-between gap-2', textClass)}
       >
         <span className="inline-flex items-center gap-1.5">
           <Loader2 className="h-3 w-3 animate-spin" aria-hidden />

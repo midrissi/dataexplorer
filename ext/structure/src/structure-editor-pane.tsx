@@ -112,12 +112,12 @@ export function StructureEditorPane({
     <div className="flex h-full">
       <aside
         ref={sidebarRef}
-        className="w-64 shrink-0 overflow-auto border-border border-r p-2"
+        className="border-border w-64 shrink-0 overflow-auto border-r p-2"
         onScroll={() => persistViewState({})}
       >
-        <div className="mb-2 font-medium text-muted-foreground text-xs uppercase">Tables</div>
+        <div className="text-muted-foreground mb-2 text-xs font-medium uppercase">Tables</div>
         {activeTables.length === 0 ? (
-          <p className="px-2 py-1 text-muted-foreground text-xs">No active tables</p>
+          <p className="text-muted-foreground px-2 py-1 text-xs">No active tables</p>
         ) : (
           activeTables.map((table) => (
             <TableListItem
@@ -135,11 +135,11 @@ export function StructureEditorPane({
           ))
         )}
 
-        <div className="mt-4 border-border border-t pt-3">
+        <div className="border-border mt-4 border-t pt-3">
           <div className="mb-2 flex items-center gap-1 px-1">
             <button
               type="button"
-              className="flex min-w-0 flex-1 items-center gap-1.5 font-medium text-muted-foreground text-xs uppercase hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground flex min-w-0 flex-1 items-center gap-1.5 text-xs font-medium uppercase"
               onClick={() => {
                 const next = !trashExpanded
                 setTrashExpanded(next)
@@ -154,7 +154,7 @@ export function StructureEditorPane({
             {trashedTables.length > 0 ? (
               <button
                 type="button"
-                className="shrink-0 rounded px-1.5 py-0.5 text-muted-foreground text-xs hover:bg-muted hover:text-destructive"
+                className="text-muted-foreground hover:bg-muted hover:text-destructive shrink-0 rounded px-1.5 py-0.5 text-xs"
                 title="Empty trash"
                 onClick={() => setPendingEmptyTrash(true)}
               >
@@ -164,7 +164,7 @@ export function StructureEditorPane({
           </div>
           {trashExpanded ? (
             trashedTables.length === 0 ? (
-              <p className="px-2 py-1 text-muted-foreground text-xs">Trash is empty</p>
+              <p className="text-muted-foreground px-2 py-1 text-xs">Trash is empty</p>
             ) : (
               trashedTables.map((table) => (
                 <TrashListItem
@@ -188,15 +188,15 @@ export function StructureEditorPane({
         className="min-w-0 flex-1 overflow-auto p-4"
         onScroll={() => persistViewState({})}
       >
-        <h2 className="mb-4 font-semibold text-lg">Structure — {catalog.name}</h2>
+        <h2 className="mb-4 text-lg font-semibold">Structure — {catalog.name}</h2>
         {selectedTable ? (
-          <section className="rounded-md border border-border p-4">
+          <section className="border-border rounded-md border p-4">
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <h3 className="font-medium">
                 {selectedIsTrashed ? displayTableName(selectedTable) : selectedTable.name}
               </h3>
               {selectedIsTrashed ? (
-                <span className="rounded bg-muted px-1.5 py-0.5 text-muted-foreground text-xs">
+                <span className="bg-muted text-muted-foreground rounded px-1.5 py-0.5 text-xs">
                   In trash
                 </span>
               ) : null}
@@ -267,7 +267,7 @@ export function StructureEditorPane({
                     }}
                   />
                   <span className="text-muted-foreground">type {field.type}</span>
-                  <span className="truncate font-mono text-[11px] text-muted-foreground">
+                  <span className="text-muted-foreground truncate font-mono text-[11px]">
                     {field.uuid}
                   </span>
                 </div>
@@ -279,7 +279,7 @@ export function StructureEditorPane({
         )}
         <button
           type="button"
-          className="mt-6 rounded-md bg-primary px-3 py-1.5 text-primary-foreground text-sm"
+          className="bg-primary text-primary-foreground mt-6 rounded-md px-3 py-1.5 text-sm"
           onClick={() => void onSave()}
         >
           Save structure
@@ -375,7 +375,7 @@ function TableListItem({
   return (
     <div
       className={cn(
-        'group flex items-center gap-1 rounded px-1 hover:bg-muted',
+        'group hover:bg-muted flex items-center gap-1 rounded px-1',
         selected && 'bg-muted font-medium'
       )}
     >
@@ -388,7 +388,7 @@ function TableListItem({
       </button>
       <button
         type="button"
-        className="shrink-0 rounded p-1 text-muted-foreground opacity-0 hover:bg-background hover:text-destructive group-hover:opacity-100"
+        className="text-muted-foreground hover:bg-background hover:text-destructive shrink-0 rounded p-1 opacity-0 group-hover:opacity-100"
         title="Move to trash"
         aria-label={`Move ${table.name} to trash`}
         onClick={(e) => {
@@ -419,20 +419,20 @@ function TrashListItem({
   return (
     <div
       className={cn(
-        'group flex items-center gap-1 rounded px-1 hover:bg-muted',
+        'group hover:bg-muted flex items-center gap-1 rounded px-1',
         selected && 'bg-muted font-medium'
       )}
     >
       <button
         type="button"
-        className="min-w-0 flex-1 truncate px-1 py-1 text-left text-muted-foreground text-sm"
+        className="text-muted-foreground min-w-0 flex-1 truncate px-1 py-1 text-left text-sm"
         onClick={onSelect}
       >
         {label}
       </button>
       <button
         type="button"
-        className="shrink-0 rounded p-1 text-muted-foreground opacity-0 hover:bg-background hover:text-foreground group-hover:opacity-100"
+        className="text-muted-foreground hover:bg-background hover:text-foreground shrink-0 rounded p-1 opacity-0 group-hover:opacity-100"
         title="Restore"
         aria-label={`Restore ${label}`}
         onClick={(e) => {
@@ -444,7 +444,7 @@ function TrashListItem({
       </button>
       <button
         type="button"
-        className="shrink-0 rounded p-1 text-muted-foreground opacity-0 hover:bg-background hover:text-destructive group-hover:opacity-100"
+        className="text-muted-foreground hover:bg-background hover:text-destructive shrink-0 rounded p-1 opacity-0 group-hover:opacity-100"
         title="Delete permanently"
         aria-label={`Delete ${label} permanently`}
         onClick={(e) => {

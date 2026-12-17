@@ -171,7 +171,7 @@ const HexRow = memo(function HexRow({
           isNull && !selected && !hovered && 'text-muted-foreground/45',
           !isNull && !selected && 'text-foreground/90',
           hovered && !selected && 'bg-primary/15 text-foreground',
-          selected && 'bg-primary/30 text-foreground ring-1 ring-primary/40'
+          selected && 'bg-primary/30 text-foreground ring-primary/40 ring-1'
         )}
         onMouseEnter={() => {
           onHover(index)
@@ -196,7 +196,7 @@ const HexRow = memo(function HexRow({
           'inline-flex shrink-0 cursor-default items-center justify-center rounded-xs transition-colors',
           !selected && asciiKindClass[display.kind],
           hovered && !selected && 'bg-primary/15',
-          selected && 'bg-primary/30 text-foreground ring-1 ring-primary/40'
+          selected && 'bg-primary/30 text-foreground ring-primary/40 ring-1'
         )}
         onMouseEnter={() => {
           onHover(index)
@@ -222,13 +222,13 @@ const HexRow = memo(function HexRow({
         gridTemplateColumns,
       }}
     >
-      <span className="select-none text-muted-foreground/80 tabular-nums">
+      <span className="text-muted-foreground/80 tabular-nums select-none">
         {toOffset(rowStart, offsetWidth)}
       </span>
       <div className="flex items-center" style={{ gap: HEX_GAP }}>
         {cells}
       </div>
-      <div className="flex items-center justify-center rounded-sm border border-transparent bg-muted/20 px-1 py-0.5">
+      <div className="bg-muted/20 flex items-center justify-center rounded-sm border border-transparent px-1 py-0.5">
         {asciiCells}
       </div>
     </div>
@@ -467,7 +467,7 @@ export function HexViewer({
     return (
       <div
         className={cn(
-          'flex h-full min-h-40 items-center justify-center rounded-lg border border-dashed text-muted-foreground text-sm',
+          'text-muted-foreground flex h-full min-h-40 items-center justify-center rounded-lg border border-dashed text-sm',
           className
         )}
       >
@@ -479,17 +479,17 @@ export function HexViewer({
   return (
     <div
       className={cn(
-        'flex h-full min-h-0 flex-col overflow-hidden rounded-lg border bg-background shadow-sm',
+        'bg-background flex h-full min-h-0 flex-col overflow-hidden rounded-lg border shadow-sm',
         className
       )}
     >
-      <div className="flex shrink-0 items-center gap-2 border-b bg-muted/40 px-3 py-1.5">
-        <div className="flex h-6 w-6 items-center justify-center rounded-md border bg-background text-muted-foreground">
+      <div className="bg-muted/40 flex shrink-0 items-center gap-2 border-b px-3 py-1.5">
+        <div className="bg-background text-muted-foreground flex h-6 w-6 items-center justify-center rounded-md border">
           <Binary className="h-3.5 w-3.5" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-medium text-xs">{labels.title}</p>
-          <p className="text-[10px] text-muted-foreground">{resolvedSubtitle}</p>
+          <p className="text-xs font-medium">{labels.title}</p>
+          <p className="text-muted-foreground text-[10px]">{resolvedSubtitle}</p>
         </div>
         {selection ? (
           <div className="flex items-center gap-1.5">
@@ -497,7 +497,7 @@ export function HexViewer({
               value={selectionHex}
               tooltipLabel={labels.copyHex}
               tooltipCopiedLabel={labels.copied}
-              className="inline-flex h-7 items-center gap-1 rounded-md border bg-background px-2 text-muted-foreground text-xs hover:bg-accent hover:text-accent-foreground"
+              className="bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs"
             >
               <Copy className="h-3 w-3" />
               {labels.copyHex}
@@ -506,7 +506,7 @@ export function HexViewer({
               value={selectionAscii}
               tooltipLabel={labels.copyAscii}
               tooltipCopiedLabel={labels.copied}
-              className="inline-flex h-7 items-center gap-1 rounded-md border bg-background px-2 text-muted-foreground text-xs hover:bg-accent hover:text-accent-foreground"
+              className="bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs"
             >
               <Copy className="h-3 w-3" />
               {labels.copyAscii}
@@ -529,10 +529,10 @@ export function HexViewer({
       </div>
 
       <div
-        className="grid shrink-0 items-center gap-x-3 border-b bg-muted/25 px-3 py-1 font-mono text-[11px] text-muted-foreground uppercase"
+        className="bg-muted/25 text-muted-foreground grid shrink-0 items-center gap-x-3 border-b px-3 py-1 font-mono text-[11px] uppercase"
         style={{ gridTemplateColumns }}
       >
-        <span className="tabular-nums tracking-wider">{labels.offset}</span>
+        <span className="tracking-wider tabular-nums">{labels.offset}</span>
         <div className="flex items-center" style={{ gap: HEX_GAP }}>
           {columnHeaders.map((label, i) => (
             <span
@@ -557,7 +557,7 @@ export function HexViewer({
         // biome-ignore lint/a11y/noNoninteractiveTabindex: single focus target for arrow-key navigation
         tabIndex={0}
         aria-label={labels.title}
-        className="min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-1 focus-visible:ring-ring/40 focus-visible:ring-inset"
+        className="focus-visible:ring-ring/40 min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-1 focus-visible:ring-inset"
       >
         <div className="relative w-full" style={{ height: `${virtualizer.getTotalSize()}px` }}>
           {virtualizer.getVirtualItems().map((virtualRow) => (
@@ -583,7 +583,7 @@ export function HexViewer({
         </div>
       </div>
 
-      <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t bg-muted/30 px-3 py-1.5 font-mono text-[10px] text-muted-foreground">
+      <div className="bg-muted/30 text-muted-foreground flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t px-3 py-1.5 font-mono text-[10px]">
         <span>
           {labels.statusOffset}{' '}
           <span className="text-foreground">

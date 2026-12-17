@@ -96,10 +96,10 @@ export function CookieJarEditor({ disabled = false }: { disabled?: boolean }) {
     <div className={cn('space-y-2', disabled && 'pointer-events-none opacity-55')}>
       <div className="flex items-start justify-between gap-2">
         <div className="space-y-0.5">
-          <p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
+          <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
             {t('httpClient.cookieJar')}
           </p>
-          <p className="text-[11px] text-muted-foreground leading-snug">
+          <p className="text-muted-foreground text-[11px] leading-snug">
             {t('httpClient.cookieJarHint')}
           </p>
         </div>
@@ -117,36 +117,36 @@ export function CookieJarEditor({ disabled = false }: { disabled?: boolean }) {
       </div>
 
       {rows.length === 0 ? (
-        <p className="rounded-md border border-border/70 border-dashed px-3 py-4 text-center text-muted-foreground text-xs">
+        <p className="border-border/70 text-muted-foreground rounded-md border border-dashed px-3 py-4 text-center text-xs">
           {t('httpClient.cookieJarEmpty')}
         </p>
       ) : (
-        <div className="overflow-hidden rounded-md border border-border/70">
+        <div className="border-border/70 overflow-hidden rounded-md border">
           {rows.map((row) => (
             <div
               key={row.id}
-              className="group grid grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)_2rem] items-stretch border-border/60 border-b last:border-b-0"
+              className="group border-border/60 grid grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)_2rem] items-stretch border-b last:border-b-0"
             >
-              <div className="min-w-0 border-border/50 border-r">
+              <div className="border-border/50 min-w-0 border-r">
                 <input
                   type="text"
                   value={row.key}
                   placeholder={t('httpClient.cookieName')}
                   onChange={(event) => updateRow(row.id, { key: event.target.value })}
                   onBlur={flush}
-                  className="h-6 w-full bg-transparent px-2 font-mono text-xs outline-none focus-visible:bg-muted/40"
+                  className="focus-visible:bg-muted/40 h-6 w-full bg-transparent px-2 font-mono text-xs outline-none"
                   aria-label={t('httpClient.cookieName')}
                   disabled={disabled}
                 />
               </div>
-              <div className="min-w-0 border-border/50 border-r">
+              <div className="border-border/50 min-w-0 border-r">
                 <input
                   type="text"
                   value={row.value}
                   placeholder={t('httpClient.cookieValue')}
                   onChange={(event) => updateRow(row.id, { value: event.target.value })}
                   onBlur={flush}
-                  className="h-6 w-full bg-transparent px-2 font-mono text-xs outline-none focus-visible:bg-muted/40"
+                  className="focus-visible:bg-muted/40 h-6 w-full bg-transparent px-2 font-mono text-xs outline-none"
                   aria-label={t('httpClient.cookieValue')}
                   disabled={disabled}
                 />
@@ -156,7 +156,7 @@ export function CookieJarEditor({ disabled = false }: { disabled?: boolean }) {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7 text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100"
+                  className="text-muted-foreground hover:text-destructive h-7 w-7 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100"
                   onClick={() => removeRow(row.id)}
                   aria-label={t('httpClient.removeCookie')}
                   disabled={disabled}

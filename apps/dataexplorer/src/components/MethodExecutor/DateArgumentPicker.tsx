@@ -206,20 +206,20 @@ export function DateArgumentPicker({
               type="button"
               variant="ghost"
               size="icon"
-              className="absolute top-1/2 right-0.5 h-6 w-6 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground absolute top-1/2 right-0.5 h-6 w-6 -translate-y-1/2"
               aria-label={t('methodExecutor.dateOpenCalendar')}
             >
-              <CalendarDays className="h-3.5 w-3.5 text-primary/80" />
+              <CalendarDays className="text-primary/80 h-3.5 w-3.5" />
             </Button>
           </PopoverTrigger>
           <PopoverContent
             align="end"
             sideOffset={6}
-            className="w-70 overflow-hidden border-primary/20 bg-popover p-0 shadow-xl"
+            className="border-primary/20 bg-popover w-70 overflow-hidden p-0 shadow-xl"
             onOpenAutoFocus={(event) => event.preventDefault()}
           >
-            <div className="relative border-border/60 border-b bg-primary/10 px-3 pt-3 pb-2.5">
-              <div className="pointer-events-none absolute -top-8 -right-6 h-20 w-20 rounded-full bg-primary/20 blur-2xl" />
+            <div className="border-border/60 bg-primary/10 relative border-b px-3 pt-3 pb-2.5">
+              <div className="bg-primary/20 pointer-events-none absolute -top-8 -right-6 h-20 w-20 rounded-full blur-2xl" />
               <div className="relative flex items-center justify-between gap-2">
                 <Button
                   type="button"
@@ -231,7 +231,7 @@ export function DateArgumentPicker({
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
-                <p className="font-semibold text-sm capitalize tracking-tight">{monthLabel}</p>
+                <p className="text-sm font-semibold tracking-tight capitalize">{monthLabel}</p>
                 <Button
                   type="button"
                   variant="ghost"
@@ -245,13 +245,13 @@ export function DateArgumentPicker({
               </div>
               {selected ? (
                 <p
-                  className="relative mt-1 text-center font-mono text-[11px] text-muted-foreground"
+                  className="text-muted-foreground relative mt-1 text-center font-mono text-[11px]"
                   translate="no"
                 >
                   !!{toIsoDate(selected)}!!
                 </p>
               ) : (
-                <p className="relative mt-1 text-center text-[11px] text-muted-foreground">
+                <p className="text-muted-foreground relative mt-1 text-center text-[11px]">
                   {t('methodExecutor.dateHint')}
                 </p>
               )}
@@ -262,7 +262,7 @@ export function DateArgumentPicker({
                 {weekdayLabels.map((weekday) => (
                   <div
                     key={weekday.key}
-                    className="py-1 text-center font-medium text-[10px] text-muted-foreground uppercase tracking-wide"
+                    className="text-muted-foreground py-1 text-center text-[10px] font-medium tracking-wide uppercase"
                   >
                     {weekday.label}
                   </div>
@@ -280,11 +280,11 @@ export function DateArgumentPicker({
                       onClick={() => pick(day)}
                       className={cn(
                         'relative flex h-8 items-center justify-center rounded-md font-mono text-xs tabular-nums transition-colors',
-                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                        'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
                         inMonth ? 'text-foreground' : 'text-muted-foreground/45',
                         !isSelected && 'hover:bg-muted',
                         isSelected && 'bg-primary text-primary-foreground hover:bg-primary',
-                        isToday && !isSelected && 'ring-1 ring-primary/50 ring-inset'
+                        isToday && !isSelected && 'ring-primary/50 ring-1 ring-inset'
                       )}
                     >
                       {day.getDate()}
@@ -294,7 +294,7 @@ export function DateArgumentPicker({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-2 border-border/60 border-t bg-muted/20 px-2 py-2">
+            <div className="border-border/60 bg-muted/20 flex items-center justify-between gap-2 border-t px-2 py-2">
               <Button
                 type="button"
                 variant="ghost"
@@ -325,7 +325,7 @@ export function DateArgumentPicker({
       </div>
       {selected ? (
         <span
-          className="hidden shrink-0 rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] text-primary sm:inline"
+          className="bg-primary/10 text-primary hidden shrink-0 rounded px-1.5 py-0.5 font-mono text-[10px] sm:inline"
           translate="no"
         >
           !!{value}!!

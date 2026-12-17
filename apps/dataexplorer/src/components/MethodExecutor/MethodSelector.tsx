@@ -140,7 +140,7 @@ export function MethodSelector({
         aria-label={t('methodExecutor.entityKey')}
         size={selectionKeyWidth}
         style={{ width: `${selectionKeyWidth}ch`, fieldSizing: 'content' }}
-        className="m-0 inline-block min-w-[1ch] appearance-none border-0 bg-transparent p-0 align-middle font-mono text-emerald-600 text-xs leading-none outline-none dark:text-emerald-400"
+        className="m-0 inline-block min-w-[1ch] appearance-none border-0 bg-transparent p-0 align-middle font-mono text-xs leading-none text-emerald-600 outline-none dark:text-emerald-400"
       />
     ) : scope === 'entitySelection' ? (
       <EntitySelectionKeyInput
@@ -160,12 +160,12 @@ export function MethodSelector({
 
   return (
     <div className="space-y-2 border-t pt-4">
-      <div className="space-y-2 rounded-lg bg-muted/25 p-1.5">
+      <div className="bg-muted/25 space-y-2 rounded-lg p-1.5">
         <div
           role="tablist"
           aria-label={t('methodExecutor.scope')}
           className={cn(
-            'scrollbar-none flex w-fit max-w-full items-center gap-0.5 overflow-x-auto rounded border bg-muted/40 p-0.5 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden',
+            'bg-muted/40 flex w-fit max-w-full scrollbar-none items-center gap-0.5 overflow-x-auto rounded border p-0.5 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden',
             mobile ? 'h-9' : 'h-6'
           )}
         >
@@ -212,7 +212,7 @@ export function MethodSelector({
                     mobile && 'justify-between'
                   )}
                 >
-                  <span className="shrink-0 text-muted-foreground">
+                  <span className="text-muted-foreground shrink-0">
                     {t('methodExecutor.fromDataclass')}
                   </span>
                   <SearchableDataclassSelect
@@ -226,7 +226,7 @@ export function MethodSelector({
               ) : null}
               <div className="relative min-w-0 flex-1">
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+                  className="text-muted-foreground pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2"
                   aria-hidden="true"
                 />
                 <Input
@@ -246,12 +246,12 @@ export function MethodSelector({
             </div>
             <div
               className={cn(
-                'overflow-hidden overflow-y-auto overscroll-contain rounded-md border bg-background',
+                'bg-background overflow-hidden overflow-y-auto overscroll-contain rounded-md border',
                 mobile ? 'max-h-64' : 'max-h-52'
               )}
             >
               {catalogLoading ? (
-                <p className="px-2 py-4 text-center text-muted-foreground text-xs">
+                <p className="text-muted-foreground px-2 py-4 text-center text-xs">
                   {t('methodExecutor.loadingMethods')}
                 </p>
               ) : filteredMethods.length === 0 ? (
@@ -285,8 +285,8 @@ export function MethodSelector({
                       }}
                       style={colorClasses.style}
                       className={cn(
-                        'group/row flex w-full min-w-0 items-center gap-1.5 border-border/60 border-b text-left last:border-b-0',
-                        'transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+                        'group/row border-border/60 flex w-full min-w-0 items-center gap-1.5 border-b text-left last:border-b-0',
+                        'hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-ring transition-colors focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset',
                         mobile ? 'min-h-11 px-2 py-1.5' : 'h-7 px-2'
                       )}
                     >
@@ -300,7 +300,7 @@ export function MethodSelector({
                       </span>
                       {signature ? (
                         <span
-                          className="max-w-[50%] shrink-0 truncate font-mono text-[10px] text-muted-foreground/75"
+                          className="text-muted-foreground/75 max-w-[50%] shrink-0 truncate font-mono text-[10px]"
                           title={method.paramsText}
                         >
                           {signature}
@@ -327,7 +327,7 @@ export function MethodSelector({
         ) : (
           <div
             className={cn(
-              'group flex items-center gap-1.5 overflow-hidden rounded-md border bg-background px-2',
+              'group bg-background flex items-center gap-1.5 overflow-hidden rounded-md border px-2',
               'hover:bg-muted/40',
               mobile ? 'min-h-11 py-1' : 'h-7'
             )}
@@ -358,14 +358,14 @@ export function MethodSelector({
                 }
                 keySlot={selectedKeySlot}
               />
-              <span className="shrink-0 text-[10px] text-muted-foreground/70">
+              <span className="text-muted-foreground/70 shrink-0 text-[10px]">
                 {scopeLabel(scope, t)}
               </span>
             </div>
             <Button
               variant="ghost"
               size="icon"
-              className="h-5 w-5 shrink-0 text-muted-foreground opacity-60 hover:text-foreground group-hover:opacity-100"
+              className="text-muted-foreground hover:text-foreground h-5 w-5 shrink-0 opacity-60 group-hover:opacity-100"
               onClick={onClearMethod}
               aria-label={t('methodExecutor.chooseMethod')}
             >

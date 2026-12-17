@@ -55,10 +55,10 @@ export function WidgetSettings({ alwaysOpen = false }: { alwaysOpen?: boolean })
   }
 
   return (
-    <div className={cn(!alwaysOpen && 'mb-4 rounded-lg border bg-card p-4')}>
+    <div className={cn(!alwaysOpen && 'bg-card mb-4 rounded-lg border p-4')}>
       {alwaysOpen ? (
         <div className="mb-3">
-          <h2 className="font-semibold text-sm">{t('settings.widgets')}</h2>
+          <h2 className="text-sm font-semibold">{t('settings.widgets')}</h2>
         </div>
       ) : (
         <Button
@@ -71,11 +71,11 @@ export function WidgetSettings({ alwaysOpen = false }: { alwaysOpen?: boolean })
             <div className="flex h-6 w-6 items-center justify-center rounded-sm bg-indigo-500/15 text-indigo-400">
               <LayoutGrid className="h-3.5 w-3.5" />
             </div>
-            <h2 className="font-semibold text-sm">{t('settings.widgets')}</h2>
+            <h2 className="text-sm font-semibold">{t('settings.widgets')}</h2>
           </div>
           <ChevronDown
             className={cn(
-              'h-4 w-4 text-muted-foreground transition-transform',
+              'text-muted-foreground h-4 w-4 transition-transform',
               expanded && 'rotate-180'
             )}
           />
@@ -84,12 +84,12 @@ export function WidgetSettings({ alwaysOpen = false }: { alwaysOpen?: boolean })
 
       {expanded && (
         <div className="mt-3">
-          <p className="mb-3 pl-1 text-muted-foreground text-xs">
+          <p className="text-muted-foreground mb-3 pl-1 text-xs">
             {t('settings.widgetsDescription')}
           </p>
 
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/50 px-2 py-2">
-            <span className="pl-1 font-medium text-sm">{t('settings.enableAllWidgets')}</span>
+          <div className="bg-muted/50 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md px-2 py-2">
+            <span className="pl-1 text-sm font-medium">{t('settings.enableAllWidgets')}</span>
             <div className="flex items-center gap-2">
               <Button
                 type="button"
@@ -117,7 +117,7 @@ export function WidgetSettings({ alwaysOpen = false }: { alwaysOpen?: boolean })
           </div>
 
           <div className="relative mb-3">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -132,7 +132,7 @@ export function WidgetSettings({ alwaysOpen = false }: { alwaysOpen?: boolean })
               return (
                 <div
                   key={widget.type}
-                  className="flex items-center justify-between gap-3 rounded-md px-2 py-1.5 hover:bg-muted/50"
+                  className="hover:bg-muted/50 flex items-center justify-between gap-3 rounded-md px-2 py-1.5"
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-2">
                     <Switch
@@ -146,13 +146,13 @@ export function WidgetSettings({ alwaysOpen = false }: { alwaysOpen?: boolean })
                     <div className="min-w-0">
                       <span
                         className={cn(
-                          'block truncate font-medium text-xs',
+                          'block truncate text-xs font-medium',
                           !enabled && 'text-muted-foreground'
                         )}
                       >
                         {widget.label}
                       </span>
-                      <span className="block truncate font-mono text-[10px] text-muted-foreground">
+                      <span className="text-muted-foreground block truncate font-mono text-[10px]">
                         {widget.type}
                         {widget.description ? ` · ${widget.description}` : ''}
                       </span>
@@ -162,7 +162,7 @@ export function WidgetSettings({ alwaysOpen = false }: { alwaysOpen?: boolean })
               )
             })}
             {filtered.length === 0 ? (
-              <p className="px-2 py-4 text-center text-muted-foreground text-xs">
+              <p className="text-muted-foreground px-2 py-4 text-center text-xs">
                 {t('settings.noWidgetsMatch')}
               </p>
             ) : null}
@@ -171,7 +171,7 @@ export function WidgetSettings({ alwaysOpen = false }: { alwaysOpen?: boolean })
       )}
 
       {!alwaysOpen && !expanded && (
-        <p className="mt-2 text-muted-foreground text-xs">
+        <p className="text-muted-foreground mt-2 text-xs">
           {t('settings.widgetsEnabledCount', {
             enabled: enabledCount,
             total: allTypes.length,

@@ -84,7 +84,7 @@ function TrustedFolderSidebarRow({
         aria-pressed={selected}
         aria-label={folder.alias}
         className={cn(
-          'group cursor-pointer rounded-md border border-transparent px-2 py-1.5 hover:bg-muted/60',
+          'group hover:bg-muted/60 cursor-pointer rounded-md border border-transparent px-2 py-1.5',
           selected && 'border-border/70 bg-muted'
         )}
         onClick={() => {
@@ -108,7 +108,7 @@ function TrustedFolderSidebarRow({
         }}
       >
         <div className="flex w-full min-w-0 items-start gap-2">
-          <Folder className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+          <Folder className="text-primary mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
           <div className="min-w-0 flex-1">
             <div className="flex h-4 min-w-0 items-center">
               {editing ? (
@@ -117,7 +117,7 @@ function TrustedFolderSidebarRow({
                   className={cn(
                     'h-4 min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 py-0',
                     'font-mono text-xs leading-4 shadow-none',
-                    'focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-0',
+                    'focus-visible:ring-ring focus-visible:ring-1 focus-visible:ring-offset-0',
                     error && 'text-destructive'
                   )}
                   value={draft}
@@ -156,18 +156,18 @@ function TrustedFolderSidebarRow({
               )}
             </div>
             <span
-              className="mt-0 block truncate text-[10px] text-muted-foreground"
+              className="text-muted-foreground mt-0 block truncate text-[10px]"
               title={folder.path}
             >
               {folder.path}
             </span>
             {error === 'invalid' ? (
-              <p className="mt-0.5 text-[10px] text-destructive">
+              <p className="text-destructive mt-0.5 text-[10px]">
                 {t('trustedFolders.aliasInvalid')}
               </p>
             ) : null}
             {error === 'duplicate' ? (
-              <p className="mt-0.5 text-[10px] text-destructive">
+              <p className="text-destructive mt-0.5 text-[10px]">
                 {t('trustedFolders.aliasDuplicate')}
               </p>
             ) : null}
@@ -177,7 +177,7 @@ function TrustedFolderSidebarRow({
             variant="ghost"
             size="icon"
             className={cn(
-              'h-6 w-6 shrink-0 text-muted-foreground',
+              'text-muted-foreground h-6 w-6 shrink-0',
               editing
                 ? 'invisible'
                 : 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100'
@@ -194,7 +194,7 @@ function TrustedFolderSidebarRow({
           </Button>
         </div>
         <div className="mt-1 flex items-center justify-between gap-2 pl-5">
-          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+          <div className="text-muted-foreground flex items-center gap-1.5 text-[10px]">
             <Switch
               checked={folder.recursive}
               onCheckedChange={(checked) => onToggleRecursive(folder.id, checked === true)}
@@ -207,7 +207,7 @@ function TrustedFolderSidebarRow({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-6 w-6 text-muted-foreground opacity-0 hover:text-destructive group-hover:opacity-100"
+            className="text-muted-foreground hover:text-destructive h-6 w-6 opacity-0 group-hover:opacity-100"
             onClick={(e) => {
               e.stopPropagation()
               onRemove(folder.id)

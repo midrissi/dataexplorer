@@ -117,11 +117,7 @@ export type HttpClientResponse = {
 }
 
 export type HttpClientNetworkErrorKind =
-  | 'cancelled'
-  | 'cors'
-  | 'mixed-content'
-  | 'network'
-  | 'unknown'
+  'cancelled' | 'cors' | 'mixed-content' | 'network' | 'unknown'
 
 export type HttpClientNetworkErrorHint = {
   id: 'cors' | 'mixed-content' | 'console' | 'desktop'

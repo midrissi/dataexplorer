@@ -16,7 +16,7 @@ import { ListRowChrome } from './ListRowChrome'
 
 function FieldLabel({ children }: { children: string }) {
   return (
-    <span className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+    <span className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
       {children}
     </span>
   )
@@ -222,7 +222,7 @@ function ValuesPreview({
         </Badge>
         <span
           className={cn(
-            'truncate font-mono text-muted-foreground',
+            'text-muted-foreground truncate font-mono',
             large ? 'text-xs' : 'text-[9px]'
           )}
         >
@@ -233,7 +233,7 @@ function ValuesPreview({
   }
   if (valuesState.status === 'empty') {
     return (
-      <span className={cn('truncate text-muted-foreground', large ? 'text-sm' : 'text-[10px]')}>
+      <span className={cn('text-muted-foreground truncate', large ? 'text-sm' : 'text-[10px]')}>
         {emptyLabel}
       </span>
     )
@@ -242,10 +242,10 @@ function ValuesPreview({
     return (
       <>
         <CircleAlert
-          className={cn('shrink-0 text-destructive', large ? 'size-4' : 'size-3.5')}
+          className={cn('text-destructive shrink-0', large ? 'size-4' : 'size-3.5')}
           aria-hidden
         />
-        <span className={cn('truncate text-destructive', large ? 'text-sm' : 'text-[10px]')}>
+        <span className={cn('text-destructive truncate', large ? 'text-sm' : 'text-[10px]')}>
           {valuesState.message}
         </span>
       </>
@@ -254,7 +254,7 @@ function ValuesPreview({
   return (
     <span
       className={cn(
-        'truncate font-mono text-muted-foreground/70',
+        'text-muted-foreground/70 truncate font-mono',
         large ? 'text-xs' : 'text-[9px]'
       )}
     >

@@ -47,34 +47,34 @@ export function TimingResultCell({
   const label = open ? t('flows.timingCollapse') : t('flows.timingExpand')
 
   return (
-    <div className="min-w-0 max-w-full select-text font-mono text-[11px] leading-4">
+    <div className="max-w-full min-w-0 font-mono text-[11px] leading-4 select-text">
       <button
         type="button"
-        className="flex w-full min-w-0 items-center gap-1 rounded-sm text-left hover:bg-muted/40"
+        className="hover:bg-muted/40 flex w-full min-w-0 items-center gap-1 rounded-sm text-left"
         aria-expanded={open}
         aria-label={label}
         onClick={() => setOpen((v) => !v)}
       >
         <ChevronRight
           className={cn(
-            'size-3.5 shrink-0 text-muted-foreground transition-transform',
+            'text-muted-foreground size-3.5 shrink-0 transition-transform',
             open && 'rotate-90'
           )}
           aria-hidden
         />
-        <Timer className="size-3.5 shrink-0 text-primary" aria-hidden />
-        <span className="min-w-0 truncate font-semibold text-foreground">{result.title}</span>
-        <span className="shrink-0 text-muted-foreground">·</span>
+        <Timer className="text-primary size-3.5 shrink-0" aria-hidden />
+        <span className="text-foreground min-w-0 truncate font-semibold">{result.title}</span>
+        <span className="text-muted-foreground shrink-0">·</span>
         <span className="shrink-0 font-semibold text-amber-800 tabular-nums dark:text-amber-300">
           {result.totalLabel}
         </span>
-        <span className="shrink-0 text-muted-foreground">
+        <span className="text-muted-foreground shrink-0">
           {' '}
           {t('flows.timingTotalSuffix')} · {t('flows.blockCount', { count: result.rows.length })}
         </span>
       </button>
       {open ? (
-        <table className="mt-1 w-max min-w-0 max-w-lg border-collapse text-[11px] leading-4">
+        <table className="mt-1 w-max max-w-lg min-w-0 border-collapse text-[11px] leading-4">
           <thead>
             <tr className="text-muted-foreground">
               <th className="w-4 px-0.5 py-0.5 font-normal" aria-hidden />
@@ -104,7 +104,7 @@ export function TimingResultCell({
                     {selectNode ? (
                       <button
                         type="button"
-                        className="flex min-w-0 max-w-full items-center text-left hover:underline"
+                        className="flex max-w-full min-w-0 items-center text-left hover:underline"
                         onClick={() => selectNode(row.nodeId)}
                         aria-label={t('flows.logSelectNode', { id: row.nodeId })}
                       >
@@ -116,7 +116,7 @@ export function TimingResultCell({
                   </td>
                   <td
                     className={cn(
-                      'whitespace-nowrap px-1 py-0.5 text-right align-middle tabular-nums',
+                      'px-1 py-0.5 text-right align-middle whitespace-nowrap tabular-nums',
                       durationTone(row.percent, row.status)
                     )}
                   >
@@ -124,7 +124,7 @@ export function TimingResultCell({
                   </td>
                   <td
                     className={cn(
-                      'whitespace-nowrap px-1 py-0.5 text-right align-middle tabular-nums',
+                      'px-1 py-0.5 text-right align-middle whitespace-nowrap tabular-nums',
                       hot
                         ? 'font-semibold text-amber-800 dark:text-amber-300'
                         : 'text-muted-foreground/70'

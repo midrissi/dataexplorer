@@ -25,11 +25,11 @@ export function OpaqueBinaryView({
       title={data.name}
       badges={
         <>
-          <span className="rounded-full border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground uppercase tracking-wide">
+          <span className="bg-background text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px] tracking-wide uppercase">
             {signature}
           </span>
           {size != null ? (
-            <span className="rounded-full border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+            <span className="bg-background text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px]">
               {formatBytes(size)}
             </span>
           ) : null}
@@ -37,7 +37,7 @@ export function OpaqueBinaryView({
       }
       className={className}
     >
-      {data.notes ? <p className="text-[11px] text-muted-foreground">{data.notes}</p> : null}
+      {data.notes ? <p className="text-muted-foreground text-[11px]">{data.notes}</p> : null}
       <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {size != null ? (
           <Field label={t('entity.binarySize')} value={`${size.toLocaleString()} B`} />
@@ -49,7 +49,7 @@ export function OpaqueBinaryView({
       {payload ? (
         <PayloadBinaryTabs label={t('entity.binaryDecodedData')} base64={payload} />
       ) : (
-        <p className="text-[11px] text-muted-foreground">{t('entity.binaryOpaqueEmpty')}</p>
+        <p className="text-muted-foreground text-[11px]">{t('entity.binaryOpaqueEmpty')}</p>
       )}
     </ClassShell>
   )

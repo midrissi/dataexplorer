@@ -20,14 +20,14 @@ ai/
 
 ## Editing
 
-| Own | Edit under |
-|-----|------------|
-| Agent persona / layout | `ext/cline/ai/` |
-| roles.json / HTTPHandlers.json | `ext/core/ai/` |
-| catalog.4DCatalog | `ext/structure/ai/` |
-| .4dm language | `ext/4d-lsp/ai/` (+ method pack for ORDA/forms) |
-| Forms / classes playbooks | `ext/method/ai/` |
-| settings + Sources JSON | `ext/project-settings/ai/` |
-| .4dnotes | `ext/daylane/ai/` |
+| Own                            | Edit under                                      |
+| ------------------------------ | ----------------------------------------------- |
+| Agent persona / layout         | `ext/cline/ai/`                                 |
+| roles.json / HTTPHandlers.json | `ext/core/ai/`                                  |
+| catalog.4DCatalog              | `ext/structure/ai/`                             |
+| .4dm language                  | `ext/4d-lsp/ai/` (+ method pack for ORDA/forms) |
+| Forms / classes playbooks      | `ext/method/ai/`                                |
+| settings + Sources JSON        | `ext/project-settings/ai/`                      |
+| .4dnotes                       | `ext/daylane/ai/`                               |
 
 Markdown-only edits: restart chat / reload extension. Sidecar TypeScript changes: `bun run build` in `ext/cline`.

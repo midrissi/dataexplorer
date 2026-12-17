@@ -39,7 +39,7 @@ export function LocaleFlag({ locale, className }: { locale: IdeLocale; className
     <span
       aria-hidden
       className={cn(
-        'inline-block h-2.5 w-3.5 shrink-0 rounded-[1px] bg-center bg-cover',
+        'inline-block h-2.5 w-3.5 shrink-0 rounded-[1px] bg-cover bg-center',
         'shadow-[inset_0_0_0_1px_rgba(0,0,0,0.18)]',
         className
       )}

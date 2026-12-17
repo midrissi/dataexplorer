@@ -16,8 +16,8 @@ export function CompactedContextBanner({
   const preview = summary.length > 280 ? `${summary.slice(0, 280)}…` : summary
 
   return (
-    <div className="rounded-md border border-border bg-muted/30 px-2.5 py-2">
-      <p className="mb-1 font-medium text-muted-foreground text-xs uppercase tracking-wide">
+    <div className="border-border bg-muted/30 rounded-md border px-2.5 py-2">
+      <p className="text-muted-foreground mb-1 text-xs font-medium tracking-wide uppercase">
         {t('assistant.chat.compactedContext')} · {new Date(timestamp).toLocaleString()}
       </p>
       <div className="text-sm">
@@ -26,7 +26,7 @@ export function CompactedContextBanner({
       {canExpand ? (
         <button
           type="button"
-          className="mt-1 text-primary text-xs hover:underline"
+          className="text-primary mt-1 text-xs hover:underline"
           onClick={() => setExpanded((open) => !open)}
         >
           {expanded ? t('assistant.chat.showLess') : t('assistant.chat.showMore')}

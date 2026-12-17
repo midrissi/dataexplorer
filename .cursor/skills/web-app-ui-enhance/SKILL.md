@@ -1,4 +1,5 @@
 ---
+
 name: web-app-ui-enhance
 description: Enhance and polish UI creatively while staying inside the @4d/ui design system. Use when improving visuals, layouts, empty states, spacing, motion, or making screens feel more refined.
 ---

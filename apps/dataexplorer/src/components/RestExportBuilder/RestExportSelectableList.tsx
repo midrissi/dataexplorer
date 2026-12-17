@@ -42,20 +42,20 @@ export function RestExportSelectableList({
     <div className="min-w-0 flex-1">
       <div
         className={cn(
-          'overflow-hidden border-border/70 bg-muted/10 shadow-xs',
+          'border-border/70 bg-muted/10 overflow-hidden shadow-xs',
           mobile ? 'border-0' : 'rounded-md border'
         )}
       >
         <div
           className={cn(
-            'flex items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1',
+            'border-border/60 bg-muted/25 flex items-center gap-2 border-b px-2 py-1',
             mobile && 'px-3 py-1.5'
           )}
         >
-          <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-          <p className={cn('min-w-0 truncate font-medium text-xs', mobile && 'text-sm')}>{title}</p>
+          <Icon className="text-muted-foreground h-3.5 w-3.5 shrink-0" aria-hidden />
+          <p className={cn('min-w-0 truncate text-xs font-medium', mobile && 'text-sm')}>{title}</p>
           {!isEmpty ? (
-            <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+            <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
               {selected.length}
               <span className="text-muted-foreground/60">/{names.length}</span>
             </span>
@@ -65,7 +65,7 @@ export function RestExportSelectableList({
             variant="ghost"
             size="sm"
             className={cn(
-              'ml-auto h-6 shrink-0 px-2 text-[11px] text-muted-foreground',
+              'text-muted-foreground ml-auto h-6 shrink-0 px-2 text-[11px]',
               mobile && 'h-9 text-xs'
             )}
             disabled={isEmpty}
@@ -90,7 +90,7 @@ export function RestExportSelectableList({
         ) : (
           <ul
             className={cn(
-              'overflow-y-auto overscroll-contain bg-background/40',
+              'bg-background/40 overflow-y-auto overscroll-contain',
               mobile ? 'max-h-[min(18rem,50vh)]' : 'max-h-56'
             )}
           >
@@ -103,7 +103,7 @@ export function RestExportSelectableList({
                   <label
                     htmlFor={id}
                     className={cn(
-                      'flex cursor-pointer items-center gap-2 border-border/50 border-b px-2 py-1 last:border-b-0 hover:bg-muted/35',
+                      'border-border/50 hover:bg-muted/35 flex cursor-pointer items-center gap-2 border-b px-2 py-1 last:border-b-0',
                       mobile && 'min-h-11 py-1.5'
                     )}
                   >
@@ -114,14 +114,14 @@ export function RestExportSelectableList({
                     />
                     <span
                       className={cn(
-                        'min-w-0 flex-1 overflow-x-auto font-mono text-[11px] text-foreground/90',
+                        'text-foreground/90 min-w-0 flex-1 overflow-x-auto font-mono text-[11px]',
                         mobile && 'text-xs'
                       )}
                     >
                       {name}
                     </span>
                     {count != null ? (
-                      <span className="shrink-0 text-[10px] text-muted-foreground tabular-nums">
+                      <span className="text-muted-foreground shrink-0 text-[10px] tabular-nums">
                         {count}
                         <span className="sr-only">
                           {t('restExportBuilder.functionCountAria', { count })}
@@ -135,7 +135,7 @@ export function RestExportSelectableList({
           </ul>
         )}
       </div>
-      {hint ? <p className="mt-1 px-0.5 text-[11px] text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="text-muted-foreground mt-1 px-0.5 text-[11px]">{hint}</p> : null}
     </div>
   )
 }

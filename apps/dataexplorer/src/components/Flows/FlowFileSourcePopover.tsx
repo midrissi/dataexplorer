@@ -74,18 +74,18 @@ export function FlowFileSourcePopover({
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-72 space-y-2 p-2" onClick={stopMouse}>
-        <p className="flex items-center gap-1.5 font-medium text-[11px] text-foreground leading-4">
+        <p className="text-foreground flex items-center gap-1.5 text-[11px] leading-4 font-medium">
           <FlowFileSyncDot kind={kind} size="sm" />
           {statusLabel}
         </p>
-        <p className="break-all font-mono text-[10px] text-muted-foreground leading-4">{display}</p>
+        <p className="text-muted-foreground font-mono text-[10px] leading-4 break-all">{display}</p>
         {absolute ? (
-          <p className="break-all font-mono text-[10px] text-muted-foreground/80 leading-4">
+          <p className="text-muted-foreground/80 font-mono text-[10px] leading-4 break-all">
             {absolute}
           </p>
         ) : null}
         {revealError ? (
-          <p className="text-[11px] text-destructive leading-snug" role="alert">
+          <p className="text-destructive text-[11px] leading-snug" role="alert">
             {revealError}
           </p>
         ) : null}

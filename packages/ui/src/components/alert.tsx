@@ -3,7 +3,7 @@ import * as React from 'react'
 import { cn } from '../lib/utils'
 
 const alertVariants = cva(
-  'relative w-full rounded-md border px-3 py-2 text-sm [&>svg+div]:-translate-y-px [&>svg]:absolute [&>svg]:top-2.5 [&>svg]:left-3 [&>svg]:size-3.5 [&>svg~*]:pl-6',
+  'relative w-full rounded-md border px-3 py-2 text-sm [&>svg]:absolute [&>svg]:top-2.5 [&>svg]:left-3 [&>svg]:size-3.5 [&>svg+div]:-translate-y-px [&>svg~*]:pl-6',
   {
     variants: {
       variant: {
@@ -32,7 +32,7 @@ const AlertTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<H
   ({ className, ...props }, ref) => (
     <h5
       ref={ref}
-      className={cn('mb-0.5 font-medium text-sm leading-none tracking-tight', className)}
+      className={cn('mb-0.5 text-sm leading-none font-medium tracking-tight', className)}
       {...props}
     />
   )

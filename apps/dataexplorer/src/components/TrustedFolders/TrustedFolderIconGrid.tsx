@@ -128,7 +128,7 @@ export function TrustedFolderIconGrid({
   }
 
   const selectedIndex = entries.findIndex((entry) => entry.path === selectedPath)
-  const tabStopIndex = selectedIndex >= 0 ? selectedIndex : 0
+  const tabStopIndex = Math.max(selectedIndex, 0)
 
   return (
     <div

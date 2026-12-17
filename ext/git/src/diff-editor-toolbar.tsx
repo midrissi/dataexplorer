@@ -25,10 +25,10 @@ export function DiffEditorToolbar({
   onToggleCollapse: () => void
 }) {
   return (
-    <div className="flex shrink-0 items-center gap-1 border-border border-b bg-muted/20 px-2 py-1">
+    <div className="border-border bg-muted/20 flex shrink-0 items-center gap-1 border-b px-2 py-1">
       <div className="min-w-0 flex-1 px-1">
-        <p className="truncate font-medium text-[11px] text-foreground">{title}</p>
-        <p className="truncate text-[10px] text-muted-foreground tabular-nums">{subtitle}</p>
+        <p className="text-foreground truncate text-[11px] font-medium">{title}</p>
+        <p className="text-muted-foreground truncate text-[10px] tabular-nums">{subtitle}</p>
       </div>
 
       <div className="flex shrink-0 items-center gap-0.5">

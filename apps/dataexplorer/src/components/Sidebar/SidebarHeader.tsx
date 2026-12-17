@@ -106,7 +106,7 @@ export function SidebarHeader({
   return (
     <div
       className={cn(
-        'flex h-auto min-h-0 flex-col border-border/60 border-b',
+        'border-border/60 flex h-auto min-h-0 flex-col border-b',
         mobile ? 'gap-2 p-3 pt-2' : 'gap-2 p-2 pb-2'
       )}
     >
@@ -156,7 +156,7 @@ export function SidebarHeader({
             <TooltipContent>
               {t('sidebar.openHomeTab')}
               {openHomeShortcut?.enabled && !mobile && (
-                <kbd className="ml-2 rounded bg-muted px-1.5 font-mono text-xs">
+                <kbd className="bg-muted ml-2 rounded px-1.5 font-mono text-xs">
                   {formatShortcut(openHomeShortcut)}
                 </kbd>
               )}
@@ -233,7 +233,7 @@ export function SidebarHeader({
         </div>
         <div
           className={cn(
-            'flex items-center rounded-md border border-border bg-muted/30',
+            'border-border bg-muted/30 flex items-center rounded-md border',
             mobile ? 'h-11 p-1' : 'h-6 p-px'
           )}
         >
@@ -243,9 +243,9 @@ export function SidebarHeader({
                 variant="ghost"
                 size="icon"
                 className={cn(
-                  'rounded-r-none rounded-l-sm transition-colors',
+                  'rounded-l-sm rounded-r-none transition-colors',
                   mobile ? 'h-9 w-9' : 'h-5 w-5',
-                  sidebarViewMode === 'cards' && 'bg-background shadow-xs dark:bg-muted'
+                  sidebarViewMode === 'cards' && 'bg-background dark:bg-muted shadow-xs'
                 )}
                 onClick={() => setSidebarViewMode('cards')}
                 aria-pressed={sidebarViewMode === 'cards'}
@@ -264,7 +264,7 @@ export function SidebarHeader({
                 className={cn(
                   'rounded-none transition-colors',
                   mobile ? 'h-9 w-9' : 'h-5 w-5',
-                  sidebarViewMode === 'tables' && 'bg-background shadow-xs dark:bg-muted'
+                  sidebarViewMode === 'tables' && 'bg-background dark:bg-muted shadow-xs'
                 )}
                 onClick={() => setSidebarViewMode('tables')}
                 aria-pressed={sidebarViewMode === 'tables'}
@@ -281,9 +281,9 @@ export function SidebarHeader({
                 variant="ghost"
                 size="icon"
                 className={cn(
-                  'rounded-r-sm rounded-l-none transition-colors',
+                  'rounded-l-none rounded-r-sm transition-colors',
                   mobile ? 'h-9 w-9' : 'h-5 w-5',
-                  sidebarViewMode === 'icons' && 'bg-background shadow-xs dark:bg-muted'
+                  sidebarViewMode === 'icons' && 'bg-background dark:bg-muted shadow-xs'
                 )}
                 onClick={() => setSidebarViewMode('icons')}
                 aria-pressed={sidebarViewMode === 'icons'}
@@ -301,7 +301,7 @@ export function SidebarHeader({
         <div className="relative min-w-0 flex-1">
           <Search
             className={cn(
-              'absolute top-1/2 left-2.5 -translate-y-1/2 text-muted-foreground',
+              'text-muted-foreground absolute top-1/2 left-2.5 -translate-y-1/2',
               mobile ? 'h-4 w-4' : 'h-3.5 w-3.5'
             )}
           />
@@ -336,7 +336,7 @@ export function SidebarHeader({
               size="icon"
               onClick={() => setSearchQuery('')}
               className={cn(
-                'absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground hover:text-foreground',
+                'text-muted-foreground hover:text-foreground absolute top-1/2 right-1 -translate-y-1/2',
                 mobile ? 'h-9 w-9' : 'h-5 w-5'
               )}
               aria-label={t('sidebar.clearSearch')}
@@ -385,7 +385,7 @@ export function SidebarHeader({
                 <DropdownMenuItem
                   onClick={() => setSortOption('none')}
                   className={cn(
-                    'flex items-center gap-2 text-muted-foreground',
+                    'text-muted-foreground flex items-center gap-2',
                     mobile && mobileMenuItemClass()
                   )}
                 >

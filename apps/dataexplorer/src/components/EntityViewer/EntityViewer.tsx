@@ -418,7 +418,7 @@ export function EntityViewer(props: EntityViewerProps) {
       description: (
         <div className="space-y-4">
           <p>{t('entity.deleteConfirmDescription')}</p>
-          <div className="rounded-lg bg-muted p-3">
+          <div className="bg-muted rounded-lg p-3">
             <p className="text-muted-foreground text-sm">
               <strong>{t('entity.keyLabel')}</strong> {selectedEntityId}
             </p>
@@ -427,7 +427,7 @@ export function EntityViewer(props: EntityViewerProps) {
       ),
       confirmText: t('entity.delete'),
       variant: 'destructive',
-      icon: <Trash2 className="h-5 w-5 text-destructive" />,
+      icon: <Trash2 className="text-destructive h-5 w-5" />,
     })
 
     if (!confirmed) return
@@ -842,7 +842,7 @@ export function EntityViewer(props: EntityViewerProps) {
     >
       <div className="flex h-full min-h-0 flex-col">
         {/* Header */}
-        <div className="flex shrink-0 flex-wrap items-start justify-between gap-x-2 gap-y-1.5 border-b bg-background px-2 py-1.5">
+        <div className="bg-background flex shrink-0 flex-wrap items-start justify-between gap-x-2 gap-y-1.5 border-b px-2 py-1.5">
           <div className="min-w-0 flex-1 basis-28">
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
               {selectedDataclass ? (
@@ -874,13 +874,13 @@ export function EntityViewer(props: EntityViewerProps) {
                   value={String(selectedEntityId)}
                   tooltipLabel={t('common.clickToCopy')}
                   tooltipCopiedLabel={t('common.copied')}
-                  className="truncate rounded-sm bg-muted px-1.5 py-0.5 font-mono text-[11px] leading-none"
+                  className="bg-muted truncate rounded-sm px-1.5 py-0.5 font-mono text-[11px] leading-none"
                 >
                   {selectedEntityId}
                 </ClickToCopy>
               ) : (
                 <code
-                  className="truncate rounded-sm border border-muted-foreground/35 border-dashed bg-transparent px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground italic leading-none"
+                  className="border-muted-foreground/35 text-muted-foreground truncate rounded-sm border border-dashed bg-transparent px-1.5 py-0.5 font-mono text-[11px] leading-none italic"
                   title={t('entity.noKeyHint')}
                 >
                   {t('entity.noKey')}
@@ -890,7 +890,7 @@ export function EntityViewer(props: EntityViewerProps) {
                 value={JSON.stringify(selectedEntity, null, 2)}
                 tooltipLabel={t('entity.copyJson')}
                 tooltipCopiedLabel={t('common.copied')}
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm hover:bg-accent hover:text-accent-foreground"
+                className="hover:bg-accent hover:text-accent-foreground inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm"
               >
                 <Copy className="h-3 w-3" />
               </ClickToCopy>
@@ -902,12 +902,12 @@ export function EntityViewer(props: EntityViewerProps) {
                         type="button"
                         variant="ghost"
                         size="xs"
-                        className="h-6 gap-1 @[32rem]/entity-viewer:px-2 px-1.5"
+                        className="h-6 gap-1 px-1.5 @[32rem]/entity-viewer:px-2"
                         onClick={() => highlightInGraph(selectedDataclass)}
                         disabled={isLoadingDetails}
                       >
                         <Network className="h-3.5 w-3.5" />
-                        <span className="@[32rem]/entity-viewer:inline hidden">
+                        <span className="hidden @[32rem]/entity-viewer:inline">
                           {t('entity.showInStructure')}
                         </span>
                       </Button>
@@ -915,7 +915,7 @@ export function EntityViewer(props: EntityViewerProps) {
                     <TooltipContent>
                       {t('entity.highlightDataclassInGraph')}
                       {openStructureShortcut?.enabled && (
-                        <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                        <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                           {formatShortcut(openStructureShortcut)}
                         </kbd>
                       )}
@@ -931,7 +931,7 @@ export function EntityViewer(props: EntityViewerProps) {
                         type="button"
                         variant="ghost"
                         size="xs"
-                        className="h-6 gap-1 @[32rem]/entity-viewer:px-2 px-1.5"
+                        className="h-6 gap-1 px-1.5 @[32rem]/entity-viewer:px-2"
                         onClick={() =>
                           openEntityOrbitTab({
                             dataclassName: selectedDataclass,
@@ -941,7 +941,7 @@ export function EntityViewer(props: EntityViewerProps) {
                         disabled={isLoadingDetails}
                       >
                         <GitBranch className="h-3.5 w-3.5" />
-                        <span className="@[32rem]/entity-viewer:inline hidden">
+                        <span className="hidden @[32rem]/entity-viewer:inline">
                           {t('entity.showInOrbit')}
                         </span>
                       </Button>
@@ -949,7 +949,7 @@ export function EntityViewer(props: EntityViewerProps) {
                     <TooltipContent>
                       {t('entity.showRecordInOrbit')}
                       {openEntityOrbitShortcut?.enabled && (
-                        <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                        <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                           {formatShortcut(openEntityOrbitShortcut)}
                         </kbd>
                       )}
@@ -967,7 +967,7 @@ export function EntityViewer(props: EntityViewerProps) {
           <div className="flex max-w-full flex-wrap items-center justify-end gap-1">
             {isLoadingDetails && (
               <Loader2
-                className="mr-1 h-4 w-4 shrink-0 animate-spin text-muted-foreground"
+                className="text-muted-foreground mr-1 h-4 w-4 shrink-0 animate-spin"
                 aria-label={t('entity.loading')}
               />
             )}
@@ -982,7 +982,7 @@ export function EntityViewer(props: EntityViewerProps) {
                         <Button
                           variant="ghost"
                           size="xs"
-                          className="h-6 gap-1 @[32rem]/entity-viewer:px-2 px-1.5"
+                          className="h-6 gap-1 px-1.5 @[32rem]/entity-viewer:px-2"
                           onClick={() => {
                             setEditedEntity(JSON.stringify(selectedEntity, null, 2))
                             setFormData(selectedEntity ?? {})
@@ -993,7 +993,7 @@ export function EntityViewer(props: EntityViewerProps) {
                           disabled={isSaving}
                         >
                           <X className="h-3.5 w-3.5" />
-                          <span className="@[28rem]/entity-viewer:inline hidden">
+                          <span className="hidden @[28rem]/entity-viewer:inline">
                             {t('entity.cancel')}
                           </span>
                         </Button>
@@ -1001,7 +1001,7 @@ export function EntityViewer(props: EntityViewerProps) {
                       <TooltipContent>
                         {t('entity.cancelEdit')}
                         {cancelEditShortcut?.enabled && (
-                          <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                          <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                             {formatShortcut(cancelEditShortcut)}
                           </kbd>
                         )}
@@ -1014,7 +1014,7 @@ export function EntityViewer(props: EntityViewerProps) {
                         <Button
                           variant="default"
                           size="xs"
-                          className="h-6 gap-1 @[32rem]/entity-viewer:px-2 px-1.5"
+                          className="h-6 gap-1 px-1.5 @[32rem]/entity-viewer:px-2"
                           onClick={() => {
                             if (activeTab === 'form') {
                               formRef.current?.submit()
@@ -1029,7 +1029,7 @@ export function EntityViewer(props: EntityViewerProps) {
                           ) : (
                             <Save className="h-3.5 w-3.5" />
                           )}
-                          <span className="@[28rem]/entity-viewer:inline hidden">
+                          <span className="hidden @[28rem]/entity-viewer:inline">
                             {t('entity.save')}
                           </span>
                         </Button>
@@ -1037,7 +1037,7 @@ export function EntityViewer(props: EntityViewerProps) {
                       <TooltipContent>
                         {t('entity.saveEntity')}
                         {saveEntityShortcut?.enabled && (
-                          <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                          <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                             {formatShortcut(saveEntityShortcut)}
                           </kbd>
                         )}
@@ -1050,11 +1050,11 @@ export function EntityViewer(props: EntityViewerProps) {
               <>
                 {saveSuccessAt !== null && (
                   <output
-                    className="flex h-6 items-center gap-1 rounded-sm border border-primary/30 bg-primary/10 px-2 font-medium text-primary text-xs"
+                    className="border-primary/30 bg-primary/10 text-primary flex h-6 items-center gap-1 rounded-sm border px-2 text-xs font-medium"
                     aria-live="polite"
                   >
                     <Check className="h-4 w-4 shrink-0" />
-                    <span className="@[24rem]/entity-viewer:inline hidden">
+                    <span className="hidden @[24rem]/entity-viewer:inline">
                       {t('entity.saved')}
                     </span>
                   </output>
@@ -1067,7 +1067,7 @@ export function EntityViewer(props: EntityViewerProps) {
                         variant="ghost"
                         size="xs"
                         className={cn(
-                          'gap-1 @[32rem]/entity-viewer:px-2 px-1.5',
+                          'gap-1 px-1.5 @[32rem]/entity-viewer:px-2',
                           mobile ? 'h-9' : 'h-6'
                         )}
                         onClick={() => void handleReloadEntity()}
@@ -1081,7 +1081,7 @@ export function EntityViewer(props: EntityViewerProps) {
                         <RefreshCw
                           className={cn('h-3.5 w-3.5', isReloadingEntity && 'animate-spin')}
                         />
-                        <span className="@[36rem]/entity-viewer:inline hidden">
+                        <span className="hidden @[36rem]/entity-viewer:inline">
                           {t('entity.reloadEntity')}
                         </span>
                       </Button>
@@ -1099,14 +1099,14 @@ export function EntityViewer(props: EntityViewerProps) {
                               variant="ghost"
                               size="xs"
                               className={cn(
-                                'gap-1 rounded-r-none border-0 @[36rem]/entity-viewer:px-2 px-1.5',
+                                'gap-1 rounded-r-none border-0 px-1.5 @[36rem]/entity-viewer:px-2',
                                 mobile ? 'h-9' : 'h-6'
                               )}
                               onClick={() => handleEnterEditMode()}
                               disabled={readonlyMode || isLoadingDetails}
                             >
                               <Edit2 className="h-3.5 w-3.5" />
-                              <span className="@[36rem]/entity-viewer:inline hidden">
+                              <span className="hidden @[36rem]/entity-viewer:inline">
                                 {defaultEditMode === 'json' && !mobile
                                   ? t('entity.editAsJson')
                                   : t('entity.editAsForm')}
@@ -1119,7 +1119,7 @@ export function EntityViewer(props: EntityViewerProps) {
                             <TooltipContent>
                               {t('entity.editEntity')}
                               {editEntityShortcut?.enabled ? (
-                                <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                                <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                                   {formatShortcut(editEntityShortcut)}
                                 </kbd>
                               ) : null}
@@ -1160,14 +1160,14 @@ export function EntityViewer(props: EntityViewerProps) {
                             variant="ghost"
                             size="xs"
                             className={cn(
-                              'h-6 gap-1 @[32rem]/entity-viewer:px-2 px-1.5',
+                              'h-6 gap-1 px-1.5 @[32rem]/entity-viewer:px-2',
                               readonlyMode ? 'cursor-not-allowed opacity-50' : 'text-destructive'
                             )}
                             onClick={() => !readonlyMode && handleDelete()}
                             disabled={readonlyMode || isLoadingDetails}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
-                            <span className="@[32rem]/entity-viewer:inline hidden">
+                            <span className="hidden @[32rem]/entity-viewer:inline">
                               {t('entity.delete')}
                             </span>
                           </Button>
@@ -1177,7 +1177,7 @@ export function EntityViewer(props: EntityViewerProps) {
                             ? t('entity.disabledInReadonlyMode')
                             : t('entity.deleteEntityTitle')}
                           {!readonlyMode && deleteEntityShortcut?.enabled ? (
-                            <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                            <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                               {formatShortcut(deleteEntityShortcut)}
                             </kbd>
                           ) : null}
@@ -1218,7 +1218,7 @@ export function EntityViewer(props: EntityViewerProps) {
         >
           <div
             className={cn(
-              'flex items-center overflow-x-auto border-b bg-muted/30 px-2',
+              'bg-muted/30 flex items-center overflow-x-auto border-b px-2',
               mobile ? 'h-11' : 'h-8'
             )}
           >
@@ -1227,12 +1227,12 @@ export function EntityViewer(props: EntityViewerProps) {
                 value="form"
                 disabled={(isEditing && activeTab !== 'form') || isLoadingDetails}
                 className={cn(
-                  'relative gap-1 @[28rem]/entity-viewer:px-2 px-1.5 text-xs after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-transparent data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm data-[state=active]:after:bg-primary',
+                  'data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:after:bg-primary relative gap-1 px-1.5 text-xs after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-transparent data-[state=active]:shadow-sm @[28rem]/entity-viewer:px-2',
                   mobile ? 'h-9' : 'h-6'
                 )}
               >
                 <FileText className="h-3.5 w-3.5" />
-                <span className="@[22rem]/entity-viewer:inline hidden">
+                <span className="hidden @[22rem]/entity-viewer:inline">
                   {t('entity.formTab')}{' '}
                   {isEditing && activeTab === 'form' && t('entity.formEditing')}
                 </span>
@@ -1241,10 +1241,10 @@ export function EntityViewer(props: EntityViewerProps) {
                 <TabsTrigger
                   value="tree"
                   disabled={isEditing || isLoadingDetails}
-                  className="relative h-6 gap-1 @[28rem]/entity-viewer:px-2 px-1.5 text-xs after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-transparent data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm data-[state=active]:after:bg-primary"
+                  className="data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:after:bg-primary relative h-6 gap-1 px-1.5 text-xs after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-transparent data-[state=active]:shadow-sm @[28rem]/entity-viewer:px-2"
                 >
                   <TreePine className="h-3.5 w-3.5" />
-                  <span className="@[22rem]/entity-viewer:inline hidden">
+                  <span className="hidden @[22rem]/entity-viewer:inline">
                     {t('entity.treeView')}
                   </span>
                 </TabsTrigger>
@@ -1253,12 +1253,12 @@ export function EntityViewer(props: EntityViewerProps) {
                 value="json"
                 disabled={isLoadingDetails}
                 className={cn(
-                  'relative gap-1 @[28rem]/entity-viewer:px-2 px-1.5 text-xs after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-transparent data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm data-[state=active]:after:bg-primary',
+                  'data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:after:bg-primary relative gap-1 px-1.5 text-xs after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-transparent data-[state=active]:shadow-sm @[28rem]/entity-viewer:px-2',
                   mobile ? 'h-9' : 'h-6'
                 )}
               >
                 <Braces className="h-3.5 w-3.5" />
-                <span className="@[22rem]/entity-viewer:inline hidden">
+                <span className="hidden @[22rem]/entity-viewer:inline">
                   {t('entity.jsonTab')}{' '}
                   {isEditing && activeTab === 'json' && t('entity.formEditing')}
                 </span>
@@ -1322,7 +1322,7 @@ export function EntityViewer(props: EntityViewerProps) {
 
         {/* Sticky mobile edit action bar — replaces the header Cancel/Save above */}
         {mobile && isEditing ? (
-          <div className="flex shrink-0 items-center gap-2 border-t bg-background p-3 pb-[max(0.75rem,var(--app-safe-bottom))]">
+          <div className="bg-background flex shrink-0 items-center gap-2 border-t p-3 pb-[max(0.75rem,var(--app-safe-bottom))]">
             <Button
               type="button"
               variant="outline"
@@ -1364,8 +1364,8 @@ export function EntityViewer(props: EntityViewerProps) {
 
         {/* Navigation Bar — hidden while the mobile sticky edit bar is showing */}
         {!isStandalone && entities.length > 0 && !(mobile && isEditing) ? (
-          <div className="flex h-9 shrink-0 items-center justify-between border-t bg-muted/30 px-2">
-            <div className="min-w-0 truncate text-muted-foreground text-xs">
+          <div className="bg-muted/30 flex h-9 shrink-0 items-center justify-between border-t px-2">
+            <div className="text-muted-foreground min-w-0 truncate text-xs">
               {currentEntityIndex >= 0 && (
                 <>
                   {t('entity.entityOfTotal', {
@@ -1375,7 +1375,7 @@ export function EntityViewer(props: EntityViewerProps) {
                   {pagination && (
                     <>
                       {' '}
-                      <span className="mx-1 text-muted-foreground/50">•</span>{' '}
+                      <span className="text-muted-foreground/50 mx-1">•</span>{' '}
                       {t('entity.pageOf', {
                         page: pagination.page,
                         total: pagination.totalPages,
@@ -1406,7 +1406,7 @@ export function EntityViewer(props: EntityViewerProps) {
                   <TooltipContent>
                     First entity
                     {pageFirstShortcut?.enabled && (
-                      <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                      <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                         {formatShortcut(pageFirstShortcut)}
                       </kbd>
                     )}
@@ -1433,7 +1433,7 @@ export function EntityViewer(props: EntityViewerProps) {
                   <TooltipContent>
                     Previous entity
                     {navPrevShortcut?.enabled && (
-                      <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                      <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                         {formatShortcut(navPrevShortcut)}
                       </kbd>
                     )}
@@ -1460,7 +1460,7 @@ export function EntityViewer(props: EntityViewerProps) {
                   <TooltipContent>
                     Next entity
                     {navNextShortcut?.enabled && (
-                      <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                      <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                         {formatShortcut(navNextShortcut)}
                       </kbd>
                     )}
@@ -1488,7 +1488,7 @@ export function EntityViewer(props: EntityViewerProps) {
                   <TooltipContent>
                     Last entity
                     {pageLastShortcut?.enabled && (
-                      <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                      <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                         {formatShortcut(pageLastShortcut)}
                       </kbd>
                     )}

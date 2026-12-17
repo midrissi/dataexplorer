@@ -26,7 +26,7 @@ export function TerminalPanelView() {
         onDoubleClick={resetTerminalSessionListWidth}
         ariaLabel={t('terminal.resizeSessionList')}
       />
-      <div className="flex min-h-0 shrink-0 flex-col bg-muted" style={{ width: sessionListWidth }}>
+      <div className="bg-muted flex min-h-0 shrink-0 flex-col" style={{ width: sessionListWidth }}>
         <TerminalToolbar />
         <TerminalSessionList />
       </div>
@@ -35,22 +35,22 @@ export function TerminalPanelView() {
 
   return (
     <section
-      className="flex h-full min-h-0 flex-col bg-background"
+      className="bg-background flex h-full min-h-0 flex-col"
       aria-label={t('terminal.title')}
     >
       {!isDesktop ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center">
-          <TerminalIcon className="size-8 text-muted-foreground" aria-hidden />
+          <TerminalIcon className="text-muted-foreground size-8" aria-hidden />
           <p className="text-muted-foreground text-sm">{t('terminal.desktopOnly')}</p>
         </div>
       ) : !hasSessions || !layout ? (
         <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
           <div className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-            <TerminalIcon className="size-8 text-muted-foreground" aria-hidden />
+            <TerminalIcon className="text-muted-foreground size-8" aria-hidden />
             <p className="text-muted-foreground text-sm">{t('terminal.empty')}</p>
             <button
               type="button"
-              className="rounded-md border bg-background px-3 py-1.5 text-xs hover:bg-muted"
+              className="bg-background hover:bg-muted rounded-md border px-3 py-1.5 text-xs"
               onClick={() => void useTerminalStore.getState().spawnSession({})}
             >
               {t('terminal.new')}

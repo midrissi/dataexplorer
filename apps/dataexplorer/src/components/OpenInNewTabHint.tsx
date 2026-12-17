@@ -16,7 +16,7 @@ export function OpenInNewTabHint({
   if (isMobileShell()) return null
 
   return (
-    <p className={cn('text-[10px] text-muted-foreground/85 leading-snug', className)}>
+    <p className={cn('text-muted-foreground/85 text-[10px] leading-snug', className)}>
       {t(labelKey, { mod: platformModLabel() })}
     </p>
   )

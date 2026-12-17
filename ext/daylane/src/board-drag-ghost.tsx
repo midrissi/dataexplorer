@@ -69,9 +69,9 @@ export function BoardDragGhost({ notes, lists }: { notes: NoteItem[]; lists: Boa
               colors.tape
             )}
           />
-          <p className="truncate font-semibold text-xs leading-4">{note.title.trim() || 'Task'}</p>
+          <p className="truncate text-xs leading-4 font-semibold">{note.title.trim() || 'Task'}</p>
           {note.body.trim() ? (
-            <p className="mt-1 line-clamp-2 text-[10px] text-current/60 leading-snug">
+            <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-current/60">
               {note.body}
             </p>
           ) : null}
@@ -91,15 +91,15 @@ export function BoardDragGhost({ notes, lists }: { notes: NoteItem[]; lists: Boa
     >
       <div
         className={cn(
-          'flex min-w-[9rem] items-center gap-2 rounded-xl border border-border/80 bg-card px-3 py-2 shadow-xl',
+          'border-border/80 bg-card flex min-w-[9rem] items-center gap-2 rounded-xl border px-3 py-2 shadow-xl',
           'border-t-[3px]',
           accent.accent
         )}
       >
         <span className={cn('size-2 shrink-0 rounded-full', ACCENT_DOT[list.accent])} />
         <div className="min-w-0">
-          <p className={cn('truncate font-semibold text-xs', accent.header)}>{list.label}</p>
-          <p className="truncate text-[10px] text-muted-foreground">{list.hint || 'List'}</p>
+          <p className={cn('truncate text-xs font-semibold', accent.header)}>{list.label}</p>
+          <p className="text-muted-foreground truncate text-[10px]">{list.hint || 'List'}</p>
         </div>
       </div>
     </div>

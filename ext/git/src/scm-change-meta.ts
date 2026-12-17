@@ -1,13 +1,7 @@
 import type { GitChange } from './git-types'
 
 export type ScmStatusKind =
-  | 'modified'
-  | 'added'
-  | 'deleted'
-  | 'renamed'
-  | 'untracked'
-  | 'conflict'
-  | 'unknown'
+  'modified' | 'added' | 'deleted' | 'renamed' | 'untracked' | 'conflict' | 'unknown'
 
 export function scmStatusKind(change: GitChange): ScmStatusKind {
   if (change.conflict || change.status === 'unmerged') return 'conflict'

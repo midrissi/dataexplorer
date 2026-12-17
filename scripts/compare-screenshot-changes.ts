@@ -40,13 +40,7 @@ type GitEntry = {
 }
 
 type CompareKind =
-  | 'identical'
-  | 'same'
-  | 'different'
-  | 'added'
-  | 'deleted'
-  | 'missing-head'
-  | 'error'
+  'identical' | 'same' | 'different' | 'added' | 'deleted' | 'missing-head' | 'error'
 
 type CompareResult = {
   path: string

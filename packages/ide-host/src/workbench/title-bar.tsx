@@ -73,7 +73,7 @@ function TitleBarIconButton({
             type="button"
             disabled={disabled}
             className={cn(
-              'inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors',
+              'text-muted-foreground inline-flex size-6 shrink-0 items-center justify-center rounded-md transition-colors',
               'hover:bg-muted hover:text-foreground',
               'disabled:pointer-events-none disabled:opacity-35',
               active && 'bg-muted text-foreground'
@@ -129,7 +129,7 @@ export function TitleBar({
       data-tauri-drag-region
       style={{ height: TITLE_BAR_HEIGHT_PX }}
       className={cn(
-        'relative flex shrink-0 items-center border-border border-b bg-background',
+        'border-border bg-background relative flex shrink-0 items-center border-b',
         hasMacTrafficLights() ? 'pr-1 pl-[88px]' : 'px-1.5'
       )}
     >
@@ -190,7 +190,7 @@ export function TitleBar({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-6 shrink-0 items-center justify-center rounded-md transition-colors"
               aria-label={t('workbench.more')}
             >
               <MoreVertical className="size-3.5" />

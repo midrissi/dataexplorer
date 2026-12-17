@@ -68,7 +68,7 @@ export function TagChip({
         <button
           type="button"
           className={cn(
-            'inline-flex shrink-0 items-center justify-center rounded-[2px] text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+            'text-muted-foreground hover:bg-foreground/10 hover:text-foreground focus-visible:ring-ring inline-flex shrink-0 items-center justify-center rounded-[2px] transition-colors focus-visible:ring-1 focus-visible:outline-none',
             compact ? '-mr-px ml-px h-3 w-3' : '-mr-0.5 ml-0.5 h-3.5 w-3.5'
           )}
           onClick={(event) => {
@@ -106,7 +106,7 @@ export function TagChipButton({
       className={cn(
         chipBase,
         chipSize[size],
-        'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
+        'focus-visible:ring-ring focus-visible:ring-offset-background cursor-pointer focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none',
         size === 'sm' ? 'max-w-24' : 'max-w-28',
         active ? chipTone.active : chipTone[idleTone],
         className
@@ -117,7 +117,7 @@ export function TagChipButton({
     >
       <span
         aria-hidden
-        className={cn('select-none text-[8px]', active ? hashTone.active : hashTone[idleTone])}
+        className={cn('text-[8px] select-none', active ? hashTone.active : hashTone[idleTone])}
       >
         #
       </span>

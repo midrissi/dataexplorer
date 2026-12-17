@@ -160,7 +160,7 @@ export function ShortcutRecordModal({
         </DialogHeader>
 
         <div className="flex flex-col items-center gap-4 py-2">
-          <p className="text-center text-muted-foreground text-sm">{instruction}</p>
+          <p className="text-muted-foreground text-center text-sm">{instruction}</p>
 
           <Input
             ref={inputRef}
@@ -173,7 +173,7 @@ export function ShortcutRecordModal({
 
           {onRecordAsChordChange && (
             <label
-              className="flex cursor-pointer items-center gap-2 text-muted-foreground text-sm"
+              className="text-muted-foreground flex cursor-pointer items-center gap-2 text-sm"
               htmlFor="record-as-chord-modal"
             >
               <Checkbox
@@ -188,7 +188,7 @@ export function ShortcutRecordModal({
           )}
 
           {conflictMessage && (
-            <p className="text-center text-destructive text-xs">{conflictMessage}</p>
+            <p className="text-destructive text-center text-xs">{conflictMessage}</p>
           )}
 
           {/* Modifier key indicators (Control, Shift, Alt, Command) */}

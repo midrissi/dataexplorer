@@ -41,7 +41,7 @@ export function GoToModeHeader({
 
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <Icon className="h-4 w-4 shrink-0 text-primary" />
+      <Icon className="text-primary h-4 w-4 shrink-0" />
       <span className="text-primary text-sm">{prefix}</span>
       <input
         ref={goToInputRef}
@@ -53,7 +53,7 @@ export function GoToModeHeader({
         onKeyDown={onKeyDown}
         placeholder={placeholder}
         className={cn(
-          'min-w-0 flex-1 bg-transparent outline-none [appearance:textfield] placeholder:text-muted-foreground [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+          'placeholder:text-muted-foreground min-w-0 flex-1 [appearance:textfield] bg-transparent outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
           mobile ? 'text-sm' : 'text-xs',
           className ? 'min-h-0' : mobile ? 'h-11' : 'h-8'
         )}
@@ -68,7 +68,7 @@ export function GoToModeHeader({
         {t('commandPalette.go')}
       </Button>
       {!mobile ? (
-        <kbd className="ml-auto hidden shrink-0 rounded bg-muted px-1 py-0.5 font-mono text-muted-foreground text-xs sm:inline">
+        <kbd className="bg-muted text-muted-foreground ml-auto hidden shrink-0 rounded px-1 py-0.5 font-mono text-xs sm:inline">
           esc
         </kbd>
       ) : null}
@@ -94,11 +94,11 @@ export function GoToModeContent({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center p-4">
-      <Icon className="mb-4 h-12 w-12 text-muted-foreground/50" />
-      <p className="mb-2 font-medium text-foreground">
+      <Icon className="text-muted-foreground/50 mb-4 h-12 w-12" />
+      <p className="text-foreground mb-2 font-medium">
         {isPage ? t('commandPalette.goToByPageTitle') : t('commandPalette.goToByIndexTitle')}
       </p>
-      <p className="mb-4 text-center text-muted-foreground text-sm">
+      <p className="text-muted-foreground mb-4 text-center text-sm">
         {isPage
           ? t('commandPalette.goToByPageDescription')
           : t('commandPalette.goToByIndexDescription')}
@@ -122,7 +122,7 @@ export function GoToModeContent({
         )}
       </p>
       {valid ? (
-        <div className="rounded-lg bg-muted p-3 text-center text-sm">
+        <div className="bg-muted rounded-lg p-3 text-center text-sm">
           {isPage ? (
             pageOutOfRange ? (
               <p className="text-destructive">
@@ -158,13 +158,13 @@ export function GoToModeFooter({ variant, t }: { variant: GoToVariant; t: TFunct
   return (
     <>
       <div className="flex items-center gap-1.5">
-        <kbd className="rounded bg-muted px-1 py-0.5 font-mono text-xs">↵</kbd>
+        <kbd className="bg-muted rounded px-1 py-0.5 font-mono text-xs">↵</kbd>
         <span>
           {variant === 'page' ? t('commandPalette.goToPage') : t('commandPalette.goToEntity')}
         </span>
       </div>
       <div className="flex items-center gap-1.5">
-        <kbd className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
+        <kbd className="bg-muted rounded px-1 py-0.5 font-mono text-xs">
           {t('commandPalette.escKey')}
         </kbd>
         <span>{t('commandPalette.back')}</span>

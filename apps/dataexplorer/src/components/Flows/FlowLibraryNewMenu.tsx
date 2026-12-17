@@ -94,7 +94,7 @@ export function FlowLibraryNewMenu({
             type="button"
             size="sm"
             variant="ghost"
-            className="h-7 gap-1 px-2 text-[11px] text-muted-foreground"
+            className="text-muted-foreground h-7 gap-1 px-2 text-[11px]"
             aria-label={t('flows.newFlow')}
             aria-haspopup="menu"
           >
@@ -108,14 +108,14 @@ export function FlowLibraryNewMenu({
         <DropdownMenuItem className="items-start py-1.5" onSelect={() => onBlank()}>
           <FilePlus className="mt-0.5" aria-hidden />
           <span className="min-w-0">
-            <span className="block font-medium text-xs leading-4">{t('flows.blankFlow')}</span>
-            <span className="mt-0.5 block text-[11px] text-muted-foreground leading-snug">
+            <span className="block text-xs leading-4 font-medium">{t('flows.blankFlow')}</span>
+            <span className="text-muted-foreground mt-0.5 block text-[11px] leading-snug">
               {t('flows.blankFlowHint')}
             </span>
           </span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuLabel className="px-2 py-1 font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+        <DropdownMenuLabel className="text-muted-foreground px-2 py-1 text-[10px] font-medium tracking-wide uppercase">
           {t('flows.templates')}
         </DropdownMenuLabel>
         {TEMPLATES.map((item) => {
@@ -128,8 +128,8 @@ export function FlowLibraryNewMenu({
             >
               <Icon className="mt-0.5" aria-hidden />
               <span className="min-w-0">
-                <span className="block font-medium text-xs leading-4">{t(item.labelKey)}</span>
-                <span className="mt-0.5 block text-[11px] text-muted-foreground leading-snug">
+                <span className="block text-xs leading-4 font-medium">{t(item.labelKey)}</span>
+                <span className="text-muted-foreground mt-0.5 block text-[11px] leading-snug">
                   {t(item.hintKey)}
                 </span>
               </span>

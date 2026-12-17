@@ -21,7 +21,7 @@ export function ScalarValueInput({
   if (argument.kind === 'boolean') {
     return (
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="shrink-0 font-mono text-muted-foreground text-xs">{typeLabel}</span>
+        <span className="text-muted-foreground shrink-0 font-mono text-xs">{typeLabel}</span>
         <Switch
           id={inputId}
           checked={argument.value}
@@ -38,7 +38,7 @@ export function ScalarValueInput({
   if (argument.kind === 'date') {
     return (
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="shrink-0 font-mono text-muted-foreground text-xs">{typeLabel}</span>
+        <span className="text-muted-foreground shrink-0 font-mono text-xs">{typeLabel}</span>
         <DateArgumentPicker
           id={inputId}
           name={`method-argument-${argument.id}-value`}

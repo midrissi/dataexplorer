@@ -18,7 +18,7 @@ export function FormulaBinaryView({
       iconClassName="border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
       title={data.name}
       badges={
-        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] text-emerald-800 uppercase tracking-wide dark:text-emerald-200">
+        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[10px] tracking-wide text-emerald-800 uppercase dark:text-emerald-200">
           4fma
         </span>
       }

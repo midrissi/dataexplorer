@@ -28,21 +28,21 @@ export function AiModalShell({
     <div className={cn('ai-action-modal', mobile && 'flex h-full flex-col', className)}>
       <div
         className={cn(
-          'shrink-0 border-border border-b px-4 pt-3 pr-10 pb-2.5',
+          'border-border shrink-0 border-b px-4 pt-3 pr-10 pb-2.5',
           mobile && 'pt-[max(0.75rem,var(--app-safe-top))]'
         )}
       >
         <div className="flex items-start gap-2.5">
-          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/10">
-            <Icon className="h-4 w-4 text-primary" aria-hidden />
+          <div className="border-primary/25 bg-primary/10 relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border">
+            <Icon className="text-primary h-4 w-4" aria-hidden />
             <AssistantSparklesIcon
-              className="absolute -top-1 -right-1 h-3 w-3 text-primary"
+              className="text-primary absolute -top-1 -right-1 h-3 w-3"
               twinkle
             />
           </div>
           <div className="min-w-0 flex-1 pt-0.5">
-            <h2 className="font-semibold text-base tracking-tight">{title}</h2>
-            <div className="mt-0.5 text-muted-foreground text-xs leading-snug">{subtitle}</div>
+            <h2 className="text-base font-semibold tracking-tight">{title}</h2>
+            <div className="text-muted-foreground mt-0.5 text-xs leading-snug">{subtitle}</div>
           </div>
         </div>
       </div>
@@ -53,7 +53,7 @@ export function AiModalShell({
 
       <div
         className={cn(
-          'flex flex-col-reverse items-stretch gap-1.5 border-border border-t bg-muted/30 px-4 py-2 sm:flex-row sm:items-center sm:justify-end',
+          'border-border bg-muted/30 flex flex-col-reverse items-stretch gap-1.5 border-t px-4 py-2 sm:flex-row sm:items-center sm:justify-end',
           mobile && 'shrink-0 pb-[max(0.5rem,var(--app-safe-bottom))]'
         )}
       >
@@ -124,7 +124,7 @@ export const AiPromptField = forwardRef<AiPromptFieldHandle, AiPromptFieldProps>
 
     return (
       <div className="space-y-1.5">
-        <label htmlFor={id} className="font-medium text-foreground text-xs">
+        <label htmlFor={id} className="text-foreground text-xs font-medium">
           {label}
         </label>
         <div
@@ -139,9 +139,9 @@ export const AiPromptField = forwardRef<AiPromptFieldHandle, AiPromptFieldProps>
             data-allow-typing=""
             className={cn(
               minHeightClass,
-              'nokey w-full resize-y rounded-lg border border-border bg-background px-3 py-2 text-sm leading-snug',
+              'nokey border-border bg-background w-full resize-y rounded-lg border px-3 py-2 text-sm leading-snug',
               'placeholder:text-muted-foreground/70',
-              'focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25',
+              'focus-visible:border-primary focus-visible:ring-primary/25 focus-visible:ring-2 focus-visible:outline-none',
               'disabled:cursor-not-allowed disabled:opacity-60'
             )}
             placeholder={placeholder}
@@ -195,7 +195,7 @@ export function AiExampleChip({
           : 'border-border bg-background text-muted-foreground'
       )}
     >
-      {Icon ? <Icon className="mt-0.5 h-3 w-3 shrink-0 text-primary" /> : null}
+      {Icon ? <Icon className="text-primary mt-0.5 h-3 w-3 shrink-0" /> : null}
       <span className="min-w-0 leading-snug">{label}</span>
     </button>
   )
@@ -219,7 +219,7 @@ export function AiPrimaryButton({
       disabled={disabled || loading}
       onClick={onClick}
       className={cn(
-        'ai-action-cta inline-flex items-center justify-center gap-1.5 rounded-md font-medium text-xs',
+        'ai-action-cta inline-flex items-center justify-center gap-1.5 rounded-md text-xs font-medium',
         mobile ? 'h-10 px-4' : 'h-6 px-2.5',
         'bg-primary text-primary-foreground',
         'hover:bg-primary/90',
@@ -227,7 +227,7 @@ export function AiPrimaryButton({
       )}
     >
       {loading ? (
-        <span className="h-3 w-3 animate-spin rounded-full border-2 border-primary-foreground/30 border-t-primary-foreground" />
+        <span className="border-primary-foreground/30 border-t-primary-foreground h-3 w-3 animate-spin rounded-full border-2" />
       ) : (
         <AssistantSparklesIcon className="h-3 w-3" twinkle />
       )}

@@ -77,7 +77,7 @@ export function EntitySelectionResult({
       >
         <p
           className={cn(
-            'min-w-0 flex-1 truncate text-muted-foreground',
+            'text-muted-foreground min-w-0 flex-1 truncate',
             mobile ? 'text-xs leading-snug' : 'text-sm'
           )}
           title={summary}
@@ -105,10 +105,10 @@ export function EntitySelectionResult({
         ) : null}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border/70 bg-muted/10">
+      <div className="border-border/70 bg-muted/10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border">
         <div
           className={cn(
-            'flex shrink-0 items-center gap-2 border-border/50 border-b text-muted-foreground',
+            'border-border/50 text-muted-foreground flex shrink-0 items-center gap-2 border-b',
             mobile ? 'px-2.5 py-1.5 text-[11px]' : 'px-2.5 py-1 text-[10px]'
           )}
         >
@@ -128,14 +128,14 @@ export function EntitySelectionResult({
               return (
                 <li
                   key={key}
-                  className="rounded-lg border border-border/60 bg-background/80 px-3 py-2.5"
+                  className="border-border/60 bg-background/80 rounded-lg border px-3 py-2.5"
                 >
                   <div className="mb-2 flex items-baseline justify-between gap-2">
-                    <span className="font-medium text-muted-foreground text-xs tabular-nums">
+                    <span className="text-muted-foreground text-xs font-medium tabular-nums">
                       #{index + 1}
                     </span>
                     <span
-                      className="min-w-0 truncate font-mono text-foreground text-xs"
+                      className="text-foreground min-w-0 truncate font-mono text-xs"
                       title={key}
                     >
                       {t('methodExecutor.entityKey')}: {key}
@@ -145,7 +145,7 @@ export function EntitySelectionResult({
                     {columns.map((column) => (
                       <div key={column} className="grid grid-cols-[minmax(0,6.5rem)_1fr] gap-2">
                         <dt
-                          className="truncate font-medium text-muted-foreground text-xs"
+                          className="text-muted-foreground truncate text-xs font-medium"
                           title={column}
                         >
                           {column}
@@ -163,18 +163,18 @@ export function EntitySelectionResult({
         ) : (
           <div className="min-h-0 flex-1 overflow-auto">
             <table className="w-max min-w-full border-collapse text-left text-xs">
-              <thead className="sticky top-0 z-10 bg-muted/95 backdrop-blur">
+              <thead className="bg-muted/95 sticky top-0 z-10 backdrop-blur">
                 <tr>
-                  <th className="w-10 border-border/60 border-r border-b px-2 py-1.5 text-center font-medium text-muted-foreground tabular-nums">
+                  <th className="border-border/60 text-muted-foreground w-10 border-r border-b px-2 py-1.5 text-center font-medium tabular-nums">
                     #
                   </th>
-                  <th className="max-w-72 truncate border-border/60 border-b px-2.5 py-1.5 font-semibold text-foreground">
+                  <th className="border-border/60 text-foreground max-w-72 truncate border-b px-2.5 py-1.5 font-semibold">
                     {t('methodExecutor.entityKey')}
                   </th>
                   {columns.map((column) => (
                     <th
                       key={column}
-                      className="max-w-72 truncate border-border/60 border-b px-2.5 py-1.5 font-semibold text-foreground"
+                      className="border-border/60 text-foreground max-w-72 truncate border-b px-2.5 py-1.5 font-semibold"
                       title={column}
                     >
                       {column}
@@ -188,16 +188,16 @@ export function EntitySelectionResult({
                     key={String(entity.__KEY ?? index)}
                     className="odd:bg-background/40 even:bg-muted/20 hover:bg-muted/40"
                   >
-                    <td className="border-border/40 border-r px-2 py-1 text-center text-[10px] text-muted-foreground tabular-nums">
+                    <td className="border-border/40 text-muted-foreground border-r px-2 py-1 text-center text-[10px] tabular-nums">
                       {index + 1}
                     </td>
-                    <td className="max-w-72 truncate border-border/30 border-b px-2.5 py-1 font-mono text-[11px] text-foreground/90">
+                    <td className="border-border/30 text-foreground/90 max-w-72 truncate border-b px-2.5 py-1 font-mono text-[11px]">
                       {String(entity.__KEY ?? '—')}
                     </td>
                     {columns.map((column) => (
                       <td
                         key={column}
-                        className="max-w-72 truncate border-border/30 border-b px-2.5 py-1"
+                        className="border-border/30 max-w-72 truncate border-b px-2.5 py-1"
                       >
                         <PreviewCell value={entity[column]} />
                       </td>

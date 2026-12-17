@@ -96,7 +96,7 @@ export function Tool4dSessionsSettings({
         type="button"
         variant="ghost"
         size="sm"
-        className="h-6 px-2 text-[11px] text-muted-foreground"
+        className="text-muted-foreground h-6 px-2 text-[11px]"
         disabled={loading}
         onClick={() => void refresh()}
       >
@@ -119,7 +119,7 @@ export function Tool4dSessionsSettings({
         type="button"
         variant="ghost"
         size="sm"
-        className="h-6 px-2 text-[11px] text-destructive hover:text-destructive"
+        className="text-destructive hover:text-destructive h-6 px-2 text-[11px]"
         disabled={loading || sessions.length === 0}
         onClick={() => void stopAll()}
       >
@@ -136,10 +136,10 @@ export function Tool4dSessionsSettings({
       panelTitle={t('tool4d.sessionsPanel')}
       count={sessions.length}
       headerExtra={actions}
-      footer={error ? <p className="text-[11px] text-destructive">{error}</p> : undefined}
+      footer={error ? <p className="text-destructive text-[11px]">{error}</p> : undefined}
     >
       {sessions.length === 0 ? (
-        <p className="px-2 py-3 text-[11px] text-muted-foreground">{t('tool4d.sessionsEmpty')}</p>
+        <p className="text-muted-foreground px-2 py-3 text-[11px]">{t('tool4d.sessionsEmpty')}</p>
       ) : (
         sessions.map((session) => {
           const isCurrent =
@@ -149,7 +149,7 @@ export function Tool4dSessionsSettings({
           return (
             <SettingsChromeRow
               key={session.sessionId}
-              className="flex items-start gap-2 hover:bg-muted/35"
+              className="hover:bg-muted/35 flex items-start gap-2"
             >
               <span
                 className={cn(
@@ -160,11 +160,11 @@ export function Tool4dSessionsSettings({
               />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="truncate font-medium text-[11px]">
+                  <span className="truncate text-[11px] font-medium">
                     {basename(session.projectFilePath)}
                   </span>
                   {isCurrent ? (
-                    <span className="inline-flex h-4 items-center rounded border border-primary/30 bg-primary/10 px-1 font-semibold text-[9px] text-primary uppercase tracking-wide">
+                    <span className="border-primary/30 bg-primary/10 text-primary inline-flex h-4 items-center rounded border px-1 text-[9px] font-semibold tracking-wide uppercase">
                       {t('tool4d.sessionsCurrent')}
                     </span>
                   ) : null}
@@ -177,10 +177,10 @@ export function Tool4dSessionsSettings({
                     {session.alive ? t('tool4d.sessionsRunning') : t('tool4d.sessionsDead')}
                   </span>
                 </div>
-                <p className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground/80">
+                <p className="text-muted-foreground/80 mt-0.5 truncate font-mono text-[10px]">
                   {session.projectFilePath}
                 </p>
-                <p className="text-[10px] text-muted-foreground">
+                <p className="text-muted-foreground text-[10px]">
                   {t('tool4d.sessionsPort', { port: String(session.port) })}
                 </p>
               </div>

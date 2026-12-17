@@ -174,7 +174,7 @@ export function HttpResponsePanel({ response }: { response: HttpClientResponse |
           tooltipLabel={t('common.clickToCopy')}
           tooltipCopiedLabel={t('common.copied')}
           className={cn(
-            'inline-flex shrink-0 items-center gap-1.5 border bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+            'bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground inline-flex shrink-0 items-center gap-1.5 border',
             mobile
               ? 'h-9 min-w-0 justify-center rounded-md px-2.5 text-xs'
               : 'h-6 gap-1 rounded-sm px-2 text-[11px] leading-none'
@@ -187,7 +187,7 @@ export function HttpResponsePanel({ response }: { response: HttpClientResponse |
       {resolvedTab === 'body' && canPreviewBody ? (
         <fieldset
           className={cn(
-            'm-0 inline-flex shrink-0 items-stretch overflow-hidden border bg-muted/40 p-0.5',
+            'bg-muted/40 m-0 inline-flex shrink-0 items-stretch overflow-hidden border p-0.5',
             mobile ? 'h-9 rounded-md' : 'h-6 rounded-sm p-px'
           )}
         >
@@ -224,7 +224,7 @@ export function HttpResponsePanel({ response }: { response: HttpClientResponse |
       {mobile ? (
         <div className="mb-2 shrink-0 space-y-2">
           <HttpResponseMobileSummary response={response} />
-          <div className="flex items-center gap-2 border-border/60 border-b pb-px">
+          <div className="border-border/60 flex items-center gap-2 border-b pb-px">
             <div
               className="flex min-w-0 flex-1 gap-0.5 overflow-x-auto overscroll-x-contain"
               role="tablist"
@@ -237,10 +237,10 @@ export function HttpResponsePanel({ response }: { response: HttpClientResponse |
                   role="tab"
                   aria-selected={resolvedTab === item.id}
                   className={cn(
-                    'min-h-9 shrink-0 cursor-pointer border-b-2 px-2.5 font-medium text-xs transition-colors',
+                    'min-h-9 shrink-0 cursor-pointer border-b-2 px-2.5 text-xs font-medium transition-colors',
                     resolvedTab === item.id
                       ? 'border-primary text-foreground'
-                      : 'border-transparent text-muted-foreground'
+                      : 'text-muted-foreground border-transparent'
                   )}
                   onClick={() => setTab(item.id)}
                 >
@@ -264,10 +264,10 @@ export function HttpResponsePanel({ response }: { response: HttpClientResponse |
                 key={item.id}
                 type="button"
                 className={cn(
-                  '-mb-px cursor-pointer border-b-2 px-3 py-1.5 font-medium text-xs transition-colors',
+                  '-mb-px cursor-pointer border-b-2 px-3 py-1.5 text-xs font-medium transition-colors',
                   resolvedTab === item.id
                     ? 'border-primary text-foreground'
-                    : 'border-transparent text-muted-foreground hover:text-foreground'
+                    : 'text-muted-foreground hover:text-foreground border-transparent'
                 )}
                 onClick={() => setTab(item.id)}
               >

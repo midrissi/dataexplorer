@@ -123,7 +123,7 @@ export function SavedListRow({
           tooltipCopiedLabel={copyJsonCopiedLabel}
           aria-label={copyJsonLabel}
           className={cn(
-            'inline-flex items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground',
+            'text-muted-foreground hover:bg-accent hover:text-foreground inline-flex items-center justify-center rounded-md',
             actionBtn
           )}
         >
@@ -174,7 +174,7 @@ export function SavedListRow({
           <Button
             variant="ghost"
             size="icon"
-            className={cn('text-amber-500 hover:text-destructive', actionBtn)}
+            className={cn('hover:text-destructive text-amber-500', actionBtn)}
             onClick={(event) => {
               event.stopPropagation()
               if (event.shiftKey && onRemoveExcept) {
@@ -220,7 +220,7 @@ export function SavedListRow({
       ) : null}
       <span
         className={cn(
-          'flex min-h-4 min-w-0 flex-1 items-center overflow-hidden font-mono text-[11px] text-foreground/90 leading-4',
+          'text-foreground/90 flex min-h-4 min-w-0 flex-1 items-center overflow-hidden font-mono text-[11px] leading-4',
           mobile && 'text-xs',
           primaryClassName
         )}
@@ -237,7 +237,7 @@ export function SavedListRow({
   return (
     <div
       className={cn(
-        'group relative flex items-center gap-2 border-border/50 border-b px-2 py-1 last:border-b-0 hover:bg-muted/35',
+        'group border-border/50 hover:bg-muted/35 relative flex items-center gap-2 border-b px-2 py-1 last:border-b-0',
         mobile && 'py-1.5'
       )}
     >
@@ -272,8 +272,8 @@ export function SavedListRow({
       ) : null}
 
       {hasActions && !mobile ? (
-        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 flex items-center pr-1 opacity-0 transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
-          <div className="flex items-center gap-px rounded-sm bg-muted/95 p-px shadow-sm ring-1 ring-border/50">
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 flex items-center pr-1 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100">
+          <div className="bg-muted/95 ring-border/50 flex items-center gap-px rounded-sm p-px shadow-sm ring-1">
             {actions}
           </div>
         </div>
@@ -293,7 +293,7 @@ export function SavedListBadge({
   return (
     <span
       className={cn(
-        'inline-flex h-4 min-w-8 shrink-0 items-center justify-center rounded border px-1 font-semibold text-[9px] uppercase leading-none tracking-wide',
+        'inline-flex h-4 min-w-8 shrink-0 items-center justify-center rounded border px-1 text-[9px] leading-none font-semibold tracking-wide uppercase',
         className
       )}
     >
@@ -312,7 +312,7 @@ export function SavedListMetaPill({
 }) {
   return (
     <span
-      className={cn('rounded border px-1 py-px font-medium text-[9px] tabular-nums', className)}
+      className={cn('rounded border px-1 py-px text-[9px] font-medium tabular-nums', className)}
     >
       {children}
     </span>

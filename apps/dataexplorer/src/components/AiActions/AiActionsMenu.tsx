@@ -82,7 +82,7 @@ export function AiActionsMenu({
                     ? mobile
                       ? 'h-9! w-9!'
                       : 'h-6! w-6!'
-                    : 'h-6 gap-1 border-primary/20 px-2',
+                    : 'border-primary/20 h-6 gap-1 px-2',
                   !isIcon && mobile && 'h-9',
                   'opacity-60'
                 )}
@@ -90,7 +90,7 @@ export function AiActionsMenu({
                 aria-label={t('aiActions.menuAria', { dataclass: dataclassName })}
               >
                 <AssistantSparklesIcon
-                  className={cn(isIcon ? 'h-3.5 w-3.5' : 'h-3.5 w-3.5 text-primary')}
+                  className={cn(isIcon ? 'h-3.5 w-3.5' : 'text-primary h-3.5 w-3.5')}
                 />
                 {isIcon ? null : <span>{t('aiActions.menu')}</span>}
               </Button>
@@ -144,7 +144,7 @@ export function AiActionsMenu({
                       ? mobile
                         ? 'h-9! w-9!'
                         : 'h-6! w-6!'
-                      : 'h-6 gap-1 border-primary/20 px-2',
+                      : 'border-primary/20 h-6 gap-1 px-2',
                     !isIcon && 'bg-primary/5 hover:border-primary/35 hover:bg-primary/10',
                     !isIcon && mobile && 'h-9',
                     hasRunning && 'text-primary',
@@ -158,12 +158,12 @@ export function AiActionsMenu({
                 >
                   <span className="relative inline-flex">
                     <AssistantSparklesIcon
-                      className={cn(isIcon ? 'h-3.5 w-3.5' : 'h-3.5 w-3.5 text-primary')}
+                      className={cn(isIcon ? 'h-3.5 w-3.5' : 'text-primary h-3.5 w-3.5')}
                       twinkle={hasRunning || !isIcon}
                     />
                     {hasRunning ? (
                       <span
-                        className="absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-primary"
+                        className="bg-primary absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full"
                         aria-hidden
                       />
                     ) : null}
@@ -177,9 +177,9 @@ export function AiActionsMenu({
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
-        <DropdownMenuContent align="end" className="w-72 overflow-hidden border-border p-0">
+        <DropdownMenuContent align="end" className="border-border w-72 overflow-hidden p-0">
           <div className="border-border border-b px-2.5 py-1.5">
-            <DropdownMenuLabel className="p-0 font-semibold text-xs">
+            <DropdownMenuLabel className="p-0 text-xs font-semibold">
               {dataclassName} · {t('aiActions.menu')}
             </DropdownMenuLabel>
           </div>
@@ -194,12 +194,12 @@ export function AiActionsMenu({
                   className="gap-2 rounded-md px-2 py-1.5"
                   onSelect={() => openAction(action.id)}
                 >
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-primary/20 bg-primary/10">
-                    <Icon className="h-3 w-3 text-primary" />
+                  <span className="border-primary/20 bg-primary/10 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border">
+                    <Icon className="text-primary h-3 w-3" />
                   </span>
                   <div className="min-w-0">
-                    <div className="font-medium text-xs">{t(action.labelKey)}</div>
-                    <div className="text-[11px] text-muted-foreground leading-snug">
+                    <div className="text-xs font-medium">{t(action.labelKey)}</div>
+                    <div className="text-muted-foreground text-[11px] leading-snug">
                       {t(action.descriptionKey)}
                     </div>
                   </div>

@@ -65,37 +65,37 @@ export function NullRelatedEntityCard({
     : t('entity.nullRelatedEntityDescription', { type: relatedType })
 
   return (
-    <div className="my-0.5 overflow-hidden rounded-md border border-border/70 border-dashed bg-muted/10">
+    <div className="border-border/70 bg-muted/10 my-0.5 overflow-hidden rounded-md border border-dashed">
       <button
         type="button"
         onClick={() => setIsExpanded((prev) => !prev)}
-        className="flex w-full items-center gap-1.5 px-2 py-1 text-left transition-colors hover:bg-muted/40"
+        className="hover:bg-muted/40 flex w-full items-center gap-1.5 px-2 py-1 text-left transition-colors"
         aria-expanded={isExpanded}
       >
         {isExpanded ? (
-          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          <ChevronDown className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
         ) : (
-          <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          <ChevronRight className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
         )}
-        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-muted/70 text-muted-foreground">
+        <span className="bg-muted/70 text-muted-foreground flex h-5 w-5 shrink-0 items-center justify-center rounded-sm">
           <Unlink className="h-3 w-3" />
         </span>
-        <RelationIcon className="h-3 w-3 shrink-0 text-muted-foreground/80" />
-        <span className="min-w-0 truncate font-medium text-[13px] leading-none" title={attr.name}>
+        <RelationIcon className="text-muted-foreground/80 h-3 w-3 shrink-0" />
+        <span className="min-w-0 truncate text-[13px] leading-none font-medium" title={attr.name}>
           {attr.name}
         </span>
-        <span className="shrink-0 rounded-sm border bg-background/80 px-1.5 py-px font-mono text-[10px] text-muted-foreground leading-none">
+        <span className="bg-background/80 text-muted-foreground shrink-0 rounded-sm border px-1.5 py-px font-mono text-[10px] leading-none">
           {relatedType}
         </span>
-        <span className="ml-auto shrink-0 font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+        <span className="text-muted-foreground ml-auto shrink-0 text-[10px] font-medium tracking-wide uppercase">
           {t('entity.nullRelatedEntityTitle')}
         </span>
-        <Value.Null className="shrink-0 border-destructive/25 bg-destructive/10 text-destructive" />
+        <Value.Null className="border-destructive/25 bg-destructive/10 text-destructive shrink-0" />
       </button>
 
       {isExpanded ? (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-border/40 border-t border-dashed bg-background/20 px-2 py-1">
-          <p className="min-w-0 truncate text-[11px] text-muted-foreground leading-snug">
+        <div className="border-border/40 bg-background/20 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-dashed px-2 py-1">
+          <p className="text-muted-foreground min-w-0 truncate text-[11px] leading-snug">
             {description}
           </p>
           {metaParts.length > 0 ? (
@@ -103,14 +103,14 @@ export function NullRelatedEntityCard({
               {metaParts.map((part) => (
                 <span
                   key={part.key}
-                  className="inline-flex max-w-full items-center gap-0.5 rounded-sm border border-border/60 bg-muted/30 px-1.5 py-px text-[9px] text-muted-foreground leading-none"
+                  className="border-border/60 bg-muted/30 text-muted-foreground inline-flex max-w-full items-center gap-0.5 rounded-sm border px-1.5 py-px text-[9px] leading-none"
                   title={`${part.label}: ${part.value}`}
                 >
-                  <span className="shrink-0 font-medium uppercase tracking-wide opacity-60">
+                  <span className="shrink-0 font-medium tracking-wide uppercase opacity-60">
                     {part.label}
                   </span>
                   <span
-                    className={cn('min-w-0 truncate text-foreground/90', part.mono && 'font-mono')}
+                    className={cn('text-foreground/90 min-w-0 truncate', part.mono && 'font-mono')}
                   >
                     {part.value}
                   </span>

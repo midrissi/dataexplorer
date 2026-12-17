@@ -1,11 +1,7 @@
 import type { Entity, EntityCollection, EntityMutationResult } from '../types'
 
 type EntityMutationResponse<T extends Entity> =
-  | EntityMutationResult<T>[]
-  | EntityCollection<T>
-  | EntityMutationResult<T>
-  | null
-  | undefined
+  EntityMutationResult<T>[] | EntityCollection<T> | EntityMutationResult<T> | null | undefined
 
 /** Extract entity-set UUID from `__ENTITYSET` URI or bare id. */
 export function parseEntitySetIdFromUri(raw: unknown): string {

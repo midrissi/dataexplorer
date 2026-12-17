@@ -68,13 +68,7 @@ export const DESKTOP_HTTP_USER_AGENT = getDesktopHttpUserAgent()
 export const DESKTOP_HTTP_ACCEPT = '*/*'
 
 export type HttpBuiltInHeaderSource =
-  | 'connection'
-  | 'cookie'
-  | 'user-agent'
-  | 'origin'
-  | 'accept'
-  | 'host'
-  | 'content-length'
+  'connection' | 'cookie' | 'user-agent' | 'origin' | 'accept' | 'host' | 'content-length'
 
 export type HttpBuiltInHeader = {
   key: string

@@ -8,7 +8,7 @@ function SessionStatusIcon({ phase, label }: { phase: ChatSessionPhase; label: s
   const className = 'size-3 shrink-0'
   const icon =
     phase === 'running' ? (
-      <Loader2 className={cn(className, 'animate-spin text-primary')} aria-hidden />
+      <Loader2 className={cn(className, 'text-primary animate-spin')} aria-hidden />
     ) : phase === 'answered' ? (
       <CheckCircle2
         className={cn(className, 'text-emerald-600 dark:text-emerald-400')}
@@ -73,7 +73,7 @@ export function ChatSessionRow({
         'group relative flex items-center gap-0 rounded-sm border border-transparent',
         'transition-[background-color,border-color] duration-150',
         selected
-          ? 'border-primary/20 border-l-2 border-l-primary bg-primary/8'
+          ? 'border-primary/20 border-l-primary bg-primary/8 border-l-2'
           : 'hover:bg-muted/70'
       )}
     >
@@ -82,7 +82,7 @@ export function ChatSessionRow({
         className={cn(
           'flex size-7 shrink-0 items-center justify-center rounded-sm',
           'text-muted-foreground transition-colors duration-150',
-          'hover:text-warning focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'hover:text-warning focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
           session.favorite && 'text-warning'
         )}
         aria-label={session.favorite ? labels.unfavorite : labels.favorite}
@@ -98,16 +98,16 @@ export function ChatSessionRow({
 
       <button
         type="button"
-        className="min-w-0 flex-1 py-1 pr-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="focus-visible:ring-ring min-w-0 flex-1 py-1 pr-0.5 text-left focus-visible:ring-2 focus-visible:outline-none"
         onClick={onSelect}
       >
         <div className="flex min-w-0 items-center gap-1">
-          <p className="min-w-0 flex-1 truncate font-medium text-[11px] text-foreground leading-none">
+          <p className="text-foreground min-w-0 flex-1 truncate text-[11px] leading-none font-medium">
             {session.title}
           </p>
           <SessionStatusIcon phase={phase} label={statusLabel} />
         </div>
-        <div className="mt-0.5 flex min-w-0 items-center gap-1 text-[10px] text-muted-foreground leading-none">
+        <div className="text-muted-foreground mt-0.5 flex min-w-0 items-center gap-1 text-[10px] leading-none">
           <span className="truncate">{formatSessionUpdatedAt(session.updatedAt)}</span>
           <span className="text-border" aria-hidden>
             ·
@@ -127,10 +127,10 @@ export function ChatSessionRow({
       <button
         type="button"
         className={cn(
-          'size-7 shrink-0 rounded-sm text-muted-foreground',
+          'text-muted-foreground size-7 shrink-0 rounded-sm',
           'opacity-0 transition-opacity duration-150',
           'hover:bg-destructive/10 hover:text-destructive',
-          'focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'focus-visible:ring-ring focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-none',
           'group-focus-within:opacity-100 group-hover:opacity-100'
         )}
         aria-label={labels.deleteSession}

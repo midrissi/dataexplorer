@@ -24,10 +24,10 @@ export function ScmPullBanner({
       <CloudDownload aria-hidden />
       <AlertDescription className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <div className="min-w-0 space-y-0.5">
-          <p className="font-medium text-[11px] text-foreground">
+          <p className="text-foreground text-[11px] font-medium">
             {t('ui.pullBannerTitle', { count: String(behind) })}
           </p>
-          <p className="text-[10px] text-muted-foreground leading-snug">
+          <p className="text-muted-foreground text-[10px] leading-snug">
             {t('ui.pullBannerDescription', { upstream: remote, count: String(behind) })}
           </p>
         </div>

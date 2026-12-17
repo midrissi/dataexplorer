@@ -29,7 +29,7 @@ export function DataclassRow({
       variant="outline"
       onClick={onClick}
       style={colorClasses.style}
-      className="group relative h-auto w-full overflow-hidden rounded-md border bg-background/50 px-2 py-1.5 text-left transition-colors"
+      className="group bg-background/50 relative h-auto w-full overflow-hidden rounded-md border px-2 py-1.5 text-left transition-colors"
     >
       {/* Progress bar background */}
       <div
@@ -50,8 +50,8 @@ export function DataclassRow({
           />
         </span>
         <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
-          <span className="shrink-0 text-[10px] text-muted-foreground tabular-nums">#{rank}</span>
-          <span className="truncate font-medium text-foreground text-xs">{dataclass.name}</span>
+          <span className="text-muted-foreground shrink-0 text-[10px] tabular-nums">#{rank}</span>
+          <span className="text-foreground truncate text-xs font-medium">{dataclass.name}</span>
         </div>
         <span
           className={cn(

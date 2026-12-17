@@ -104,11 +104,11 @@ function tabSurfaceClasses(isActive: boolean, isDragging: boolean, base: string)
   return cn(
     base,
     // Keep geometry identical for active/inactive: same border box, weight, and -mb-px.
-    'relative -mb-px flex shrink-0 flex-col overflow-hidden rounded-none border font-medium text-xs transition-colors',
+    'relative -mb-px flex shrink-0 flex-col overflow-hidden rounded-none border text-xs font-medium transition-colors',
     isMobileShell() ? 'h-11' : 'h-8',
     isActive
-      ? 'z-10 border-border/50 border-b-background bg-muted text-foreground'
-      : 'border-transparent text-muted-foreground hover:bg-muted/40 hover:text-foreground',
+      ? 'border-border/50 border-b-background bg-muted text-foreground z-10'
+      : 'text-muted-foreground hover:bg-muted/40 hover:text-foreground border-transparent',
     isDragging && 'opacity-50'
   )
 }
@@ -481,7 +481,7 @@ export function TabBar() {
       <DropdownMenuSeparator />
       <DropdownMenuItem
         className={cn(
-          'whitespace-nowrap text-destructive focus:text-destructive',
+          'text-destructive focus:text-destructive whitespace-nowrap',
           mobile && mobileMenuItemClass()
         )}
         onClick={() => {
@@ -527,11 +527,11 @@ export function TabBar() {
     return (
       <div
         className={cn(
-          'flex items-center border-b bg-muted/40 px-2',
+          'bg-muted/40 flex items-center border-b px-2',
           isMobileShell() ? 'h-11' : 'h-8'
         )}
       >
-        <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+        <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
           <Database className="h-3.5 w-3.5" />
           {t('tabs.noTabsOpenHint')}
         </div>
@@ -541,7 +541,7 @@ export function TabBar() {
 
   return (
     <>
-      <div className="mt-1 shrink-0 border-border/60 border-b bg-muted/20">
+      <div className="border-border/60 bg-muted/20 mt-1 shrink-0 border-b">
         <div className={cn('flex items-center', mobile && 'pr-0.5')}>
           <div
             ref={containerRef}
@@ -605,7 +605,7 @@ export function TabBar() {
                   <div key={tab.id} className="relative flex shrink-0 items-center">
                     {/* Drop indicator */}
                     {showDropIndicator && (
-                      <div className="absolute top-1 bottom-1 -left-0.5 z-20 w-1 rounded-full bg-primary shadow-lg shadow-primary/50" />
+                      <div className="bg-primary shadow-primary/50 absolute top-1 bottom-1 -left-0.5 z-20 w-1 rounded-full shadow-lg" />
                     )}
                     <TooltipProvider delayDuration={300}>
                       <Tooltip>
@@ -661,7 +661,7 @@ export function TabBar() {
                         <TooltipContent side="bottom" className="flex items-center gap-2">
                           <span className="font-medium">{displayName}</span>
                           {showCount && (
-                            <span className="rounded-full bg-muted px-1.5 py-0.5 font-mono text-xs tabular-nums">
+                            <span className="bg-muted rounded-full px-1.5 py-0.5 font-mono text-xs tabular-nums">
                               {formatCount(count)}
                             </span>
                           )}
@@ -680,7 +680,7 @@ export function TabBar() {
                 <div key={tab.id} className="relative flex shrink-0 items-center">
                   {/* Drop indicator */}
                   {showDropIndicator && (
-                    <div className="absolute top-1 bottom-1 -left-0.5 z-20 w-1 rounded-full bg-primary shadow-lg shadow-primary/50" />
+                    <div className="bg-primary shadow-primary/50 absolute top-1 bottom-1 -left-0.5 z-20 w-1 rounded-full shadow-lg" />
                   )}
                   <div
                     ref={(el) => {
@@ -751,7 +751,7 @@ export function TabBar() {
                                 {showCount ? (
                                   <span
                                     className={cn(
-                                      'shrink-0 text-right font-mono text-muted-foreground text-xs tabular-nums',
+                                      'text-muted-foreground shrink-0 text-right font-mono text-xs tabular-nums',
                                       mobile ? 'min-w-0' : 'min-w-8'
                                     )}
                                   >
@@ -768,7 +768,7 @@ export function TabBar() {
                             >
                               <span className="font-medium">{displayName}</span>
                               {showCount ? (
-                                <span className="rounded-full bg-muted px-1.5 py-0.5 font-mono text-xs tabular-nums">
+                                <span className="bg-muted rounded-full px-1.5 py-0.5 font-mono text-xs tabular-nums">
                                   {formatCount(count)}
                                 </span>
                               ) : null}
@@ -855,7 +855,7 @@ export function TabBar() {
                                 <TooltipContent side="top">
                                   Close tab
                                   {closeTabShortcut?.enabled && (
-                                    <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                                    <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                                       {formatShortcut(closeTabShortcut)}
                                     </kbd>
                                   )}
@@ -874,7 +874,7 @@ export function TabBar() {
             {/* Drop indicator at end */}
             {dropTargetIndex === tabs.length && draggedTabId !== null && (
               <div className="relative flex shrink-0 items-center">
-                <div className="absolute top-1 bottom-1 -left-0.5 z-20 w-1 rounded-full bg-primary shadow-lg shadow-primary/50" />
+                <div className="bg-primary shadow-primary/50 absolute top-1 bottom-1 -left-0.5 z-20 w-1 rounded-full shadow-lg" />
               </div>
             )}
           </div>
@@ -893,7 +893,7 @@ export function TabBar() {
               >
                 <SquareStack className="h-5 w-5" aria-hidden />
                 {tabs.length > 1 ? (
-                  <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 font-semibold text-[10px] text-primary-foreground tabular-nums">
+                  <span className="bg-primary text-primary-foreground absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold tabular-nums">
                     {tabs.length > 9 ? '9+' : tabs.length}
                   </span>
                 ) : null}
@@ -940,7 +940,7 @@ export function TabBar() {
             top: contextMenuPosition?.y ?? 0,
           }}
           className={cn(
-            mobile ? mobileMenuContentClass('min-w-0') : 'w-auto min-w-0 max-w-[min(20rem,100vw)]'
+            mobile ? mobileMenuContentClass('min-w-0') : 'w-auto max-w-[min(20rem,100vw)] min-w-0'
           )}
           {...(mobile ? mobileMenuCollisionProps : { collisionPadding: 12, avoidCollisions: true })}
         >
@@ -966,7 +966,7 @@ export function TabBar() {
                       {contextMenuTab.isPinned ? t('tabs.unpinTab') : t('tabs.pinTab')}
                     </span>
                     {pinTabShortcut?.enabled && !mobile && (
-                      <kbd className="shrink-0 rounded bg-muted px-1.5 text-xs">
+                      <kbd className="bg-muted shrink-0 rounded px-1.5 text-xs">
                         {formatShortcut(pinTabShortcut)}
                       </kbd>
                     )}
@@ -1019,7 +1019,7 @@ export function TabBar() {
                   <Network className="h-4 w-4 shrink-0" />
                   <span className="min-w-0 flex-1">{t('tabs.highlightInGraph')}</span>
                   {openStructureShortcut?.enabled && (
-                    <kbd className="shrink-0 rounded bg-muted px-1.5 text-xs">
+                    <kbd className="bg-muted shrink-0 rounded px-1.5 text-xs">
                       {formatShortcut(openStructureShortcut)}
                     </kbd>
                   )}

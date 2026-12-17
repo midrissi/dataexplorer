@@ -45,8 +45,8 @@ export function GitScmView(_props: ViewPaneProps) {
   if (!service) {
     return (
       <div className="flex h-full flex-col items-start justify-center gap-2 p-4" role="status">
-        <p className="text-[11px] text-muted-foreground">{t('ui.starting')}</p>
-        <p className="text-[10px] text-muted-foreground/80">{t('ui.startingHint')}</p>
+        <p className="text-muted-foreground text-[11px]">{t('ui.starting')}</p>
+        <p className="text-muted-foreground/80 text-[10px]">{t('ui.startingHint')}</p>
         <Button
           type="button"
           size="sm"

@@ -33,7 +33,7 @@ export function EntityDetailsTree({ entity, disabled = false, className }: Entit
 
   return (
     <div className={className ?? 'flex h-full min-h-0 flex-col'}>
-      <div className="flex items-center justify-end gap-1 border-b bg-muted/20 px-3 py-1.5">
+      <div className="bg-muted/20 flex items-center justify-end gap-1 border-b px-3 py-1.5">
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger asChild>

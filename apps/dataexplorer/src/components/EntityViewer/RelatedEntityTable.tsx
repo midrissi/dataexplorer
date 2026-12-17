@@ -29,7 +29,7 @@ export function RelatedEntityTable({
 
   if (items.length === 0) {
     return (
-      <p className="py-1 text-muted-foreground text-sm italic">{t('entity.noRelatedEntities')}</p>
+      <p className="text-muted-foreground py-1 text-sm italic">{t('entity.noRelatedEntities')}</p>
     )
   }
 

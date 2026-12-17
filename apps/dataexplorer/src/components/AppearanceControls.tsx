@@ -127,7 +127,7 @@ export function AppearanceControls({
   }
 
   const renderToolbarLabel = (label: string) => (
-    <span className="max-w-full truncate font-medium text-[11px] text-muted-foreground leading-none">
+    <span className="text-muted-foreground max-w-full truncate text-[11px] leading-none font-medium">
       {label}
     </span>
   )
@@ -139,7 +139,7 @@ export function AppearanceControls({
         size={isToolbar ? 'default' : 'icon'}
         className={cn(
           isToolbar
-            ? 'h-auto min-h-14 w-full flex-col gap-1.5 rounded-xl px-2 py-2.5 text-muted-foreground hover:text-foreground'
+            ? 'text-muted-foreground hover:text-foreground h-auto min-h-14 w-full flex-col gap-1.5 rounded-xl px-2 py-2.5'
             : size === 'md'
               ? 'h-11 w-11'
               : 'h-6 w-6'
@@ -159,7 +159,7 @@ export function AppearanceControls({
         size={isToolbar ? 'default' : 'icon'}
         className={cn(
           isToolbar
-            ? 'h-auto min-h-14 w-full flex-col gap-1.5 rounded-xl px-2 py-2.5 text-muted-foreground hover:text-foreground'
+            ? 'text-muted-foreground hover:text-foreground h-auto min-h-14 w-full flex-col gap-1.5 rounded-xl px-2 py-2.5'
             : size === 'md'
               ? 'h-11 w-11'
               : 'h-6 w-6'
@@ -179,7 +179,7 @@ export function AppearanceControls({
       className={cn(
         'relative',
         isToolbar
-          ? 'h-auto min-h-14 w-full flex-col gap-1.5 rounded-xl px-2 py-2.5 text-muted-foreground hover:text-foreground'
+          ? 'text-muted-foreground hover:text-foreground h-auto min-h-14 w-full flex-col gap-1.5 rounded-xl px-2 py-2.5'
           : size === 'md'
             ? 'h-11 w-11'
             : 'h-6 w-6'
@@ -191,13 +191,13 @@ export function AppearanceControls({
         <Sun
           className={cn(
             iconClass,
-            'rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0'
+            'scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90'
           )}
         />
         <Moon
           className={cn(
             iconClass,
-            'absolute rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100'
+            'absolute scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0'
           )}
         />
       </span>
@@ -210,13 +210,13 @@ export function AppearanceControls({
       <>
         {showLanguageOverlay && pendingLanguageSwitch !== null && (
           <output
-            className="fade-in fixed inset-0 z-100 flex animate-in flex-col items-center justify-center gap-4 bg-background/95 backdrop-blur-sm duration-300"
+            className="fade-in animate-in bg-background/95 fixed inset-0 z-100 flex flex-col items-center justify-center gap-4 backdrop-blur-sm duration-300"
             aria-live="polite"
             aria-label={t('layout.switchingTitle')}
           >
-            <Loader2 className="h-10 w-10 animate-spin text-primary" aria-hidden />
+            <Loader2 className="text-primary h-10 w-10 animate-spin" aria-hidden />
             <div className="flex flex-col items-center gap-1 text-center">
-              <p className="font-medium text-foreground text-lg">{t('layout.switchingTitle')}</p>
+              <p className="text-foreground text-lg font-medium">{t('layout.switchingTitle')}</p>
               <p className="text-muted-foreground text-sm">{t('layout.switchingPreparing')}</p>
             </div>
           </output>
@@ -233,13 +233,13 @@ export function AppearanceControls({
                 <Sun
                   className={cn(
                     iconClass,
-                    'rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0'
+                    'scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90'
                   )}
                 />
                 <Moon
                   className={cn(
                     iconClass,
-                    'absolute rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100'
+                    'absolute scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0'
                   )}
                 />
               </span>
@@ -255,7 +255,7 @@ export function AppearanceControls({
             onCloseAutoFocus={(event) => event.preventDefault()}
           >
             <div className={mobileMenuHeaderClass()}>
-              <p className="font-medium text-sm">{t('layout.language')}</p>
+              <p className="text-sm font-medium">{t('layout.language')}</p>
             </div>
             {languageOptions.map((opt) => (
               <DropdownMenuItem
@@ -279,7 +279,7 @@ export function AppearanceControls({
 
             <DropdownMenuSeparator />
             <div className={mobileMenuHeaderClass()}>
-              <p className="font-medium text-sm">{t('layout.colorTheme')}</p>
+              <p className="text-sm font-medium">{t('layout.colorTheme')}</p>
               <p className="text-muted-foreground text-xs">{t('layout.chooseColors')}</p>
             </div>
             {Object.entries(availableThemes).map(([key, themeOption]) => (
@@ -305,9 +305,9 @@ export function AppearanceControls({
             <DropdownMenuSeparator />
             <DropdownMenuItem className={mobileMenuItemClass()} onClick={toggleTheme}>
               {theme === 'dark' ? (
-                <Sun className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <Sun className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
               ) : (
-                <Moon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <Moon className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
               )}
               {modeLabel}
             </DropdownMenuItem>
@@ -321,13 +321,13 @@ export function AppearanceControls({
     <>
       {showLanguageOverlay && pendingLanguageSwitch !== null && (
         <output
-          className="fade-in fixed inset-0 z-100 flex animate-in flex-col items-center justify-center gap-4 bg-background/95 backdrop-blur-sm duration-300"
+          className="fade-in animate-in bg-background/95 fixed inset-0 z-100 flex flex-col items-center justify-center gap-4 backdrop-blur-sm duration-300"
           aria-live="polite"
           aria-label={t('layout.switchingTitle')}
         >
-          <Loader2 className="h-10 w-10 animate-spin text-primary" aria-hidden />
+          <Loader2 className="text-primary h-10 w-10 animate-spin" aria-hidden />
           <div className="flex flex-col items-center gap-1 text-center">
-            <p className="font-medium text-foreground text-lg">{t('layout.switchingTitle')}</p>
+            <p className="text-foreground text-lg font-medium">{t('layout.switchingTitle')}</p>
             <p className="text-muted-foreground text-sm">{t('layout.switchingPreparing')}</p>
           </div>
         </output>
@@ -356,7 +356,7 @@ export function AppearanceControls({
             onCloseAutoFocus={(event) => event.preventDefault()}
           >
             <div className={useSheet ? mobileMenuHeaderClass() : 'px-2 py-1.5'}>
-              <p className="font-medium text-sm">{t('layout.language')}</p>
+              <p className="text-sm font-medium">{t('layout.language')}</p>
             </div>
             <DropdownMenuSeparator />
             {languageOptions.map((opt) => (
@@ -387,7 +387,7 @@ export function AppearanceControls({
             <>
               {t('layout.themeAria')}
               {themeShortcut?.enabled ? (
-                <kbd className="ml-2 rounded bg-muted px-1 text-[10px]">
+                <kbd className="bg-muted ml-2 rounded px-1 text-[10px]">
                   {formatShortcut(themeShortcut)}
                 </kbd>
               ) : null}
@@ -403,7 +403,7 @@ export function AppearanceControls({
             onCloseAutoFocus={(event) => event.preventDefault()}
           >
             <div className={useSheet ? mobileMenuHeaderClass() : 'px-2 py-1.5'}>
-              <p className="font-medium text-sm">{t('layout.colorTheme')}</p>
+              <p className="text-sm font-medium">{t('layout.colorTheme')}</p>
               <p className="text-muted-foreground text-xs">{t('layout.chooseColors')}</p>
             </div>
             <DropdownMenuSeparator />
@@ -433,7 +433,7 @@ export function AppearanceControls({
           <>
             {theme === 'dark' ? t('layout.lightMode') : t('layout.darkMode')}
             {themeShortcut?.enabled ? (
-              <kbd className="ml-2 rounded bg-muted px-1 text-[10px]">
+              <kbd className="bg-muted ml-2 rounded px-1 text-[10px]">
                 {formatShortcut(themeShortcut)}
               </kbd>
             ) : null}

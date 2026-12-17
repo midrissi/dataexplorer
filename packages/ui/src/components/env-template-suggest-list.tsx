@@ -46,7 +46,7 @@ export function EnvTemplateSuggestList({
         }}
         className={cn(
           // Above dialog overlay/content (z-50) so the list receives pointer + wheel.
-          'pointer-events-auto z-[60] flex flex-col overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-sm',
+          'bg-popover text-popover-foreground pointer-events-auto z-[60] flex flex-col overflow-hidden rounded-md border shadow-sm',
           'fade-in-0 zoom-in-95 animate-in duration-fast',
           placement.side === 'bottom' ? 'slide-in-from-top-2' : 'slide-in-from-bottom-2'
         )}
@@ -79,16 +79,16 @@ export function EnvTemplateSuggestList({
           })}
         </div>
         <div
-          className="flex shrink-0 items-center justify-end gap-1.5 border-border/70 border-t bg-muted/30 px-2.5 py-1"
+          className="border-border/70 bg-muted/30 flex shrink-0 items-center justify-end gap-1.5 border-t px-2.5 py-1"
           aria-hidden
         >
-          <kbd className="rounded-sm border border-border/80 bg-background px-1 py-px font-mono text-[9px] text-muted-foreground">
+          <kbd className="border-border/80 bg-background text-muted-foreground rounded-sm border px-1 py-px font-mono text-[9px]">
             ↑↓
           </kbd>
-          <kbd className="rounded-sm border border-border/80 bg-background px-1 py-px font-mono text-[9px] text-muted-foreground">
+          <kbd className="border-border/80 bg-background text-muted-foreground rounded-sm border px-1 py-px font-mono text-[9px]">
             ↵
           </kbd>
-          <kbd className="rounded-sm border border-border/80 bg-background px-1 py-px font-mono text-[9px] text-muted-foreground">
+          <kbd className="border-border/80 bg-background text-muted-foreground rounded-sm border px-1 py-px font-mono text-[9px]">
             ⇥
           </kbd>
         </div>

@@ -56,7 +56,7 @@ export function ChatThinkingRow({
       className={cn(
         'overflow-hidden rounded-md border text-[11px] transition-colors',
         streaming
-          ? 'border-primary/35 bg-gradient-to-r from-primary/10 via-muted/20 to-muted/10'
+          ? 'border-primary/35 from-primary/10 via-muted/20 to-muted/10 bg-gradient-to-r'
           : 'border-border/50 bg-muted/15'
       )}
       aria-live={streaming ? 'polite' : undefined}
@@ -64,7 +64,7 @@ export function ChatThinkingRow({
       <button
         type="button"
         className={cn(
-          'flex w-full items-center gap-1.5 px-2 py-1 text-left text-muted-foreground',
+          'text-muted-foreground flex w-full items-center gap-1.5 px-2 py-1 text-left',
           expandable ? 'hover:text-foreground' : 'cursor-default'
         )}
         aria-expanded={expandable ? open : undefined}
@@ -81,14 +81,14 @@ export function ChatThinkingRow({
         >
           <Sparkles className={cn('size-2.5', streaming && 'animate-pulse')} aria-hidden />
         </span>
-        <span className={cn('shrink-0 font-medium', streaming && 'animate-pulse text-foreground')}>
+        <span className={cn('shrink-0 font-medium', streaming && 'text-foreground animate-pulse')}>
           {label}
         </span>
         <ModelStepBadge modelId={modelId} />
         <StepDuration durationMs={durationMs ?? liveMs ?? undefined} />
         {inlineStatus ? (
           <span
-            className="min-w-0 flex-1 truncate text-[10px] text-muted-foreground/75"
+            className="text-muted-foreground/75 min-w-0 flex-1 truncate text-[10px]"
             title={inlineStatus}
           >
             {inlineStatus}
@@ -107,15 +107,15 @@ export function ChatThinkingRow({
         ) : null}
       </button>
       {streaming && waitHint ? (
-        <p className="truncate border-border/30 border-t px-2 py-1 text-[10px] text-muted-foreground/70 italic">
+        <p className="border-border/30 text-muted-foreground/70 truncate border-t px-2 py-1 text-[10px] italic">
           {waitHint}
         </p>
       ) : null}
       {open && expandable ? (
-        <div className="max-h-52 overflow-auto border-border/40 border-t px-2.5 py-2">
+        <div className="border-border/40 max-h-52 overflow-auto border-t px-2.5 py-2">
           <Markdown
             density="compact"
-            className="max-w-none text-[11px] text-muted-foreground leading-relaxed [&_p]:my-1.5 [&_pre]:text-[10px] [&_strong]:text-primary"
+            className="text-muted-foreground [&_strong]:text-primary max-w-none text-[11px] leading-relaxed [&_p]:my-1.5 [&_pre]:text-[10px]"
           >
             {markdown}
           </Markdown>

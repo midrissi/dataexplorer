@@ -34,7 +34,7 @@ export function RelationsOrbitHoverMenu({
   return (
     <div
       className={cn(
-        'pointer-events-auto flex items-center gap-0.5 rounded-md border border-border/80 bg-background px-0.5 py-0.5 shadow-md',
+        'border-border/80 bg-background pointer-events-auto flex items-center gap-0.5 rounded-md border px-0.5 py-0.5 shadow-md',
         className
       )}
       data-testid="relations-orbit-hover-menu"
@@ -49,7 +49,7 @@ export function RelationsOrbitHoverMenu({
           type="button"
           variant="ghost"
           size="icon"
-          className="h-7 w-7 text-muted-foreground hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground h-7 w-7"
           aria-label={t('entityOrbit.actionMakeCenter')}
           title={t('entityOrbit.actionMakeCenter')}
           onClick={onMakeCenter}
@@ -62,7 +62,7 @@ export function RelationsOrbitHoverMenu({
           type="button"
           variant="ghost"
           size="icon"
-          className="h-7 w-7 text-muted-foreground hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground h-7 w-7"
           aria-label={t('entityOrbit.actionCopyKey')}
           title={t('entityOrbit.actionCopyKey')}
           onClick={onCopy}
@@ -75,7 +75,7 @@ export function RelationsOrbitHoverMenu({
           type="button"
           variant="ghost"
           size="icon"
-          className="h-7 w-7 text-muted-foreground hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground h-7 w-7"
           aria-label={t('entityOrbit.actionDuplicate')}
           title={t('entityOrbit.actionDuplicate')}
           onClick={onDuplicate}
@@ -88,7 +88,7 @@ export function RelationsOrbitHoverMenu({
           type="button"
           variant="ghost"
           size="icon"
-          className="h-7 w-7 text-muted-foreground hover:text-destructive"
+          className="text-muted-foreground hover:text-destructive h-7 w-7"
           aria-label={t('entityOrbit.unlink')}
           title={t('entityOrbit.unlink')}
           onClick={onUnlink}

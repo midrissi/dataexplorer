@@ -66,9 +66,9 @@ and you'll be prompted for one.
 The [`ci.yml`](../../../.github/workflows/ci.yml) workflow signs
 release artifacts with these repository secrets:
 
-| Secret | Value |
-| --- | --- |
-| `TAURI_SIGNING_PRIVATE_KEY` | Contents of `.tauri-updater.key` |
+| Secret                               | Value                            |
+| ------------------------------------ | -------------------------------- |
+| `TAURI_SIGNING_PRIVATE_KEY`          | Contents of `.tauri-updater.key` |
 | `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | The key password (empty if none) |
 
 Using the GitHub CLI from `apps/desktop`:
@@ -126,7 +126,7 @@ The updater only runs inside the packaged desktop shell (it is a no-op in
 ## Troubleshooting
 
 - **"You are up to date" but a newer SHA release exists** — SemVer ranks
-  prereleases *below* the matching release. An install of plain `1.3.3` will
+  prereleases _below_ the matching release. An install of plain `1.3.3` will
   never see `1.3.3-<sha>` as newer. Bump the **base** version (e.g. to
   `1.3.4`) so CI stamps `1.3.4-<sha>`, which is greater than `1.3.3`. New
   builds also use an inequality comparator / `allowDowngrades` so any

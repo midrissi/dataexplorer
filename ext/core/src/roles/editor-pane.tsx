@@ -256,7 +256,7 @@ export function RolesEditorPane({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background">
+    <div className="bg-background flex h-full min-h-0 flex-col">
       <CatalogStatusBar snapshot={catalogSnapshot} onReload={reloadCatalog} t={t} />
 
       <Tabs
@@ -264,13 +264,13 @@ export function RolesEditorPane({
         onValueChange={(value) => selectTab(value as 'roles' | 'privileges')}
         className="flex min-h-0 flex-1 flex-col"
       >
-        <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-border/50 border-b bg-muted/15 px-3 py-1.5">
-          <TabsList className="h-8 bg-muted/40">
+        <div className="border-border/50 bg-muted/15 flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b px-3 py-1.5">
+          <TabsList className="bg-muted/40 h-8">
             <TabsTrigger value="roles" className="gap-1.5 px-3 text-xs">
               <UserRound className="size-3 opacity-70" aria-hidden />
               {t('roles.tabRoles')}
               {roles.length > 0 ? (
-                <span className="ml-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+                <span className="text-muted-foreground ml-0.5 font-mono text-[10px] tabular-nums">
                   {roles.length}
                 </span>
               ) : null}
@@ -279,7 +279,7 @@ export function RolesEditorPane({
               <Shield className="size-3 opacity-70" aria-hidden />
               {t('roles.tabPrivileges')}
               {privileges.length > 0 ? (
-                <span className="ml-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+                <span className="text-muted-foreground ml-0.5 font-mono text-[10px] tabular-nums">
                   {privileges.length}
                 </span>
               ) : null}
@@ -347,7 +347,7 @@ export function RolesEditorPane({
                   ) : undefined,
               }))}
             />
-            <div className="min-h-0 flex-1 overflow-auto bg-background/60 p-3">
+            <div className="bg-background/60 min-h-0 flex-1 overflow-auto p-3">
               {!selectedRole ? (
                 <EmptyDetail message={t('roles.noneSelected')} />
               ) : (
@@ -426,7 +426,7 @@ export function RolesEditorPane({
                 }
               })}
             />
-            <div className="min-h-0 flex-1 overflow-auto bg-background/60 p-3">
+            <div className="bg-background/60 min-h-0 flex-1 overflow-auto p-3">
               {!selectedPrivilege ? (
                 <EmptyDetail message={t('roles.noneSelected')} />
               ) : (

@@ -31,7 +31,7 @@ export function ChatMessageWidgets({ steps }: { steps: ChatActivityStep[] }) {
   return (
     <div className="mb-2.5 space-y-2">
       {widgets.map(({ key, ...widget }) => (
-        <div key={key} className="overflow-hidden rounded-md border border-border/60 bg-muted/15">
+        <div key={key} className="border-border/60 bg-muted/15 overflow-hidden rounded-md border">
           <WidgetRenderer {...widget} />
         </div>
       ))}

@@ -70,7 +70,7 @@ export function VirtualIconGrid({
     <div
       ref={parentRef}
       className={cn(
-        'overflow-y-auto rounded-lg border p-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+        '[scrollbar-width:none] overflow-y-auto rounded-lg border p-2 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden',
         className
       )}
       style={{ height }}

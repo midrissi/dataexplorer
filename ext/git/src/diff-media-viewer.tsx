@@ -26,35 +26,35 @@ function MediaSidePane({
   const isPdf = isPdfPreviewPath(path)
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col border-border/60 border-r last:border-r-0">
-      <div className="flex shrink-0 items-center border-border/60 border-b bg-muted/30 px-3 py-1.5">
-        <span className="truncate font-medium text-[11px] text-muted-foreground">{label}</span>
+    <div className="border-border/60 flex min-h-0 min-w-0 flex-1 flex-col border-r last:border-r-0">
+      <div className="border-border/60 bg-muted/30 flex shrink-0 items-center border-b px-3 py-1.5">
+        <span className="text-muted-foreground truncate text-[11px] font-medium">{label}</span>
       </div>
       <div
         className={cn(
           'flex min-h-0 flex-1 items-center justify-center overflow-auto p-3',
           !isPdf &&
-            'bg-[length:16px_16px] bg-[linear-gradient(45deg,#00000008_25%,transparent_25%,transparent_75%,#00000008_75%),linear-gradient(45deg,#00000008_25%,transparent_25%,transparent_75%,#00000008_75%)] bg-[position:0_0,8px_8px]'
+            'bg-[length:16px_16px] bg-[position:0_0,8px_8px] bg-[linear-gradient(45deg,#00000008_25%,transparent_25%,transparent_75%,#00000008_75%),linear-gradient(45deg,#00000008_25%,transparent_25%,transparent_75%,#00000008_75%)]'
         )}
       >
         {view.status === 'loading' ? (
-          <div className="flex flex-col items-center gap-2 text-muted-foreground text-xs">
+          <div className="text-muted-foreground flex flex-col items-center gap-2 text-xs">
             <LoaderCircle className="size-5 animate-spin" aria-hidden />
             <span>{t('diff.media.loading')}</span>
           </div>
         ) : null}
         {view.status === 'empty' ? (
-          <p className="px-4 text-center text-muted-foreground text-xs">{t('diff.media.empty')}</p>
+          <p className="text-muted-foreground px-4 text-center text-xs">{t('diff.media.empty')}</p>
         ) : null}
         {view.status === 'error' ? (
           <div className="flex max-w-xs flex-col items-center gap-2 px-4 text-center" role="alert">
-            <FileWarning className="size-5 text-destructive" aria-hidden />
-            <p className="font-medium text-foreground text-xs">{t('diff.media.failed')}</p>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">{view.message}</p>
+            <FileWarning className="text-destructive size-5" aria-hidden />
+            <p className="text-foreground text-xs font-medium">{t('diff.media.failed')}</p>
+            <p className="text-muted-foreground text-[11px] leading-relaxed">{view.message}</p>
           </div>
         ) : null}
         {view.status === 'ready' && isPdf ? (
-          <iframe title={label} src={view.url} className="h-full w-full border-0 bg-muted/20" />
+          <iframe title={label} src={view.url} className="bg-muted/20 h-full w-full border-0" />
         ) : null}
         {view.status === 'ready' && !isPdf ? (
           <img

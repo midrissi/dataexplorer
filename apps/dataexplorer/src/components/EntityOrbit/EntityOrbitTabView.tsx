@@ -630,7 +630,7 @@ export function EntityOrbitTabView() {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-background" data-testid="entity-orbit">
+    <div className="bg-background flex h-full min-h-0 flex-col" data-testid="entity-orbit">
       <RelationsGraphHeader
         dataclassName={orbitTab.dataclassName}
         entityKey={orbitTab.entityKey}

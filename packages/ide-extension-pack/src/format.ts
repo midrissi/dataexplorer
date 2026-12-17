@@ -17,8 +17,7 @@ export type ExtensionPackEnvelope = {
 }
 
 export type DecodeExtensionPackResult =
-  | { ok: true; package: ExtensionManifest; packedAt?: number }
-  | { ok: false; error: string }
+  { ok: true; package: ExtensionManifest; packedAt?: number } | { ok: false; error: string }
 
 function textEncoder(): TextEncoder {
   return new TextEncoder()

@@ -44,12 +44,12 @@ export function ChatActivityJsonBlock({
   return (
     <div className="min-w-0 space-y-1">
       <div className="flex items-center justify-between gap-2">
-        <p className="font-medium text-[11px] text-muted-foreground uppercase tracking-wide">
+        <p className="text-muted-foreground text-[11px] font-medium tracking-wide uppercase">
           {label}
         </p>
         <ClickToCopy
           value={copyValue}
-          className="inline-flex h-7 w-7 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-7 w-7 items-center justify-center rounded-sm"
           tooltipLabel={t('assistant.chat.copy')}
           tooltipCopiedLabel={t('assistant.chat.copied')}
         >
@@ -57,17 +57,17 @@ export function ChatActivityJsonBlock({
         </ClickToCopy>
       </div>
       {tone === 'error' && typeof value === 'string' ? (
-        <p className="whitespace-pre-wrap text-destructive text-xs" role="alert">
+        <p className="text-destructive text-xs whitespace-pre-wrap" role="alert">
           {value}
         </p>
       ) : parsedObject !== undefined && typeof parsedObject === 'object' ? (
-        <ScrollArea className="max-h-40 rounded-md border bg-muted/20 px-1.5 py-1">
+        <ScrollArea className="bg-muted/20 max-h-40 rounded-md border px-1.5 py-1">
           <div className="w-max min-w-full text-xs">
             <ObjectTree value={parsedObject} />
           </div>
         </ScrollArea>
       ) : (
-        <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-md border bg-muted/20 px-2 py-1.5 font-mono text-[11px] text-foreground leading-snug">
+        <pre className="bg-muted/20 text-foreground max-h-48 overflow-auto rounded-md border px-2 py-1.5 font-mono text-[11px] leading-snug whitespace-pre-wrap">
           {typeof value === 'string' ? value : copyValue}
         </pre>
       )}

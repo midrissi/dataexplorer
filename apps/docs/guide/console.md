@@ -1,6 +1,6 @@
 ---
-title: Console panel
----
+
+## title: Console panel
 
 # Console panel
 

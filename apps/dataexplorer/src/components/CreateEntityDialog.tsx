@@ -411,11 +411,11 @@ export function CreateEntityDialog({
     <>
       {createSuccessShownAt !== null && (
         <output
-          className="flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-primary"
+          className="border-primary/30 bg-primary/10 text-primary flex items-center gap-2 rounded-lg border px-3 py-2"
           aria-live="polite"
         >
           <Check className="h-4 w-4 shrink-0" />
-          <span className="font-medium text-sm">{successMessage}</span>
+          <span className="text-sm font-medium">{successMessage}</span>
         </output>
       )}
 
@@ -459,20 +459,20 @@ export function CreateEntityDialog({
           </div>
           {switchToFormError && (
             <div
-              className="fade-in-0 slide-in-from-top-1 mt-1.5 animate-in rounded-xl border border-destructive/60 bg-destructive/10 px-3 py-3 shadow-sm duration-200"
+              className="fade-in-0 slide-in-from-top-1 animate-in border-destructive/60 bg-destructive/10 mt-1.5 rounded-xl border px-3 py-3 shadow-sm duration-200"
               role="alert"
             >
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-destructive/20">
-                  <AlertCircle className="h-3.5 w-3.5 text-destructive" />
+                <div className="bg-destructive/20 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg">
+                  <AlertCircle className="text-destructive h-3.5 w-3.5" />
                 </div>
                 <div className="min-w-0 flex-1 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium text-destructive">
+                    <span className="text-destructive font-medium">
                       {t('createEntity.invalidJson')}
                     </span>
                     {errorLocation && (
-                      <span className="rounded-md bg-destructive/20 px-1.5 py-0.5 font-mono text-destructive text-xs">
+                      <span className="bg-destructive/20 text-destructive rounded-md px-1.5 py-0.5 font-mono text-xs">
                         line {errorLocation.line}, col {errorLocation.column}
                       </span>
                     )}
@@ -482,13 +482,13 @@ export function CreateEntityDialog({
                       {switchToFormErrorDetail}
                     </p>
                   )}
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-destructive/20 border-t pt-2 text-xs">
+                  <div className="border-destructive/20 flex flex-wrap items-center gap-x-3 gap-y-1 border-t pt-2 text-xs">
                     <Button
                       type="button"
                       variant="link"
                       size="sm"
                       onClick={insertValidExample}
-                      className="inline-flex h-auto items-center gap-1 p-0 font-medium text-destructive underline-offset-2"
+                      className="text-destructive inline-flex h-auto items-center gap-1 p-0 font-medium underline-offset-2"
                     >
                       <Sparkles className="h-3 w-3 shrink-0" />
                       {t('createEntity.insertValidExample')}
@@ -499,14 +499,14 @@ export function CreateEntityDialog({
                       variant="link"
                       size="sm"
                       onClick={proceedWithEmptyForm}
-                      className="h-auto p-0 font-medium text-destructive underline-offset-2"
+                      className="text-destructive h-auto p-0 font-medium underline-offset-2"
                     >
                       {t('createEntity.proceedWithEmptyForm')}
                     </Button>
                   </div>
                 </div>
               </div>
-              <p className="mt-2 flex items-center gap-1 rounded-lg bg-background/50 px-2 py-1.5 text-muted-foreground text-xs">
+              <p className="bg-background/50 text-muted-foreground mt-2 flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs">
                 <HelpCircle className="h-3.5 w-3.5 shrink-0" />
                 {t('createEntity.jsonHelpKeys')}
               </p>
@@ -514,28 +514,28 @@ export function CreateEntityDialog({
           )}
           {!switchToFormError && jsonError && (
             <div
-              className="fade-in-0 slide-in-from-top-1 mt-1.5 flex animate-in flex-col gap-2 rounded-xl border border-destructive/60 bg-destructive/10 px-3 py-3 shadow-sm duration-200"
+              className="fade-in-0 slide-in-from-top-1 animate-in border-destructive/60 bg-destructive/10 mt-1.5 flex flex-col gap-2 rounded-xl border px-3 py-3 shadow-sm duration-200"
               role="alert"
             >
               <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-destructive/20">
-                  <AlertCircle className="h-3.5 w-3.5 text-destructive" />
+                <div className="bg-destructive/20 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg">
+                  <AlertCircle className="text-destructive h-3.5 w-3.5" />
                 </div>
-                <p className="min-w-0 flex-1 font-medium text-destructive text-sm">{jsonError}</p>
+                <p className="text-destructive min-w-0 flex-1 text-sm font-medium">{jsonError}</p>
               </div>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-destructive/20 border-t pt-2 text-xs">
+              <div className="border-destructive/20 flex flex-wrap items-center gap-x-3 gap-y-1 border-t pt-2 text-xs">
                 <Button
                   type="button"
                   variant="link"
                   size="sm"
                   onClick={insertValidExample}
-                  className="inline-flex h-auto items-center gap-1 p-0 font-medium text-destructive underline-offset-2"
+                  className="text-destructive inline-flex h-auto items-center gap-1 p-0 font-medium underline-offset-2"
                 >
                   <Sparkles className="h-3 w-3 shrink-0" />
                   {t('createEntity.insertValidExample')}
                 </Button>
               </div>
-              <p className="flex items-center gap-1 rounded-lg bg-background/50 px-2 py-1.5 text-muted-foreground text-xs">
+              <p className="bg-background/50 text-muted-foreground flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs">
                 <HelpCircle className="h-3.5 w-3.5 shrink-0" />
                 {t('createEntity.jsonHelpFix')}
               </p>

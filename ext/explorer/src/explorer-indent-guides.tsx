@@ -75,7 +75,7 @@ export function ExplorerIndentGuides({
     <span className="pointer-events-none absolute inset-y-0 left-0" aria-hidden>
       {Array.from({ length: depth }, (_, level) => {
         const left = explorerGuideLeftPx(level, indentPx)
-        return <span key={left} className="absolute inset-y-0 w-px bg-border/80" style={{ left }} />
+        return <span key={left} className="bg-border/80 absolute inset-y-0 w-px" style={{ left }} />
       })}
     </span>
   )

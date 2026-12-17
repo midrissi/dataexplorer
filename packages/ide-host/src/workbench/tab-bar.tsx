@@ -39,10 +39,10 @@ const TAB_SCROLL_CLASS =
 
 function editorTabChromeClass(isActive: boolean, isDragging: boolean, isDeleted: boolean): string {
   return cn(
-    'group relative -mb-px flex h-8 shrink-0 cursor-grab select-none items-center border-r font-medium text-xs transition-[color,background-color,box-shadow] duration-150 active:cursor-grabbing',
-    'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset',
+    'group relative -mb-px flex h-8 shrink-0 cursor-grab items-center border-r text-xs font-medium transition-[color,background-color,box-shadow] duration-150 select-none active:cursor-grabbing',
+    'focus-visible:ring-ring focus-visible:ring-1 focus-visible:outline-none focus-visible:ring-inset',
     isActive
-      ? 'z-10 border-border/70 border-b-background bg-background text-foreground shadow-sm'
+      ? 'border-border/70 border-b-background bg-background text-foreground z-10 shadow-sm'
       : 'border-border/40 text-muted-foreground hover:bg-muted/50 hover:text-foreground',
     isDragging && 'opacity-50',
     isDeleted && 'text-destructive/90'
@@ -322,7 +322,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
 
   return (
     <>
-      <div className="flex h-8 shrink-0 border-border border-b bg-muted/35">
+      <div className="border-border bg-muted/35 flex h-8 shrink-0 border-b">
         <div ref={scrollRef} className={TAB_SCROLL_CLASS} onWheel={onWheel} role="tablist">
           {tabs.map((tab, index) => {
             const isActive = tab.uri.path === activeTabUri
@@ -339,7 +339,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
               return (
                 <div key={tab.uri.path} className="relative flex shrink-0 items-center">
                   {showDropIndicator ? (
-                    <div className="absolute top-1 bottom-1 -left-0.5 z-20 w-1 rounded-full bg-primary shadow-lg shadow-primary/50" />
+                    <div className="bg-primary shadow-primary/50 absolute top-1 bottom-1 -left-0.5 z-20 w-1 rounded-full shadow-lg" />
                   ) : null}
                   <TooltipProvider delayDuration={300}>
                     <Tooltip>
@@ -378,7 +378,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                         >
                           {isActive ? (
                             <span
-                              className="absolute inset-x-0 top-0 h-0.5 bg-primary"
+                              className="bg-primary absolute inset-x-0 top-0 h-0.5"
                               aria-hidden
                             />
                           ) : null}
@@ -389,7 +389,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                           />
                           {isDirty ? (
                             <span
-                              className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-primary"
+                              className="bg-primary absolute top-1.5 right-1.5 size-1.5 rounded-full"
                               title={isDeleted ? t('editor.deletedTitle') : t('workbench.modified')}
                             />
                           ) : null}
@@ -399,7 +399,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                         <div className="flex flex-col gap-0.5">
                           <span
                             className={cn(
-                              'break-all font-medium text-xs',
+                              'text-xs font-medium break-all',
                               isDeleted && 'line-through'
                             )}
                           >
@@ -425,7 +425,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
             return (
               <div key={tab.uri.path} className="relative flex shrink-0 items-center">
                 {showDropIndicator ? (
-                  <div className="absolute top-1 bottom-1 -left-0.5 z-20 w-1 rounded-full bg-primary shadow-lg shadow-primary/50" />
+                  <div className="bg-primary shadow-primary/50 absolute top-1 bottom-1 -left-0.5 z-20 w-1 rounded-full shadow-lg" />
                 ) : null}
                 <div
                   ref={(element) => {
@@ -463,7 +463,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                   )}
                 >
                   {isActive ? (
-                    <span className="absolute inset-x-0 top-0 z-10 h-0.5 bg-primary" aria-hidden />
+                    <span className="bg-primary absolute inset-x-0 top-0 z-10 h-0.5" aria-hidden />
                   ) : null}
                   <div
                     className="flex min-w-0 flex-1 items-center gap-1.5 px-2.5"
@@ -493,7 +493,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                   <button
                     type="button"
                     data-no-dnd
-                    className="relative flex w-7 shrink-0 items-center justify-center transition-colors hover:bg-muted/60"
+                    className="hover:bg-muted/60 relative flex w-7 shrink-0 items-center justify-center transition-colors"
                     aria-label={t('workbench.closeTab')}
                     onClick={(event) => {
                       event.stopPropagation()
@@ -502,7 +502,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
                   >
                     {isDirty ? (
                       <span
-                        className="size-1.5 rounded-full bg-foreground/80 group-hover:opacity-0"
+                        className="bg-foreground/80 size-1.5 rounded-full group-hover:opacity-0"
                         title={isDeleted ? t('editor.deletedTitle') : t('workbench.modified')}
                         aria-hidden
                       />
@@ -524,7 +524,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
           })}
           {dropTargetIndex === tabs.length && draggedTabPath !== null ? (
             <div className="relative flex shrink-0 items-center">
-              <div className="absolute top-1 bottom-1 -left-0.5 z-20 w-1 rounded-full bg-primary shadow-lg shadow-primary/50" />
+              <div className="bg-primary shadow-primary/50 absolute top-1 bottom-1 -left-0.5 z-20 w-1 rounded-full shadow-lg" />
             </div>
           ) : null}
         </div>
@@ -553,7 +553,7 @@ export function TabBar({ groupId, getDocument }: TabBarProps) {
             left: contextMenuPosition?.x ?? 0,
             top: contextMenuPosition?.y ?? 0,
           }}
-          className="w-auto min-w-48 max-w-[min(20rem,100vw)]"
+          className="w-auto max-w-[min(20rem,100vw)] min-w-48"
           collisionPadding={12}
           avoidCollisions
         >

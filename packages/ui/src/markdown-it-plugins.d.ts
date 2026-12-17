@@ -1,50 +1,38 @@
 declare module '*.css'
 
-declare module 'markdown-it-abbr' {
-  import type MarkdownIt from 'markdown-it'
+type MarkdownItPlugin = (md: import('markdown-it').MarkdownIt, ...params: unknown[]) => void
 
-  const plugin: MarkdownIt.PluginSimple
+declare module 'markdown-it-abbr' {
+  const plugin: MarkdownItPlugin
   export default plugin
 }
 
 declare module 'markdown-it-deflist' {
-  import type MarkdownIt from 'markdown-it'
-
-  const plugin: MarkdownIt.PluginSimple
+  const plugin: MarkdownItPlugin
   export default plugin
 }
 
 declare module 'markdown-it-footnote' {
-  import type MarkdownIt from 'markdown-it'
-
-  const plugin: MarkdownIt.PluginSimple
+  const plugin: MarkdownItPlugin
   export default plugin
 }
 
 declare module 'markdown-it-ins' {
-  import type MarkdownIt from 'markdown-it'
-
-  const plugin: MarkdownIt.PluginSimple
+  const plugin: MarkdownItPlugin
   export default plugin
 }
 
 declare module 'markdown-it-mark' {
-  import type MarkdownIt from 'markdown-it'
-
-  const plugin: MarkdownIt.PluginSimple
+  const plugin: MarkdownItPlugin
   export default plugin
 }
 
 declare module 'markdown-it-sub' {
-  import type MarkdownIt from 'markdown-it'
-
-  const plugin: MarkdownIt.PluginSimple
+  const plugin: MarkdownItPlugin
   export default plugin
 }
 
 declare module 'markdown-it-sup' {
-  import type MarkdownIt from 'markdown-it'
-
-  const plugin: MarkdownIt.PluginSimple
+  const plugin: MarkdownItPlugin
   export default plugin
 }

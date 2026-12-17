@@ -362,11 +362,11 @@ export function Layout({
   }, [showShortcuts])
 
   return (
-    <div className={cn('flex flex-col bg-background', mobile ? 'h-full' : 'h-screen')}>
+    <div className={cn('bg-background flex flex-col', mobile ? 'h-full' : 'h-screen')}>
       {/* Header */}
       <header
         className={cn(
-          'relative z-50 border-border/60 border-b bg-background px-3',
+          'border-border/60 bg-background relative z-50 border-b px-3',
           mobile
             ? 'flex min-h-11 items-center justify-between gap-2 pt-[max(0.5rem,var(--app-safe-top))] pb-1.5'
             : 'grid h-10 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3'
@@ -403,14 +403,14 @@ export function Layout({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="group relative h-7 w-7 shrink-0 overflow-hidden p-0 shadow-xs hover:bg-muted/70"
+                    className="group hover:bg-muted/70 relative h-7 w-7 shrink-0 overflow-hidden p-0 shadow-xs"
                     onClick={toggleSidebarCollapsed}
                     aria-label={
                       sidebarCollapsed ? t('layout.expandSidebar') : t('layout.collapseSidebar')
                     }
                   >
-                    <AppBrandIcon className="h-full w-full transition-opacity duration-fast group-hover:opacity-0 group-focus-visible:opacity-0" />
-                    <span className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-fast group-hover:opacity-100 group-focus-visible:opacity-100">
+                    <AppBrandIcon className="duration-fast h-full w-full transition-opacity group-hover:opacity-0 group-focus-visible:opacity-0" />
+                    <span className="duration-fast pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                       {sidebarCollapsed ? (
                         <ChevronsRight className="h-3.5 w-3.5" />
                       ) : (
@@ -424,7 +424,7 @@ export function Layout({
                   {(() => {
                     const sc = getShortcut('toggle-sidebar')
                     return sc?.enabled ? (
-                      <kbd className="ml-2 rounded bg-muted px-1.5 font-mono text-xs">
+                      <kbd className="bg-muted ml-2 rounded px-1.5 font-mono text-xs">
                         {formatShortcut(sc)}
                       </kbd>
                     ) : null
@@ -435,11 +435,11 @@ export function Layout({
           )}
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <h1 className="truncate font-semibold text-sm leading-tight tracking-tight">
+              <h1 className="truncate text-sm leading-tight font-semibold tracking-tight">
                 {t('app.title')}
               </h1>
               {mobile ? (
-                <span className="shrink-0 rounded-sm bg-amber-500/15 px-1 py-px font-medium text-[9px] text-amber-700 uppercase tracking-wide dark:text-amber-400">
+                <span className="shrink-0 rounded-sm bg-amber-500/15 px-1 py-px text-[9px] font-medium tracking-wide text-amber-700 uppercase dark:text-amber-400">
                   {t('mobile.betaBadge')}
                 </span>
               ) : null}
@@ -454,14 +454,14 @@ export function Layout({
         {!mobile ? (
           <div
             ref={headerSearchBarRef}
-            className="flex h-8 w-[min(42rem,calc(100vw-28rem))] min-w-56 items-center gap-2 justify-self-center rounded-sm border bg-muted/50 px-2.5 transition-colors focus-within:bg-background focus-within:ring-1 focus-within:ring-ring hover:bg-muted/70"
+            className="bg-muted/50 focus-within:bg-background focus-within:ring-ring hover:bg-muted/70 flex h-8 w-[min(42rem,calc(100vw-28rem))] min-w-56 items-center gap-2 justify-self-center rounded-sm border px-2.5 transition-colors focus-within:ring-1"
           >
-            <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            <Search className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
             <input
               type="text"
               readOnly
               placeholder={t('layout.searchPlaceholder')}
-              className="h-full flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground"
+              className="placeholder:text-muted-foreground h-full flex-1 bg-transparent text-xs outline-none"
               onClick={() => setCommandPaletteOpen(true)}
               onFocus={() => setCommandPaletteOpen(true)}
               aria-label={t('layout.openCommandPaletteAria')}
@@ -469,7 +469,7 @@ export function Layout({
             {(() => {
               const sc = getShortcut('command-palette')
               return sc?.enabled ? (
-                <kbd className="hidden shrink-0 rounded bg-muted px-1 py-0.5 font-mono text-muted-foreground text-xs sm:inline">
+                <kbd className="bg-muted text-muted-foreground hidden shrink-0 rounded px-1 py-0.5 font-mono text-xs sm:inline">
                   {formatShortcut(sc)}
                 </kbd>
               ) : null
@@ -482,7 +482,7 @@ export function Layout({
           className={cn(
             'flex shrink-0 items-center',
             mobile
-              ? 'gap-0.5 rounded-md border border-border/70 bg-muted/30 p-0.5'
+              ? 'border-border/70 bg-muted/30 gap-0.5 rounded-md border p-0.5'
               : 'gap-1.5 justify-self-end'
           )}
         >
@@ -610,7 +610,7 @@ export function Layout({
                 {(() => {
                   const sc = getShortcut('toggle-readonly')
                   return sc?.enabled ? (
-                    <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">{formatShortcut(sc)}</kbd>
+                    <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">{formatShortcut(sc)}</kbd>
                   ) : null
                 })()}
               </TooltipContent>
@@ -654,7 +654,7 @@ export function Layout({
       {mobile ? (
         <MobileAppFooter />
       ) : (
-        <footer className="relative z-20 grid h-8 w-full shrink-0 grid-cols-[1fr_auto_1fr] items-center border-border/60 border-t bg-muted/30 px-2 text-muted-foreground">
+        <footer className="border-border/60 bg-muted/30 text-muted-foreground relative z-20 grid h-8 w-full shrink-0 grid-cols-[1fr_auto_1fr] items-center border-t px-2">
           {/* Left: console + warnings */}
           <div className="flex min-w-0 items-center gap-1">
             <TooltipProvider>
@@ -689,7 +689,7 @@ export function Layout({
                   {(() => {
                     const sc = getShortcut('toggle-console')
                     return sc?.enabled ? (
-                      <kbd className="ml-2 rounded bg-muted px-1 text-[10px]">
+                      <kbd className="bg-muted ml-2 rounded px-1 text-[10px]">
                         {formatShortcut(sc)}
                       </kbd>
                     ) : null
@@ -724,7 +724,7 @@ export function Layout({
                   {(() => {
                     const sc = getShortcut('toggle-terminal')
                     return sc?.enabled ? (
-                      <kbd className="ml-2 rounded bg-muted px-1 text-[10px]">
+                      <kbd className="bg-muted ml-2 rounded px-1 text-[10px]">
                         {formatShortcut(sc)}
                       </kbd>
                     ) : null
@@ -749,11 +749,11 @@ export function Layout({
             >
               {chordBuffer ? (
                 <>
-                  <kbd className="shrink-0 rounded bg-muted px-1 py-0.5">
+                  <kbd className="bg-muted shrink-0 rounded px-1 py-0.5">
                     {formatKeyCombo(chordBuffer)}
                   </kbd>
                   <span className="truncate">{t('layout.waitingForSecondKey')}</span>
-                  <span className="shrink-0 text-muted-foreground/70">
+                  <span className="text-muted-foreground/70 shrink-0">
                     {t('layout.escToCancel')}
                   </span>
                 </>
@@ -769,7 +769,7 @@ export function Layout({
                   <Button
                     variant="link"
                     size="sm"
-                    className="h-auto p-0 text-[11px] text-muted-foreground hover:text-foreground"
+                    className="text-muted-foreground hover:text-foreground h-auto p-0 text-[11px]"
                     onClick={() => openStaticTab(RELEASE_NOTES_STATIC_ID)}
                     aria-label={t('layout.releaseNotesAria')}
                   >
@@ -797,7 +797,7 @@ export function Layout({
                       className={cn(
                         'h-6 w-6',
                         assistantOpen &&
-                          'bg-primary text-primary-foreground shadow-md shadow-primary/25'
+                          'bg-primary text-primary-foreground shadow-primary/25 shadow-md'
                       )}
                       disabled={assistantToggleDisabled}
                       onClick={() => {
@@ -835,7 +835,7 @@ export function Layout({
                   {(() => {
                     const sc = getShortcut('toggle-assistant')
                     return sc?.enabled ? (
-                      <kbd className="ml-2 rounded bg-muted px-1 text-[10px]">
+                      <kbd className="bg-muted ml-2 rounded px-1 text-[10px]">
                         {formatShortcut(sc)}
                       </kbd>
                     ) : null
@@ -862,7 +862,7 @@ export function Layout({
                   {(() => {
                     const sc = getShortcut('command-palette')
                     return sc?.enabled ? (
-                      <kbd className="ml-2 rounded bg-muted px-1 text-[10px]">
+                      <kbd className="bg-muted ml-2 rounded px-1 text-[10px]">
                         {formatShortcut(sc)}
                       </kbd>
                     ) : null
@@ -889,7 +889,7 @@ export function Layout({
                   {(() => {
                     const sc = getShortcut('show-shortcuts')
                     return sc?.enabled ? (
-                      <kbd className="ml-2 rounded bg-muted px-1 text-[10px]">
+                      <kbd className="bg-muted ml-2 rounded px-1 text-[10px]">
                         {formatShortcut(sc)}
                       </kbd>
                     ) : null
@@ -923,7 +923,7 @@ export function Layout({
                   {(() => {
                     const sc = getShortcut('open-structure')
                     return sc?.enabled ? (
-                      <kbd className="ml-2 rounded bg-muted px-1 text-[10px]">
+                      <kbd className="bg-muted ml-2 rounded px-1 text-[10px]">
                         {formatShortcut(sc)}
                       </kbd>
                     ) : null
@@ -1032,7 +1032,7 @@ export function Layout({
               </TooltipProvider>
               <DropdownMenuContent align="end" side="top" className="w-48" collisionPadding={12}>
                 <div className="px-2 py-1.5">
-                  <p className="font-medium text-sm">{t('settings.profiles')}</p>
+                  <p className="text-sm font-medium">{t('settings.profiles')}</p>
                 </div>
                 <DropdownMenuSeparator />
                 {profiles.map((p) => {
@@ -1086,7 +1086,7 @@ export function Layout({
                   {(() => {
                     const sc = getShortcut('open-settings')
                     return sc?.enabled ? (
-                      <kbd className="ml-2 rounded bg-muted px-1 text-[10px]">
+                      <kbd className="bg-muted ml-2 rounded px-1 text-[10px]">
                         {formatShortcut(sc)}
                       </kbd>
                     ) : null
@@ -1127,7 +1127,7 @@ export function Layout({
             className={cn(
               'flex cursor-pointer items-start gap-2.5 rounded-lg',
               mobile &&
-                'min-h-11 items-center gap-3 rounded-xl border border-border/80 bg-muted/30 px-3 py-2.5'
+                'border-border/80 bg-muted/30 min-h-11 items-center gap-3 rounded-xl border px-3 py-2.5'
             )}
           >
             <Checkbox
@@ -1138,7 +1138,7 @@ export function Layout({
             />
             <span
               className={cn(
-                'font-normal text-sm leading-snug',
+                'text-sm leading-snug font-normal',
                 mobile && 'text-[15px] leading-snug'
               )}
             >

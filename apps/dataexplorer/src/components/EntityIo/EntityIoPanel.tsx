@@ -36,41 +36,41 @@ export function EntityIoPanel({
 
   return (
     <section
-      className={cn('overflow-hidden rounded-md border border-border/70 bg-muted/10', className)}
+      className={cn('border-border/70 bg-muted/10 overflow-hidden rounded-md border', className)}
     >
       <div
         className={cn(
-          'flex min-h-8 items-center gap-1.5 bg-muted/25 px-2 py-1',
+          'bg-muted/25 flex min-h-8 items-center gap-1.5 px-2 py-1',
           open && 'border-border/60 border-b'
         )}
       >
         {collapsible ? (
           <button
             type="button"
-            className="flex min-w-0 flex-1 items-center gap-1.5 rounded-sm text-left hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="hover:text-foreground focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-1.5 rounded-sm text-left focus-visible:ring-1 focus-visible:outline-none"
             aria-expanded={open}
             aria-label={open ? collapseLabel : expandLabel}
             onClick={toggle}
           >
             {open ? (
-              <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
+              <ChevronDown className="text-muted-foreground h-3 w-3 shrink-0" aria-hidden />
             ) : (
-              <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
+              <ChevronRight className="text-muted-foreground h-3 w-3 shrink-0" aria-hidden />
             )}
-            {Icon ? <Icon className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden /> : null}
-            <h3 className="min-w-0 flex-1 font-medium text-xs">{title}</h3>
+            {Icon ? <Icon className="text-muted-foreground h-3 w-3 shrink-0" aria-hidden /> : null}
+            <h3 className="min-w-0 flex-1 text-xs font-medium">{title}</h3>
             {count != null ? (
-              <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+              <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
                 {count}
               </span>
             ) : null}
           </button>
         ) : (
           <>
-            {Icon ? <Icon className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden /> : null}
-            <h3 className="min-w-0 flex-1 font-medium text-xs">{title}</h3>
+            {Icon ? <Icon className="text-muted-foreground h-3 w-3 shrink-0" aria-hidden /> : null}
+            <h3 className="min-w-0 flex-1 text-xs font-medium">{title}</h3>
             {count != null ? (
-              <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+              <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
                 {count}
               </span>
             ) : null}

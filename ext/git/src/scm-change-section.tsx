@@ -29,32 +29,32 @@ export function ScmChangeSection({
 
   return (
     <section className="mb-2">
-      <div className="sticky top-0 z-[1] flex items-center gap-1 bg-background/95 px-1 py-0.5 backdrop-blur-sm">
+      <div className="bg-background/95 sticky top-0 z-[1] flex items-center gap-1 px-1 py-0.5 backdrop-blur-sm">
         <button
           type="button"
           className={cn(
             'flex min-w-0 flex-1 items-center gap-1 rounded-sm px-1 py-0.5 text-left',
-            'outline-none transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring'
+            'hover:bg-muted/60 focus-visible:ring-ring transition-colors outline-none focus-visible:ring-2'
           )}
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
         >
           <ChevronDown
             className={cn(
-              'size-3 shrink-0 text-muted-foreground transition-transform duration-150',
+              'text-muted-foreground size-3 shrink-0 transition-transform duration-150',
               !open && '-rotate-90'
             )}
             aria-hidden
           />
           <span
-            className={cn('truncate font-semibold text-[10px] uppercase tracking-wider', toneClass)}
+            className={cn('truncate text-[10px] font-semibold tracking-wider uppercase', toneClass)}
           >
             {title}
           </span>
           <span
             className={cn(
               'ml-1 inline-flex min-w-4 items-center justify-center rounded-full px-1.5 py-px',
-              'bg-muted font-mono text-[10px] text-muted-foreground tabular-nums'
+              'bg-muted text-muted-foreground font-mono text-[10px] tabular-nums'
             )}
           >
             {count}
@@ -64,7 +64,7 @@ export function ScmChangeSection({
           <div className="flex shrink-0 items-center gap-0.5 pr-0.5">{actions}</div>
         ) : null}
       </div>
-      {open ? <div className="mt-px ml-2 border-border/50 border-l pl-1">{children}</div> : null}
+      {open ? <div className="border-border/50 mt-px ml-2 border-l pl-1">{children}</div> : null}
     </section>
   )
 }
@@ -81,7 +81,7 @@ export function ScmSectionAction({
       type="button"
       variant="ghost"
       size="sm"
-      className="h-5 px-1.5 text-[10px] text-muted-foreground hover:text-foreground"
+      className="text-muted-foreground hover:text-foreground h-5 px-1.5 text-[10px]"
       onClick={onClick}
     >
       {children}

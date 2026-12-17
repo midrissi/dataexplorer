@@ -18,7 +18,7 @@ export function TrustedFolderPreviewActions({
 
   return (
     <div className="flex flex-col gap-1">
-      <p className="px-0.5 font-medium text-[10px] text-muted-foreground">
+      <p className="text-muted-foreground px-0.5 text-[10px] font-medium">
         {t('trustedFolders.templates')}
       </p>
       {fileToken ? (

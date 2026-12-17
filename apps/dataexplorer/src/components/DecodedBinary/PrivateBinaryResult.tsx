@@ -63,7 +63,7 @@ export function PrivateBinaryResult({
                   'inline-flex cursor-pointer items-center leading-none transition-colors',
                   mobile ? 'h-9 px-3 text-sm' : 'h-5 px-2 text-[11px]',
                   view === id
-                    ? 'bg-muted font-medium text-foreground'
+                    ? 'bg-muted text-foreground font-medium'
                     : 'text-muted-foreground hover:text-foreground'
                 )}
                 onClick={() => setView(id)}

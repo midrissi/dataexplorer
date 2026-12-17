@@ -47,7 +47,7 @@ export function HttpVerbBadge({
   return (
     <span
       className={cn(
-        'inline-flex h-3.5 shrink-0 items-center rounded border px-1 font-semibold text-[9px] uppercase leading-none tracking-wide',
+        'inline-flex h-3.5 shrink-0 items-center rounded border px-1 text-[9px] leading-none font-semibold tracking-wide uppercase',
         verbBadgeClass(verb, active),
         className
       )}

@@ -79,7 +79,7 @@ export function CellTooltipWrapper({
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="w-full cursor-help overflow-hidden text-ellipsis whitespace-nowrap border-0 bg-transparent p-0 text-left font-[inherit] text-inherit"
+            className="w-full cursor-help overflow-hidden border-0 bg-transparent p-0 text-left font-[inherit] text-ellipsis whitespace-nowrap text-inherit"
             onMouseEnter={openObjectPreview}
             onMouseLeave={scheduleCloseObjectPreview}
             onFocus={openObjectPreview}
@@ -149,29 +149,29 @@ export function CellTooltipWrapper({
         {shouldShowTooltip ? (
           <TooltipContent side="right" className="max-w-lg overflow-hidden p-0">
             {hasFormatted ? (
-              <div className="divide-y divide-border">
+              <div className="divide-border divide-y">
                 <div className="px-3 py-2">
-                  <div className="mb-1 flex items-center gap-1.5 font-medium text-[10px] text-muted-foreground uppercase tracking-wider">
-                    <Sparkles className="h-3 w-3 text-primary" />
+                  <div className="text-muted-foreground mb-1 flex items-center gap-1.5 text-[10px] font-medium tracking-wider uppercase">
+                    <Sparkles className="text-primary h-3 w-3" />
                     Formatted
                   </div>
-                  <pre className="wrap-break-word whitespace-pre-wrap font-mono text-foreground text-xs leading-relaxed">
+                  <pre className="text-foreground font-mono text-xs leading-relaxed wrap-break-word whitespace-pre-wrap">
                     {formatted}
                   </pre>
                 </div>
                 <div className="bg-muted/40 px-3 py-2">
-                  <div className="mb-1 flex items-center gap-1.5 font-medium text-[10px] text-muted-foreground uppercase tracking-wider">
+                  <div className="text-muted-foreground mb-1 flex items-center gap-1.5 text-[10px] font-medium tracking-wider uppercase">
                     <Hash className="h-3 w-3" />
                     Raw
                   </div>
-                  <pre className="wrap-break-word whitespace-pre-wrap font-mono text-muted-foreground text-xs leading-relaxed">
+                  <pre className="text-muted-foreground font-mono text-xs leading-relaxed wrap-break-word whitespace-pre-wrap">
                     {rawString}
                   </pre>
                 </div>
               </div>
             ) : (
-              <div className="rounded-sm bg-muted/50 p-2">
-                <pre className="wrap-break-word whitespace-pre-wrap font-mono text-foreground text-xs leading-relaxed">
+              <div className="bg-muted/50 rounded-sm p-2">
+                <pre className="text-foreground font-mono text-xs leading-relaxed wrap-break-word whitespace-pre-wrap">
                   {rawString}
                 </pre>
               </div>

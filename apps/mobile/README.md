@@ -61,7 +61,7 @@ xcrun simctl boot "iPhone 17 Pro Max"
 open -a Simulator
 ```
 
-`tauri ios build` defaults to a **device** (`iphoneos`) destination. If Xcode reports *Found no destinations* / *iOS … is not installed*, either:
+`tauri ios build` defaults to a **device** (`iphoneos`) destination. If Xcode reports _Found no destinations_ / _iOS … is not installed_, either:
 
 1. Use the simulator build (`bun run tauri:ios:build`), or
 2. Install the matching iOS **device** platform in **Xcode → Settings → Platforms** (Components), connect a device or use automatic signing, then run `bun run tauri:ios:build:device`.
@@ -76,11 +76,11 @@ Same as desktop/web: light/dark mode plus color themes Slate, Tangerine, Violet 
 
 Mobile builds run inside the main [CI](../../.github/workflows/ci.yml) pipeline **after** Lint & Check, Unit Tests, Build, and E2E are green (reusable workflow [`.github/workflows/mobile.yml`](../../.github/workflows/mobile.yml)):
 
-| Job | Runner | When | Output |
-| --- | --- | --- | --- |
-| Build Android | `ubuntu-latest` | After E2E | Signed release APK (`aarch64`) artifact `mobile-android-apk` |
-| Build iOS | `macos-latest` | After E2E | Simulator release build artifact `mobile-ios-sim` |
-| Upload mobile to release | `ubuntu-latest` | Push to **`main`** only | APK + iOS zip on the SHA-stamped GitHub Release |
+| Job                      | Runner          | When                    | Output                                                       |
+| ------------------------ | --------------- | ----------------------- | ------------------------------------------------------------ |
+| Build Android            | `ubuntu-latest` | After E2E               | Signed release APK (`aarch64`) artifact `mobile-android-apk` |
+| Build iOS                | `macos-latest`  | After E2E               | Simulator release build artifact `mobile-ios-sim`            |
+| Upload mobile to release | `ubuntu-latest` | Push to **`main`** only | APK + iOS zip on the SHA-stamped GitHub Release              |
 
 You can also run the Mobile workflow manually via `workflow_dispatch` (build only; no release upload).
 

@@ -8,12 +8,12 @@ Companion: [Extension development tutorial](./extension-tutorial.md).
 
 ## Packages
 
-| Package | Role |
-| --- | --- |
-| `@4d/ide-extension-api` | Manifest types, `ExtensionContext`, URI helpers, disposables, message helpers |
-| `@4d/ide-host` | Workbench store, `ConfigurationForm`, translation hooks (built-in: full; packed: peer subset) |
-| `@4d/ui` | Design-system components (`Button`, `Dialog`, `Select`, …) |
-| `react` / `lucide-react` | Provided as peers to packed bundles |
+| Package                  | Role                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------------------- |
+| `@4d/ide-extension-api`  | Manifest types, `ExtensionContext`, URI helpers, disposables, message helpers                 |
+| `@4d/ide-host`           | Workbench store, `ConfigurationForm`, translation hooks (built-in: full; packed: peer subset) |
+| `@4d/ui`                 | Design-system components (`Button`, `Dialog`, `Select`, …)                                    |
+| `react` / `lucide-react` | Provided as peers to packed bundles                                                           |
 
 ---
 
@@ -22,8 +22,12 @@ Companion: [Extension development tutorial](./extension-tutorial.md).
 ```ts
 import type { ExtensionContext } from '@4d/ide-extension-api'
 
-export async function activate(ctx: ExtensionContext): Promise<void> { /* … */ }
-export function deactivate(): void { /* optional cleanup beyond subscriptions */ }
+export async function activate(ctx: ExtensionContext): Promise<void> {
+  /* … */
+}
+export function deactivate(): void {
+  /* optional cleanup beyond subscriptions */
+}
 ```
 
 Push every registration / listener onto `ctx.subscriptions` so the host disposes them on deactivate/reload.
@@ -38,41 +42,41 @@ ctx.subscriptions.push(toDisposable(() => window.removeEventListener('focus', on
 
 ## Manifest (`ExtensionManifest`)
 
-| Field | Notes |
-| --- | --- |
-| `id` | Stable id (`user.my-ext`, `4d.git`). Prefix config keys. |
-| `displayName` / `description` | Literal or message key |
-| `version` / `publisher` | Display only |
-| `environments` | `'browser' \| 'desktop'` — required; unsupported hosts never activate. Effective environments are the intersection with `extensionDependencies`. |
-| `icon` | Lucide id (`folder-tree`) or data URL (user packs) |
-| `messages` | `ExtensionMessageCatalog` |
-| `readme` / `readmeLocales` | Extension Manager |
-| `main` | Set by packer to `dist/extension.js` when a runtime exists |
-| `extensionDependencies` | Other extension ids that should activate first; also constrain effective host environments |
-| `contributes` | See below |
+| Field                         | Notes                                                                                                                                            |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `id`                          | Stable id (`user.my-ext`, `4d.git`). Prefix config keys.                                                                                         |
+| `displayName` / `description` | Literal or message key                                                                                                                           |
+| `version` / `publisher`       | Display only                                                                                                                                     |
+| `environments`                | `'browser' \| 'desktop'` — required; unsupported hosts never activate. Effective environments are the intersection with `extensionDependencies`. |
+| `icon`                        | Lucide id (`folder-tree`) or data URL (user packs)                                                                                               |
+| `messages`                    | `ExtensionMessageCatalog`                                                                                                                        |
+| `readme` / `readmeLocales`    | Extension Manager                                                                                                                                |
+| `main`                        | Set by packer to `dist/extension.js` when a runtime exists                                                                                       |
+| `extensionDependencies`       | Other extension ids that should activate first; also constrain effective host environments                                                       |
+| `contributes`                 | See below                                                                                                                                        |
 
 Export the manifest as `contributes` from the extension module (built-ins and `src/manifest.ts`).
 
 ### `contributes` summary
 
-| Key | Purpose |
-| --- | --- |
-| `editors` | Custom editor panes (`EditorContribution`) |
-| `views.sidebar` / `views.panel` | Activity / bottom panel views |
-| `commands` | Palette / menu command metadata |
-| `keybindings` | `command` + `key` (+ optional `when`) |
-| `menus['explorer/context']` | Explorer context menu items |
-| `languages` | Language id + file extensions |
-| `languageServers` | LSP contribution metadata |
-| `configuration` | Settings schema (`properties`) |
-| `settings` | Settings nav sections |
-| `statusBar` | Status bar slot alignment/priority |
-| `paletteModes` | Command-palette submodes |
-| `fileIcons` | Explorer icon globs |
-| `debug` | Debug adapter type labels |
-| `terminal.profiles` | Integrated terminal profiles (`+` menu) |
-| `executables` | Native helpers relative to install root (`ctx.extensionPath` / `ctx.process`); optional `title` (message key) for install UI |
-| `scm.commitMessage` | Commit-message generators for the git panel |
+| Key                             | Purpose                                                                                                                      |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `editors`                       | Custom editor panes (`EditorContribution`)                                                                                   |
+| `views.sidebar` / `views.panel` | Activity / bottom panel views                                                                                                |
+| `commands`                      | Palette / menu command metadata                                                                                              |
+| `keybindings`                   | `command` + `key` (+ optional `when`)                                                                                        |
+| `menus['explorer/context']`     | Explorer context menu items                                                                                                  |
+| `languages`                     | Language id + file extensions                                                                                                |
+| `languageServers`               | LSP contribution metadata                                                                                                    |
+| `configuration`                 | Settings schema (`properties`)                                                                                               |
+| `settings`                      | Settings nav sections                                                                                                        |
+| `statusBar`                     | Status bar slot alignment/priority                                                                                           |
+| `paletteModes`                  | Command-palette submodes                                                                                                     |
+| `fileIcons`                     | Explorer icon globs                                                                                                          |
+| `debug`                         | Debug adapter type labels                                                                                                    |
+| `terminal.profiles`             | Integrated terminal profiles (`+` menu)                                                                                      |
+| `executables`                   | Native helpers relative to install root (`ctx.extensionPath` / `ctx.process`); optional `title` (message key) for install UI |
+| `scm.commitMessage`             | Commit-message generators for the git panel                                                                                  |
 
 `ctx.extensionPath` is the absolute install root (unpacked folder or extracted `.4de` cache).
 `ctx.process.run` allows `git` and absolute paths under `extensionPath`. `ctx.process.spawn` starts long-running executables.
@@ -182,34 +186,36 @@ ctx.terminal.registerProfileProvider('user.my-ext.shell', {
 })
 ```
 
-| Method | Use |
-| --- | --- |
-| `createTerminal(options?)` | Spawn a session; opens the Terminal panel |
-| `getActiveTerminal()` / `getTerminals()` | Lookup |
-| `onDidOpenTerminal` / `onDidCloseTerminal` | Lifecycle |
-| `registerProfileProvider(id, provider)` | Dynamic spawn details for a contributed profile |
+| Method                                     | Use                                             |
+| ------------------------------------------ | ----------------------------------------------- |
+| `createTerminal(options?)`                 | Spawn a session; opens the Terminal panel       |
+| `getActiveTerminal()` / `getTerminals()`   | Lookup                                          |
+| `onDidOpenTerminal` / `onDidCloseTerminal` | Lifecycle                                       |
+| `registerProfileProvider(id, provider)`    | Dynamic spawn details for a contributed profile |
 
 `Terminal`: `sendText`, `show`, `hide`, `dispose`. Desktop only — browser shell throws.
 
-| Method | Use |
-| --- | --- |
-| `registerEditorProvider(id, Component)` | Bind React editor to contribution id |
-| `registerViewProvider('sidebar' \| 'panel', id, Component)` | Bind sidebar/panel view |
-| `openEditor(uri, options?)` | Open / focus a document |
-| `reopenEditor(uri, options?)` | Switch editor/language for an open doc |
-| `showInformationMessage` / `showErrorMessage` | Toasts / notices |
-| `setStatusBarItem(id, text, options?)` | Empty `text` clears; optional `command`, `severity` |
-| `registerStatusBarItem(id, Component, options?)` | Custom React status control |
-| `showPanel(id)` | Focus a panel view |
-| `registerFileDecorationProvider(provider)` | Explorer badges/colors |
-| `registerPaletteMode(modeId, provider)` | Items for `contributes.paletteModes` |
+| Method                                                      | Use                                                 |
+| ----------------------------------------------------------- | --------------------------------------------------- |
+| `registerEditorProvider(id, Component)`                     | Bind React editor to contribution id                |
+| `registerViewProvider('sidebar' \| 'panel', id, Component)` | Bind sidebar/panel view                             |
+| `openEditor(uri, options?)`                                 | Open / focus a document                             |
+| `reopenEditor(uri, options?)`                               | Switch editor/language for an open doc              |
+| `showInformationMessage` / `showErrorMessage`               | Toasts / notices                                    |
+| `setStatusBarItem(id, text, options?)`                      | Empty `text` clears; optional `command`, `severity` |
+| `registerStatusBarItem(id, Component, options?)`            | Custom React status control                         |
+| `showPanel(id)`                                             | Focus a panel view                                  |
+| `registerFileDecorationProvider(provider)`                  | Explorer badges/colors                              |
+| `registerPaletteMode(modeId, provider)`                     | Items for `contributes.paletteModes`                |
 
 `OpenDocumentOptions`: `preview`, `selection`, `languageId`, `editorId`, `groupId`, `content` (virtual buffer).
 
 ### `ctx.commands`
 
 ```ts
-ctx.commands.registerCommand(id, (...args) => { /* … */ })
+ctx.commands.registerCommand(id, (...args) => {
+  /* … */
+})
 await ctx.commands.executeCommand(id, ...args)
 ```
 
@@ -217,15 +223,15 @@ Command ids must match `contributes.commands` (and menus/keybindings).
 
 ### `ctx.documents`
 
-| Method / event | Use |
-| --- | --- |
-| `get(uri)` / `getActiveDocument()` | Current buffers |
-| `open(uri, options?)` | Ensure document exists |
-| `applyEdit(uri, newContent)` | Replace content (marks dirty) |
-| `save` / `saveAll` | Persist |
-| `setLanguageId` | Change mode |
-| `onDidChange` | Content / dirty updates |
-| `markDeletedMatchingPath` / `closeMatchingPath` | Disk sync |
+| Method / event                                  | Use                           |
+| ----------------------------------------------- | ----------------------------- |
+| `get(uri)` / `getActiveDocument()`              | Current buffers               |
+| `open(uri, options?)`                           | Ensure document exists        |
+| `applyEdit(uri, newContent)`                    | Replace content (marks dirty) |
+| `save` / `saveAll`                              | Persist                       |
+| `setLanguageId`                                 | Change mode                   |
+| `onDidChange`                                   | Content / dirty updates       |
+| `markDeletedMatchingPath` / `closeMatchingPath` | Disk sync                     |
 
 `EditorDocument`: `uri`, `languageId`, `content`, `isDirty`, `version`, `deletedFromDisk?`, `virtual?`.
 
@@ -238,8 +244,8 @@ interface EditorPaneProps {
   onSave: () => void | Promise<void>
   viewState?: unknown
   onViewStateChange?: (state: unknown) => void
-  history?: EditorHistory   // when documentHistory: true
-  groupId?: string          // use with monacoModelUri for split panes
+  history?: EditorHistory // when documentHistory: true
+  groupId?: string // use with monacoModelUri for split panes
 }
 
 interface ViewPaneProps {
@@ -250,7 +256,7 @@ interface ViewPaneProps {
 ### `ctx.project` / `ctx.workspace`
 
 ```ts
-ctx.project.getInfo()           // ProjectInfo | null
+ctx.project.getInfo() // ProjectInfo | null
 ctx.project.getTree()
 await ctx.project.refresh()
 ctx.project.resolveRelativePath(rel)
@@ -292,8 +298,8 @@ Packed/built-in code often also uses `configurationStore` from `@4d/ide-host` (s
 ### `ctx.i18n`
 
 ```ts
-ctx.i18n.t('commands.newFile', { name: 'x' })  // {name} interpolation
-ctx.i18n.register(extraCatalog)                // Disposable
+ctx.i18n.t('commands.newFile', { name: 'x' }) // {name} interpolation
+ctx.i18n.register(extraCatalog) // Disposable
 ```
 
 ### `ctx.output`
@@ -312,12 +318,12 @@ Allowlisted programs (e.g. `git`). Returns `{ stdout, stderr, exitCode }`.
 
 ### `ctx.env`
 
-| Method | Use |
-| --- | --- |
-| `discoverTool4d()` / `validateTool4dPath(path)` | tool4d discovery |
-| `getFileUrl(path)` | Tauri asset URL (null in browser) |
-| `openExternalUrl(url)` | OS browser |
-| `revealInFileManager(path)` | Finder / Explorer |
+| Method                                          | Use                               |
+| ----------------------------------------------- | --------------------------------- |
+| `discoverTool4d()` / `validateTool4dPath(path)` | tool4d discovery                  |
+| `getFileUrl(path)`                              | Tauri asset URL (null in browser) |
+| `openExternalUrl(url)`                          | OS browser                        |
+| `revealInFileManager(path)`                     | Finder / Explorer                 |
 
 ### `ctx.lsp`
 
@@ -393,16 +399,16 @@ Open via command `workbench.openPaletteMode` with the mode id (host-owned).
 
 Safe imports from packed `dist/extension.js`:
 
-| Export | Purpose |
-| --- | --- |
-| `configurationStore` | `get` / `update` configuration |
-| `ConfigurationForm` | Auto UI from `contributes.configuration` |
-| `useWorkbenchStore` | Tabs, sidebar, manifests (Zustand) |
-| `useExtensionTranslation(extensionId)` | React `t(key)` |
-| `translateExtensionMessage(id, key, params?)` | Non-React translation |
-| `useSyncedEditorViewState` | Sync view state with host undo |
-| `useDocumentHistory` / `useEditorViewStateField` | History helpers |
-| `useNativeBridge` / `IdeNativeBridgeProvider` | Desktop bridge (advanced) |
+| Export                                           | Purpose                                  |
+| ------------------------------------------------ | ---------------------------------------- |
+| `configurationStore`                             | `get` / `update` configuration           |
+| `ConfigurationForm`                              | Auto UI from `contributes.configuration` |
+| `useWorkbenchStore`                              | Tabs, sidebar, manifests (Zustand)       |
+| `useExtensionTranslation(extensionId)`           | React `t(key)`                           |
+| `translateExtensionMessage(id, key, params?)`    | Non-React translation                    |
+| `useSyncedEditorViewState`                       | Sync view state with host undo           |
+| `useDocumentHistory` / `useEditorViewStateField` | History helpers                          |
+| `useNativeBridge` / `IdeNativeBridgeProvider`    | Desktop bridge (advanced)                |
 
 Do **not** rely on other `@4d/ide-host` exports in packed code unless they are added to this peer map.
 
@@ -448,11 +454,7 @@ import type {
   OpenDocumentOptions,
 } from '@4d/ide-extension-api'
 
-import {
-  createUri,
-  toDisposable,
-  defineExtensionMessages,
-} from '@4d/ide-extension-api'
+import { createUri, toDisposable, defineExtensionMessages } from '@4d/ide-extension-api'
 
 import {
   ConfigurationForm,

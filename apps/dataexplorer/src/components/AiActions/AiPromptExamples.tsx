@@ -93,7 +93,7 @@ export function AiPromptExamples({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <p className="font-medium text-[11px] text-muted-foreground uppercase tracking-wider">
+        <p className="text-muted-foreground text-[11px] font-medium tracking-wider uppercase">
           {title ?? t('aiActions.examples')}
         </p>
         {canGenerate ? (
@@ -102,18 +102,18 @@ export function AiPromptExamples({
             disabled={disabled || loading}
             onClick={() => void handleGenerate()}
             className={cn(
-              'inline-flex h-6 items-center gap-1 rounded-md border border-border/80 px-1.5 font-medium text-[11px] transition-colors',
+              'border-border/80 inline-flex h-6 items-center gap-1 rounded-md border px-1.5 text-[11px] font-medium transition-colors',
               'text-muted-foreground hover:border-primary/40 hover:bg-primary/10 hover:text-foreground',
               'disabled:pointer-events-none disabled:opacity-50'
             )}
             title={generated ? t('aiActions.regenerateExamples') : t('aiActions.generateExamples')}
           >
             {loading ? (
-              <span className="h-3 w-3 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-muted-foreground" />
+              <span className="border-muted-foreground/30 border-t-muted-foreground h-3 w-3 animate-spin rounded-full border-2" />
             ) : generated ? (
               <RefreshCw className="h-3 w-3" aria-hidden />
             ) : (
-              <Sparkles className="h-3 w-3 text-primary" aria-hidden />
+              <Sparkles className="text-primary h-3 w-3" aria-hidden />
             )}
             <span>
               {loading
@@ -139,7 +139,7 @@ export function AiPromptExamples({
         ))}
       </div>
 
-      {error ? <p className="text-[11px] text-destructive">{error}</p> : null}
+      {error ? <p className="text-destructive text-[11px]">{error}</p> : null}
     </div>
   )
 }

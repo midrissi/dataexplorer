@@ -3,12 +3,12 @@ import type { ListsSwitcherEntry, ListsSwitcherScopeId } from './lists-switcher-
 
 function ScopeIcon({ scope }: { scope: ListsSwitcherScopeId }) {
   if (scope === 'profile')
-    return <UserRound className="size-2.5 shrink-0 text-muted-foreground" aria-hidden />
+    return <UserRound className="text-muted-foreground size-2.5 shrink-0" aria-hidden />
   if (scope === 'base')
-    return <Database className="size-2.5 shrink-0 text-muted-foreground" aria-hidden />
+    return <Database className="text-muted-foreground size-2.5 shrink-0" aria-hidden />
   return (
     <span
-      className="size-2.5 shrink-0 rounded-full border border-muted-foreground/50 border-dashed"
+      className="border-muted-foreground/50 size-2.5 shrink-0 rounded-full border border-dashed"
       aria-hidden
     />
   )
@@ -16,7 +16,7 @@ function ScopeIcon({ scope }: { scope: ListsSwitcherScopeId }) {
 
 function ScopeBadge({ scope, label }: { scope: ListsSwitcherScopeId; label: string }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-border/70 bg-muted/60 px-1 py-px font-sans text-[9px] text-muted-foreground leading-none">
+    <span className="border-border/70 bg-muted/60 text-muted-foreground inline-flex shrink-0 items-center gap-1 rounded-sm border px-1 py-px font-sans text-[9px] leading-none">
       <ScopeIcon scope={scope} />
       {label}
     </span>
@@ -49,21 +49,21 @@ export function ListsSwitcherEntryList({
           key={entry.name}
           className={
             compact
-              ? 'grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 px-2.5 py-1 transition-colors duration-150 hover:bg-muted/40'
-              : 'grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 px-2.5 py-1.5 transition-colors duration-150 hover:bg-muted/40'
+              ? 'hover:bg-muted/40 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 px-2.5 py-1 transition-colors duration-150'
+              : 'hover:bg-muted/40 grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 px-2.5 py-1.5 transition-colors duration-150'
           }
         >
           <span className="min-w-0">
-            <span className="block truncate font-mono text-[11px] text-foreground">
+            <span className="text-foreground block truncate font-mono text-[11px]">
               {entry.name}
             </span>
             {entry.valueHint ? (
-              <span className="block truncate font-mono text-[9px] text-muted-foreground">
+              <span className="text-muted-foreground block truncate font-mono text-[9px]">
                 {entry.valueHint}
               </span>
             ) : null}
           </span>
-          <span className="shrink-0 rounded-sm border border-border/60 bg-muted/40 px-1 py-px font-mono text-[9px] text-muted-foreground">
+          <span className="border-border/60 bg-muted/40 text-muted-foreground shrink-0 rounded-sm border px-1 py-px font-mono text-[9px]">
             {entry.type === 'dataclass' ? typeDataclassLabel : typeHardcodedLabel}
           </span>
           <ScopeBadge scope={entry.scope} label={scopeLabel[entry.scope]} />

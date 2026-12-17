@@ -80,7 +80,7 @@ export function ChatDropZone({
     <div
       className={cn(
         'relative flex min-h-0 flex-1 flex-col',
-        dropActive && 'bg-primary/5 ring-2 ring-primary/20 ring-inset'
+        dropActive && 'bg-primary/5 ring-primary/20 ring-2 ring-inset'
       )}
       onDragEnter={() => setDropActive(true)}
       onDragLeave={(event) => {
@@ -91,12 +91,12 @@ export function ChatDropZone({
       onDrop={handleDrop}
     >
       {dropActive ? (
-        <p className="pointer-events-none absolute inset-x-3 top-2 z-30 rounded-md bg-background/90 px-2 py-1 text-[10px] text-primary shadow-sm">
+        <p className="bg-background/90 text-primary pointer-events-none absolute inset-x-3 top-2 z-30 rounded-md px-2 py-1 text-[10px] shadow-sm">
           {dropHintKind === 'mention' ? mentionHint : attachHint}
         </p>
       ) : null}
       {attachError ? (
-        <p className="shrink-0 px-2 pt-1 text-[10px] text-destructive" role="alert">
+        <p className="text-destructive shrink-0 px-2 pt-1 text-[10px]" role="alert">
           {attachError}
         </p>
       ) : null}

@@ -26,8 +26,8 @@ export function ChatAssistantMessage({
   return (
     <div className="group relative space-y-2">
       {message.streaming && !message.content && steps.length === 0 ? (
-        <div className="flex items-center gap-1.5 rounded-md border border-border/60 bg-muted/20 px-3 py-2 text-muted-foreground text-xs">
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+        <div className="border-border/60 bg-muted/20 text-muted-foreground flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs">
+          <Loader2 className="text-primary h-3.5 w-3.5 animate-spin" />
           {t('assistant.chat.thinking')}
         </div>
       ) : null}
@@ -37,14 +37,14 @@ export function ChatAssistantMessage({
       {hasReplyBody ? (
         <div
           className={cn(
-            'overflow-hidden rounded-md border border-border/70 bg-card px-3 py-2.5 shadow-xs',
+            'border-border/70 bg-card overflow-hidden rounded-md border px-3 py-2.5 shadow-xs',
             message.isError && 'border-destructive/40'
           )}
         >
           <ChatMessageWidgets steps={steps} />
           {message.content ? (
             <div
-              className={cn('text-[13px] text-foreground', message.isError && 'text-destructive')}
+              className={cn('text-foreground text-[13px]', message.isError && 'text-destructive')}
             >
               <ChatMarkdown content={message.content} />
             </div>
@@ -61,7 +61,7 @@ export function ChatAssistantMessage({
         {message.content ? (
           <ClickToCopy
             value={message.content}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-7 w-7 items-center justify-center rounded-sm"
             tooltipLabel={t('assistant.chat.copy')}
             tooltipCopiedLabel={t('assistant.chat.copied')}
           >

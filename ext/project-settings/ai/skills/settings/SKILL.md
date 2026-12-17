@@ -1,4 +1,5 @@
 ---
+
 name: settings
 description: Edit Project/Sources/settings.4DSettings (XML preferences for database, web, server, compiler). Use for targeted preference changes — never wholesale rewrites from memory.
 ---

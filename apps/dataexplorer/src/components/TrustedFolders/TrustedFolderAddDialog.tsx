@@ -52,7 +52,7 @@ export function TrustedFolderAddDialog({
             <Label htmlFor="trusted-folder-path">{t('trustedFolders.path')}</Label>
             <p
               id="trusted-folder-path"
-              className="min-w-0 truncate rounded-md border border-border/70 bg-muted/30 px-2 py-1.5 font-mono text-muted-foreground text-xs"
+              className="border-border/70 bg-muted/30 text-muted-foreground min-w-0 truncate rounded-md border px-2 py-1.5 font-mono text-xs"
               title={path}
             >
               {path}
@@ -73,7 +73,7 @@ export function TrustedFolderAddDialog({
             {duplicate ? (
               <p className="text-destructive text-xs">{t('trustedFolders.aliasDuplicate')}</p>
             ) : null}
-            <p className="wrap-break-word text-muted-foreground text-xs">
+            <p className="text-muted-foreground text-xs wrap-break-word">
               {t('trustedFolders.aliasHint')}
             </p>
           </div>

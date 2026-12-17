@@ -78,14 +78,14 @@ export function HistoryDetailPane({
         <div
           className={cn(
             'flex size-12 items-center justify-center rounded-2xl',
-            'border border-border border-dashed bg-muted/30 text-muted-foreground'
+            'border-border bg-muted/30 text-muted-foreground border border-dashed'
           )}
         >
           <GitCommitHorizontal className="size-5" aria-hidden />
         </div>
         <div className="space-y-1">
-          <p className="font-medium text-xs">{t('ui.selectCommit')}</p>
-          <p className="max-w-[14rem] text-[11px] text-muted-foreground leading-relaxed">
+          <p className="text-xs font-medium">{t('ui.selectCommit')}</p>
+          <p className="text-muted-foreground max-w-[14rem] text-[11px] leading-relaxed">
             {t('ui.selectCommitHint')}
           </p>
         </div>
@@ -128,15 +128,15 @@ export function HistoryDetailPane({
       />
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="flex shrink-0 items-center gap-2 border-border/60 border-b px-3 py-1.5">
-          <Files className="size-3 text-muted-foreground" aria-hidden />
-          <span className="font-semibold text-[10px] text-muted-foreground uppercase tracking-wider">
+        <div className="border-border/60 flex shrink-0 items-center gap-2 border-b px-3 py-1.5">
+          <Files className="text-muted-foreground size-3" aria-hidden />
+          <span className="text-muted-foreground text-[10px] font-semibold tracking-wider uppercase">
             {t('ui.files')}
           </span>
           <span
             className={cn(
               'ml-auto inline-flex min-w-5 items-center justify-center rounded-full',
-              'bg-muted px-1.5 py-px font-mono text-[10px] text-muted-foreground tabular-nums'
+              'bg-muted text-muted-foreground px-1.5 py-px font-mono text-[10px] tabular-nums'
             )}
           >
             {files.length}
@@ -145,7 +145,7 @@ export function HistoryDetailPane({
 
         <div ref={filesScrollRef} className="min-h-0 flex-1 overflow-auto px-1.5 py-1.5">
           {orderedFiles.length === 0 ? (
-            <p className="px-2 py-6 text-center text-[11px] text-muted-foreground">
+            <p className="text-muted-foreground px-2 py-6 text-center text-[11px]">
               {t('ui.noCommitFiles')}
             </p>
           ) : (

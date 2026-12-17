@@ -168,8 +168,7 @@ export const PACKAGE_PROMOTE_IF_PRESENT: readonly VirtualFolderEntry[] = [
 export const PACKAGE_HIDDEN_NAMES = new Set(['Project', ...PACKAGE_CLAIMED_NAMES])
 
 export type VirtualDefaultContent =
-  | string
-  | ((ctx: { projectName: string; fileName: string }) => string)
+  string | ((ctx: { projectName: string; fileName: string }) => string)
 
 /** Default file bodies when creating a missing virtual entry (keyed by lowercased basename). */
 export const VIRTUAL_FILE_DEFAULTS: Readonly<Record<string, VirtualDefaultContent>> = {

@@ -47,7 +47,7 @@ export function ActionsCellRenderer(
             type="button"
             variant="ghost"
             size="icon"
-            className="h-7 w-7 text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground h-7 w-7"
             aria-label={t('entity.rowActions')}
             title={t('entity.rowActions')}
             onClick={(e) => e.stopPropagation()}
@@ -59,26 +59,26 @@ export function ActionsCellRenderer(
         <DropdownMenuContent align="end" className="min-w-44">
           {canRelations ? (
             <DropdownMenuItem className="gap-2" onClick={() => props.onOpenRelations?.(entity)}>
-              <GitBranch className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+              <GitBranch className="text-muted-foreground h-3.5 w-3.5" aria-hidden />
               {t('entity.showInOrbit')}
             </DropdownMenuItem>
           ) : null}
           {canCopy ? (
             <DropdownMenuItem className="gap-2" onClick={() => props.onCopyJson?.(entity)}>
-              <Copy className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+              <Copy className="text-muted-foreground h-3.5 w-3.5" aria-hidden />
               {t('entity.copyJson')}
             </DropdownMenuItem>
           ) : null}
           {canDuplicate || canDelete ? <DropdownMenuSeparator /> : null}
           {canDuplicate ? (
             <DropdownMenuItem className="gap-2" onClick={() => props.onDuplicate?.(entity)}>
-              <Plus className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+              <Plus className="text-muted-foreground h-3.5 w-3.5" aria-hidden />
               {duplicateLabel}
             </DropdownMenuItem>
           ) : null}
           {canDelete ? (
             <DropdownMenuItem
-              className="gap-2 text-destructive focus:text-destructive"
+              className="text-destructive focus:text-destructive gap-2"
               onClick={() => props.onDelete?.(entity)}
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden />

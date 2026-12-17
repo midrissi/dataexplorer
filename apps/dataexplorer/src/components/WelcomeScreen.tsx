@@ -208,7 +208,7 @@ export function WelcomeScreen() {
   if (dataclassesLoading && dataclasses.length === 0) {
     return (
       <div className="flex h-full items-center justify-center">
-        <div className="flex items-center gap-2 text-muted-foreground">
+        <div className="text-muted-foreground flex items-center gap-2">
           <Loader2 className="h-4 w-4 animate-spin" />
           <span className="animate-pulse">{t('loading.loadingStats')}</span>
         </div>
@@ -220,7 +220,7 @@ export function WelcomeScreen() {
     <>
       {/* Decorative background elements */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute top-[10%] left-[10%] h-64 w-64 rounded-full bg-primary/5 blur-3xl" />
+        <div className="bg-primary/5 absolute top-[10%] left-[10%] h-64 w-64 rounded-full blur-3xl" />
         <div className="absolute right-[15%] bottom-[20%] h-96 w-96 rounded-full bg-violet-500/5 blur-3xl" />
         <div className="absolute top-[40%] left-[60%] h-48 w-48 rounded-full bg-emerald-500/5 blur-3xl" />
 
@@ -237,14 +237,14 @@ export function WelcomeScreen() {
         {/* Header */}
         <div className="text-center">
           <div className="relative mx-auto mb-4 h-20 w-20">
-            <div className="absolute inset-0 animate-pulse rounded-3xl bg-primary/20" />
+            <div className="bg-primary/20 absolute inset-0 animate-pulse rounded-3xl" />
             <div className="absolute inset-2 flex items-center justify-center">
               {isRefreshingDataclasses ? (
-                <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden />
+                <Loader2 className="text-primary h-8 w-8 animate-spin" aria-hidden />
               ) : (
                 <div className="relative h-full w-full">
                   <AppBrandIcon className="h-full w-full drop-shadow-xl" />
-                  <div className="absolute -right-1 -bottom-1 rounded-full bg-background p-1 shadow">
+                  <div className="bg-background absolute -right-1 -bottom-1 rounded-full p-1 shadow">
                     <Layers className="h-3.5 w-3.5 text-violet-500" />
                   </div>
                 </div>
@@ -254,13 +254,13 @@ export function WelcomeScreen() {
 
           <h1
             className={cn(
-              'font-semibold text-foreground',
+              'text-foreground font-semibold',
               isMobileShell() ? 'text-xl' : 'text-2xl'
             )}
           >
             {t('welcome.title')}
           </h1>
-          <p className="mt-1 text-muted-foreground text-sm sm:text-base">{t('welcome.subtitle')}</p>
+          <p className="text-muted-foreground mt-1 text-sm sm:text-base">{t('welcome.subtitle')}</p>
           {isRefreshingDataclasses && (
             <span className="sr-only" role="status" aria-live="polite">
               {t('loading.loadingStats')}
@@ -281,7 +281,7 @@ export function WelcomeScreen() {
               <Search className="h-4 w-4" />
               {t('welcome.commandPalette')}
               {commandPaletteShortcut?.enabled && (
-                <kbd className="rounded border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground">
+                <kbd className="bg-muted text-muted-foreground rounded border px-1.5 font-mono text-[10px]">
                   {formatShortcut(commandPaletteShortcut)}
                 </kbd>
               )}
@@ -297,7 +297,7 @@ export function WelcomeScreen() {
                 <Network className="h-4 w-4" />
                 {t('welcome.structure')}
                 {openStructureShortcut?.enabled && (
-                  <kbd className="rounded border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground">
+                  <kbd className="bg-muted text-muted-foreground rounded border px-1.5 font-mono text-[10px]">
                     {formatShortcut(openStructureShortcut)}
                   </kbd>
                 )}
@@ -323,22 +323,22 @@ export function WelcomeScreen() {
         </div>
 
         {/* Tips */}
-        <div className="rounded-md border bg-card p-3">
-          <h3 className="mb-3 flex items-center gap-2 font-medium text-foreground">
+        <div className="bg-card rounded-md border p-3">
+          <h3 className="text-foreground mb-3 flex items-center gap-2 font-medium">
             <Lightbulb className="h-4 w-4 text-amber-500" />
             {isMobileShell() ? t('mobile.welcomeTipsTitle') : t('welcome.tipsShortcuts')}
           </h3>
           {isMobileShell() ? (
             <ul className="grid gap-2 text-sm">
-              <li className="flex items-center gap-2 text-muted-foreground">
-                <Layers className="h-4 w-4 shrink-0 text-primary" />
+              <li className="text-muted-foreground flex items-center gap-2">
+                <Layers className="text-primary h-4 w-4 shrink-0" />
                 <span>{t('mobile.welcomeTipCatalog')}</span>
               </li>
-              <li className="flex items-center gap-2 text-muted-foreground">
+              <li className="text-muted-foreground flex items-center gap-2">
                 <MousePointerClick className="h-4 w-4 shrink-0" />
                 <span>{t('mobile.welcomeTipOpen')}</span>
               </li>
-              <li className="flex items-center gap-2 text-muted-foreground">
+              <li className="text-muted-foreground flex items-center gap-2">
                 <Search className="h-4 w-4 shrink-0" />
                 <span>{t('mobile.welcomeTipSearch')}</span>
               </li>
@@ -346,54 +346,54 @@ export function WelcomeScreen() {
           ) : (
             <ul className="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
               {commandPaletteShortcut?.enabled && (
-                <li className="flex items-center gap-2 text-muted-foreground">
-                  <Sparkles className="h-4 w-4 shrink-0 text-primary" />
+                <li className="text-muted-foreground flex items-center gap-2">
+                  <Sparkles className="text-primary h-4 w-4 shrink-0" />
                   <span>
                     {t('welcome.commandPaletteShortcut')}{' '}
-                    <kbd className="rounded border bg-muted px-1 font-mono text-xs">
+                    <kbd className="bg-muted rounded border px-1 font-mono text-xs">
                       {formatShortcut(commandPaletteShortcut)}
                     </kbd>
                   </span>
                 </li>
               )}
               {openDataclassDataShortcut?.enabled && (
-                <li className="flex items-center gap-2 text-muted-foreground">
+                <li className="text-muted-foreground flex items-center gap-2">
                   <Search className="h-4 w-4 shrink-0" />
                   <span>
                     {t('welcome.openDataclassShortcut')}{' '}
-                    <kbd className="rounded border bg-muted px-1 font-mono text-xs">
+                    <kbd className="bg-muted rounded border px-1 font-mono text-xs">
                       {formatShortcut(openDataclassDataShortcut)}
                     </kbd>
                   </span>
                 </li>
               )}
               {goToEntityShortcut?.enabled && (
-                <li className="flex items-center gap-2 text-muted-foreground">
+                <li className="text-muted-foreground flex items-center gap-2">
                   <FileText className="h-4 w-4 shrink-0" />
                   <span>
                     {t('welcome.goToEntityShortcut')}{' '}
-                    <kbd className="rounded border bg-muted px-1 font-mono text-xs">
+                    <kbd className="bg-muted rounded border px-1 font-mono text-xs">
                       {formatShortcut(goToEntityShortcut)}
                     </kbd>
                   </span>
                 </li>
               )}
               {openStructureShortcut?.enabled && (
-                <li className="flex items-center gap-2 text-muted-foreground">
+                <li className="text-muted-foreground flex items-center gap-2">
                   <Network className="h-4 w-4 shrink-0" />
                   <span>
                     {t('welcome.structureViewShortcut')}{' '}
-                    <kbd className="rounded border bg-muted px-1 font-mono text-xs">
+                    <kbd className="bg-muted rounded border px-1 font-mono text-xs">
                       {formatShortcut(openStructureShortcut)}
                     </kbd>
                   </span>
                 </li>
               )}
-              <li className="flex items-center gap-2 text-muted-foreground">
+              <li className="text-muted-foreground flex items-center gap-2">
                 <MousePointerClick className="h-4 w-4 shrink-0" />
                 <span>{t('welcome.clickDataclassTip')}</span>
               </li>
-              <li className="flex items-center gap-2 text-muted-foreground">
+              <li className="text-muted-foreground flex items-center gap-2">
                 <Layers className="h-4 w-4 shrink-0" />
                 <span>{t('welcome.sidebarTip')}</span>
               </li>
@@ -443,10 +443,10 @@ export function WelcomeScreen() {
         <DatabaseIdentityPanel />
 
         {/* Server Info (from /rest/$info) */}
-        <div className="rounded-md border bg-card p-3">
+        <div className="bg-card rounded-md border p-3">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 font-medium text-foreground">
-              <Server className="h-4 w-4 text-primary" />
+            <h3 className="text-foreground flex items-center gap-2 font-medium">
+              <Server className="text-primary h-4 w-4" />
               {t('welcome.serverInfo')}
             </h3>
             <Button
@@ -466,13 +466,13 @@ export function WelcomeScreen() {
           )}
           {serverInfoError && (
             <div
-              className="mb-4 flex flex-col gap-4 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
+              className="border-destructive/30 bg-destructive/10 mb-4 flex flex-col gap-4 rounded-lg border px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
               role="alert"
             >
               <div className="flex min-w-0 gap-3">
-                <AlertCircle className="h-5 w-5 shrink-0 text-destructive" aria-hidden />
+                <AlertCircle className="text-destructive h-5 w-5 shrink-0" aria-hidden />
                 <div className="min-w-0 flex-1 space-y-1">
-                  <p className="font-medium text-destructive text-sm">
+                  <p className="text-destructive text-sm font-medium">
                     {serverInfo
                       ? t('welcome.couldNotRefreshServerInfo')
                       : t('welcome.couldNotLoadServerInfo')}
@@ -486,7 +486,7 @@ export function WelcomeScreen() {
                 size="sm"
                 onClick={handleRetryServerInfo}
                 disabled={refreshingFromRetry}
-                className="shrink-0 gap-1.5 border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                className="border-destructive/50 text-destructive hover:bg-destructive/10 hover:text-destructive shrink-0 gap-1.5"
               >
                 <RefreshCw className={cn('h-3.5 w-3.5', refreshingFromRetry && 'animate-spin')} />
                 {t('welcome.retry')}
@@ -498,23 +498,23 @@ export function WelcomeScreen() {
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                   <p className="text-muted-foreground text-xs">{t('welcome.cacheSize')}</p>
-                  <p className="font-medium text-foreground text-sm">
+                  <p className="text-foreground text-sm font-medium">
                     {formatBytes(serverInfo.usedCache)} / {formatBytes(serverInfo.cacheSize)}
                   </p>
                 </div>
                 <div>
                   <p className="text-muted-foreground text-xs">{t('welcome.entitySets')}</p>
-                  <p className="font-medium text-foreground text-sm">{serverInfo.entitySetCount}</p>
+                  <p className="text-foreground text-sm font-medium">{serverInfo.entitySetCount}</p>
                 </div>
                 <div>
                   <p className="text-muted-foreground text-xs">{t('welcome.sessions')}</p>
-                  <p className="font-medium text-foreground text-sm">
+                  <p className="text-foreground text-sm font-medium">
                     {serverInfo.sessionInfo?.length ?? 0}
                   </p>
                 </div>
                 <div>
                   <p className="text-muted-foreground text-xs">{t('welcome.privileges')}</p>
-                  <p className="font-medium text-foreground text-sm">
+                  <p className="text-foreground text-sm font-medium">
                     {serverInfo.privileges?.length
                       ? serverInfo.privileges.map((p) => p.privilege).join(', ')
                       : '—'}
@@ -522,26 +522,26 @@ export function WelcomeScreen() {
                 </div>
               </div>
               {serverInfo.entitySet && serverInfo.entitySet.length > 0 && (
-                <div className="max-h-48 overflow-auto rounded-lg border border-border">
+                <div className="border-border max-h-48 overflow-auto rounded-lg border">
                   <table className="w-full text-left text-sm">
                     <thead>
                       <tr className="border-border border-b">
-                        <th className="sticky top-0 z-10 bg-muted px-3 py-2 font-medium text-foreground shadow-[0_1px_0_0_hsl(var(--border))]">
+                        <th className="bg-muted text-foreground sticky top-0 z-10 px-3 py-2 font-medium shadow-[0_1px_0_0_hsl(var(--border))]">
                           {t('welcome.dataClass')}
                         </th>
-                        <th className="sticky top-0 z-10 bg-muted px-3 py-2 font-medium text-foreground shadow-[0_1px_0_0_hsl(var(--border))]">
+                        <th className="bg-muted text-foreground sticky top-0 z-10 px-3 py-2 font-medium shadow-[0_1px_0_0_hsl(var(--border))]">
                           {t('welcome.entitySetId')}
                         </th>
-                        <th className="sticky top-0 z-10 bg-muted px-3 py-2 font-medium text-foreground shadow-[0_1px_0_0_hsl(var(--border))]">
+                        <th className="bg-muted text-foreground sticky top-0 z-10 px-3 py-2 font-medium shadow-[0_1px_0_0_hsl(var(--border))]">
                           {t('welcome.selection')}
                         </th>
-                        <th className="sticky top-0 z-10 bg-muted px-3 py-2 font-medium text-foreground shadow-[0_1px_0_0_hsl(var(--border))]">
+                        <th className="bg-muted text-foreground sticky top-0 z-10 px-3 py-2 font-medium shadow-[0_1px_0_0_hsl(var(--border))]">
                           {t('welcome.refreshed')}
                         </th>
-                        <th className="sticky top-0 z-10 bg-muted px-3 py-2 font-medium text-foreground shadow-[0_1px_0_0_hsl(var(--border))]">
+                        <th className="bg-muted text-foreground sticky top-0 z-10 px-3 py-2 font-medium shadow-[0_1px_0_0_hsl(var(--border))]">
                           {t('welcome.expires')}
                         </th>
-                        <th className="sticky top-0 z-10 w-12 bg-muted px-3 py-2 shadow-[0_1px_0_0_hsl(var(--border))]">
+                        <th className="bg-muted sticky top-0 z-10 w-12 px-3 py-2 shadow-[0_1px_0_0_hsl(var(--border))]">
                           <span className="sr-only">{t('entity.io.actionsMenu')}</span>
                         </th>
                       </tr>
@@ -549,25 +549,25 @@ export function WelcomeScreen() {
                     <tbody>
                       {serverInfo.entitySet.map((es) => (
                         <tr key={es.id} className="border-border border-b last:border-0">
-                          <td className="px-3 py-2 font-mono text-foreground">{es.dataClass}</td>
+                          <td className="text-foreground px-3 py-2 font-mono">{es.dataClass}</td>
                           <td className="px-3 py-2">
                             <button
                               type="button"
-                              className="font-mono text-primary text-xs underline-offset-2 hover:underline"
+                              className="text-primary font-mono text-xs underline-offset-2 hover:underline"
                               title={t('welcome.openEntitySet')}
                               onClick={() => handleEntitySetClick(es.dataClass, es.id)}
                             >
                               {es.id}
                             </button>
                           </td>
-                          <td className="px-3 py-2 text-muted-foreground">
+                          <td className="text-muted-foreground px-3 py-2">
                             {formatCount(es.selectionSize)}
                             {es.sorted ? ` ${t('welcome.sorted')}` : ''}
                           </td>
-                          <td className="px-3 py-2 text-muted-foreground">
+                          <td className="text-muted-foreground px-3 py-2">
                             {new Date(es.refreshed).toLocaleString(locale)}
                           </td>
-                          <td className="px-3 py-2 text-muted-foreground">
+                          <td className="text-muted-foreground px-3 py-2">
                             {es.expires === 'never'
                               ? t('welcome.noExpiry')
                               : new Date(es.expires).toLocaleString(locale)}
@@ -629,11 +629,11 @@ export function WelcomeScreen() {
             )}
           >
             {!countsReady ? (
-              <div className="rounded-md border bg-card p-6 lg:col-span-2">
+              <div className="bg-card rounded-md border p-6 lg:col-span-2">
                 <div className="flex flex-col items-center gap-3 text-center">
-                  <TrendingUp className="h-8 w-8 text-muted-foreground" aria-hidden />
+                  <TrendingUp className="text-muted-foreground h-8 w-8" aria-hidden />
                   <div className="space-y-1">
-                    <p className="font-medium text-sm">{t('welcome.loadCountsTitle')}</p>
+                    <p className="text-sm font-medium">{t('welcome.loadCountsTitle')}</p>
                     <p className="text-muted-foreground text-xs">
                       {t('welcome.loadCountsToSeeCharts')}
                     </p>
@@ -658,8 +658,8 @@ export function WelcomeScreen() {
             ) : (
               <>
                 {/* Bar Chart */}
-                <div className="rounded-md border bg-card p-3">
-                  <h3 className="mb-4 font-medium text-foreground">
+                <div className="bg-card rounded-md border p-3">
+                  <h3 className="text-foreground mb-4 font-medium">
                     {t('welcome.entitiesByDataclass')}
                   </h3>
                   <div className="h-75 min-h-75">
@@ -699,8 +699,8 @@ export function WelcomeScreen() {
                 </div>
 
                 {/* Pie Chart */}
-                <div className="rounded-md border bg-card p-3">
-                  <h3 className="mb-3 font-medium text-foreground text-sm">
+                <div className="bg-card rounded-md border p-3">
+                  <h3 className="text-foreground mb-3 text-sm font-medium">
                     {t('welcome.distribution')}
                   </h3>
                   <div className="h-75 min-h-75">
@@ -748,11 +748,11 @@ export function WelcomeScreen() {
         {dataclasses.length > 0 && (
           <div
             className={cn(
-              'rounded-md border bg-card p-3 transition-opacity',
+              'bg-card rounded-md border p-3 transition-opacity',
               isRefreshingDataclasses && 'opacity-70'
             )}
           >
-            <h3 className="mb-3 font-medium text-foreground text-sm">
+            <h3 className="text-foreground mb-3 text-sm font-medium">
               {t('welcome.allDataclasses')}
             </h3>
             <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -774,7 +774,7 @@ export function WelcomeScreen() {
         )}
 
         {/* Call to action */}
-        <div className="flex items-center justify-center gap-2 pb-4 text-muted-foreground text-sm">
+        <div className="text-muted-foreground flex items-center justify-center gap-2 pb-4 text-sm">
           <MousePointerClick className="h-4 w-4" />
           <span>
             {dataclasses.length > 0 ? t('welcome.clickToExplore') : t('welcome.getStartedTip')}
@@ -787,7 +787,7 @@ export function WelcomeScreen() {
   if (mobile) {
     return (
       <PullToRefresh
-        className="relative h-full min-h-0 bg-background"
+        className="bg-background relative h-full min-h-0"
         disabled={dataclassesLoading}
         label={t('layout.pullToRefreshApp')}
         onRefresh={handlePullRefresh}
@@ -797,5 +797,5 @@ export function WelcomeScreen() {
     )
   }
 
-  return <div className="relative h-full overflow-auto bg-background">{welcomeBody}</div>
+  return <div className="bg-background relative h-full overflow-auto">{welcomeBody}</div>
 }

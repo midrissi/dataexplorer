@@ -109,19 +109,19 @@ export function ChatMessageRow({
   }
 
   const mentionMarkClass = cn(
-    'cursor-pointer rounded-[3px] bg-primary/25 px-0.5 text-foreground shadow-[0_0_0_0.5px] shadow-primary/30',
+    'bg-primary/25 text-foreground shadow-primary/30 cursor-pointer rounded-[3px] px-0.5 shadow-[0_0_0_0.5px]',
     'hover:underline'
   )
 
   if (role === 'user') {
     return (
-      <div className="group relative rounded border border-primary/25 bg-primary/10 px-2 py-1.5 text-[11px] text-foreground leading-relaxed">
+      <div className="group border-primary/25 bg-primary/10 text-foreground relative rounded border px-2 py-1.5 text-[11px] leading-relaxed">
         {canCopy || onEdit ? (
-          <div className="absolute top-1 right-1 flex items-center gap-0.5 rounded-md bg-primary/10 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
+          <div className="bg-primary/10 absolute top-1 right-1 flex items-center gap-0.5 rounded-md opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
             {canCopy ? (
               <ClickToCopy
                 value={text}
-                className="inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                className="text-muted-foreground hover:bg-muted/80 hover:text-foreground inline-flex size-6 items-center justify-center rounded-sm"
                 tooltipLabel={copyLabel}
                 tooltipCopiedLabel={copiedLabel}
                 aria-label={copyLabel}
@@ -134,7 +134,7 @@ export function ChatMessageRow({
                 type="button"
                 size="icon"
                 variant="ghost"
-                className="size-6 text-muted-foreground hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground size-6"
                 aria-label={editLabel}
                 onClick={onEdit}
               >
@@ -143,7 +143,7 @@ export function ChatMessageRow({
             ) : null}
           </div>
         ) : null}
-        <p className={cn('whitespace-pre-wrap font-sans', (canCopy || onEdit) && 'pr-12')}>
+        <p className={cn('font-sans whitespace-pre-wrap', (canCopy || onEdit) && 'pr-12')}>
           {renderUserText(text).map((part) =>
             part.type === 'mention' ? (
               onOpenFile ? (
@@ -152,7 +152,7 @@ export function ChatMessageRow({
                   type="button"
                   className={cn(
                     mentionMarkClass,
-                    'inline border-0 bg-transparent p-0 font-inherit'
+                    'font-inherit inline border-0 bg-transparent p-0'
                   )}
                   title={openFileHint}
                   onClick={() => handleMentionOpen(part.value)}
@@ -171,7 +171,7 @@ export function ChatMessageRow({
                   type="button"
                   className={cn(
                     slashMarkClass(part.name, skills),
-                    'inline border-0 bg-transparent p-0 font-inherit'
+                    'font-inherit inline border-0 bg-transparent p-0'
                   )}
                   onClick={() => handleSkillOpen(part.name ?? '')}
                 >
@@ -204,12 +204,12 @@ export function ChatMessageRow({
 
   if (role === 'system') {
     return (
-      <div className="group relative rounded border border-border/70 border-dashed bg-muted/15 px-2 py-1.5 text-[11px] text-muted-foreground leading-relaxed">
+      <div className="group border-border/70 bg-muted/15 text-muted-foreground relative rounded border border-dashed px-2 py-1.5 text-[11px] leading-relaxed">
         {canCopy ? (
           <div className="absolute top-1 right-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
             <ClickToCopy
               value={text}
-              className="inline-flex size-6 items-center justify-center rounded-sm bg-background/80 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="bg-background/80 text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-6 items-center justify-center rounded-sm"
               tooltipLabel={copyLabel}
               tooltipCopiedLabel={copiedLabel}
               aria-label={copyLabel}
@@ -221,7 +221,7 @@ export function ChatMessageRow({
         <Markdown
           density="compact"
           className={cn(
-            'max-w-none text-[11px] text-muted-foreground [&_a]:text-primary [&_code]:text-[10px] [&_pre]:text-[10px]',
+            'text-muted-foreground [&_a]:text-primary max-w-none text-[11px] [&_code]:text-[10px] [&_pre]:text-[10px]',
             canCopy && 'pr-7'
           )}
         >
@@ -239,7 +239,7 @@ export function ChatMessageRow({
         {canCopy ? (
           <ClickToCopy
             value={text}
-            className="ml-auto inline-flex size-6 items-center justify-center rounded-sm text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground group-focus-within:opacity-100 group-hover:opacity-100"
+            className="text-muted-foreground hover:bg-muted hover:text-foreground ml-auto inline-flex size-6 items-center justify-center rounded-sm opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100"
             tooltipLabel={copyLabel}
             tooltipCopiedLabel={copiedLabel}
             aria-label={copyLabel}
@@ -251,10 +251,10 @@ export function ChatMessageRow({
       <Markdown
         density="compact"
         className={cn(
-          'max-w-none text-[11px] text-foreground leading-relaxed',
-          '[&_a]:text-primary [&_code]:rounded-sm [&_code]:bg-muted/40 [&_code]:px-1 [&_code]:py-px [&_code]:text-[10px]',
-          '[&_pre]:rounded-md [&_pre]:border [&_pre]:border-border/50 [&_pre]:bg-muted/20 [&_pre]:text-[10px]',
-          '[&_p:first-child]:mt-0 [&_p:last-child]:mb-0 [&_p]:my-1.5',
+          'text-foreground max-w-none text-[11px] leading-relaxed',
+          '[&_a]:text-primary [&_code]:bg-muted/40 [&_code]:rounded-sm [&_code]:px-1 [&_code]:py-px [&_code]:text-[10px]',
+          '[&_pre]:border-border/50 [&_pre]:bg-muted/20 [&_pre]:rounded-md [&_pre]:border [&_pre]:text-[10px]',
+          '[&_p]:my-1.5 [&_p:first-child]:mt-0 [&_p:last-child]:mb-0',
           '[&_li]:my-0.5 [&_ol]:my-1.5 [&_ul]:my-1.5',
           '[&_blockquote]:border-border/50 [&_blockquote]:bg-transparent [&_dd]:border-transparent [&_dd]:bg-transparent [&_dd]:px-0'
         )}

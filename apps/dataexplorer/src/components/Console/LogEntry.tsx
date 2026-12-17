@@ -47,7 +47,7 @@ export const LogEntry = memo(function LogEntry({
         className={cn(
           'group/entry flex min-w-0 cursor-pointer items-start gap-1.5 border-b font-mono text-xs',
           mobile ? 'px-3 py-2.5' : 'px-2 py-0.5',
-          'transition-colors hover:bg-muted/50',
+          'hover:bg-muted/50 transition-colors',
           failedNetworkBackground(entry)
         )}
         onClick={toggleExpand}
@@ -77,7 +77,7 @@ export const LogEntry = memo(function LogEntry({
         {!mobile ? (
           <time
             dateTime={new Date(entry.timestamp).toISOString()}
-            className="mt-0.5 shrink-0 text-[10px] text-muted-foreground"
+            className="text-muted-foreground mt-0.5 shrink-0 text-[10px]"
           >
             {formatConsoleTimestamp(entry.timestamp)}
           </time>
@@ -97,7 +97,7 @@ export const LogEntry = memo(function LogEntry({
         className={cn(
           'group/entry flex min-w-0 cursor-pointer items-start gap-1.5 border-b font-mono text-xs',
           mobile ? 'px-3 py-2.5' : 'px-2 py-0.5',
-          'transition-colors hover:bg-muted/50',
+          'hover:bg-muted/50 transition-colors',
           failedNetworkBackground(entry)
         )}
         onClick={toggleExpand}
@@ -124,7 +124,7 @@ export const LogEntry = memo(function LogEntry({
         {!mobile ? (
           <time
             dateTime={new Date(entry.timestamp).toISOString()}
-            className="mt-0.5 shrink-0 text-[10px] text-muted-foreground"
+            className="text-muted-foreground mt-0.5 shrink-0 text-[10px]"
           >
             {formatConsoleTimestamp(entry.timestamp)}
           </time>
@@ -139,7 +139,7 @@ export const LogEntry = memo(function LogEntry({
       className={cn(
         'group/entry flex min-w-0 items-start gap-1.5 border-b font-mono text-xs',
         mobile ? 'flex-col px-3 py-2.5' : 'items-center px-2 py-0.5',
-        'transition-colors hover:bg-muted/50',
+        'hover:bg-muted/50 transition-colors',
         entry.level === 'error' && 'bg-destructive/5 hover:bg-destructive/10',
         entry.level === 'warn' && 'bg-amber-500/5 hover:bg-amber-500/10'
       )}
@@ -148,14 +148,14 @@ export const LogEntry = memo(function LogEntry({
         <span className="mt-0.5 shrink-0" aria-hidden="true">
           <LevelIcon entry={entry} />
         </span>
-        <div className="wrap-break-word min-w-0 flex-1 select-text space-x-2">
+        <div className="min-w-0 flex-1 space-x-2 wrap-break-word select-text">
           <InlineValue value={entry.message} />
           {entry.args ? <ArgumentValues values={entry.args} /> : null}
         </div>
         {!mobile ? (
           <time
             dateTime={new Date(entry.timestamp).toISOString()}
-            className="shrink-0 text-[10px] text-muted-foreground"
+            className="text-muted-foreground shrink-0 text-[10px]"
           >
             {formatConsoleTimestamp(entry.timestamp)}
           </time>
@@ -166,7 +166,7 @@ export const LogEntry = memo(function LogEntry({
       {mobile ? (
         <time
           dateTime={new Date(entry.timestamp).toISOString()}
-          className="pl-5 text-[10px] text-muted-foreground"
+          className="text-muted-foreground pl-5 text-[10px]"
         >
           {formatConsoleTimestamp(entry.timestamp)}
         </time>

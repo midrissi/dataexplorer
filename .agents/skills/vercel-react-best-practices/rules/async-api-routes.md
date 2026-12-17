@@ -1,4 +1,5 @@
 ---
+
 title: Prevent Waterfall Chains in API Routes
 impact: CRITICAL
 impactDescription: 2-10× improvement
@@ -27,10 +28,7 @@ export async function GET(request: Request) {
   const sessionPromise = auth()
   const configPromise = fetchConfig()
   const session = await sessionPromise
-  const [config, data] = await Promise.all([
-    configPromise,
-    fetchData(session.user.id)
-  ])
+  const [config, data] = await Promise.all([configPromise, fetchData(session.user.id)])
   return Response.json({ data, config })
 }
 ```

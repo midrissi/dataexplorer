@@ -27,7 +27,7 @@ export function CheckboxButton({
       type="button"
       variant="ghost"
       size="iconXs"
-      className={className ?? 'h-6 w-6 shrink-0 text-muted-foreground hover:text-foreground'}
+      className={className ?? 'text-muted-foreground hover:text-foreground h-6 w-6 shrink-0'}
       onClick={() => onCheckedChange(!checked)}
       aria-label={ariaLabel}
       aria-pressed={checked}

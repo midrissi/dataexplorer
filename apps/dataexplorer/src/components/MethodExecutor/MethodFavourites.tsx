@@ -112,11 +112,11 @@ function FavouriteRow({
             <TagList tags={favourite.tags} max={2} activeTag={activeTag} onTagClick={onTagClick} />
           ) : null}
           {argMeta ? (
-            <span className="hidden text-[10px] text-muted-foreground sm:inline">{argMeta}</span>
+            <span className="text-muted-foreground hidden text-[10px] sm:inline">{argMeta}</span>
           ) : null}
           {!mobile ? (
             <span
-              className="w-14 shrink-0 truncate text-right text-[10px] text-muted-foreground/80 tabular-nums"
+              className="text-muted-foreground/80 w-14 shrink-0 truncate text-right text-[10px] tabular-nums"
               title={absoluteTime}
             >
               {formatRelativeTime(favourite.createdAt)}
@@ -211,7 +211,7 @@ export function MethodFavourites({
           <Button
             variant="ghost"
             size="sm"
-            className={cn('h-6 px-2 text-[11px] text-muted-foreground', mobile && 'h-9 text-xs')}
+            className={cn('text-muted-foreground h-6 px-2 text-[11px]', mobile && 'h-9 text-xs')}
             onClick={() => setExportOpen(true)}
             disabled={favourites.length === 0}
           >
@@ -234,7 +234,7 @@ export function MethodFavourites({
       >
         <FavouriteTagFilterBar tags={allTags} activeTag={activeTag} onChange={setActiveTag} />
         {visible.length === 0 && favourites.length > 0 ? (
-          <p className="px-3 py-4 text-center text-muted-foreground text-xs">
+          <p className="text-muted-foreground px-3 py-4 text-center text-xs">
             {t('favouriteMeta.noTagMatches')}
           </p>
         ) : (

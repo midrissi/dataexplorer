@@ -12,14 +12,14 @@ export function PreviewCell({ value }: { value: unknown }): ReactNode {
   }
   if (typeof value === 'object') {
     return (
-      <span className="truncate font-mono text-[11px] text-foreground/90" title={prettyJson(value)}>
+      <span className="text-foreground/90 truncate font-mono text-[11px]" title={prettyJson(value)}>
         {prettyJson(value)}
       </span>
     )
   }
   const text = String(value)
   return (
-    <span className="truncate font-mono text-[11px] text-foreground/90" title={text}>
+    <span className="text-foreground/90 truncate font-mono text-[11px]" title={text}>
       {text}
     </span>
   )

@@ -64,7 +64,7 @@ export function ConsoleNetworkImageBody({
         type="button"
         variant="outline"
         size="sm"
-        className="h-6 gap-1.5 px-2 text-[10px] text-muted-foreground"
+        className="text-muted-foreground h-6 gap-1.5 px-2 text-[10px]"
         onClick={(event) => {
           event.stopPropagation()
           setShowPreview((current) => !current)
@@ -81,7 +81,7 @@ export function ConsoleNetworkImageBody({
 
       {showPreview ? (
         <div className="max-w-md space-y-1">
-          <p className="flex items-center gap-1 text-[10px] text-muted-foreground">
+          <p className="text-muted-foreground flex items-center gap-1 text-[10px]">
             <ImageIcon className="h-3 w-3 shrink-0" aria-hidden />
             <span>{t('console.imagePreviewHint')}</span>
           </p>

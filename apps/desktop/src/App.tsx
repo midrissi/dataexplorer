@@ -243,8 +243,8 @@ export function DesktopApp() {
       <DesktopUpdaterController />
       {state === 'loading' ? (
         <ThemeProvider>
-          <div className="flex h-screen w-full items-center justify-center bg-background">
-            <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          <div className="bg-background flex h-screen w-full items-center justify-center">
+            <div className="border-primary h-8 w-8 animate-spin rounded-full border-4 border-t-transparent" />
           </div>
         </ThemeProvider>
       ) : state === 'connection-screen' ? (

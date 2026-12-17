@@ -152,12 +152,12 @@ export function TerminalSnippetsFiles({
         className={cn(
           'flex min-w-0 items-center gap-1',
           mobile
-            ? 'overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+            ? '[scrollbar-width:none] overflow-x-auto pb-0.5 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden'
             : 'overflow-x-auto'
         )}
       >
         {!mobile ? (
-          <span className="mr-0.5 shrink-0 font-mono text-[9px] text-muted-foreground uppercase tracking-wide">
+          <span className="text-muted-foreground mr-0.5 shrink-0 font-mono text-[9px] tracking-wide uppercase">
             {t('terminal.snippets.files')}
           </span>
         ) : null}
@@ -193,7 +193,7 @@ export function TerminalSnippetsFiles({
                 <button
                   type="button"
                   className={cn(
-                    'touch-manipulation rounded text-muted-foreground hover:bg-muted hover:text-foreground',
+                    'text-muted-foreground hover:bg-muted hover:text-foreground touch-manipulation rounded',
                     mobile ? 'mr-1 p-1.5' : 'mr-0.5 p-0.5'
                   )}
                   aria-label={t('terminal.snippets.closeFile')}
@@ -209,12 +209,12 @@ export function TerminalSnippetsFiles({
         {creating ? (
           <div
             className={cn(
-              'inline-flex items-center gap-1 rounded-md border border-primary/35 bg-primary/5',
+              'border-primary/35 bg-primary/5 inline-flex items-center gap-1 rounded-md border',
               mobile ? 'h-9 px-1.5' : 'h-6 px-1'
             )}
           >
             <FileCode2
-              className={cn('shrink-0 text-primary/70', mobile ? 'h-3.5 w-3.5' : 'h-3 w-3')}
+              className={cn('text-primary/70 shrink-0', mobile ? 'h-3.5 w-3.5' : 'h-3 w-3')}
               aria-hidden
             />
             <Input
@@ -242,7 +242,7 @@ export function TerminalSnippetsFiles({
             />
             <span
               className={cn(
-                'pr-0.5 font-mono text-muted-foreground',
+                'text-muted-foreground pr-0.5 font-mono',
                 mobile ? 'text-xs' : 'text-[10px]'
               )}
             >
@@ -271,7 +271,7 @@ export function TerminalSnippetsFiles({
             size={mobile ? 'sm' : 'xs'}
             variant="outline"
             className={cn(
-              'shrink-0 touch-manipulation gap-1 border-border/70 bg-background/60 text-muted-foreground hover:border-primary/35 hover:bg-primary/5 hover:text-foreground',
+              'border-border/70 bg-background/60 text-muted-foreground hover:border-primary/35 hover:bg-primary/5 hover:text-foreground shrink-0 touch-manipulation gap-1',
               mobile ? 'h-9 px-2.5 text-xs' : 'h-6 px-1.5 text-[10px]'
             )}
             onClick={startCreate}
@@ -284,7 +284,7 @@ export function TerminalSnippetsFiles({
         <TooltipProvider>
           <div
             className={cn(
-              'ml-0.5 flex shrink-0 items-center border-border/50 border-l',
+              'border-border/50 ml-0.5 flex shrink-0 items-center border-l',
               mobile ? 'gap-0.5 pl-1.5' : 'gap-0.5 pl-1'
             )}
           >
@@ -294,7 +294,7 @@ export function TerminalSnippetsFiles({
                   size={mobile ? 'sm' : 'xs'}
                   variant="ghost"
                   className={cn(
-                    'touch-manipulation text-muted-foreground',
+                    'text-muted-foreground touch-manipulation',
                     mobile ? 'h-9 w-9 p-0' : 'h-6 w-6 p-0'
                   )}
                   aria-label={t('terminal.snippets.export')}
@@ -312,7 +312,7 @@ export function TerminalSnippetsFiles({
                   size={mobile ? 'sm' : 'xs'}
                   variant="ghost"
                   className={cn(
-                    'touch-manipulation text-muted-foreground',
+                    'text-muted-foreground touch-manipulation',
                     mobile ? 'h-9 w-9 p-0' : 'h-6 w-6 p-0'
                   )}
                   aria-label={t('terminal.snippets.import')}

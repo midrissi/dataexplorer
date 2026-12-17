@@ -64,12 +64,12 @@ export function ConsolePanel({
 
   return (
     <section
-      className="flex h-full min-h-0 flex-1 flex-col bg-background"
+      className="bg-background flex h-full min-h-0 flex-1 flex-col"
       aria-label={t('console.title')}
     >
       <div
         className={cn(
-          'flex shrink-0 items-center justify-between gap-2 border-b bg-muted/20 px-2',
+          'bg-muted/20 flex shrink-0 items-center justify-between gap-2 border-b px-2',
           mobile ? 'h-11 px-3' : 'h-8'
         )}
       >
@@ -87,9 +87,9 @@ export function ConsolePanel({
             </Button>
           ) : null}
           {!hideChrome && !mobile ? (
-            <span className="font-medium text-xs">{t('console.title')}</span>
+            <span className="text-xs font-medium">{t('console.title')}</span>
           ) : null}
-          <span className="rounded bg-muted px-1.5 py-px text-[10px] text-muted-foreground tabular-nums">
+          <span className="bg-muted text-muted-foreground rounded px-1.5 py-px text-[10px] tabular-nums">
             {entries.length}
           </span>
         </div>
@@ -187,7 +187,7 @@ export function ConsolePanel({
       <div
         ref={scrollRef}
         data-console-scroll=""
-        className="min-h-0 flex-1 overflow-auto bg-background"
+        className="bg-background min-h-0 flex-1 overflow-auto"
         onScroll={(event) => {
           const element = event.currentTarget
           stickToBottomRef.current =

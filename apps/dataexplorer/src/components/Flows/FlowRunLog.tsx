@@ -10,11 +10,11 @@ export function FlowRunLog({ embedded = false }: { embedded?: boolean }) {
       className={
         embedded
           ? 'flex h-full min-h-0 flex-col'
-          : 'flex h-48 shrink-0 flex-col border-t bg-muted/20'
+          : 'bg-muted/20 flex h-48 shrink-0 flex-col border-t'
       }
     >
       {!embedded ? (
-        <div className="shrink-0 border-b px-2 py-1 font-medium text-xs">{t('flows.runLog')}</div>
+        <div className="shrink-0 border-b px-2 py-1 text-xs font-medium">{t('flows.runLog')}</div>
       ) : null}
       <FlowRunConsole />
     </div>

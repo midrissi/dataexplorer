@@ -50,12 +50,12 @@ export function SidebarCollapsed({
   const { t } = useTranslation()
 
   return (
-    <div className="flex h-full w-full flex-col bg-muted/30">
+    <div className="bg-muted/30 flex h-full w-full flex-col">
       <TooltipProvider delayDuration={100}>
         {/* Home button */}
         <div className="relative flex flex-col items-center py-1">
           {isHomeActive && (
-            <span className="absolute top-1/2 left-0 h-5 w-0.5 -translate-y-1/2 rounded-r-full bg-primary" />
+            <span className="bg-primary absolute top-1/2 left-0 h-5 w-0.5 -translate-y-1/2 rounded-r-full" />
           )}
           <Tooltip>
             <TooltipTrigger asChild>
@@ -80,10 +80,10 @@ export function SidebarCollapsed({
               </Button>
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={4}>
-              <p className="font-medium text-xs">
+              <p className="text-xs font-medium">
                 Home
                 {openHomeShortcut?.enabled && (
-                  <kbd className="ml-2 rounded bg-muted px-1.5 font-mono text-xs">
+                  <kbd className="bg-muted ml-2 rounded px-1.5 font-mono text-xs">
                     {formatShortcut(openHomeShortcut)}
                   </kbd>
                 )}
@@ -92,13 +92,13 @@ export function SidebarCollapsed({
           </Tooltip>
         </div>
 
-        <div className="mx-2 h-px bg-border/60" />
+        <div className="bg-border/60 mx-2 h-px" />
 
         <ScrollArea className="flex-1">
           <nav className="flex flex-col py-1" aria-label={t('sidebar.dataclassesAria')}>
             {dataclassesLoading && dataclasses.length === 0 ? (
               <div className="flex justify-center py-3">
-                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                <Loader2 className="text-muted-foreground h-4 w-4 animate-spin" />
               </div>
             ) : (
               dataclasses.map((dataclass) => {
@@ -127,7 +127,7 @@ export function SidebarCollapsed({
                           />
                         )}
                         {isOpen && !isActive && (
-                          <span className="absolute top-1/2 left-0 h-3 w-0.5 -translate-y-1/2 rounded-r-full bg-muted-foreground/40" />
+                          <span className="bg-muted-foreground/40 absolute top-1/2 left-0 h-3 w-0.5 -translate-y-1/2 rounded-r-full" />
                         )}
                         <span
                           className={cn(

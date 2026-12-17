@@ -302,7 +302,7 @@ export function HttpResponseBinaryBody({
               className={cn(
                 'cursor-pointer rounded px-2 py-0.5 text-[11px] transition-colors',
                 fallbackView === id
-                  ? 'bg-muted font-medium text-foreground'
+                  ? 'bg-muted text-foreground font-medium'
                   : 'text-muted-foreground hover:text-foreground'
               )}
               onClick={() => setFallbackView(id)}
@@ -357,7 +357,7 @@ export function HttpResponseBinaryBody({
       {hexPreview ? (
         <div className="space-y-1">
           <span className="text-muted-foreground text-xs">{t('entity.binaryHexPreview')}</span>
-          <code className="block overflow-x-auto rounded-md border bg-muted/50 px-2 py-1.5 font-mono text-[11px] text-foreground/80">
+          <code className="bg-muted/50 text-foreground/80 block overflow-x-auto rounded-md border px-2 py-1.5 font-mono text-[11px]">
             {hexPreview}
           </code>
         </div>
@@ -393,7 +393,7 @@ export function HttpResponseBinaryBody({
                 <>
                   <button
                     type="button"
-                    className="cursor-zoom-in border-0 bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="focus-visible:ring-ring cursor-zoom-in border-0 bg-transparent p-0 focus-visible:ring-2 focus-visible:outline-none"
                     onClick={() => setZoomOpen(true)}
                     aria-label={t('entity.viewImage')}
                     title={t('entity.viewImage')}
@@ -435,15 +435,15 @@ export function HttpResponseBinaryBody({
 
   return (
     <div className={cn('flex h-full min-h-0 flex-col gap-3 overflow-hidden', className)}>
-      <div className="shrink-0 overflow-hidden rounded-lg border bg-muted/30">
+      <div className="bg-muted/30 shrink-0 overflow-hidden rounded-lg border">
         <div className="flex items-center gap-2.5 p-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border bg-background text-muted-foreground">
+          <div className="bg-background text-muted-foreground flex h-9 w-9 shrink-0 items-center justify-center rounded-md border">
             <Binary className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-medium text-sm">{t('httpClient.binaryBody')}</span>
-              <span className="rounded-full border bg-background px-2 py-0.5 font-mono text-[10px] text-muted-foreground uppercase tracking-wide">
+              <span className="text-sm font-medium">{t('httpClient.binaryBody')}</span>
+              <span className="bg-background text-muted-foreground rounded-full border px-2 py-0.5 font-mono text-[10px] tracking-wide uppercase">
                 {formatLabel}
               </span>
             </div>
@@ -452,7 +452,7 @@ export function HttpResponseBinaryBody({
           {binaryChromeActions}
         </div>
         {binaryDetails ? (
-          <div className="border-t bg-background/60 p-3">{binaryDetails}</div>
+          <div className="bg-background/60 border-t p-3">{binaryDetails}</div>
         ) : null}
       </div>
 

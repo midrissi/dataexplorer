@@ -21,22 +21,22 @@ export function ChatPanelHeader({
     <TooltipProvider delayDuration={250}>
       <header
         className={cn(
-          'flex shrink-0 items-center gap-2 border-border border-b bg-muted/20 px-2.5 py-1.5',
+          'border-border bg-muted/20 flex shrink-0 items-center gap-2 border-b px-2.5 py-1.5',
           className
         )}
       >
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border/70 bg-background text-muted-foreground">
+        <div className="border-border/70 bg-background text-muted-foreground flex h-7 w-7 shrink-0 items-center justify-center rounded-md border">
           <MessageSquare className="h-3.5 w-3.5" aria-hidden />
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate font-medium text-foreground text-sm leading-tight">{title}</h2>
+          <h2 className="text-foreground truncate text-sm leading-tight font-medium">{title}</h2>
           {compacting ? (
-            <p className="flex items-center gap-1 text-muted-foreground text-xs leading-tight">
+            <p className="text-muted-foreground flex items-center gap-1 text-xs leading-tight">
               <Loader2 className="h-3 w-3 animate-spin" aria-hidden />
               {compactingLabel}
             </p>
           ) : subtitle ? (
-            <p className="truncate text-muted-foreground text-xs leading-tight">{subtitle}</p>
+            <p className="text-muted-foreground truncate text-xs leading-tight">{subtitle}</p>
           ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-0.5">{actions}</div>

@@ -48,7 +48,7 @@ export function EntityAnonymizeSettingsPanel({
               <Tooltip>
                 {/* Non-focusable trigger: dialog autofocus must not open the help. */}
                 <TooltipTrigger asChild>
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center text-muted-foreground">
+                  <span className="text-muted-foreground flex h-4 w-4 shrink-0 items-center justify-center">
                     <Info className="h-3 w-3" aria-hidden />
                   </span>
                 </TooltipTrigger>
@@ -94,7 +94,7 @@ export function EntityAnonymizeSettingsPanel({
             <TooltipProvider delayDuration={200}>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center text-muted-foreground">
+                  <span className="text-muted-foreground flex h-4 w-4 shrink-0 items-center justify-center">
                     <Info className="h-3 w-3" aria-hidden />
                   </span>
                 </TooltipTrigger>

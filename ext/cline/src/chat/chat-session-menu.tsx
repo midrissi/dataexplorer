@@ -93,36 +93,36 @@ export function ChatSessionMenu({
           <button
             type="button"
             className={cn(
-              'inline-flex h-7 min-w-0 max-w-[12rem] items-center gap-1.5 rounded-md px-1.5',
-              'border border-transparent bg-primary/8 text-[11px] text-foreground',
+              'inline-flex h-7 max-w-[12rem] min-w-0 items-center gap-1.5 rounded-md px-1.5',
+              'bg-primary/8 text-foreground border border-transparent text-[11px]',
               'transition-[background-color,border-color] duration-150',
               'hover:border-primary/20 hover:bg-primary/12',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+              'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none'
             )}
             aria-label={labels.sessions}
           >
             {active?.favorite ? (
-              <Star className="size-3.5 shrink-0 fill-current text-warning" aria-hidden />
+              <Star className="text-warning size-3.5 shrink-0 fill-current" aria-hidden />
             ) : (
-              <History className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+              <History className="text-muted-foreground size-3.5 shrink-0" aria-hidden />
             )}
             <span className="min-w-0 truncate font-medium">{active?.title ?? labels.sessions}</span>
           </button>
         </PopoverTrigger>
         <PopoverContent
           align="start"
-          className="w-72 overflow-hidden border-border/80 p-0 shadow-lg"
+          className="border-border/80 w-72 overflow-hidden p-0 shadow-lg"
         >
-          <div className="border-border/60 border-b bg-muted/20 px-2.5 py-1.5">
+          <div className="border-border/60 bg-muted/20 border-b px-2.5 py-1.5">
             <div className="mb-1.5 flex items-center justify-between gap-2">
-              <p className="font-medium text-[10px] text-muted-foreground uppercase tracking-[0.08em]">
+              <p className="text-muted-foreground text-[10px] font-medium tracking-[0.08em] uppercase">
                 {labels.sessions}
               </p>
               <Button
                 type="button"
                 size="sm"
                 variant="ghost"
-                className="h-5 gap-0.5 px-1 text-[10px] text-primary hover:text-primary"
+                className="text-primary hover:text-primary h-5 gap-0.5 px-1 text-[10px]"
                 onClick={() => {
                   onCreate()
                   setOpen(false)
@@ -135,14 +135,14 @@ export function ChatSessionMenu({
             </div>
             <div className="relative">
               <Search
-                className="pointer-events-none absolute top-1/2 left-1.5 size-3 -translate-y-1/2 text-muted-foreground"
+                className="text-muted-foreground pointer-events-none absolute top-1/2 left-1.5 size-3 -translate-y-1/2"
                 aria-hidden
               />
               <Input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={labels.search}
-                className="h-6 border-border/70 bg-background pl-6 text-[11px]"
+                className="border-border/70 bg-background h-6 pl-6 text-[11px]"
                 aria-label={labels.search}
               />
             </div>
@@ -150,10 +150,10 @@ export function ChatSessionMenu({
 
           {isEmpty ? (
             <div className="flex flex-col items-center gap-1.5 px-3 py-5 text-center">
-              <div className="flex size-7 items-center justify-center rounded-full bg-muted text-muted-foreground">
+              <div className="bg-muted text-muted-foreground flex size-7 items-center justify-center rounded-full">
                 <MessageSquarePlus className="size-3.5" aria-hidden />
               </div>
-              <p className="text-[11px] text-muted-foreground">{labels.empty}</p>
+              <p className="text-muted-foreground text-[11px]">{labels.empty}</p>
               <Button
                 type="button"
                 size="sm"
@@ -169,7 +169,7 @@ export function ChatSessionMenu({
               </Button>
             </div>
           ) : noMatches ? (
-            <p className="px-3 py-4 text-center text-[11px] text-muted-foreground">
+            <p className="text-muted-foreground px-3 py-4 text-center text-[11px]">
               {labels.noMatches}
             </p>
           ) : (
@@ -178,11 +178,11 @@ export function ChatSessionMenu({
                 {hasFavorites ? (
                   <section aria-label={labels.favorites}>
                     <div className="mb-0.5 flex items-center gap-1 px-1.5 py-0.5">
-                      <Star className="size-2.5 fill-current text-warning" aria-hidden />
-                      <p className="font-medium text-[9px] text-muted-foreground uppercase tracking-wide">
+                      <Star className="text-warning size-2.5 fill-current" aria-hidden />
+                      <p className="text-muted-foreground text-[9px] font-medium tracking-wide uppercase">
                         {labels.favorites}
                       </p>
-                      <span className="text-[9px] text-muted-foreground/80 tabular-nums">
+                      <span className="text-muted-foreground/80 text-[9px] tabular-nums">
                         {grouped.favorites.length}
                       </span>
                     </div>
@@ -207,11 +207,11 @@ export function ChatSessionMenu({
                   <section aria-label={labels.recent}>
                     {hasFavorites ? (
                       <div className="mb-0.5 flex items-center gap-1 px-1.5 py-0.5">
-                        <History className="size-2.5 text-muted-foreground" aria-hidden />
-                        <p className="font-medium text-[9px] text-muted-foreground uppercase tracking-wide">
+                        <History className="text-muted-foreground size-2.5" aria-hidden />
+                        <p className="text-muted-foreground text-[9px] font-medium tracking-wide uppercase">
                           {labels.recent}
                         </p>
-                        <span className="text-[9px] text-muted-foreground/80 tabular-nums">
+                        <span className="text-muted-foreground/80 text-[9px] tabular-nums">
                           {grouped.recent.length}
                         </span>
                       </div>
@@ -244,7 +244,7 @@ export function ChatSessionMenu({
             type="button"
             size="icon"
             variant="ghost"
-            className="size-7 shrink-0 text-muted-foreground"
+            className="text-muted-foreground size-7 shrink-0"
             aria-label={labels.newSession}
             onClick={onCreate}
           >

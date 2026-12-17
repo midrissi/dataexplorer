@@ -78,18 +78,18 @@ export function ScmCommitBox({
   return (
     <div
       className={cn(
-        'shrink-0 border-border border-b bg-muted/20 px-2 py-1.5',
-        'transition-[box-shadow] duration-fast',
-        canCommit && 'shadow-[inset_2px_0_0_0] shadow-primary'
+        'border-border bg-muted/20 shrink-0 border-b px-2 py-1.5',
+        'duration-fast transition-[box-shadow]',
+        canCommit && 'shadow-primary shadow-[inset_2px_0_0_0]'
       )}
     >
-      <div className="mb-1 flex items-center gap-1.5 text-muted-foreground">
+      <div className="text-muted-foreground mb-1 flex items-center gap-1.5">
         <GitCommitHorizontal className="size-3 opacity-80" aria-hidden />
-        <span className="font-medium text-[10px] uppercase tracking-wider">{t('ui.commit')}</span>
+        <span className="text-[10px] font-medium tracking-wider uppercase">{t('ui.commit')}</span>
         <span
           className={cn(
             'ml-auto truncate text-[10px]',
-            stagedCount > 0 ? 'font-mono text-foreground/70 tabular-nums' : 'opacity-70'
+            stagedCount > 0 ? 'text-foreground/70 font-mono tabular-nums' : 'opacity-70'
           )}
         >
           {stagedCount > 0
@@ -107,7 +107,7 @@ export function ScmCommitBox({
         rows={1}
         className={cn(
           // Override kit Textarea min-h-[72px] so empty state is one line (placeholder looks centered).
-          'min-h-[28px] resize-none overflow-y-auto bg-background/80 px-2 py-1 text-xs leading-5 shadow-none',
+          'bg-background/80 min-h-[28px] resize-none overflow-y-auto px-2 py-1 text-xs leading-5 shadow-none',
           'focus-visible:ring-1'
         )}
         onKeyDown={(event) => {
@@ -119,7 +119,7 @@ export function ScmCommitBox({
       />
 
       {generateError ? (
-        <p className="mt-1 text-[10px] text-destructive" role="alert">
+        <p className="text-destructive mt-1 text-[10px]" role="alert">
           {generateError}
         </p>
       ) : null}
@@ -130,7 +130,7 @@ export function ScmCommitBox({
             {providers.length > 1 ? (
               <Select value={providerId ?? undefined} onValueChange={setProviderId}>
                 <SelectTrigger
-                  className="h-7 min-w-0 max-w-[7.5rem] flex-1 px-2 text-[10px]"
+                  className="h-7 max-w-[7.5rem] min-w-0 flex-1 px-2 text-[10px]"
                   aria-label={t('ui.generate')}
                 >
                   <SelectValue placeholder={t('ui.generate')} />

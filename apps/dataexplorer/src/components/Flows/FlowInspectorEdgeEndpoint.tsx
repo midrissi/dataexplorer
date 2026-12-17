@@ -47,18 +47,18 @@ export function FlowInspectorEdgeEndpoint({
           <div className="flex items-center justify-between gap-2">
             <span
               className={cn(
-                'truncate font-medium text-[11px]',
+                'truncate text-[11px] font-medium',
                 isMissing ? 'text-warning' : 'text-foreground'
               )}
             >
               {title}
             </span>
-            <span className="shrink-0 font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+            <span className="text-muted-foreground shrink-0 text-[10px] font-medium tracking-wide uppercase">
               {roleLabel}
             </span>
           </div>
           {node && typeLabel !== title ? (
-            <div className="truncate text-[10px] text-muted-foreground">{typeLabel}</div>
+            <div className="text-muted-foreground truncate text-[10px]">{typeLabel}</div>
           ) : null}
           <div className="mt-1 flex min-w-0 items-center gap-1.5">
             <span
@@ -71,7 +71,7 @@ export function FlowInspectorEdgeEndpoint({
             >
               {portLabel}
             </span>
-            <span className="min-w-0 truncate font-mono text-[10px] text-muted-foreground/80">
+            <span className="text-muted-foreground/80 min-w-0 truncate font-mono text-[10px]">
               {nodeId}
             </span>
           </div>
@@ -81,10 +81,10 @@ export function FlowInspectorEdgeEndpoint({
   )
 
   const frame = cn(
-    'relative w-full overflow-hidden rounded-md border text-left transition-colors duration-fast',
+    'duration-fast relative w-full overflow-hidden rounded-md border text-left transition-colors',
     isMissing ? 'border-warning/40 bg-warning/10' : 'border-border/70 bg-background/80 shadow-sm',
     interactive &&
-      'cursor-pointer outline-none hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1'
+      'hover:border-primary/50 focus-visible:ring-ring cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-offset-1'
   )
 
   if (interactive) {

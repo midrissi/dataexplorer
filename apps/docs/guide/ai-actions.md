@@ -1,6 +1,6 @@
 ---
-title: AI actions & tasks
----
+
+## title: AI actions & tasks
 
 # AI actions & tasks
 
@@ -20,9 +20,9 @@ When an LLM is configured, a sparkles **AI** control appears on:
 
 Choose:
 
-| Action | Purpose |
-| --- | --- |
-| **Generate data** | Create sample entities in the selected dataclass |
+| Action            | Purpose                                               |
+| ----------------- | ----------------------------------------------------- |
+| **Generate data** | Create sample entities in the selected dataclass      |
 | **Ask dataclass** | Filter, inspect, or change data with natural language |
 
 In **read-only mode**, Generate data is disabled. Ask dataclass stays available for read-only work (queries, filters, schema info); write tools are blocked.

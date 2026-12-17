@@ -24,8 +24,8 @@ export function HttpRegexFlag({
   const chipClass = cn(
     'inline-flex h-3.5 items-center justify-center rounded-sm border border-dashed px-1 font-mono text-[9px] leading-none tracking-tight',
     active
-      ? 'border-violet-500/45 bg-background text-violet-700 dark:text-violet-400'
-      : 'border-border/55 bg-transparent text-muted-foreground/50',
+      ? 'bg-background border-violet-500/45 text-violet-700 dark:text-violet-400'
+      : 'border-border/55 text-muted-foreground/50 bg-transparent',
     onClick && !active && 'hover:border-border hover:text-muted-foreground',
     reserved && 'invisible',
     className
@@ -51,7 +51,7 @@ export function HttpRegexFlag({
       title={title ?? label}
       onClick={onClick}
       className={cn(
-        'inline-flex h-full items-center justify-center rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'focus-visible:ring-ring inline-flex h-full items-center justify-center rounded-sm focus-visible:ring-2 focus-visible:outline-none',
         reserved && 'pointer-events-none invisible'
       )}
     >

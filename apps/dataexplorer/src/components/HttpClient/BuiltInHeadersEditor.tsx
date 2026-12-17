@@ -27,15 +27,15 @@ export function BuiltInHeadersEditor({
   return (
     <div className="space-y-2">
       <div className="space-y-0.5">
-        <p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
+        <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
           {t('httpClient.builtInHeaders')}
         </p>
-        <p className="text-[11px] text-muted-foreground leading-snug">
+        <p className="text-muted-foreground text-[11px] leading-snug">
           {t('httpClient.builtInHeadersHint')}
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-md border border-border/70">
+      <div className="border-border/70 overflow-hidden rounded-md border">
         {headers.map((header) => {
           const displayValue =
             header.value === '' && !header.enabled
@@ -47,11 +47,11 @@ export function BuiltInHeadersEditor({
             <div
               key={`${header.source}:${header.key}`}
               className={cn(
-                'grid h-6 grid-cols-[2rem_minmax(7rem,0.9fr)_minmax(0,1.4fr)_4.75rem] items-center border-border/60 border-b last:border-b-0',
+                'border-border/60 grid h-6 grid-cols-[2rem_minmax(7rem,0.9fr)_minmax(0,1.4fr)_4.75rem] items-center border-b last:border-b-0',
                 !header.enabled && 'opacity-55'
               )}
             >
-              <div className="flex h-full items-center justify-center border-border/50 border-r">
+              <div className="border-border/50 flex h-full items-center justify-center border-r">
                 <Checkbox
                   checked={header.enabled}
                   onCheckedChange={(checked) => onEnabledChange(header.key, checked === true)}
@@ -59,7 +59,7 @@ export function BuiltInHeadersEditor({
                 />
               </div>
 
-              <div className="flex min-w-0 items-center gap-1.5 border-border/50 border-r px-2">
+              <div className="border-border/50 flex min-w-0 items-center gap-1.5 border-r px-2">
                 <span
                   className={cn(
                     'min-w-0 truncate font-mono text-xs',
@@ -70,13 +70,13 @@ export function BuiltInHeadersEditor({
                   {header.key}
                 </span>
                 {header.overridden ? (
-                  <span className="shrink-0 rounded bg-primary/10 px-1.5 py-0.5 font-medium text-[10px] text-primary">
+                  <span className="bg-primary/10 text-primary shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium">
                     {t('httpClient.builtInOverridden')}
                   </span>
                 ) : null}
               </div>
 
-              <div className="flex h-full min-w-0 items-center border-border/50 border-r">
+              <div className="border-border/50 flex h-full min-w-0 items-center border-r">
                 {header.editable ? (
                   <input
                     type="text"
@@ -85,12 +85,12 @@ export function BuiltInHeadersEditor({
                     disabled={!header.enabled && !header.overridden}
                     onChange={(event) => onValueChange(header.key, event.target.value)}
                     title={valueForTitle || undefined}
-                    className="h-full w-full min-w-0 truncate bg-transparent px-2 font-mono text-xs outline-none placeholder:truncate placeholder:text-muted-foreground/70 focus-visible:bg-muted/40 disabled:cursor-not-allowed"
+                    className="placeholder:text-muted-foreground/70 focus-visible:bg-muted/40 h-full w-full min-w-0 truncate bg-transparent px-2 font-mono text-xs outline-none placeholder:truncate disabled:cursor-not-allowed"
                     aria-label={t('httpClient.headerValue')}
                   />
                 ) : (
                   <span
-                    className="block w-full truncate px-2 font-mono text-muted-foreground text-xs"
+                    className="text-muted-foreground block w-full truncate px-2 font-mono text-xs"
                     title={displayValue}
                   >
                     {displayValue}
@@ -98,8 +98,8 @@ export function BuiltInHeadersEditor({
                 )}
               </div>
 
-              <div className="flex h-full items-center justify-center border-border/50 px-1.5">
-                <span className="inline-flex h-5 max-w-full items-center truncate rounded bg-muted px-1.5 font-medium text-[10px] text-muted-foreground">
+              <div className="border-border/50 flex h-full items-center justify-center px-1.5">
+                <span className="bg-muted text-muted-foreground inline-flex h-5 max-w-full items-center truncate rounded px-1.5 text-[10px] font-medium">
                   {t(SOURCE_BADGE_KEY[header.source])}
                 </span>
               </div>

@@ -59,10 +59,10 @@ export function FlowInspectorEdge({
           onSelect={onSelectNode}
         />
         <div className="flex items-center gap-2 py-1 pl-3" aria-hidden>
-          <div className="flex h-6 w-6 items-center justify-center rounded-full border border-primary/25 bg-primary/10">
-            <ArrowDown className="h-3 w-3 text-primary" />
+          <div className="border-primary/25 bg-primary/10 flex h-6 w-6 items-center justify-center rounded-full border">
+            <ArrowDown className="text-primary h-3 w-3" />
           </div>
-          <div className="h-px flex-1 bg-border/60" />
+          <div className="bg-border/60 h-px flex-1" />
         </div>
         <FlowInspectorEdgeEndpoint
           roleLabel={t('flows.edgeTarget')}
@@ -76,10 +76,10 @@ export function FlowInspectorEdge({
         />
       </div>
 
-      <p className="text-[10px] text-muted-foreground/90 leading-snug">{t('flows.edgeHint')}</p>
+      <p className="text-muted-foreground/90 text-[10px] leading-snug">{t('flows.edgeHint')}</p>
 
       {missing ? (
-        <p className="text-[10px] text-warning leading-snug" role="status">
+        <p className="text-warning text-[10px] leading-snug" role="status">
           {t('flows.edgeMissingNodeHint')}
         </p>
       ) : null}
@@ -90,7 +90,7 @@ export function FlowInspectorEdge({
           value={edge.id}
           tooltipLabel={t('common.clickToCopy')}
           tooltipCopiedLabel={t('common.copied')}
-          className="block w-full truncate rounded-md border border-border/50 bg-muted/40 px-2 py-1.5 text-left font-mono text-[11px] hover:bg-muted/70"
+          className="border-border/50 bg-muted/40 hover:bg-muted/70 block w-full truncate rounded-md border px-2 py-1.5 text-left font-mono text-[11px]"
         >
           {edge.id}
         </ClickToCopy>
@@ -100,7 +100,7 @@ export function FlowInspectorEdge({
         type="button"
         variant="ghost"
         size="sm"
-        className="h-8 w-full justify-start px-2 text-[11px] text-destructive hover:bg-destructive/10 hover:text-destructive"
+        className="text-destructive hover:bg-destructive/10 hover:text-destructive h-8 w-full justify-start px-2 text-[11px]"
         onClick={() => onDelete(edge.id)}
       >
         <Trash2 className="mr-1.5 h-3.5 w-3.5" aria-hidden />
@@ -124,10 +124,10 @@ export function FlowInspectorEdge({
   }
 
   return (
-    <div className={cn('flex h-full min-h-0 w-72 shrink-0 flex-col border-l bg-muted/10')}>
-      <div className="flex h-7 items-center gap-1.5 border-border/50 border-b bg-muted/20 px-2">
-        <Cable className="h-3 w-3 text-muted-foreground" aria-hidden />
-        <span className="font-medium text-[11px]">{t('flows.inspector')}</span>
+    <div className={cn('bg-muted/10 flex h-full min-h-0 w-72 shrink-0 flex-col border-l')}>
+      <div className="border-border/50 bg-muted/20 flex h-7 items-center gap-1.5 border-b px-2">
+        <Cable className="text-muted-foreground h-3 w-3" aria-hidden />
+        <span className="text-[11px] font-medium">{t('flows.inspector')}</span>
       </div>
       <div className="min-h-0 flex-1 overflow-auto p-2">{body}</div>
     </div>

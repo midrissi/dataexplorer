@@ -197,9 +197,9 @@ export function SchemaBuilder({
               onValueChange={(v) => setActiveTab(v)}
               className="flex min-h-0 flex-1 flex-col"
             >
-              <div className="sticky top-0 z-10 flex h-9 w-full shrink-0 flex-row flex-nowrap items-center gap-1.5 border-b bg-card px-2">
+              <div className="bg-card sticky top-0 z-10 flex h-9 w-full shrink-0 flex-row flex-nowrap items-center gap-1.5 border-b px-2">
                 <div
-                  className="inline-flex h-6 shrink-0 rounded-sm border border-border bg-background"
+                  className="border-border bg-background inline-flex h-6 shrink-0 rounded-sm border"
                   role="tablist"
                 >
                   <Tooltip>
@@ -209,7 +209,7 @@ export function SchemaBuilder({
                         variant={activeTab === TAB_EDITOR ? 'secondary' : 'ghost'}
                         size="iconXs"
                         onClick={() => setActiveTab(TAB_EDITOR)}
-                        className="h-6! w-6! rounded-r-none border-border border-r"
+                        className="border-border h-6! w-6! rounded-r-none border-r"
                         aria-selected={activeTab === TAB_EDITOR}
                         role="tab"
                       >
@@ -239,7 +239,7 @@ export function SchemaBuilder({
                               variant={isActive ? 'secondary' : 'ghost'}
                               size="iconXs"
                               onClick={() => setActiveTab(p.id)}
-                              className="h-6! w-6! rounded-none border-border border-r"
+                              className="border-border h-6! w-6! rounded-none border-r"
                               aria-selected={isActive}
                               role="tab"
                             >
@@ -268,7 +268,7 @@ export function SchemaBuilder({
                   </Tooltip>
                 </div>
                 <div className="flex min-w-0 flex-1 justify-center">
-                  <div className="flex shrink-0 cursor-pointer items-center gap-1.5 text-muted-foreground text-xs hover:text-foreground">
+                  <div className="text-muted-foreground hover:text-foreground flex shrink-0 cursor-pointer items-center gap-1.5 text-xs">
                     <CheckboxButton
                       checked={includeSchemaAttr}
                       onCheckedChange={setIncludeSchemaAttr}
@@ -277,7 +277,7 @@ export function SchemaBuilder({
                     />
                     <button
                       type="button"
-                      className="whitespace-nowrap bg-transparent p-0 text-left text-inherit hover:underline"
+                      className="bg-transparent p-0 text-left whitespace-nowrap text-inherit hover:underline"
                       onClick={() => setIncludeSchemaAttr((prev) => !prev)}
                       aria-label={t('includeSchemaAttrLabel')}
                     >
@@ -286,7 +286,7 @@ export function SchemaBuilder({
                   </div>
                 </div>
                 <div className="flex shrink-0 flex-row flex-nowrap items-center gap-2">
-                  <span className="hidden shrink-0 whitespace-nowrap text-muted-foreground text-xs sm:inline">
+                  <span className="text-muted-foreground hidden shrink-0 text-xs whitespace-nowrap sm:inline">
                     {t('jsonSchemaDraftNotice')}
                   </span>
                   {/* Toolbar spot: plugins that provide toolbar render here */}
@@ -321,7 +321,7 @@ export function SchemaBuilder({
                   value={TAB_EDITOR}
                   className="mt-0 min-h-0 p-1.5 data-[state=inactive]:hidden"
                 >
-                  <div className="rounded-sm bg-muted/20 p-1.5">
+                  <div className="bg-muted/20 rounded-sm p-1.5">
                     <SchemaNodeEditor
                       value={schema}
                       path={[]}
@@ -346,7 +346,7 @@ export function SchemaBuilder({
                         value={p.id}
                         className="mt-0 min-h-0 p-1.5 data-[state=inactive]:hidden"
                       >
-                        <div className="min-h-50 rounded-sm bg-card p-1.5">
+                        <div className="bg-card min-h-50 rounded-sm p-1.5">
                           <TabComponent
                             schema={schema}
                             definitions={definitions}
@@ -363,7 +363,7 @@ export function SchemaBuilder({
                   value={TAB_DEFINITIONS}
                   className="mt-0 min-h-0 p-1.5 data-[state=inactive]:hidden"
                 >
-                  <div className="flex min-h-50 flex-1 flex-col rounded-sm bg-card">
+                  <div className="bg-card flex min-h-50 flex-1 flex-col rounded-sm">
                     <DefinitionsView variant="inline" />
                   </div>
                 </TabsContent>

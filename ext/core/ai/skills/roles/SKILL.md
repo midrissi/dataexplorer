@@ -1,4 +1,5 @@
 ---
+
 name: roles
 description: Configure security roles and privileges in 4D projects by editing Project/Sources/roles.json. Use when defining roles, privileges, permissions, or generating sample access control.
 ---

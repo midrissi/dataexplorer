@@ -45,7 +45,7 @@ export function AiBlockEditor({ nodeId, config, onChange }: FlowBlockEditorProps
             placeholder={t('flows.aiModelPlaceholder')}
             disabled={!llmConfigured}
           />
-          <p className="text-[10px] text-muted-foreground leading-snug">{t('flows.aiHint')}</p>
+          <p className="text-muted-foreground text-[10px] leading-snug">{t('flows.aiHint')}</p>
         </div>
       </FlowInspectorField>
       <Label className="sr-only">{t('flows.nodes.ai.label')}</Label>

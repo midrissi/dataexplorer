@@ -103,8 +103,8 @@ export function FlowHttpNodeEditor({
     <div className="min-w-0 space-y-3">
       <div
         className={cn(
-          'flex min-w-0 items-stretch overflow-hidden rounded-md border bg-muted/40',
-          'h-7 focus-within:border-ring/60 focus-within:bg-background focus-within:ring-1 focus-within:ring-ring/30'
+          'bg-muted/40 flex min-w-0 items-stretch overflow-hidden rounded-md border',
+          'focus-within:border-ring/60 focus-within:bg-background focus-within:ring-ring/30 h-7 focus-within:ring-1'
         )}
       >
         <SuggestInput
@@ -117,7 +117,7 @@ export function FlowHttpNodeEditor({
           aria-label={t('flows.httpMethod')}
           minListWidth={96}
         />
-        <div className="my-1 w-px shrink-0 bg-border/80" aria-hidden />
+        <div className="bg-border/80 my-1 w-px shrink-0" aria-hidden />
         <SuggestInput
           className="w-[min(11rem,36%)] shrink-0"
           inputClassName={cn(
@@ -131,7 +131,7 @@ export function FlowHttpNodeEditor({
           aria-label={t('flows.httpTarget')}
           minListWidth={200}
         />
-        <div className="my-1 w-px shrink-0 bg-border/80" aria-hidden />
+        <div className="bg-border/80 my-1 w-px shrink-0" aria-hidden />
         <Input
           className="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-1.5 font-mono text-[11px] shadow-none focus-visible:ring-0"
           placeholder={t('flows.httpPath')}
@@ -148,7 +148,7 @@ export function FlowHttpNodeEditor({
         onParamsChange={(params) => updateDraft({ params })}
         onHeadersChange={(headers) => updateDraft({ headers })}
         defaultTab="headers"
-        className="rounded-md border border-border/60"
+        className="border-border/60 rounded-md border"
       />
 
       <div className="space-y-2">
@@ -167,7 +167,7 @@ export function FlowHttpNodeEditor({
         />
 
         {draft.body.mode === 'raw' ? (
-          <div className="overflow-hidden rounded-md border border-border/60">
+          <div className="border-border/60 overflow-hidden rounded-md border">
             <CodeEditor
               value={draft.body.raw}
               onChange={(raw) => setBody({ raw })}

@@ -366,7 +366,7 @@ export function AssistantMetadataEditor() {
   if (loading || !metadata || !catalog) {
     return (
       <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
       </div>
     )
   }
@@ -478,17 +478,17 @@ export function AssistantMetadataEditor() {
 
         {visibleAttributes.length > 0 ? (
           <div className="space-y-2">
-            <h3 className="flex items-center gap-2 font-medium text-sm">
+            <h3 className="flex items-center gap-2 text-sm font-medium">
               {t('assistantMetadata.attributes')}
               {missingAttributeCount > 0 ? (
-                <span className="font-normal text-muted-foreground text-xs">
+                <span className="text-muted-foreground text-xs font-normal">
                   ({t('assistantMetadata.sectionMissingCount', { count: missingAttributeCount })})
                 </span>
               ) : null}
             </h3>
             <div className="overflow-hidden rounded-lg border">
               <table className="w-full text-sm">
-                <thead className="bg-muted/40 text-left text-muted-foreground text-xs">
+                <thead className="bg-muted/40 text-muted-foreground text-left text-xs">
                   <tr>
                     <th className="px-3 py-2">{t('assistantMetadata.colName')}</th>
                     <th className="px-3 py-2">{t('assistantMetadata.colType')}</th>
@@ -516,7 +516,7 @@ export function AssistantMetadataEditor() {
                             {attr.name}
                           </span>
                         </td>
-                        <td className="px-3 py-2 text-muted-foreground text-xs">
+                        <td className="text-muted-foreground px-3 py-2 text-xs">
                           {attr.type} · {attr.kind}
                         </td>
                         <td className="px-3 py-2">
@@ -576,10 +576,10 @@ export function AssistantMetadataEditor() {
 
         {visibleMethods.length > 0 ? (
           <div className="space-y-2" data-metadata-missing={missingMethodCount > 0 || undefined}>
-            <h3 className="flex items-center gap-2 font-medium text-sm">
+            <h3 className="flex items-center gap-2 text-sm font-medium">
               {t('assistantMetadata.methods')}
               {missingMethodCount > 0 ? (
-                <span className="font-normal text-muted-foreground text-xs">
+                <span className="text-muted-foreground text-xs font-normal">
                   ({t('assistantMetadata.sectionMissingCount', { count: missingMethodCount })})
                 </span>
               ) : null}
@@ -766,10 +766,10 @@ export function AssistantMetadataEditor() {
 
         {visibleMethods.length > 0 ? (
           <div className="space-y-2" data-metadata-missing={missingMethodCount > 0 || undefined}>
-            <h3 className="flex items-center gap-2 font-medium text-sm">
+            <h3 className="flex items-center gap-2 text-sm font-medium">
               {t('assistantMetadata.methods')}
               {missingMethodCount > 0 ? (
-                <span className="font-normal text-muted-foreground text-xs">
+                <span className="text-muted-foreground text-xs font-normal">
                   ({t('assistantMetadata.sectionMissingCount', { count: missingMethodCount })})
                 </span>
               ) : null}
@@ -973,9 +973,9 @@ export function AssistantMetadataEditor() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-border/60 border-b px-4 py-3">
+      <div className="border-border/60 flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
         <div>
-          <h1 className="font-semibold text-lg">{t('assistantMetadata.title')}</h1>
+          <h1 className="text-lg font-semibold">{t('assistantMetadata.title')}</h1>
           <p className="text-muted-foreground text-sm">{t('assistantMetadata.subtitle')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -996,7 +996,7 @@ export function AssistantMetadataEditor() {
               ) : missingDescriptionCount > 0 ? (
                 <button
                   type="button"
-                  className="text-muted-foreground text-xs underline-offset-2 hover:text-foreground hover:underline"
+                  className="text-muted-foreground hover:text-foreground text-xs underline-offset-2 hover:underline"
                   onClick={() => setMissingOnly(true)}
                 >
                   {t('assistantMetadata.missingCount', { count: missingDescriptionCount })}
@@ -1057,13 +1057,13 @@ export function AssistantMetadataEditor() {
           <TabsList className="h-6 bg-transparent p-0">
             <TabsTrigger
               value="editor"
-              className="h-6 rounded-none border-transparent border-b-2 px-2 text-xs data-[state=active]:border-primary"
+              className="data-[state=active]:border-primary h-6 rounded-none border-b-2 border-transparent px-2 text-xs"
             >
               {t('assistantMetadata.tabEditor')}
             </TabsTrigger>
             <TabsTrigger
               value="json"
-              className="h-6 rounded-none border-transparent border-b-2 px-2 text-xs data-[state=active]:border-primary"
+              className="data-[state=active]:border-primary h-6 rounded-none border-b-2 border-transparent px-2 text-xs"
             >
               {t('assistantMetadata.tabJson')}
             </TabsTrigger>
@@ -1072,7 +1072,7 @@ export function AssistantMetadataEditor() {
 
         <TabsContent value="editor" className="mt-0 min-h-0 flex-1 data-[state=inactive]:hidden">
           <div className="grid h-full min-h-0 grid-cols-[240px_1fr]">
-            <div className="flex min-h-0 flex-col border-border/60 border-r">
+            <div className="border-border/60 flex min-h-0 flex-col border-r">
               <div className="border-border/60 border-b p-1.5">
                 <SegmentedControl
                   aria-label="Sections"
@@ -1091,7 +1091,7 @@ export function AssistantMetadataEditor() {
               </div>
               <div className="space-y-1.5 p-1.5">
                 <div className="relative">
-                  <Search className="absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <Search className="text-muted-foreground absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2" />
                   <Input
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
@@ -1129,7 +1129,7 @@ export function AssistantMetadataEditor() {
                       >
                         <span className="truncate font-mono text-xs">{name}</span>
                         {missing > 0 ? (
-                          <span className="shrink-0 rounded bg-secondary px-1.5 py-0.5 text-[10px] text-secondary-foreground">
+                          <span className="bg-secondary text-secondary-foreground shrink-0 rounded px-1.5 py-0.5 text-[10px]">
                             {missing}
                           </span>
                         ) : null}

@@ -26,7 +26,7 @@ export function BottomDockPanel() {
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
       <div
         className={cn(
-          'flex shrink-0 items-center gap-0.5 border-border/70 border-b bg-linear-to-b from-muted/35 to-muted/10 px-1.5',
+          'border-border/70 from-muted/35 to-muted/10 flex shrink-0 items-center gap-0.5 border-b bg-linear-to-b px-1.5',
           mobile ? 'min-h-11 pt-1.5' : 'pt-1'
         )}
       >
@@ -36,7 +36,7 @@ export function BottomDockPanel() {
           className={cn(
             'touch-manipulation gap-1.5 rounded-b-none transition-colors',
             mobile ? 'h-9 px-3 text-sm' : 'h-6 px-2 text-[11px]',
-            tab === 'console' && 'border-b-2 border-b-primary shadow-sm'
+            tab === 'console' && 'border-b-primary border-b-2 shadow-sm'
           )}
           onClick={() => setBottomPanelTab('console')}
           aria-pressed={tab === 'console'}
@@ -50,7 +50,7 @@ export function BottomDockPanel() {
           className={cn(
             'touch-manipulation gap-1.5 rounded-b-none transition-colors',
             mobile ? 'h-9 px-3 text-sm' : 'h-6 px-2 text-[11px]',
-            tab === 'terminal' && 'border-b-2 border-b-primary shadow-sm'
+            tab === 'terminal' && 'border-b-primary border-b-2 shadow-sm'
           )}
           onClick={() => setBottomPanelTab('terminal')}
           aria-pressed={tab === 'terminal'}
@@ -74,7 +74,7 @@ export function BottomDockPanel() {
         {tab === 'terminal' ? (
           <Suspense
             fallback={
-              <div className="flex h-full items-center justify-center text-muted-foreground text-xs">
+              <div className="text-muted-foreground flex h-full items-center justify-center text-xs">
                 {t('terminal.loading')}
               </div>
             }

@@ -56,7 +56,7 @@ export function StringListEditor({
   const rowKeys = useStableListKeys(value.length)
 
   const inputClassName = cn(
-    'h-7 border-0 bg-transparent shadow-none focus-visible:ring-1 focus-visible:ring-ring/50 focus-visible:ring-inset',
+    'focus-visible:ring-ring/50 h-7 border-0 bg-transparent shadow-none focus-visible:ring-1 focus-visible:ring-inset',
     mono && 'font-mono text-xs'
   )
 
@@ -153,7 +153,7 @@ export function StringListEditor({
       aria-label={ariaLabel}
       aria-describedby={ariaDescribedBy}
       className={cn(
-        'm-0 min-w-0 max-w-2xl overflow-hidden rounded-sm border border-input bg-background p-0',
+        'border-input bg-background m-0 max-w-2xl min-w-0 overflow-hidden rounded-sm border p-0',
         disabled && 'pointer-events-none opacity-50',
         className
       )}
@@ -163,12 +163,12 @@ export function StringListEditor({
         style={{ maxHeight: `${maxVisibleRows * ROW_HEIGHT_REM}rem` }}
       >
         {value.length === 0 && emptyLabel ? (
-          <p className="px-2.5 py-1.5 text-muted-foreground text-xs">{emptyLabel}</p>
+          <p className="text-muted-foreground px-2.5 py-1.5 text-xs">{emptyLabel}</p>
         ) : null}
         {value.map((item, index) => (
           <div
             key={rowKeys[index]}
-            className="group relative flex items-center border-border/60 border-b last:border-b-0"
+            className="group border-border/60 relative flex items-center border-b last:border-b-0"
           >
             <Input
               ref={(el) => {
@@ -192,7 +192,7 @@ export function StringListEditor({
               size="iconXs"
               disabled={disabled}
               aria-label={removeLabel}
-              className="absolute top-1/2 right-1 -translate-y-1/2 opacity-0 focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100"
+              className="absolute top-1/2 right-1 -translate-y-1/2 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100"
               onClick={() => {
                 onChange(removeStringListItem(value, index))
                 focusDraft()
@@ -203,7 +203,7 @@ export function StringListEditor({
           </div>
         ))}
       </div>
-      <div className="flex items-center border-border/60 border-t bg-muted/20">
+      <div className="border-border/60 bg-muted/20 flex items-center border-t">
         <Input
           ref={draftRef}
           id={value.length === 0 ? id : undefined}

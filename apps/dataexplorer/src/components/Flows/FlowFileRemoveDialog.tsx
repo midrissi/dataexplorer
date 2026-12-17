@@ -89,7 +89,7 @@ export function FlowFileRemoveDialog({
           />
           <label htmlFor={checkboxId} className="min-w-0 cursor-pointer text-sm leading-snug">
             <span className="block">{t('flows.deleteTrustedFileToo')}</span>
-            <span className="mt-0.5 block break-all font-mono text-[11px] text-muted-foreground">
+            <span className="text-muted-foreground mt-0.5 block font-mono text-[11px] break-all">
               {path}
             </span>
           </label>

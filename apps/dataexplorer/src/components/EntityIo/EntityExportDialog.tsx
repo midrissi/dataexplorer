@@ -182,7 +182,7 @@ export function EntityExportDialog({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-6 px-2 text-[11px] text-muted-foreground"
+                className="text-muted-foreground h-6 px-2 text-[11px]"
                 disabled={attrs.length === 0}
                 onClick={() =>
                   setSelectedCols(
@@ -200,7 +200,7 @@ export function EntityExportDialog({
               <label
                 key={a.name}
                 htmlFor={`export-column-${a.name}`}
-                className="flex min-h-8 cursor-pointer items-center gap-2 border-border/50 border-b px-2 py-1 text-sm transition-colors last:border-b-0 hover:bg-muted/35"
+                className="border-border/50 hover:bg-muted/35 flex min-h-8 cursor-pointer items-center gap-2 border-b px-2 py-1 text-sm transition-colors last:border-b-0"
               >
                 <Checkbox
                   id={`export-column-${a.name}`}
@@ -217,7 +217,7 @@ export function EntityExportDialog({
 
           {progress ? (
             <p
-              className="rounded-md border border-border/70 bg-muted/10 px-2 py-1.5 text-muted-foreground text-xs"
+              className="border-border/70 bg-muted/10 text-muted-foreground rounded-md border px-2 py-1.5 text-xs"
               aria-live="polite"
             >
               {t('entity.io.progress', {

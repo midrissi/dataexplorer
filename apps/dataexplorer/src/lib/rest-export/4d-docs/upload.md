@@ -1,10 +1,10 @@
 ---
+
 id: upload
-title: $upload 
+title: $upload
 ---
 
-
-Returns an ID of the file uploaded to the server	
+Returns an ID of the file uploaded to the server
 
 ## Description
 
@@ -14,15 +14,15 @@ You can modify the timeout, which by default is 120 seconds, by passing a value 
 
 ## Uploading scenario 
 
-Imagine you want to upload an image to update the picture attribute of an entity. 
+Imagine you want to upload an image to update the picture attribute of an entity.
 
-To upload an image (or any binary file), you must first select the file from the client application. The file itlself must be passed in the **body** of the request. 
+To upload an image (or any binary file), you must first select the file from the client application. The file itlself must be passed in the **body** of the request.
 
 Then, you upload the selected image to 4D Server using a request such as:
 
- `POST  /rest/$upload?$rawPict=true` 
- 
-As a result, the server returns an ID that identifies the file: 
+`POST  /rest/$upload?$rawPict=true`
+
+As a result, the server returns an ID that identifies the file:
 
 **Response**:
 
@@ -30,7 +30,7 @@ As a result, the server returns an ID that identifies the file:
 
 Afterwards, you use this ID to add it to an attribute using [`$method=update`]($method.md#methodupdate) to add the image to an entity. The request looks like:
 
- `POST  /rest/Employee/?$method=update`
+`POST  /rest/Employee/?$method=update`
 
 **POST data**:
 
@@ -63,10 +63,10 @@ The modified entity is returned:
         }
     },}
 ```
- 
+
 ## Example with a 4D HTTP client
 
-The following example shows how to upload a *.pdf* file to the server using the 4D HTTP client. 
+The following example shows how to upload a _.pdf_ file to the server using the 4D HTTP client.
 
 ```4d
 var $params : Text

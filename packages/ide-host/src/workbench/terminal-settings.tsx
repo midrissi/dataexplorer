@@ -89,7 +89,7 @@ function TerminalShellField() {
         onMoveToParent={moveToParent}
         muted={inherited}
       />
-      <p className="text-[10px] text-muted-foreground leading-snug">
+      <p className="text-muted-foreground text-[10px] leading-snug">
         {t('settings.field.terminal.integrated.shell.description')}
       </p>
       <Input

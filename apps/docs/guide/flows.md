@@ -1,6 +1,6 @@
 ---
-title: Flows
----
+
+## title: Flows
 
 # Flows
 
@@ -21,12 +21,12 @@ Flows are saved **per database** (`BASEID`) on this device. File-backed flows (d
 
 The editor has four areas:
 
-| Area | Purpose |
-|------|---------|
-| **Library** | Saved flows for this database — search, duplicate, delete, clear all; import / export / copy JSON. On desktop and mobile, **Open from trusted folder** and **Save to trusted folder** use a file picker (folders + explorer, no preview pane) with a type filter (**JSON** or **All files**). File-backed flows keep only a path reference in the store; edits auto-save to the JSON file. |
-| **Canvas** | Start and End anchors plus connected blocks; drag from the palette, drop on an edge to insert |
-| **Outline / Nodes** | Search and multi-select blocks; add from the palette |
-| **Dock** | Inspector, run log, and Flows AI — collapse or expand from the toolbar |
+| Area                | Purpose                                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Library**         | Saved flows for this database — search, duplicate, delete, clear all; import / export / copy JSON. On desktop and mobile, **Open from trusted folder** and **Save to trusted folder** use a file picker (folders + explorer, no preview pane) with a type filter (**JSON** or **All files**). File-backed flows keep only a path reference in the store; edits auto-save to the JSON file. |
+| **Canvas**          | Start and End anchors plus connected blocks; drag from the palette, drop on an edge to insert                                                                                                                                                                                                                                                                                              |
+| **Outline / Nodes** | Search and multi-select blocks; add from the palette                                                                                                                                                                                                                                                                                                                                       |
+| **Dock**            | Inspector, run log, and Flows AI — collapse or expand from the toolbar                                                                                                                                                                                                                                                                                                                     |
 
 Double-click a block name (or use the pencil) to rename. Select a block or edge, then **Delete** / **Backspace** to remove it. **Auto-organize** lays the graph out.
 
@@ -40,31 +40,31 @@ Operator tooltips (palette and canvas) include a **RxJS documentation** link for
 
 From an empty canvas or **New flow**, start with:
 
-| Template | What it shows |
-|----------|----------------|
-| **Operators tour** | Map, filter, take — a stream pipeline with notes |
-| **Operators · Combine** | ForkJoin two parallel branches into one array |
-| **Operators · Accumulate** | Scan running totals vs Reduce a single sum |
-| **Operators · Slice** | Distinct, skip, and take last |
-| **Evaluate & logic** | Set variables → evaluate → If true/false |
-| **Query data** | Set vars → REST list + evaluate summary |
-| **HTTP · Ping `$info`** | `GET /rest/$info` on the current server |
-| **Trusted files** | List a trusted-folder alias (desktop / mobile) |
+| Template                   | What it shows                                    |
+| -------------------------- | ------------------------------------------------ |
+| **Operators tour**         | Map, filter, take — a stream pipeline with notes |
+| **Operators · Combine**    | ForkJoin two parallel branches into one array    |
+| **Operators · Accumulate** | Scan running totals vs Reduce a single sum       |
+| **Operators · Slice**      | Distinct, skip, and take last                    |
+| **Evaluate & logic**       | Set variables → evaluate → If true/false         |
+| **Query data**             | Set vars → REST list + evaluate summary          |
+| **HTTP · Ping `$info`**    | `GET /rest/$info` on the current server          |
+| **Trusted files**          | List a trusted-folder alias (desktop / mobile)   |
 
 ## Blocks
 
 Palette categories:
 
-| Category | Blocks |
-|----------|--------|
-| **Inputs** | Inject (payload, including `$faker` numbers), Interval (`{ counter, timestamp }`), Timestamp |
-| **Data** | List (one or more dataclasses), Create, Generate, Update, Purge (query / entity set / full dataclass), CSV import |
-| **Network** | HTTP, Method (catalog / singleton / dataclass / entity) |
-| **Code** | Set variables, Evaluate (sandboxed TypeScript `main()`), AI prompt |
-| **Logic** | If, For, Repeat each, Delay |
-| **Operators** | RxJS-style Map, Filter, Take, Merge, ForkJoin, Buffer, Debounce, and related operators |
-| **Files** | File (`{{$files.alias}}` on desktop / mobile) |
-| **Misc** | Start, End, Log, Timing timeline, Note (Markdown — skipped at run; cannot be disabled or take a breakpoint) |
+| Category      | Blocks                                                                                                            |
+| ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **Inputs**    | Inject (payload, including `$faker` numbers), Interval (`{ counter, timestamp }`), Timestamp                      |
+| **Data**      | List (one or more dataclasses), Create, Generate, Update, Purge (query / entity set / full dataclass), CSV import |
+| **Network**   | HTTP, Method (catalog / singleton / dataclass / entity)                                                           |
+| **Code**      | Set variables, Evaluate (sandboxed TypeScript `main()`), AI prompt                                                |
+| **Logic**     | If, For, Repeat each, Delay                                                                                       |
+| **Operators** | RxJS-style Map, Filter, Take, Merge, ForkJoin, Buffer, Debounce, and related operators                            |
+| **Files**     | File (`{{$files.alias}}` on desktop / mobile)                                                                     |
+| **Misc**      | Start, End, Log, Timing timeline, Note (Markdown — skipped at run; cannot be disabled or take a breakpoint)       |
 
 Start and End are always present and cannot be removed. **Inputs** blocks are sources: they have no inbound port and fire when you run the flow (Interval keeps emitting until its count is reached or you stop).
 
@@ -80,11 +80,11 @@ Use **Create** for a single row (or an explicit `entities` array). Prefer **Gene
 
 On a Generate block, **Zip from parent lists** copies a sequential value onto each new row:
 
-| Inspector field | Meaning |
-|-----------------|--------|
-| **Field (FK)** | Attribute on the new entity (for example `address` or `comp_id`) |
-| **From path** | Binding to a previous result, usually <code v-pre>nodes.addr_hq.stdout.entities</code> |
-| **Parent attr** | Attribute to copy (default `ID`, with `__KEY` fallback) |
+| Inspector field | Meaning                                                                                |
+| --------------- | -------------------------------------------------------------------------------------- |
+| **Field (FK)**  | Attribute on the new entity (for example `address` or `comp_id`)                       |
+| **From path**   | Binding to a previous result, usually <code v-pre>nodes.addr_hq.stdout.entities</code> |
+| **Parent attr** | Attribute to copy (default `ID`, with `__KEY` fallback)                                |
 
 When zip is set, **count** follows that list length. Two zip columns must be the same length (for example staff addresses and repeated companies).
 

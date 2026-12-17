@@ -48,7 +48,7 @@ export function FlowCanvasControls({
     <Panel
       position="bottom-left"
       className={cn(
-        'm-2 flex flex-col gap-0.5 rounded-md border border-border bg-card p-0.5 shadow-sm',
+        'border-border bg-card m-2 flex flex-col gap-0.5 rounded-md border p-0.5 shadow-sm',
         className
       )}
     >
@@ -56,7 +56,7 @@ export function FlowCanvasControls({
         type="button"
         variant="ghost"
         size="icon"
-        className="h-7 w-7 text-foreground"
+        className="text-foreground h-7 w-7"
         aria-label={t('settings.zoomIn')}
         title={t('settings.zoomIn')}
         onClick={() => zoomIn({ duration: FIT_DURATION_MS })}
@@ -67,7 +67,7 @@ export function FlowCanvasControls({
         type="button"
         variant="ghost"
         size="icon"
-        className="h-7 w-7 text-foreground"
+        className="text-foreground h-7 w-7"
         aria-label={t('settings.zoomOut')}
         title={t('settings.zoomOut')}
         onClick={() => zoomOut({ duration: FIT_DURATION_MS })}
@@ -78,7 +78,7 @@ export function FlowCanvasControls({
         type="button"
         variant="ghost"
         size="icon"
-        className="h-7 w-7 text-foreground"
+        className="text-foreground h-7 w-7"
         aria-label={t('dataclassGraph.fitToView')}
         title={t('dataclassGraph.fitToView')}
         onClick={handleFitView}
@@ -89,7 +89,7 @@ export function FlowCanvasControls({
         type="button"
         variant="ghost"
         size="icon"
-        className="h-7 w-7 text-foreground"
+        className="text-foreground h-7 w-7"
         aria-label={t('flows.autoOrganize')}
         title={t('flows.autoOrganize')}
         disabled={!onOrganize || organizing || nodeCount === 0}

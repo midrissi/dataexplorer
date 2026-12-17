@@ -83,7 +83,7 @@ export function RestExportPreviewPanel({
       ) : (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-muted-foreground text-[11px]">
               {t('restExportBuilder.previewSummary', {
                 folders: summary.folders,
                 requests: summary.requests,
@@ -106,7 +106,7 @@ export function RestExportPreviewPanel({
               onToggle={(expandAll) => setCollapsedIds(expandAll ? new Set() : new Set(folderIds))}
             />
           </div>
-          <div className="max-h-[min(28rem,60vh)] overflow-auto rounded-md border bg-muted/20 p-2">
+          <div className="bg-muted/20 max-h-[min(28rem,60vh)] overflow-auto rounded-md border p-2">
             {inventory.nodes.map((node) => (
               <RestExportPreviewNode
                 key={node.type === 'folder' ? node.id : node.operation.id}
@@ -120,10 +120,10 @@ export function RestExportPreviewPanel({
             ))}
           </div>
           {emoji.enabled ? (
-            <p className="text-[11px] text-muted-foreground">{t('restExportBuilder.emojiHint')}</p>
+            <p className="text-muted-foreground text-[11px]">{t('restExportBuilder.emojiHint')}</p>
           ) : null}
           {includeDocs ? (
-            <p className="text-[11px] text-muted-foreground">{t('restExportBuilder.docsHint')}</p>
+            <p className="text-muted-foreground text-[11px]">{t('restExportBuilder.docsHint')}</p>
           ) : null}
         </div>
       )}

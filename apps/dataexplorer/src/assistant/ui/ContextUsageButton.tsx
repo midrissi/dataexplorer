@@ -29,9 +29,9 @@ export function ContextUsageButton({
         </Button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 p-3 text-xs">
-        <p className="mb-1 font-medium text-foreground text-xs">{t('assistant.chat.usage')}</p>
+        <p className="text-foreground mb-1 text-xs font-medium">{t('assistant.chat.usage')}</p>
         {usage && total > 0 ? (
-          <ul className="space-y-0.5 text-muted-foreground">
+          <ul className="text-muted-foreground space-y-0.5">
             <li>
               {t('assistant.chat.usageContext', {
                 percent: percent != null ? String(Math.round(percent)) : '—',

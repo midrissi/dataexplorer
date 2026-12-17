@@ -113,7 +113,7 @@ export function HttpFilePicker({
           // biome-ignore lint/a11y/noStaticElementInteractions: drop target wraps replace/clear controls
           <div
             className={cn(
-              'flex items-center gap-3 rounded-md border bg-muted/25 px-3 py-2.5 transition-colors',
+              'bg-muted/25 flex items-center gap-3 rounded-md border px-3 py-2.5 transition-colors',
               dragging && 'border-primary bg-primary/5'
             )}
             onDrop={onDrop}
@@ -123,7 +123,7 @@ export function HttpFilePicker({
           >
             <span
               className={cn(
-                'flex h-9 w-9 shrink-0 items-center justify-center rounded-md font-semibold text-[10px] tracking-wide',
+                'flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[10px] font-semibold tracking-wide',
                 selectedTone
               )}
               aria-hidden
@@ -131,8 +131,8 @@ export function HttpFilePicker({
               {selectedExt}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate font-medium font-mono text-sm">{selectedName}</p>
-              <p className="truncate text-[11px] text-muted-foreground">
+              <p className="truncate font-mono text-sm font-medium">{selectedName}</p>
+              <p className="text-muted-foreground truncate text-[11px]">
                 {[fileSize !== undefined ? formatByteSize(fileSize) : null, contentType || null]
                   .filter(Boolean)
                   .join(' · ') || t('httpClient.fileReady')}
@@ -153,7 +153,7 @@ export function HttpFilePicker({
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                  className="text-muted-foreground hover:text-destructive h-7 w-7"
                   onClick={onClear}
                   aria-label={t('httpClient.clearFile')}
                 >
@@ -173,28 +173,28 @@ export function HttpFilePicker({
             className={cn(
               'flex w-full flex-col items-center justify-center gap-2 rounded-md border border-dashed px-4 py-5 text-center transition-colors',
               'hover:border-primary/40 hover:bg-muted/30',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
               dragging && 'border-primary bg-primary/5'
             )}
           >
             <span
               className={cn(
-                'flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary transition-transform',
+                'bg-primary/10 text-primary flex h-8 w-8 items-center justify-center rounded-full transition-transform',
                 dragging && 'scale-105'
               )}
             >
               <FileUp className="h-4 w-4" />
             </span>
             <div className="space-y-0.5">
-              <p className="font-medium text-sm">
+              <p className="text-sm font-medium">
                 {dragging ? t('httpClient.dropFileHere') : t('httpClient.chooseBinaryTitle')}
               </p>
-              <p className="max-w-xs text-muted-foreground text-xs">
+              <p className="text-muted-foreground max-w-xs text-xs">
                 {dragging ? t('httpClient.dropFileHere') : t('httpClient.dropOrChooseFile')}
               </p>
             </div>
-            <span className="mt-1 inline-flex items-center gap-1.5 rounded-md border bg-background px-2.5 py-1 font-medium text-[11px] shadow-sm">
-              <Paperclip className="h-3 w-3 text-muted-foreground" />
+            <span className="bg-background mt-1 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium shadow-sm">
+              <Paperclip className="text-muted-foreground h-3 w-3" />
               {t('httpClient.chooseFile')}
             </span>
           </button>
@@ -221,23 +221,23 @@ export function HttpFilePicker({
         <button
           type="button"
           onClick={openPicker}
-          className="flex min-w-0 flex-1 items-center gap-1.5 rounded-sm px-0.5 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="hover:bg-muted/50 focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-1.5 rounded-sm px-0.5 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
           title={t('httpClient.replaceFile')}
         >
           <span
             className={cn(
-              'flex h-5 w-5 shrink-0 items-center justify-center rounded font-semibold text-[8px] tracking-wide',
+              'flex h-5 w-5 shrink-0 items-center justify-center rounded text-[8px] font-semibold tracking-wide',
               selectedTone
             )}
             aria-hidden
           >
             {selectedExt.slice(0, 3)}
           </span>
-          <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-foreground">
+          <span className="text-foreground min-w-0 flex-1 truncate font-mono text-[11px]">
             {selectedName}
           </span>
           {fileSize !== undefined ? (
-            <span className="shrink-0 rounded bg-muted/80 px-1 py-px text-[9px] text-muted-foreground tabular-nums">
+            <span className="bg-muted/80 text-muted-foreground shrink-0 rounded px-1 py-px text-[9px] tabular-nums">
               {formatByteSize(fileSize)}
             </span>
           ) : null}
@@ -247,7 +247,7 @@ export function HttpFilePicker({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-6 w-6 shrink-0 text-muted-foreground hover:text-destructive"
+            className="text-muted-foreground hover:text-destructive h-6 w-6 shrink-0"
             onClick={onClear}
             aria-label={t('httpClient.clearFile')}
           >
@@ -269,13 +269,13 @@ export function HttpFilePicker({
       className={cn(
         'relative flex h-8 w-full min-w-0 items-center gap-1.5 px-2 text-left transition-colors',
         'text-muted-foreground hover:bg-muted/40 hover:text-foreground',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
         dragging && 'bg-primary/5 text-foreground',
         className
       )}
     >
       {hiddenInput}
-      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border border-border/80 border-dashed bg-muted/40">
+      <span className="border-border/80 bg-muted/40 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border border-dashed">
         <Paperclip className="h-3 w-3" />
       </span>
       <span className="truncate text-[11px]">

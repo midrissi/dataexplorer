@@ -85,14 +85,7 @@ export type BuiltinFlowNodeType =
 export type FlowNodeType = BuiltinFlowNodeType | (string & {})
 
 export type FlowEdgeHandle =
-  | 'default'
-  | 'true'
-  | 'false'
-  | 'item'
-  | 'done'
-  | 'index'
-  | 'items'
-  | string
+  'default' | 'true' | 'false' | 'item' | 'done' | 'index' | 'items' | string
 
 export type FlowEdge = {
   id: string
@@ -163,14 +156,7 @@ export type FlowDocument = {
 }
 
 export type FlowRunStatus =
-  | 'idle'
-  | 'running'
-  | 'pausing'
-  | 'paused'
-  | 'stopping'
-  | 'done'
-  | 'error'
-  | 'cancelled'
+  'idle' | 'running' | 'pausing' | 'paused' | 'stopping' | 'done' | 'error' | 'cancelled'
 
 export type FlowNodeRunStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped' | 'paused'
 

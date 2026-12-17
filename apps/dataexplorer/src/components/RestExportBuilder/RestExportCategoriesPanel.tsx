@@ -74,7 +74,7 @@ function CategoryGroup({
   return (
     <div className="min-w-0 flex-1">
       <div className="mb-1.5 flex items-center justify-between gap-2">
-        <p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">{title}</p>
+        <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{title}</p>
         <RestExportTriStateIconButton
           state={state}
           labels={{
@@ -85,7 +85,7 @@ function CategoryGroup({
           onToggle={onSetAll}
         />
       </div>
-      <div className="overflow-hidden rounded-md border bg-muted/20">
+      <div className="bg-muted/20 overflow-hidden rounded-md border">
         {flags.map((flag) => {
           const id = `rest-export-cat-${flag}`
           return (
@@ -93,7 +93,7 @@ function CategoryGroup({
               key={flag}
               htmlFor={id}
               className={cn(
-                'flex cursor-pointer items-center gap-2 border-border/50 border-b px-2 py-1.5 last:border-b-0',
+                'border-border/50 flex cursor-pointer items-center gap-2 border-b px-2 py-1.5 last:border-b-0',
                 'hover:bg-muted/50'
               )}
             >

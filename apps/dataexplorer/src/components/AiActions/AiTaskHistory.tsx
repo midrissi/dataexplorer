@@ -56,7 +56,7 @@ function AiTaskResultSummary({ value }: { value: unknown }) {
   // Prefer the live/full tool result so Console ObjectTree copy is not a compacted preview.
   if (value !== null && typeof value === 'object') {
     return (
-      <div className="ai-task-result-tree max-h-64 overflow-auto rounded-md border bg-muted/20 px-2 py-1.5">
+      <div className="ai-task-result-tree bg-muted/20 max-h-64 overflow-auto rounded-md border px-2 py-1.5">
         <div className="w-max min-w-full">
           <ObjectTree value={value} />
         </div>
@@ -67,17 +67,17 @@ function AiTaskResultSummary({ value }: { value: unknown }) {
     const parsed = tryParseJsonValue(value)
     if (parsed !== undefined && typeof parsed === 'object') {
       return (
-        <div className="ai-task-result-tree max-h-64 overflow-auto rounded-md border bg-muted/20 px-2 py-1.5">
+        <div className="ai-task-result-tree bg-muted/20 max-h-64 overflow-auto rounded-md border px-2 py-1.5">
           <div className="w-max min-w-full">
             <ObjectTree value={parsed} />
           </div>
         </div>
       )
     }
-    return <p className="whitespace-pre-wrap text-sm">{value}</p>
+    return <p className="text-sm whitespace-pre-wrap">{value}</p>
   }
   if (value === undefined || value === null) return null
-  return <p className="whitespace-pre-wrap text-sm">{String(value)}</p>
+  return <p className="text-sm whitespace-pre-wrap">{String(value)}</p>
 }
 
 function collectTaskWidgets(steps: ChatActivityStep[]) {
@@ -100,13 +100,13 @@ function collectTaskWidgets(steps: ChatActivityStep[]) {
 function statusIcon(status: AiTaskStatus) {
   switch (status) {
     case 'running':
-      return <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+      return <Loader2 className="text-primary h-3.5 w-3.5 animate-spin" />
     case 'done':
       return <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
     case 'error':
-      return <XCircle className="h-3.5 w-3.5 text-destructive" />
+      return <XCircle className="text-destructive h-3.5 w-3.5" />
     case 'cancelled':
-      return <CircleX className="h-3.5 w-3.5 text-muted-foreground" />
+      return <CircleX className="text-muted-foreground h-3.5 w-3.5" />
   }
 }
 
@@ -217,29 +217,29 @@ function AiThinkingStream({ content, streaming }: { content: string; streaming: 
     : null
 
   return (
-    <section className="overflow-hidden rounded-md border border-border/60 bg-muted/10 text-xs">
+    <section className="border-border/60 bg-muted/10 overflow-hidden rounded-md border text-xs">
       <button
         type="button"
-        className="flex w-full items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-muted/30"
+        className="hover:bg-muted/30 flex w-full items-center gap-2 px-3 py-2 text-left transition-colors"
         onClick={() => setExpanded((current) => !current)}
         aria-expanded={expanded}
       >
         <ChevronRight
           className={cn(
-            'h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform',
+            'text-muted-foreground h-3.5 w-3.5 shrink-0 transition-transform',
             expanded && 'rotate-90'
           )}
         />
         {streaming ? (
-          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-muted-foreground" />
+          <Loader2 className="text-muted-foreground h-3.5 w-3.5 shrink-0 animate-spin" />
         ) : (
-          <MessageCircle className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          <MessageCircle className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
         )}
-        <span className="shrink-0 font-medium text-muted-foreground">
+        <span className="text-muted-foreground shrink-0 font-medium">
           {t('aiActions.thinking')}
         </span>
         {!expanded && preview ? (
-          <span className="min-w-0 flex-1 truncate text-muted-foreground/70">{preview}</span>
+          <span className="text-muted-foreground/70 min-w-0 flex-1 truncate">{preview}</span>
         ) : (
           <span className="flex-1" />
         )}
@@ -251,7 +251,7 @@ function AiThinkingStream({ content, streaming }: { content: string; streaming: 
               <AiTaskMarkdown
                 content={content}
                 streaming={streaming}
-                className="ai-task-markdown ai-task-thinking-markdown min-w-0 max-w-full"
+                className="ai-task-markdown ai-task-thinking-markdown max-w-full min-w-0"
               />
             </div>
           ) : (
@@ -284,12 +284,12 @@ function AiTaskDetailView({ task }: { task: AiTask }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             {statusIcon(task.status)}
-            <h3 className="truncate font-medium text-sm">
+            <h3 className="truncate text-sm font-medium">
               {taskKindLabel(task.kind, t)}
               <span className="text-muted-foreground"> · {task.dataclassName}</span>
             </h3>
           </div>
-          <p className="truncate text-muted-foreground text-xs">{taskInputSummary(task, t)}</p>
+          <p className="text-muted-foreground truncate text-xs">{taskInputSummary(task, t)}</p>
         </div>
         {task.status === 'running' ? (
           <Button
@@ -309,7 +309,7 @@ function AiTaskDetailView({ task }: { task: AiTask }) {
         <div className="box-border w-full max-w-full space-y-4 p-4">
           <section className="min-w-0 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <h4 className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
+              <h4 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                 {t('aiActions.input')}
               </h4>
               {inputCopyText ? (
@@ -317,14 +317,14 @@ function AiTaskDetailView({ task }: { task: AiTask }) {
                   value={inputCopyText}
                   tooltipLabel={t('aiActions.copyPrompt')}
                   tooltipCopiedLabel={t('aiActions.copyTraceSuccess')}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+                  className="text-muted-foreground hover:bg-accent hover:text-foreground inline-flex h-6 w-6 items-center justify-center rounded-md"
                   aria-label={t('aiActions.copyPrompt')}
                 >
                   <Copy className="h-3 w-3" />
                 </ClickToCopy>
               ) : null}
             </div>
-            <div className="min-w-0 rounded-md border bg-muted/30 px-3 py-2 text-sm">
+            <div className="bg-muted/30 min-w-0 rounded-md border px-3 py-2 text-sm">
               {task.kind === 'generate' ? (
                 <dl className="space-y-1 text-xs">
                   <div className="flex gap-2">
@@ -334,14 +334,14 @@ function AiTaskDetailView({ task }: { task: AiTask }) {
                   {(task.input as AiGenerateInput).styles.length > 0 ? (
                     <div className="flex gap-2">
                       <dt className="text-muted-foreground">{t('aiActions.styles')}</dt>
-                      <dd className="wrap-break-word min-w-0">
+                      <dd className="min-w-0 wrap-break-word">
                         {(task.input as AiGenerateInput).styles.join(', ')}
                       </dd>
                     </div>
                   ) : null}
                   {(task.input as AiGenerateInput).prompt.trim() ? (
                     <div className="min-w-0">
-                      <dt className="mb-0.5 text-muted-foreground">
+                      <dt className="text-muted-foreground mb-0.5">
                         {t('aiActions.additionalPrompt')}
                       </dt>
                       <dd className="wrap-break-word whitespace-pre-wrap">
@@ -351,7 +351,7 @@ function AiTaskDetailView({ task }: { task: AiTask }) {
                   ) : null}
                 </dl>
               ) : (
-                <p className="wrap-break-word whitespace-pre-wrap text-xs">
+                <p className="text-xs wrap-break-word whitespace-pre-wrap">
                   {(task.input as AiAskInput).prompt}
                 </p>
               )}
@@ -362,16 +362,16 @@ function AiTaskDetailView({ task }: { task: AiTask }) {
 
           {showResponse ? (
             <section className="min-w-0 space-y-1.5">
-              <h4 className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
+              <h4 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                 {t('aiActions.response')}
               </h4>
-              <div className="min-w-0 max-w-full space-y-2 overflow-x-auto rounded-md border bg-muted/20 px-2.5 py-1.5 text-xs">
+              <div className="bg-muted/20 max-w-full min-w-0 space-y-2 overflow-x-auto rounded-md border px-2.5 py-1.5 text-xs">
                 <AiTaskWidgets steps={task.activity} />
                 {showMarkdown ? (
                   <AiTaskMarkdown
                     content={task.content}
                     streaming={false}
-                    className="ai-task-markdown min-w-0 max-w-full"
+                    className="ai-task-markdown max-w-full min-w-0"
                   />
                 ) : null}
               </div>
@@ -383,14 +383,14 @@ function AiTaskDetailView({ task }: { task: AiTask }) {
           ) : null}
 
           {task.error ? (
-            <section className="wrap-break-word min-w-0 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-destructive text-sm">
+            <section className="border-destructive/40 bg-destructive/10 text-destructive min-w-0 rounded-md border px-3 py-2 text-sm wrap-break-word">
               {task.error}
             </section>
           ) : null}
 
           {hasResult ? (
             <section className="min-w-0 space-y-1.5">
-              <h4 className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
+              <h4 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                 {t('aiActions.result')}
               </h4>
               <AiTaskResultSummary value={resultValue} />
@@ -437,7 +437,7 @@ function AiTaskList() {
               type="button"
               variant="ghost"
               size="sm"
-              className="h-7 gap-1 text-destructive"
+              className="text-destructive h-7 gap-1"
               onClick={() => cancelAllAiTasks()}
             >
               <StopCircle className="h-3.5 w-3.5" />
@@ -448,7 +448,7 @@ function AiTaskList() {
             type="button"
             variant="ghost"
             size="sm"
-            className="h-7 gap-1 text-muted-foreground"
+            className="text-muted-foreground h-7 gap-1"
             onClick={async () => {
               const ok = await confirm({
                 title: t('aiActions.clearHistoryTitle'),
@@ -471,7 +471,7 @@ function AiTaskList() {
             return (
               <li
                 key={task.id}
-                className="group flex w-full min-w-0 items-stretch transition-colors hover:bg-muted/50"
+                className="group hover:bg-muted/50 flex w-full min-w-0 items-stretch transition-colors"
               >
                 <button
                   type="button"
@@ -481,16 +481,16 @@ function AiTaskList() {
                   <span className="mt-0.5 shrink-0">{statusIcon(task.status)}</span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
-                      <KindIcon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                      <span className="font-medium text-sm">{taskKindLabel(task.kind, t)}</span>
-                      <span className="truncate text-muted-foreground text-xs">
+                      <KindIcon className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
+                      <span className="text-sm font-medium">{taskKindLabel(task.kind, t)}</span>
+                      <span className="text-muted-foreground truncate text-xs">
                         {task.dataclassName}
                       </span>
                     </span>
-                    <span className="mt-0.5 block truncate text-muted-foreground text-xs">
+                    <span className="text-muted-foreground mt-0.5 block truncate text-xs">
                       {taskInputSummary(task, t)}
                     </span>
-                    <span className="mt-1 block text-[11px] text-muted-foreground/80">
+                    <span className="text-muted-foreground/80 mt-1 block text-[11px]">
                       {formatRelativeTime(task.createdAt, t)}
                       {' · '}
                       {t(`aiActions.status.${task.status}`)}
@@ -722,7 +722,7 @@ export function AiTaskHistoryDialog() {
         aria-modal="true"
         aria-label={t('aiActions.historyTitle')}
         className={cn(
-          'ai-task-history-dialog relative z-10 flex w-full min-w-0 flex-col overflow-hidden border border-border bg-background shadow-xl',
+          'ai-task-history-dialog border-border bg-background relative z-10 flex w-full min-w-0 flex-col overflow-hidden border shadow-xl',
           mobile
             ? 'h-[calc(100dvh-var(--app-safe-top))] max-w-full rounded-t-2xl'
             : 'rounded-t-2xl sm:rounded-2xl',
@@ -733,26 +733,26 @@ export function AiTaskHistoryDialog() {
       >
         <div
           className={cn(
-            'flex items-center justify-between border-border border-b px-4 py-3.5',
+            'border-border flex items-center justify-between border-b px-4 py-3.5',
             mobile && 'pt-[max(0.875rem,var(--app-safe-top))]'
           )}
         >
           <div className="flex items-center gap-2.5">
-            <div className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-primary/25 bg-primary/10">
-              <History className="h-4 w-4 text-primary" />
+            <div className="border-primary/25 bg-primary/10 relative flex h-8 w-8 items-center justify-center rounded-lg border">
+              <History className="text-primary h-4 w-4" />
               {waitingForInput ? (
                 <span
-                  className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-primary shadow-[0_0_0_2px] shadow-background"
+                  className="bg-primary shadow-background absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full shadow-[0_0_0_2px]"
                   aria-hidden
                 />
               ) : null}
             </div>
             <div className="min-w-0">
-              <h2 className="font-semibold text-sm tracking-tight">
+              <h2 className="text-sm font-semibold tracking-tight">
                 {t('aiActions.historyTitle')}
               </h2>
               {waitingForInput ? (
-                <p className="truncate text-[11px] text-muted-foreground">
+                <p className="text-muted-foreground truncate text-[11px]">
                   {t('aiActions.tasksWaiting')}
                 </p>
               ) : null}

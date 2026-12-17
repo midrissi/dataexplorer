@@ -15,10 +15,10 @@ type RelationsEdgeDetailsProps = {
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div className="space-y-1">
-      <div className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+      <div className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
         {label}
       </div>
-      <div className="truncate text-foreground text-sm">{value || '—'}</div>
+      <div className="text-foreground truncate text-sm">{value || '—'}</div>
     </div>
   )
 }
@@ -47,11 +47,11 @@ export function RelationsEdgeDetails({
       data-testid="relations-edge-details"
     >
       <div className="flex items-center gap-2 border-b px-4 py-3">
-        <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <span className="bg-primary/10 text-primary flex size-8 items-center justify-center rounded-lg">
           <Link2 className="size-4" aria-hidden />
         </span>
         <div className="min-w-0">
-          <div className="truncate font-semibold text-sm">{edge.relation}</div>
+          <div className="truncate text-sm font-semibold">{edge.relation}</div>
           <div className="text-muted-foreground text-xs">
             {t('entityOrbit.edgeDetailsSubtitle')}
           </div>

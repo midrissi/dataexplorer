@@ -43,8 +43,8 @@ export function ChatActivityTraceDialog({ steps }: { steps: ChatActivityStep[] }
             {t('assistant.chat.traceFullDescription')}
           </DialogDescription>
         </DialogHeader>
-        <ScrollArea className="max-h-[min(70vh,32rem)] border-border border-y bg-muted/15">
-          <ol className="divide-y divide-border/60 py-0.5">
+        <ScrollArea className="border-border bg-muted/15 max-h-[min(70vh,32rem)] border-y">
+          <ol className="divide-border/60 divide-y py-0.5">
             {steps.map((step) => (
               <ChatActivityTraceDialogStep key={step.id} step={step} />
             ))}

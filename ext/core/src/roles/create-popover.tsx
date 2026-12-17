@@ -91,7 +91,7 @@ export function RolesCreatePopover({
           type="button"
           variant="ghost"
           size="icon"
-          className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
+          className="text-muted-foreground hover:text-foreground size-6 shrink-0"
           aria-label={addLabel}
           title={addLabel}
         >
@@ -109,7 +109,7 @@ export function RolesCreatePopover({
           inputRef.current?.focus()
         }}
       >
-        <p id={titleId} className="font-medium text-sm">
+        <p id={titleId} className="text-sm font-medium">
           {title}
         </p>
         <form className="space-y-2" onSubmit={handleSubmit}>
@@ -133,7 +133,7 @@ export function RolesCreatePopover({
               onKeyDown={handleKeyDown}
             />
             {error ? (
-              <p id={errorId} role="alert" className="text-[11px] text-destructive">
+              <p id={errorId} role="alert" className="text-destructive text-[11px]">
                 {error}
               </p>
             ) : null}

@@ -53,7 +53,7 @@ export function ImageCellRenderer(props: ICellRendererParams) {
         <PopoverTrigger asChild>
           <button
             type="button"
-            className="inline-flex cursor-zoom-in border-0 bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="focus-visible:ring-ring inline-flex cursor-zoom-in border-0 bg-transparent p-0 focus-visible:ring-2 focus-visible:outline-none"
             onMouseEnter={openPreview}
             onMouseLeave={scheduleClosePreview}
             onFocus={openPreview}
@@ -89,7 +89,7 @@ export function ImageCellRenderer(props: ICellRendererParams) {
         >
           <button
             type="button"
-            className="cursor-zoom-in border-0 bg-transparent p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="focus-visible:ring-ring cursor-zoom-in border-0 bg-transparent p-0 focus-visible:ring-2 focus-visible:outline-none"
             onClick={(e) => {
               e.stopPropagation()
               setOpen(false)

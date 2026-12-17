@@ -1,6 +1,6 @@
 ---
-title: Release notes
----
+
+## title: Release notes
 
 # Release notes
 
@@ -10,11 +10,11 @@ Data Explorer release notes are available in three languages. In the app, click 
 
 ## Choose a language
 
-| Language | Link |
-|----------|------|
-| English | [Release notes (EN)](/release-notes/en) |
-| Français | [Notes de version (FR)](/release-notes/fr) |
-| Español | [Notas de la versión (ES)](/release-notes/es) |
+| Language | Link                                          |
+| -------- | --------------------------------------------- |
+| English  | [Release notes (EN)](/release-notes/en)       |
+| Français | [Notes de version (FR)](/release-notes/fr)    |
+| Español  | [Notas de la versión (ES)](/release-notes/es) |
 
 Release notes support search, a version timeline, and localized content.
 

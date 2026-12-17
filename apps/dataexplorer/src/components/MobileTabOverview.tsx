@@ -61,22 +61,22 @@ export function MobileTabOverview({
         <DialogTitle className="sr-only">{t('tabs.allTabs')}</DialogTitle>
         <DialogDescription className="sr-only">{t('tabs.moreTabsAria')}</DialogDescription>
 
-        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden bg-background pt-[max(0.75rem,var(--app-safe-top))]">
+        <div className="bg-background relative flex min-h-0 flex-1 flex-col overflow-hidden pt-[max(0.75rem,var(--app-safe-top))]">
           <div
-            className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-linear-to-b from-primary/12 via-primary/4 to-transparent"
+            className="from-primary/12 via-primary/4 pointer-events-none absolute inset-x-0 top-0 h-48 bg-linear-to-b to-transparent"
             aria-hidden
           />
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-24 h-40 bg-linear-to-t from-muted/40 to-transparent"
+            className="from-muted/40 pointer-events-none absolute inset-x-0 bottom-24 h-40 bg-linear-to-t to-transparent"
             aria-hidden
           />
 
           <header className="relative z-10 flex items-start justify-between gap-3 px-5 pb-2">
             <div className="min-w-0">
-              <p className="font-semibold text-foreground text-lg tracking-tight">
+              <p className="text-foreground text-lg font-semibold tracking-tight">
                 {t('tabs.allTabs')}
               </p>
-              <p className="mt-0.5 text-muted-foreground text-sm">
+              <p className="text-muted-foreground mt-0.5 text-sm">
                 {tabs.length === 1
                   ? t('tabs.tabCountOne')
                   : t('tabs.tabCount', { count: tabs.length })}
@@ -87,7 +87,7 @@ export function MobileTabOverview({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-9 px-2 font-semibold text-destructive"
+                className="text-destructive h-9 px-2 font-semibold"
                 disabled={!canCloseAny}
                 onClick={() => onCloseAllTabs()}
               >
@@ -97,7 +97,7 @@ export function MobileTabOverview({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-9 px-2 font-medium text-muted-foreground"
+                className="text-muted-foreground h-9 px-2 font-medium"
                 disabled={!canCloseExceptCurrent}
                 onClick={() => {
                   if (activeTabId) onCloseOtherTabs(activeTabId)
@@ -150,11 +150,11 @@ export function MobileTabOverview({
             </div>
           </div>
 
-          <div className="relative z-10 shrink-0 border-border/80 border-t bg-background/90 px-4 pt-3 pb-[max(0.75rem,var(--app-safe-bottom))] backdrop-blur-md">
+          <div className="border-border/80 bg-background/90 relative z-10 shrink-0 border-t px-4 pt-3 pb-[max(0.75rem,var(--app-safe-bottom))] backdrop-blur-md">
             <div className="mx-auto flex max-w-lg items-center justify-between gap-3">
               <span className="w-16 shrink-0" aria-hidden />
               <div className="min-w-0 flex-1 text-center">
-                <p className="font-semibold text-foreground text-sm tabular-nums">
+                <p className="text-foreground text-sm font-semibold tabular-nums">
                   {tabs.length === 1
                     ? t('tabs.tabCountOne')
                     : t('tabs.tabCount', { count: tabs.length })}
@@ -163,7 +163,7 @@ export function MobileTabOverview({
               <Button
                 type="button"
                 variant="ghost"
-                className="h-11 w-16 shrink-0 justify-end px-0 font-semibold text-primary"
+                className="text-primary h-11 w-16 shrink-0 justify-end px-0 font-semibold"
                 onClick={() => onOpenChange(false)}
               >
                 {t('tabs.done')}

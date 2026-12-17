@@ -54,36 +54,36 @@ export function AccessKeyScreen({
     <div
       className={
         isMobileShell()
-          ? 'flex h-full w-full flex-col items-center justify-center overflow-y-auto bg-background px-4 pt-[var(--app-safe-top)] pb-[var(--app-safe-bottom)]'
-          : 'flex h-screen w-full flex-col items-center justify-center bg-background'
+          ? 'bg-background flex h-full w-full flex-col items-center justify-center overflow-y-auto px-4 pt-[var(--app-safe-top)] pb-[var(--app-safe-bottom)]'
+          : 'bg-background flex h-screen w-full flex-col items-center justify-center'
       }
     >
       {' '}
       <div className="mb-4 flex flex-col items-center">
-        <div className="mb-2 h-10 w-10 shadow-primary/20 shadow-sm">
+        <div className="shadow-primary/20 mb-2 h-10 w-10 shadow-sm">
           <AppBrandIcon className="h-full w-full" />
         </div>
-        <h1 className="font-bold text-xl tracking-tight">{t('loading.title')}</h1>
+        <h1 className="text-xl font-bold tracking-tight">{t('loading.title')}</h1>
         <p className="text-muted-foreground text-xs">{t('loading.subtitle')}</p>
       </div>
       <div className="w-full max-w-sm">
         {reason ? (
           <div
             data-testid="access-key-reason"
-            className="mb-3 rounded-md border border-destructive/50 bg-destructive/5 p-2.5"
+            className="border-destructive/50 bg-destructive/5 mb-3 rounded-md border p-2.5"
           >
             <div className="flex items-start gap-2">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+              <AlertCircle className="text-destructive mt-0.5 h-4 w-4 shrink-0" />
               <div className="min-w-0 flex-1">
-                <p className="font-semibold text-destructive text-xs">
+                <p className="text-destructive text-xs font-semibold">
                   {t('loading.accessKeyRedirectTitle')}
                 </p>
-                <p className="mt-0.5 text-destructive/80 text-xs leading-relaxed">{reason}</p>
+                <p className="text-destructive/80 mt-0.5 text-xs leading-relaxed">{reason}</p>
               </div>
             </div>
           </div>
         ) : null}
-        <p className="mb-3 text-center text-muted-foreground text-xs">
+        <p className="text-muted-foreground mb-3 text-center text-xs">
           {t('loading.accessKeyRequired')}
         </p>
         <form onSubmit={handleSubmit} className="space-y-2.5">
@@ -121,7 +121,7 @@ export function AccessKeyScreen({
               type="button"
               variant="ghost"
               size="sm"
-              className="h-8 w-full text-muted-foreground text-xs"
+              className="text-muted-foreground h-8 w-full text-xs"
               disabled={submitting}
               onClick={onBack}
             >

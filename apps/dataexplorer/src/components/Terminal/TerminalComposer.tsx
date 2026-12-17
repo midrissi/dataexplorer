@@ -154,7 +154,7 @@ export function TerminalComposer({
     />
   ) : (
     <span
-      className="hidden shrink-0 rounded border border-primary/20 bg-primary/5 px-1.5 py-0.5 font-mono text-[10px] text-primary sm:inline"
+      className="border-primary/20 bg-primary/5 text-primary hidden shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] sm:inline"
       aria-hidden
     >
       {isSnippet ? 'js' : 'ds'}
@@ -180,7 +180,7 @@ export function TerminalComposer({
       )}
       {t('terminal.run')}
       {!mobile ? (
-        <kbd className="ml-0.5 hidden rounded bg-primary-foreground/15 px-1 font-mono text-[9px] opacity-80 sm:inline">
+        <kbd className="bg-primary-foreground/15 ml-0.5 hidden rounded px-1 font-mono text-[9px] opacity-80 sm:inline">
           {isSnippet ? '⇧↵' : '↵'}
         </kbd>
       ) : null}
@@ -189,8 +189,8 @@ export function TerminalComposer({
 
   const snippetToolbarLeading = showSnippetToolbar ? (
     <>
-      <FileCode2 className="h-3 w-3 shrink-0 text-primary/80" aria-hidden />
-      <span className="min-w-0 truncate font-mono text-[10px] text-foreground leading-none">
+      <FileCode2 className="text-primary/80 h-3 w-3 shrink-0" aria-hidden />
+      <span className="text-foreground min-w-0 truncate font-mono text-[10px] leading-none">
         {fileName}
         {dirty ? (
           <span
@@ -223,7 +223,7 @@ export function TerminalComposer({
         size="xs"
         variant="ghost"
         className={cn(
-          'touch-manipulation text-destructive hover:text-destructive',
+          'text-destructive hover:text-destructive touch-manipulation',
           mobile ? 'h-7 w-7 p-0' : 'h-5 w-5 p-0'
         )}
         aria-label={t('terminal.snippets.delete')}
@@ -244,11 +244,11 @@ export function TerminalComposer({
   ) : null
 
   return (
-    <div className="shrink-0 overflow-visible border-border/80 border-t bg-linear-to-b from-muted/30 to-background pb-[max(0px,env(safe-area-inset-bottom,0px))]">
+    <div className="border-border/80 from-muted/30 to-background shrink-0 overflow-visible border-t bg-linear-to-b pb-[max(0px,env(safe-area-inset-bottom,0px))]">
       <button
         type="button"
         className={cn(
-          'group flex w-full cursor-ns-resize touch-manipulation items-center justify-center border-border/40 border-b hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none',
+          'group border-border/40 hover:bg-muted/50 focus-visible:bg-muted/50 flex w-full cursor-ns-resize touch-manipulation items-center justify-center border-b focus-visible:outline-none',
           mobile ? 'h-3' : 'h-2'
         )}
         aria-label={t('terminal.resizeInput')}
@@ -264,7 +264,7 @@ export function TerminalComposer({
       >
         <span
           className={cn(
-            'rounded-full bg-border transition-colors group-hover:bg-primary/50 group-focus-visible:bg-primary/50',
+            'bg-border group-hover:bg-primary/50 group-focus-visible:bg-primary/50 rounded-full transition-colors',
             mobile ? 'h-1 w-10' : 'h-0.5 w-8'
           )}
           aria-hidden
@@ -277,7 +277,7 @@ export function TerminalComposer({
             {modeControl}
             {runButton}
           </div>
-          <div className="scrollbar-none flex min-w-0 items-stretch gap-1 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex min-w-0 scrollbar-none items-stretch gap-1 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
             {exampleChips}
           </div>
         </div>
@@ -294,16 +294,16 @@ export function TerminalComposer({
       <div
         style={{ height: shellHeight }}
         className={cn(
-          'relative flex overflow-hidden border-border/50 border-t bg-background/40',
+          'border-border/50 bg-background/40 relative flex overflow-hidden border-t',
           running && 'opacity-80'
         )}
       >
         {!isSnippet ? (
           <div
             className={cn(
-              'flex shrink-0 select-none items-center font-mono text-[12px]',
+              'flex shrink-0 items-center font-mono text-[12px] select-none',
               multiLine
-                ? 'items-start py-1 pr-0.5 pl-1.5 text-emerald-600 leading-4.5 dark:text-emerald-400'
+                ? 'items-start py-1 pr-0.5 pl-1.5 leading-4.5 text-emerald-600 dark:text-emerald-400'
                 : 'pr-0.5 pl-1.5 text-emerald-600 dark:text-emerald-400'
             )}
             aria-hidden
@@ -340,21 +340,21 @@ export function TerminalComposer({
               'min-h-0 flex-1 rounded-none border-0 [&_.monaco-editor]:outline-none',
               '[&_.monaco-editor_.overflow-guard]:pl-0!',
               !multiLine &&
-                '[&_.monaco-editor_.margin-view-overlays]:w-0! [&_.monaco-editor_.margin]:w-0!'
+                '[&_.monaco-editor_.margin]:w-0! [&_.monaco-editor_.margin-view-overlays]:w-0!'
             )}
           />
         </div>
         {!mobile && !multiLine && !isSnippet ? (
-          <div className="pointer-events-none absolute right-2 bottom-1 flex items-center gap-1 rounded-md bg-background/70 px-1.5 py-0.5 text-[9px] text-muted-foreground/80 backdrop-blur-sm">
+          <div className="bg-background/70 text-muted-foreground/80 pointer-events-none absolute right-2 bottom-1 flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[9px] backdrop-blur-sm">
             <CornerDownLeft className="h-2.5 w-2.5" aria-hidden />
             {t('terminal.runHint')}
           </div>
         ) : !mobile && isSnippet ? (
-          <div className="pointer-events-none absolute right-2 bottom-1 flex items-center gap-1 rounded-md bg-background/70 px-1.5 py-0.5 text-[9px] text-muted-foreground/80 backdrop-blur-sm">
+          <div className="bg-background/70 text-muted-foreground/80 pointer-events-none absolute right-2 bottom-1 flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[9px] backdrop-blur-sm">
             {t('terminal.runHintCode')}
           </div>
         ) : mobile ? (
-          <div className="pointer-events-none absolute right-2 bottom-1.5 flex items-center gap-1 rounded-md bg-background/80 px-2 py-1 text-[10px] text-muted-foreground backdrop-blur-sm">
+          <div className="bg-background/80 text-muted-foreground pointer-events-none absolute right-2 bottom-1.5 flex items-center gap-1 rounded-md px-2 py-1 text-[10px] backdrop-blur-sm">
             {t('terminal.runHintMobile')}
           </div>
         ) : null}

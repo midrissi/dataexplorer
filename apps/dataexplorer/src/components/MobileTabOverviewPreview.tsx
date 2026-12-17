@@ -44,10 +44,10 @@ function PreviewChrome({ isActive }: { isActive: boolean }) {
         isActive ? 'border-primary/15 bg-background' : 'border-border/60 bg-background'
       )}
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/35" />
-      <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/25" />
-      <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/20" />
-      <span className="ml-1.5 h-1.5 min-w-0 flex-1 rounded-full bg-muted-foreground/15" />
+      <span className="bg-muted-foreground/35 h-1.5 w-1.5 rounded-full" />
+      <span className="bg-muted-foreground/25 h-1.5 w-1.5 rounded-full" />
+      <span className="bg-muted-foreground/20 h-1.5 w-1.5 rounded-full" />
+      <span className="bg-muted-foreground/15 ml-1.5 h-1.5 min-w-0 flex-1 rounded-full" />
     </div>
   )
 }
@@ -71,7 +71,7 @@ function DataclassPreview({ isActive, chips }: { isActive: boolean; chips: strin
         {(['#', '···', '··'] as const).map((label) => (
           <span
             key={label}
-            className="truncate font-medium text-[8px] text-muted-foreground/80 tracking-wide"
+            className="text-muted-foreground/80 truncate text-[8px] font-medium tracking-wide"
           >
             {label}
           </span>
@@ -82,7 +82,7 @@ function DataclassPreview({ isActive, chips }: { isActive: boolean; chips: strin
           <div
             key={row.id}
             className={cn(
-              'grid w-full shrink-0 grid-cols-[0.8fr_1.6fr_0.9fr] items-center gap-1 border-border/40 border-b px-2.5 py-1.5 last:border-b-0',
+              'border-border/40 grid w-full shrink-0 grid-cols-[0.8fr_1.6fr_0.9fr] items-center gap-1 border-b px-2.5 py-1.5 last:border-b-0',
               isActive ? 'bg-background/80' : 'bg-card/60'
             )}
           >
@@ -93,12 +93,12 @@ function DataclassPreview({ isActive, chips }: { isActive: boolean; chips: strin
         ))}
       </div>
       {chips.length > 0 ? (
-        <div className="flex w-full shrink-0 flex-wrap gap-1 border-border/50 border-t px-2.5 py-1.5">
+        <div className="border-border/50 flex w-full shrink-0 flex-wrap gap-1 border-t px-2.5 py-1.5">
           {chips.slice(0, 3).map((chip) => (
             <span
               key={chip}
               className={cn(
-                'max-w-full truncate rounded-md px-1.5 py-0.5 font-medium text-[9px]',
+                'max-w-full truncate rounded-md px-1.5 py-0.5 text-[9px] font-medium',
                 isActive ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'
               )}
             >
@@ -130,25 +130,25 @@ function HttpPreview({
       >
         <span
           className={cn(
-            'shrink-0 rounded px-1.5 py-0.5 font-bold font-mono text-[9px] tracking-wide',
+            'shrink-0 rounded px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wide',
             isActive ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'
           )}
         >
           {method}
         </span>
-        <span className="min-w-0 truncate font-mono text-[9px] text-muted-foreground">{path}</span>
+        <span className="text-muted-foreground min-w-0 truncate font-mono text-[9px]">{path}</span>
       </div>
-      <div className="w-full shrink-0 space-y-1.5 border-border/50 border-b bg-background px-2.5 py-2">
+      <div className="border-border/50 bg-background w-full shrink-0 space-y-1.5 border-b px-2.5 py-2">
         <SkeletonBar active={isActive} className="w-1/3" />
         <SkeletonBar active={isActive} className="w-4/5" />
         <SkeletonBar active={isActive} className="w-2/3" />
       </div>
-      <div className="min-h-0 w-full flex-1 space-y-1.5 overflow-hidden bg-background px-2.5 py-2">
+      <div className="bg-background min-h-0 w-full flex-1 space-y-1.5 overflow-hidden px-2.5 py-2">
         <div className="flex items-center justify-between gap-2">
           <SkeletonBar active={isActive} className="w-1/4" />
           <span
             className={cn(
-              'rounded px-1.5 py-0.5 font-mono font-semibold text-[9px]',
+              'rounded px-1.5 py-0.5 font-mono text-[9px] font-semibold',
               isActive ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'
             )}
           >
@@ -165,7 +165,7 @@ function HttpPreview({
 function MethodPreview({ isActive, icon }: { isActive: boolean; icon: ReactNode }) {
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
-      <div className="flex w-full shrink-0 items-center gap-2 border-border/50 border-b px-2.5 py-2.5">
+      <div className="border-border/50 flex w-full shrink-0 items-center gap-2 border-b px-2.5 py-2.5">
         <span
           className={cn(
             'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
@@ -184,7 +184,7 @@ function MethodPreview({ isActive, icon }: { isActive: boolean; icon: ReactNode 
           <div
             key={argId}
             className={cn(
-              'flex w-full shrink-0 items-center gap-2 border-border/40 border-b px-2.5 py-1.5 last:border-b-0',
+              'border-border/40 flex w-full shrink-0 items-center gap-2 border-b px-2.5 py-1.5 last:border-b-0',
               isActive ? 'bg-background/80' : 'bg-card/60'
             )}
           >
@@ -195,7 +195,7 @@ function MethodPreview({ isActive, icon }: { isActive: boolean; icon: ReactNode 
       </div>
       <div
         className={cn(
-          'flex h-8 w-full shrink-0 items-center justify-center border-border/50 border-t',
+          'border-border/50 flex h-8 w-full shrink-0 items-center justify-center border-t',
           isActive ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'
         )}
       >
@@ -218,7 +218,7 @@ function ListPreview({
 
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
-      <div className="flex w-full shrink-0 items-center gap-2 border-border/50 border-b px-2.5 py-2.5">
+      <div className="border-border/50 flex w-full shrink-0 items-center gap-2 border-b px-2.5 py-2.5">
         <span
           className={cn(
             'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
@@ -237,7 +237,7 @@ function ListPreview({
           <div
             key={rowId}
             className={cn(
-              'flex w-full shrink-0 items-center gap-2 border-border/40 border-b px-2.5 py-1.5 last:border-b-0',
+              'border-border/40 flex w-full shrink-0 items-center gap-2 border-b px-2.5 py-1.5 last:border-b-0',
               isActive ? 'bg-background/80' : 'bg-card/60'
             )}
           >

@@ -8,7 +8,7 @@ export function SettingsCardHeader({ icon, title }: { icon: ReactNode; title: st
     <div className="flex items-center gap-2">
       <div
         className={cn(
-          'flex items-center justify-center rounded-sm bg-muted text-muted-foreground',
+          'bg-muted text-muted-foreground flex items-center justify-center rounded-sm',
           mobile ? 'h-8 w-8' : 'h-6 w-6'
         )}
         aria-hidden

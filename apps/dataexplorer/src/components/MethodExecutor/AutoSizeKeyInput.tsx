@@ -41,7 +41,7 @@ export function AutoSizeKeyInput({
         spellCheck={false}
         size={Math.max(value.length, 1)}
         style={{ width: `${Math.max(value.length, 1)}ch`, fieldSizing: 'content' }}
-        className="m-0 inline-block min-w-[1ch] appearance-none border-0 bg-transparent p-0 align-middle font-mono text-emerald-600 text-xs leading-5 outline-none ring-0 focus:outline-none dark:text-emerald-400"
+        className="m-0 inline-block min-w-[1ch] appearance-none border-0 bg-transparent p-0 align-middle font-mono text-xs leading-5 text-emerald-600 ring-0 outline-none focus:outline-none dark:text-emerald-400"
       />
     </>
   )

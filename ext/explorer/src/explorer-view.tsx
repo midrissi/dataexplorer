@@ -596,7 +596,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
   }, [revealedPath, flatRows, clearExplorerReveal, rowVirtualizer])
 
   if (!project || !treeRoot) {
-    return <div className="p-3 text-muted-foreground text-xs">{t('explorer.noProject')}</div>
+    return <div className="text-muted-foreground p-3 text-xs">{t('explorer.noProject')}</div>
   }
 
   const virtualRows = rowVirtualizer.getVirtualItems()
@@ -607,7 +607,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
   return (
     <div className="flex h-full flex-col">
       <ConfirmDialog />
-      <div className="border-border border-b px-3 py-2 font-medium text-muted-foreground text-xs uppercase tracking-wide">
+      <div className="border-border text-muted-foreground border-b px-3 py-2 text-xs font-medium tracking-wide uppercase">
         {project.name}
       </div>
       <ExplorerToolbar
@@ -626,7 +626,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
           aria-multiselectable="true"
           aria-label={project.name}
           aria-activedescendant={activeDescendantId}
-          className="min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
+          className="focus-visible:ring-ring min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-1 focus-visible:ring-inset"
           onClick={(event) => {
             if ((event.target as HTMLElement).closest('[data-explorer-path]')) return
             setSelection(EMPTY_EXPLORER_SELECTION)
@@ -821,7 +821,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
                 <div
                   key={virtualRow.key}
                   data-index={virtualRow.index}
-                  className="contain-[layout_style_paint] absolute top-0 right-0 left-0"
+                  className="absolute top-0 right-0 left-0 contain-[layout_style_paint]"
                   style={{
                     height: EXPLORER_ROW_HEIGHT_PX,
                     transform: `translateY(${virtualRow.start}px)`,
@@ -873,7 +873,7 @@ export function ExplorerView({ project }: ViewPaneProps) {
             }}
           />
         ) : (
-          <div className="h-px shrink-0 bg-border" />
+          <div className="bg-border h-px shrink-0" />
         )}
         <DocumentOutline
           height={outlineOpen ? outlineHeight : OUTLINE_HEADER_PX}
@@ -1176,7 +1176,7 @@ function ExplorerTreeRow({
       className={cn(
         // No transition-colors: virtualized row recycle + color tween flashes while scrolling.
         // h-full so indent guides fill the slot (continuous). Chrome matches git SCM tree.
-        'relative flex h-full w-full cursor-pointer select-none items-center gap-0.5 rounded-sm py-0.5 pr-1 text-left text-[11px] leading-snug',
+        'relative flex h-full w-full cursor-pointer items-center gap-0.5 rounded-sm py-0.5 pr-1 text-left text-[11px] leading-snug select-none',
         'hover:bg-muted/70',
         missing && 'text-muted-foreground italic opacity-55',
         // Selection = filled accent (multi-select can span many rows).
@@ -1185,7 +1185,7 @@ function ExplorerTreeRow({
         // Focus = keyboard cursor: soft wash + leading accent bar (no heavy ring).
         isFocused && !isSelected && 'bg-muted/60',
         isFocused &&
-          'before:absolute before:inset-y-0.5 before:left-0 before:w-[2px] before:rounded-full before:bg-primary before:content-[""]',
+          'before:bg-primary before:absolute before:inset-y-0.5 before:left-0 before:w-[2px] before:rounded-full before:content-[""]',
         isRevealed && !isFocused && 'bg-primary/10',
         dropActive && 'bg-primary/15'
       )}
@@ -1254,7 +1254,7 @@ function ExplorerTreeRow({
     >
       <ExplorerIndentGuides depth={depth} enabled={indentGuides} indentPx={indentPx} />
       {isDir ? (
-        <span className="inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground">
+        <span className="text-muted-foreground inline-flex size-4 shrink-0 items-center justify-center">
           <ChevronDown
             className={cn('size-3 transition-transform', !open && '-rotate-90')}
             aria-hidden

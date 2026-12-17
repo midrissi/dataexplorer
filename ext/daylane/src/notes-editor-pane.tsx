@@ -172,7 +172,7 @@ export function NotesEditorPane({
   if (parseError || !draft) {
     return (
       <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
-        <p className="font-medium text-destructive text-sm" role="alert">
+        <p className="text-destructive text-sm font-medium" role="alert">
           Could not open board: {parseError ?? 'Unknown error'}
         </p>
         <Button
@@ -331,7 +331,7 @@ export function NotesEditorPane({
   }
 
   return (
-    <div className="flex h-full flex-col bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-muted/40 via-background to-muted/20">
+    <div className="from-muted/40 via-background to-muted/20 flex h-full flex-col bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))]">
       <ConfirmDialog />
       <BoardDragGhost notes={notes} lists={lists} />
       <NotesEditorHeader
@@ -354,8 +354,8 @@ export function NotesEditorPane({
               <StickyNote className="size-7" aria-hidden />
             </div>
             <div className="relative space-y-1.5">
-              <p className="font-semibold text-base tracking-tight">{t('board.emptyTitle')}</p>
-              <p className="mx-auto max-w-sm text-muted-foreground text-xs leading-relaxed">
+              <p className="text-base font-semibold tracking-tight">{t('board.emptyTitle')}</p>
+              <p className="text-muted-foreground mx-auto max-w-sm text-xs leading-relaxed">
                 {t('board.emptyBody')}
               </p>
             </div>
@@ -398,16 +398,16 @@ export function NotesEditorPane({
               type="button"
               onClick={addList}
               className={cn(
-                'flex min-h-[12rem] w-12 shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border border-border/60 border-dashed',
+                'border-border/60 flex min-h-[12rem] w-12 shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed',
                 'bg-muted/15 text-muted-foreground transition-colors',
                 'hover:border-primary/40 hover:bg-primary/5 hover:text-foreground',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none'
               )}
               aria-label={t('board.addListAria')}
               title={t('board.addListAria')}
             >
               <Plus className="size-4" aria-hidden />
-              <span className="origin-center rotate-180 font-medium text-[10px] tracking-wide [writing-mode:vertical-rl]">
+              <span className="origin-center rotate-180 text-[10px] font-medium tracking-wide [writing-mode:vertical-rl]">
                 {t('board.addList')}
               </span>
             </button>

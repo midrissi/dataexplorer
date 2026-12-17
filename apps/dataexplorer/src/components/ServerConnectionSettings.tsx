@@ -97,27 +97,27 @@ export function ServerConnectionSettings({ onDisconnect }: ServerConnectionSetti
   if (!desktop || !connection) return null
 
   return (
-    <div className="rounded-lg border bg-card p-4">
+    <div className="bg-card rounded-lg border p-4">
       <div className="mb-3 flex items-center gap-2">
-        <div className="flex h-6 w-6 items-center justify-center rounded-sm bg-muted text-muted-foreground">
+        <div className="bg-muted text-muted-foreground flex h-6 w-6 items-center justify-center rounded-sm">
           <Globe className="h-4 w-4" />
         </div>
-        <h2 className="font-semibold text-sm">Server Connection</h2>
+        <h2 className="text-sm font-semibold">Server Connection</h2>
       </div>
 
       {!editing || mobile ? (
         <div className="space-y-3">
-          <div className="rounded-md border bg-muted/30 p-3">
+          <div className="bg-muted/30 rounded-md border p-3">
             <div className="flex items-center justify-between">
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-sm">{connection.name}</p>
-                <p className="truncate text-muted-foreground text-xs">{connection.baseUrl}</p>
+                <p className="truncate text-sm font-medium">{connection.name}</p>
+                <p className="text-muted-foreground truncate text-xs">{connection.baseUrl}</p>
                 <div className="mt-1 flex items-center gap-2 text-xs">
                   {connection.accessKey && (
-                    <span className="rounded bg-muted px-1.5 py-0.5">Access Key</span>
+                    <span className="bg-muted rounded px-1.5 py-0.5">Access Key</span>
                   )}
                   {connection.username && (
-                    <span className="rounded bg-muted px-1.5 py-0.5">Basic Auth</span>
+                    <span className="bg-muted rounded px-1.5 py-0.5">Basic Auth</span>
                   )}
                   {connection.skipSSL && (
                     <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400">
@@ -141,7 +141,7 @@ export function ServerConnectionSettings({ onDisconnect }: ServerConnectionSetti
               variant="outline"
               size={mobile ? 'default' : 'xs'}
               className={cn(
-                'gap-1 border-destructive text-destructive hover:bg-destructive/10',
+                'border-destructive text-destructive hover:bg-destructive/10 gap-1',
                 mobile ? 'h-11 px-3' : 'h-6 px-2'
               )}
               onClick={handleDisconnect}
@@ -228,7 +228,7 @@ export function ServerConnectionSettings({ onDisconnect }: ServerConnectionSetti
                 <Label htmlFor="edit-ssl" className="cursor-pointer text-xs">
                   Skip SSL verification
                 </Label>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                <p className="text-muted-foreground text-[11px] leading-relaxed">
                   Allow self-signed, expired, or hostname-mismatched certificates
                 </p>
               </div>
@@ -240,7 +240,7 @@ export function ServerConnectionSettings({ onDisconnect }: ServerConnectionSetti
               />
             </div>
             {editSkipSSL ? (
-              <p className="mt-1.5 flex items-start gap-1.5 border-amber-500/20 border-t pt-1.5 text-[11px] text-amber-800 leading-relaxed dark:text-amber-200/90">
+              <p className="mt-1.5 flex items-start gap-1.5 border-t border-amber-500/20 pt-1.5 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200/90">
                 <ShieldAlert
                   className="mt-0.5 h-3 w-3 shrink-0 text-amber-600 dark:text-amber-300"
                   aria-hidden="true"

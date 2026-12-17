@@ -30,7 +30,7 @@ A `.4de` file is a **gzip** stream whose payload is:
     "main": "dist/extension.js",
     "readme": "# …",
     "files": { "CHANGELOG.md": "…", "dist/extension.js": "…" },
-    "contributes": { }
+    "contributes": {}
   }
 }
 ```
@@ -78,10 +78,7 @@ Install: **Extensions** → **Install from file**.
 ## Library
 
 ```ts
-import {
-  encodeExtensionPackage,
-  decodeExtensionPackage,
-} from '@4d/ide-extension-pack'
+import { encodeExtensionPackage, decodeExtensionPackage } from '@4d/ide-extension-pack'
 /** Bun/CLI only — do not import from the Vite app bundle. */
 import { packExtensionDir } from '@4d/ide-extension-pack/pack-dir'
 import { buildExtensionRuntime } from '@4d/ide-extension-pack/build-runtime'

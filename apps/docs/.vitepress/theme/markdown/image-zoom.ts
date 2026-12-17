@@ -1,17 +1,25 @@
-import type MarkdownIt from 'markdown-it'
-
 function escapeAttr(value: string): string {
   return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 }
 
-export function imageZoomPlugin(md: MarkdownIt): void {
+/**
+ * VitePress markdown-it plugin: screenshot components + zoomable images.
+ * Uses a structural `md` param so VitePress and markdown-it package types both work.
+ */
+export function imageZoomPlugin(md: {
+  renderer: {
+    // biome-ignore lint/suspicious/noExplicitAny: bridge VitePress vs markdown-it types
+    rules: Record<string, ((...args: any[]) => string) | undefined>
+  }
+}): void {
   const defaultRender =
     md.renderer.rules.image ??
     ((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options))
 
   md.renderer.rules.image = (tokens, idx, options, env, self) => {
     const token = tokens[idx]
-    const src = token.attrGet('src') ?? ''
+    const rawSrc = token.attrGet('src')
+    const src = rawSrc == null ? '' : String(rawSrc)
     const alt = token.content
 
     if (src.includes('/screenshots/')) {

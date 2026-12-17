@@ -14,14 +14,7 @@ import { useIdeTranslation } from '../i18n/provider'
 import { isOutputTreeTooLarge } from '../services/output-payload'
 
 type ValueKind =
-  | 'null'
-  | 'undefined'
-  | 'string'
-  | 'number'
-  | 'boolean'
-  | 'array'
-  | 'object'
-  | 'circular'
+  'null' | 'undefined' | 'string' | 'number' | 'boolean' | 'array' | 'object' | 'circular'
 
 const TREE_ROW =
   'flex h-4 min-h-0 w-full items-center gap-0.5 border-0 bg-transparent p-0 text-left leading-none hover:bg-muted/40'
@@ -135,14 +128,14 @@ function JsonTreeNode({
       <div className={cn(depth > 0 && NEST_INDENT)}>
         <button
           type="button"
-          className={cn(TREE_ROW, 'text-left hover:bg-muted/40')}
+          className={cn(TREE_ROW, 'hover:bg-muted/40 text-left')}
           onClick={() => setOpen((current) => !current)}
           aria-expanded={open}
         >
           <span className={CHEVRON_SLOT}>
             <ChevronRight
               className={cn(
-                'size-2.5 text-muted-foreground transition-transform duration-150',
+                'text-muted-foreground size-2.5 transition-transform duration-150',
                 open && 'rotate-90'
               )}
               aria-hidden
@@ -153,7 +146,7 @@ function JsonTreeNode({
             <span className="shrink-0 font-medium text-sky-700 dark:text-sky-300">{label}</span>
           ) : null}
           {label !== undefined ? <span className="text-muted-foreground/60">:</span> : null}
-          <span className="min-w-0 truncate text-muted-foreground">
+          <span className="text-muted-foreground min-w-0 truncate">
             {summary.title}
             {summary.preview ? <span className="text-foreground/80">{summary.preview}</span> : null}
           </span>
@@ -170,13 +163,13 @@ function JsonTreeNode({
               />
             ))
           ) : (
-            <div className="ml-3 text-[10px] text-muted-foreground/70 italic leading-none">
+            <div className="text-muted-foreground/70 ml-3 text-[10px] leading-none italic">
               empty
             </div>
           )
         ) : null}
         {circular ? (
-          <div className="ml-3 text-[10px] text-muted-foreground/70 italic leading-none">
+          <div className="text-muted-foreground/70 ml-3 text-[10px] leading-none italic">
             [Circular]
           </div>
         ) : null}
@@ -224,7 +217,7 @@ export function OutputJsonTree({ value }: { value: unknown }) {
 
   if (isOutputTreeTooLarge(value)) {
     return (
-      <p className="text-[10px] text-muted-foreground leading-none">
+      <p className="text-muted-foreground text-[10px] leading-none">
         {t('output.payloadTooLarge')}
       </p>
     )

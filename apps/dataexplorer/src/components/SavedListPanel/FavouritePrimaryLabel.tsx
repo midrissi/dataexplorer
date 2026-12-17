@@ -21,7 +21,7 @@ export function FavouritePrimaryLabel({
 
   return (
     <span className="flex min-w-0 items-center gap-1">
-      <span className="min-w-0 truncate font-medium font-sans text-[11px] text-foreground">
+      <span className="text-foreground min-w-0 truncate font-sans text-[11px] font-medium">
         {name}
       </span>
       <TooltipProvider delayDuration={200}>
@@ -29,7 +29,7 @@ export function FavouritePrimaryLabel({
           <TooltipTrigger asChild>
             <button
               type="button"
-              className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground/70 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="text-muted-foreground/70 hover:bg-muted hover:text-foreground focus-visible:ring-ring inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
               aria-label={signatureLabel}
               title={signatureLabel}
               onClick={(event) => {
@@ -44,7 +44,7 @@ export function FavouritePrimaryLabel({
           <TooltipContent
             side="bottom"
             align="start"
-            className="max-w-[min(24rem,calc(100vw-2rem))] border-border/70 bg-popover px-2.5 py-1.5 shadow-md"
+            className="border-border/70 bg-popover max-w-[min(24rem,calc(100vw-2rem))] px-2.5 py-1.5 shadow-md"
           >
             <div className="overflow-x-auto font-mono text-[11px] leading-5">{detail}</div>
           </TooltipContent>

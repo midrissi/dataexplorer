@@ -26,7 +26,7 @@ export function TrustedFolderListCells({
       return (
         <span
           key={id}
-          className="min-w-0 truncate text-right text-[11px] text-muted-foreground tabular-nums"
+          className="text-muted-foreground min-w-0 truncate text-right text-[11px] tabular-nums"
         >
           {formatModifiedAt(ms, locale) ?? EMPTY}
         </span>
@@ -36,7 +36,7 @@ export function TrustedFolderListCells({
       return (
         <span
           key={id}
-          className="min-w-0 truncate text-right text-[11px] text-muted-foreground tabular-nums"
+          className="text-muted-foreground min-w-0 truncate text-right text-[11px] tabular-nums"
         >
           {!isDir && typeof entry.size === 'number' ? formatBytes(entry.size) : EMPTY}
         </span>
@@ -45,11 +45,11 @@ export function TrustedFolderListCells({
     return (
       <span key={id} className="flex min-w-0 justify-end">
         {isDir ? (
-          <span className="truncate text-[11px] text-muted-foreground">
+          <span className="text-muted-foreground truncate text-[11px]">
             {t('trustedFolders.kindFolder')}
           </span>
         ) : (
-          <Badge variant="muted" className="h-4 px-1 font-mono font-normal text-[9px]">
+          <Badge variant="muted" className="h-4 px-1 font-mono text-[9px] font-normal">
             {extensionLabel(entry.name)}
           </Badge>
         )}

@@ -36,7 +36,7 @@ export function ExplorerToolbar({
 
   return (
     <TooltipProvider delayDuration={400}>
-      <div className="flex items-center gap-0.5 border-border border-b px-1 py-0.5">
+      <div className="border-border flex items-center gap-0.5 border-b px-1 py-0.5">
         {allow('file') ? (
           <ToolbarButton label={t('explorer.newFile')} disabled={disabled} onClick={onNewFile}>
             <FilePlus className="size-3.5" aria-hidden />
@@ -58,7 +58,7 @@ export function ExplorerToolbar({
           </ToolbarButton>
         ) : null}
         {allowedCreate.length > 0 ? (
-          <span className="mx-0.5 h-3 w-px bg-border" aria-hidden />
+          <span className="bg-border mx-0.5 h-3 w-px" aria-hidden />
         ) : null}
         <ToolbarButton
           label={t('explorer.collapseAll')}

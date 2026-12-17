@@ -19,12 +19,12 @@ export function MarkdownFrontmatterCard({ data }: Props) {
 
   return (
     <aside
-      className="md-frontmatter mb-4 rounded-md bg-muted/50 px-2.5 py-2"
+      className="md-frontmatter bg-muted/50 mb-4 rounded-md px-2.5 py-2"
       aria-label="Document metadata"
     >
-      <div className="mb-1 flex items-center gap-1 text-muted-foreground">
+      <div className="text-muted-foreground mb-1 flex items-center gap-1">
         <Braces className="size-3 shrink-0" aria-hidden />
-        <span className="font-mono text-[9px] uppercase leading-none tracking-wider">
+        <span className="font-mono text-[9px] leading-none tracking-wider uppercase">
           Frontmatter
         </span>
       </div>
@@ -32,12 +32,12 @@ export function MarkdownFrontmatterCard({ data }: Props) {
       {(title || description) && (
         <div className="mb-1 space-y-px">
           {title ? (
-            <div className="truncate font-medium text-[12px] text-foreground leading-tight">
+            <div className="text-foreground truncate text-[12px] leading-tight font-medium">
               {title}
             </div>
           ) : null}
           {description ? (
-            <div className="text-pretty text-[11px] text-muted-foreground leading-relaxed">
+            <div className="text-muted-foreground text-[11px] leading-relaxed text-pretty">
               {description}
             </div>
           ) : null}

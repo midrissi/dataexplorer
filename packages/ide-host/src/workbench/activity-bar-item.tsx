@@ -27,8 +27,8 @@ export function ActivityBarItem({
       aria-current={active ? 'page' : undefined}
       className={cn(
         'group relative flex size-10 items-center justify-center rounded-lg',
-        'outline-none transition-colors duration-150',
-        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar',
+        'transition-colors duration-150 outline-none',
+        'focus-visible:ring-ring focus-visible:ring-offset-sidebar focus-visible:ring-2 focus-visible:ring-offset-1',
         active
           ? 'bg-sidebar-accent text-sidebar-accent-foreground'
           : 'text-muted-foreground hover:bg-muted/80 hover:text-foreground'
@@ -37,7 +37,7 @@ export function ActivityBarItem({
     >
       <span
         className={cn(
-          'absolute top-1/2 left-0 h-5 w-0.5 -translate-y-1/2 rounded-full bg-primary',
+          'bg-primary absolute top-1/2 left-0 h-5 w-0.5 -translate-y-1/2 rounded-full',
           active ? 'opacity-100' : 'opacity-0 group-hover:opacity-40'
         )}
         aria-hidden

@@ -68,9 +68,9 @@ export function PanelArea() {
   if (!tabs.some((tab) => tab.id === activePanel)) return null
 
   return (
-    <section className="flex shrink-0 flex-col bg-background" style={{ height: panelHeight }}>
+    <section className="bg-background flex shrink-0 flex-col" style={{ height: panelHeight }}>
       <div
-        className="flex h-8 shrink-0 items-stretch gap-0 border-border border-b bg-muted/35 px-1"
+        className="border-border bg-muted/35 flex h-8 shrink-0 items-stretch gap-0 border-b px-1"
         role="tablist"
         aria-label={t('workbench.panelTabs')}
       >
@@ -95,7 +95,7 @@ export function PanelArea() {
                 className={cn(
                   'relative flex items-center gap-1.5 px-3 text-xs transition-colors',
                   isActive
-                    ? 'bg-background font-medium text-foreground shadow-sm after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary'
+                    ? 'bg-background text-foreground after:bg-primary font-medium shadow-sm after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full'
                     : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                 )}
                 onClick={() => setActivePanel(tab.id)}
@@ -104,7 +104,7 @@ export function PanelArea() {
                 {showBadge ? (
                   <span
                     className={cn(
-                      'rounded px-1 py-px font-medium text-[10px] leading-none',
+                      'rounded px-1 py-px text-[10px] leading-none font-medium',
                       problemsBadge.errors > 0
                         ? 'bg-destructive/15 text-destructive'
                         : 'bg-amber-500/15 text-amber-700 dark:text-amber-400'

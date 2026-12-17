@@ -20,10 +20,10 @@ export function MailAttachmentBinaryView({
       title={data.name || t('entity.binaryMailUntitled')}
       badges={
         <>
-          <span className="rounded-full border border-rose-500/30 bg-rose-500/10 px-1.5 py-0.5 font-mono text-[10px] text-rose-800 uppercase tracking-wide dark:text-rose-200">
+          <span className="rounded-full border border-rose-500/30 bg-rose-500/10 px-1.5 py-0.5 font-mono text-[10px] tracking-wide text-rose-800 uppercase dark:text-rose-200">
             {data.contentType || t('entity.binaryUnknownFormat')}
           </span>
-          <span className="rounded-full border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+          <span className="bg-background text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px]">
             {formatBytes(data.dataSize)}
           </span>
         </>

@@ -53,12 +53,12 @@ export function RolesSidebarList({
   items,
 }: Props) {
   return (
-    <aside className="flex w-[15.5rem] shrink-0 flex-col overflow-hidden border-border/70 border-r bg-muted/10">
-      <div className="flex items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1.5">
-        <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-        <p className="min-w-0 flex-1 truncate font-medium text-xs">{title}</p>
+    <aside className="border-border/70 bg-muted/10 flex w-[15.5rem] shrink-0 flex-col overflow-hidden border-r">
+      <div className="border-border/60 bg-muted/25 flex items-center gap-2 border-b px-2 py-1.5">
+        <Icon className="text-muted-foreground size-3.5 shrink-0" aria-hidden />
+        <p className="min-w-0 flex-1 truncate text-xs font-medium">{title}</p>
         {count > 0 ? (
-          <span className="inline-flex h-3.5 shrink-0 items-center rounded-full border border-border/60 bg-background/80 px-1.5 font-mono text-[10px] text-muted-foreground tabular-nums leading-none">
+          <span className="border-border/60 bg-background/80 text-muted-foreground inline-flex h-3.5 shrink-0 items-center rounded-full border px-1.5 font-mono text-[10px] leading-none tabular-nums">
             {count}
           </span>
         ) : null}
@@ -75,9 +75,9 @@ export function RolesSidebarList({
         />
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background/40">
+      <div className="bg-background/40 min-h-0 flex-1 overflow-y-auto overscroll-contain">
         {items.length === 0 ? (
-          <p className="px-3 py-6 text-center text-[11px] text-muted-foreground leading-relaxed">
+          <p className="text-muted-foreground px-3 py-6 text-center text-[11px] leading-relaxed">
             {emptyLabel}
           </p>
         ) : (
@@ -85,8 +85,8 @@ export function RolesSidebarList({
             <div
               key={item.id}
               className={cn(
-                'group relative flex h-7 items-center gap-1 border-border/50 border-b px-2 last:border-b-0',
-                'transition-colors duration-150 hover:bg-muted/35',
+                'group border-border/50 relative flex h-7 items-center gap-1 border-b px-2 last:border-b-0',
+                'hover:bg-muted/35 transition-colors duration-150',
                 item.selected && 'bg-primary/8'
               )}
             >
@@ -100,14 +100,14 @@ export function RolesSidebarList({
               />
               <button
                 type="button"
-                className="flex min-w-0 flex-1 items-center gap-2 py-0 pl-1.5 text-left outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className="focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-2 py-0 pl-1.5 text-left outline-none focus-visible:ring-1"
                 onClick={item.onSelect}
                 aria-current={item.selected ? 'true' : undefined}
               >
                 <span
                   className={cn(
                     'min-w-0 flex-1 truncate font-mono text-[11px] leading-4',
-                    item.selected ? 'font-medium text-foreground' : 'text-foreground/90'
+                    item.selected ? 'text-foreground font-medium' : 'text-foreground/90'
                   )}
                 >
                   {item.label}
@@ -117,13 +117,13 @@ export function RolesSidebarList({
                 ) : null}
               </button>
               {item.onDelete ? (
-                <div className="pointer-events-none absolute inset-y-0 right-0 z-10 flex items-center pr-1 opacity-0 transition-opacity focus-within:pointer-events-auto focus-within:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
-                  <div className="flex items-center rounded-sm bg-muted/95 p-px shadow-sm ring-1 ring-border/50">
+                <div className="pointer-events-none absolute inset-y-0 right-0 z-10 flex items-center pr-1 opacity-0 transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100">
+                  <div className="bg-muted/95 ring-border/50 flex items-center rounded-sm p-px shadow-sm ring-1">
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="size-5 text-muted-foreground hover:text-destructive"
+                      className="text-muted-foreground hover:text-destructive size-5"
                       onClick={(event) => {
                         event.stopPropagation()
                         item.onDelete?.()

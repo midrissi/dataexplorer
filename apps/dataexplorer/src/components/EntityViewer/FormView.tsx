@@ -118,7 +118,7 @@ export function FormView({
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <Loader2 className="text-muted-foreground h-6 w-6 animate-spin" />
       </div>
     )
   }
@@ -157,7 +157,7 @@ export function FormView({
         {attr.readOnly && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <Lock className="h-3 w-3 shrink-0 text-muted-foreground" />
+              <Lock className="text-muted-foreground h-3 w-3 shrink-0" />
             </TooltipTrigger>
             <TooltipContent>{t('entity.readOnlyField')}</TooltipContent>
           </Tooltip>
@@ -165,7 +165,7 @@ export function FormView({
         {attr.kind === 'calculated' && (
           <Tooltip>
             <TooltipTrigger asChild>
-              <Calculator className="h-3 w-3 shrink-0 text-muted-foreground" />
+              <Calculator className="text-muted-foreground h-3 w-3 shrink-0" />
             </TooltipTrigger>
             <TooltipContent>{t('entity.computedField')}</TooltipContent>
           </Tooltip>
@@ -293,7 +293,7 @@ export function FormView({
           {isReadonly ? (
             <div
               id={fieldId}
-              className="flex h-7 items-center truncate rounded-md border border-input bg-muted/30 px-2.5 text-sm"
+              className="border-input bg-muted/30 flex h-7 items-center truncate rounded-md border px-2.5 text-sm"
             >
               {formattedDate === EMPTY_VALUE ? '—' : formattedDate}
             </div>

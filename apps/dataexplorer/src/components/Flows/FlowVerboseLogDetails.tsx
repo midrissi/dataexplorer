@@ -19,7 +19,7 @@ export function FlowVerboseLogDetails({
   return (
     <div
       className={cn(
-        'fade-in-0 slide-in-from-top-1 mt-1 animate-in space-y-0.5 border-border/40 border-l pb-1 pl-2 duration-150',
+        'fade-in-0 slide-in-from-top-1 animate-in border-border/40 mt-1 space-y-0.5 border-l pb-1 pl-2 duration-150',
         mobile ? 'ml-3' : 'ml-5'
       )}
     >

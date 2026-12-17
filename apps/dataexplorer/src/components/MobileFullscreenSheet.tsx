@@ -32,7 +32,7 @@ export function MobileFullscreenSheet({
   return createPortal(
     <div
       className={cn(
-        'fixed inset-0 z-50 flex min-h-0 flex-col bg-background',
+        'bg-background fixed inset-0 z-50 flex min-h-0 flex-col',
         'pt-(--app-safe-top) pb-(--app-safe-bottom)',
         className
       )}

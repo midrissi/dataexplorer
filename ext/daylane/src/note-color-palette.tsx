@@ -27,9 +27,9 @@ export function NoteColorPalette({
             className={cn(
               'size-4 rounded-full border border-black/10 shadow-sm transition-transform dark:border-white/15',
               meta.swatch,
-              'hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
+              'focus-visible:ring-ring hover:scale-110 focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none',
               selected &&
-                'scale-110 ring-2 ring-foreground/40 ring-offset-1 ring-offset-transparent'
+                'ring-foreground/40 scale-110 ring-2 ring-offset-1 ring-offset-transparent'
             )}
           />
         )

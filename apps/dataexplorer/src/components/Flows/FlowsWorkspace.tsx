@@ -254,7 +254,7 @@ export function FlowsWorkspace() {
     return (
       <div
         role="status"
-        className="h-full min-h-0 w-full bg-muted/15"
+        className="bg-muted/15 h-full min-h-0 w-full"
         aria-busy="true"
         aria-label={t('flows.library')}
       />
@@ -389,7 +389,7 @@ export function FlowsWorkspace() {
           </>
         ) : (
           <div className="flex flex-1 items-center justify-center p-6">
-            <p className="max-w-xs text-center text-muted-foreground text-sm leading-relaxed">
+            <p className="text-muted-foreground max-w-xs text-center text-sm leading-relaxed">
               {t('flows.noFlowSelected')}
             </p>
           </div>

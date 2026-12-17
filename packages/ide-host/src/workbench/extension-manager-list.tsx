@@ -26,11 +26,11 @@ function ListSection({
 
   return (
     <section>
-      <div className="sticky top-0 z-10 flex items-center gap-1.5 border-border/50 border-b bg-muted/25 px-2 py-1 backdrop-blur-sm">
-        <h2 className="min-w-0 flex-1 font-medium text-[10px] text-muted-foreground uppercase tracking-wider">
+      <div className="border-border/50 bg-muted/25 sticky top-0 z-10 flex items-center gap-1.5 border-b px-2 py-1 backdrop-blur-sm">
+        <h2 className="text-muted-foreground min-w-0 flex-1 text-[10px] font-medium tracking-wider uppercase">
           {title}
         </h2>
-        <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[9px] text-muted-foreground tabular-nums">
+        <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[9px] tabular-nums">
           {entries.length}
         </span>
       </div>

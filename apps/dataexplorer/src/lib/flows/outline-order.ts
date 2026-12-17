@@ -3,7 +3,7 @@ import type { FlowEdge, FlowNode, FlowPort } from './types'
 function portIndex(outputs: FlowPort[] | undefined, handle: string | null | undefined): number {
   if (!handle || handle === 'default') return 0
   const idx = outputs?.findIndex((p) => p.name === handle) ?? -1
-  return idx >= 0 ? idx : 0
+  return Math.max(idx, 0)
 }
 
 /**
