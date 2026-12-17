@@ -12,6 +12,7 @@ the local gate / Bun runtime green.
 | `@xyflow/react`        | latest **12.x**                  | v13 removes `applyNodeChanges` / `useStore` / `colorMode`; large FlowCanvas migration           |
 | `isomorphic-dompurify` | latest **3.x**                   | v4 → jsdom 31 needs `undici.interceptors.decompress`; Bun’s undici lacks it → test crashes      |
 | `entities` (override)  | **7.0.1**                        | Vue `@vue/compiler-core` needs `decode.fromCodePoint`; entities 8+ removed it → VitePress fails |
+| `parse5` (override)    | **8.0.0**                        | parse5 ≥8.0.1 / 8.1 need entities 8–9 (`HtmlEntityDecoder`); keep with entities 7 for jsdom tests |
 
 ## Usually safe majors (fix code, don’t pin)
 
