@@ -119,7 +119,8 @@ PY
 chmod +x "$ROOT/scripts/ios-xcode-script.sh"
 
 XCODE_HELPER="$ROOT/scripts/ios-xcode-script.sh"
-SCRIPT_LINE="${XCODE_HELPER} -v --platform \${PLATFORM_DISPLAY_NAME:?} --sdk-root \${SDKROOT:?} --framework-search-paths \"\${FRAMEWORK_SEARCH_PATHS:?}\" --header-search-paths \"\${HEADER_SEARCH_PATHS:?}\" --gcc-preprocessor-definitions \"\${GCC_PREPROCESSOR_DEFINITIONS:-}\" --configuration \${CONFIGURATION:?} \${FORCE_COLOR} \${ARCHS:?}"
+# Match Tauri ≥2.13.1: quoted Xcode vars, no ${FORCE_COLOR} (it was parsed as ARCHS).
+SCRIPT_LINE="${XCODE_HELPER} -v --platform \"\${PLATFORM_DISPLAY_NAME:?}\" --sdk-root \"\${SDKROOT:?}\" --framework-search-paths \"\${FRAMEWORK_SEARCH_PATHS:?}\" --header-search-paths \"\${HEADER_SEARCH_PATHS:?}\" --gcc-preprocessor-definitions \"\${GCC_PREPROCESSOR_DEFINITIONS:-}\" --configuration \"\${CONFIGURATION:?}\" \${ARCHS:?}"
 
 python3 - "$GEN_APPLE" "$SCRIPT_LINE" "$TMPDIR" <<'PY'
 import pathlib, re, sys
@@ -139,12 +140,25 @@ project_yml = gen / "project.yml"
 pbxproj = next(gen.glob("*.xcodeproj/project.pbxproj"))
 
 yml = project_yml.read_text()
+# Tauri 2.13+ emits a YAML block scalar (`script: |`) for "Build Rust Code".
+# Older templates used a single-line `- script: … xcode-script …`.
 yml2, n = re.subn(
-    r"(- script: ).*(?:tauri ios xcode-script|ios-xcode-script\.sh).*",
-    r"\1" + wrapped,
+    r"(?ms)^([ \t]*)- script: \|\n(?:.*\n)*?[ \t]*name: Build Rust Code",
+    lambda m: (
+        f"{m.group(1)}- script: |\n"
+        f"{m.group(1)}    {wrapped}\n"
+        f"{m.group(1)}  name: Build Rust Code"
+    ),
     yml,
     count=1,
 )
+if n != 1:
+    yml2, n = re.subn(
+        r"(?m)^([ \t]*)- script: .*(?:tauri(?:\.js)? ios xcode-script|ios xcode-script|ios-xcode-script\.sh).*",
+        rf"\1- script: {wrapped}",
+        yml,
+        count=1,
+    )
 if n != 1:
     raise SystemExit(f"failed to patch {project_yml} (matches={n})")
 project_yml.write_text(yml2)
@@ -153,7 +167,7 @@ print(f"patched {project_yml}")
 escaped = wrapped.replace("\\", "\\\\").replace('"', '\\"')
 pbx = pbxproj.read_text()
 pbx2, n = re.subn(
-    r'shellScript = ".*?(?:tauri ios xcode-script|ios-xcode-script\.sh).*?";',
+    r'shellScript = ".*?(?:tauri(?:\.js)? ios xcode-script|ios xcode-script|ios-xcode-script\.sh).*?";',
     f'shellScript = "{escaped}";',
     pbx,
     count=1,
