@@ -170,9 +170,9 @@ export function DataclassCustomizeModal({
           </div>
           <div className="flex-1">
             <span>
-              Customize <span className="font-semibold text-primary">{dataclassName}</span>
+              Customize <span className="text-primary font-semibold">{dataclassName}</span>
             </span>
-            <p className="font-normal text-muted-foreground text-sm">
+            <p className="text-muted-foreground text-sm font-normal">
               Set icon, color, and description
             </p>
           </div>
@@ -181,7 +181,7 @@ export function DataclassCustomizeModal({
         <div className={cn('space-y-4 py-4', mobile && 'min-h-0 flex-1 overflow-y-auto px-4')}>
           {/* Description - First */}
           <div className="space-y-2">
-            <Label className="font-medium text-sm">{t('settings.description')}</Label>
+            <Label className="text-sm font-medium">{t('settings.description')}</Label>
             <Input
               placeholder={t('settings.customDescriptionOptional')}
               value={description}
@@ -196,9 +196,9 @@ export function DataclassCustomizeModal({
           <div className={cn('grid gap-4', mobile ? 'grid-cols-1' : 'grid-cols-2')}>
             {/* Icon Selection */}
             <div className="space-y-3">
-              <Label className="font-medium text-sm">{t('settings.icon')}</Label>
+              <Label className="text-sm font-medium">{t('settings.icon')}</Label>
               <div className="relative">
-                <Search className="absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Search className="text-muted-foreground absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2" />
                 <Input
                   placeholder={t('settings.searchIcons')}
                   value={iconSearch}
@@ -234,9 +234,9 @@ export function DataclassCustomizeModal({
 
             {/* Color Selection */}
             <div className="space-y-3">
-              <Label className="font-medium text-sm">{t('settings.color')}</Label>
+              <Label className="text-sm font-medium">{t('settings.color')}</Label>
               <div className="relative">
-                <Search className="absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Search className="text-muted-foreground absolute top-1/2 left-2.5 h-4 w-4 -translate-y-1/2" />
                 <Input
                   placeholder={t('settings.searchColors')}
                   value={colorSearch}
@@ -244,7 +244,7 @@ export function DataclassCustomizeModal({
                   className={cn('pl-8', mobile ? 'h-11 text-sm' : 'h-9')}
                 />
               </div>
-              <div className="scrollbar-none h-50 overflow-y-auto rounded-lg border p-2 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+              <div className="h-50 scrollbar-none overflow-y-auto rounded-lg border p-2 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 <div className={cn('grid gap-2', mobile ? 'grid-cols-1' : 'grid-cols-2')}>
                   {filteredColors.map(([key, preset]) => {
                     const isSelected =

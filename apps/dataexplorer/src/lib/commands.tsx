@@ -240,7 +240,7 @@ function buildAppearanceCommands(ctx: CommandContext): Command[] {
       keywords: ['day', 'bright', 'white'],
       icon:
         ctx.theme === 'light' ? (
-          <Check className="h-4 w-4 text-primary" />
+          <Check className="text-primary h-4 w-4" />
         ) : (
           <Sun className="h-4 w-4" />
         ),
@@ -257,7 +257,7 @@ function buildAppearanceCommands(ctx: CommandContext): Command[] {
       keywords: ['night', 'black'],
       icon:
         ctx.theme === 'dark' ? (
-          <Check className="h-4 w-4 text-primary" />
+          <Check className="text-primary h-4 w-4" />
         ) : (
           <Moon className="h-4 w-4" />
         ),
@@ -279,7 +279,7 @@ function buildAppearanceCommands(ctx: CommandContext): Command[] {
       keywords: ['color', 'scheme', 'palette', 'skin'],
       icon:
         ctx.themeName === key ? (
-          <Check className="h-4 w-4 text-primary" />
+          <Check className="text-primary h-4 w-4" />
         ) : (
           <Palette className="h-4 w-4" />
         ),
@@ -357,7 +357,7 @@ function buildViewCommands(ctx: CommandContext): Command[] {
       keywords: ['grid', 'tiles'],
       icon:
         ctx.viewMode === 'cards' ? (
-          <Check className="h-4 w-4 text-primary" />
+          <Check className="text-primary h-4 w-4" />
         ) : (
           <LayoutGrid className="h-4 w-4" />
         ),
@@ -376,7 +376,7 @@ function buildViewCommands(ctx: CommandContext): Command[] {
       keywords: ['list', 'rows'],
       icon:
         ctx.viewMode === 'table' ? (
-          <Check className="h-4 w-4 text-primary" />
+          <Check className="text-primary h-4 w-4" />
         ) : (
           <Table2 className="h-4 w-4" />
         ),

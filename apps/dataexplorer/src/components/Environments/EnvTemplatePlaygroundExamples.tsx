@@ -170,17 +170,17 @@ export function EnvTemplatePlaygroundExamples({
   const { t } = useTranslation()
 
   return (
-    <div className="flex min-h-0 flex-col overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs sm:h-full">
-      <div className="flex shrink-0 items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1">
-        <Sparkles className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-        <p className="min-w-0 flex-1 font-medium text-xs">
+    <div className="border-border/70 bg-muted/10 flex min-h-0 flex-col overflow-hidden rounded-md border shadow-xs sm:h-full">
+      <div className="border-border/60 bg-muted/25 flex shrink-0 items-center gap-2 border-b px-2 py-1">
+        <Sparkles className="text-muted-foreground h-3.5 w-3.5 shrink-0" aria-hidden />
+        <p className="min-w-0 flex-1 text-xs font-medium">
           {t('environments.testTemplatesExamples')}
         </p>
-        <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+        <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
           {PLAYGROUND_EXAMPLES.length}
         </span>
       </div>
-      <div className="max-h-44 min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background/40 sm:max-h-none">
+      <div className="bg-background/40 max-h-44 min-h-0 flex-1 overflow-y-auto overscroll-contain sm:max-h-none">
         {PLAYGROUND_EXAMPLES.map((example) => {
           const selected = selectedId === example.id
           return (
@@ -189,7 +189,7 @@ export function EnvTemplatePlaygroundExamples({
               type="button"
               onClick={() => onSelect(example)}
               className={cn(
-                'group relative flex w-full items-start gap-2 border-border/50 border-b px-2 py-1.5 text-left transition-colors last:border-b-0',
+                'group border-border/50 relative flex w-full items-start gap-2 border-b px-2 py-1.5 text-left transition-colors last:border-b-0',
                 selected ? 'bg-primary/10' : 'hover:bg-muted/35'
               )}
               aria-pressed={selected}
@@ -197,15 +197,15 @@ export function EnvTemplatePlaygroundExamples({
               <span
                 className={cn(
                   'mt-0.5 h-7 w-0.5 shrink-0 rounded-full transition-colors',
-                  selected ? 'bg-primary/70' : 'bg-transparent group-hover:bg-muted-foreground/25'
+                  selected ? 'bg-primary/70' : 'group-hover:bg-muted-foreground/25 bg-transparent'
                 )}
                 aria-hidden
               />
               <span className="min-w-0 flex-1">
-                <span className="block font-medium font-sans text-[11px] text-foreground leading-tight">
+                <span className="text-foreground block font-sans text-[11px] leading-tight font-medium">
                   {t(EXAMPLE_LABEL_KEYS[example.id])}
                 </span>
-                <span className="mt-0.5 block truncate font-mono text-[10px] text-muted-foreground leading-snug">
+                <span className="text-muted-foreground mt-0.5 block truncate font-mono text-[10px] leading-snug">
                   {example.preview}
                 </span>
               </span>
@@ -251,7 +251,7 @@ export function PlaygroundSection({
   const open = !collapsible || !collapsed
 
   const heading = titleFor ? (
-    <Label htmlFor={titleFor} className="cursor-pointer font-medium text-xs">
+    <Label htmlFor={titleFor} className="cursor-pointer text-xs font-medium">
       {title}
     </Label>
   ) : (
@@ -261,44 +261,44 @@ export function PlaygroundSection({
   return (
     <div
       className={cn(
-        'flex min-h-0 flex-col overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs',
+        'border-border/70 bg-muted/10 flex min-h-0 flex-col overflow-hidden rounded-md border shadow-xs',
         className
       )}
     >
       <div
         className={cn(
-          'flex shrink-0 items-center gap-2 bg-muted/25 px-2 py-1',
+          'bg-muted/25 flex shrink-0 items-center gap-2 px-2 py-1',
           open && 'border-border/60 border-b'
         )}
       >
         {collapsible ? (
           <button
             type="button"
-            className="flex min-w-0 flex-1 items-center gap-1.5 rounded-sm text-left hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            className="hover:text-foreground focus-visible:ring-ring flex min-w-0 flex-1 items-center gap-1.5 rounded-sm text-left focus-visible:ring-1 focus-visible:outline-none"
             aria-expanded={open}
             aria-label={open ? collapseLabel : expandLabel}
             onClick={() => setCollapsed((prev) => !prev)}
           >
             {open ? (
-              <ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
+              <ChevronDown className="text-muted-foreground h-3 w-3 shrink-0" aria-hidden />
             ) : (
-              <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
+              <ChevronRight className="text-muted-foreground h-3 w-3 shrink-0" aria-hidden />
             )}
-            <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-            <p className="min-w-0 flex-1 font-medium text-xs">{heading}</p>
+            <Icon className="text-muted-foreground h-3.5 w-3.5 shrink-0" aria-hidden />
+            <p className="min-w-0 flex-1 text-xs font-medium">{heading}</p>
             {count}
           </button>
         ) : (
           <>
-            <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-            <p className="min-w-0 flex-1 font-medium text-xs">{heading}</p>
+            <Icon className="text-muted-foreground h-3.5 w-3.5 shrink-0" aria-hidden />
+            <p className="min-w-0 flex-1 text-xs font-medium">{heading}</p>
             {count}
           </>
         )}
         {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
       </div>
       {open ? (
-        <div className={cn('min-h-0 bg-background/40', bodyClassName)}>{children}</div>
+        <div className={cn('bg-background/40 min-h-0', bodyClassName)}>{children}</div>
       ) : null}
     </div>
   )

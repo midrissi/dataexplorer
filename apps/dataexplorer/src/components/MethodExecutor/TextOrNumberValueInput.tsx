@@ -34,7 +34,7 @@ export function TextOrNumberValueInput({
 
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2">
-      <span className="shrink-0 font-mono text-muted-foreground text-xs">{typeLabel}</span>
+      <span className="text-muted-foreground shrink-0 font-mono text-xs">{typeLabel}</span>
       <label htmlFor={inputId} className="sr-only">
         {`${label}: ${argumentName}`}
       </label>

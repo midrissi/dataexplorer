@@ -72,7 +72,7 @@ export function HistoryCommitRow({
       aria-selected={selected}
       tabIndex={-1}
       className={cn(
-        'group flex w-full min-w-0 items-center gap-0.5 border-border/40 border-b pr-1',
+        'group border-border/40 flex w-full min-w-0 items-center gap-0.5 border-b pr-1',
         selected && 'bg-primary/10'
       )}
     >
@@ -81,7 +81,7 @@ export function HistoryCommitRow({
         tabIndex={-1}
         className={cn(
           'flex min-w-0 flex-1 items-center gap-1.5 px-1.5 text-left',
-          'outline-none transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+          'hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-ring transition-colors outline-none focus-visible:ring-2 focus-visible:ring-inset',
           selected && 'hover:bg-primary/15'
         )}
         onClick={onSelect}
@@ -179,20 +179,20 @@ export function HistoryCommitRow({
           )}
         </svg>
 
-        <span className="w-12 shrink-0 font-mono text-[10px] text-muted-foreground tabular-nums">
+        <span className="text-muted-foreground w-12 shrink-0 font-mono text-[10px] tabular-nums">
           {commit.shortHash}
         </span>
 
         <span className="min-w-0 flex-1 truncate text-[11px] leading-snug">
-          <span className={cn(selected ? 'font-medium text-foreground' : 'text-foreground/90')}>
+          <span className={cn(selected ? 'text-foreground font-medium' : 'text-foreground/90')}>
             {commit.subject || '(no subject)'}
           </span>
         </span>
 
-        <span className="hidden max-w-[6.5rem] shrink-0 truncate text-[10px] text-muted-foreground md:inline">
+        <span className="text-muted-foreground hidden max-w-[6.5rem] shrink-0 truncate text-[10px] md:inline">
           {commit.author}
         </span>
-        <span className="hidden w-[4.75rem] shrink-0 whitespace-nowrap text-right text-[10px] text-muted-foreground tabular-nums lg:inline">
+        <span className="text-muted-foreground hidden w-[4.75rem] shrink-0 text-right text-[10px] whitespace-nowrap tabular-nums lg:inline">
           {formatCommitWhen(commit.date, Date.now(), t)}
         </span>
       </button>
@@ -205,7 +205,7 @@ export function HistoryCommitRow({
               variant="ghost"
               size="icon"
               className={cn(
-                'size-6 shrink-0 text-muted-foreground hover:text-foreground',
+                'text-muted-foreground hover:text-foreground size-6 shrink-0',
                 selected && 'text-foreground'
               )}
               title={t('ui.viewInCommits')}
@@ -224,7 +224,7 @@ export function HistoryCommitRow({
               variant="ghost"
               size="icon"
               className={cn(
-                'size-6 shrink-0 text-muted-foreground hover:text-foreground',
+                'text-muted-foreground hover:text-foreground size-6 shrink-0',
                 selected && 'text-foreground'
               )}
               title={t('ui.openChanges')}
@@ -243,7 +243,7 @@ export function HistoryCommitRow({
               variant="ghost"
               size="icon"
               className={cn(
-                'size-6 shrink-0 text-muted-foreground hover:text-foreground',
+                'text-muted-foreground hover:text-foreground size-6 shrink-0',
                 selected && 'text-foreground'
               )}
               title={t('ui.openFileAtCommit')}

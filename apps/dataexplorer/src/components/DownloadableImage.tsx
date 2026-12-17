@@ -165,8 +165,8 @@ export function DownloadableImage({
       <button
         type="button"
         className={cn(
-          'w-fit cursor-zoom-in rounded-md border bg-muted/30 p-1 text-left',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1',
+          'bg-muted/30 w-fit cursor-zoom-in rounded-md border p-1 text-left',
+          'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none',
           compact && 'p-0.5'
         )}
         onClick={() => setZoomOpen(true)}

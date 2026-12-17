@@ -237,8 +237,8 @@ export function OutputPanelView() {
   }, [contextMenu, selectedKeys.size, selectedLines, lineByKey])
 
   return (
-    <section className="flex h-full min-h-0 flex-col bg-background" aria-label={t('output.title')}>
-      <div className="flex h-8 shrink-0 items-center justify-between gap-2 bg-muted/20 px-2">
+    <section className="bg-background flex h-full min-h-0 flex-col" aria-label={t('output.title')}>
+      <div className="bg-muted/20 flex h-8 shrink-0 items-center justify-between gap-2 px-2">
         <div className="flex min-w-0 items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -247,7 +247,7 @@ export function OutputPanelView() {
                 variant="outline"
                 size="sm"
                 className={cn(
-                  'h-6 max-w-56 justify-between gap-1 px-2 font-normal text-xs',
+                  'h-6 max-w-56 justify-between gap-1 px-2 text-xs font-normal',
                   'border-border/80 bg-background shadow-none'
                 )}
                 aria-label={t('output.channelPlaceholder')}
@@ -272,7 +272,7 @@ export function OutputPanelView() {
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-          <span className="rounded bg-muted px-1.5 py-px text-[10px] text-muted-foreground tabular-nums">
+          <span className="bg-muted text-muted-foreground rounded px-1.5 py-px text-[10px] tabular-nums">
             {lines.length}
           </span>
         </div>
@@ -347,7 +347,7 @@ export function OutputPanelView() {
         role="listbox"
         aria-multiselectable
         aria-label={t('output.title')}
-        className="min-h-0 flex-1 overflow-auto bg-background outline-none focus-visible:ring-1 focus-visible:ring-ring/40 focus-visible:ring-inset"
+        className="bg-background focus-visible:ring-ring/40 min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-1 focus-visible:ring-inset"
         aria-live="polite"
         onScroll={(event) => {
           const element = event.currentTarget

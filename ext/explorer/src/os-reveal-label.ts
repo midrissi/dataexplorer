@@ -1,8 +1,6 @@
 /** Platform-specific label key for revealing a path in the OS file manager. */
 export type OsRevealLabelKey =
-  | 'explorer.revealInFinder'
-  | 'explorer.revealInFileExplorer'
-  | 'explorer.revealInFiles'
+  'explorer.revealInFinder' | 'explorer.revealInFileExplorer' | 'explorer.revealInFiles'
 
 export function getOsRevealLabelKey(
   userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : ''

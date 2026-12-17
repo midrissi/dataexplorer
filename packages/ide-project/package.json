@@ -18,7 +18,7 @@
     "@4d/ide-extension-api": "workspace:*"
   },
   "devDependencies": {
-    "happy-dom": "20.10.6",
+    "happy-dom": "21.0.4",
     "typescript": "7.0.2"
   }
 }

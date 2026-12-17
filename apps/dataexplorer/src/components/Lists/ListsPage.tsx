@@ -86,21 +86,21 @@ export function ListsPage() {
     <div
       className={cn('flex h-full min-h-0 flex-col overflow-hidden', mobile ? 'p-2' : 'p-3 md:p-4')}
     >
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
+      <div className="border-border/70 bg-muted/10 flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border shadow-xs">
         <div
           className={cn(
-            'flex shrink-0 items-center gap-2 border-border/60 border-b bg-muted/25 px-2',
+            'border-border/60 bg-muted/25 flex shrink-0 items-center gap-2 border-b px-2',
             mobile ? 'py-1.5' : 'flex-wrap py-1'
           )}
         >
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <List
-              className={cn('shrink-0 text-muted-foreground', mobile ? 'h-4 w-4' : 'h-3.5 w-3.5')}
+              className={cn('text-muted-foreground shrink-0', mobile ? 'h-4 w-4' : 'h-3.5 w-3.5')}
               aria-hidden
             />
             <p className={cn('font-medium', mobile ? 'text-sm' : 'text-xs')}>{t('lists.title')}</p>
             {count > 0 ? (
-              <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+              <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
                 {count}
               </span>
             ) : null}
@@ -144,7 +144,7 @@ export function ListsPage() {
 
         <div
           className={cn(
-            'flex shrink-0 gap-1.5 border-border/50 border-b px-2',
+            'border-border/50 flex shrink-0 gap-1.5 border-b px-2',
             mobile ? 'flex-col py-2' : 'flex-wrap items-center gap-2 py-1.5'
           )}
         >

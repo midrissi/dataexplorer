@@ -18,7 +18,7 @@ export const MobileDockButton = forwardRef<
       variant={pressed ? 'secondary' : 'ghost'}
       aria-pressed={pressed}
       className={cn(
-        'h-auto min-h-12 w-full flex-col gap-0.5 rounded-xl px-1 py-1.5 text-muted-foreground',
+        'text-muted-foreground h-auto min-h-12 w-full flex-col gap-0.5 rounded-xl px-1 py-1.5',
         'hover:text-foreground',
         pressed && 'text-foreground',
         className
@@ -28,7 +28,7 @@ export const MobileDockButton = forwardRef<
       <span className="flex h-5 w-5 items-center justify-center" aria-hidden>
         {children}
       </span>
-      <span className="max-w-full truncate font-medium text-[10px] leading-none">{label}</span>
+      <span className="max-w-full truncate text-[10px] leading-none font-medium">{label}</span>
     </Button>
   )
 })

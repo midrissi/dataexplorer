@@ -19,7 +19,7 @@ export function MergeAcceptLinks({
         type="button"
         variant="link"
         size="xs"
-        className="h-auto px-0 text-[11px] text-warning"
+        className="text-warning h-auto px-0 text-[11px]"
         aria-pressed={accepted}
         onClick={onAccept}
       >
@@ -32,7 +32,7 @@ export function MergeAcceptLinks({
         type="button"
         variant="link"
         size="xs"
-        className="h-auto px-0 text-[11px] text-warning/80"
+        className="text-warning/80 h-auto px-0 text-[11px]"
         onClick={onIgnore}
       >
         {ignoreLabel}

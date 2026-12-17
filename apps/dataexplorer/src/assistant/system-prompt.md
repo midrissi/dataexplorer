@@ -76,6 +76,7 @@ When the user asks about **distributions**, **breakdowns**, **pie/bar charts**, 
    - **Never** `query` the large side with a huge `top` (timeouts / rejected above 500).
 4. **State the plan briefly** in one short sentence before the heavy tool loop (e.g. "User has 42 rows vs Car 28k — count cars per user via query-related"), then execute it.
 5. **Budget:** prefer O(small_side) count calls over scanning the large side. Cap parent fan-out sensibly (if the "small" side is still thousands of rows, sample / group differently or explain the limit — do not issue thousands of `query-related` calls blindly).
+
 - Use `@datastore/create-entityset` to create a cached entity set and get its `entitySetId`.
 - Use `@datastore/combine-entityset` to combine two entity sets on the **same dataclass**: `AND` (intersection), `OR` (union), `EXCEPT` (first minus second), or `INTERSECT` (returns `intersects: true|false` only). For AND/OR/EXCEPT, the tool creates a new cached entity set and returns its `entitySetId`.
 - Use `@datastore/release-entityset` to free cached entity sets from the server (`$method=release`). Pass `entitySets: [{ dataClass, entitySetId }, …]`. List IDs with `@datastore/server-info`. Tabs bound to released sets are detached automatically.

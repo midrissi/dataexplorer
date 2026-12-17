@@ -120,7 +120,7 @@ export function ProblemsPanelView(_props: ViewPaneProps) {
 
   if (groups.length === 0) {
     return (
-      <div className="flex h-full items-center justify-center px-4 text-muted-foreground text-xs">
+      <div className="text-muted-foreground flex h-full items-center justify-center px-4 text-xs">
         {t('problems.empty')}
       </div>
     )
@@ -128,8 +128,8 @@ export function ProblemsPanelView(_props: ViewPaneProps) {
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden">
-      <div className="flex shrink-0 items-center gap-2 border-border border-b px-2 py-0.5">
-        <div className="min-w-0 flex-1 truncate px-1 text-muted-foreground text-xs">
+      <div className="border-border flex shrink-0 items-center gap-2 border-b px-2 py-0.5">
+        <div className="text-muted-foreground min-w-0 flex-1 truncate px-1 text-xs">
           {t('problems.summary', {
             errors: String(counts.errors),
             warnings: String(counts.warnings),
@@ -162,34 +162,34 @@ export function ProblemsPanelView(_props: ViewPaneProps) {
             <div key={group.uri} role="treeitem" tabIndex={-1} aria-expanded={!isCollapsed}>
               <button
                 type="button"
-                className="flex w-full items-center gap-1 px-2 py-0.5 text-left text-xs hover:bg-muted/60"
+                className="hover:bg-muted/60 flex w-full items-center gap-1 px-2 py-0.5 text-left text-xs"
                 onClick={() => toggleGroup(group.uri)}
               >
                 {isCollapsed ? (
-                  <ChevronRight className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                  <ChevronRight className="text-muted-foreground size-3.5 shrink-0" aria-hidden />
                 ) : (
-                  <ChevronDown className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                  <ChevronDown className="text-muted-foreground size-3.5 shrink-0" aria-hidden />
                 )}
-                <span className="min-w-0 truncate font-medium text-foreground">{group.label}</span>
-                <span className="shrink-0 text-muted-foreground">{group.problems.length}</span>
+                <span className="text-foreground min-w-0 truncate font-medium">{group.label}</span>
+                <span className="text-muted-foreground shrink-0">{group.problems.length}</span>
               </button>
               {!isCollapsed
                 ? group.problems.map((entry) => (
                     <button
                       key={problemRowKey(entry)}
                       type="button"
-                      className="flex w-full items-start gap-2 py-0.5 pr-2 pl-7 text-left text-xs hover:bg-muted/60"
+                      className="hover:bg-muted/60 flex w-full items-start gap-2 py-0.5 pr-2 pl-7 text-left text-xs"
                       onClick={() => void openProblem(entry)}
                     >
                       <SeverityIcon severity={entry.diagnostic.severity} />
-                      <span className="min-w-0 flex-1 break-words text-foreground">
+                      <span className="text-foreground min-w-0 flex-1 break-words">
                         {entry.diagnostic.message}
                       </span>
-                      <span className="shrink-0 text-muted-foreground tabular-nums">
+                      <span className="text-muted-foreground shrink-0 tabular-nums">
                         {problemLocationLabel(entry)}
                       </span>
                       {entry.diagnostic.source || entry.owner ? (
-                        <span className="max-w-[8rem] shrink-0 truncate text-muted-foreground">
+                        <span className="text-muted-foreground max-w-[8rem] shrink-0 truncate">
                           {entry.diagnostic.source ?? entry.owner}
                         </span>
                       ) : null}

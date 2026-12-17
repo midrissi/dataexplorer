@@ -36,7 +36,7 @@ export function CommandsModeHeader({
   const mobile = isMobileShell()
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <Search className="text-muted-foreground h-4 w-4 shrink-0" />
       <input
         ref={inputRef}
         value={search}
@@ -48,13 +48,13 @@ export function CommandsModeHeader({
             : t('commandPalette.placeholderShort')
         }
         className={cn(
-          'min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground',
+          'placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent outline-none',
           mobile ? 'text-sm' : 'text-xs',
           className ? 'min-h-0' : mobile ? 'h-11' : 'h-8'
         )}
       />
       {!mobile ? (
-        <kbd className="ml-auto hidden shrink-0 rounded bg-muted px-1 py-0.5 font-mono text-muted-foreground text-xs sm:inline">
+        <kbd className="bg-muted text-muted-foreground ml-auto hidden shrink-0 rounded px-1 py-0.5 font-mono text-xs sm:inline">
           {t('commandPalette.escKey')}
         </kbd>
       ) : null}
@@ -89,7 +89,7 @@ export function CommandsModeContent({
         ) : (
           Object.entries(groupedCommands).map(([category, cmds]) => (
             <div key={category} className="mb-1">
-              <div className="mb-0.5 px-1.5 py-0.5 font-medium text-muted-foreground text-xs">
+              <div className="text-muted-foreground mb-0.5 px-1.5 py-0.5 text-xs font-medium">
                 {t(`category.${category}`)}
               </div>
               {cmds.map((cmd) => {
@@ -107,7 +107,7 @@ export function CommandsModeContent({
                     onClick={() => onExecuteCommand(cmd)}
                     onMouseEnter={() => setSelectedIndex(globalIndex)}
                     className={cn(
-                      'group h-auto w-full items-start justify-start gap-2 whitespace-normal rounded-sm text-left hover:bg-accent hover:text-accent-foreground',
+                      'group hover:bg-accent hover:text-accent-foreground h-auto w-full items-start justify-start gap-2 rounded-sm text-left whitespace-normal',
                       mobile ? 'min-h-11 px-2 py-2.5' : 'min-h-7 px-1.5 py-1.5',
                       isSelected && 'bg-accent text-accent-foreground'
                     )}
@@ -125,7 +125,7 @@ export function CommandsModeContent({
                     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <div
                         className={cn(
-                          'truncate font-medium leading-tight',
+                          'truncate leading-tight font-medium',
                           mobile ? 'text-sm' : 'text-xs',
                           isSelected
                             ? 'text-accent-foreground'
@@ -228,15 +228,15 @@ export function CommandsModeFooter({ t }: { t: TFunction }) {
   return (
     <>
       <div className="flex items-center gap-1.5">
-        <kbd className="rounded bg-muted px-1 py-0.5 font-mono text-xs">↑↓</kbd>
+        <kbd className="bg-muted rounded px-1 py-0.5 font-mono text-xs">↑↓</kbd>
         <span>{t('commandPalette.navigate')}</span>
       </div>
       <div className="flex items-center gap-1.5">
-        <kbd className="rounded bg-muted px-1 py-0.5 font-mono text-xs">↵</kbd>
+        <kbd className="bg-muted rounded px-1 py-0.5 font-mono text-xs">↵</kbd>
         <span>{t('commandPalette.execute')}</span>
       </div>
       <div className="flex items-center gap-1.5">
-        <kbd className="rounded bg-muted px-1 py-0.5 font-mono text-xs">esc</kbd>
+        <kbd className="bg-muted rounded px-1 py-0.5 font-mono text-xs">esc</kbd>
         <span>{t('common.close')}</span>
       </div>
     </>

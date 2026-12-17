@@ -143,7 +143,7 @@ export function MarkdownEditorPane({
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: pane-level shortcut for preview toggle
     <div
-      className="absolute inset-0 flex flex-col bg-background"
+      className="bg-background absolute inset-0 flex flex-col"
       onKeyDown={(event) => {
         if ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === 'v') {
           event.preventDefault()
@@ -152,15 +152,15 @@ export function MarkdownEditorPane({
       }}
     >
       <div
-        className="flex shrink-0 items-center gap-1 border-border/60 border-b bg-muted/20 px-2 py-1"
+        className="border-border/60 bg-muted/20 flex shrink-0 items-center gap-1 border-b px-2 py-1"
         role="toolbar"
         aria-label={t('preview.markdownToolbar')}
         id={toolbarId}
       >
-        <span className="min-w-0 flex-1 truncate px-1 font-medium text-[11px] text-foreground/80">
+        <span className="text-foreground/80 min-w-0 flex-1 truncate px-1 text-[11px] font-medium">
           {fileName(path)}
         </span>
-        <div className="flex shrink-0 items-center gap-0.5 rounded-md border border-border/60 bg-background/80 p-0.5">
+        <div className="border-border/60 bg-background/80 flex shrink-0 items-center gap-0.5 rounded-md border p-0.5">
           <ModeButton
             label={t('preview.markdownEdit')}
             pressed={mode === 'edit'}
@@ -217,7 +217,7 @@ export function MarkdownEditorPane({
             {document.content.trim() ? (
               <Markdown className="max-w-3xl px-5 py-4 text-sm">{document.content}</Markdown>
             ) : (
-              <div className="px-5 py-8 text-center text-muted-foreground text-sm">
+              <div className="text-muted-foreground px-5 py-8 text-center text-sm">
                 {t('preview.markdownEmpty')}
               </div>
             )}

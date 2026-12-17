@@ -65,25 +65,25 @@ export function CsvBlockEditor({ config, onChange }: FlowBlockEditorProps) {
 
   return (
     <div className="space-y-2">
-      <p className="text-[10px] text-muted-foreground leading-snug">{t('flows.csvHint')}</p>
+      <p className="text-muted-foreground text-[10px] leading-snug">{t('flows.csvHint')}</p>
 
       {imports.map((item, index) => (
         <div
           key={rowIds[index] ?? item.port ?? item.dataClass}
           className={cn(
-            'space-y-1.5 rounded-md border border-border/70 bg-muted/20 p-2',
+            'border-border/70 bg-muted/20 space-y-1.5 rounded-md border p-2',
             'relative'
           )}
         >
           <div className="flex items-center justify-between gap-1">
-            <span className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+            <span className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
               {t('flows.csvImportItem', { n: index + 1 })}
             </span>
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className="h-5 w-5 shrink-0 text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground h-5 w-5 shrink-0"
               aria-label={t('flows.csvRemoveImport')}
               onClick={() => removeAt(index)}
             >
@@ -128,7 +128,7 @@ export function CsvBlockEditor({ config, onChange }: FlowBlockEditorProps) {
                 checked={Boolean(item.skipIfNotEmpty)}
                 onCheckedChange={(checked) => patchAt(index, { skipIfNotEmpty: checked })}
               />
-              <span className="text-[10px] text-muted-foreground leading-snug">
+              <span className="text-muted-foreground text-[10px] leading-snug">
                 {t('flows.csvSkipIfNotEmptyHint')}
               </span>
             </div>

@@ -11,16 +11,7 @@ export type EntityIoCapabilities = {
 }
 
 export type EntityIoFormatId =
-  | 'json'
-  | 'json-rest'
-  | 'jsonl'
-  | 'csv'
-  | 'tsv'
-  | 'sql'
-  | 'xml'
-  | 'yaml'
-  | 'markdown'
-  | 'html'
+  'json' | 'json-rest' | 'jsonl' | 'csv' | 'tsv' | 'sql' | 'xml' | 'yaml' | 'markdown' | 'html'
 
 export type EntityIoFormat = {
   id: EntityIoFormatId

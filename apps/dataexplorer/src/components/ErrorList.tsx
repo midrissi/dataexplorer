@@ -65,7 +65,7 @@ export function ErrorList({
       type="button"
       variant="ghost"
       size="icon"
-      className="h-6 w-6 shrink-0 text-destructive"
+      className="text-destructive h-6 w-6 shrink-0"
       onClick={onDismiss}
       aria-label={t('common.dismissAria')}
     >
@@ -78,7 +78,7 @@ export function ErrorList({
       value={error}
       tooltipLabel={t('common.copyForSupport')}
       tooltipCopiedLabel={t('common.copied')}
-      className="inline-flex h-auto items-center gap-1 p-0 font-medium text-destructive text-xs hover:text-destructive/90"
+      className="text-destructive hover:text-destructive/90 inline-flex h-auto items-center gap-1 p-0 text-xs font-medium"
     >
       <Copy className="h-3.5 w-3.5 shrink-0" />
       {t('common.copyForSupport')}
@@ -89,20 +89,20 @@ export function ErrorList({
     return (
       <div
         className={cn(
-          'max-w-md rounded-lg border border-destructive/60 border-l-4 border-l-destructive bg-destructive/10 px-3 py-2.5 text-left shadow-sm',
+          'border-destructive/60 border-l-destructive bg-destructive/10 max-w-md rounded-lg border border-l-4 px-3 py-2.5 text-left shadow-sm',
           className
         )}
         role="alert"
       >
         <div className="flex items-center gap-1.5">
-          <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-destructive/20">
-            <AlertCircle className="h-3.5 w-3.5 text-destructive" />
+          <div className="bg-destructive/20 flex h-6 w-6 shrink-0 items-center justify-center rounded-md">
+            <AlertCircle className="text-destructive h-3.5 w-3.5" />
           </div>
-          <p className="min-w-0 flex-1 font-semibold text-destructive text-sm">{resolvedTitle}</p>
+          <p className="text-destructive min-w-0 flex-1 text-sm font-semibold">{resolvedTitle}</p>
           {dismissButton}
         </div>
         <div className="mt-1.5">{listContent}</div>
-        <div className="mt-1.5 border-destructive/20 border-t pt-1.5">{copyButton}</div>
+        <div className="border-destructive/20 mt-1.5 border-t pt-1.5">{copyButton}</div>
       </div>
     )
   }
@@ -111,16 +111,16 @@ export function ErrorList({
     return (
       <div
         className={cn(
-          'flex items-start gap-1.5 border-destructive/60 border-b bg-destructive/10 px-3 py-2 text-destructive shadow-sm',
+          'border-destructive/60 bg-destructive/10 text-destructive flex items-start gap-1.5 border-b px-3 py-2 shadow-sm',
           className
         )}
         role="alert"
       >
-        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-destructive/20">
-          <AlertCircle className="h-3.5 w-3.5 text-destructive" />
+        <div className="bg-destructive/20 flex h-6 w-6 shrink-0 items-center justify-center rounded-md">
+          <AlertCircle className="text-destructive h-3.5 w-3.5" />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <p className="font-semibold text-destructive text-sm">{resolvedTitle}</p>
+          <p className="text-destructive text-sm font-semibold">{resolvedTitle}</p>
           {listContent}
           <div>{copyButton}</div>
         </div>
@@ -132,20 +132,20 @@ export function ErrorList({
   return (
     <div
       className={cn(
-        'fade-in-0 mt-2 shrink-0 animate-in rounded-lg border border-destructive/60 border-l-4 border-l-destructive bg-destructive/10 px-3 py-2 shadow-sm duration-200',
+        'fade-in-0 animate-in border-destructive/60 border-l-destructive bg-destructive/10 mt-2 shrink-0 rounded-lg border border-l-4 px-3 py-2 shadow-sm duration-200',
         className
       )}
       role="alert"
     >
       <div className="flex items-center gap-1.5">
-        <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-destructive/20">
-          <AlertCircle className="h-3.5 w-3.5 text-destructive" />
+        <div className="bg-destructive/20 flex h-6 w-6 shrink-0 items-center justify-center rounded-md">
+          <AlertCircle className="text-destructive h-3.5 w-3.5" />
         </div>
-        <p className="min-w-0 flex-1 font-semibold text-destructive text-sm">{resolvedTitle}</p>
+        <p className="text-destructive min-w-0 flex-1 text-sm font-semibold">{resolvedTitle}</p>
         {dismissButton}
       </div>
       <div className="mt-1.5">{listContent}</div>
-      <div className="mt-1.5 border-destructive/20 border-t pt-1.5">{copyButton}</div>
+      <div className="border-destructive/20 mt-1.5 border-t pt-1.5">{copyButton}</div>
     </div>
   )
 }

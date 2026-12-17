@@ -56,14 +56,14 @@ export function renderInlineMarkdown(text: string): ReactNode {
         return (
           <code
             key={key}
-            className="rounded bg-muted px-1 py-0.5 font-mono text-[11px] text-foreground"
+            className="bg-muted text-foreground rounded px-1 py-0.5 font-mono text-[11px]"
           >
             {segment.value}
           </code>
         )
       case 'bold':
         return (
-          <strong key={key} className="font-medium text-foreground">
+          <strong key={key} className="text-foreground font-medium">
             {segment.value}
           </strong>
         )
@@ -74,7 +74,7 @@ export function renderInlineMarkdown(text: string): ReactNode {
             href={segment.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-primary underline-offset-2 hover:underline"
+            className="text-primary font-medium underline-offset-2 hover:underline"
           >
             {segment.value}
           </a>

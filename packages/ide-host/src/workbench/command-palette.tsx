@@ -414,7 +414,7 @@ export function CommandPalette({
         title: tab.label,
         subtitle: relativePath(tab.uri.path, root),
         category: t('palette.recent'),
-        icon: <FileCode2 className="size-4 shrink-0 text-muted-foreground" />,
+        icon: <FileCode2 className="text-muted-foreground size-4 shrink-0" />,
         run: () => {
           close()
           setActiveTab(tab.uri)
@@ -440,7 +440,7 @@ export function CommandPalette({
           subtitle: cmd.category,
           category: cmd.category,
           shortcut: cmd.shortcut,
-          icon: cmd.icon ?? <Code2 className="size-4 shrink-0 text-muted-foreground" />,
+          icon: cmd.icon ?? <Code2 className="text-muted-foreground size-4 shrink-0" />,
           run: async () => {
             addRecentCommand(cmd.id)
             close()
@@ -490,7 +490,7 @@ export function CommandPalette({
         title: file.name,
         subtitle: rel,
         category: t('palette.files'),
-        icon: <Files className="size-4 shrink-0 text-muted-foreground" />,
+        icon: <Files className="text-muted-foreground size-4 shrink-0" />,
         run: () => void openFile(file.path, line),
       }))
     }
@@ -507,7 +507,7 @@ export function CommandPalette({
           title: tab.label,
           subtitle: relativePath(tab.uri.path, root),
           category: t('palette.tabs'),
-          icon: <FileCode2 className="size-4 shrink-0 text-muted-foreground" />,
+          icon: <FileCode2 className="text-muted-foreground size-4 shrink-0" />,
           run: () => {
             close()
             setActiveTab(tab.uri)
@@ -544,7 +544,7 @@ export function CommandPalette({
           title: language.label,
           subtitle: language.id,
           category: t('palette.languages'),
-          icon: <Languages className="size-4 shrink-0 text-muted-foreground" />,
+          icon: <Languages className="text-muted-foreground size-4 shrink-0" />,
           run: async () => {
             if (!active) return
             close()
@@ -566,7 +566,7 @@ export function CommandPalette({
           title: view.title,
           subtitle: view.id,
           category: t('palette.views'),
-          icon: <FolderTree className="size-4 shrink-0 text-muted-foreground" />,
+          icon: <FolderTree className="text-muted-foreground size-4 shrink-0" />,
           run: () => {
             close()
             setActiveSidebarView(view.id)
@@ -583,7 +583,7 @@ export function CommandPalette({
           title: pick.label,
           subtitle: pick.description,
           category: pick.group,
-          icon: <Icon className="size-4 shrink-0 text-muted-foreground" />,
+          icon: <Icon className="text-muted-foreground size-4 shrink-0" />,
           run: async () => {
             close()
             await provider?.accept(pick)
@@ -750,33 +750,33 @@ export function CommandPalette({
         hideCloseButton
       >
         <DialogTitle className="sr-only">{t('workbench.commandPalette')}</DialogTitle>
-        <div className="flex items-center gap-2 border-border border-b px-3 py-2.5">
-          <Search className="size-4 shrink-0 text-muted-foreground" />
+        <div className="border-border flex items-center gap-2 border-b px-3 py-2.5">
+          <Search className="text-muted-foreground size-4 shrink-0" />
           <input
             ref={inputRef}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={onKeyDown}
             placeholder={placeholder}
-            className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            className="placeholder:text-muted-foreground flex-1 bg-transparent text-sm outline-none"
             aria-label={t('workbench.commandPalette')}
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
           />
-          <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+          <kbd className="border-border bg-muted text-muted-foreground rounded border px-1.5 py-0.5 text-[10px]">
             esc
           </kbd>
         </div>
         <div ref={listRef} className="max-h-[min(56vh,480px)] overflow-y-auto p-1">
           {flat.length === 0 ? (
-            <p className="px-3 py-8 text-center text-muted-foreground text-sm">
+            <p className="text-muted-foreground px-3 py-8 text-center text-sm">
               {t('palette.empty')}
             </p>
           ) : (
             grouped.map(([category, list]) => (
               <div key={category} className="mb-1">
-                <p className="px-2 py-1.5 font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+                <p className="text-muted-foreground px-2 py-1.5 text-[10px] font-medium tracking-wide uppercase">
                   {category}
                 </p>
                 {list.map((item) => {
@@ -799,13 +799,13 @@ export function CommandPalette({
                       <span className="min-w-0 flex-1 truncate">
                         <span className="font-medium">{item.title}</span>
                         {item.subtitle ? (
-                          <span className="ml-2 text-muted-foreground text-xs">
+                          <span className="text-muted-foreground ml-2 text-xs">
                             {item.subtitle}
                           </span>
                         ) : null}
                       </span>
                       {item.shortcut ? (
-                        <kbd className="shrink-0 rounded border border-border bg-muted/60 px-1.5 py-0.5 text-[10px] text-muted-foreground">
+                        <kbd className="border-border bg-muted/60 text-muted-foreground shrink-0 rounded border px-1.5 py-0.5 text-[10px]">
                           {item.shortcut}
                         </kbd>
                       ) : null}
@@ -816,11 +816,11 @@ export function CommandPalette({
             ))
           )}
         </div>
-        <div className="flex items-center gap-3 border-border border-t px-3 py-1.5 text-[10px] text-muted-foreground">
+        <div className="border-border text-muted-foreground flex items-center gap-3 border-t px-3 py-1.5 text-[10px]">
           <span>↑↓ {t('palette.nav')}</span>
           <span>↵ {t('palette.select')}</span>
           <span>
-            <kbd className="rounded border border-border px-1">&gt;</kbd>{' '}
+            <kbd className="border-border rounded border px-1">&gt;</kbd>{' '}
             {t('palette.commandsHint')}
           </span>
         </div>
@@ -842,7 +842,7 @@ export function CommandPaletteTrigger({
       type="button"
       onClick={onClick}
       className={cn(
-        'flex h-6 w-full items-center justify-center gap-1.5 rounded-md border border-border/50 bg-muted/40 px-2.5 text-[11px] text-muted-foreground shadow-none transition-colors hover:bg-muted/70 hover:text-foreground',
+        'border-border/50 bg-muted/40 text-muted-foreground hover:bg-muted/70 hover:text-foreground flex h-6 w-full items-center justify-center gap-1.5 rounded-md border px-2.5 text-[11px] shadow-none transition-colors',
         className
       )}
     >

@@ -14,7 +14,7 @@ export function OperatorBlockEditor({ config, onChange }: FlowBlockEditorProps) 
   const hasStartEvery = 'startEvery' in config
 
   if (!hasExpression && !hasCount && !hasMs && !hasMessage && !hasSeed && !hasStartEvery) {
-    return <p className="text-[10px] text-muted-foreground leading-snug">{t('flows.opNoConfig')}</p>
+    return <p className="text-muted-foreground text-[10px] leading-snug">{t('flows.opNoConfig')}</p>
   }
 
   return (

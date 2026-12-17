@@ -8,15 +8,15 @@ export function OutputEmptyState() {
     <div className="relative flex h-full min-h-32 items-center justify-center overflow-hidden px-4">
       <div className="relative flex max-w-sm flex-col items-center text-center">
         <div className="relative mb-3">
-          <div className="flex size-12 items-center justify-center rounded-2xl border border-border/60 bg-muted/40 shadow-sm">
-            <Terminal className="size-5 text-muted-foreground" aria-hidden />
+          <div className="border-border/60 bg-muted/40 flex size-12 items-center justify-center rounded-2xl border shadow-sm">
+            <Terminal className="text-muted-foreground size-5" aria-hidden />
           </div>
-          <span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full border border-background bg-background shadow-sm">
+          <span className="border-background bg-background absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full border shadow-sm">
             <Radio className="size-3 text-cyan-500" aria-hidden />
           </span>
         </div>
-        <p className="font-medium text-sm">{t('output.emptyTitle')}</p>
-        <p className="mt-1 text-muted-foreground text-xs leading-relaxed">{t('output.empty')}</p>
+        <p className="text-sm font-medium">{t('output.emptyTitle')}</p>
+        <p className="text-muted-foreground mt-1 text-xs leading-relaxed">{t('output.empty')}</p>
       </div>
     </div>
   )

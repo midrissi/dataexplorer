@@ -75,13 +75,13 @@ function SortableKeyValueRow({
       ref={setNodeRef}
       style={style}
       className={cn(
-        'group grid grid-cols-[1.5rem_1.5rem_minmax(0,1fr)_minmax(0,1.35fr)_2rem] items-stretch border-border/60 border-b last:border-b-0',
-        isDragging && 'relative z-10 bg-muted/70 shadow-sm'
+        'group border-border/60 grid grid-cols-[1.5rem_1.5rem_minmax(0,1fr)_minmax(0,1.35fr)_2rem] items-stretch border-b last:border-b-0',
+        isDragging && 'bg-muted/70 relative z-10 shadow-sm'
       )}
     >
       <button
         type="button"
-        className="flex cursor-grab items-center justify-center text-muted-foreground/40 hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+        className="text-muted-foreground/40 hover:text-muted-foreground focus-visible:ring-ring flex cursor-grab items-center justify-center focus-visible:ring-2 focus-visible:outline-none active:cursor-grabbing"
         aria-label={t('httpClient.reorderRow')}
         {...attributes}
         {...listeners}
@@ -89,7 +89,7 @@ function SortableKeyValueRow({
         <GripVertical className="h-3.5 w-3.5" />
       </button>
 
-      <div className="flex items-center justify-center border-border/50 border-r">
+      <div className="border-border/50 flex items-center justify-center border-r">
         <Checkbox
           checked={pair.enabled}
           onCheckedChange={(checked) => onUpdate(index, { enabled: checked === true })}
@@ -97,7 +97,7 @@ function SortableKeyValueRow({
         />
       </div>
 
-      <div className="flex min-w-0 items-center border-border/50 border-r">
+      <div className="border-border/50 flex min-w-0 items-center border-r">
         <SuggestInput
           value={pair.key}
           onChange={(key) => onUpdate(index, { key })}
@@ -110,7 +110,7 @@ function SortableKeyValueRow({
         />
       </div>
 
-      <div className="flex w-full min-w-0 items-center border-border/50 border-r">
+      <div className="border-border/50 flex w-full min-w-0 items-center border-r">
         {smartParamValues ? (
           <ParamValueField
             paramKey={pair.key}
@@ -143,7 +143,7 @@ function SortableKeyValueRow({
           type="button"
           variant="ghost"
           size="icon"
-          className="h-7 w-7 text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100"
+          className="text-muted-foreground hover:text-destructive h-7 w-7 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100"
           onClick={(event) => {
             if (event.shiftKey) {
               onRemoveExcept(index)
@@ -272,8 +272,8 @@ export function KeyValueEditor({
           }
         />
       ) : (
-        <div className="overflow-hidden rounded-md border bg-background">
-          <div className="grid grid-cols-[1.5rem_1.5rem_minmax(0,1fr)_minmax(0,1.35fr)_2rem] border-border/60 border-b bg-muted/30 text-[11px] text-muted-foreground">
+        <div className="bg-background overflow-hidden rounded-md border">
+          <div className="border-border/60 bg-muted/30 text-muted-foreground grid grid-cols-[1.5rem_1.5rem_minmax(0,1fr)_minmax(0,1.35fr)_2rem] border-b text-[11px]">
             <div aria-hidden />
             <div aria-hidden className="border-border/50 border-r" />
             <div className="border-border/50 border-r px-2 py-1.5 font-medium">

@@ -24,7 +24,7 @@ export function AssistantSystemPromptField({
         <div className="flex min-w-0 items-center gap-1.5">
           <Label htmlFor="ai-system-prompt">{t('settings.aiSystemPrompt')}</Label>
           {usingDefault ? (
-            <Badge variant="muted" className="h-4 px-1 font-normal text-[10px]">
+            <Badge variant="muted" className="h-4 px-1 text-[10px] font-normal">
               {t('settings.aiSystemPromptDefault')}
             </Badge>
           ) : null}

@@ -23,7 +23,7 @@ export function QueryExplainTreeRow({
   const gutter = hasChildren ? (
     <ChevronRight
       className={cn(
-        'size-3 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none',
+        'text-muted-foreground size-3 shrink-0 transition-transform duration-150 motion-reduce:transition-none',
         open && 'rotate-90'
       )}
       aria-hidden
@@ -35,7 +35,7 @@ export function QueryExplainTreeRow({
   )
 
   const rowClass = cn(
-    'flex w-full min-w-0 items-center gap-1 rounded-sm py-px pr-1 text-left hover:bg-muted/40',
+    'hover:bg-muted/40 flex w-full min-w-0 items-center gap-1 rounded-sm py-px pr-1 text-left',
     mobile && 'min-h-11 py-1'
   )
 
@@ -47,7 +47,7 @@ export function QueryExplainTreeRow({
             type="button"
             className={cn(
               rowClass,
-              'focus-visible:bg-muted/40 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
+              'focus-visible:bg-muted/40 focus-visible:ring-ring focus-visible:ring-1 focus-visible:outline-none'
             )}
             aria-expanded={open}
             title={open ? t('queryExplain.collapseStep') : t('queryExplain.expandStep')}

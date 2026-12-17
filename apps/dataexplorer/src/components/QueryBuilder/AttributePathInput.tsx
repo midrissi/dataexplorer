@@ -239,7 +239,7 @@ export function AttributePathInput({
                 width: placement.width,
                 maxHeight: placement.maxHeight,
               }}
-              className="z-50 overflow-y-auto overscroll-contain rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+              className="bg-popover text-popover-foreground z-50 overflow-y-auto overscroll-contain rounded-md border p-1 shadow-md"
             >
               {suggestions.map((item, index) => (
                 <button
@@ -261,7 +261,7 @@ export function AttributePathInput({
                 >
                   <span className="truncate font-mono text-xs">{item.label}</span>
                   {item.detail ? (
-                    <span className="truncate text-[10px] text-muted-foreground">
+                    <span className="text-muted-foreground truncate text-[10px]">
                       {item.detail}
                     </span>
                   ) : null}

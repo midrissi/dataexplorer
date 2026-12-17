@@ -34,7 +34,7 @@ export function MethodSnippetsMenu({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-7 w-7 shrink-0 text-muted-foreground"
+                className="text-muted-foreground h-7 w-7 shrink-0"
                 aria-label={t('methodExecutor.snippets.label')}
               >
                 <Braces className="h-3.5 w-3.5" />

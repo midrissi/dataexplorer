@@ -214,17 +214,17 @@ function TreeRow({
   gutter?: boolean
 }) {
   return (
-    <div className="group/row inline-flex max-w-full items-center gap-0.5 rounded-sm py-px hover:bg-muted/40">
+    <div className="group/row hover:bg-muted/40 inline-flex max-w-full items-center gap-0.5 rounded-sm py-px">
       {expandable && onToggle ? (
         <button
           type="button"
-          className="inline-flex min-w-0 max-w-full flex-1 items-center gap-0.5 text-left"
+          className="inline-flex max-w-full min-w-0 flex-1 items-center gap-0.5 text-left"
           onClick={onToggle}
           aria-expanded={open}
         >
           <ChevronRight
             className={cn(
-              'h-3 w-3 shrink-0 text-muted-foreground transition-transform duration-150',
+              'text-muted-foreground h-3 w-3 shrink-0 transition-transform duration-150',
               open && 'rotate-90'
             )}
           />
@@ -234,11 +234,11 @@ function TreeRow({
               {label}
             </span>
           ) : null}
-          {label !== undefined ? <span className="mr-0.5 text-muted-foreground/60">:</span> : null}
+          {label !== undefined ? <span className="text-muted-foreground/60 mr-0.5">:</span> : null}
           <span className="min-w-0 truncate">{children}</span>
         </button>
       ) : (
-        <span className="inline-flex min-w-0 max-w-full flex-1 items-center gap-0.5">
+        <span className="inline-flex max-w-full min-w-0 flex-1 items-center gap-0.5">
           {gutter ? (
             <>
               <span className="inline-block w-3 shrink-0" />
@@ -250,7 +250,7 @@ function TreeRow({
               {label}
             </span>
           ) : null}
-          {label !== undefined ? <span className="mr-0.5 text-muted-foreground/60">:</span> : null}
+          {label !== undefined ? <span className="text-muted-foreground/60 mr-0.5">:</span> : null}
           <span className="min-w-0 truncate">{children}</span>
         </span>
       )}
@@ -294,7 +294,7 @@ export function ObjectTree({
   if (value === null || typeof value !== 'object') {
     const display = primitiveValue(value)
     return (
-      <div className={cn(depth > 0 && 'ml-2 border-border/40 border-l pl-1.5')}>
+      <div className={cn(depth > 0 && 'border-border/40 ml-2 border-l pl-1.5')}>
         <TreeRow kind={kindOf(value)} label={label} value={value} path={nodePath} gutter={gutter}>
           <span className={display.className}>{display.text}</span>
         </TreeRow>
@@ -305,7 +305,7 @@ export function ObjectTree({
   // 4D private binary object — same dedicated viewer as EntityViewer tree fields.
   if (isPrivateBinaryObject(value)) {
     return (
-      <div className={cn('space-y-1 py-0.5', depth > 0 && 'ml-2 border-border/40 border-l pl-1.5')}>
+      <div className={cn('space-y-1 py-0.5', depth > 0 && 'border-border/40 ml-2 border-l pl-1.5')}>
         {label !== undefined ? (
           <div className="group/row inline-flex max-w-full items-center gap-0.5 rounded-sm py-px">
             <span className="inline-block w-3 shrink-0" />
@@ -316,7 +316,7 @@ export function ObjectTree({
             <ObjectTreeCopyMenu value={value} path={nodePath} />
           </div>
         ) : null}
-        <Suspense fallback={<div className="h-8 animate-pulse rounded bg-muted/40" />}>
+        <Suspense fallback={<div className="bg-muted/40 h-8 animate-pulse rounded" />}>
           <BinaryObjectViewer
             base64={value[PRIVATE_BINARY_OBJECT_KEY]}
             name={label ?? PRIVATE_BINARY_OBJECT_KEY}
@@ -330,7 +330,7 @@ export function ObjectTree({
   // Already-decoded 4D class payload nested inside a JSON object tree.
   if (isDecodedBinaryObject(value)) {
     return (
-      <div className={cn('space-y-1 py-0.5', depth > 0 && 'ml-2 border-border/40 border-l pl-1.5')}>
+      <div className={cn('space-y-1 py-0.5', depth > 0 && 'border-border/40 ml-2 border-l pl-1.5')}>
         {label !== undefined ? (
           <div className="group/row inline-flex max-w-full items-center gap-0.5 rounded-sm py-px">
             <span className="inline-block w-3 shrink-0" />
@@ -338,13 +338,13 @@ export function ObjectTree({
             <span className="mr-0.5 shrink-0 font-medium text-sky-700 dark:text-sky-300">
               {label}
             </span>
-            <span className="rounded bg-muted/80 px-1 py-px font-mono text-[10px] text-muted-foreground">
+            <span className="bg-muted/80 text-muted-foreground rounded px-1 py-px font-mono text-[10px]">
               {value.__class}
             </span>
             <ObjectTreeCopyMenu value={value} path={nodePath} />
           </div>
         ) : null}
-        <Suspense fallback={<div className="h-8 animate-pulse rounded bg-muted/40" />}>
+        <Suspense fallback={<div className="bg-muted/40 h-8 animate-pulse rounded" />}>
           <DecodedBinaryPanel decoded={value} />
         </Suspense>
       </div>
@@ -353,7 +353,7 @@ export function ObjectTree({
 
   if (ancestors.has(value)) {
     return (
-      <div className={cn(depth > 0 && 'ml-2 border-border/40 border-l pl-1.5')}>
+      <div className={cn(depth > 0 && 'border-border/40 ml-2 border-l pl-1.5')}>
         <TreeRow kind="circular" label={label} value="[Circular]" path={nodePath} gutter={gutter}>
           <span className="text-muted-foreground italic">[Circular]</span>
         </TreeRow>
@@ -370,7 +370,7 @@ export function ObjectTree({
   const childDefaultOpen = defaultOpen && !isObjectTreeTooLarge(value)
 
   return (
-    <div className={cn(depth > 0 && 'ml-2 border-border/40 border-l pl-1.5')}>
+    <div className={cn(depth > 0 && 'border-border/40 ml-2 border-l pl-1.5')}>
       <TreeRow
         expandable
         open={open}
@@ -382,14 +382,14 @@ export function ObjectTree({
         gutter={gutter}
       >
         <span className="inline-flex min-w-0 items-center gap-1">
-          <span className="font-medium text-muted-foreground">{summary.title}</span>
+          <span className="text-muted-foreground font-medium">{summary.title}</span>
           {summary.count !== undefined ? (
-            <span className="rounded bg-muted/80 px-1 py-px font-sans text-[10px] text-muted-foreground tabular-nums">
+            <span className="bg-muted/80 text-muted-foreground rounded px-1 py-px font-sans text-[10px] tabular-nums">
               {summary.count}
             </span>
           ) : null}
           {!open && summary.preview ? (
-            <span className="truncate text-muted-foreground/70">{summary.preview}</span>
+            <span className="text-muted-foreground/70 truncate">{summary.preview}</span>
           ) : null}
         </span>
       </TreeRow>
@@ -410,7 +410,7 @@ export function ObjectTree({
               />
             ))
           ) : (
-            <div className="ml-3 py-px text-muted-foreground/70 italic">
+            <div className="text-muted-foreground/70 ml-3 py-px italic">
               {t('console.emptyObject')}
             </div>
           )}
@@ -441,8 +441,8 @@ export function JsonTreePreview({
   const tooLarge = useMemo(() => isObjectTreeTooLarge(value), [value])
 
   return (
-    <div className={cn('flex h-full min-h-0 flex-col overflow-hidden bg-muted/10', className)}>
-      <div className="flex shrink-0 items-center gap-0.5 border-border/50 border-b px-1.5 py-0.5">
+    <div className={cn('bg-muted/10 flex h-full min-h-0 flex-col overflow-hidden', className)}>
+      <div className="border-border/50 flex shrink-0 items-center gap-0.5 border-b px-1.5 py-0.5">
         <TriStateIconButton
           appearance="labeled"
           state={expanded}

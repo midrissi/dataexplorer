@@ -78,8 +78,8 @@ export function DefinitionsView({ onClose, variant = 'sidebar' }: DefinitionsVie
 
   const content = (
     <div className="flex h-full flex-col">
-      <div className="flex h-9 shrink-0 items-center justify-between gap-2 border-border/50 border-b bg-muted/20 px-2">
-        <h3 className="font-semibold text-foreground text-xs">{t('defsTitle')}</h3>
+      <div className="border-border/50 bg-muted/20 flex h-9 shrink-0 items-center justify-between gap-2 border-b px-2">
+        <h3 className="text-foreground text-xs font-semibold">{t('defsTitle')}</h3>
         <div className="flex gap-1">
           <Tooltip>
             <TooltipTrigger asChild>
@@ -117,13 +117,13 @@ export function DefinitionsView({ onClose, variant = 'sidebar' }: DefinitionsVie
       <ScrollArea className="min-h-0 flex-1">
         <div className="space-y-1.5 p-1.5">
           {ids.length === 0 ? (
-            <p className="rounded-sm bg-muted/20 px-2 py-3 text-center text-muted-foreground text-xs">
+            <p className="bg-muted/20 text-muted-foreground rounded-sm px-2 py-3 text-center text-xs">
               {t('defsNoDefinitionsYet')}
             </p>
           ) : (
             <>
               <div className="space-y-2">
-                <Label className="font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                <Label className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
                   {t('defsDefinitionIds')}
                 </Label>
                 <ul className="space-y-1">
@@ -152,7 +152,7 @@ export function DefinitionsView({ onClose, variant = 'sidebar' }: DefinitionsVie
                               <button
                                 type="button"
                                 onClick={() => startRename(id)}
-                                className="rounded-sm p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                                className="text-muted-foreground hover:bg-muted hover:text-foreground rounded-sm p-1 transition-colors"
                                 aria-label={t('defsRenameDefinition')}
                               >
                                 <Pencil className="size-3.5 shrink-0" strokeWidth={2.25} />
@@ -165,7 +165,7 @@ export function DefinitionsView({ onClose, variant = 'sidebar' }: DefinitionsVie
                               <button
                                 type="button"
                                 onClick={() => removeDefinition(id)}
-                                className="rounded-sm p-1 text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                                className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive rounded-sm p-1 transition-colors"
                                 aria-label={t('defsRemoveDefinition')}
                               >
                                 <Trash2 className="size-3.5 shrink-0" />
@@ -180,8 +180,8 @@ export function DefinitionsView({ onClose, variant = 'sidebar' }: DefinitionsVie
                 </ul>
               </div>
               {editingId != null && defs[editingId] != null && (
-                <div className="space-y-1.5 rounded-sm bg-card p-1.5">
-                  <Label className="font-semibold text-muted-foreground text-xs uppercase tracking-wider">
+                <div className="bg-card space-y-1.5 rounded-sm p-1.5">
+                  <Label className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
                     {t('defsSchemaFor', { id: editingId })}
                   </Label>
                   <SchemaNodeEditor value={defs[editingId]} path={['$defs', editingId]} />
@@ -197,7 +197,7 @@ export function DefinitionsView({ onClose, variant = 'sidebar' }: DefinitionsVie
   if (variant === 'modal') {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-        <div className="flex max-h-[80vh] w-full max-w-2xl flex-col rounded-lg border bg-background shadow-lg">
+        <div className="bg-background flex max-h-[80vh] w-full max-w-2xl flex-col rounded-lg border shadow-lg">
           {content}
         </div>
       </div>
@@ -209,7 +209,7 @@ export function DefinitionsView({ onClose, variant = 'sidebar' }: DefinitionsVie
   }
 
   return (
-    <div className="flex min-h-0 w-80 shrink-0 flex-col border-border/50 border-l bg-card">
+    <div className="border-border/50 bg-card flex min-h-0 w-80 shrink-0 flex-col border-l">
       {content}
     </div>
   )

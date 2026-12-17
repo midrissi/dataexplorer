@@ -540,7 +540,7 @@ export function EntityList({ tabId }: { tabId: string }) {
         description: (
           <div className="space-y-4">
             <p>{t('entity.deleteConfirmDescription')}</p>
-            <div className="rounded-lg bg-muted p-3">
+            <div className="bg-muted rounded-lg p-3">
               <p className="text-muted-foreground text-sm">
                 <strong>{t('entity.keyLabel')}</strong> {id}
               </p>
@@ -549,7 +549,7 @@ export function EntityList({ tabId }: { tabId: string }) {
         ),
         confirmText: t('entity.delete'),
         variant: 'destructive',
-        icon: <Trash2 className="h-5 w-5 text-destructive" />,
+        icon: <Trash2 className="text-destructive h-5 w-5" />,
       })
 
       if (!confirmed) return
@@ -594,7 +594,7 @@ export function EntityList({ tabId }: { tabId: string }) {
           description: t('entity.deleteManyConfirmPage', { count: pageKeys.length }),
           confirmText: t('entity.delete'),
           variant: 'destructive',
-          icon: <Trash2 className="h-5 w-5 text-destructive" />,
+          icon: <Trash2 className="text-destructive h-5 w-5" />,
         })
         if (!confirmed) return
         setBatchDeleting(true)
@@ -620,7 +620,7 @@ export function EntityList({ tabId }: { tabId: string }) {
           description: t('entity.deleteManyConfirmSelection', { count }),
           confirmText: t('entity.delete'),
           variant: 'destructive',
-          icon: <Trash2 className="h-5 w-5 text-destructive" />,
+          icon: <Trash2 className="text-destructive h-5 w-5" />,
         })
         if (!confirmed) return
         setBatchDeleting(true)
@@ -646,7 +646,7 @@ export function EntityList({ tabId }: { tabId: string }) {
         }),
         confirmText: t('entity.delete'),
         variant: 'destructive',
-        icon: <Trash2 className="h-5 w-5 text-destructive" />,
+        icon: <Trash2 className="text-destructive h-5 w-5" />,
       })
       if (!confirmed) return
       setBatchDeleting(true)
@@ -830,10 +830,10 @@ export function EntityList({ tabId }: { tabId: string }) {
       className="@container/entity-list h-full"
     >
       <div className="flex h-full min-h-0 flex-col overflow-hidden">
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b bg-background px-2 py-1.5">
+        <div className="bg-background flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-b px-2 py-1.5">
           <div className="min-w-0 flex-1 basis-32">
             <div className="flex items-center gap-1.5">
-              <h3 className="truncate font-semibold text-xs">{selectedDataclass}</h3>
+              <h3 className="truncate text-xs font-semibold">{selectedDataclass}</h3>
               {!mobile && (
                 <TooltipProvider>
                   <Tooltip>
@@ -845,13 +845,13 @@ export function EntityList({ tabId }: { tabId: string }) {
                         className="h-6 w-6 shrink-0"
                         onClick={handleHighlightInGraph}
                       >
-                        <Network className="h-3.5 w-3.5 text-muted-foreground" />
+                        <Network className="text-muted-foreground h-3.5 w-3.5" />
                       </Button>
                     </TooltipTrigger>
                     <TooltipContent>
                       Highlight in graph
                       {openStructureShortcut?.enabled && (
-                        <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                        <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                           {formatShortcut(openStructureShortcut)}
                         </kbd>
                       )}
@@ -860,7 +860,7 @@ export function EntityList({ tabId }: { tabId: string }) {
                 </TooltipProvider>
               )}
             </div>
-            <p className="text-[11px] text-muted-foreground leading-tight">
+            <p className="text-muted-foreground text-[11px] leading-tight">
               {pagination
                 ? `${formatCount(pagination.total)} ${t('entity.entities')}`
                 : t('entity.loading')}
@@ -879,7 +879,7 @@ export function EntityList({ tabId }: { tabId: string }) {
                     variant="ghost"
                     size="xs"
                     className={cn(
-                      'gap-1 @[28rem]/entity-list:px-2 px-1.5',
+                      'gap-1 px-1.5 @[28rem]/entity-list:px-2',
                       mobile ? 'h-9 w-9 px-0' : 'h-6'
                     )}
                     onClick={() => eventBus.emit('refresh-view')}
@@ -889,8 +889,8 @@ export function EntityList({ tabId }: { tabId: string }) {
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
                       <>
-                        <RefreshCw className="@[28rem]/entity-list:hidden h-3.5 w-3.5" />
-                        <span className="@[28rem]/entity-list:inline hidden">
+                        <RefreshCw className="h-3.5 w-3.5 @[28rem]/entity-list:hidden" />
+                        <span className="hidden @[28rem]/entity-list:inline">
                           {t('entity.refresh')}
                         </span>
                       </>
@@ -900,7 +900,7 @@ export function EntityList({ tabId }: { tabId: string }) {
                 <TooltipContent>
                   {t('entity.refresh')}
                   {refreshShortcut?.enabled && (
-                    <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                    <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                       {formatShortcut(refreshShortcut)}
                     </kbd>
                   )}
@@ -910,7 +910,7 @@ export function EntityList({ tabId }: { tabId: string }) {
             {/* View mode toggle — mobile always browses in cards, so hide it */}
             {!mobile && (
               <div
-                className="flex h-6 items-center rounded-sm border bg-muted/40 p-px"
+                className="bg-muted/40 flex h-6 items-center rounded-sm border p-px"
                 data-testid="entity-list-view-mode"
               >
                 <TooltipProvider>
@@ -934,7 +934,7 @@ export function EntityList({ tabId }: { tabId: string }) {
                     <TooltipContent>
                       {t('command.cardView')}
                       {viewCardsShortcut?.enabled && (
-                        <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                        <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                           {formatShortcut(viewCardsShortcut)}
                         </kbd>
                       )}
@@ -962,7 +962,7 @@ export function EntityList({ tabId }: { tabId: string }) {
                     <TooltipContent>
                       {t('command.tableView')}
                       {viewTableShortcut?.enabled && (
-                        <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                        <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                           {formatShortcut(viewTableShortcut)}
                         </kbd>
                       )}
@@ -983,7 +983,7 @@ export function EntityList({ tabId }: { tabId: string }) {
                           variant="outline"
                           size="xs"
                           className={cn(
-                            'gap-1 border-destructive/40 @[28rem]/entity-list:px-2 px-1.5 text-destructive hover:bg-destructive/10 hover:text-destructive',
+                            'border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive gap-1 px-1.5 @[28rem]/entity-list:px-2',
                             mobile ? 'h-9' : 'h-6'
                           )}
                           disabled={
@@ -996,7 +996,7 @@ export function EntityList({ tabId }: { tabId: string }) {
                           ) : (
                             <Trash2 className="h-3.5 w-3.5" />
                           )}
-                          <span className="@[28rem]/entity-list:inline hidden">
+                          <span className="hidden @[28rem]/entity-list:inline">
                             {t('entity.deleteMany')}
                           </span>
                           <ChevronDown className="h-3 w-3 opacity-70" />
@@ -1037,7 +1037,7 @@ export function EntityList({ tabId }: { tabId: string }) {
                   <DropdownMenuItem
                     disabled={batchDeleting}
                     onClick={() => void handleDeleteMany('all')}
-                    className="flex flex-col items-start gap-0.5 text-destructive focus:text-destructive"
+                    className="text-destructive focus:text-destructive flex flex-col items-start gap-0.5"
                   >
                     <span className="font-medium">{t('entity.deleteManyAll')}</span>
                     <span className="text-muted-foreground text-xs">
@@ -1057,18 +1057,18 @@ export function EntityList({ tabId }: { tabId: string }) {
                   <Button
                     variant="default"
                     size="xs"
-                    className={cn('gap-1 @[28rem]/entity-list:px-2 px-1.5', mobile ? 'h-9' : 'h-6')}
+                    className={cn('gap-1 px-1.5 @[28rem]/entity-list:px-2', mobile ? 'h-9' : 'h-6')}
                     onClick={() => handleCreateEntity()}
                     disabled={readonlyMode}
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    <span className="@[28rem]/entity-list:inline hidden">{t('entity.new')}</span>
+                    <span className="hidden @[28rem]/entity-list:inline">{t('entity.new')}</span>
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
                   {t('entity.newEntity')}
                   {newEntityShortcut?.enabled && (
-                    <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                    <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                       {formatShortcut(newEntityShortcut)}
                     </kbd>
                   )}
@@ -1177,33 +1177,33 @@ export function EntityList({ tabId }: { tabId: string }) {
           <EntityListSkeleton label={t('entity.loadingEntities')} />
         ) : entitiesError ? (
           <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-4">
-            <div className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-destructive/20 bg-card shadow-lg">
+            <div className="border-destructive/20 bg-card relative w-full max-w-lg overflow-hidden rounded-2xl border shadow-lg">
               {/* Accent glow bleeding from the top of the card */}
               <div
                 aria-hidden
-                className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-destructive/10"
+                className="bg-destructive/10 pointer-events-none absolute inset-x-0 top-0 h-32"
               />
               <div className="relative flex flex-col items-center gap-4 p-5 text-center">
                 {/* Animated icon with pulsing rings */}
                 <div className="relative flex h-16 w-16 items-center justify-center">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-destructive/20 opacity-75" />
-                  <span className="absolute inline-flex h-12 w-12 rounded-full bg-destructive/10" />
-                  <div className="relative flex h-14 w-14 items-center justify-center rounded-full border border-destructive/30 bg-destructive/10">
-                    <XCircle className="h-7 w-7 text-destructive" />
+                  <span className="bg-destructive/20 absolute inline-flex h-full w-full animate-ping rounded-full opacity-75" />
+                  <span className="bg-destructive/10 absolute inline-flex h-12 w-12 rounded-full" />
+                  <div className="border-destructive/30 bg-destructive/10 relative flex h-14 w-14 items-center justify-center rounded-full border">
+                    <XCircle className="text-destructive h-7 w-7" />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <h3 className="font-semibold text-foreground text-lg">
+                  <h3 className="text-foreground text-lg font-semibold">
                     {t('entity.errorTitle')}
                   </h3>
                   <p className="text-muted-foreground text-sm">{t('entity.errorHint')}</p>
                 </div>
 
                 {/* Raw server error in a code-style block (often an entity set ID) */}
-                <div className="flex w-full items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2.5 text-left">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
-                  <p className="wrap-break-word font-mono text-destructive text-xs leading-relaxed">
+                <div className="border-destructive/20 bg-destructive/5 flex w-full items-start gap-2 rounded-lg border px-3 py-2.5 text-left">
+                  <AlertTriangle className="text-destructive mt-0.5 h-4 w-4 shrink-0" />
+                  <p className="text-destructive font-mono text-xs leading-relaxed wrap-break-word">
                     {entitiesError}
                   </p>
                 </div>
@@ -1394,18 +1394,18 @@ export function EntityList({ tabId }: { tabId: string }) {
         {pagination && (
           <div
             className={cn(
-              'flex shrink-0 items-center border-t bg-muted/30',
+              'bg-muted/30 flex shrink-0 items-center border-t',
               mobile ? 'h-12 justify-between gap-2 px-2' : 'h-9 gap-x-2 px-2'
             )}
           >
             <div className={cn('flex min-w-0 items-center', mobile ? 'gap-2' : 'gap-x-2')}>
               <p
                 className={cn(
-                  'min-w-0 truncate text-muted-foreground',
+                  'text-muted-foreground min-w-0 truncate',
                   mobile ? 'max-w-[40%] text-xs' : 'text-xs'
                 )}
               >
-                <span className="font-medium text-foreground">
+                <span className="text-foreground font-medium">
                   {pagination.total.toLocaleString()}
                 </span>{' '}
                 {pagination.total === 1 ? t('entity.result') : t('entity.results')}
@@ -1431,11 +1431,11 @@ export function EntityList({ tabId }: { tabId: string }) {
                 'flex items-center',
                 mobile
                   ? 'shrink-0 gap-0.5'
-                  : '@[28rem]/entity-list:order-none order-last min-w-0 @[28rem]/entity-list:flex-1 justify-center gap-1.5'
+                  : 'order-last min-w-0 justify-center gap-1.5 @[28rem]/entity-list:order-none @[28rem]/entity-list:flex-1'
               )}
             >
               {!mobile ? (
-                <p className="shrink-0 text-muted-foreground text-xs">
+                <p className="text-muted-foreground shrink-0 text-xs">
                   {t('entity.pageOf', {
                     page: pagination.page,
                     total: pagination.totalPages,
@@ -1460,7 +1460,7 @@ export function EntityList({ tabId }: { tabId: string }) {
                     <TooltipContent>
                       {t('command.firstPage')}
                       {pageFirstShortcut?.enabled && (
-                        <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                        <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                           {formatShortcut(pageFirstShortcut)}
                         </kbd>
                       )}
@@ -1482,14 +1482,14 @@ export function EntityList({ tabId }: { tabId: string }) {
                     <TooltipContent>
                       {t('command.previousPage')}
                       {pagePrevShortcut?.enabled && (
-                        <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                        <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                           {formatShortcut(pagePrevShortcut)}
                         </kbd>
                       )}
                     </TooltipContent>
                   </Tooltip>
                   {mobile ? (
-                    <span className="min-w-10 px-1 text-center font-medium text-muted-foreground text-xs tabular-nums">
+                    <span className="text-muted-foreground min-w-10 px-1 text-center text-xs font-medium tabular-nums">
                       {pagination.page}/{pagination.totalPages}
                     </span>
                   ) : null}
@@ -1509,7 +1509,7 @@ export function EntityList({ tabId }: { tabId: string }) {
                     <TooltipContent>
                       {t('command.nextPage')}
                       {pageNextShortcut?.enabled && (
-                        <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                        <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                           {formatShortcut(pageNextShortcut)}
                         </kbd>
                       )}
@@ -1531,7 +1531,7 @@ export function EntityList({ tabId }: { tabId: string }) {
                     <TooltipContent>
                       {t('command.lastPage')}
                       {pageLastShortcut?.enabled && (
-                        <kbd className="ml-2 rounded bg-muted px-1.5 text-xs">
+                        <kbd className="bg-muted ml-2 rounded px-1.5 text-xs">
                           {formatShortcut(pageLastShortcut)}
                         </kbd>
                       )}

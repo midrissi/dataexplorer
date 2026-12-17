@@ -595,8 +595,8 @@ export function MethodArgumentsEditor({
       <div className="method-args__header">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <ListOrdered className="h-3.5 w-3.5 shrink-0 text-primary/80" aria-hidden />
-            <span className="font-medium text-sm">{t('assistantMetadata.methodArguments')}</span>
+            <ListOrdered className="text-primary/80 h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span className="text-sm font-medium">{t('assistantMetadata.methodArguments')}</span>
             {items.length > 0 ? (
               <span className="method-args__count">
                 {t('assistantMetadata.argumentsCount', { count: items.length })}
@@ -604,7 +604,7 @@ export function MethodArgumentsEditor({
             ) : null}
           </div>
           {items.length === 0 ? (
-            <p className="mt-0.5 text-muted-foreground text-xs">
+            <p className="text-muted-foreground mt-0.5 text-xs">
               {t('assistantMetadata.argumentsFlowHint')}
             </p>
           ) : null}
@@ -627,8 +627,8 @@ export function MethodArgumentsEditor({
             <div className="method-args__empty-icon">
               <Braces className="h-4 w-4" strokeWidth={1.5} />
             </div>
-            <p className="font-medium text-sm">{t('assistantMetadata.argumentsEmptyTitle')}</p>
-            <p className="max-w-sm text-center text-muted-foreground text-xs leading-relaxed">
+            <p className="text-sm font-medium">{t('assistantMetadata.argumentsEmptyTitle')}</p>
+            <p className="text-muted-foreground max-w-sm text-center text-xs leading-relaxed">
               {t('assistantMetadata.argumentsEmptyHint')}
             </p>
             <Button type="button" size="xs" className="mt-1 h-6 gap-1 px-2.5" onClick={addArgument}>

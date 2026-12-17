@@ -52,12 +52,12 @@ function SeverityIcon({ severity }: { severity: ValidateIssue['severity'] }) {
 function FileIssues({ file, openFileLabel }: { file: ValidateFileResult; openFileLabel: string }) {
   if (file.ok && file.issues.length === 0) {
     return (
-      <div className="flex items-center gap-1.5 px-1.5 py-1 text-[11px] text-muted-foreground">
+      <div className="text-muted-foreground flex items-center gap-1.5 px-1.5 py-1 text-[11px]">
         <CheckCircle2
           className="size-3 shrink-0 text-emerald-600 dark:text-emerald-400"
           aria-hidden
         />
-        <span className="min-w-0 truncate font-medium text-foreground" title={file.path}>
+        <span className="text-foreground min-w-0 truncate font-medium" title={file.path}>
           {fileBasename(file.path)}
         </span>
         <span className="text-muted-foreground">ok</span>
@@ -68,10 +68,10 @@ function FileIssues({ file, openFileLabel }: { file: ValidateFileResult; openFil
   return (
     <div className="space-y-0.5">
       <div className="flex items-center gap-1.5 px-1.5 pt-1 text-[11px]">
-        <span className="min-w-0 truncate font-medium text-foreground" title={file.path}>
+        <span className="text-foreground min-w-0 truncate font-medium" title={file.path}>
           {fileBasename(file.path)}
         </span>
-        <span className="shrink-0 text-muted-foreground tabular-nums">{file.issues.length}</span>
+        <span className="text-muted-foreground shrink-0 tabular-nums">{file.issues.length}</span>
       </div>
       <ul className="space-y-0.5">
         {file.issues.map((issue) => {
@@ -82,16 +82,16 @@ function FileIssues({ file, openFileLabel }: { file: ValidateFileResult; openFil
             >
               <button
                 type="button"
-                className="flex w-full items-start gap-1.5 rounded-sm px-1.5 py-1 text-left text-[11px] transition-colors hover:bg-muted/50"
+                className="hover:bg-muted/50 flex w-full items-start gap-1.5 rounded-sm px-1.5 py-1 text-left text-[11px] transition-colors"
                 aria-label={openFileLabel}
                 onClick={() => void openIssue(file.path, issue)}
               >
                 <SeverityIcon severity={issue.severity} />
-                <span className="min-w-0 flex-1 break-words text-foreground leading-snug">
+                <span className="text-foreground min-w-0 flex-1 leading-snug break-words">
                   {issue.message}
                 </span>
                 {location ? (
-                  <span className="shrink-0 text-muted-foreground tabular-nums">{location}</span>
+                  <span className="text-muted-foreground shrink-0 tabular-nums">{location}</span>
                 ) : null}
               </button>
             </li>
@@ -203,17 +203,17 @@ export function ChatToolValidateRow({
         onClick={toggle}
       >
         {showFailed ? (
-          <XCircle className="mt-0.5 size-3 shrink-0 text-destructive" aria-hidden />
+          <XCircle className="text-destructive mt-0.5 size-3 shrink-0" aria-hidden />
         ) : done ? (
           <CheckCircle2
             className="mt-0.5 size-3 shrink-0 text-emerald-600 dark:text-emerald-400"
             aria-hidden
           />
         ) : (
-          <Loader2 className="mt-0.5 size-3 shrink-0 animate-spin text-primary" aria-hidden />
+          <Loader2 className="text-primary mt-0.5 size-3 shrink-0 animate-spin" aria-hidden />
         )}
         <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-1 font-medium text-foreground">
+          <p className="text-foreground flex flex-wrap items-center gap-1 font-medium">
             <ShieldCheck className="size-3 shrink-0" aria-hidden />
             <span>validate_4dm</span>
             <ModelStepBadge modelId={modelId} />
@@ -235,14 +235,14 @@ export function ChatToolValidateRow({
       </button>
 
       {open && hasBody ? (
-        <div className="space-y-1 border-border/40 border-t bg-background/40 px-1.5 py-1.5">
+        <div className="border-border/40 bg-background/40 space-y-1 border-t px-1.5 py-1.5">
           {tool.errorMessage && tool.files.length === 0 ? (
-            <p className="px-1.5 py-1 text-destructive leading-snug" role="alert">
+            <p className="text-destructive px-1.5 py-1 leading-snug" role="alert">
               {tool.errorMessage}
             </p>
           ) : null}
           {!tool.lspConnected ? (
-            <p className="px-1.5 py-1 text-amber-700 leading-snug dark:text-amber-400" role="alert">
+            <p className="px-1.5 py-1 leading-snug text-amber-700 dark:text-amber-400" role="alert">
               {disconnectedLabel}
             </p>
           ) : null}
@@ -250,7 +250,7 @@ export function ChatToolValidateRow({
             <FileIssues key={file.path} file={file} openFileLabel={openFileLabel} />
           ))}
           {tool.files.length === 0 && tool.pendingPaths.length > 0 && !tool.errorMessage ? (
-            <ul className="space-y-0.5 px-1.5 py-0.5 text-muted-foreground">
+            <ul className="text-muted-foreground space-y-0.5 px-1.5 py-0.5">
               {tool.pendingPaths.map((path) => (
                 <li key={path} className="truncate" title={path}>
                   {fileBasename(path)}

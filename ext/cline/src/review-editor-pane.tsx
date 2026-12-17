@@ -27,12 +27,12 @@ export function ClineReviewEditorPane({ document, onSave }: EditorPaneProps) {
   const runtime = getClineRuntime()
 
   if (!payload) {
-    return <p className="p-3 text-[11px] text-muted-foreground">Invalid review payload</p>
+    return <p className="text-muted-foreground p-3 text-[11px]">Invalid review payload</p>
   }
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center gap-2 border-border border-b px-2 py-1.5">
+      <div className="border-border flex items-center gap-2 border-b px-2 py-1.5">
         <p className="min-w-0 flex-1 truncate font-mono text-[11px]">{payload.path}</p>
         <Button
           size="sm"

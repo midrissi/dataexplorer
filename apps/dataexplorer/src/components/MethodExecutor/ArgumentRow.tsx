@@ -51,23 +51,23 @@ export const ArgumentRow = memo(function ArgumentRow({
       ref={sortable.setNodeRef}
       style={style}
       className={cn(
-        'group relative border-border/60 border-b last:border-b-0',
+        'group border-border/60 relative border-b last:border-b-0',
         'transition-colors duration-150',
-        sortable.isDragging && 'z-10 bg-muted/60 shadow-sm'
+        sortable.isDragging && 'bg-muted/60 z-10 shadow-sm'
       )}
     >
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-stretch gap-x-1">
         <div className="flex items-center self-center">
           <button
             type="button"
-            className="cursor-grab rounded p-0.5 text-muted-foreground/40 hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="text-muted-foreground/40 hover:text-muted-foreground focus-visible:ring-ring cursor-grab rounded p-0.5 focus-visible:ring-2 focus-visible:outline-none"
             aria-label={t('methodExecutor.reorderArgument')}
             {...sortable.attributes}
             {...sortable.listeners}
           >
             <GripVertical className="h-3.5 w-3.5" />
           </button>
-          <span className="w-5 shrink-0 text-center font-mono text-[11px] text-muted-foreground/80 tabular-nums">
+          <span className="text-muted-foreground/80 w-5 shrink-0 text-center font-mono text-[11px] tabular-nums">
             {positionalName}
           </span>
         </div>
@@ -85,18 +85,18 @@ export const ArgumentRow = memo(function ArgumentRow({
               onChange={onChange}
             />
           ) : (
-            <span className="font-mono text-muted-foreground text-xs">
+            <span className="text-muted-foreground font-mono text-xs">
               {argument.sourceType ?? 'Variant'}
             </span>
           )}
         </div>
 
-        <div className="flex shrink-0 items-center gap-px self-center opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+        <div className="flex shrink-0 items-center gap-px self-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
           <Select
             value={argument.kind}
             onValueChange={(value) => onChangeKind(argument.id, value as RuntimeArgument['kind'])}
           >
-            <SelectTrigger className="h-6 w-34 justify-between gap-1 border-0 bg-transparent px-1.5 text-[11px] text-muted-foreground shadow-none hover:bg-muted/60 hover:text-foreground focus:ring-0">
+            <SelectTrigger className="text-muted-foreground hover:bg-muted/60 hover:text-foreground h-6 w-34 justify-between gap-1 border-0 bg-transparent px-1.5 text-[11px] shadow-none focus:ring-0">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -110,7 +110,7 @@ export const ArgumentRow = memo(function ArgumentRow({
           <Button
             variant="ghost"
             size="icon"
-            className="h-6 w-6 text-muted-foreground hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground h-6 w-6"
             onClick={onDuplicate}
             aria-label={t('methodExecutor.duplicateArgument')}
             title={t('methodExecutor.duplicateArgument')}
@@ -120,7 +120,7 @@ export const ArgumentRow = memo(function ArgumentRow({
           <Button
             variant="ghost"
             size="icon"
-            className="h-6 w-6 text-muted-foreground hover:text-destructive"
+            className="text-muted-foreground hover:text-destructive h-6 w-6"
             onClick={onRemove}
             aria-label={t('methodExecutor.removeArgument')}
             title={t('methodExecutor.removeArgument')}

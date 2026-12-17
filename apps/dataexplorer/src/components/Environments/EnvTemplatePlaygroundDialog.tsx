@@ -117,13 +117,13 @@ export function EnvTemplatePlaygroundDialog({
           mobile && 'max-w-[calc(100vw-1rem)]'
         )}
       >
-        <DialogHeader className="shrink-0 space-y-0 border-border/60 border-b bg-muted/20 px-3 py-2.5 text-left sm:px-4">
+        <DialogHeader className="border-border/60 bg-muted/20 shrink-0 space-y-0 border-b px-3 py-2.5 text-left sm:px-4">
           <div className="flex items-start gap-2.5">
             <span
-              className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border border-border/70 bg-background shadow-xs"
+              className="border-border/70 bg-background mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border shadow-xs"
               aria-hidden
             >
-              <FlaskConical className="size-3.5 text-muted-foreground" />
+              <FlaskConical className="text-muted-foreground size-3.5" />
             </span>
             <div className="min-w-0 space-y-1">
               <DialogTitle className="text-sm sm:text-base">
@@ -151,7 +151,7 @@ export function EnvTemplatePlaygroundDialog({
                       type="button"
                       size="sm"
                       variant="ghost"
-                      className="h-6 gap-1 px-2 text-[11px] text-muted-foreground"
+                      className="text-muted-foreground h-6 gap-1 px-2 text-[11px]"
                       onClick={() => void copyText(draft, 'template')}
                     >
                       {copiedSource === 'template' ? (
@@ -172,7 +172,7 @@ export function EnvTemplatePlaygroundDialog({
                   value={draft}
                   onChange={onDraftChange}
                   placeholder={t('environments.testTemplatesPlaceholder')}
-                  className="min-h-28 border-border/60 bg-background font-mono text-xs shadow-none focus-visible:ring-1"
+                  className="border-border/60 bg-background min-h-28 font-mono text-xs shadow-none focus-visible:ring-1"
                   onKeyDown={(event) => {
                     if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
                       event.preventDefault()
@@ -183,7 +183,7 @@ export function EnvTemplatePlaygroundDialog({
                   }}
                   {...envField}
                 />
-                <p className="mt-1.5 px-0.5 text-[10px] text-muted-foreground">
+                <p className="text-muted-foreground mt-1.5 px-0.5 text-[10px]">
                   {t('environments.testTemplatesShortcut', { mod: platformModLabel() })}
                 </p>
               </PlaygroundSection>
@@ -196,7 +196,7 @@ export function EnvTemplatePlaygroundDialog({
                 expandLabel={t('environments.testTemplatesExpandThis')}
                 collapseLabel={t('environments.testTemplatesCollapseThis')}
                 count={
-                  <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+                  <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
                     {Object.keys(PLAYGROUND_THIS).length}
                   </span>
                 }
@@ -205,7 +205,7 @@ export function EnvTemplatePlaygroundDialog({
                     type="button"
                     size="sm"
                     variant="ghost"
-                    className="h-6 gap-1 px-2 text-[11px] text-muted-foreground"
+                    className="text-muted-foreground h-6 gap-1 px-2 text-[11px]"
                     onClick={() => void copyText(PLAYGROUND_THIS_JSON, 'this')}
                   >
                     {copiedSource === 'this' ? (
@@ -229,11 +229,11 @@ export function EnvTemplatePlaygroundDialog({
                 titleFor={resultId}
                 count={
                   hasRun && unresolved.length === 0 ? (
-                    <span className="rounded-full border border-success/25 bg-success/10 px-1.5 py-0.5 font-mono text-[10px] text-success tabular-nums">
+                    <span className="border-success/25 bg-success/10 text-success rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
                       OK
                     </span>
                   ) : unresolved.length > 0 ? (
-                    <span className="rounded-full border border-warning/30 bg-warning/10 px-1.5 py-0.5 font-mono text-[10px] text-warning tabular-nums">
+                    <span className="border-warning/30 bg-warning/10 text-warning rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
                       {unresolved.length}
                     </span>
                   ) : null
@@ -244,7 +244,7 @@ export function EnvTemplatePlaygroundDialog({
                       type="button"
                       size="sm"
                       variant="ghost"
-                      className="h-6 gap-1 px-2 text-[11px] text-muted-foreground"
+                      className="text-muted-foreground h-6 gap-1 px-2 text-[11px]"
                       onClick={() => void copyText(result.text, 'result')}
                     >
                       {copiedSource === 'result' ? (
@@ -280,7 +280,7 @@ export function EnvTemplatePlaygroundDialog({
                       role="status"
                       aria-live="polite"
                       className={cn(
-                        'wrap-break-word fade-in-0 min-h-24 animate-in whitespace-pre-wrap rounded-md border border-border/60 bg-background px-3 py-2 font-mono text-xs shadow-xs duration-200'
+                        'fade-in-0 animate-in border-border/60 bg-background min-h-24 rounded-md border px-3 py-2 font-mono text-xs wrap-break-word whitespace-pre-wrap shadow-xs duration-200'
                       )}
                     >
                       {result.text || '—'}
@@ -302,7 +302,7 @@ export function EnvTemplatePlaygroundDialog({
           </div>
         </div>
 
-        <DialogFooter className="shrink-0 gap-2 border-border/60 border-t bg-muted/15 px-3 py-2.5 sm:gap-2 sm:px-4">
+        <DialogFooter className="border-border/60 bg-muted/15 shrink-0 gap-2 border-t px-3 py-2.5 sm:gap-2 sm:px-4">
           <Button
             type="button"
             variant="ghost"

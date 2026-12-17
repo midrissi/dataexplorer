@@ -25,9 +25,9 @@ export function ChatMessageAttachments({
         const interactive = Boolean(onOpenAttachment)
         const actionHint = isImage ? (previewHint ?? openFileHint) : openFileHint
         const className = cn(
-          'inline-flex max-w-full items-center gap-1 rounded-sm border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-[10px]',
+          'border-primary/25 bg-primary/10 inline-flex max-w-full items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[10px]',
           interactive &&
-            'cursor-pointer transition-colors hover:border-primary/40 hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+            'hover:border-primary/40 hover:bg-primary/20 focus-visible:ring-ring cursor-pointer transition-colors focus-visible:ring-2 focus-visible:outline-none'
         )
 
         const body = (
@@ -35,9 +35,9 @@ export function ChatMessageAttachments({
             {thumb ? (
               <img src={thumb} alt="" className="size-4 shrink-0 rounded-sm object-cover" />
             ) : isImage ? (
-              <ImageIcon className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+              <ImageIcon className="text-muted-foreground size-3 shrink-0" aria-hidden />
             ) : (
-              <FileIcon className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+              <FileIcon className="text-muted-foreground size-3 shrink-0" aria-hidden />
             )}
             <span className="min-w-0 truncate">{label}</span>
           </>

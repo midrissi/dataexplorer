@@ -101,7 +101,7 @@ function ImagePlaceholder({ className, label }: { className?: string; label: str
       title={label}
       className={cn(
         'inline-flex min-h-8 min-w-8 items-center justify-center overflow-hidden',
-        'border border-border/70 border-dashed bg-muted/50 text-muted-foreground/70',
+        'border-border/70 bg-muted/50 text-muted-foreground/70 border border-dashed',
         className
       )}
     >
@@ -170,7 +170,7 @@ export function DeferredImage({
     return (
       <span
         aria-hidden
-        className={cn('inline-block min-h-8 min-w-8 animate-pulse bg-muted/60', className)}
+        className={cn('bg-muted/60 inline-block min-h-8 min-w-8 animate-pulse', className)}
       />
     )
   }

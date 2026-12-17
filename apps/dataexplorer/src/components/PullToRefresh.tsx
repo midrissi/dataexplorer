@@ -136,7 +136,7 @@ export function PullToRefresh({
       >
         <div
           className={cn(
-            'flex items-center gap-2 rounded-full border bg-background/95 px-3 py-1.5 text-muted-foreground text-xs shadow-sm',
+            'bg-background/95 text-muted-foreground flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs shadow-sm',
             armed && 'text-foreground'
           )}
         >

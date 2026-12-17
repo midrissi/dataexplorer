@@ -9,7 +9,7 @@ export function FlowRxjsDocsLink({ href }: { href: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="inline-flex items-center gap-1 text-[11px] text-primary underline-offset-2 hover:underline"
+      className="text-primary inline-flex items-center gap-1 text-[11px] underline-offset-2 hover:underline"
       onPointerDown={(e) => e.stopPropagation()}
     >
       {t('flows.rxjsDocs')}

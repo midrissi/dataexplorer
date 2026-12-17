@@ -58,12 +58,12 @@ export function ChatEmptyState({
                 >
                   {Icon ? (
                     <Icon
-                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground"
+                      className="text-muted-foreground mt-0.5 h-3.5 w-3.5 shrink-0"
                       aria-hidden
                     />
                   ) : null}
                   <span className="flex min-w-0 flex-col">
-                    <span className="font-medium text-sm">{prompt.label}</span>
+                    <span className="text-sm font-medium">{prompt.label}</span>
                     {prompt.hint ? (
                       <span className="text-muted-foreground text-xs">{prompt.hint}</span>
                     ) : null}

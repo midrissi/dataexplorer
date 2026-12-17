@@ -53,7 +53,7 @@ export function CopyLineButton({
             size="icon"
             {...{ [dataAttr]: true }}
             className={cn(
-              'shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground',
+              'text-muted-foreground hover:bg-muted hover:text-foreground shrink-0',
               mobile ? 'h-8 w-8' : cn('h-4 w-4', reveal),
               className
             )}

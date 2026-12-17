@@ -163,7 +163,7 @@ export function ChatComposerInput({
         className={cn(
           'pointer-events-none absolute inset-0 z-0 overflow-hidden font-normal',
           FIELD_CHROME,
-          'border-transparent text-foreground'
+          'text-foreground border-transparent'
         )}
       />
       <Textarea
@@ -176,7 +176,7 @@ export function ChatComposerInput({
           tokenHover ? 'cursor-pointer' : 'cursor-text',
           FIELD_CHROME,
           // Invisible ink — backdrop paints glyphs; keep caret + selection visible.
-          'text-transparent caret-foreground selection:bg-primary/25',
+          'caret-foreground selection:bg-primary/25 text-transparent',
           '[-webkit-text-fill-color:transparent] placeholder:[-webkit-text-fill-color:unset]'
         )}
         onChange={(event) => {

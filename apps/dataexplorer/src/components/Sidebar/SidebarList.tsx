@@ -64,12 +64,12 @@ export function SidebarList({
     <div className="min-w-0">
       {dataclassesLoading && dataclasses.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-2 p-4">
-          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          <Loader2 className="text-primary h-6 w-6 animate-spin" />
           <p className="text-muted-foreground text-sm">{t('loading.loadingDataclasses')}</p>
         </div>
       ) : dataclassesError ? (
         <div className="p-4">
-          <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-destructive text-sm">
+          <div className="border-destructive/50 bg-destructive/10 text-destructive rounded-lg border p-3 text-sm">
             {dataclassesError}
           </div>
         </div>
@@ -169,8 +169,8 @@ function SidebarEmptyState({
       action={
         isFiltered ? (
           <>
-            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border/70 bg-background/80 px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
-              <Search className="h-3 w-3 shrink-0 text-primary" />
+            <span className="border-border/70 bg-background/80 text-muted-foreground inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px]">
+              <Search className="text-primary h-3 w-3 shrink-0" />
               <span className="truncate">“{trimmed}”</span>
             </span>
             <EmptyPanelAction icon={X} onClick={onClearSearch}>
@@ -246,7 +246,7 @@ function SidebarListIcons({
                     className={cn(
                       'relative flex shrink-0 items-center justify-center rounded-md transition-colors',
                       mobile ? 'h-11 w-11' : 'h-8 w-8 rounded-sm',
-                      'bg-transparent group-hover:bg-sidebar-accent/40',
+                      'group-hover:bg-sidebar-accent/40 bg-transparent',
                       isActive && colorClasses.bgTintStrong,
                       !isActive && mobile && 'bg-muted/60'
                     )}
@@ -258,7 +258,7 @@ function SidebarListIcons({
                     {isOpen && !isActive && (
                       <span
                         className={cn(
-                          'absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full border border-background',
+                          'border-background absolute -top-0.5 -right-0.5 h-1.5 w-1.5 rounded-full border',
                           colorClasses.bg
                         )}
                       />
@@ -266,7 +266,7 @@ function SidebarListIcons({
                   </span>
                   <span
                     className={cn(
-                      'wrap-break-word line-clamp-2 min-h-0 min-w-0 max-w-full text-center font-medium leading-tight',
+                      'line-clamp-2 min-h-0 max-w-full min-w-0 text-center leading-tight font-medium wrap-break-word',
                       mobile ? 'text-[11px]' : 'text-xs'
                     )}
                   >
@@ -274,7 +274,7 @@ function SidebarListIcons({
                   </span>
                   <span
                     className={cn(
-                      'font-mono text-muted-foreground tabular-nums',
+                      'text-muted-foreground font-mono tabular-nums',
                       mobile ? 'text-[10px]' : 'text-[10px] opacity-0 group-hover:opacity-100'
                     )}
                   >
@@ -322,7 +322,7 @@ function SidebarListIcons({
               <TooltipContent
                 side="right"
                 sideOffset={4}
-                className="max-w-55 border border-border/80 bg-popover shadow-lg dark:border-border dark:bg-popover"
+                className="border-border/80 bg-popover dark:border-border dark:bg-popover max-w-55 border shadow-lg"
               >
                 <div className="flex flex-col gap-1">
                   <p className="font-semibold">{dataclass.name}</p>
@@ -337,7 +337,7 @@ function SidebarListIcons({
                     type="button"
                     variant="link"
                     onClick={() => handleHighlightInGraph(dataclass.name)}
-                    className="mt-1 h-auto justify-start gap-1.5 px-0 text-left text-primary text-xs"
+                    className="text-primary mt-1 h-auto justify-start gap-1.5 px-0 text-left text-xs"
                   >
                     <Network className="h-3.5 w-3.5 shrink-0" />
                     {t('sidebar.highlightInStructureGraph')}
@@ -407,7 +407,7 @@ function SidebarListTable({
                 />
               </span>
               <span className="relative min-w-0 flex-1 overflow-hidden">
-                <span className="block truncate font-medium text-sm leading-snug">
+                <span className="block truncate text-sm leading-snug font-medium">
                   {dataclass.name}
                 </span>
                 {isOpen && !isActive ? (
@@ -419,7 +419,7 @@ function SidebarListTable({
                   />
                 ) : null}
               </span>
-              <span className="shrink-0 font-mono text-muted-foreground text-xs tabular-nums">
+              <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
                 <DataclassCountCell name={dataclass.name} count={dataclass.count} />
               </span>
               <Button
@@ -446,11 +446,11 @@ function SidebarListTable({
     <nav className="min-w-0 p-1 pr-2" aria-label={t('sidebar.dataclassesAria')}>
       <table className="w-full min-w-0 table-fixed border-collapse text-left text-xs">
         <thead>
-          <tr className="border-border/60 border-b text-muted-foreground">
-            <th className="h-6 px-1.5 font-medium text-xs" scope="col">
+          <tr className="border-border/60 text-muted-foreground border-b">
+            <th className="h-6 px-1.5 text-xs font-medium" scope="col">
               Table
             </th>
-            <th className="h-6 w-14 px-1.5 text-right font-medium text-xs tabular-nums" scope="col">
+            <th className="h-6 w-14 px-1.5 text-right text-xs font-medium tabular-nums" scope="col">
               Entities
             </th>
           </tr>
@@ -466,7 +466,7 @@ function SidebarListTable({
                 key={dataclass.name}
                 style={colorClasses.style}
                 className={cn(
-                  'group h-6 border-border/40 border-b transition-colors last:border-b-0',
+                  'group border-border/40 h-6 border-b transition-colors last:border-b-0',
                   'hover:bg-sidebar-accent/60',
                   isActive && 'bg-sidebar-accent text-sidebar-accent-foreground'
                 )}
@@ -499,7 +499,7 @@ function SidebarListTable({
                         />
                       </span>
                       <span className="relative min-w-0 flex-1 overflow-hidden">
-                        <span className="block truncate font-medium text-xs">{dataclass.name}</span>
+                        <span className="block truncate text-xs font-medium">{dataclass.name}</span>
                         {isOpen && !isActive && (
                           <span
                             className={cn(
@@ -512,14 +512,14 @@ function SidebarListTable({
                     </button>
                     <span
                       className={cn(
-                        'w-10 shrink-0 text-right text-muted-foreground text-xs tabular-nums',
+                        'text-muted-foreground w-10 shrink-0 text-right text-xs tabular-nums',
                         dataclass.count === null && 'group-hover:opacity-0'
                       )}
                     >
                       <DataclassCountCell name={dataclass.name} count={dataclass.count} />
                     </span>
                     <div className="pointer-events-none absolute inset-y-0 right-0 z-10 flex items-center pr-1 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100">
-                      <div className="flex items-center gap-0.5 rounded-sm bg-sidebar-accent p-0.5 ring-1 ring-border/50">
+                      <div className="bg-sidebar-accent ring-border/50 flex items-center gap-0.5 rounded-sm p-0.5 ring-1">
                         <DataclassLoadCountAction name={dataclass.name} count={dataclass.count} />
                         <AiActionsMenu dataclassName={dataclass.name} variant="icon" />
                         <Button
@@ -611,7 +611,7 @@ function SidebarListCards({
           >
             <div
               className={cn(
-                'flex shrink-0 items-center justify-center rounded-md ring-1 ring-border/50 transition-colors',
+                'ring-border/50 flex shrink-0 items-center justify-center rounded-md ring-1 transition-colors',
                 mobile ? 'h-10 w-10' : 'h-7 w-7',
                 isActive ? colorClasses.bgTintStrong : 'bg-muted/70 group-hover:bg-muted'
               )}
@@ -626,7 +626,7 @@ function SidebarListCards({
               <div className="flex min-w-0 items-center gap-1.5">
                 <span
                   className={cn(
-                    'min-w-0 truncate font-medium leading-snug',
+                    'min-w-0 truncate leading-snug font-medium',
                     mobile ? 'text-sm' : 'text-[13px]'
                   )}
                 >
@@ -634,7 +634,7 @@ function SidebarListCards({
                 </span>
                 <span
                   className={cn(
-                    'h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground/50 transition-opacity',
+                    'bg-muted-foreground/50 h-1.5 w-1.5 shrink-0 rounded-full transition-opacity',
                     isOpen && !isActive ? 'opacity-100' : 'opacity-0'
                   )}
                   aria-hidden
@@ -643,7 +643,7 @@ function SidebarListCards({
               {subtitle ? (
                 <p
                   className={cn(
-                    'mt-0.5 min-w-0 truncate text-muted-foreground leading-snug',
+                    'text-muted-foreground mt-0.5 min-w-0 truncate leading-snug',
                     mobile ? 'text-xs' : 'text-[11px]'
                   )}
                 >
@@ -656,7 +656,7 @@ function SidebarListCards({
               className={cn(
                 'shrink-0 tabular-nums',
                 mobile ? 'min-w-12 text-right text-sm' : 'text-[11px]',
-                isActive ? 'font-medium text-foreground' : 'text-muted-foreground',
+                isActive ? 'text-foreground font-medium' : 'text-muted-foreground',
                 !mobile && dataclass.count === null && 'group-hover:opacity-0'
               )}
             >
@@ -688,7 +688,7 @@ function SidebarListCards({
               <div className="pointer-events-none absolute inset-y-0 right-0 z-10 flex items-center pr-2 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100">
                 <div
                   className={cn(
-                    'flex items-center gap-0.5 rounded-sm bg-sidebar-accent p-0.5 ring-1 ring-border/50',
+                    'bg-sidebar-accent ring-border/50 flex items-center gap-0.5 rounded-sm p-0.5 ring-1',
                     !isActive && 'shadow-sm'
                   )}
                 >

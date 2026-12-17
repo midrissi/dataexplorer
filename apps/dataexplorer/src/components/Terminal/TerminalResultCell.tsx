@@ -41,7 +41,7 @@ function EntityCell({ result }: { result: Extract<FormattedTerminalResult, { kin
 
   return (
     <div className="inline-flex h-5 max-w-full items-center gap-1 rounded border border-sky-500/25 bg-sky-500/8 px-1.5 dark:bg-sky-500/10">
-      <span className="truncate font-mono text-[11px] text-sky-700 leading-none dark:text-sky-300">
+      <span className="truncate font-mono text-[11px] leading-none text-sky-700 dark:text-sky-300">
         {result.label}
       </span>
       {result.entityKey ? (
@@ -49,7 +49,7 @@ function EntityCell({ result }: { result: Extract<FormattedTerminalResult, { kin
           value={result.entityKey}
           tooltipLabel={t('common.clickToCopy')}
           tooltipCopiedLabel={t('common.copied')}
-          className="inline-flex h-4 items-center gap-0.5 rounded border border-sky-500/20 bg-background/80 px-1 font-mono text-[10px] text-muted-foreground leading-none transition-colors hover:bg-accent"
+          className="bg-background/80 text-muted-foreground hover:bg-accent inline-flex h-4 items-center gap-0.5 rounded border border-sky-500/20 px-1 font-mono text-[10px] leading-none transition-colors"
         >
           <KeyRound className="h-2.5 w-2.5 text-sky-600 dark:text-sky-400" aria-hidden />
           {result.entityKey}
@@ -59,7 +59,7 @@ function EntityCell({ result }: { result: Extract<FormattedTerminalResult, { kin
         <Button
           size="xs"
           variant="ghost"
-          className="h-4 gap-0.5 px-1 text-[10px] text-sky-800 leading-none hover:bg-sky-500/15 hover:text-sky-900 dark:text-sky-200 dark:hover:text-sky-100"
+          className="h-4 gap-0.5 px-1 text-[10px] leading-none text-sky-800 hover:bg-sky-500/15 hover:text-sky-900 dark:text-sky-200 dark:hover:text-sky-100"
           onClick={openEntity}
         >
           <ExternalLink className="h-2.5 w-2.5" aria-hidden />
@@ -97,17 +97,17 @@ function SelectionCell({
 
   return (
     <div className="inline-flex h-5 max-w-full items-center gap-1 rounded border border-violet-500/25 bg-violet-500/8 px-1.5 dark:bg-violet-500/10">
-      <span className="inline-flex min-w-0 items-center gap-1 truncate font-mono text-[11px] text-violet-700 leading-none dark:text-violet-300">
+      <span className="inline-flex min-w-0 items-center gap-1 truncate font-mono text-[11px] leading-none text-violet-700 dark:text-violet-300">
         <Rows3 className="h-2.5 w-2.5 shrink-0" aria-hidden />
         {result.label}
       </span>
-      <span className="shrink-0 rounded-full bg-violet-500/15 px-1.5 text-[10px] text-violet-700 tabular-nums leading-4 dark:text-violet-300">
+      <span className="shrink-0 rounded-full bg-violet-500/15 px-1.5 text-[10px] leading-4 text-violet-700 tabular-nums dark:text-violet-300">
         {t('terminal.entityCount', { count: result.count })}
       </span>
       <Button
         size="xs"
         variant="outline"
-        className="h-4 gap-0.5 border-violet-500/30 bg-background/70 px-1 text-[10px] text-violet-800 leading-none hover:bg-violet-500/10 dark:text-violet-200"
+        className="bg-background/70 h-4 gap-0.5 border-violet-500/30 px-1 text-[10px] leading-none text-violet-800 hover:bg-violet-500/10 dark:text-violet-200"
         onClick={openAll}
         disabled={!result.dataClass}
       >
@@ -138,7 +138,7 @@ function ExpandChip({
       <button
         type="button"
         className={cn(
-          'inline-flex h-5 items-center gap-1 rounded border px-1.5 font-mono text-[11px] leading-none transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'hover:bg-muted/60 focus-visible:ring-ring inline-flex h-5 items-center gap-1 rounded border px-1.5 font-mono text-[11px] leading-none transition-colors focus-visible:ring-2 focus-visible:outline-none',
           toneClass
         )}
         onClick={onToggle}
@@ -153,7 +153,7 @@ function ExpandChip({
         )}
       </button>
       {open ? (
-        <div className="fade-in-0 slide-in-from-top-1 mt-1.5 animate-in overflow-auto rounded-md border border-border/70 bg-muted/10 p-2 duration-150">
+        <div className="fade-in-0 slide-in-from-top-1 animate-in border-border/70 bg-muted/10 mt-1.5 overflow-auto rounded-md border p-2 duration-150">
           {children}
         </div>
       ) : null}
@@ -208,7 +208,7 @@ function OtherCell({ result }: { result: Extract<FormattedTerminalResult, { kind
     )
   }
   return (
-    <span className="font-mono text-[11px] text-foreground/90">
+    <span className="text-foreground/90 font-mono text-[11px]">
       <ConsoleValue value={value} gutter={false} />
     </span>
   )
@@ -262,7 +262,7 @@ export function TerminalResultCell({
     return (
       <div
         className={cn(
-          'min-w-0 rounded-md border border-destructive/30 bg-destructive/5 px-2 py-1 font-mono text-[11px] text-destructive',
+          'border-destructive/30 bg-destructive/5 text-destructive min-w-0 rounded-md border px-2 py-1 font-mono text-[11px]',
           className
         )}
         role="alert"

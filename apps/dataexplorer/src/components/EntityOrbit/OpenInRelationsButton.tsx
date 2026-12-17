@@ -42,8 +42,8 @@ export function OpenInRelationsButton({
             className={
               className ??
               (size === 'icon'
-                ? 'h-6 w-6 text-muted-foreground'
-                : 'h-6 gap-1 px-1.5 text-muted-foreground')
+                ? 'text-muted-foreground h-6 w-6'
+                : 'text-muted-foreground h-6 gap-1 px-1.5')
             }
             disabled={disabled}
             aria-label={t('entity.showInOrbit')}

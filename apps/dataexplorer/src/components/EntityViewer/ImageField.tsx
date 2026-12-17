@@ -158,7 +158,7 @@ export function ImageField({
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Lock className="h-3 w-3 shrink-0 text-muted-foreground" />
+                  <Lock className="text-muted-foreground h-3 w-3 shrink-0" />
                 </TooltipTrigger>
                 <TooltipContent>{t('entity.readOnlyField')}</TooltipContent>
               </Tooltip>
@@ -168,7 +168,7 @@ export function ImageField({
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Calculator className="h-3 w-3 shrink-0 text-muted-foreground" />
+                  <Calculator className="text-muted-foreground h-3 w-3 shrink-0" />
                 </TooltipTrigger>
                 <TooltipContent>{t('entity.computedField')}</TooltipContent>
               </Tooltip>
@@ -181,7 +181,7 @@ export function ImageField({
           <section
             className={cn(
               'relative inline-block rounded-md transition-colors',
-              isDragging && 'ring-2 ring-primary ring-offset-2'
+              isDragging && 'ring-primary ring-2 ring-offset-2'
             )}
             onDragEnter={handleDragEnter}
             onDragLeave={handleDragLeave}
@@ -228,7 +228,7 @@ export function ImageField({
                   size="sm"
                   onClick={handleRemoveImage}
                   disabled={uploading}
-                  className="h-8 gap-1 px-2 text-destructive text-xs"
+                  className="text-destructive h-8 gap-1 px-2 text-xs"
                 >
                   <X className="h-3 w-3" />
                   {t('common.remove')}
@@ -240,7 +240,7 @@ export function ImageField({
           <section
             className={cn(
               'rounded-lg transition-colors',
-              isDragging && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+              isDragging && 'ring-primary ring-offset-background ring-2 ring-offset-2',
               isEditing && !isReadonly && 'cursor-pointer'
             )}
             onDragEnter={handleDragEnter}

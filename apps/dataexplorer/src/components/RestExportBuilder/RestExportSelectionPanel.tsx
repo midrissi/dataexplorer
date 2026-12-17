@@ -57,7 +57,7 @@ export function RestExportSelectionPanel({
             },
           ]}
         />
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-muted-foreground text-[11px]">
           {collectionVar
             ? t('restExportBuilder.dataclassModeHintCollectionVar')
             : t('restExportBuilder.dataclassModeHintExpanded')}

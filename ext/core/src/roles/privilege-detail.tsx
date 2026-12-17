@@ -182,12 +182,12 @@ export function RolesPrivilegeDetail({
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
-        <div className="flex h-7 items-center gap-2 border-border/60 border-b bg-muted/25 px-2.5">
-          <Shield className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-          <p className="font-medium text-xs leading-none">{t('roles.privilegeName')}</p>
+      <section className="border-border/70 bg-muted/10 overflow-hidden rounded-md border shadow-xs">
+        <div className="border-border/60 bg-muted/25 flex h-7 items-center gap-2 border-b px-2.5">
+          <Shield className="text-muted-foreground size-3.5 shrink-0" aria-hidden />
+          <p className="text-xs leading-none font-medium">{t('roles.privilegeName')}</p>
           {isGuest ? (
-            <span className="inline-flex h-3.5 shrink-0 items-center rounded border border-amber-500/30 bg-amber-500/10 px-1.5 font-medium text-[9px] text-amber-700 uppercase leading-none tracking-wide dark:text-amber-400">
+            <span className="inline-flex h-3.5 shrink-0 items-center rounded border border-amber-500/30 bg-amber-500/10 px-1.5 text-[9px] leading-none font-medium tracking-wide text-amber-700 uppercase dark:text-amber-400">
               {t('roles.guestBadge')}
             </span>
           ) : null}
@@ -197,7 +197,7 @@ export function RolesPrivilegeDetail({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-6 gap-1 px-2 text-[11px] text-muted-foreground hover:text-destructive"
+                className="text-muted-foreground hover:text-destructive h-6 gap-1 px-2 text-[11px]"
                 onClick={onDelete}
               >
                 <Trash2 className="size-3" aria-hidden />
@@ -221,16 +221,16 @@ export function RolesPrivilegeDetail({
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
-        <div className="flex h-7 items-center gap-2 border-border/60 border-b bg-muted/25 px-2.5">
-          <p className="font-medium text-xs leading-none">{t('roles.includes')}</p>
+      <section className="border-border/70 bg-muted/10 overflow-hidden rounded-md border shadow-xs">
+        <div className="border-border/60 bg-muted/25 flex h-7 items-center gap-2 border-b px-2.5">
+          <p className="text-xs leading-none font-medium">{t('roles.includes')}</p>
           {privilege.includes.length > 0 ? (
-            <span className="inline-flex h-3.5 shrink-0 items-center rounded-full border border-border/60 bg-background/80 px-1.5 font-mono text-[10px] text-muted-foreground tabular-nums leading-none">
+            <span className="border-border/60 bg-background/80 text-muted-foreground inline-flex h-3.5 shrink-0 items-center rounded-full border px-1.5 font-mono text-[10px] leading-none tabular-nums">
               {privilege.includes.length}
             </span>
           ) : null}
           {canToggleInherited ? (
-            <div className="ml-auto flex items-center gap-1.5 text-[10px] text-muted-foreground">
+            <div className="text-muted-foreground ml-auto flex items-center gap-1.5 text-[10px]">
               <span className="hidden sm:inline" id="roles-show-inherited-label">
                 {t('roles.showInherited')}
               </span>
@@ -243,9 +243,9 @@ export function RolesPrivilegeDetail({
             </div>
           ) : null}
         </div>
-        <div className="flex flex-wrap gap-1.5 bg-background/40 p-2.5">
+        <div className="bg-background/40 flex flex-wrap gap-1.5 p-2.5">
           {includeChips.length === 0 ? (
-            <p className="px-1 py-2 text-[11px] text-muted-foreground">
+            <p className="text-muted-foreground px-1 py-2 text-[11px]">
               {t('roles.includesEmpty')}
             </p>
           ) : (
@@ -278,16 +278,16 @@ export function RolesPrivilegeDetail({
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
-        <div className="flex h-7 items-center gap-2 border-border/60 border-b bg-muted/25 px-2.5">
-          <p className="font-medium text-xs leading-none">{t('roles.permissions')}</p>
+      <section className="border-border/70 bg-muted/10 overflow-hidden rounded-md border shadow-xs">
+        <div className="border-border/60 bg-muted/25 flex h-7 items-center gap-2 border-b px-2.5">
+          <p className="text-xs leading-none font-medium">{t('roles.permissions')}</p>
           {displayResources.length > 0 ? (
-            <span className="inline-flex h-3.5 shrink-0 items-center rounded-full border border-border/60 bg-background/80 px-1.5 font-mono text-[10px] text-muted-foreground tabular-nums leading-none">
+            <span className="border-border/60 bg-background/80 text-muted-foreground inline-flex h-3.5 shrink-0 items-center rounded-full border px-1.5 font-mono text-[10px] leading-none tabular-nums">
               {displayResources.length}
             </span>
           ) : null}
         </div>
-        <div className="space-y-2.5 bg-background/40 p-2.5">
+        <div className="bg-background/40 space-y-2.5 p-2.5">
           <ResourceAutocomplete
             resources={catalog.resources}
             excludeKeys={assignedKeys}
@@ -299,7 +299,7 @@ export function RolesPrivilegeDetail({
             typeLabel={(type) => typeLabel(t, type)}
             onAdd={addCatalogResource}
           />
-          <p className="px-0.5 text-[10px] text-muted-foreground leading-snug">
+          <p className="text-muted-foreground px-0.5 text-[10px] leading-snug">
             {t('roles.resourceHint')}
           </p>
           <RolesPermissionsTable

@@ -43,7 +43,7 @@ export function ChatModelSelect() {
     if (nextOpen) {
       setQuery('')
       const selectedIndex = models.indexOf(value)
-      setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0)
+      setActiveIndex(Math.max(selectedIndex, 0))
     }
   }
 
@@ -58,9 +58,9 @@ export function ChatModelSelect() {
           aria-expanded={open}
           aria-label={t('assistant.chat.model')}
           className={cn(
-            'inline-flex h-7 min-w-0 max-w-40 items-center gap-1 rounded-sm px-1.5',
-            'text-muted-foreground text-xs hover:bg-accent hover:text-accent-foreground',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+            'inline-flex h-7 max-w-40 min-w-0 items-center gap-1 rounded-sm px-1.5',
+            'text-muted-foreground hover:bg-accent hover:text-accent-foreground text-xs',
+            'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none'
           )}
         >
           <span className="min-w-0 truncate">{value || t('assistant.chat.model')}</span>
@@ -77,7 +77,7 @@ export function ChatModelSelect() {
       >
         <div className="relative">
           <Search
-            className="pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2"
             aria-hidden
           />
           <Input
@@ -132,10 +132,10 @@ export function ChatModelSelect() {
           id={listboxId}
           role="listbox"
           aria-label={t('assistant.chat.modelSuggestions')}
-          className="mt-1.5 max-h-52 overflow-y-auto overscroll-contain rounded-md border bg-background"
+          className="bg-background mt-1.5 max-h-52 overflow-y-auto overscroll-contain rounded-md border"
         >
           {suggestions.length === 0 ? (
-            <p className="px-2 py-3 text-center text-muted-foreground text-xs">
+            <p className="text-muted-foreground px-2 py-3 text-center text-xs">
               {t('assistant.chat.noModelsMatch')}
             </p>
           ) : (
@@ -165,7 +165,7 @@ export function ChatModelSelect() {
                   />
                   <span className="min-w-0 flex-1 truncate font-mono">{model}</span>
                   {isCustom ? (
-                    <span className="shrink-0 text-[10px] text-muted-foreground">
+                    <span className="text-muted-foreground shrink-0 text-[10px]">
                       {t('assistant.chat.customModel')}
                     </span>
                   ) : null}

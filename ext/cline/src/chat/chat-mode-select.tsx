@@ -54,7 +54,7 @@ export function ChatModeSelect({
           type="button"
           size="sm"
           variant="ghost"
-          className="h-7 gap-1 px-1.5 text-[11px] text-muted-foreground"
+          className="text-muted-foreground h-7 gap-1 px-1.5 text-[11px]"
           aria-label={modeLabel}
         >
           <CurrentIcon className="size-3.5 shrink-0" aria-hidden />
@@ -73,7 +73,7 @@ export function ChatModeSelect({
                   className={cn('cursor-pointer gap-2 text-[11px]', selected && 'bg-accent')}
                   onSelect={() => onModeChange(item.value)}
                 >
-                  <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                  <Icon className="text-muted-foreground size-3.5 shrink-0" aria-hidden />
                   <span className="flex-1">{item.label}</span>
                   {selected ? <Check className="size-3.5 shrink-0" aria-hidden /> : null}
                 </DropdownMenuItem>

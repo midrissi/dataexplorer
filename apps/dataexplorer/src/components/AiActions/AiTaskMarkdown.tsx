@@ -64,7 +64,7 @@ export function AiTaskMarkdown({ content, streaming = false, className }: AiTask
   }, [content])
 
   return (
-    <div ref={hostRef} className={cn('min-w-0 max-w-full', streaming && 'opacity-90')}>
+    <div ref={hostRef} className={cn('max-w-full min-w-0', streaming && 'opacity-90')}>
       <Markdown density="compact" className={className}>
         {content}
       </Markdown>

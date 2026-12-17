@@ -73,7 +73,7 @@ export function ListRowChrome({
       className={cn(
         'min-w-0 font-mono',
         mobile ? 'h-9 text-sm' : 'h-7 text-[10px]',
-        !nameOk && 'border-destructive pr-6 focus-visible:ring-destructive'
+        !nameOk && 'border-destructive focus-visible:ring-destructive pr-6'
       )}
       aria-label={t('lists.name')}
       aria-invalid={!nameOk || undefined}
@@ -94,7 +94,7 @@ export function ListRowChrome({
               <TooltipTrigger asChild>
                 <button
                   type="button"
-                  className="absolute inset-y-0 right-0 flex cursor-pointer items-center px-1.5 text-destructive"
+                  className="text-destructive absolute inset-y-0 right-0 flex cursor-pointer items-center px-1.5"
                   aria-label={nameErrorLabel}
                   onMouseDown={(event) => event.preventDefault()}
                 >
@@ -174,14 +174,14 @@ export function ListRowChrome({
     return (
       <fieldset
         aria-label={entry.name.trim() || t('lists.newEntry')}
-        className="space-y-2.5 rounded-md border border-border/60 bg-background/60 px-3 py-3"
+        className="border-border/60 bg-background/60 space-y-2.5 rounded-md border px-3 py-3"
       >
         <div className="flex items-center gap-1.5">
           {nameField}
           {actions}
         </div>
         <div className="space-y-1">
-          <span className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+          <span className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
             {t('lists.type')}
           </span>
           {typeSelect}
@@ -194,7 +194,7 @@ export function ListRowChrome({
   return (
     <fieldset
       aria-label={entry.name.trim() || t('lists.newEntry')}
-      className="grid min-h-9 grid-cols-[9rem_7rem_minmax(0,1fr)_auto] items-center gap-1.5 rounded-md border border-border/60 bg-background/60 px-1.5 py-1 transition-colors hover:bg-muted/20"
+      className="border-border/60 bg-background/60 hover:bg-muted/20 grid min-h-9 grid-cols-[9rem_7rem_minmax(0,1fr)_auto] items-center gap-1.5 rounded-md border px-1.5 py-1 transition-colors"
     >
       {nameField}
       {typeSelect}

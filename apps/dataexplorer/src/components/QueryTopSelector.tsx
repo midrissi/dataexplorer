@@ -41,7 +41,7 @@ export function QueryTopSelector({ value, onChange, disabled, className }: Query
       )}
     >
       {!mobile ? (
-        <span className="@[28rem]/entity-list:inline hidden text-muted-foreground text-xs">
+        <span className="text-muted-foreground hidden text-xs @[28rem]/entity-list:inline">
           {t('entity.perPage')}
         </span>
       ) : null}
@@ -53,7 +53,7 @@ export function QueryTopSelector({ value, onChange, disabled, className }: Query
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-6 w-6 shrink-0 text-muted-foreground"
+                className="text-muted-foreground h-6 w-6 shrink-0"
                 aria-label={t('entity.perPageHelp')}
               >
                 <Info className="h-3.5 w-3.5" />

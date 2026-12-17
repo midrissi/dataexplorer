@@ -1,6 +1,6 @@
 ---
-title: REST Export
----
+
+## title: REST Export
 
 # REST Export
 
@@ -14,12 +14,12 @@ HTTP Client and Method Executor can also export the current request or favourite
 
 The tab is a four-step wizard. Use **Next** / **Back** (or the step indicator) to move between steps. Catalog and export preferences persist per profile.
 
-| Step | Purpose |
-|------|---------|
-| **Selection** | Choose **Expanded** or **Collection variable** dataclass mode, then dataclasses and singletons. Refresh the catalog if the structure changed. |
-| **Categories** | Toggle request groups (auth, catalog, CRUD, entity sets, functions, …). Core and advanced groups each have select / unselect all. |
-| **Variables** | Collection name, description, base URL, and login variables (access key, username / password). Optionally include an access-key login request. |
-| **Preview** | Review the folder tree, then export as Collection or OpenAPI. |
+| Step           | Purpose                                                                                                                                        |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Selection**  | Choose **Expanded** or **Collection variable** dataclass mode, then dataclasses and singletons. Refresh the catalog if the structure changed.  |
+| **Categories** | Toggle request groups (auth, catalog, CRUD, entity sets, functions, …). Core and advanced groups each have select / unselect all.              |
+| **Variables**  | Collection name, description, base URL, and login variables (access key, username / password). Optionally include an access-key login request. |
+| **Preview**    | Review the folder tree, then export as Collection or OpenAPI.                                                                                  |
 
 **Dataclass mode** (Selection step, first choice):
 

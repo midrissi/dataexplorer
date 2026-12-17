@@ -5,7 +5,7 @@ import { Loader2 } from 'lucide-react'
 export function EntityDetailSkeleton({ className }: { className?: string }) {
   return (
     <div
-      className={cn('flex h-full min-h-0 flex-col bg-background', className)}
+      className={cn('bg-background flex h-full min-h-0 flex-col', className)}
       role="status"
       aria-busy="true"
     >
@@ -38,7 +38,7 @@ export function EntityListSkeleton({ className, label }: { className?: string; l
   return (
     <div
       className={cn(
-        'flex min-h-0 flex-1 flex-col items-stretch gap-3 overflow-hidden bg-background p-4',
+        'bg-background flex min-h-0 flex-1 flex-col items-stretch gap-3 overflow-hidden p-4',
         className
       )}
       role="status"
@@ -46,11 +46,11 @@ export function EntityListSkeleton({ className, label }: { className?: string; l
       aria-label={label}
     >
       <div className="flex flex-col items-center gap-2 py-2">
-        <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden />
+        <Loader2 className="text-primary h-5 w-5 animate-spin" aria-hidden />
         {label ? <p className="text-muted-foreground text-sm">{label}</p> : null}
       </div>
       {['card-a', 'card-b', 'card-c', 'card-d'].map((id) => (
-        <div key={id} className="space-y-2 rounded-xl border border-border/60 bg-card p-3">
+        <div key={id} className="border-border/60 bg-card space-y-2 rounded-xl border p-3">
           <div className="flex items-center justify-between gap-2">
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-4 w-10" />

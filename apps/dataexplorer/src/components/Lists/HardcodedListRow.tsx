@@ -66,11 +66,11 @@ export function HardcodedListRow({
     >
       <div className={cn(mobile && 'space-y-1')}>
         {mobile ? (
-          <span className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+          <span className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
             {t('lists.values')}
           </span>
         ) : null}
-        <div className="min-w-0 rounded-md border border-border/50 bg-background/80">
+        <div className="border-border/50 bg-background/80 min-w-0 rounded-md border">
           <ListTagsInput
             value={serializeListParamTags(entry.values)}
             aria-label={t('lists.values')}

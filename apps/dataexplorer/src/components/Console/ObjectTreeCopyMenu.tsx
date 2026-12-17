@@ -62,8 +62,8 @@ export function ObjectTreeCopyMenu({
   const label = copied ? t('console.copied') : idle
 
   const triggerClassName = cn(
-    'shrink-0 text-muted-foreground hover:bg-muted hover:text-foreground',
-    mobile ? 'h-8 w-8' : 'h-4 w-4 opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100'
+    'text-muted-foreground hover:bg-muted hover:text-foreground shrink-0',
+    mobile ? 'h-8 w-8' : 'h-4 w-4 opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100'
   )
 
   const trigger = (

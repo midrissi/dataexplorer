@@ -117,7 +117,7 @@ function SortableField({
       ref={setNodeRef}
       style={style}
       className={cn(
-        'flex items-center gap-1.5 rounded-md border bg-background text-sm',
+        'bg-background flex items-center gap-1.5 rounded-md border text-sm',
         compact ? 'px-1.5 py-1' : 'min-h-11 gap-2 px-2.5 py-2',
         isDragging && 'opacity-70 shadow-md'
       )}
@@ -125,7 +125,7 @@ function SortableField({
       <button
         type="button"
         className={cn(
-          'cursor-grab text-muted-foreground hover:text-foreground active:cursor-grabbing',
+          'text-muted-foreground hover:text-foreground cursor-grab active:cursor-grabbing',
           !compact && 'flex h-9 w-9 shrink-0 items-center justify-center rounded-md'
         )}
         aria-label={t('fieldManager.reorder')}
@@ -147,7 +147,7 @@ function SortableField({
         type="button"
         onClick={() => onRemove(path)}
         className={cn(
-          'rounded text-muted-foreground hover:bg-muted hover:text-foreground',
+          'text-muted-foreground hover:bg-muted hover:text-foreground rounded',
           compact ? 'p-0.5' : 'flex h-9 w-9 shrink-0 items-center justify-center'
         )}
         aria-label={t('common.remove')}
@@ -319,11 +319,11 @@ export function FieldManager({
       )}
     >
       <Columns3 className="h-3.5 w-3.5" />
-      <span className={cn('@[28rem]/entity-list:inline hidden', mobile && 'inline')}>
+      <span className={cn('hidden @[28rem]/entity-list:inline', mobile && 'inline')}>
         {t('fieldManager.fields')}
       </span>
       {hasSelection && (
-        <span className="rounded-sm bg-primary/15 px-1 font-mono text-[10px] leading-none">
+        <span className="bg-primary/15 rounded-sm px-1 font-mono text-[10px] leading-none">
           {fieldConfig[initialView].length || fieldConfig.table.length}
         </span>
       )}
@@ -336,7 +336,7 @@ export function FieldManager({
         <div className="relative">
           <Search
             className={cn(
-              'absolute top-1/2 left-2.5 -translate-y-1/2 text-muted-foreground',
+              'text-muted-foreground absolute top-1/2 left-2.5 -translate-y-1/2',
               mobile ? 'h-4 w-4' : 'h-3.5 w-3.5'
             )}
           />
@@ -359,7 +359,7 @@ export function FieldManager({
           type="button"
           onClick={() => goToCrumb(-1)}
           className={cn(
-            'rounded px-1.5 font-medium hover:bg-muted',
+            'hover:bg-muted rounded px-1.5 font-medium',
             mobile ? 'min-h-9 px-2.5 text-sm' : 'py-0.5',
             crumbs.length === 0 ? 'text-foreground' : 'text-primary'
           )}
@@ -373,12 +373,12 @@ export function FieldManager({
             .join('.')
           return (
             <span key={crumbKey} className="flex items-center gap-0.5">
-              <ChevronRight className="h-3 w-3 text-muted-foreground" />
+              <ChevronRight className="text-muted-foreground h-3 w-3" />
               <button
                 type="button"
                 onClick={() => goToCrumb(index)}
                 className={cn(
-                  'rounded px-1.5 hover:bg-muted',
+                  'hover:bg-muted rounded px-1.5',
                   mobile ? 'min-h-9 px-2.5 text-sm' : 'py-0.5',
                   index === crumbs.length - 1 ? 'text-foreground' : 'text-primary'
                 )}
@@ -397,7 +397,7 @@ export function FieldManager({
               type="button"
               onClick={() => goToCrumb(crumbs.length - 2)}
               className={cn(
-                'mb-1 flex w-full items-center gap-1.5 rounded-md text-muted-foreground hover:bg-muted',
+                'text-muted-foreground hover:bg-muted mb-1 flex w-full items-center gap-1.5 rounded-md',
                 mobile ? 'min-h-11 gap-2 px-3 text-sm' : 'px-2 py-1.5 text-xs'
               )}
             >
@@ -406,9 +406,9 @@ export function FieldManager({
             </button>
           )}
           {loading && attributes.length === 0 ? (
-            <p className="px-2 py-3 text-muted-foreground text-sm">{t('common.loading')}</p>
+            <p className="text-muted-foreground px-2 py-3 text-sm">{t('common.loading')}</p>
           ) : error ? (
-            <p className="px-2 py-3 text-destructive text-sm">{error}</p>
+            <p className="text-destructive px-2 py-3 text-sm">{error}</p>
           ) : filteredAttributes.length === 0 ? (
             <EmptyPanel
               icon={search.trim() ? Search : ListChecks}
@@ -441,16 +441,16 @@ export function FieldManager({
                     onClick={() => drillInto(attr)}
                     title={t('fieldManager.drillInto', { name: attr.name })}
                     className={cn(
-                      'flex w-full items-center gap-2 rounded-lg text-left hover:bg-muted/60',
+                      'hover:bg-muted/60 flex w-full items-center gap-2 rounded-lg text-left',
                       mobile ? 'min-h-12 px-3 py-2.5' : 'gap-1.5 px-1.5 py-1'
                     )}
                   >
-                    <Link2 className="h-4 w-4 shrink-0 text-primary" />
+                    <Link2 className="text-primary h-4 w-4 shrink-0" />
                     <span className="min-w-0 flex-1 truncate text-sm">{attr.name}</span>
-                    <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
+                    <span className="text-muted-foreground shrink-0 font-mono text-[10px]">
                       {attr.type}
                     </span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0" />
                   </button>
                 )
               }
@@ -463,9 +463,9 @@ export function FieldManager({
                       mobile ? 'min-h-12 px-3 py-2.5' : 'gap-1.5 px-1.5 py-1'
                     )}
                   >
-                    <Network className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <Network className="text-muted-foreground h-4 w-4 shrink-0" />
                     <span className="min-w-0 flex-1 truncate text-sm">{attr.name}</span>
-                    <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
+                    <span className="text-muted-foreground shrink-0 font-mono text-[10px]">
                       {attr.type}
                     </span>
                   </div>
@@ -475,7 +475,7 @@ export function FieldManager({
                 <div
                   key={attr.name}
                   className={cn(
-                    'flex items-center gap-2 rounded-lg hover:bg-muted/60',
+                    'hover:bg-muted/60 flex items-center gap-2 rounded-lg',
                     mobile ? 'min-h-12 px-3 py-2.5' : 'gap-1.5 px-1.5 py-1'
                   )}
                 >
@@ -492,7 +492,7 @@ export function FieldManager({
                   >
                     {attr.name}
                   </button>
-                  <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
+                  <span className="text-muted-foreground shrink-0 font-mono text-[10px]">
                     {attr.type}
                   </span>
                 </div>
@@ -512,16 +512,16 @@ export function FieldManager({
           mobile ? 'min-h-12 px-3' : 'px-3 py-2'
         )}
       >
-        <span className="font-medium text-sm">
+        <span className="text-sm font-medium">
           {view === 'table' ? t('fieldManager.tableColumns') : t('fieldManager.cardFields')}
-          <span className="ml-1.5 text-muted-foreground">({selected.length})</span>
+          <span className="text-muted-foreground ml-1.5">({selected.length})</span>
         </span>
         {selected.length > 0 && (
           <button
             type="button"
             onClick={() => onResetView(view)}
             className={cn(
-              'flex items-center gap-1 text-muted-foreground hover:text-foreground',
+              'text-muted-foreground hover:text-foreground flex items-center gap-1',
               mobile ? 'min-h-9 gap-1.5 px-2 text-sm' : 'text-xs'
             )}
           >
@@ -568,10 +568,10 @@ export function FieldManager({
         mobile ? 'px-3 py-2.5' : 'justify-between gap-2 px-3 py-2'
       )}
     >
-      {!mobile ? <span className="font-medium text-sm">{t('fieldManager.title')}</span> : null}
+      {!mobile ? <span className="text-sm font-medium">{t('fieldManager.title')}</span> : null}
       <div
         className={cn(
-          'flex items-center gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5',
+          'border-border bg-muted/40 flex items-center gap-0.5 rounded-lg border p-0.5',
           mobile ? 'w-full' : 'shrink-0'
         )}
         role="tablist"
@@ -583,7 +583,7 @@ export function FieldManager({
           aria-selected={view === 'table'}
           onClick={() => setView('table')}
           className={cn(
-            'flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md transition-colors',
+            'flex items-center justify-center gap-1.5 rounded-md whitespace-nowrap transition-colors',
             mobile ? 'h-10 flex-1 px-3 text-sm' : 'h-5 gap-1 px-1.5 text-[11px]',
             view === 'table'
               ? 'bg-primary text-primary-foreground shadow-xs'
@@ -602,7 +602,7 @@ export function FieldManager({
           aria-selected={view === 'cards'}
           onClick={() => setView('cards')}
           className={cn(
-            'flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md transition-colors',
+            'flex items-center justify-center gap-1.5 rounded-md whitespace-nowrap transition-colors',
             mobile ? 'h-10 flex-1 px-3 text-sm' : 'h-5 gap-1 px-1.5 text-[11px]',
             view === 'cards'
               ? 'bg-primary text-primary-foreground shadow-xs'
@@ -622,7 +622,7 @@ export function FieldManager({
   const footer = (
     <div
       className={cn(
-        'flex shrink-0 items-center justify-between gap-2 border-t bg-background px-3',
+        'bg-background flex shrink-0 items-center justify-between gap-2 border-t px-3',
         mobile ? 'flex-col items-stretch gap-2 py-3' : 'py-2'
       )}
     >
@@ -644,8 +644,8 @@ export function FieldManager({
 
   const panelBody = mobile ? (
     <div className="flex h-full min-h-0 flex-1 flex-col">
-      <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-border border-b px-2">
-        <span className="pl-1 font-medium text-base">{t('fieldManager.title')}</span>
+      <div className="border-border flex h-12 shrink-0 items-center justify-between gap-2 border-b px-2">
+        <span className="pl-1 text-base font-medium">{t('fieldManager.title')}</span>
         <Button
           type="button"
           variant="ghost"
@@ -661,7 +661,7 @@ export function FieldManager({
       {viewToggle}
 
       <div
-        className="mx-3 mt-2 flex shrink-0 gap-0.5 rounded-lg border border-border bg-muted/40 p-0.5"
+        className="border-border bg-muted/40 mx-3 mt-2 flex shrink-0 gap-0.5 rounded-lg border p-0.5"
         role="tablist"
         aria-label={t('fieldManager.selectedPane')}
       >
@@ -694,7 +694,7 @@ export function FieldManager({
         >
           <LayoutGrid className="h-3.5 w-3.5" />
           {t('fieldManager.selectedPane')}
-          <span className="rounded-sm bg-muted px-1.5 font-mono text-[10px] tabular-nums">
+          <span className="bg-muted rounded-sm px-1.5 font-mono text-[10px] tabular-nums">
             {selected.length}
           </span>
         </button>

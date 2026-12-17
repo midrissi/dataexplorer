@@ -163,11 +163,11 @@ export function BoardColumn({
         aria-label={displayList.label}
         data-daylane-list-id={list.id}
         className={cn(
-          'flex min-h-0 flex-col rounded-2xl border border-border/70 bg-card/50 shadow-xs backdrop-blur-sm transition-[box-shadow,width,min-width] duration-200',
+          'border-border/70 bg-card/50 flex min-h-0 flex-col rounded-2xl border shadow-xs backdrop-blur-sm transition-[box-shadow,width,min-width] duration-200',
           'border-t-[3px]',
           accent.accent,
-          collapsed ? 'w-11 min-w-11 flex-none' : 'w-[17rem] min-w-[17rem] max-w-[17rem] shrink-0',
-          noteDragOver && 'ring-2 ring-primary/45 ring-inset',
+          collapsed ? 'w-11 min-w-11 flex-none' : 'w-[17rem] max-w-[17rem] min-w-[17rem] shrink-0',
+          noteDragOver && 'ring-primary/45 ring-2 ring-inset',
           listInsertEdge && 'ring-2 ring-sky-500/35',
           draggingSelf && 'pointer-events-none opacity-50'
         )}
@@ -176,21 +176,21 @@ export function BoardColumn({
         <header
           onPointerDown={onListPointerDown}
           className={cn(
-            'flex items-center gap-1 border-border/50 border-b px-2 py-2',
+            'border-border/50 flex items-center gap-1 border-b px-2 py-2',
             !editingLabel && 'cursor-grab active:cursor-grabbing',
             collapsed && 'flex-col gap-2 px-1.5 py-3',
             listInsertEdge && 'bg-sky-500/10'
           )}
           title={t('board.dragReorder')}
         >
-          <span className="shrink-0 p-0.5 text-muted-foreground/50" aria-hidden>
+          <span className="text-muted-foreground/50 shrink-0 p-0.5" aria-hidden>
             <GripVertical className="size-3.5" />
           </span>
           <Button
             type="button"
             size="iconXs"
             variant="ghost"
-            className="shrink-0 text-muted-foreground"
+            className="text-muted-foreground shrink-0"
             data-no-drag="true"
             aria-expanded={!collapsed}
             aria-label={
@@ -212,13 +212,13 @@ export function BoardColumn({
             <div className="flex min-h-0 flex-1 flex-col items-center gap-2">
               <span
                 className={cn(
-                  'origin-center rotate-180 truncate font-semibold text-[11px] tracking-wide [writing-mode:vertical-rl]',
+                  'origin-center rotate-180 truncate text-[11px] font-semibold tracking-wide [writing-mode:vertical-rl]',
                   accent.header
                 )}
               >
                 {displayList.label}
               </span>
-              <span className="rounded-md bg-muted/80 px-1 py-0.5 font-medium text-[10px] text-muted-foreground tabular-nums">
+              <span className="bg-muted/80 text-muted-foreground rounded-md px-1 py-0.5 text-[10px] font-medium tabular-nums">
                 {notes.length}
               </span>
             </div>
@@ -231,7 +231,7 @@ export function BoardColumn({
                     data-no-drag="true"
                     defaultValue={displayList.label}
                     aria-label={t('board.listNameAria')}
-                    className="h-7 px-1.5 font-semibold text-sm"
+                    className="h-7 px-1.5 text-sm font-semibold"
                     onFocus={(event) => event.currentTarget.select()}
                     onBlur={(event) => {
                       setEditingLabel(false)
@@ -257,16 +257,16 @@ export function BoardColumn({
                     }}
                     title={t('board.dragRename')}
                   >
-                    <h2 className={cn('font-semibold text-sm tracking-tight', accent.header)}>
+                    <h2 className={cn('text-sm font-semibold tracking-tight', accent.header)}>
                       {displayList.label}
                     </h2>
-                    <p className="truncate text-[10px] text-muted-foreground">
+                    <p className="text-muted-foreground truncate text-[10px]">
                       {displayList.hint || stickerCountLabel(notes.length, t)}
                     </p>
                   </span>
                 )}
               </div>
-              <span className="rounded-md bg-muted/80 px-1.5 py-0.5 font-medium text-[11px] text-muted-foreground tabular-nums">
+              <span className="bg-muted/80 text-muted-foreground rounded-md px-1.5 py-0.5 text-[11px] font-medium tabular-nums">
                 {notes.length}
               </span>
               <Button
@@ -304,7 +304,7 @@ export function BoardColumn({
             {notes.length === 0 ? (
               <>
                 <DropGap active={insertNoteIndex === 0} />
-                <li className="flex min-h-[17rem] flex-1 flex-col items-center justify-center gap-2 rounded-xl border border-border/60 border-dashed bg-muted/20 px-3 py-6 text-center">
+                <li className="border-border/60 bg-muted/20 flex min-h-[17rem] flex-1 flex-col items-center justify-center gap-2 rounded-xl border border-dashed px-3 py-6 text-center">
                   <span
                     className={cn(
                       'size-10 rotate-[-6deg] rounded-md border border-dashed shadow-xs',
@@ -313,7 +313,7 @@ export function BoardColumn({
                     )}
                     aria-hidden
                   />
-                  <p className="font-medium text-muted-foreground text-xs">
+                  <p className="text-muted-foreground text-xs font-medium">
                     {t('board.emptyLane')}
                   </p>
                   <Button

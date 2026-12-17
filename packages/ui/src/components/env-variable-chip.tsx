@@ -149,10 +149,10 @@ export function EnvVariableChip({
             'env-var-chip max-w-full rounded-xs px-0.5 font-mono text-[1em]',
             wrap
               ? // inline-block keeps the chip in the textarea text flow (no flex gaps).
-                'inline-block whitespace-pre-wrap break-all px-0.5 py-0 align-baseline leading-[inherit]'
+                'inline-block px-0.5 py-0 align-baseline leading-[inherit] break-all whitespace-pre-wrap'
               : 'inline-flex items-center self-center truncate py-px leading-none',
             unresolved
-              ? 'bg-destructive/10 text-destructive shadow-[inset_0_0_0_1px] shadow-destructive/60'
+              ? 'bg-destructive/10 text-destructive shadow-destructive/60 shadow-[inset_0_0_0_1px]'
               : 'bg-sky-400/10 text-sky-400 shadow-[inset_0_0_0_1px] shadow-sky-400/70',
             className
           )}
@@ -176,11 +176,11 @@ export function EnvVariableChip({
                   type="button"
                   variant="ghost"
                   size="xs"
-                  className="min-w-0 max-w-[60%] justify-start px-1.5 text-muted-foreground"
+                  className="text-muted-foreground max-w-[60%] min-w-0 justify-start px-1.5"
                   aria-label={`${addToLabel} ${selectedTarget?.label ?? unresolvedLabel}`}
                 >
                   <span className="shrink-0">{addToLabel}</span>
-                  <span className="truncate font-medium text-foreground">
+                  <span className="text-foreground truncate font-medium">
                     {selectedTarget?.label ?? unresolvedLabel}
                   </span>
                   <ChevronDown className="opacity-70" aria-hidden />
@@ -210,9 +210,9 @@ export function EnvVariableChip({
               </DropdownMenuContent>
             </DropdownMenu>
           ) : (
-            <span className="inline-flex min-w-0 items-center gap-1.5 px-1.5 text-muted-foreground text-xs">
+            <span className="text-muted-foreground inline-flex min-w-0 items-center gap-1.5 px-1.5 text-xs">
               <span
-                className="inline-block size-3 shrink-0 rounded-sm border border-border"
+                className="border-border inline-block size-3 shrink-0 rounded-sm border"
                 style={{
                   backgroundColor: lookup?.scopeColor || (unresolved ? 'transparent' : undefined),
                 }}

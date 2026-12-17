@@ -148,7 +148,7 @@ export function StringPairListEditor({
       aria-label={ariaLabel}
       aria-describedby={ariaDescribedBy}
       className={cn(
-        'm-0 min-w-0 max-w-2xl overflow-hidden rounded-sm border border-input bg-background p-0',
+        'border-input bg-background m-0 max-w-2xl min-w-0 overflow-hidden rounded-sm border p-0',
         disabled && 'pointer-events-none opacity-50',
         className
       )}
@@ -157,11 +157,11 @@ export function StringPairListEditor({
         <div
           className={cn(
             ROW_GRID_CLASS,
-            'border-border/60 border-b bg-muted/30 px-0 py-1 font-medium text-[10px] text-muted-foreground uppercase tracking-wide'
+            'border-border/60 bg-muted/30 text-muted-foreground border-b px-0 py-1 text-[10px] font-medium tracking-wide uppercase'
           )}
         >
           <span className="min-w-0 px-2.5">{keyColumnLabel}</span>
-          <div className="self-stretch bg-border/60" aria-hidden />
+          <div className="bg-border/60 self-stretch" aria-hidden />
           <span className="min-w-0 px-2.5">{valueColumnLabel}</span>
           <span aria-hidden />
         </div>
@@ -192,7 +192,7 @@ export function StringPairListEditor({
               onKeyDown={(event) => handleItemKeyDown(index, 'key', event)}
               onBlur={(event) => handleRowBlur(index, event)}
             />
-            <div className="self-stretch bg-border/60" aria-hidden />
+            <div className="bg-border/60 self-stretch" aria-hidden />
             <SuggestionCombobox
               ref={(el) => {
                 valueRefs.current[index] = el
@@ -216,7 +216,7 @@ export function StringPairListEditor({
               size="iconXs"
               disabled={disabled}
               aria-label={removeLabel}
-              className="justify-self-center opacity-0 focus-visible:opacity-100 group-focus-within:opacity-100 group-hover:opacity-100"
+              className="justify-self-center opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100"
               onClick={() => {
                 onChange(removeStringPair(value, index))
                 focusDraftKey()
@@ -227,7 +227,7 @@ export function StringPairListEditor({
           </div>
         ))}
       </div>
-      <div className={cn(ROW_GRID_CLASS, 'border-border/60 border-t bg-muted/20')}>
+      <div className={cn(ROW_GRID_CLASS, 'border-border/60 bg-muted/20 border-t')}>
         <Input
           ref={draftKeyRef}
           id={value.length === 0 ? id : undefined}
@@ -251,7 +251,7 @@ export function StringPairListEditor({
             commitDraft()
           }}
         />
-        <div className="self-stretch bg-border/60" aria-hidden />
+        <div className="bg-border/60 self-stretch" aria-hidden />
         <SuggestionCombobox
           ref={draftValueRef}
           value={draft.value}

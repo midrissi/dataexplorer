@@ -95,18 +95,18 @@ export function RuntimeArgumentsEditor({
   }
 
   return (
-    <div className={cn('space-y-2 border-border/60 border-t pt-2', className)}>
+    <div className={cn('border-border/60 space-y-2 border-t pt-2', className)}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-baseline gap-2">
-          <h3 className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
+          <h3 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
             {t('methodExecutor.arguments')}
           </h3>
           {argumentsList.length > 0 ? (
-            <span className="rounded-sm bg-muted px-1.5 py-px font-mono text-[10px] text-muted-foreground tabular-nums">
+            <span className="bg-muted text-muted-foreground rounded-sm px-1.5 py-px font-mono text-[10px] tabular-nums">
               {argumentsList.length}
             </span>
           ) : null}
-          <p className="truncate text-[11px] text-muted-foreground leading-snug">
+          <p className="text-muted-foreground truncate text-[11px] leading-snug">
             {t('methodExecutor.positionalOrder')}
           </p>
         </div>
@@ -124,30 +124,30 @@ export function RuntimeArgumentsEditor({
           onClick={addArgument}
           className={cn(
             'group relative flex w-full items-center gap-2 overflow-hidden rounded-md',
-            'border border-border/70 border-dashed bg-muted/20 px-2 py-1 text-left',
+            'border-border/70 bg-muted/20 border border-dashed px-2 py-1 text-left',
             'transition-colors duration-150',
             'hover:border-primary/45 hover:bg-primary/5',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+            'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none'
           )}
         >
           <span
             aria-hidden
-            className="pointer-events-none absolute inset-y-0 left-0 w-0.5 bg-primary/0 transition-colors group-hover:bg-primary"
+            className="bg-primary/0 group-hover:bg-primary pointer-events-none absolute inset-y-0 left-0 w-0.5 transition-colors"
           />
           <span
             className={cn(
               'flex h-5 w-5 shrink-0 items-center justify-center rounded-sm',
-              'border border-muted-foreground/25 border-dashed text-muted-foreground/55',
-              'transition-colors group-hover:border-primary/50 group-hover:bg-primary/10 group-hover:text-primary'
+              'border-muted-foreground/25 text-muted-foreground/55 border border-dashed',
+              'group-hover:border-primary/50 group-hover:bg-primary/10 group-hover:text-primary transition-colors'
             )}
           >
             <Plus className="h-3 w-3" />
           </span>
-          <span className="w-5 shrink-0 text-center font-mono text-[11px] text-muted-foreground/55 tabular-nums transition-colors group-hover:text-primary/80">
+          <span className="text-muted-foreground/55 group-hover:text-primary/80 w-5 shrink-0 text-center font-mono text-[11px] tabular-nums transition-colors">
             {namePrefix}1
           </span>
-          <span className="min-w-0 flex-1 truncate text-[11px] text-muted-foreground leading-snug">
-            <span className="font-medium text-foreground/80">
+          <span className="text-muted-foreground min-w-0 flex-1 truncate text-[11px] leading-snug">
+            <span className="text-foreground/80 font-medium">
               {t('methodExecutor.noArgumentsTitle')}
             </span>
             <span className="text-muted-foreground/80">
@@ -157,9 +157,9 @@ export function RuntimeArgumentsEditor({
           </span>
           <span
             className={cn(
-              'shrink-0 rounded-sm px-1.5 py-0.5 font-medium text-[10px] uppercase tracking-wide',
+              'shrink-0 rounded-sm px-1.5 py-0.5 text-[10px] font-medium tracking-wide uppercase',
               'bg-muted text-muted-foreground',
-              'transition-colors group-hover:bg-primary group-hover:text-primary-foreground'
+              'group-hover:bg-primary group-hover:text-primary-foreground transition-colors'
             )}
           >
             {t('methodExecutor.add')}
@@ -172,7 +172,7 @@ export function RuntimeArgumentsEditor({
             strategy={verticalListSortingStrategy}
           >
             <div
-              className="w-full overflow-hidden rounded-md border bg-background"
+              className="bg-background w-full overflow-hidden rounded-md border"
               data-runtime-arguments=""
             >
               {argumentsList.map((argument, index) => (

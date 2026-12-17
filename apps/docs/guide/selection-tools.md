@@ -1,6 +1,6 @@
 ---
-title: Selection tools
----
+
+## title: Selection tools
 
 # Selection tools
 
@@ -30,12 +30,12 @@ Pick an attribute, then refresh to reload stats.
 
 **Export** downloads the current selection (or filter / whole dataclass when no set is bound) in an extendable format registry:
 
-| Format | Typical use |
-|--------|-------------|
-| JSON / JSON REST / JSON Lines | Interchange and tooling |
-| CSV / TSV | Spreadsheets |
-| SQL | `INSERT` scripts |
-| XML / YAML / Markdown / HTML | Docs and structured dumps |
+| Format                        | Typical use               |
+| ----------------------------- | ------------------------- |
+| JSON / JSON REST / JSON Lines | Interchange and tooling   |
+| CSV / TSV                     | Spreadsheets              |
+| SQL                           | `INSERT` scripts          |
+| XML / YAML / Markdown / HTML  | Docs and structured dumps |
 
 Choose columns (select all / none), then download. Large selections ask for confirmation before paging through the entity set.
 
@@ -60,10 +60,10 @@ Supported parsers match the export registry where implemented (JSON family, CSV/
 
 Actions:
 
-| Action | Effect |
-|--------|--------|
-| **Download** | Export anonymized rows (create-shaped payload, no PK / system keys) |
-| **Import as new** | Create new records from the anonymized mapping |
+| Action                 | Effect                                                                                                                            |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Download**           | Export anonymized rows (create-shaped payload, no PK / system keys)                                                               |
+| **Import as new**      | Create new records from the anonymized mapping                                                                                    |
 | **Anonymize existing** | Overwrite mapped fields on the **current entity set** (confirmation required; sends `__KEY` / `__STAMP` plus changed fields only) |
 
 Templates support pipe filters (for example <code>&#123;&#123;$faker.internet.username | lower&#125;&#125;</code>) and autocomplete, consistent with create-entity templating.

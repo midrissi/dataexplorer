@@ -111,9 +111,9 @@ function ContainerNode({
       >
         {hasChildren ? (
           expanded ? (
-            <ChevronDown className="h-3 w-3 flex-shrink-0 text-muted-foreground" />
+            <ChevronDown className="text-muted-foreground h-3 w-3 flex-shrink-0" />
           ) : (
-            <ChevronRight className="h-3 w-3 flex-shrink-0 text-muted-foreground" />
+            <ChevronRight className="text-muted-foreground h-3 w-3 flex-shrink-0" />
           )
         ) : (
           <span className="h-3 w-3 flex-shrink-0" />
@@ -126,7 +126,7 @@ function ContainerNode({
 
       {/* Children indented one fixed step with a vertical guide line */}
       {hasChildren && expanded && (
-        <div className="ml-1 border-border/60 border-l pl-2">
+        <div className="border-border/60 ml-1 border-l pl-2">
           {visible.map(([k, v]) => (
             <TreeNode
               key={k}

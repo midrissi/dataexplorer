@@ -28,14 +28,13 @@ export function MarkdownMermaid({ source }: { source: string }) {
       try {
         const mermaid = (await import('mermaid')).default
         if (cancelled) return
+        // Mermaid v13 draws SVG labels in core (htmlLabels / flowchart.htmlLabels removed).
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: 'strict',
-          htmlLabels: false,
           theme: prefersDarkTheme() ? 'dark' : 'neutral',
           fontFamily: 'inherit',
           flowchart: {
-            htmlLabels: false,
             useMaxWidth: true,
           },
         })

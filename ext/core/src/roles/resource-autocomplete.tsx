@@ -263,7 +263,7 @@ export function ResourceAutocomplete({
             onInteractOutside={preventOutsideDismissOnAnchor}
           >
             {filtered.length === 0 ? (
-              <p className="px-2 py-2 text-muted-foreground text-xs">
+              <p className="text-muted-foreground px-2 py-2 text-xs">
                 {canAddManual ? (manualHint ?? emptyHint ?? '—') : (emptyHint ?? '—')}
               </p>
             ) : (
@@ -290,8 +290,8 @@ export function ResourceAutocomplete({
                       onClick={() => selectSuggestion(option, index)}
                     >
                       <RolesResourceIcon type={option.type} />
-                      <span className="min-w-0 truncate font-medium font-mono">{option.label}</span>
-                      <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">
+                      <span className="min-w-0 truncate font-mono font-medium">{option.label}</span>
+                      <span className="text-muted-foreground ml-auto shrink-0 text-[10px]">
                         {typeLabel(option.type)}
                       </span>
                     </button>

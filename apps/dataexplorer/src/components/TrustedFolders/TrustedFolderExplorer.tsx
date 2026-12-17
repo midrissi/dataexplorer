@@ -319,9 +319,9 @@ export function TrustedFolderExplorer({
   return (
     <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <div className="flex shrink-0 items-center gap-1.5 border-border/60 border-b px-2 py-1.5">
-          <div className="flex min-w-0 flex-1 items-center gap-1.5 rounded-md bg-muted/40 px-2">
-            <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+        <div className="border-border/60 flex shrink-0 items-center gap-1.5 border-b px-2 py-1.5">
+          <div className="bg-muted/40 flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-2">
+            <Search className="text-muted-foreground h-3.5 w-3.5 shrink-0" aria-hidden />
             <Input
               ref={searchRef}
               value={query}
@@ -332,7 +332,7 @@ export function TrustedFolderExplorer({
               className="h-7 min-w-0 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
             />
           </div>
-          <div className="flex h-6 shrink-0 items-center rounded-sm border bg-muted/40 p-px">
+          <div className="bg-muted/40 flex h-6 shrink-0 items-center rounded-sm border p-px">
             <ViewModeButton
               active={viewMode === 'tree'}
               label={t('trustedFolders.viewTree')}
@@ -385,13 +385,13 @@ export function TrustedFolderExplorer({
         </div>
         {viewMode === 'icons' || currentDirRel ? (
           <nav
-            className="flex min-w-0 shrink-0 items-center gap-2 overflow-hidden border-border/60 border-b px-2 py-1"
+            className="border-border/60 flex min-w-0 shrink-0 items-center gap-2 overflow-hidden border-b px-2 py-1"
             aria-label={t('trustedFolders.breadcrumb')}
           >
             <div className="flex min-w-0 flex-1 items-center gap-0.5 font-mono text-[11px]">
               <button
                 type="button"
-                className="truncate rounded-sm px-1 py-0.5 hover:bg-muted"
+                className="hover:bg-muted truncate rounded-sm px-1 py-0.5"
                 onClick={() => {
                   setSelectedEntry(null)
                   patchExplorer(folder.id, {
@@ -405,10 +405,10 @@ export function TrustedFolderExplorer({
               </button>
               {crumbs.map((crumb) => (
                 <span key={crumb.relative} className="flex min-w-0 items-center">
-                  <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
+                  <ChevronRight className="text-muted-foreground h-3 w-3 shrink-0" aria-hidden />
                   <button
                     type="button"
-                    className="truncate rounded-sm px-1 py-0.5 hover:bg-muted"
+                    className="hover:bg-muted truncate rounded-sm px-1 py-0.5"
                     onClick={() => {
                       setSelectedEntry(null)
                       patchExplorer(folder.id, {
@@ -424,7 +424,7 @@ export function TrustedFolderExplorer({
               ))}
             </div>
             {viewMode === 'icons' && listingSummary ? (
-              <span className="min-w-0 truncate text-right text-[11px] text-muted-foreground">
+              <span className="text-muted-foreground min-w-0 truncate text-right text-[11px]">
                 {listingSummary}
               </span>
             ) : null}
@@ -561,8 +561,8 @@ function ViewModeButton({
             aria-pressed={active}
             className={
               active
-                ? 'h-5! w-5! rounded-sm bg-background p-0 text-foreground shadow-xs'
-                : 'h-5! w-5! rounded-sm p-0 text-muted-foreground'
+                ? 'bg-background text-foreground h-5! w-5! rounded-sm p-0 shadow-xs'
+                : 'text-muted-foreground h-5! w-5! rounded-sm p-0'
             }
           >
             {children}

@@ -1,8 +1,8 @@
 ---
+
 id: authUsers
 title: Users and sessions
 ---
-
 
 ## Sessions
 
@@ -15,8 +15,6 @@ A session is opened after the user was successfully logged (see below).
 > - On 4D Server, opening a REST session requires that a free 4D client license is available.<br/>
 > - On 4D single-user, you can open up to three REST sessions for testing purposes.
 
-
-
 ## Force login mode
 
 :::note Compatibility
@@ -25,29 +23,22 @@ The legacy login mode based upon the `On REST Authentication` database method is
 
 :::
 
-
 The user login sequence is the following:
 
 1. At the first REST call (for a Qodly page call for example), a "guest" web user session is created. It has no privileges, no rights to execute requests other than [descriptive REST requests](#descriptive-rest-requests), no license consumption.  
-Descriptive REST requests are always processed by the server, even if no web user session using a license is opened. In this case, they are processed through "guest" sessions.
-
+   Descriptive REST requests are always processed by the server, even if no web user session using a license is opened. In this case, they are processed through "guest" sessions.
 
 2. You call your [`authentify()` function](#function-authentify) (created beforehand), in which you check the user credentials and call [`Session.setPrivileges()`](../API/SessionClass.md#setprivileges) with appropriate privileges. `authentify()` must be an exposed [datastore class function](../ORDA/ordaClasses.md#datastore-class).
 
-
 3. The `/rest/$catalog/authentify` request is sent to the server along with user credentials. This step only requires a basic login form that do not access data; it can be a [Qodly page](https://developer.4d.com/qodly/) (called via the `/rest/$getWebForm` request).
-
 
 4. If the user is successfully authentified, a 4D license is consumed on the server and all REST requests are accepted.
 
 ![alt-text](../assets/en/REST/force-login-2.jpeg)
 
+In the user login phase, license usage is disconnected from web user sessions. A license is required only when the [`Session.setPrivileges()`](../API/SessionClass.md#setprivileges) is executed, allowing you to control the number of used licenses.
 
-In the user login phase, license usage is disconnected from web user sessions. A license is required only when the [`Session.setPrivileges()`](../API/SessionClass.md#setprivileges) is executed, allowing you to control the number of used licenses.    
-
-
-All other REST requests (handling data or executing a function) will only be processed if they are executed within a web session with appropriate privileges, otherwise they return an error. To assign privileges to a web session, you need to execute the [`Session.setPrivileges()`](../API/SessionClass.md#setprivileges) function for the session. Executing this function triggers the 4D license consumption.  
-
+All other REST requests (handling data or executing a function) will only be processed if they are executed within a web session with appropriate privileges, otherwise they return an error. To assign privileges to a web session, you need to execute the [`Session.setPrivileges()`](../API/SessionClass.md#setprivileges) function for the session. Executing this function triggers the 4D license consumption.
 
 ### Descriptive REST requests
 
@@ -58,7 +49,6 @@ Descriptive REST requests can be processed in web user sessions that do not requ
 - `/rest/$getWebForm` - the rendering of a Qodly page
 
 ![alt-text](../assets/en/REST/force-login-1.jpeg)
-
 
 ## `Function authentify`
 
@@ -88,7 +78,6 @@ This function should contain two parts:
 
 If the function does not call [`Session.setPrivileges()`](../API/SessionClass.md#setprivileges), no privileges are assigned, no license is consumed and subsequent non-descriptive REST requests are rejected.
 
-
 ### Example
 
 You only want to know users to open a web session on the server. You created the following `authentify()` function in the datastore class:
@@ -114,7 +103,6 @@ Else
 End if
 ```
 
-
 To call the `authentify()` function:
 
 **POST** `127.0.0.1:8111/rest/$catalog/authentify`
@@ -122,6 +110,5 @@ To call the `authentify()` function:
 Body of the request:
 
 ```json
-[{"name":"Henry",
-"password":"123"}]
+[{ "name": "Henry", "password": "123" }]
 ```

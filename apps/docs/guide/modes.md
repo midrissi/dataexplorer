@@ -1,6 +1,6 @@
 ---
-title: Read-only & edit modes
----
+
+## title: Read-only & edit modes
 
 <script setup>
 import { editModeRows, modeColumns } from '../.vitepress/data/tables'

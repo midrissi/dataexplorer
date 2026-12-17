@@ -22,7 +22,7 @@ export function TrustedFoldersFooterButton({ size = 'sm' }: { size?: 'sm' | 'def
             type="button"
             variant="ghost"
             size={size === 'sm' ? 'sm' : 'default'}
-            className="h-6 gap-1 px-1.5 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="text-muted-foreground hover:bg-muted hover:text-foreground h-6 gap-1 px-1.5 text-[11px]"
             onClick={() => openTrustedFoldersTab()}
             aria-label={t('trustedFolders.switcherLabel')}
           >

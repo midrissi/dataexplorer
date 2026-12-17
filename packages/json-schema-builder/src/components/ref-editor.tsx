@@ -19,7 +19,7 @@ export function RefEditor({ value, definitions, onChange, onOpenDefinitions }: R
   }
 
   return (
-    <div className="flex flex-col gap-1 rounded bg-muted/10 p-1.5">
+    <div className="bg-muted/10 flex flex-col gap-1 rounded p-1.5">
       <div className="flex items-center gap-1.5">
         <Select value={refId} onValueChange={handleChange}>
           <SelectTrigger className="h-6 flex-1 text-xs">
@@ -37,7 +37,7 @@ export function RefEditor({ value, definitions, onChange, onOpenDefinitions }: R
           <button
             type="button"
             onClick={onOpenDefinitions}
-            className="whitespace-nowrap font-medium text-primary text-xs transition-colors hover:underline"
+            className="text-primary text-xs font-medium whitespace-nowrap transition-colors hover:underline"
           >
             {t('refEditDefinitions')}
           </button>

@@ -143,7 +143,7 @@ export function EntityFormUploadField({
           <section
             className={cn(
               'rounded-lg transition-colors',
-              isDragging && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
+              isDragging && 'ring-primary ring-offset-background ring-2 ring-offset-2',
               'cursor-pointer'
             )}
             onDragEnter={handleDragEnter}

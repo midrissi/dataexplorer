@@ -4,12 +4,12 @@ Interactive **showcase** user extension for 4D Code — a daily kanban board for
 
 ## Lanes
 
-| Lane | Purpose |
-| --- | --- |
-| **Later** | Parking lot / inbox |
-| **Today** | Focus list for the day |
+| Lane      | Purpose                       |
+| --------- | ----------------------------- |
+| **Later** | Parking lot / inbox           |
+| **Today** | Focus list for the day        |
 | **Doing** | What you’re actively shipping |
-| **Done** | Finished |
+| **Done**  | Finished                      |
 
 Drag stickers between lanes, or use the ← → controls. New tasks get a random palette color (override in settings).
 
@@ -25,6 +25,7 @@ Then in 4D Code: **Extensions** → install `4d-ide-daylane_0.3.2.4de` → **Rel
 ### Develop unpacked (recommended)
 
 1. Build once so `dist/extension.js` (+ `dist/extension.manifest.json`) exist:
+
    ```bash
    cd ext/daylane && bun run pack
    ```

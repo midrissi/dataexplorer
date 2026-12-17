@@ -69,7 +69,7 @@ export function ConfirmCloseDirtyTabProvider({
           description: (
             <p className="text-left [overflow-wrap:anywhere]">
               {before}
-              <span className="font-medium text-foreground">{name}</span>
+              <span className="text-foreground font-medium">{name}</span>
               {after}
             </p>
           ),

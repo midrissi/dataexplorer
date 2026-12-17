@@ -55,7 +55,7 @@ export function LabelWithClear({
             type="button"
             className={cn(
               labelBoxClass,
-              'text-foreground hover:underline hover:underline-offset-1 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1',
+              'text-foreground focus:ring-ring hover:underline hover:underline-offset-1 focus:ring-2 focus:ring-offset-1 focus:outline-none',
               'bg-muted hover:bg-muted/80'
             )}
             aria-label={`${label} ${t('commonHasValueClickToReset')}`}
@@ -66,7 +66,7 @@ export function LabelWithClear({
         <PopoverContent align="start" className="w-auto px-3 py-2">
           <button
             type="button"
-            className="text-muted-foreground text-xs hover:text-foreground"
+            className="text-muted-foreground hover:text-foreground text-xs"
             onClick={() => {
               onClear()
               setOpen(false)

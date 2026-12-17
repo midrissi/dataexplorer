@@ -1,4 +1,5 @@
 ---
+
 title: Dynamic Imports for Heavy Components
 impact: CRITICAL
 impactDescription: directly affects TTI and LCP
@@ -24,10 +25,9 @@ function CodePanel({ code }: { code: string }) {
 ```tsx
 import dynamic from 'next/dynamic'
 
-const MonacoEditor = dynamic(
-  () => import('./monaco-editor').then(m => m.MonacoEditor),
-  { ssr: false }
-)
+const MonacoEditor = dynamic(() => import('./monaco-editor').then((m) => m.MonacoEditor), {
+  ssr: false,
+})
 
 function CodePanel({ code }: { code: string }) {
   return <MonacoEditor value={code} />

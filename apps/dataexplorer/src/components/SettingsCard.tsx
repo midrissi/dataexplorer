@@ -15,7 +15,7 @@ export const SettingsCard = forwardRef<HTMLDivElement, SettingsCardProps>(functi
   return (
     <div
       ref={ref}
-      className={cn('rounded-md border border-border bg-card', mobile ? 'p-4' : 'p-3', className)}
+      className={cn('border-border bg-card rounded-md border', mobile ? 'p-4' : 'p-3', className)}
       {...props}
     >
       {children}

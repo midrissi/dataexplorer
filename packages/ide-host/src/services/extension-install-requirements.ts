@@ -4,11 +4,7 @@ import type { ExtensionCatalogEntry } from './extension-catalog'
 import { getIdeHostEnvironment } from './extension-environment'
 
 export type InstallRequirementKind =
-  | 'executable'
-  | 'dependency'
-  | 'dependencyMissing'
-  | 'environment'
-  | 'setup'
+  'executable' | 'dependency' | 'dependencyMissing' | 'environment' | 'setup'
 
 export type InstallRequirement = {
   id: string

@@ -24,8 +24,7 @@ export type ValidateDataclassPathFailure = {
 }
 
 export type ValidateDataclassPathResult =
-  | ValidateDataclassPathSuccess
-  | ValidateDataclassPathFailure
+  ValidateDataclassPathSuccess | ValidateDataclassPathFailure
 
 function isRelationKind(kind: string, behavior?: string): boolean {
   return (

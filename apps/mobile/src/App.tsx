@@ -143,7 +143,7 @@ export function MobileApp() {
         <ThemeProvider>
           <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-[#12141c]">
             <AppBrandIcon className="h-24 w-24 shadow-[0_12px_40px_-18px_rgb(234_88_12_/_.55)]" />
-            <p className="text-white/55 text-xs">{t('mobile.loading')}</p>
+            <p className="text-xs text-white/55">{t('mobile.loading')}</p>
           </div>
         </ThemeProvider>
       ) : state === 'connection-screen' ? (

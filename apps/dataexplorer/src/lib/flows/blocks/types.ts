@@ -13,16 +13,7 @@ import type {
 
 /** Palette / taxonomy categories for the block registry. */
 export type FlowBlockCategory =
-  | 'start'
-  | 'inputs'
-  | 'data'
-  | 'network'
-  | 'code'
-  | 'logic'
-  | 'operators'
-  | 'files'
-  | 'ai'
-  | 'misc'
+  'start' | 'inputs' | 'data' | 'network' | 'code' | 'logic' | 'operators' | 'files' | 'ai' | 'misc'
 
 export type FlowBlockAccent = {
   bar: string

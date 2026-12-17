@@ -11,7 +11,7 @@ import type { OutputLineKind } from '../services/output-channel-service'
 export function OutputLineIcon({ kind }: { kind: OutputLineKind }) {
   switch (kind) {
     case 'error':
-      return <CircleAlert className="size-2.5 text-destructive" aria-hidden />
+      return <CircleAlert className="text-destructive size-2.5" aria-hidden />
     case 'warn':
       return <AlertCircle className="size-2.5 text-amber-500" aria-hidden />
     case 'out':
@@ -21,8 +21,8 @@ export function OutputLineIcon({ kind }: { kind: OutputLineKind }) {
     case 'raw':
       return <Radio className="size-2.5 text-violet-500" aria-hidden />
     case 'event':
-      return <ChevronRight className="size-2.5 text-muted-foreground" aria-hidden />
+      return <ChevronRight className="text-muted-foreground size-2.5" aria-hidden />
     default:
-      return <ChevronRight className="size-2.5 text-muted-foreground" aria-hidden />
+      return <ChevronRight className="text-muted-foreground size-2.5" aria-hidden />
   }
 }

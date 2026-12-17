@@ -112,7 +112,7 @@ export function EnvTemplateExampleTooltip({
       type="button"
       variant="ghost"
       size="iconXs"
-      className="size-5 shrink-0 text-muted-foreground hover:text-foreground"
+      className="text-muted-foreground hover:text-foreground size-5 shrink-0"
       aria-label={`${suggestionKey}: ${example}`}
       onMouseDown={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}
@@ -149,19 +149,19 @@ export function EnvTemplateExampleTooltip({
         onPointerDown={(event) => event.stopPropagation()}
       >
         {imagePreview ? (
-          <div className="overflow-hidden rounded-sm border border-border bg-muted/30">
+          <div className="border-border bg-muted/30 overflow-hidden rounded-sm border">
             {imagePreview.external ? (
               <a href={imagePreview.src} target="_blank" rel="noreferrer" className="group block">
                 <img
                   src={imagePreview.src}
                   alt=""
-                  className="aspect-video w-full object-cover transition-transform duration-fast group-hover:scale-[1.02]"
+                  className="duration-fast aspect-video w-full object-cover transition-transform group-hover:scale-[1.02]"
                 />
               </a>
             ) : (
               <img src={imagePreview.src} alt="" className="aspect-video w-full object-cover" />
             )}
-            <span className="flex items-center gap-1.5 truncate px-2 py-1.5 font-mono text-[10px] text-muted-foreground">
+            <span className="text-muted-foreground flex items-center gap-1.5 truncate px-2 py-1.5 font-mono text-[10px]">
               <Image className="size-3 shrink-0" aria-hidden />
               <span className="truncate">
                 {imagePreview.external ? imagePreview.src : 'data:image'}
@@ -172,19 +172,19 @@ export function EnvTemplateExampleTooltip({
             </span>
           </div>
         ) : colorValue ? (
-          <div className="overflow-hidden rounded-sm border border-border bg-muted/30">
-            <div className="h-16 border-border border-b" style={{ backgroundColor: colorValue }} />
+          <div className="border-border bg-muted/30 overflow-hidden rounded-sm border">
+            <div className="border-border h-16 border-b" style={{ backgroundColor: colorValue }} />
             <div className="flex items-center gap-1.5 px-2 py-1.5">
-              <Palette className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+              <Palette className="text-muted-foreground size-3 shrink-0" aria-hidden />
               <span className="truncate">{example}</span>
             </div>
           </div>
         ) : structuredValue ? (
-          <pre className="max-h-48 overflow-auto rounded-sm border border-border bg-muted/30 p-2 font-mono text-[11px] text-foreground leading-relaxed">
+          <pre className="border-border bg-muted/30 text-foreground max-h-48 overflow-auto rounded-sm border p-2 font-mono text-[11px] leading-relaxed">
             <code>{renderStructuredValue(structuredValue)}</code>
           </pre>
         ) : (
-          <p className="max-h-32 overflow-auto break-all rounded-sm border border-border bg-muted/30 p-2">
+          <p className="border-border bg-muted/30 max-h-32 overflow-auto rounded-sm border p-2 break-all">
             {example}
           </p>
         )}

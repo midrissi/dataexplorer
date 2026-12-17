@@ -10,9 +10,7 @@ const CONSOLE_TEXT = 'font-mono text-[11px] leading-tight'
 const WATCH_EXPR_H = 'h-5'
 
 export type FlowWatchValue =
-  | { status: 'idle' }
-  | { status: 'ok'; value: unknown }
-  | { status: 'error'; message: string }
+  { status: 'idle' } | { status: 'ok'; value: unknown } | { status: 'error'; message: string }
 
 export function FlowWatchRow({
   watch,
@@ -47,13 +45,13 @@ export function FlowWatchRow({
   return (
     <li
       className={cn(
-        'group flex items-start gap-1 border-border/40 border-b px-1.5 last:border-b-0',
+        'group border-border/40 flex items-start gap-1 border-b px-1.5 last:border-b-0',
         mobile ? 'gap-1.5 py-1.5' : 'py-0.5'
       )}
     >
       <span
         className={cn(
-          'mt-0.5 flex shrink-0 items-center justify-center rounded-sm bg-emerald-500/15 font-semibold text-[10px] text-emerald-700 leading-none dark:text-emerald-400',
+          'mt-0.5 flex shrink-0 items-center justify-center rounded-sm bg-emerald-500/15 text-[10px] leading-none font-semibold text-emerald-700 dark:text-emerald-400',
           mobile ? 'h-5 w-5' : 'h-3.5 w-3.5'
         )}
         aria-hidden
@@ -89,7 +87,7 @@ export function FlowWatchRow({
                 className={cn(
                   WATCH_EXPR_H,
                   CONSOLE_TEXT,
-                  'box-border w-full rounded-sm border border-border/70 bg-background px-1 leading-none outline-none focus-visible:ring-1 focus-visible:ring-ring'
+                  'border-border/70 bg-background focus-visible:ring-ring box-border w-full rounded-sm border px-1 leading-none outline-none focus-visible:ring-1'
                 )}
                 value={draft}
                 placeholder={t('flows.watchPlaceholder')}
@@ -115,7 +113,7 @@ export function FlowWatchRow({
               type="button"
               className={cn(
                 CONSOLE_TEXT,
-                'box-border flex w-full items-center truncate rounded-sm border border-transparent px-1 text-left text-foreground leading-none hover:text-primary',
+                'text-foreground hover:text-primary box-border flex w-full items-center truncate rounded-sm border border-transparent px-1 text-left leading-none',
                 mobile ? 'min-h-9 text-xs' : WATCH_EXPR_H
               )}
               onClick={() => setEditing(true)}

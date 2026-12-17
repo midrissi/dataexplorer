@@ -496,7 +496,7 @@ export function TerminalPanel({ hideChrome = false }: { hideChrome?: boolean } =
         size={mobile ? 'sm' : 'xs'}
         variant="ghost"
         className={cn(
-          'shrink-0 touch-manipulation gap-1 text-muted-foreground',
+          'text-muted-foreground shrink-0 touch-manipulation gap-1',
           mobile ? 'h-9 px-2.5 text-xs' : 'h-6 px-1.5 text-[10px]'
         )}
         onClick={showHelp}
@@ -513,35 +513,35 @@ export function TerminalPanel({ hideChrome = false }: { hideChrome?: boolean } =
 
   return (
     <section
-      className="relative flex h-full min-h-0 flex-col bg-background"
+      className="bg-background relative flex h-full min-h-0 flex-col"
       aria-label={t('terminal.title')}
     >
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-linear-to-b from-primary/[0.04] to-transparent"
+        className="from-primary/[0.04] pointer-events-none absolute inset-x-0 top-0 h-16 bg-linear-to-b to-transparent"
         aria-hidden
       />
 
       <div
         className={cn(
-          'relative z-10 flex shrink-0 items-center gap-2 border-border/70 border-b bg-background/80 px-2 backdrop-blur-sm',
+          'border-border/70 bg-background/80 relative z-10 flex shrink-0 items-center gap-2 border-b px-2 backdrop-blur-sm',
           mobile ? 'min-h-11 py-1.5' : 'h-8'
         )}
       >
         {!hideChrome ? (
           <>
-            <span className="flex h-6 w-6 items-center justify-center rounded-md border border-border/60 bg-muted/40">
-              <TerminalIcon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+            <span className="border-border/60 bg-muted/40 flex h-6 w-6 items-center justify-center rounded-md border">
+              <TerminalIcon className="text-muted-foreground h-3.5 w-3.5" aria-hidden />
             </span>
-            <span className="font-medium text-xs">{t('terminal.title')}</span>
+            <span className="text-xs font-medium">{t('terminal.title')}</span>
           </>
         ) : (
-          <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
-            <Braces className="h-3.5 w-3.5 shrink-0 text-primary/70" aria-hidden />
-            <span className="font-medium text-foreground/80">{t('terminal.ordaBadge')}</span>
+          <span className="text-muted-foreground inline-flex min-w-0 items-center gap-1.5 text-[11px]">
+            <Braces className="text-primary/70 h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span className="text-foreground/80 font-medium">{t('terminal.ordaBadge')}</span>
             {!mobile ? (
               <>
                 <span className="text-border">·</span>
-                <code className="rounded bg-muted/50 px-1 py-px font-mono text-[10px] text-muted-foreground">
+                <code className="bg-muted/50 text-muted-foreground rounded px-1 py-px font-mono text-[10px]">
                   {t('terminal.hint')}
                 </code>
               </>
@@ -550,10 +550,10 @@ export function TerminalPanel({ hideChrome = false }: { hideChrome?: boolean } =
         )}
         <div className="ml-auto flex items-center gap-1">
           {running ? (
-            <span className="mr-1 hidden items-center gap-1.5 text-[10px] text-muted-foreground sm:inline-flex">
+            <span className="text-muted-foreground mr-1 hidden items-center gap-1.5 text-[10px] sm:inline-flex">
               <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary/60 opacity-60" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
+                <span className="bg-primary/60 absolute inline-flex h-full w-full animate-ping rounded-full opacity-60" />
+                <span className="bg-primary relative inline-flex h-1.5 w-1.5 rounded-full" />
               </span>
               {t('terminal.running')}
             </span>

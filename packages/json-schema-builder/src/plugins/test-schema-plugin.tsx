@@ -254,10 +254,10 @@ function TestSchemaPluginComponent(props: SchemaBuilderPluginProps) {
     <div className="flex h-full min-h-0 flex-col gap-1.5">
       <div className="grid min-h-0 flex-1 grid-cols-2 gap-1.5">
         <div className="flex min-h-0 flex-col gap-1">
-          <span className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
+          <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
             Schema
           </span>
-          <div className="min-h-[280px] w-full overflow-hidden rounded-md bg-muted/10">
+          <div className="bg-muted/10 min-h-[280px] w-full overflow-hidden rounded-md">
             <CodeEditor
               path="schema.json"
               language="json"
@@ -276,10 +276,10 @@ function TestSchemaPluginComponent(props: SchemaBuilderPluginProps) {
           </div>
         </div>
         <div className="flex min-h-0 flex-col gap-1">
-          <span className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
+          <span className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
             Example to test
           </span>
-          <div className="min-h-[280px] w-full overflow-hidden rounded-md bg-muted/10">
+          <div className="bg-muted/10 min-h-[280px] w-full overflow-hidden rounded-md">
             <CodeEditor
               language="json"
               value={exampleText}
@@ -302,7 +302,7 @@ function TestSchemaPluginComponent(props: SchemaBuilderPluginProps) {
         className={
           validationResult.valid
             ? 'shrink-0 overflow-hidden rounded-sm border border-green-500/20 bg-green-500/5'
-            : 'shrink-0 overflow-hidden rounded-sm border border-destructive/20 bg-destructive/5'
+            : 'border-destructive/20 bg-destructive/5 shrink-0 overflow-hidden rounded-sm border'
         }
       >
         {validationResult.valid ? (
@@ -311,7 +311,7 @@ function TestSchemaPluginComponent(props: SchemaBuilderPluginProps) {
               <CheckCircle2 className="size-3.5 text-green-600 dark:text-green-400" aria-hidden />
             </div>
             <div>
-              <p className="font-semibold text-green-700 text-xs dark:text-green-300">Valid</p>
+              <p className="text-xs font-semibold text-green-700 dark:text-green-300">Valid</p>
               <p className="text-[11px] text-green-600/80 dark:text-green-400/80">
                 Example matches the schema
               </p>
@@ -319,13 +319,13 @@ function TestSchemaPluginComponent(props: SchemaBuilderPluginProps) {
           </div>
         ) : (
           <div className="flex flex-col">
-            <div className="flex items-center gap-2 border-destructive/10 border-b px-2 py-1.5">
-              <div className="flex size-6 shrink-0 items-center justify-center rounded-sm bg-destructive/15">
-                <XCircle className="size-3.5 text-destructive" aria-hidden />
+            <div className="border-destructive/10 flex items-center gap-2 border-b px-2 py-1.5">
+              <div className="bg-destructive/15 flex size-6 shrink-0 items-center justify-center rounded-sm">
+                <XCircle className="text-destructive size-3.5" aria-hidden />
               </div>
               <div>
-                <p className="font-semibold text-destructive text-xs">Validation failed</p>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-destructive text-xs font-semibold">Validation failed</p>
+                <p className="text-muted-foreground text-[11px]">
                   {validationResult.errors.length} error
                   {validationResult.errors.length !== 1 ? 's' : ''} found
                 </p>
@@ -343,17 +343,17 @@ function TestSchemaPluginComponent(props: SchemaBuilderPluginProps) {
                   return (
                     <li
                       key={key}
-                      className="flex items-start gap-2 rounded-sm border-destructive/50 border-l-2 bg-background/50 px-2 py-1"
+                      className="border-destructive/50 bg-background/50 flex items-start gap-2 rounded-sm border-l-2 px-2 py-1"
                     >
                       <span
-                        className="flex size-4 shrink-0 items-center justify-center rounded-sm bg-destructive/10 font-mono font-semibold text-[10px] text-destructive tabular-nums"
+                        className="bg-destructive/10 text-destructive flex size-4 shrink-0 items-center justify-center rounded-sm font-mono text-[10px] font-semibold tabular-nums"
                         aria-hidden
                       >
                         {i + 1}
                       </span>
                       <div className="min-w-0 flex-1 space-y-0.5">
                         {e.instancePath ? (
-                          <div className="font-mono text-[11px] text-muted-foreground">
+                          <div className="text-muted-foreground font-mono text-[11px]">
                             <span className="text-foreground/70">{e.instancePath}</span>
                           </div>
                         ) : null}
@@ -362,7 +362,7 @@ function TestSchemaPluginComponent(props: SchemaBuilderPluginProps) {
                         </p>
                       </div>
                       <AlertCircle
-                        className="mt-0.5 size-3.5 shrink-0 text-destructive/70"
+                        className="text-destructive/70 mt-0.5 size-3.5 shrink-0"
                         aria-hidden
                       />
                     </li>

@@ -158,7 +158,7 @@ export function RolesComputedTable({
         </Button>
         <div className="relative min-w-0 flex-1">
           <Search
-            className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
+            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2"
             aria-hidden
           />
           <Input
@@ -172,12 +172,12 @@ export function RolesComputedTable({
       </div>
 
       {rows.length === 0 ? (
-        <p className="px-1 py-4 text-center text-[11px] text-muted-foreground">
+        <p className="text-muted-foreground px-1 py-4 text-center text-[11px]">
           {t('roles.searchNoResults')}
         </p>
       ) : (
-        <div className="w-full min-w-0 overflow-hidden rounded-md border border-border/70 bg-background/80 shadow-xs">
-          <div className="flex w-full min-w-0 items-center border-border/60 border-b bg-muted/35 text-[10px] text-muted-foreground">
+        <div className="border-border/70 bg-background/80 w-full min-w-0 overflow-hidden rounded-md border shadow-xs">
+          <div className="border-border/60 bg-muted/35 text-muted-foreground flex w-full min-w-0 items-center border-b text-[10px]">
             <div className="min-w-[12rem] flex-1 truncate px-2 py-1.5 font-medium tracking-wide">
               {t('roles.resource')}
             </div>
@@ -262,7 +262,7 @@ const ComputedRowContent = memo(function ComputedRowContent({
   return (
     <div
       className={cn(
-        'group flex h-full w-full items-center border-border/30 border-t text-[11px]',
+        'group border-border/30 flex h-full w-full items-center border-t text-[11px]',
         odd ? 'bg-muted/15' : 'bg-background',
         'hover:bg-accent/40'
       )}
@@ -272,7 +272,7 @@ const ComputedRowContent = memo(function ComputedRowContent({
         {row.hasChildren && row.toggleId && !searching ? (
           <button
             type="button"
-            className="inline-flex size-5 shrink-0 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-5 shrink-0 items-center justify-center rounded"
             aria-expanded={!row.collapsed}
             aria-label={row.collapsed ? expandLabel : collapseLabel}
             onClick={() => {
@@ -291,8 +291,8 @@ const ComputedRowContent = memo(function ComputedRowContent({
         <RolesResourceIcon type={row.type} />
         <span
           className={cn(
-            'min-w-0 truncate whitespace-nowrap font-mono',
-            row.depth === 0 ? 'font-medium text-foreground' : 'text-foreground/85'
+            'min-w-0 truncate font-mono whitespace-nowrap',
+            row.depth === 0 ? 'text-foreground font-medium' : 'text-foreground/85'
           )}
           title={row.applyTo}
         >
@@ -306,7 +306,7 @@ const ComputedRowContent = memo(function ComputedRowContent({
 
       <div
         className={cn(
-          'flex shrink-0 border-border/50 border-l',
+          'border-border/50 flex shrink-0 border-l',
           odd ? 'bg-muted/15' : 'bg-background',
           'group-hover:bg-accent/40'
         )}
@@ -361,7 +361,7 @@ function ReadOnlyPermissionMark({
       aria-label={ariaLabel}
       title={title}
       className={cn(
-        'inline-flex size-3.5 shrink-0 items-center justify-center rounded-sm border border-primary',
+        'border-primary inline-flex size-3.5 shrink-0 items-center justify-center rounded-sm border',
         active ? 'bg-primary text-primary-foreground opacity-100' : 'opacity-50',
         !active && 'bg-transparent'
       )}

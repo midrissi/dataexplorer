@@ -6,7 +6,7 @@ import type { PostmanExportVariableValues } from '~/lib/postman'
 function VariableKeyLabel({ htmlFor, name }: { htmlFor: string; name: string }) {
   return (
     <Label htmlFor={htmlFor} className="inline-flex items-center gap-1">
-      <span className="rounded bg-muted/50 px-1 py-px font-mono text-[10px] text-foreground/90">
+      <span className="bg-muted/50 text-foreground/90 rounded px-1 py-px font-mono text-[10px]">
         {`{{${name}}}`}
       </span>
     </Label>
@@ -37,11 +37,11 @@ export function PostmanExportVariablesForm({
 
   return (
     <div className="space-y-2">
-      <p className="text-[11px] text-muted-foreground leading-snug">
+      <p className="text-muted-foreground text-[11px] leading-snug">
         {t('postmanExport.variablesSectionHelp')}
       </p>
 
-      <div className="grid gap-1.5 rounded-md bg-muted/20 p-2 sm:grid-cols-2">
+      <div className="bg-muted/20 grid gap-1.5 rounded-md p-2 sm:grid-cols-2">
         <div className="space-y-0.5 sm:col-span-2">
           <VariableKeyLabel htmlFor="postman-var-baseUrl" name={t('postmanExport.baseUrl')} />
           <Input
@@ -113,11 +113,11 @@ export function PostmanExportVariablesForm({
               <div className="min-w-0 space-y-0.5">
                 <label
                   htmlFor="postman-include-login"
-                  className="cursor-pointer font-medium text-xs leading-snug"
+                  className="cursor-pointer text-xs leading-snug font-medium"
                 >
                   {t('postmanExport.includeAccessKeyLogin')}
                 </label>
-                <p className="text-[11px] text-muted-foreground leading-snug">
+                <p className="text-muted-foreground text-[11px] leading-snug">
                   {t('postmanExport.includeAccessKeyLoginHelp')}
                 </p>
               </div>
@@ -125,7 +125,7 @@ export function PostmanExportVariablesForm({
           </div>
         </div>
       ) : (
-        <p className="text-[11px] text-muted-foreground leading-snug">
+        <p className="text-muted-foreground text-[11px] leading-snug">
           {t('postmanExport.includeAccessKeyLoginNeedKey')}
         </p>
       )}

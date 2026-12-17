@@ -33,7 +33,7 @@ export function EntityIoDialogFrame({
   return (
     <DialogContent
       className={cn(
-        'overflow-hidden border-border/70 bg-background p-0 shadow-xl',
+        'border-border/70 bg-background overflow-hidden p-0 shadow-xl',
         mobile
           ? mobileFullscreenDialogClass()
           : cn(
@@ -42,16 +42,16 @@ export function EntityIoDialogFrame({
             )
       )}
     >
-      <DialogHeader className="shrink-0 border-border/60 border-b bg-muted/25 py-2 pr-11 pl-3 text-left">
+      <DialogHeader className="border-border/60 bg-muted/25 shrink-0 border-b py-2 pr-11 pl-3 text-left">
         <div className="flex min-w-0 items-start gap-2">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-border/70 bg-background/80">
-            <Icon className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+          <div className="border-border/70 bg-background/80 flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border">
+            <Icon className="text-muted-foreground h-3.5 w-3.5" aria-hidden />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-1.5">
               <DialogTitle className="text-sm leading-5">{title}</DialogTitle>
               {badge ? (
-                <span className="rounded-full border border-border/70 bg-background/80 px-2 py-0.5 font-mono text-[10px] text-muted-foreground">
+                <span className="border-border/70 bg-background/80 text-muted-foreground rounded-full border px-2 py-0.5 font-mono text-[10px]">
                   {badge}
                 </span>
               ) : null}
@@ -61,11 +61,11 @@ export function EntityIoDialogFrame({
         </div>
       </DialogHeader>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-background/40 p-2">
+      <div className="bg-background/40 min-h-0 flex-1 overflow-y-auto overscroll-contain p-2">
         <div className="flex min-h-full flex-col gap-2">{children}</div>
       </div>
 
-      <DialogFooter className="shrink-0 gap-1.5 border-border/60 border-t bg-muted/15 px-3 py-2">
+      <DialogFooter className="border-border/60 bg-muted/15 shrink-0 gap-1.5 border-t px-3 py-2">
         {footer}
       </DialogFooter>
     </DialogContent>

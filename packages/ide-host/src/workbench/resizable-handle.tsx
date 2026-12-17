@@ -94,7 +94,7 @@ export function ResizableHandle({
       type="button"
       aria-label={ariaLabel}
       className={cn(
-        'group relative z-30 shrink-0 touch-none select-none bg-border p-0 transition-colors hover:bg-primary/50 focus:outline-none focus-visible:bg-primary/50',
+        'group bg-border hover:bg-primary/50 focus-visible:bg-primary/50 relative z-30 shrink-0 touch-none p-0 transition-colors select-none focus:outline-none',
         // Match 1px workbench borders; expand hit target with ::before only.
         isHorizontal
           ? "flex w-px cursor-col-resize items-center justify-center self-stretch before:absolute before:-inset-x-1.5 before:inset-y-0 before:content-['']"
@@ -107,12 +107,12 @@ export function ResizableHandle({
     >
       <span
         className={cn(
-          'pointer-events-none absolute z-10 flex items-center justify-center rounded-sm bg-muted opacity-0 shadow-sm transition-opacity group-hover:opacity-100',
+          'bg-muted pointer-events-none absolute z-10 flex items-center justify-center rounded-sm opacity-0 shadow-sm transition-opacity group-hover:opacity-100',
           isHorizontal ? 'h-8 w-4' : 'h-4 w-8',
           isResizing && 'opacity-100'
         )}
       >
-        <GripIcon className="h-4 w-4 text-muted-foreground" />
+        <GripIcon className="text-muted-foreground h-4 w-4" />
       </span>
     </button>
   )

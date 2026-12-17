@@ -9,7 +9,7 @@ export function SidebarArea() {
   const View = activeSidebarView ? sidebarViews.get(activeSidebarView) : null
 
   return (
-    <aside className="flex shrink-0 flex-col bg-sidebar" style={{ width: sidebarWidth }}>
+    <aside className="bg-sidebar flex shrink-0 flex-col" style={{ width: sidebarWidth }}>
       {View ? <View project={project} /> : null}
     </aside>
   )

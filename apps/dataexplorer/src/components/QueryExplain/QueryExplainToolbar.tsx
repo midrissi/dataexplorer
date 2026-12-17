@@ -58,7 +58,7 @@ export function QueryExplainToolbar({
   return (
     <div
       className={cn(
-        'flex items-center gap-2 bg-background px-2 py-1',
+        'bg-background flex items-center gap-2 px-2 py-1',
         expanded && 'border-b',
         mobile && expanded && 'flex-col items-stretch gap-2 px-3 py-2'
       )}
@@ -78,17 +78,17 @@ export function QueryExplainToolbar({
               {title}
             </Button>
             {stepCount != null && stepCount > 0 ? (
-              <span className="rounded-full bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+              <span className="bg-muted text-muted-foreground rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
                 {stepCount}
               </span>
             ) : null}
           </div>
         ) : title ? (
           <div className="flex min-w-0 items-center gap-2">
-            <Route className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-            <p className={cn('font-medium text-xs', mobile && 'text-sm')}>{title}</p>
+            <Route className="text-muted-foreground h-3.5 w-3.5 shrink-0" aria-hidden />
+            <p className={cn('text-xs font-medium', mobile && 'text-sm')}>{title}</p>
             {stepCount != null && stepCount > 0 ? (
-              <span className="rounded-full bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+              <span className="bg-muted text-muted-foreground rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
                 {stepCount}
               </span>
             ) : null}
@@ -168,7 +168,7 @@ export function QueryExplainToolbar({
               tooltipLabel={t('queryExplain.copyJson')}
               tooltipCopiedLabel={t('common.copied')}
               className={cn(
-                'inline-flex items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground',
+                'text-muted-foreground hover:bg-muted hover:text-foreground inline-flex items-center justify-center rounded-sm',
                 mobile ? 'h-9 w-9' : 'h-6 w-6'
               )}
               aria-label={t('queryExplain.copyJson')}

@@ -99,8 +99,8 @@ export function DataclassNode({
           height: height ?? estimateCardDimensions(dataclass).height,
         }}
         className={cn(
-          'dataclass-node-card relative overflow-hidden rounded-lg border bg-card shadow-sm',
-          isSelected && 'ring-2 ring-primary ring-offset-2 ring-offset-background'
+          'dataclass-node-card bg-card relative overflow-hidden rounded-lg border shadow-sm',
+          isSelected && 'ring-primary ring-offset-background ring-2 ring-offset-2'
         )}
       >
         <div className={cn('flex w-full items-center gap-1.5 px-2 py-1.5', colorClasses.bg)}>
@@ -109,7 +109,7 @@ export function DataclassNode({
             className={cn('h-4 w-4 shrink-0', colorClasses.headerText)}
           />
           <div className="min-w-0 flex-1 text-center">
-            <h3 className={cn('truncate font-semibold text-sm', colorClasses.headerText)}>
+            <h3 className={cn('truncate text-sm font-semibold', colorClasses.headerText)}>
               {dataclass.name}
             </h3>
             <p className={cn('truncate text-[10px]', colorClasses.headerTextMuted)}>
@@ -155,8 +155,8 @@ export function DataclassNode({
     <div
       style={colorClasses.style}
       className={cn(
-        'dataclass-node-card relative min-w-55 max-w-[320px] rounded-lg border bg-card shadow-lg transition-all',
-        isSelected && 'ring-2 ring-primary ring-offset-2 ring-offset-background'
+        'dataclass-node-card bg-card relative max-w-[320px] min-w-55 rounded-lg border shadow-lg transition-all',
+        isSelected && 'ring-primary ring-offset-background ring-2 ring-offset-2'
       )}
     >
       {/* Header */}
@@ -196,7 +196,7 @@ export function DataclassNode({
           <TooltipContent>{t('sidebar.customizeDataclass')}</TooltipContent>
         </Tooltip>
         <div className="min-w-0 flex-1 text-center">
-          <h3 className={cn('truncate font-semibold text-sm', colorClasses.headerText)}>
+          <h3 className={cn('truncate text-sm font-semibold', colorClasses.headerText)}>
             {dataclass.name}
           </h3>
           <p className={cn('truncate text-[10px]', colorClasses.headerTextMuted)}>
@@ -256,7 +256,7 @@ export function DataclassNode({
         {/* Storage Attributes */}
         {storageAttrs.length > 0 && (
           <div className="border-b p-2">
-            <div className="mb-1 flex items-center gap-1 font-medium text-[10px] text-muted-foreground uppercase">
+            <div className="text-muted-foreground mb-1 flex items-center gap-1 text-[10px] font-medium uppercase">
               <Database className="h-3 w-3" />
               {t('dataclassGraph.storage')} ({storageAttrs.length})
             </div>
@@ -292,7 +292,7 @@ export function DataclassNode({
                     <TooltipTrigger asChild>
                       <div
                         className={cn(
-                          'relative flex items-center gap-2 rounded px-1.5 py-1 text-xs hover:bg-muted/50',
+                          'hover:bg-muted/50 relative flex items-center gap-2 rounded px-1.5 py-1 text-xs',
                           (isForeignKey || isPrimaryKeyTarget) && 'bg-amber-500/10'
                         )}
                       >
@@ -306,7 +306,7 @@ export function DataclassNode({
                               className={cn(
                                 '-left-1.5! h-2! w-2! bg-amber-500! transition-shadow',
                                 highlightedTargetHandle === `pk-${attr.name}-left` &&
-                                  'ring-2! ring-amber-300! ring-offset-1! ring-offset-background!'
+                                  'ring-offset-background! ring-2! ring-amber-300! ring-offset-1!'
                               )}
                               style={{ top: '50%', transform: 'translateY(-50%)' }}
                             />
@@ -317,7 +317,7 @@ export function DataclassNode({
                               className={cn(
                                 '-right-1.5! h-2! w-2! bg-amber-500! transition-shadow',
                                 highlightedTargetHandle === `pk-${attr.name}-right` &&
-                                  'ring-2! ring-amber-300! ring-offset-1! ring-offset-background!'
+                                  'ring-offset-background! ring-2! ring-amber-300! ring-offset-1!'
                               )}
                               style={{ top: '50%', transform: 'translateY(-50%)' }}
                             />
@@ -327,16 +327,16 @@ export function DataclassNode({
                           <Key className="h-3 w-3 shrink-0 text-amber-500" />
                         )}
                         {attr.readOnly && (
-                          <Lock className="h-3 w-3 shrink-0 text-muted-foreground" />
+                          <Lock className="text-muted-foreground h-3 w-3 shrink-0" />
                         )}
                         {exposed ? (
                           <Eye
-                            className="h-3 w-3 shrink-0 text-muted-foreground"
+                            className="text-muted-foreground h-3 w-3 shrink-0"
                             aria-label="Exposed"
                           />
                         ) : (
                           <EyeOff
-                            className="h-3 w-3 shrink-0 text-muted-foreground"
+                            className="text-muted-foreground h-3 w-3 shrink-0"
                             aria-label="Not exposed"
                           />
                         )}
@@ -359,7 +359,7 @@ export function DataclassNode({
                               className={cn(
                                 '-left-1.5! h-2! w-2! bg-amber-500! transition-shadow',
                                 highlightedSourceHandle === `fk-${attr.name}-left` &&
-                                  'ring-2! ring-amber-300! ring-offset-1! ring-offset-background!'
+                                  'ring-offset-background! ring-2! ring-amber-300! ring-offset-1!'
                               )}
                               style={{ top: '50%', transform: 'translateY(-50%)' }}
                             />
@@ -370,7 +370,7 @@ export function DataclassNode({
                               className={cn(
                                 '-right-1.5! h-2! w-2! bg-amber-500! transition-shadow',
                                 highlightedSourceHandle === `fk-${attr.name}-right` &&
-                                  'ring-2! ring-amber-300! ring-offset-1! ring-offset-background!'
+                                  'ring-offset-background! ring-2! ring-amber-300! ring-offset-1!'
                               )}
                               style={{ top: '50%', transform: 'translateY(-50%)' }}
                             />
@@ -395,7 +395,7 @@ export function DataclassNode({
         {/* Calculated/Alias Attributes */}
         {calculatedAttrs.length > 0 && (
           <div className={cn('p-2', methods.length > 0 && 'border-b')}>
-            <div className="mb-1 flex items-center gap-1 font-medium text-[10px] text-muted-foreground uppercase">
+            <div className="text-muted-foreground mb-1 flex items-center gap-1 text-[10px] font-medium uppercase">
               <Code2 className="h-3 w-3" />
               {t('dataclassGraph.calculated')} ({calculatedAttrs.length})
             </div>
@@ -421,18 +421,18 @@ export function DataclassNode({
                 return (
                   <Tooltip key={`${attr.kind}-${attr.name}`}>
                     <TooltipTrigger asChild>
-                      <div className="flex items-center gap-2 rounded px-1.5 py-1 text-xs hover:bg-muted/50">
+                      <div className="hover:bg-muted/50 flex items-center gap-2 rounded px-1.5 py-1 text-xs">
                         {attr.readOnly && (
-                          <Lock className="h-3 w-3 shrink-0 text-muted-foreground" />
+                          <Lock className="text-muted-foreground h-3 w-3 shrink-0" />
                         )}
                         {exposed ? (
                           <Eye
-                            className="h-3 w-3 shrink-0 text-muted-foreground"
+                            className="text-muted-foreground h-3 w-3 shrink-0"
                             aria-label="Exposed"
                           />
                         ) : (
                           <EyeOff
-                            className="h-3 w-3 shrink-0 text-muted-foreground"
+                            className="text-muted-foreground h-3 w-3 shrink-0"
                             aria-label="Not exposed"
                           />
                         )}
@@ -459,7 +459,7 @@ export function DataclassNode({
         {/* Methods */}
         {methods.length > 0 && (
           <div className="p-2">
-            <div className="mb-1 flex items-center gap-1 font-medium text-[10px] text-muted-foreground uppercase">
+            <div className="text-muted-foreground mb-1 flex items-center gap-1 text-[10px] font-medium uppercase">
               <Code2 className="h-3 w-3" />
               {t('dataclassGraph.methods')} ({methods.length})
             </div>
@@ -498,12 +498,12 @@ export function DataclassNode({
                 return (
                   <Tooltip key={getMethodReactKey(method, index, paramsText)}>
                     <TooltipTrigger asChild>
-                      <div className="flex items-center gap-2 rounded px-1.5 py-1 text-xs hover:bg-muted/50">
+                      <div className="hover:bg-muted/50 flex items-center gap-2 rounded px-1.5 py-1 text-xs">
                         {exposed ? (
                           <Eye className="h-3 w-3 shrink-0 text-green-600" aria-label="Exposed" />
                         ) : (
                           <EyeOff
-                            className="h-3 w-3 shrink-0 text-muted-foreground"
+                            className="text-muted-foreground h-3 w-3 shrink-0"
                             aria-label="Not exposed"
                           />
                         )}
@@ -521,7 +521,7 @@ export function DataclassNode({
                             />
                           ) : (
                             <GlobeLock
-                              className="h-3 w-3 text-muted-foreground"
+                              className="text-muted-foreground h-3 w-3"
                               aria-label="Not allowed on HTTP GET"
                             />
                           )}
@@ -558,7 +558,7 @@ export function DataclassNode({
                         {fullSignature != null && (
                           <div className="mb-1">
                             <span className="text-muted-foreground">signature:</span>
-                            <code className="mt-0.5 block rounded bg-muted/50 px-1 py-0.5 font-mono text-[10px]">
+                            <code className="bg-muted/50 mt-0.5 block rounded px-1 py-0.5 font-mono text-[10px]">
                               {paramsText != null
                                 ? highlightMethodSignature(fullSignature)
                                 : fullSignature}
@@ -569,7 +569,7 @@ export function DataclassNode({
                           line.startsWith('file: ') ? (
                             <div key={line}>
                               <span className="text-muted-foreground">file: </span>
-                              <code className="rounded bg-muted/50 px-1 font-mono text-[10px] text-blue-600 dark:text-blue-400">
+                              <code className="bg-muted/50 rounded px-1 font-mono text-[10px] text-blue-600 dark:text-blue-400">
                                 {line.slice(6)}
                               </code>
                             </div>

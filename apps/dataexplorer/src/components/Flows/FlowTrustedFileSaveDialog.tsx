@@ -62,7 +62,7 @@ export function FlowTrustedFileSaveDialog({
         onOpenChange={onOpenChange}
         title={t('flows.saveToTrustedFolder')}
         description={t('flows.saveToTrustedFolderHint')}
-        icon={<HardDrive className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />}
+        icon={<HardDrive className="text-muted-foreground h-3.5 w-3.5 shrink-0" aria-hidden />}
         mode="save"
         showPreview={false}
         filters={filters}

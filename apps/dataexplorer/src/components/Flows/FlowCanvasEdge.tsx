@@ -268,7 +268,7 @@ function FlowCanvasEdgeComponent({
                 'flex h-7 w-7 items-center justify-center rounded-full border shadow-sm',
                 'transition-[opacity,transform,background-color,border-color,color,box-shadow] duration-150 ease-out',
                 insertHot
-                  ? 'scale-110 border-primary bg-primary text-primary-foreground shadow-md'
+                  ? 'border-primary bg-primary text-primary-foreground scale-110 shadow-md'
                   : 'border-primary/70 bg-background text-primary'
               )}
             >

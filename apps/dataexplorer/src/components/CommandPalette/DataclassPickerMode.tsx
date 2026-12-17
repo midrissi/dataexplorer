@@ -34,7 +34,7 @@ export function DataclassPickerModeHeader({
   const mobile = isMobileShell()
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <Database className="h-4 w-4 shrink-0 text-primary" />
+      <Database className="text-primary h-4 w-4 shrink-0" />
       <span className="text-primary text-sm">{dataclassDataMode ? '/' : '>'}</span>
       <input
         ref={dataclassInputRef}
@@ -47,13 +47,13 @@ export function DataclassPickerModeHeader({
             : t('commandPalette.dataclassSearchPlaceholder')
         }
         className={cn(
-          'min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground',
+          'placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent outline-none',
           mobile ? 'text-sm' : 'text-xs',
           className ? 'min-h-0' : mobile ? 'h-11' : 'h-8'
         )}
       />
       {!mobile ? (
-        <kbd className="ml-auto hidden shrink-0 rounded bg-muted px-1 py-0.5 font-mono text-muted-foreground text-xs sm:inline">
+        <kbd className="bg-muted text-muted-foreground ml-auto hidden shrink-0 rounded px-1 py-0.5 font-mono text-xs sm:inline">
           esc
         </kbd>
       ) : null}
@@ -86,7 +86,7 @@ export function DataclassPickerModeContent({
           />
         ) : (
           <div className="mb-1">
-            <div className="mb-0.5 px-1.5 py-0.5 font-medium text-muted-foreground text-xs">
+            <div className="text-muted-foreground mb-0.5 px-1.5 py-0.5 text-xs font-medium">
               {t('sidebar.dataclasses')}
             </div>
             {filteredDataclasses.map((dc, index) => {
@@ -103,7 +103,7 @@ export function DataclassPickerModeContent({
                   onClick={onSelect}
                   onMouseEnter={() => setSelectedIndex(index)}
                   className={cn(
-                    'h-auto w-full items-start justify-start gap-2 whitespace-normal rounded-sm text-left',
+                    'h-auto w-full items-start justify-start gap-2 rounded-sm text-left whitespace-normal',
                     mobile ? 'min-h-11 px-2 py-2.5' : 'min-h-7 px-1.5 py-1.5',
                     isSelected && 'bg-accent text-accent-foreground'
                   )}
@@ -119,7 +119,7 @@ export function DataclassPickerModeContent({
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <div
                       className={cn(
-                        'truncate font-medium leading-tight',
+                        'truncate leading-tight font-medium',
                         mobile ? 'text-sm' : 'text-xs'
                       )}
                     >
@@ -156,15 +156,15 @@ export function DataclassPickerModeFooter({
   return (
     <>
       <div className="flex items-center gap-1.5">
-        <kbd className="rounded bg-muted px-1 py-0.5 font-mono text-xs">↑↓</kbd>
+        <kbd className="bg-muted rounded px-1 py-0.5 font-mono text-xs">↑↓</kbd>
         <span>{t('commandPalette.navigate')}</span>
       </div>
       <div className="flex items-center gap-1.5">
-        <kbd className="rounded bg-muted px-1 py-0.5 font-mono text-xs">↵</kbd>
+        <kbd className="bg-muted rounded px-1 py-0.5 font-mono text-xs">↵</kbd>
         <span>{dataclassDataMode ? t('commandPalette.viewData') : t('commandPalette.select')}</span>
       </div>
       <div className="flex items-center gap-1.5">
-        <kbd className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
+        <kbd className="bg-muted rounded px-1 py-0.5 font-mono text-xs">
           {t('commandPalette.escKey')}
         </kbd>
         <span>{t('commandPalette.back')}</span>

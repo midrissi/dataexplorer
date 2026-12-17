@@ -567,11 +567,11 @@ export const EntityForm = forwardRef<EntityFormHandle, EntityFormProps>(function
           className={`flex items-center justify-center ${contentClassName}`}
           style={contentStyle}
         >
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+          <Loader2 className="text-muted-foreground h-8 w-8 animate-spin" />
         </div>
       ) : displayableAttributes.length === 0 ? (
         <div
-          className={`flex items-center justify-center text-muted-foreground text-sm ${contentClassName}`}
+          className={`text-muted-foreground flex items-center justify-center text-sm ${contentClassName}`}
           style={contentStyle}
         >
           {schema ? t('entity.noEditableFields') : t('entity.loadingSchema')}

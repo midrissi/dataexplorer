@@ -36,11 +36,11 @@ export function MethodBinaryView({ data, className }: { data: MethodDecoded; cla
       title={title}
       badges={
         <>
-          <span className="rounded-full border border-violet-500/30 bg-violet-500/10 px-1.5 py-0.5 font-mono text-[10px] text-violet-800 uppercase tracking-wide dark:text-violet-200">
+          <span className="rounded-full border border-violet-500/30 bg-violet-500/10 px-1.5 py-0.5 font-mono text-[10px] tracking-wide text-violet-800 uppercase dark:text-violet-200">
             VolM
           </span>
           {data.language ? (
-            <span className="rounded-full border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground uppercase tracking-wide">
+            <span className="bg-background text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px] tracking-wide uppercase">
               {data.language}
             </span>
           ) : null}
@@ -61,7 +61,7 @@ export function MethodBinaryView({ data, className }: { data: MethodDecoded; cla
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] text-muted-foreground uppercase tracking-wider">
+          <span className="text-muted-foreground text-[10px] tracking-wider uppercase">
             {t('entity.binaryMethodCode')}
           </span>
           {hasCode ? (
@@ -69,7 +69,7 @@ export function MethodBinaryView({ data, className }: { data: MethodDecoded; cla
               value={code}
               tooltipLabel={t('entity.binaryMethodCopy')}
               tooltipCopiedLabel={t('common.copied')}
-              className="inline-flex h-5 shrink-0 items-center rounded border bg-background px-1.5 text-[10px] text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+              className="bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground inline-flex h-5 shrink-0 items-center rounded border px-1.5 text-[10px]"
             >
               {t('entity.binaryPathCopyShort')}
             </ClickToCopy>
@@ -94,7 +94,7 @@ export function MethodBinaryView({ data, className }: { data: MethodDecoded; cla
             }}
           />
         ) : (
-          <p className="rounded border border-dashed px-2 py-3 text-center text-[11px] text-muted-foreground">
+          <p className="text-muted-foreground rounded border border-dashed px-2 py-3 text-center text-[11px]">
             {t('entity.binaryMethodCodeEmpty')}
           </p>
         )}

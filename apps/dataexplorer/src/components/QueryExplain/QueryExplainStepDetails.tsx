@@ -22,12 +22,12 @@ export function QueryExplainStepDetails({ node }: { node: QueryExplainNode }) {
     <div className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
       <QueryExplainAccessBadge access={node.access} label={node.title} />
       {showTitle ? (
-        <span className="shrink-0 font-medium text-[11px] text-foreground" translate="no">
+        <span className="text-foreground shrink-0 text-[11px] font-medium" translate="no">
           {node.title}
         </span>
       ) : null}
       {showTitle && hasExpr ? (
-        <span className="shrink-0 text-muted-foreground/35" aria-hidden>
+        <span className="text-muted-foreground/35 shrink-0" aria-hidden>
           ·
         </span>
       ) : null}
@@ -39,7 +39,7 @@ export function QueryExplainStepDetails({ node }: { node: QueryExplainNode }) {
         />
       ) : null}
       {showWhereLabel ? (
-        <span className="shrink-0 font-medium text-[9px] text-muted-foreground uppercase tracking-wide">
+        <span className="text-muted-foreground shrink-0 text-[9px] font-medium tracking-wide uppercase">
           {t('queryExplain.where')}
         </span>
       ) : null}
@@ -52,7 +52,7 @@ export function QueryExplainStepDetails({ node }: { node: QueryExplainNode }) {
       ) : null}
       {showRawLabel ? (
         <span
-          className="min-w-0 truncate font-mono text-[11px] text-muted-foreground"
+          className="text-muted-foreground min-w-0 truncate font-mono text-[11px]"
           translate="no"
         >
           {node.label}

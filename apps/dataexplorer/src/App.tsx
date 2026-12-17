@@ -345,7 +345,7 @@ function MobileExplorerShell() {
             aria-label={t('mobile.closeCatalog')}
             onClick={closeCatalog}
           />
-          <div className="relative z-10 flex h-full w-full max-w-full flex-col bg-background shadow-lg">
+          <div className="bg-background relative z-10 flex h-full w-full max-w-full flex-col shadow-lg">
             <div className="min-h-0 flex-1">
               <Sidebar collapsed={false} onDataclassOpened={closeCatalog} onClose={closeCatalog} />
             </div>

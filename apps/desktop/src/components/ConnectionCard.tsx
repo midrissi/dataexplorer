@@ -44,7 +44,7 @@ function MetaIcon({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <span className="inline-flex shrink-0 text-muted-foreground" role="img" aria-label={label}>
+        <span className="text-muted-foreground inline-flex shrink-0" role="img" aria-label={label}>
           {children}
         </span>
       </TooltipTrigger>
@@ -77,7 +77,7 @@ export function ConnectionCard({
       {/* biome-ignore lint/a11y/useSemanticElements: card contains nested edit/delete buttons, so it cannot be a native <button> */}
       <div
         className={cn(
-          'group relative flex cursor-pointer items-center gap-2 overflow-hidden rounded-md border bg-card px-2 py-1 transition-colors hover:bg-accent/60',
+          'group bg-card hover:bg-accent/60 relative flex cursor-pointer items-center gap-2 overflow-hidden rounded-md border px-2 py-1 transition-colors',
           featured && !warnAccent && 'border-foreground/20 bg-muted/40',
           warnAccent && 'border-warning/40 bg-warning/5 hover:bg-warning/10'
         )}
@@ -104,11 +104,11 @@ export function ConnectionCard({
             <Icon className={cn('h-3.5 w-3.5', colorPreset.class)} />
           </div>
           {readonly ? (
-            <span className="absolute -right-0.5 -bottom-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-card bg-warning text-warning-foreground">
+            <span className="border-card bg-warning text-warning-foreground absolute -right-0.5 -bottom-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border">
               <Lock className="h-2 w-2" />
             </span>
           ) : skipSSL ? (
-            <span className="absolute -right-0.5 -bottom-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-card bg-warning text-warning-foreground">
+            <span className="border-card bg-warning text-warning-foreground absolute -right-0.5 -bottom-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border">
               <ShieldAlert className="h-2 w-2" />
             </span>
           ) : null}
@@ -116,17 +116,17 @@ export function ConnectionCard({
 
         <div className="min-w-0 flex-1 leading-tight">
           <div className="flex items-center gap-1.5 pr-14">
-            <p className="truncate font-medium text-xs">{connection.name || connection.baseUrl}</p>
+            <p className="truncate text-xs font-medium">{connection.name || connection.baseUrl}</p>
             {featured ? (
-              <span className="shrink-0 rounded-sm bg-muted px-1 py-px font-medium text-[9px] text-muted-foreground uppercase tracking-wide">
+              <span className="bg-muted text-muted-foreground shrink-0 rounded-sm px-1 py-px text-[9px] font-medium tracking-wide uppercase">
                 {t('connectionScreen.sidebarLastBadge')}
               </span>
             ) : null}
           </div>
 
-          <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[10px] text-muted-foreground">
+          <div className="text-muted-foreground mt-0.5 flex min-w-0 items-center gap-1.5 text-[10px]">
             <p className="min-w-0 truncate font-mono">{connection.baseUrl}</p>
-            <span className="shrink-0 text-border" aria-hidden>
+            <span className="text-border shrink-0" aria-hidden>
               ·
             </span>
             <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap">
@@ -135,7 +135,7 @@ export function ConnectionCard({
             </span>
             {hasAuth ? (
               <>
-                <span className="shrink-0 text-border" aria-hidden>
+                <span className="text-border shrink-0" aria-hidden>
                   ·
                 </span>
                 <span className="inline-flex shrink-0 items-center gap-1">
@@ -155,7 +155,7 @@ export function ConnectionCard({
           </div>
         </div>
 
-        <div className="absolute top-0.5 right-0.5 flex items-center rounded-sm border bg-card opacity-0 shadow-xs transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+        <div className="bg-card absolute top-0.5 right-0.5 flex items-center rounded-sm border opacity-0 shadow-xs transition-opacity group-hover:opacity-100 focus-within:opacity-100">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -168,7 +168,7 @@ export function ConnectionCard({
                 }}
                 aria-label="Edit connection"
               >
-                <Pencil className="h-3 w-3 text-muted-foreground hover:text-foreground" />
+                <Pencil className="text-muted-foreground hover:text-foreground h-3 w-3" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>Edit connection</TooltipContent>
@@ -185,7 +185,7 @@ export function ConnectionCard({
                 }}
                 aria-label="Duplicate connection"
               >
-                <Copy className="h-3 w-3 text-muted-foreground hover:text-foreground" />
+                <Copy className="text-muted-foreground hover:text-foreground h-3 w-3" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>Duplicate connection</TooltipContent>
@@ -202,7 +202,7 @@ export function ConnectionCard({
                 }}
                 aria-label="Remove connection"
               >
-                <Trash2 className="h-3 w-3 text-muted-foreground hover:text-destructive" />
+                <Trash2 className="text-muted-foreground hover:text-destructive h-3 w-3" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>Remove connection</TooltipContent>

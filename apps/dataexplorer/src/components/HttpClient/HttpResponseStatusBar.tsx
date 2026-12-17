@@ -25,7 +25,7 @@ export function HttpResponseStatusBar({ response }: HttpResponseStatusBarProps) 
       aria-label={t('httpClient.responseStatusAria')}
     >
       {response.error ? (
-        <span className={cn(chip, 'bg-destructive/15 font-semibold text-destructive')}>
+        <span className={cn(chip, 'bg-destructive/15 text-destructive font-semibold')}>
           {t('httpClient.error')}
         </span>
       ) : (
@@ -49,7 +49,7 @@ export function HttpResponseStatusBar({ response }: HttpResponseStatusBarProps) 
         <span
           className={cn(
             chip,
-            'min-w-0 bg-muted text-muted-foreground',
+            'bg-muted text-muted-foreground min-w-0',
             mobile ? 'max-w-full break-all' : 'max-w-55 truncate'
           )}
           title={response.contentType}

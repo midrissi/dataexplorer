@@ -27,7 +27,7 @@ export function TypeBadge({
   return (
     <span
       className={cn(
-        'inline-flex h-4 shrink-0 items-center justify-center rounded border px-1 font-semibold text-[9px] uppercase leading-none tracking-wide',
+        'inline-flex h-4 shrink-0 items-center justify-center rounded border px-1 text-[9px] leading-none font-semibold tracking-wide uppercase',
         typeBadgeClass(type),
         className
       )}

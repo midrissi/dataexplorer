@@ -41,10 +41,7 @@ export type LspDatabaseCatalog = {
 }
 
 export type CatalogErrorCode =
-  | 'no-project'
-  | 'lsp-unavailable'
-  | 'method-not-found'
-  | 'request-failed'
+  'no-project' | 'lsp-unavailable' | 'method-not-found' | 'request-failed'
 
 export type LoadCatalogResult =
   | { ok: true; catalog: ProjectCatalog }

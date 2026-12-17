@@ -29,7 +29,7 @@ export function CollapsibleSection({
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className="flex min-h-6 min-w-0 shrink items-center gap-1 rounded-sm font-semibold text-muted-foreground text-xs uppercase tracking-wider hover:text-foreground focus:outline-none"
+          className="text-muted-foreground hover:text-foreground flex min-h-6 min-w-0 shrink items-center gap-1 rounded-sm text-xs font-semibold tracking-wider uppercase focus:outline-none"
           aria-expanded={open}
         >
           {open ? (
@@ -39,7 +39,7 @@ export function CollapsibleSection({
           )}
           <span className="truncate">{label}</span>
           {count !== undefined && count > 0 && (
-            <span className="shrink-0 rounded-full bg-muted px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
+            <span className="bg-muted shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
               {count}
             </span>
           )}

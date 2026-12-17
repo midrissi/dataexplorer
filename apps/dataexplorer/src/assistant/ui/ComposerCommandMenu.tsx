@@ -15,7 +15,7 @@ export function ComposerCommandMenu({
   if (commands.length === 0) return null
   return (
     <div
-      className="absolute right-0 bottom-full left-0 z-20 mb-1 max-h-48 overflow-auto rounded-md border border-border bg-popover p-1 shadow-md"
+      className="border-border bg-popover absolute right-0 bottom-full left-0 z-20 mb-1 max-h-48 overflow-auto rounded-md border p-1 shadow-md"
       role="listbox"
       aria-label={t('assistant.chat.commands')}
     >

@@ -11,7 +11,7 @@ export function NoteBlockEditor({ nodeId, config, onChange }: FlowBlockEditorPro
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-1.5">
-      <p className="shrink-0 text-[10px] text-muted-foreground leading-snug">
+      <p className="text-muted-foreground shrink-0 text-[10px] leading-snug">
         {t('flows.noteMarkdownHint')}
       </p>
       <TextPreviewPanel

@@ -6,8 +6,8 @@ import { unsupportedHostLabel } from './extension-environment-label'
 
 function MetaRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-border/40 border-b px-2 py-1.5 last:border-b-0">
-      <dt className="shrink-0 font-medium text-[9px] text-muted-foreground uppercase tracking-wider">
+    <div className="border-border/40 flex items-baseline justify-between gap-3 border-b px-2 py-1.5 last:border-b-0">
+      <dt className="text-muted-foreground shrink-0 text-[9px] font-medium tracking-wider uppercase">
         {label}
       </dt>
       <dd className="min-w-0 text-right text-[11px] leading-snug [overflow-wrap:anywhere]">
@@ -34,9 +34,9 @@ export function ExtensionManagerDetailAside({
       className="flex w-full shrink-0 flex-col gap-3 md:w-60 lg:w-64"
       aria-label={t('extensions.details')}
     >
-      <div className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
-        <div className="flex items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1.5">
-          <p className="min-w-0 flex-1 font-medium text-xs">{t('extensions.installation')}</p>
+      <div className="border-border/70 bg-muted/10 overflow-hidden rounded-md border shadow-xs">
+        <div className="border-border/60 bg-muted/25 flex items-center gap-2 border-b px-2 py-1.5">
+          <p className="min-w-0 flex-1 text-xs font-medium">{t('extensions.installation')}</p>
         </div>
         <dl className="bg-background/40">
           <MetaRow label={t('extensions.identifier')}>
@@ -86,17 +86,17 @@ export function ExtensionManagerDetailAside({
           ) : null}
         </dl>
         {entry.unpackedPath ? (
-          <p className="border-border/50 border-t bg-muted/15 px-2 py-1.5 text-[10px] text-muted-foreground leading-snug">
+          <p className="border-border/50 bg-muted/15 text-muted-foreground border-t px-2 py-1.5 text-[10px] leading-snug">
             {t('extensions.unpackedHint')}
           </p>
         ) : null}
       </div>
 
-      <div className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
-        <div className="flex items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1.5">
-          <p className="min-w-0 flex-1 font-medium text-xs">{t('extensions.contributions')}</p>
+      <div className="border-border/70 bg-muted/10 overflow-hidden rounded-md border shadow-xs">
+        <div className="border-border/60 bg-muted/25 flex items-center gap-2 border-b px-2 py-1.5">
+          <p className="min-w-0 flex-1 text-xs font-medium">{t('extensions.contributions')}</p>
           {chips.length > 0 ? (
-            <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[9px] text-muted-foreground tabular-nums">
+            <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[9px] tabular-nums">
               {chips.length}
             </span>
           ) : null}
@@ -106,23 +106,23 @@ export function ExtensionManagerDetailAside({
             <ul className="flex flex-wrap gap-1">
               {chips.map((chip) => (
                 <li key={chip.key}>
-                  <span className="inline-flex h-4 items-center rounded border border-border/70 bg-muted/50 px-1.5 font-medium text-[9px] text-muted-foreground uppercase tracking-wide">
+                  <span className="border-border/70 bg-muted/50 text-muted-foreground inline-flex h-4 items-center rounded border px-1.5 text-[9px] font-medium tracking-wide uppercase">
                     {contributeChipLabel(t, chip)}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-[10px] text-muted-foreground">{t('extensions.noContributions')}</p>
+            <p className="text-muted-foreground text-[10px]">{t('extensions.noContributions')}</p>
           )}
         </div>
       </div>
 
       {fileKeys.length > 0 ? (
-        <div className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
-          <div className="flex items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1.5">
-            <p className="min-w-0 flex-1 font-medium text-xs">{t('extensions.files')}</p>
-            <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[9px] text-muted-foreground tabular-nums">
+        <div className="border-border/70 bg-muted/10 overflow-hidden rounded-md border shadow-xs">
+          <div className="border-border/60 bg-muted/25 flex items-center gap-2 border-b px-2 py-1.5">
+            <p className="min-w-0 flex-1 text-xs font-medium">{t('extensions.files')}</p>
+            <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[9px] tabular-nums">
               {fileKeys.length}
             </span>
           </div>
@@ -130,7 +130,7 @@ export function ExtensionManagerDetailAside({
             {fileKeys.map((path) => (
               <li
                 key={path}
-                className="truncate border-border/40 border-b px-2 py-1 font-mono text-[10px] text-muted-foreground last:border-b-0"
+                className="border-border/40 text-muted-foreground truncate border-b px-2 py-1 font-mono text-[10px] last:border-b-0"
               >
                 {path}
               </li>

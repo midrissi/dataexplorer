@@ -32,7 +32,7 @@ function TrustedFolderPreviewHeroComponent({
   if (!isDir && isTextPreviewableFileName(entry.name)) {
     if (statPending && entry.size == null) {
       return (
-        <div className="flex h-36 flex-col gap-1.5 rounded-md border border-border/70 bg-muted/15 p-2">
+        <div className="border-border/70 bg-muted/15 flex h-36 flex-col gap-1.5 rounded-md border p-2">
           <Skeleton className="h-3 w-3/4" />
           <Skeleton className="h-3 w-full" />
           <Skeleton className="h-3 w-5/6" />
@@ -49,16 +49,16 @@ function TrustedFolderPreviewHeroComponent({
     <div
       className={cn(
         'flex h-36 flex-col items-center justify-center gap-2 rounded-md border',
-        isDir ? 'border-primary/20 bg-primary/10' : 'border-border/70 border-dashed bg-muted/20'
+        isDir ? 'border-primary/20 bg-primary/10' : 'border-border/70 bg-muted/20 border-dashed'
       )}
       aria-hidden
     >
       {isDir ? (
-        <Folder className="h-10 w-10 text-primary" />
+        <Folder className="text-primary h-10 w-10" />
       ) : (
         <>
-          <File className="h-9 w-9 text-muted-foreground" />
-          <Badge variant="muted" className="font-mono font-normal text-[10px]">
+          <File className="text-muted-foreground h-9 w-9" />
+          <Badge variant="muted" className="font-mono text-[10px] font-normal">
             {extensionLabel(entry.name)}
           </Badge>
         </>

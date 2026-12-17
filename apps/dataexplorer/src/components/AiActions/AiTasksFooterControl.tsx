@@ -81,13 +81,13 @@ export function AiTasksFooterControl({ dock = false }: { dock?: boolean }) {
               {icon}
               {!mobile ? <span>{t('aiActions.tasks')}</span> : null}
               {!mobile && waitingForInput ? (
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" aria-hidden />
+                <span className="bg-primary h-1.5 w-1.5 animate-pulse rounded-full" aria-hidden />
               ) : !mobile && runningCount > 0 ? (
                 <span className="text-primary tabular-nums">{runningCount}</span>
               ) : null}
               {mobile && (waitingForInput || runningCount > 0) ? (
                 <span
-                  className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary"
+                  className="bg-primary absolute top-1.5 right-1.5 h-2 w-2 rounded-full"
                   aria-hidden
                 />
               ) : null}

@@ -1,24 +1,24 @@
 ---
-id: asArray
-title: $asArray 
----
 
+id: asArray
+title: $asArray
+---
 
 Returns the result of a query in an array (i.e. a collection) instead of a JSON object.
 
+## Description
 
-## Description   
+If you want to receive the response in an array, you just have to add `$asArray` to your REST request (_e.g._, `$asArray=true`).
 
-If you want to receive the response in an array, you just have to add `$asArray` to your REST request (*e.g.*, `$asArray=true`).
+## Example
 
-## Example  
 Here is an example or how to receive the response in an array.
 
- `GET  /rest/Company/?$filter="name begin a"&$top=3&$asArray=true`
+`GET  /rest/Company/?$filter="name begin a"&$top=3&$asArray=true`
 
 **Response**:
 
-````
+```
 [
 	{
 		"__KEY": 15,
@@ -54,11 +54,11 @@ Here is an example or how to receive the response in an array.
 		"__GlobalStamp": 0
 	}
 ]
-````
+```
 
 The same data in its default JSON format:
 
-````
+```
 {
 	"__entityModel": "Company",
 	"__GlobalStamp": 50,
@@ -119,6 +119,4 @@ The same data in its default JSON format:
 	],
 "__SENT": 3
 }
-````
-
-
+```

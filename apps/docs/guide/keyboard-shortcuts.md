@@ -1,6 +1,6 @@
 ---
-title: Keyboard shortcuts
----
+
+## title: Keyboard shortcuts
 
 <script setup>
 import {

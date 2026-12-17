@@ -72,6 +72,7 @@ bun test:codegen
 ## Authentication
 
 All tests automatically log in before running using the `login` helper function. The login flow:
+
 1. Sends a POST request to `/api/login` with multipart/form-data containing `accessKey=123`
 2. Verifies the login was successful
 3. Navigates to `/dataexplorer` after successful authentication
@@ -126,12 +127,12 @@ bun run capture:screenshots
 
 ### Scripts
 
-| Script | What it captures |
-| --- | --- |
-| `capture:screenshots` | All docs screenshots |
-| `capture:screenshots:console` | Console panel only |
+| Script                            | What it captures                                   |
+| --------------------------------- | -------------------------------------------------- |
+| `capture:screenshots`             | All docs screenshots                               |
+| `capture:screenshots:console`     | Console panel only                                 |
 | `capture:screenshots:http-client` | HTTP Client (including WebFolder response formats) |
-| `capture:screenshots:ai-actions` | AI actions & tasks only |
+| `capture:screenshots:ai-actions`  | AI actions & tasks only                            |
 
 You can also run a script file directly:
 
@@ -146,12 +147,12 @@ bun run ./scripts/capture-ai-actions-screenshot.ts
 
 All capture scripts share the same CLI:
 
-| Option | Description |
-| --- | --- |
-| `[page...]` | Capture only these page numbers (e.g. `27` or `2 3`). `7` selects both `07-card-view` and `07-table-view`. |
-| `--mode <dark\|light\|all>` | Theme to capture (default: `all`) |
-| `--list` | List available screenshot pages |
-| `--help`, `-h` | Show usage |
+| Option                      | Description                                                                                                |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `[page...]`                 | Capture only these page numbers (e.g. `27` or `2 3`). `7` selects both `07-card-view` and `07-table-view`. |
+| `--mode <dark\|light\|all>` | Theme to capture (default: `all`)                                                                          |
+| `--list`                    | List available screenshot pages                                                                            |
+| `--help`, `-h`              | Show usage                                                                                                 |
 
 ### Examples
 
@@ -184,6 +185,7 @@ Optional env vars:
 ## CI/CD
 
 Tests run against the production build served by `scripts/e2e-serve.sh` (`bunx http-server` + rest-server API proxy), with:
+
 - Retries on failure
 - HTML and GitHub reporters
 - Trace collection on first retry

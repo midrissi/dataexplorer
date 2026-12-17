@@ -15,14 +15,14 @@ export function EditorDeletedBanner({
   return (
     <div
       className={cn(
-        'flex shrink-0 flex-wrap items-center gap-3 border-destructive/30 border-b bg-destructive/5 px-4 py-2 text-sm',
+        'border-destructive/30 bg-destructive/5 flex shrink-0 flex-wrap items-center gap-3 border-b px-4 py-2 text-sm',
         className
       )}
       role="status"
     >
-      <FileX2 className="size-4 shrink-0 text-destructive" aria-hidden />
+      <FileX2 className="text-destructive size-4 shrink-0" aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="font-medium text-destructive text-sm">{t('editor.deletedTitle')}</p>
+        <p className="text-destructive text-sm font-medium">{t('editor.deletedTitle')}</p>
         <p className="text-muted-foreground text-xs leading-relaxed">{t('editor.deletedBody')}</p>
       </div>
       <Button type="button" size="sm" className="h-7 shrink-0" onClick={() => void onSave()}>

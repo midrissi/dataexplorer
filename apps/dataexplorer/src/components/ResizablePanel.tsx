@@ -178,7 +178,7 @@ export function ResizablePanel({
       <button
         type="button"
         className={cn(
-          'group absolute top-0 bottom-0 z-20 flex w-1 cursor-col-resize items-center justify-center border-none bg-transparent p-0 transition-colors hover:bg-primary/20 focus:outline-none focus-visible:bg-primary/20',
+          'group hover:bg-primary/20 focus-visible:bg-primary/20 absolute top-0 bottom-0 z-20 flex w-1 cursor-col-resize items-center justify-center border-none bg-transparent p-0 transition-colors focus:outline-none',
           direction === 'left' ? 'right-0' : 'left-0',
           isResizing && 'bg-primary/30'
         )}
@@ -234,9 +234,9 @@ export function ResizablePanel({
           )}
         >
           {collapsible ? (
-            <CollapseIcon className="h-4 w-4 text-muted-foreground" />
+            <CollapseIcon className="text-muted-foreground h-4 w-4" />
           ) : (
-            <GripVertical className="h-4 w-4 text-muted-foreground" />
+            <GripVertical className="text-muted-foreground h-4 w-4" />
           )}
         </span>
       </button>
@@ -291,7 +291,7 @@ export function ResizableHandle({ onResize, onDoubleClick, className }: Resizabl
     <button
       type="button"
       className={cn(
-        'group relative z-20 flex w-px shrink-0 cursor-col-resize items-center justify-center border-none bg-border p-0 transition-colors hover:bg-primary/50 focus:outline-none focus-visible:bg-primary/50',
+        'group bg-border hover:bg-primary/50 focus-visible:bg-primary/50 relative z-20 flex w-px shrink-0 cursor-col-resize items-center justify-center border-none p-0 transition-colors focus:outline-none',
         isResizing && 'bg-primary',
         className
       )}
@@ -301,11 +301,11 @@ export function ResizableHandle({ onResize, onDoubleClick, className }: Resizabl
     >
       <span
         className={cn(
-          'absolute flex h-8 w-4 items-center justify-center rounded-sm bg-muted opacity-0 shadow-sm transition-opacity group-hover:opacity-100',
+          'bg-muted absolute flex h-8 w-4 items-center justify-center rounded-sm opacity-0 shadow-sm transition-opacity group-hover:opacity-100',
           isResizing && 'opacity-100'
         )}
       >
-        <GripVertical className="h-4 w-4 text-muted-foreground" />
+        <GripVertical className="text-muted-foreground h-4 w-4" />
       </span>
     </button>
   )
@@ -363,7 +363,7 @@ export function ResizableVerticalHandle({
     <button
       type="button"
       className={cn(
-        'group relative z-20 flex h-px w-full shrink-0 cursor-row-resize items-center justify-center border-none bg-border p-0 transition-colors hover:bg-primary/50 focus:outline-none focus-visible:bg-primary/50',
+        'group bg-border hover:bg-primary/50 focus-visible:bg-primary/50 relative z-20 flex h-px w-full shrink-0 cursor-row-resize items-center justify-center border-none p-0 transition-colors focus:outline-none',
         isResizing && 'bg-primary',
         className
       )}
@@ -385,11 +385,11 @@ export function ResizableVerticalHandle({
     >
       <span
         className={cn(
-          'absolute flex h-4 w-8 items-center justify-center rounded-sm bg-muted opacity-0 shadow-sm transition-opacity group-hover:opacity-100',
+          'bg-muted absolute flex h-4 w-8 items-center justify-center rounded-sm opacity-0 shadow-sm transition-opacity group-hover:opacity-100',
           isResizing && 'opacity-100'
         )}
       >
-        <GripHorizontal className="h-4 w-4 text-muted-foreground" />
+        <GripHorizontal className="text-muted-foreground h-4 w-4" />
       </span>
     </button>
   )

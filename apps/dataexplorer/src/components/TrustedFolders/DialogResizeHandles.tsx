@@ -23,7 +23,7 @@ export function DialogResizeHandles({
       <button
         type="button"
         className={cn(
-          'absolute top-3 right-0 z-20 h-[calc(100%-0.75rem)] w-1.5 cursor-ew-resize border-0 bg-transparent p-0 hover:bg-primary/30',
+          'hover:bg-primary/30 absolute top-3 right-0 z-20 h-[calc(100%-0.75rem)] w-1.5 cursor-ew-resize border-0 bg-transparent p-0',
           activeAxis === 'width' && 'bg-primary/40'
         )}
         aria-label={resizeWidthAria}
@@ -38,7 +38,7 @@ export function DialogResizeHandles({
       <button
         type="button"
         className={cn(
-          'absolute bottom-0 left-3 z-20 h-1.5 w-[calc(100%-0.75rem)] cursor-ns-resize border-0 bg-transparent p-0 hover:bg-primary/30',
+          'hover:bg-primary/30 absolute bottom-0 left-3 z-20 h-1.5 w-[calc(100%-0.75rem)] cursor-ns-resize border-0 bg-transparent p-0',
           activeAxis === 'height' && 'bg-primary/40'
         )}
         aria-label={resizeHeightAria}
@@ -54,7 +54,7 @@ export function DialogResizeHandles({
         type="button"
         className={cn(
           'absolute right-0 bottom-0 z-30 h-3.5 w-3.5 cursor-nwse-resize border-0 bg-transparent p-0',
-          'before:absolute before:right-1 before:bottom-1 before:h-2 before:w-2 before:border-border before:border-r-2 before:border-b-2',
+          'before:border-border before:absolute before:right-1 before:bottom-1 before:h-2 before:w-2 before:border-r-2 before:border-b-2',
           activeAxis === 'both' && 'before:border-primary'
         )}
         aria-label={resizeAria}

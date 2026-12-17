@@ -39,20 +39,20 @@ export function ChatChoiceCard({
   return (
     <fieldset
       className={cn(
-        'm-0 space-y-2.5 rounded-md border border-primary/35 bg-primary/5 p-2.5 text-foreground shadow-xs'
+        'border-primary/35 bg-primary/5 text-foreground m-0 space-y-2.5 rounded-md border p-2.5 shadow-xs'
       )}
     >
       {question ? (
         <legend className="float-left mb-0 w-full">
           <span className="flex items-start gap-2">
-            <CircleHelp className="mt-0.5 size-3.5 shrink-0 text-primary" aria-hidden />
-            <span className="font-medium text-[12px] leading-snug">{question}</span>
+            <CircleHelp className="text-primary mt-0.5 size-3.5 shrink-0" aria-hidden />
+            <span className="text-[12px] leading-snug font-medium">{question}</span>
           </span>
         </legend>
       ) : (
         <legend className="sr-only">{labels.selectHint}</legend>
       )}
-      <p className="clear-both text-[10px] text-muted-foreground">{labels.selectHint}</p>
+      <p className="text-muted-foreground clear-both text-[10px]">{labels.selectHint}</p>
       <div
         className={cn('flex flex-col gap-1.5', mode === 'confirm' && 'flex-row flex-wrap gap-2')}
         role={mode === 'multi' ? 'group' : undefined}
@@ -86,7 +86,7 @@ export function ChatChoiceCard({
             type="button"
             size="sm"
             variant="ghost"
-            className="h-7 text-[11px] text-muted-foreground"
+            className="text-muted-foreground h-7 text-[11px]"
             onClick={onDismiss}
           >
             {labels.dismiss}

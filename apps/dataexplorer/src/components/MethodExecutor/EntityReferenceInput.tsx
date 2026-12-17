@@ -33,7 +33,7 @@ export function EntityReferenceInput({
   }
 
   return (
-    <code className="inline-flex min-w-max max-w-none flex-nowrap items-center gap-x-0 whitespace-nowrap font-mono text-xs leading-5">
+    <code className="inline-flex max-w-none min-w-max flex-nowrap items-center gap-x-0 font-mono text-xs leading-5 whitespace-nowrap">
       <span className="text-sky-600 dark:text-sky-400" translate="no" aria-hidden="true">
         ds
       </span>

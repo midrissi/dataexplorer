@@ -335,18 +335,18 @@ export function ExtensionManagerSettings() {
   }
 
   return (
-    <div className="relative flex h-full min-h-0 overflow-hidden bg-background">
+    <div className="bg-background relative flex h-full min-h-0 overflow-hidden">
       <ConfirmDialog />
       {showInstallOverlay ? (
         <div
-          className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-background/80 backdrop-blur-[1px]"
+          className="bg-background/80 absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 backdrop-blur-[1px]"
           role="status"
           aria-live="polite"
           aria-busy="true"
         >
-          <Loader2 className="size-5 animate-spin text-primary" aria-hidden />
-          <p className="font-medium text-foreground text-xs">{installOverlayLabel}</p>
-          <p className="max-w-xs px-4 text-center text-[11px] text-muted-foreground">
+          <Loader2 className="text-primary size-5 animate-spin" aria-hidden />
+          <p className="text-foreground text-xs font-medium">{installOverlayLabel}</p>
+          <p className="text-muted-foreground max-w-xs px-4 text-center text-[11px]">
             {t('extensions.installProgressHint')}
           </p>
         </div>
@@ -387,14 +387,14 @@ export function ExtensionManagerSettings() {
         />
       ) : null}
       <nav
-        className="flex w-[min(22rem,40%)] min-w-0 shrink-0 flex-col border-border/70 border-r bg-muted/10"
+        className="border-border/70 bg-muted/10 flex w-[min(22rem,40%)] min-w-0 shrink-0 flex-col border-r"
         aria-label={t('extensions.title')}
       >
-        <div className="flex items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1.5">
-          <Blocks className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-          <p className="min-w-0 flex-1 font-medium text-xs">{t('extensions.title')}</p>
+        <div className="border-border/60 bg-muted/25 flex items-center gap-2 border-b px-2 py-1.5">
+          <Blocks className="text-muted-foreground h-3.5 w-3.5 shrink-0" aria-hidden />
+          <p className="min-w-0 flex-1 text-xs font-medium">{t('extensions.title')}</p>
           {counts.all > 0 ? (
-            <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+            <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
               {counts.all}
             </span>
           ) : null}
@@ -413,7 +413,7 @@ export function ExtensionManagerSettings() {
             type="button"
             variant="ghost"
             size="icon"
-            className="size-6 shrink-0 text-muted-foreground"
+            className="text-muted-foreground size-6 shrink-0"
             aria-label={t('extensions.installFromFile')}
             title={t('extensions.installFromFile')}
             disabled={showInstallOverlay}
@@ -429,7 +429,7 @@ export function ExtensionManagerSettings() {
             type="button"
             variant="ghost"
             size="icon"
-            className="size-6 shrink-0 text-muted-foreground"
+            className="text-muted-foreground size-6 shrink-0"
             aria-label={t('extensions.loadUnpacked')}
             title={t('extensions.loadUnpacked')}
             disabled={showInstallOverlay || !bridge}
@@ -443,10 +443,10 @@ export function ExtensionManagerSettings() {
           </Button>
         </div>
 
-        <div className="space-y-1.5 border-border/50 border-b bg-muted/15 px-2 py-1.5">
+        <div className="border-border/50 bg-muted/15 space-y-1.5 border-b px-2 py-1.5">
           <div className="relative">
             <Search
-              className="pointer-events-none absolute top-1/2 left-1.5 size-3 -translate-y-1/2 text-muted-foreground"
+              className="text-muted-foreground pointer-events-none absolute top-1/2 left-1.5 size-3 -translate-y-1/2"
               aria-hidden
             />
             <Input
@@ -454,7 +454,7 @@ export function ExtensionManagerSettings() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t('extensions.searchPlaceholder')}
-              className="h-6 border-border/60 bg-background/80 pl-6 text-[11px]"
+              className="border-border/60 bg-background/80 h-6 pl-6 text-[11px]"
               aria-label={t('extensions.searchPlaceholder')}
             />
           </div>
@@ -518,7 +518,7 @@ export function ExtensionManagerSettings() {
           {installError ? (
             <Alert variant="destructive" className="min-w-0 py-1.5">
               <AlertTitle className="text-[11px]">{t('extensions.installFailed')}</AlertTitle>
-              <AlertDescription className="min-w-0 overflow-hidden break-words text-[10px] [overflow-wrap:anywhere]">
+              <AlertDescription className="min-w-0 overflow-hidden text-[10px] [overflow-wrap:anywhere] break-words">
                 {installError}
               </AlertDescription>
             </Alert>
@@ -546,7 +546,7 @@ export function ExtensionManagerSettings() {
         />
       </nav>
 
-      <div className="min-w-0 flex-1 bg-background">
+      <div className="bg-background min-w-0 flex-1">
         {selected ? (
           <ExtensionManagerDetail
             key={selected.id}
@@ -556,14 +556,14 @@ export function ExtensionManagerSettings() {
           />
         ) : (
           <div className="relative flex h-full items-center justify-center overflow-hidden px-6">
-            <div className="fade-in-0 flex max-w-sm animate-in flex-col items-center text-center duration-200">
-              <div className="mb-3 flex size-10 items-center justify-center rounded-md border border-border/60 bg-muted/25 shadow-xs">
-                <Blocks className="size-4 text-muted-foreground" aria-hidden />
+            <div className="fade-in-0 animate-in flex max-w-sm flex-col items-center text-center duration-200">
+              <div className="border-border/60 bg-muted/25 mb-3 flex size-10 items-center justify-center rounded-md border shadow-xs">
+                <Blocks className="text-muted-foreground size-4" aria-hidden />
               </div>
-              <h3 className="font-medium text-foreground text-xs">
+              <h3 className="text-foreground text-xs font-medium">
                 {t('extensions.selectHintTitle')}
               </h3>
-              <p className="mt-1 text-[11px] text-muted-foreground leading-relaxed">
+              <p className="text-muted-foreground mt-1 text-[11px] leading-relaxed">
                 {t('extensions.selectHintBody')}
               </p>
             </div>

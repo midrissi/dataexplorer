@@ -45,7 +45,7 @@ function EnvColorDot({
   return (
     <span
       className={cn(
-        'size-2 shrink-0 rounded-full border border-border',
+        'border-border size-2 shrink-0 rounded-full border',
         empty ? 'bg-transparent' : 'border-transparent',
         className
       )}
@@ -81,12 +81,12 @@ function EnvActiveSummary({
     return (
       <span className={cn('inline-flex min-w-0 items-center gap-1.5', className)}>
         <span
-          className="flex size-3.5 shrink-0 items-center justify-center rounded-sm border border-muted-foreground/40 border-dashed"
+          className="border-muted-foreground/40 flex size-3.5 shrink-0 items-center justify-center rounded-sm border border-dashed"
           aria-hidden
         >
-          <span className="size-1 rounded-full bg-muted-foreground/40" />
+          <span className="bg-muted-foreground/40 size-1 rounded-full" />
         </span>
-        <span className="truncate text-muted-foreground">{emptyLabel}</span>
+        <span className="text-muted-foreground truncate">{emptyLabel}</span>
       </span>
     )
   }
@@ -95,24 +95,24 @@ function EnvActiveSummary({
     <span className={cn('inline-flex min-w-0 items-center gap-1', className)}>
       {profile ? (
         <span
-          className="inline-flex max-w-30 items-center gap-1 truncate rounded-md border border-border/80 bg-background/90 px-1.5 py-0.5 shadow-xs"
+          className="border-border/80 bg-background/90 inline-flex max-w-30 items-center gap-1 truncate rounded-md border px-1.5 py-0.5 shadow-xs"
           title={profile.name}
         >
           <EnvScopeAccent color={profile.color} />
-          <UserRound className="size-2.5 shrink-0 text-muted-foreground" aria-hidden />
-          <span className="min-w-0 truncate font-mono text-[10px] text-foreground leading-none">
+          <UserRound className="text-muted-foreground size-2.5 shrink-0" aria-hidden />
+          <span className="text-foreground min-w-0 truncate font-mono text-[10px] leading-none">
             {profile.name}
           </span>
         </span>
       ) : null}
       {base ? (
         <span
-          className="inline-flex max-w-30 items-center gap-1 truncate rounded-md border border-border/80 bg-background/90 px-1.5 py-0.5 shadow-xs"
+          className="border-border/80 bg-background/90 inline-flex max-w-30 items-center gap-1 truncate rounded-md border px-1.5 py-0.5 shadow-xs"
           title={base.name}
         >
           <EnvScopeAccent color={base.color} />
-          <Database className="size-2.5 shrink-0 text-muted-foreground" aria-hidden />
-          <span className="min-w-0 truncate font-mono text-[10px] text-foreground leading-none">
+          <Database className="text-muted-foreground size-2.5 shrink-0" aria-hidden />
+          <span className="text-foreground min-w-0 truncate font-mono text-[10px] leading-none">
             {base.name}
           </span>
         </span>
@@ -162,9 +162,9 @@ function EnvOptionButton({
       role="option"
       aria-selected={selected}
       className={cn(
-        'group/option relative flex w-full items-center gap-1.5 border-border/40 border-b bg-background px-2 py-1.5 text-left last:border-b-0',
-        'transition-colors duration-150 hover:bg-muted/70',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+        'group/option border-border/40 bg-background relative flex w-full items-center gap-1.5 border-b px-2 py-1.5 text-left last:border-b-0',
+        'hover:bg-muted/70 transition-colors duration-150',
+        'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset',
         selected && 'bg-accent/80'
       )}
       onClick={onSelect}
@@ -172,7 +172,7 @@ function EnvOptionButton({
       {selected ? (
         <span
           aria-hidden
-          className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-primary"
+          className="bg-primary absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full"
         />
       ) : null}
       <span
@@ -180,7 +180,7 @@ function EnvOptionButton({
           'flex size-3.5 shrink-0 items-center justify-center rounded-sm transition-colors duration-150',
           selected
             ? 'bg-primary/15 text-primary'
-            : 'text-transparent group-hover/option:text-muted-foreground/50'
+            : 'group-hover/option:text-muted-foreground/50 text-transparent'
         )}
         aria-hidden
       >
@@ -206,21 +206,21 @@ function EnvSection({
 }) {
   return (
     <section className="bg-background">
-      <div className="flex items-center gap-1.5 border-border/50 border-b bg-muted/80 px-2 py-1.5">
+      <div className="border-border/50 bg-muted/80 flex items-center gap-1.5 border-b px-2 py-1.5">
         <span
-          className="flex size-5 shrink-0 items-center justify-center rounded-md border border-border/60 bg-background text-muted-foreground shadow-xs"
+          className="border-border/60 bg-background text-muted-foreground flex size-5 shrink-0 items-center justify-center rounded-md border shadow-xs"
           aria-hidden
         >
           {icon}
         </span>
-        <p className="min-w-0 flex-1 truncate font-medium text-[11px] text-foreground/80">
+        <p className="text-foreground/80 min-w-0 flex-1 truncate text-[11px] font-medium">
           {title}
         </p>
-        <span className="rounded-full border border-border/70 bg-background px-1.5 py-px font-mono text-[10px] text-muted-foreground tabular-nums">
+        <span className="border-border/70 bg-background text-muted-foreground rounded-full border px-1.5 py-px font-mono text-[10px] tabular-nums">
           {count}
         </span>
       </div>
-      <div role="listbox" className="max-h-40 overflow-y-auto overscroll-contain bg-background">
+      <div role="listbox" className="bg-background max-h-40 overflow-y-auto overscroll-contain">
         {count === 0 && empty ? empty : children}
       </div>
     </section>
@@ -280,19 +280,19 @@ function EnvVarsPreview({
 }) {
   return (
     <div className="overflow-hidden">
-      <div className="border-border/60 border-b bg-muted/40 px-2.5 py-2">
+      <div className="border-border/60 bg-muted/40 border-b px-2.5 py-2">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 space-y-1.5">
             <div className="flex items-center gap-1.5">
               <span
-                className="flex size-5 shrink-0 items-center justify-center rounded-md border border-border/70 bg-background text-muted-foreground shadow-xs"
+                className="border-border/70 bg-background text-muted-foreground flex size-5 shrink-0 items-center justify-center rounded-md border shadow-xs"
                 aria-hidden
               >
                 <Variable className="size-3" />
               </span>
-              <span className="font-medium text-[11px] text-foreground">{title}</span>
+              <span className="text-foreground text-[11px] font-medium">{title}</span>
               {vars.length > 0 ? (
-                <span className="rounded-full border border-border/70 bg-background/80 px-1.5 py-px font-mono text-[10px] text-muted-foreground tabular-nums">
+                <span className="border-border/70 bg-background/80 text-muted-foreground rounded-full border px-1.5 py-px font-mono text-[10px] tabular-nums">
                   {vars.length}
                 </span>
               ) : null}
@@ -303,9 +303,9 @@ function EnvVarsPreview({
             <button
               type="button"
               className={cn(
-                'inline-flex shrink-0 items-center gap-1 rounded-md border border-border/70 bg-background/90 px-1.5 py-1 text-[10px] text-muted-foreground shadow-xs',
-                'transition-colors duration-150 hover:border-border hover:bg-muted hover:text-foreground',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                'border-border/70 bg-background/90 text-muted-foreground inline-flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-1 text-[10px] shadow-xs',
+                'hover:border-border hover:bg-muted hover:text-foreground transition-colors duration-150',
+                'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none'
               )}
               onPointerDown={(event) => {
                 // Keep the hover tooltip open while toggling.
@@ -334,12 +334,12 @@ function EnvVarsPreview({
       {vars.length === 0 ? (
         <div className="flex flex-col items-center gap-1.5 px-3 py-4 text-center">
           <span
-            className="flex size-8 items-center justify-center rounded-lg border border-border/70 border-dashed bg-muted/30 text-muted-foreground"
+            className="border-border/70 bg-muted/30 text-muted-foreground flex size-8 items-center justify-center rounded-lg border border-dashed"
             aria-hidden
           >
             <Variable className="size-3.5" />
           </span>
-          <p className="text-[11px] text-muted-foreground">{emptyLabel}</p>
+          <p className="text-muted-foreground text-[11px]">{emptyLabel}</p>
         </div>
       ) : (
         <ul className="max-h-56 overflow-y-auto overscroll-contain py-1">
@@ -348,7 +348,7 @@ function EnvVarsPreview({
             return (
               <li
                 key={item.key}
-                className="group/row relative grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-2 px-2.5 py-1 transition-colors duration-150 hover:bg-muted/50"
+                className="group/row hover:bg-muted/50 relative grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] items-center gap-2 px-2.5 py-1 transition-colors duration-150"
               >
                 <span
                   aria-hidden
@@ -362,7 +362,7 @@ function EnvVarsPreview({
                 />
                 <span className="flex min-w-0 items-center gap-1.5 pl-1.5">
                   <span
-                    className="min-w-0 truncate font-mono text-[11px] text-foreground"
+                    className="text-foreground min-w-0 truncate font-mono text-[11px]"
                     title={item.key}
                   >
                     {item.key}
@@ -371,7 +371,7 @@ function EnvVarsPreview({
                 </span>
                 <span
                   className={cn(
-                    'flex min-w-0 items-center justify-end gap-1 font-mono text-[11px] text-muted-foreground',
+                    'text-muted-foreground flex min-w-0 items-center justify-end gap-1 font-mono text-[11px]',
                     item.secret && !showValue && 'tracking-wider'
                   )}
                   title={showValue ? item.value : undefined}
@@ -485,12 +485,12 @@ export function EnvSwitcher({
 
   const emptySection = (
     <div className="px-2.5 py-3 text-center">
-      <p className="text-[11px] text-muted-foreground">{t('environments.switcherEmptySection')}</p>
+      <p className="text-muted-foreground text-[11px]">{t('environments.switcherEmptySection')}</p>
       <Button
         type="button"
         size="sm"
         variant="ghost"
-        className="mt-1 h-6 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+        className="text-muted-foreground hover:text-foreground mt-1 h-6 px-2 text-[11px]"
         onClick={openManage}
       >
         {t('environments.manage')}
@@ -559,7 +559,7 @@ export function EnvSwitcher({
                       hasActiveEnv ? (
                         activeSummary
                       ) : (
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-muted-foreground text-[10px]">
                           {t('environments.noEnvironment')}
                         </span>
                       )
@@ -577,19 +577,19 @@ export function EnvSwitcher({
         <PopoverContent
           side={side}
           align={align}
-          className="z-100 w-72 overflow-hidden border-border bg-background p-0 text-foreground opacity-100 shadow-md"
+          className="border-border bg-background text-foreground z-100 w-72 overflow-hidden p-0 opacity-100 shadow-md"
           style={{ backgroundColor: 'var(--background)' }}
         >
-          <div className="border-border border-b bg-muted/70 px-2 py-1.5">
+          <div className="border-border bg-muted/70 border-b px-2 py-1.5">
             <div className="flex items-center gap-2">
               <span
-                className="flex size-5 shrink-0 items-center justify-center rounded-md border border-border/70 bg-background text-muted-foreground shadow-xs"
+                className="border-border/70 bg-background text-muted-foreground flex size-5 shrink-0 items-center justify-center rounded-md border shadow-xs"
                 aria-hidden
               >
                 <Variable className="size-3" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-medium text-[11px] text-foreground leading-none">
+                <p className="text-foreground text-[11px] leading-none font-medium">
                   {t('environments.switcherLabel')}
                 </p>
                 <div className="mt-1 min-w-0">{activeSummary}</div>
@@ -597,7 +597,7 @@ export function EnvSwitcher({
             </div>
           </div>
 
-          <div className="divide-y divide-border/60 bg-background">
+          <div className="divide-border/60 bg-background divide-y">
             <EnvSection
               icon={<UserRound className="size-3" aria-hidden />}
               title={t('environments.profileSection')}
@@ -641,13 +641,13 @@ export function EnvSwitcher({
             ) : null}
           </div>
 
-          <div className="flex items-center gap-1 border-border border-t bg-muted/70 px-1.5 py-1">
+          <div className="border-border bg-muted/70 flex items-center gap-1 border-t px-1.5 py-1">
             {profile || base ? (
               <Button
                 type="button"
                 size="sm"
                 variant="ghost"
-                className="h-6 min-w-0 flex-1 justify-start gap-1 px-1.5 text-[11px] text-muted-foreground hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground h-6 min-w-0 flex-1 justify-start gap-1 px-1.5 text-[11px]"
                 onClick={() => {
                   if (base) resetActiveEnvironmentToInitial('base')
                   if (profile) resetActiveEnvironmentToInitial('profile')
@@ -663,7 +663,7 @@ export function EnvSwitcher({
               type="button"
               size="sm"
               variant="ghost"
-              className="h-6 shrink-0 gap-1 px-1.5 text-[11px] text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground h-6 shrink-0 gap-1 px-1.5 text-[11px]"
               onClick={openPlayground}
             >
               <FlaskConical className="size-3 shrink-0" aria-hidden />
@@ -673,7 +673,7 @@ export function EnvSwitcher({
               type="button"
               size="sm"
               variant="ghost"
-              className="h-6 shrink-0 gap-1 px-2 text-[11px] text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground h-6 shrink-0 gap-1 px-2 text-[11px]"
               onClick={openManage}
             >
               <Settings2 className="size-3 shrink-0" aria-hidden />

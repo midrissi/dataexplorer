@@ -82,12 +82,12 @@ export function TreeNode({
       // Long strings
       if (value.length > 100) {
         return (
-          <span className="text-green-600 text-sm dark:text-green-400">
+          <span className="text-sm text-green-600 dark:text-green-400">
             "{value.slice(0, 100)}..."
           </span>
         )
       }
-      return <span className="text-green-600 text-sm dark:text-green-400">"{value}"</span>
+      return <span className="text-sm text-green-600 dark:text-green-400">"{value}"</span>
     }
     return <span className="text-sm">{String(value)}</span>
   }
@@ -95,15 +95,15 @@ export function TreeNode({
   if (!isObject) {
     return (
       <div className="group flex items-start gap-2 py-1">
-        <span className="font-medium text-muted-foreground text-sm">{keyName}:</span>
+        <span className="text-muted-foreground text-sm font-medium">{keyName}:</span>
         {renderValue()}
         <ClickToCopy
           value={typeof value === 'string' ? value : JSON.stringify(value, null, 2)}
           tooltipLabel={t('common.clickToCopy')}
           tooltipCopiedLabel={t('common.copied')}
-          className="ml-1 rounded p-0.5 opacity-0 transition-opacity hover:bg-muted group-hover:opacity-100"
+          className="hover:bg-muted ml-1 rounded p-0.5 opacity-0 transition-opacity group-hover:opacity-100"
         >
-          <Copy className="h-3 w-3 text-muted-foreground" />
+          <Copy className="text-muted-foreground h-3 w-3" />
         </ClickToCopy>
       </div>
     )
@@ -114,7 +114,7 @@ export function TreeNode({
   if (isPrivateBinaryObject(value)) {
     return (
       <div className="space-y-1 py-1">
-        <span className="font-medium text-muted-foreground text-sm">{keyName}</span>
+        <span className="text-muted-foreground text-sm font-medium">{keyName}</span>
         <BinaryObjectViewer base64={value[PRIVATE_BINARY_OBJECT_KEY]} name={String(keyName)} />
       </div>
     )
@@ -125,7 +125,7 @@ export function TreeNode({
   if (imageUrl) {
     return (
       <div className="space-y-1 py-1">
-        <span className="font-medium text-muted-foreground text-sm">{keyName}</span>
+        <span className="text-muted-foreground text-sm font-medium">{keyName}</span>
         <DownloadableImage
           src={imageUrl}
           alt={String(keyName)}
@@ -142,7 +142,7 @@ export function TreeNode({
   if (blobUrl) {
     return (
       <div className="space-y-1 py-1">
-        <span className="font-medium text-muted-foreground text-sm">{keyName}</span>
+        <span className="text-muted-foreground text-sm font-medium">{keyName}</span>
         <BinaryObjectViewer url={blobUrl} name={String(keyName)} />
       </div>
     )
@@ -185,12 +185,12 @@ export function TreeNode({
           className="h-auto gap-1.5 rounded py-0.5 pr-2"
         >
           {isExpanded ? (
-            <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <ChevronDown className="text-muted-foreground h-4 w-4 shrink-0" />
           ) : (
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0" />
           )}
-          <span className="font-medium text-sm">{keyName}</span>
-          <span className="rounded-full border px-2 py-0.5 font-mono text-muted-foreground text-xs">
+          <span className="text-sm font-medium">{keyName}</span>
+          <span className="text-muted-foreground rounded-full border px-2 py-0.5 font-mono text-xs">
             {isArray ? `[${entries.length}]` : `{${entries.length}}`}
           </span>
         </Button>
@@ -198,15 +198,15 @@ export function TreeNode({
           value={JSON.stringify(value, null, 2)}
           tooltipLabel={t('common.clickToCopy')}
           tooltipCopiedLabel={t('common.copied')}
-          className="rounded p-0.5 opacity-0 transition-opacity hover:bg-muted group-hover:opacity-100"
+          className="hover:bg-muted rounded p-0.5 opacity-0 transition-opacity group-hover:opacity-100"
         >
-          <Copy className="h-3 w-3 text-muted-foreground" />
+          <Copy className="text-muted-foreground h-3 w-3" />
         </ClickToCopy>
       </div>
 
       {/* Children */}
       {isExpanded && (
-        <div className="ml-2 border-border/40 border-l pl-4">
+        <div className="border-border/40 ml-2 border-l pl-4">
           {entries.map(([k, v]) => (
             <TreeNode
               key={String(k)}
@@ -217,7 +217,7 @@ export function TreeNode({
             />
           ))}
           {entries.length === 0 && (
-            <p className="py-1 text-muted-foreground text-sm italic">
+            <p className="text-muted-foreground py-1 text-sm italic">
               {isArray ? t('entity.emptyArray') : t('entity.emptyObject')}
             </p>
           )}

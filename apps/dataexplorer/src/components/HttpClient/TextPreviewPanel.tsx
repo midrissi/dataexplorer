@@ -205,8 +205,8 @@ export function TextPreviewPanel({
     <div
       className={cn('flex h-full min-h-0 flex-col overflow-hidden rounded-sm border', className)}
     >
-      <div className="flex shrink-0 items-center gap-2 border-b bg-muted/40 px-2 py-0.5">
-        <span className="text-muted-foreground text-xs uppercase tracking-wide">
+      <div className="bg-muted/40 flex shrink-0 items-center gap-2 border-b px-2 py-0.5">
+        <span className="text-muted-foreground text-xs tracking-wide uppercase">
           {t('httpClient.textPreviewMode')}
         </span>
         <div className="flex flex-1 flex-wrap items-center gap-0.5">
@@ -215,9 +215,9 @@ export function TextPreviewPanel({
               key={id}
               type="button"
               className={cn(
-                'inline-flex h-6 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs transition-colors duration-fast',
+                'duration-fast inline-flex h-6 cursor-pointer items-center gap-1 rounded-sm px-2 text-xs transition-colors',
                 mode === id
-                  ? 'bg-background font-medium text-foreground shadow-xs ring-1 ring-border/70'
+                  ? 'bg-background text-foreground ring-border/70 font-medium shadow-xs ring-1'
                   : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
               )}
               onClick={() => setMode(id)}
@@ -225,7 +225,7 @@ export function TextPreviewPanel({
               <ModeIcon id={id} />
               {modeLabel(id)}
               {id === suggested && mode !== id ? (
-                <span className="rounded-sm bg-primary/15 px-1 text-[9px] text-primary">
+                <span className="bg-primary/15 text-primary rounded-sm px-1 text-[9px]">
                   {t('httpClient.textPreviewSuggested')}
                 </span>
               ) : null}
@@ -268,7 +268,7 @@ export function TextPreviewPanel({
         ) : null}
 
         {mode === 'markdown' ? (
-          <div className="h-full overflow-auto bg-background px-4 py-3">
+          <div className="bg-background h-full overflow-auto px-4 py-3">
             {text.trim() ? (
               <Markdown density="compact">{text}</Markdown>
             ) : (
@@ -295,7 +295,7 @@ export function TextPreviewPanel({
               action={
                 <button
                   type="button"
-                  className="h-7 rounded-md border bg-background px-2.5 text-xs hover:bg-accent"
+                  className="bg-background hover:bg-accent h-7 rounded-md border px-2.5 text-xs"
                   onClick={() => setMode('code')}
                 >
                   {t('httpClient.textPreviewOpenAsCode')}
@@ -321,7 +321,7 @@ export function TextPreviewPanel({
               action={
                 <button
                   type="button"
-                  className="h-7 rounded-md border bg-background px-2.5 text-xs hover:bg-accent"
+                  className="bg-background hover:bg-accent h-7 rounded-md border px-2.5 text-xs"
                   onClick={() => setMode('code')}
                 >
                   {t('httpClient.textPreviewOpenAsCode')}
@@ -354,8 +354,8 @@ function CsvTablePreview({ table }: { table: NonNullable<ReturnType<typeof parse
   }))
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
-      <div className="flex shrink-0 items-center gap-2 border-b px-2.5 py-0.5 text-muted-foreground text-xs">
+    <div className="bg-background flex h-full min-h-0 flex-col overflow-hidden">
+      <div className="text-muted-foreground flex shrink-0 items-center gap-2 border-b px-2.5 py-0.5 text-xs">
         <TableProperties className="h-3 w-3" />
         <span>
           {t('httpClient.textPreviewCsvMeta', {

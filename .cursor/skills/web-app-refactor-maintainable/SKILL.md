@@ -1,4 +1,5 @@
 ---
+
 name: web-app-refactor-maintainable
 description: Refactor a file or list of files into testable, readable, maintainable code — small files, one React component per file, logic extracted for tests. Use when asked to refactor, clean up, split, or improve maintainability of specific paths.
 ---
@@ -35,13 +36,13 @@ User provides one or more paths (or asks to refactor a module/feature). Apply th
 
 ## Split heuristics
 
-| Smell | Action |
-|-------|--------|
-| Multiple `function Foo()` / `const Bar =` components in one file | One file each |
-| File ≫ ~200–300 lines with mixed concerns | Split by responsibility |
-| Inline business rules inside JSX | Extract hook or `lib` function |
-| Duplicated fetch/parse/format logic | Shared `lib` + tests |
-| Giant prop bags / god components | Compose smaller children |
+| Smell                                                            | Action                         |
+| ---------------------------------------------------------------- | ------------------------------ |
+| Multiple `function Foo()` / `const Bar =` components in one file | One file each                  |
+| File ≫ ~200–300 lines with mixed concerns                        | Split by responsibility        |
+| Inline business rules inside JSX                                 | Extract hook or `lib` function |
+| Duplicated fetch/parse/format logic                              | Shared `lib` + tests           |
+| Giant prop bags / god components                                 | Compose smaller children       |
 
 Do not split for its own sake — only when it improves clarity or testability.
 

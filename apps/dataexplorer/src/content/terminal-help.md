@@ -6,8 +6,8 @@ Interactive JavaScript REPL over a client-side `ds` facade. Expressions talk to 
 
 ```js
 ds.Car.all()
-await ds.Agency.get(12).select("name")
-ds.Employee.query("lastname = :1", "Smith")
+await ds.Agency.get(12).select('name')
+ds.Employee.query('lastname = :1', 'Smith')
 ```
 
 Press **Enter** to run · **Shift+Enter** for a new line · **↑/↓** for history (REPL). In **Code** mode, **Enter** inserts a line and **Shift+Enter** runs.
@@ -16,39 +16,39 @@ Press **Enter** to run · **Shift+Enter** for a new line · **↑/↓** for hist
 
 Type a command on its own line (starting with `.`):
 
-| Command | What it does |
-| --- | --- |
-| `.help` / `.h` / `.?` | Show this help |
-| `.clear` / `.cls` | Clear the scrollback |
+| Command                  | What it does                                     |
+| ------------------------ | ------------------------------------------------ |
+| `.help` / `.h` / `.?`    | Show this help                                   |
+| `.clear` / `.cls`        | Clear the scrollback                             |
 | `.exit` / `.quit` / `.q` | Clear the scrollback and close the terminal dock |
-| `.history` | List recent commands |
-| `.snippets` / `.ls` | List saved snippets |
-| `.save <name>` | Save the last run as a snippet |
-| `.load <name>` | Open a snippet file in the editor |
-| `.run <name>` | Run a saved snippet |
-| `.rm <name>` | Delete a snippet |
-| `.classes` / `.ds` | List dataclass names |
-| `.about` | Short about line |
-| `.theme` | Tip: switch app theme in Settings |
-| `.env` | Show active environments; `.env <name>` switches |
-| `.envs` | List profile and database environments |
+| `.history`               | List recent commands                             |
+| `.snippets` / `.ls`      | List saved snippets                              |
+| `.save <name>`           | Save the last run as a snippet                   |
+| `.load <name>`           | Open a snippet file in the editor                |
+| `.run <name>`            | Run a saved snippet                              |
+| `.rm <name>`             | Delete a snippet                                 |
+| `.classes` / `.ds`       | List dataclass names                             |
+| `.about`                 | Short about line                                 |
+| `.theme`                 | Tip: switch app theme in Settings                |
+| `.env`                   | Show active environments; `.env <name>` switches |
+| `.envs`                  | List profile and database environments           |
 
 Snippet names: letters, digits, `_`, `-` (e.g. `.save weekendCars`). Files appear as `weekendCars.js` in the terminal bar — open them to edit with JS highlighting and ORDA autocomplete (⌘/Ctrl+S to save).
 
 ## `app.environment`
 
 ```js
-app.environment.get("baseUrl")
-app.environment.set("token", "abc")
-app.environment.remove("token")
+app.environment.get('baseUrl')
+app.environment.set('token', 'abc')
+app.environment.remove('token')
 app.environment.clear()
 app.environment.list()
-app.environment.use("Local")
+app.environment.use('Local')
 app.environment.getActive()
-app.environment.globals.get("apiKey")
-app.environment.globals.set("apiKey", "…")
-app.environment.profile.set("token", "abc")
-app.environment.base.set("baseUrl", "https://…")
+app.environment.globals.get('apiKey')
+app.environment.globals.set('apiKey', '…')
+app.environment.profile.set('token', 'abc')
+app.environment.base.set('baseUrl', 'https://…')
 ```
 
 `profile` / `base` read and write the **active** profile or database environment (`set` returns `false` if none is active). `globals` always writes the global layer.

@@ -38,7 +38,7 @@ export function ChatActivityTimeline({
 
   return (
     <div
-      className="overflow-hidden rounded-md border border-border/70 bg-muted/25"
+      className="border-border/70 bg-muted/25 overflow-hidden rounded-md border"
       role="status"
       aria-live={streaming || hasActiveStep ? 'polite' : 'off'}
     >
@@ -47,26 +47,26 @@ export function ChatActivityTimeline({
       >
         <button
           type="button"
-          className="flex min-h-7 min-w-0 flex-1 items-center gap-1 rounded-sm px-1.5 text-left transition-colors hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="hover:bg-muted/70 focus-visible:ring-ring flex min-h-7 min-w-0 flex-1 items-center gap-1 rounded-sm px-1.5 text-left transition-colors focus-visible:ring-2 focus-visible:outline-none"
           aria-expanded={panelOpen}
           onClick={() => setPanelOpen((open) => !open)}
         >
           <ChevronRight
             className={cn(
-              'h-3 w-3 shrink-0 text-muted-foreground transition-transform duration-fast',
+              'text-muted-foreground duration-fast h-3 w-3 shrink-0 transition-transform',
               panelOpen && 'rotate-90'
             )}
             aria-hidden
           />
-          <ListTree className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
-          <span className="font-medium text-foreground text-xs">{t('assistant.chat.trace')}</span>
-          <Badge variant="muted" className="h-4 px-1 font-normal text-[10px]">
+          <ListTree className="text-muted-foreground h-3 w-3 shrink-0" aria-hidden />
+          <span className="text-foreground text-xs font-medium">{t('assistant.chat.trace')}</span>
+          <Badge variant="muted" className="h-4 px-1 text-[10px] font-normal">
             {steps.length}
           </Badge>
           {hasActiveStep ? (
             <Badge
               variant="outline"
-              className="h-4 border-primary/40 px-1 font-normal text-[10px] text-primary"
+              className="border-primary/40 text-primary h-4 px-1 text-[10px] font-normal"
             >
               {t('assistant.chat.traceLive')}
             </Badge>
@@ -75,7 +75,7 @@ export function ChatActivityTimeline({
         <ChatActivityTraceDialog steps={steps} />
         <ClickToCopy
           value={trace}
-          className="inline-flex h-7 w-7 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-7 w-7 items-center justify-center rounded-sm"
           tooltipLabel={t('assistant.chat.traceCopy')}
           tooltipCopiedLabel={t('assistant.chat.copied')}
         >

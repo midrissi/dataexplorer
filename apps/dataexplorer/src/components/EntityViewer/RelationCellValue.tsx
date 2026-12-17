@@ -33,7 +33,7 @@ export function RelationCellValue({ value }: { value: unknown }) {
         href={blobUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex w-fit items-center gap-1 text-primary text-xs underline-offset-2 hover:underline"
+        className="text-primary inline-flex w-fit items-center gap-1 text-xs underline-offset-2 hover:underline"
         title={t('common.openInNewTab')}
       >
         <FileText className="h-3.5 w-3.5" />
@@ -44,13 +44,13 @@ export function RelationCellValue({ value }: { value: unknown }) {
 
   // Nested deferred relation — show a compact relation marker rather than JSON.
   if (getDeferredRelation(value)) {
-    return <span className="font-mono text-muted-foreground text-xs">→</span>
+    return <span className="text-muted-foreground font-mono text-xs">→</span>
   }
   if (Array.isArray(value)) {
-    return <span className="font-mono text-muted-foreground text-xs">[{value.length}]</span>
+    return <span className="text-muted-foreground font-mono text-xs">[{value.length}]</span>
   }
   if (typeof value === 'object') {
-    return <span className="font-mono text-muted-foreground text-xs">{'{…}'}</span>
+    return <span className="text-muted-foreground font-mono text-xs">{'{…}'}</span>
   }
   if (typeof value === 'boolean') return <Value.Boolean value={value} />
 

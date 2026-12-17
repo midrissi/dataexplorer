@@ -24,30 +24,30 @@ export function MethodAdvancedSection({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs transition-shadow duration-200',
+        'border-border/70 bg-muted/10 overflow-hidden rounded-md border shadow-xs transition-shadow duration-200',
         open && 'shadow-sm'
       )}
     >
       <button
         type="button"
         className={cn(
-          'flex w-full items-center gap-2 bg-muted/25 px-2.5 py-1.5 text-left transition-colors',
-          'hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+          'bg-muted/25 flex w-full items-center gap-2 px-2.5 py-1.5 text-left transition-colors',
+          'hover:bg-muted/40 focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset',
           open && 'border-border/60 border-b'
         )}
         aria-expanded={open}
         onClick={() => onOpenChange(!open)}
       >
-        <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-        <span className="min-w-0 flex-1 font-medium text-xs">{t('methodExecutor.advanced')}</span>
+        <SlidersHorizontal className="text-muted-foreground h-3.5 w-3.5 shrink-0" aria-hidden />
+        <span className="min-w-0 flex-1 text-xs font-medium">{t('methodExecutor.advanced')}</span>
         {badgeCount > 0 ? (
-          <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+          <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
             {badgeCount}
           </span>
         ) : null}
         <ChevronDown
           className={cn(
-            'h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200',
+            'text-muted-foreground h-3.5 w-3.5 shrink-0 transition-transform duration-200',
             !open && '-rotate-90'
           )}
           aria-hidden

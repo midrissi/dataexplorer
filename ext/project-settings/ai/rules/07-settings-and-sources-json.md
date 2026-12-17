@@ -1,4 +1,5 @@
 ---
+
 name: 4d-settings-and-sources-json
 description: Hard constraints for settings.4DSettings and other Sources JSON sidecars.
 ---
@@ -14,14 +15,14 @@ description: Hard constraints for settings.4DSettings and other Sources JSON sid
 
 ## Other Sources JSON
 
-| File | Role |
-|------|------|
-| `dependencies.json` | Component map (`dependencies` object) |
-| `folders.json` | Explorer folders / trash grouping |
-| `menus.json` | Menu bars and items |
-| `lists.json` | Choice lists |
-| `filters.json` | Format strings |
-| `tips.json` | Tooltip / tip strings referenced by forms |
+| File                | Role                                      |
+| ------------------- | ----------------------------------------- |
+| `dependencies.json` | Component map (`dependencies` object)     |
+| `folders.json`      | Explorer folders / trash grouping         |
+| `menus.json`        | Menu bars and items                       |
+| `lists.json`        | Choice lists                              |
+| `filters.json`      | Format strings                            |
+| `tips.json`         | Tooltip / tip strings referenced by forms |
 
 Rules for all of them:
 

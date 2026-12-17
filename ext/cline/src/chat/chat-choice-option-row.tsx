@@ -38,9 +38,9 @@ export function ChatChoiceOptionRow({
       <label
         htmlFor={optionId}
         className={cn(
-          'group flex cursor-pointer items-start gap-2.5 rounded-md border bg-background px-2.5 py-2 text-[11px] transition-colors',
+          'group bg-background flex cursor-pointer items-start gap-2.5 rounded-md border px-2.5 py-2 text-[11px] transition-colors',
           'border-border/80 hover:border-primary/45 hover:bg-primary/5',
-          'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring',
+          'has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-2',
           selected && 'border-primary/50 bg-primary/10'
         )}
       >
@@ -51,7 +51,7 @@ export function ChatChoiceOptionRow({
           onCheckedChange={() => onSelect()}
           className="mt-0.5"
         />
-        <span className="min-w-0 flex-1 text-foreground leading-snug">{label}</span>
+        <span className="text-foreground min-w-0 flex-1 leading-snug">{label}</span>
       </label>
     )
   }
@@ -61,7 +61,7 @@ export function ChatChoiceOptionRow({
       type="button"
       variant="outline"
       className={cn(
-        'group h-auto min-h-9 w-full justify-start gap-2.5 whitespace-normal px-2.5 py-2 text-left font-normal text-[11px]',
+        'group h-auto min-h-9 w-full justify-start gap-2.5 px-2.5 py-2 text-left text-[11px] font-normal whitespace-normal',
         'border-border/80 bg-background shadow-none',
         'hover:border-primary/45 hover:bg-primary/5 hover:text-foreground',
         'active:bg-primary/10'
@@ -71,7 +71,7 @@ export function ChatChoiceOptionRow({
       <IndexBadge index={index} />
       <span className="min-w-0 flex-1 leading-snug">{label}</span>
       <ChevronRight
-        className="mt-0.5 size-3.5 shrink-0 text-muted-foreground opacity-40 transition-all group-hover:translate-x-0.5 group-hover:text-primary group-hover:opacity-100"
+        className="text-muted-foreground group-hover:text-primary mt-0.5 size-3.5 shrink-0 opacity-40 transition-all group-hover:translate-x-0.5 group-hover:opacity-100"
         aria-hidden
       />
     </Button>

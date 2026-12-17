@@ -60,7 +60,7 @@ export function SettingsNav({
 
   return (
     <nav
-      className="flex h-full w-52 shrink-0 flex-col gap-0.5 border-border border-r bg-muted/20 px-2 py-3"
+      className="border-border bg-muted/20 flex h-full w-52 shrink-0 flex-col gap-0.5 border-r px-2 py-3"
       aria-label={t('settings.title')}
     >
       {items.map((item) => {
@@ -74,12 +74,12 @@ export function SettingsNav({
             size="xs"
             className={cn(
               'h-8 w-full justify-start gap-2 px-2 text-xs',
-              selected && 'bg-background font-medium text-foreground shadow-xs'
+              selected && 'bg-background text-foreground font-medium shadow-xs'
             )}
             aria-current={selected ? 'page' : undefined}
             onClick={() => onPageChange(item.id)}
           >
-            <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+            <Icon className="text-muted-foreground h-3.5 w-3.5 shrink-0" aria-hidden />
             {t(item.labelKey)}
           </Button>
         )

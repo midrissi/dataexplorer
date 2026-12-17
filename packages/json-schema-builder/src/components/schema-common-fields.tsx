@@ -28,7 +28,7 @@ function BooleanFieldWithReset({
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="min-w-0 whitespace-nowrap rounded bg-muted px-1.5 py-0.5 text-left font-medium text-foreground text-xs hover:bg-muted/80 hover:underline hover:underline-offset-1 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-1"
+              className="bg-muted text-foreground hover:bg-muted/80 focus:ring-ring min-w-0 rounded px-1.5 py-0.5 text-left text-xs font-medium whitespace-nowrap hover:underline hover:underline-offset-1 focus:ring-2 focus:ring-offset-1 focus:outline-none"
               aria-label={`${label} ${t('commonClickToReset')}`}
             >
               {label}
@@ -37,7 +37,7 @@ function BooleanFieldWithReset({
           <PopoverContent align="start" className="w-auto px-3 py-2">
             <button
               type="button"
-              className="text-muted-foreground text-xs hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground text-xs"
               onClick={() => {
                 onChange(undefined)
                 setOpen(false)
@@ -48,7 +48,7 @@ function BooleanFieldWithReset({
           </PopoverContent>
         </Popover>
       ) : (
-        <label htmlFor={id} className="cursor-pointer text-muted-foreground text-xs">
+        <label htmlFor={id} className="text-muted-foreground cursor-pointer text-xs">
           {label}
         </label>
       )}
@@ -124,11 +124,11 @@ export function SchemaCommonFields({ value, onChange }: SchemaCommonFieldsProps)
   }, [examplesInput, update])
 
   return (
-    <div className="flex flex-col gap-1 rounded-md bg-muted/10 py-1.5">
+    <div className="bg-muted/10 flex flex-col gap-1 rounded-md py-1.5">
       <button
         type="button"
         onClick={() => setExpanded((e) => !e)}
-        className="flex w-full items-center gap-1 font-medium text-muted-foreground text-xs uppercase tracking-wider hover:text-foreground"
+        className="text-muted-foreground hover:text-foreground flex w-full items-center gap-1 text-xs font-medium tracking-wider uppercase"
         aria-expanded={expanded}
       >
         {expanded ? (

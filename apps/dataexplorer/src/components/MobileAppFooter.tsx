@@ -64,7 +64,7 @@ export function MobileAppFooter() {
   return (
     <footer
       className={cn(
-        'relative z-20 shrink-0 border-border/60 border-t bg-background/95 backdrop-blur-sm',
+        'border-border/60 bg-background/95 relative z-20 shrink-0 border-t backdrop-blur-sm',
         'pt-1 pb-[max(0.375rem,var(--app-safe-bottom))]'
       )}
     >
@@ -88,7 +88,7 @@ export function MobileAppFooter() {
             <PanelBottom className="h-5 w-5" />
             {consoleBadge ? (
               <span
-                className="absolute top-1.5 right-[28%] h-2 w-2 rounded-full bg-destructive"
+                className="bg-destructive absolute top-1.5 right-[28%] h-2 w-2 rounded-full"
                 aria-hidden
               />
             ) : null}
@@ -145,28 +145,28 @@ export function MobileAppFooter() {
                   openMethodExecutorTab(undefined, { forceNew: isModClick(event) })
                 }
               >
-                <Play className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <Play className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                 {t('tabs.methodExecutor')}
               </DropdownMenuItem>
               <DropdownMenuItem
                 className={mobileMenuItemClass()}
                 onClick={(event) => openHttpClientTab(undefined, { forceNew: isModClick(event) })}
               >
-                <Send className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <Send className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                 {t('tabs.httpClient')}
               </DropdownMenuItem>
               <DropdownMenuItem
                 className={mobileMenuItemClass()}
                 onClick={(event) => openFlowsTab({ forceNew: isModClick(event) })}
               >
-                <GitBranch className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <GitBranch className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                 {t('tabs.flows')}
               </DropdownMenuItem>
               <DropdownMenuItem
                 className={mobileMenuItemClass()}
                 onClick={(event) => openRestExportBuilderTab({ forceNew: isModClick(event) })}
               >
-                <FileDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <FileDown className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                 {t('tabs.restExport')}
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -175,7 +175,7 @@ export function MobileAppFooter() {
                   useTabsStore.getState().openEnvironmentsTab({ forceNew: isModClick(event) })
                 }
               >
-                <Variable className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <Variable className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                 {t('tabs.environments')}
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -184,7 +184,7 @@ export function MobileAppFooter() {
                   useTabsStore.getState().openListsTab({ forceNew: isModClick(event) })
                 }
               >
-                <List className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <List className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                 {t('tabs.lists')}
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -193,21 +193,21 @@ export function MobileAppFooter() {
                   useTabsStore.getState().openTrustedFoldersTab({ forceNew: isModClick(event) })
                 }
               >
-                <FolderTree className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <FolderTree className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                 {t('tabs.trustedFolders')}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem className={mobileMenuItemClass()} onClick={() => openSettingsTab()}>
-                <Settings className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <Settings className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                 {t('layout.settings')}
               </DropdownMenuItem>
               <DropdownMenuItem
                 className={mobileMenuItemClass()}
                 onClick={() => openStaticTab(RELEASE_NOTES_STATIC_ID)}
               >
-                <FileText className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <FileText className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                 <span className="min-w-0 flex-1">{t('layout.releaseNotes')}</span>
-                <span className="shrink-0 font-mono text-muted-foreground text-xs">
+                <span className="text-muted-foreground shrink-0 font-mono text-xs">
                   v{__APP_VERSION__}
                 </span>
               </DropdownMenuItem>
@@ -215,7 +215,7 @@ export function MobileAppFooter() {
                 className={mobileMenuItemClass()}
                 onClick={() => emitOpenAboutDialog()}
               >
-                <Info className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <Info className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                 {t('desktopMenu.about', { appName: t('app.title') })}
               </DropdownMenuItem>
             </DropdownMenuContent>

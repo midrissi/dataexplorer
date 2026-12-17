@@ -74,10 +74,10 @@ const toastIconWellVariants = cva(
 )
 
 const toastTitleVariants = cva(
-  'wrap-break-word min-w-0 font-medium text-foreground text-xs leading-4 tracking-tight'
+  'text-foreground min-w-0 text-xs leading-4 font-medium tracking-tight wrap-break-word'
 )
 
-const toastDescriptionVariants = cva('wrap-break-word text-[11px] text-muted-foreground leading-4')
+const toastDescriptionVariants = cva('text-muted-foreground text-[11px] leading-4 wrap-break-word')
 
 const toastProgressVariants = cva('h-full origin-left', {
   variants: {
@@ -267,7 +267,7 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
               type="button"
               variant="ghost"
               size="iconXs"
-              className="size-6 shrink-0 text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground size-6 shrink-0"
               aria-label={closeLabel}
               onClick={onClose}
             >
@@ -277,7 +277,7 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
         </div>
 
         {showProgress ? (
-          <div className="absolute inset-x-0 bottom-0 h-px bg-border/40">
+          <div className="bg-border/40 absolute inset-x-0 bottom-0 h-px">
             <div
               className={cn(
                 toastProgressVariants({ variant: resolvedVariant }),

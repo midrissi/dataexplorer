@@ -28,12 +28,12 @@ function SettingsScopeToolbar() {
   const executeCommand = useWorkbenchStore((s) => s.executeCommand)
 
   return (
-    <div className="flex flex-wrap items-center gap-2 border-border/60 border-b bg-muted/15 px-3 py-2">
-      <div className="inline-flex rounded-md border bg-background p-0.5">
+    <div className="border-border/60 bg-muted/15 flex flex-wrap items-center gap-2 border-b px-3 py-2">
+      <div className="bg-background inline-flex rounded-md border p-0.5">
         <button
           type="button"
           className={cn(
-            'rounded-sm px-2.5 py-1 font-medium text-[11px] transition-colors',
+            'rounded-sm px-2.5 py-1 text-[11px] font-medium transition-colors',
             scope === 'user'
               ? 'bg-muted text-foreground'
               : 'text-muted-foreground hover:text-foreground'
@@ -46,7 +46,7 @@ function SettingsScopeToolbar() {
           type="button"
           disabled={!project}
           className={cn(
-            'rounded-sm px-2.5 py-1 font-medium text-[11px] transition-colors',
+            'rounded-sm px-2.5 py-1 text-[11px] font-medium transition-colors',
             scope === 'project'
               ? 'bg-muted text-foreground'
               : 'text-muted-foreground hover:text-foreground',
@@ -57,7 +57,7 @@ function SettingsScopeToolbar() {
           {t('settings.scope.project')}
         </button>
       </div>
-      <p className="min-w-0 flex-1 text-[10px] text-muted-foreground">
+      <p className="text-muted-foreground min-w-0 flex-1 text-[10px]">
         {scope === 'project' ? t('settings.scope.projectHint') : t('settings.scope.userHint')}
       </p>
       <Button
@@ -173,18 +173,18 @@ function SettingsPanelBody({
       <SettingsScopeToolbar />
       <div className="flex min-h-0 min-w-0 flex-1">
         <nav
-          className="flex shrink-0 flex-col border-border/70 border-r bg-muted/10"
+          className="border-border/70 bg-muted/10 flex shrink-0 flex-col border-r"
           style={{ width: settingsNavWidth }}
         >
-          <div className="flex items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1.5">
-            <p className="min-w-0 flex-1 font-medium text-xs">{t('settings.navTitle')}</p>
+          <div className="border-border/60 bg-muted/25 flex items-center gap-2 border-b px-2 py-1.5">
+            <p className="min-w-0 flex-1 text-xs font-medium">{t('settings.navTitle')}</p>
             {sections.length > 0 ? (
-              <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+              <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
                 {sections.length}
               </span>
             ) : null}
           </div>
-          <div className="flex-1 overflow-y-auto bg-background/40 p-1">
+          <div className="bg-background/40 flex-1 overflow-y-auto p-1">
             {sections.map((section) => {
               const title = resolveContributionLabel(
                 section.extensionId,
@@ -220,10 +220,10 @@ function SettingsPanelBody({
                 >
                   <button
                     type="button"
-                    className="min-w-0 flex-1 px-2 py-1.5 text-left outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset"
+                    className="focus-visible:ring-ring min-w-0 flex-1 px-2 py-1.5 text-left outline-none focus-visible:ring-1 focus-visible:ring-inset"
                     onClick={() => selectSection(section.id)}
                   >
-                    <span className="font-medium text-[11px]">{title}</span>
+                    <span className="text-[11px] font-medium">{title}</span>
                     <span className="block text-[10px] leading-snug opacity-80">{description}</span>
                   </button>
                   {hasOverride ? (
@@ -233,15 +233,15 @@ function SettingsPanelBody({
                           type="button"
                           className={cn(
                             'mt-1.5 mr-1.5 flex size-4 shrink-0 items-center justify-center rounded-sm',
-                            'text-warning outline-none hover:bg-warning/15',
-                            'focus-visible:ring-1 focus-visible:ring-ring',
+                            'text-warning hover:bg-warning/15 outline-none',
+                            'focus-visible:ring-ring focus-visible:ring-1',
                             'data-[state=open]:bg-warning/15'
                           )}
                           title={t('settings.sectionHasOverrides')}
                           aria-label={t('settings.hint.overrideActions')}
                           onClick={(event) => event.stopPropagation()}
                         >
-                          <span className="size-1.5 rounded-full bg-warning" aria-hidden />
+                          <span className="bg-warning size-1.5 rounded-full" aria-hidden />
                         </button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent
@@ -263,7 +263,7 @@ function SettingsPanelBody({
                       className="mt-1.5 mr-1.5 flex size-4 shrink-0 items-center justify-center"
                       aria-hidden
                     >
-                      <span className="size-1.5 rounded-full bg-muted-foreground/25" />
+                      <span className="bg-muted-foreground/25 size-1.5 rounded-full" />
                     </span>
                   )}
                 </div>

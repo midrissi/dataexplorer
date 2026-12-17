@@ -1,31 +1,27 @@
 ---
+
 id: format
-title: $format 
+title: $format
 ---
 
+Defines a specific format to return data of a dataclass, (_e.g._, `$format=looker`)
 
- 
-Defines a specific format to return data of a dataclass, (*e.g.*, `$format=looker`)
+## Description
 
-
-## Description   
-
-This parameter allows you to define the format to use to return data of your dataclass. 
+This parameter allows you to define the format to use to return data of your dataclass.
 
 The following formats are supported:
 
-|Format|Description|
-|---|-----|
-|`json`|Standard 4D REST server format (used by default)| 
-|`looker`|JSON format compliant with the [Looker Studio](https://lookerstudio.google.com/).  | 
-
+| Format   | Description                                                                       |
+| -------- | --------------------------------------------------------------------------------- |
+| `json`   | Standard 4D REST server format (used by default)                                  |
+| `looker` | JSON format compliant with the [Looker Studio](https://lookerstudio.google.com/). |
 
 ## Example
 
 `GET /rest/Company/?$filter="name begin a"&$top=3&$format=looker`
 
 The REST server returns a JSON object that contains the schema and data for the request:
-
 
 ```json
 {"__COUNT":1000,

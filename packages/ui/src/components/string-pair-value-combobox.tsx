@@ -228,7 +228,7 @@ export const SuggestionCombobox = React.forwardRef<HTMLInputElement, SuggestionC
                   >
                     <span className="min-w-0 truncate font-medium">{option.label}</span>
                     {showId ? (
-                      <span className="shrink-0 font-mono text-[10px] text-muted-foreground">
+                      <span className="text-muted-foreground shrink-0 font-mono text-[10px]">
                         {option.id}
                       </span>
                     ) : null}

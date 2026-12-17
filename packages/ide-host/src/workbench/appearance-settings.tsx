@@ -105,7 +105,7 @@ function AppearanceField({ configKey }: { configKey: string }) {
         canMoveToParent={canMoveToParent}
         muted={inherited}
       />
-      <p className="text-[10px] text-muted-foreground leading-snug">{t(descriptionKey)}</p>
+      <p className="text-muted-foreground text-[10px] leading-snug">{t(descriptionKey)}</p>
       <Select value={String(value ?? schema.default ?? '')} onValueChange={onChange}>
         <SelectTrigger id={fieldId} className={inherited ? 'max-w-md opacity-80' : 'max-w-md'}>
           <SelectValue />

@@ -56,7 +56,7 @@ export function SettingFieldLabel({
       <Label
         htmlFor={fieldId}
         className={cn(
-          'font-medium text-[11px] leading-normal',
+          'text-[11px] leading-normal font-medium',
           muted && 'text-muted-foreground',
           className
         )}
@@ -68,7 +68,7 @@ export function SettingFieldLabel({
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="inline-flex size-3.5 shrink-0 items-center justify-center rounded-sm text-warning hover:bg-warning/10"
+              className="text-warning hover:bg-warning/10 inline-flex size-3.5 shrink-0 items-center justify-center rounded-sm"
               aria-label={t('settings.hint.overrideActions')}
             >
               <CircleAlert className="size-3" aria-hidden />
@@ -99,7 +99,7 @@ export function SettingFieldLabel({
             <TooltipTrigger asChild>
               <button
                 type="button"
-                className="inline-flex size-3.5 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
+                className="text-muted-foreground hover:text-foreground inline-flex size-3.5 shrink-0 items-center justify-center rounded-sm"
                 aria-label={hintText}
               >
                 <Info className="size-3" aria-hidden />

@@ -63,7 +63,7 @@ export function AiGenerateQueryModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className={cn(
-          'gap-0 overflow-hidden border-border p-0',
+          'border-border gap-0 overflow-hidden p-0',
           mobile
             ? 'inset-0 top-0 left-0 h-dvh max-h-dvh w-full max-w-full translate-x-0 translate-y-0 rounded-none border-0'
             : 'max-w-lg sm:rounded-2xl'
@@ -80,7 +80,7 @@ export function AiGenerateQueryModal({
           subtitle={
             <span className="inline-flex flex-wrap items-center gap-1.5">
               <span>{t('query.generateSubtitleBefore')}</span>
-              <span className="inline-flex items-center rounded-md border border-primary/25 bg-primary/10 px-1.5 py-px font-medium font-mono text-[11px] text-primary">
+              <span className="border-primary/25 bg-primary/10 text-primary inline-flex items-center rounded-md border px-1.5 py-px font-mono text-[11px] font-medium">
                 {dataclassName}
               </span>
             </span>
@@ -134,7 +134,7 @@ export function AiGenerateQueryModal({
           />
 
           {error ? (
-            <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-2.5 py-1.5 text-destructive text-xs">
+            <p className="border-destructive/40 bg-destructive/10 text-destructive rounded-lg border px-2.5 py-1.5 text-xs">
               {error}
             </p>
           ) : null}

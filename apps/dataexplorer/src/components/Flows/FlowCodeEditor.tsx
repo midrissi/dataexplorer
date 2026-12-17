@@ -57,7 +57,7 @@ export function FlowCodeEditor({
   return (
     <div
       className={cn(
-        'nokey overflow-hidden rounded-md border border-border/50',
+        'nokey border-border/50 overflow-hidden rounded-md border',
         (height === '100%' || height === 'inherit') && 'h-full min-h-0',
         className
       )}

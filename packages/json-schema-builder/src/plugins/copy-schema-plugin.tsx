@@ -19,7 +19,7 @@ function CopySchemaToolbar({ definitions }: SchemaBuilderPluginProps) {
       value={value}
       tooltipLabel={t('pluginCopySchema')}
       tooltipCopiedLabel={t('pluginCopied')}
-      className="flex h-6 items-center gap-1 rounded-sm border border-border bg-background px-2 text-muted-foreground text-xs hover:bg-accent hover:text-accent-foreground"
+      className="border-border bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground flex h-6 items-center gap-1 rounded-sm border px-2 text-xs"
     >
       <Copy className="size-3.5 shrink-0" />
       <span>{t('pluginCopySchema')}</span>

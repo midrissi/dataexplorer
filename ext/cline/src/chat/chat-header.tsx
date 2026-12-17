@@ -48,7 +48,7 @@ function UsageMeter({
       <TooltipTrigger asChild>
         <button
           type="button"
-          className="shrink-0 truncate border-0 bg-transparent p-0 text-left text-[10px] text-muted-foreground tabular-nums"
+          className="text-muted-foreground shrink-0 truncate border-0 bg-transparent p-0 text-left text-[10px] tabular-nums"
           aria-label={label}
         >
           {text}
@@ -105,9 +105,9 @@ export function ChatHeader({
 }) {
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="shrink-0 border-border border-b bg-muted/15 p-2">
+      <div className="border-border bg-muted/15 shrink-0 border-b p-2">
         <div className="flex items-center gap-1">
-          <Bot className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+          <Bot className="text-muted-foreground size-3.5 shrink-0" aria-hidden />
           <ChatSessionMenu
             sessions={sessions}
             activeId={activeSessionId}
@@ -120,7 +120,7 @@ export function ChatHeader({
           />
           <div className="ml-auto flex min-w-0 items-center gap-2">
             <UsageMeter usage={usage} showCost={showCost} label={usageLabel} />
-            <span className="truncate text-[10px] text-muted-foreground">{status}</span>
+            <span className="text-muted-foreground truncate text-[10px]">{status}</span>
           </div>
         </div>
       </div>

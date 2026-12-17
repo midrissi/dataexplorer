@@ -75,7 +75,7 @@ export function SavedListPanel({
   return (
     <div
       className={cn(
-        'overflow-hidden border-border/70 bg-muted/10 shadow-xs',
+        'border-border/70 bg-muted/10 overflow-hidden shadow-xs',
         mobile ? 'flex h-full min-h-0 flex-col border-0' : 'rounded-md border',
         className
       )}
@@ -83,18 +83,18 @@ export function SavedListPanel({
       <ConfirmDialog />
       <div
         className={cn(
-          'flex items-center gap-2 border-border/60 border-b bg-muted/25 px-2 py-1',
+          'border-border/60 bg-muted/25 flex items-center gap-2 border-b px-2 py-1',
           mobile && 'shrink-0 flex-col items-stretch gap-2 px-3 py-2'
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-            <p id={titleId} className={cn('font-medium text-xs', mobile && 'text-sm')}>
+            <Icon className="text-muted-foreground h-3.5 w-3.5 shrink-0" />
+            <p id={titleId} className={cn('text-xs font-medium', mobile && 'text-sm')}>
               {title}
             </p>
             {count != null && count > 0 ? (
-              <span className="rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+              <span className="bg-background/80 text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
                 {count}
                 {countMax != null ? (
                   <span className="text-muted-foreground/60">/{countMax}</span>
@@ -119,7 +119,7 @@ export function SavedListPanel({
           <Button
             variant="ghost"
             size="sm"
-            className={cn('h-6 px-2 text-[11px] text-muted-foreground', mobile && 'h-9 text-xs')}
+            className={cn('text-muted-foreground h-6 px-2 text-[11px]', mobile && 'h-9 text-xs')}
             onClick={() => void handleClearAll()}
             disabled={clearDisabled ?? isEmpty}
           >
@@ -144,14 +144,14 @@ export function SavedListPanel({
         <>
           <div
             className={cn(
-              'overflow-y-auto overscroll-contain bg-background/40',
+              'bg-background/40 overflow-y-auto overscroll-contain',
               mobile ? 'min-h-0 flex-1' : 'max-h-56'
             )}
           >
             {children}
           </div>
           <OpenInNewTabHint
-            className="border-border/50 border-t bg-muted/15 px-2 py-1"
+            className="border-border/50 bg-muted/15 border-t px-2 py-1"
             labelKey={modClickHintKey}
           />
         </>

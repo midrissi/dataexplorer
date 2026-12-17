@@ -1,6 +1,6 @@
 ---
-title: Trusted folders
----
+
+## title: Trusted folders
 
 # Trusted folders
 
@@ -50,13 +50,13 @@ Copy buttons use click-to-copy: the tooltip reads **Click to copy**, then **Copi
 
 Focus the explorer (or press **↓** from the filter field). **Esc** returns to the filter.
 
-| Key | List | Icons |
-|-----|------|-------|
-| **↑** / **↓** | Previous / next visible item | Move up / down by a row |
-| **←** / **→** | Collapse or parent / expand or first child | Move left / right |
-| **Home** / **End** | First / last visible item | First / last in the grid |
-| **Enter** | Toggle a folder or select a file (picks the file in the picker) | Open a folder or pick a file |
-| **Backspace** | — | Parent folder |
+| Key                | List                                                            | Icons                        |
+| ------------------ | --------------------------------------------------------------- | ---------------------------- |
+| **↑** / **↓**      | Previous / next visible item                                    | Move up / down by a row      |
+| **←** / **→**      | Collapse or parent / expand or first child                      | Move left / right            |
+| **Home** / **End** | First / last visible item                                       | First / last in the grid     |
+| **Enter**          | Toggle a folder or select a file (picks the file in the picker) | Open a folder or pick a file |
+| **Backspace**      | —                                                               | Parent folder                |
 
 ## HTTP Client
 

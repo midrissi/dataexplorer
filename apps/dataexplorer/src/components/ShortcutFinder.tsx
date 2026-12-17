@@ -97,7 +97,7 @@ export function ShortcutFinder({
           <Radar className={cn('h-4 w-4', listening && 'animate-pulse')} aria-hidden />
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="font-medium text-sm">{t('settings.shortcutFinderTitle')}</h3>
+          <h3 className="text-sm font-medium">{t('settings.shortcutFinderTitle')}</h3>
           <p className="text-muted-foreground text-xs">
             {listening
               ? t('settings.shortcutFinderListening')
@@ -109,7 +109,7 @@ export function ShortcutFinder({
       <div className="flex gap-2">
         <div className="relative min-w-0 flex-1">
           <Search
-            className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
+            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2"
             aria-hidden
           />
           <Input
@@ -137,7 +137,7 @@ export function ShortcutFinder({
           type="button"
           variant={listening ? 'secondary' : 'outline'}
           size="sm"
-          className={cn('h-8 shrink-0 gap-1.5 px-3', listening && 'ring-2 ring-primary/30')}
+          className={cn('h-8 shrink-0 gap-1.5 px-3', listening && 'ring-primary/30 ring-2')}
           onClick={() => setListening((current) => !current)}
           aria-pressed={listening}
         >
@@ -146,7 +146,7 @@ export function ShortcutFinder({
         </Button>
       </div>
 
-      <p className="mt-2 text-[11px] text-muted-foreground" aria-live="polite">
+      <p className="text-muted-foreground mt-2 text-[11px]" aria-live="polite">
         {hasFilter
           ? t('settings.shortcutFinderResults', { count: resultCount })
           : t('settings.shortcutFinderAll', { count: totalCount })}

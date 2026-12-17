@@ -39,7 +39,7 @@ export function MethodResponseStatusBar({ meta }: { meta: MethodResponseMeta }) 
         <span
           className={cn(
             chip,
-            'min-w-0 bg-muted text-muted-foreground',
+            'bg-muted text-muted-foreground min-w-0',
             mobile ? 'max-w-full break-all' : 'max-w-55 truncate'
           )}
           title={contentType}

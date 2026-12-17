@@ -49,22 +49,22 @@
     "pack:ide-extensions": "bun scripts/pack-ide-extensions.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.3",
+    "@biomejs/biome": "2.6.11",
     "@types/dotenv": "8.2.3",
-    "@types/pixelmatch": "5.2.6",
+    "@types/pixelmatch": "7.1.0",
     "@types/pngjs": "6.0.5",
-    "bun-types": "1.3.14",
-    "pixelmatch": "7.2.0",
+    "bun-types": "1.4.5",
+    "pixelmatch": "8.0.0",
     "pngjs": "7.0.0"
   },
   "dependencies": {
     "@types/canvas-confetti": "1.9.0",
     "canvas-confetti": "1.9.4",
-    "dotenv": "17.4.2"
+    "dotenv": "18.0.10"
   },
   "overrides": {
-    "@types/react": "19.2.17",
-    "@types/react-dom": "19.2.3"
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0"
   },
   "patchedDependencies": {
     "@monaco-editor/react@4.7.0": "patches/@monaco-editor%2Freact@4.7.0.patch",

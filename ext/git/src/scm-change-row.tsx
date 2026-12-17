@@ -99,7 +99,7 @@ export function ScmChangeRow({
     <div
       className={cn(
         'group relative flex min-h-6 items-center gap-1 rounded-sm py-0.5 pr-1',
-        'transition-colors focus-within:bg-muted/70 hover:bg-muted/70',
+        'focus-within:bg-muted/70 hover:bg-muted/70 transition-colors',
         selected && 'bg-primary/10 focus-within:bg-primary/15 hover:bg-primary/15',
         actionsVisible && !selected && 'bg-muted/70'
       )}
@@ -125,7 +125,7 @@ export function ScmChangeRow({
     >
       <span
         className={cn(
-          'inline-flex size-4 shrink-0 items-center justify-center rounded-[3px] font-mono font-semibold text-[9px]',
+          'inline-flex size-4 shrink-0 items-center justify-center rounded-[3px] font-mono text-[9px] font-semibold',
           scmStatusBadgeClass(kind)
         )}
         title={label}
@@ -137,7 +137,7 @@ export function ScmChangeRow({
         type="button"
         className={cn(
           'min-w-0 flex-1 truncate rounded-sm text-left text-[11px] leading-snug outline-none',
-          'focus-visible:ring-2 focus-visible:ring-ring'
+          'focus-visible:ring-ring focus-visible:ring-2'
         )}
         onClick={(event) => {
           event.stopPropagation()
@@ -151,9 +151,9 @@ export function ScmChangeRow({
         }}
         title={`${change.path} — ${label}`}
       >
-        <span className="font-medium text-foreground">{name}</span>
+        <span className="text-foreground font-medium">{name}</span>
         {!hidePath && dir ? (
-          <span className="ml-1 text-[10px] text-muted-foreground">{dir}</span>
+          <span className="text-muted-foreground ml-1 text-[10px]">{dir}</span>
         ) : null}
       </button>
 

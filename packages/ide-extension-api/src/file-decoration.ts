@@ -2,13 +2,7 @@ import type { Disposable } from './disposable'
 
 /** Semantic colors for explorer / tree decorations (mapped to theme classes by the host). */
 export type FileDecorationColor =
-  | 'modified'
-  | 'added'
-  | 'deleted'
-  | 'untracked'
-  | 'conflict'
-  | 'renamed'
-  | 'ignored'
+  'modified' | 'added' | 'deleted' | 'untracked' | 'conflict' | 'renamed' | 'ignored'
 
 export interface FileDecoration {
   /** Short badge (e.g. `M`, `A`, `U`). Folders with only propagated changes often omit this. */

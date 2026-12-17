@@ -85,7 +85,7 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
       className={cn(
         ICON_BTN,
         !mobile && 'rounded-r-none',
-        'border-border bg-transparent text-primary shadow-none hover:bg-transparent hover:text-primary'
+        'border-border text-primary hover:text-primary bg-transparent shadow-none hover:bg-transparent'
       )}
       disabled={!canRunLocal}
       aria-label={canRunLocal ? t('flows.run') : t(localRunBlockReason)}
@@ -152,7 +152,7 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
       disabled={!canRunLocal}
       onSelect={() => runSelected(undefined, { dryRun: true })}
     >
-      <FlaskConical className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+      <FlaskConical className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
       {t('flows.dryRun')}
     </DropdownMenuItem>
   )
@@ -163,7 +163,7 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
       disabled={!canRunLocal}
       onSelect={() => runSelected(undefined, { verbose: true })}
     >
-      <ListTree className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+      <ListTree className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
       {t('flows.verbose')}
     </DropdownMenuItem>
   )
@@ -174,7 +174,7 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
       disabled={!canRunLocal}
       onSelect={() => runSelected(undefined, { dryRun: true, verbose: true })}
     >
-      <ListTree className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+      <ListTree className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
       {`${t('flows.verbose')} · ${t('flows.dryRun')}`}
     </DropdownMenuItem>
   )
@@ -198,9 +198,9 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
               variant="outline"
               className={cn(
                 ICON_BTN,
-                '-ml-px rounded-l-none border-border bg-transparent text-muted-foreground shadow-none',
-                'hover:bg-transparent hover:text-foreground',
-                'data-[state=open]:bg-transparent data-[state=open]:text-foreground'
+                'border-border text-muted-foreground -ml-px rounded-l-none bg-transparent shadow-none',
+                'hover:text-foreground hover:bg-transparent',
+                'data-[state=open]:text-foreground data-[state=open]:bg-transparent'
               )}
               disabled={!canRunLocal}
               aria-label={t('flows.dryRun')}
@@ -249,7 +249,7 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
             {canStart ? dryRunVerboseMenuItem : null}
             {canStart ? (
               <DropdownMenuItem className={mobileMenuItemClass()} disabled>
-                <Server className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <Server className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                 {t('flows.runOnServerComingSoon')}
               </DropdownMenuItem>
             ) : null}
@@ -259,12 +259,12 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
                 disabled={!hasLogs}
                 onSelect={() => collapseLogs()}
               >
-                <ChevronsDownUp className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <ChevronsDownUp className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                 {collapseLabel}
               </DropdownMenuItem>
             ) : null}
             <DropdownMenuItem className={mobileMenuItemClass()} onSelect={onClear}>
-              <Eraser className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+              <Eraser className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
               {clearLabel}
             </DropdownMenuItem>
             {tab !== 'ai' ? (
@@ -272,7 +272,7 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
                 className={mobileMenuItemClass()}
                 onSelect={() => setClearLogsBeforeRun(!clearLogsBeforeRun)}
               >
-                <ListX className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <ListX className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
                 {clearLogsBeforeRun
                   ? t('flows.clearLogsBeforeRunOn')
                   : t('flows.clearLogsBeforeRunOff')}
@@ -282,7 +282,7 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
               className={mobileMenuItemClass()}
               onSelect={() => setFollowCurrentStep(!followCurrentStep)}
             >
-              <LocateFixed className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+              <LocateFixed className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
               {followCurrentStep ? t('flows.unfollowCurrentStep') : t('flows.followCurrentStep')}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -291,9 +291,9 @@ export function FlowRunToolbar({ tab }: { tab: FlowsDockTab }) {
               onSelect={() => setBreakpointsActive(!breakpointsActive)}
             >
               {breakpointsActive ? (
-                <CircleDot className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <CircleDot className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
               ) : (
-                <CircleOff className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+                <CircleOff className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden />
               )}
               {breakpointsActive
                 ? t('flows.deactivateBreakpoints')

@@ -81,11 +81,11 @@ export function ResultPanel({
                 role="tab"
                 aria-selected={tab === item.id}
                 className={cn(
-                  'cursor-pointer border-b-2 font-medium text-xs transition-colors',
+                  'cursor-pointer border-b-2 text-xs font-medium transition-colors',
                   mobile ? 'min-h-9 shrink-0 px-2.5' : '-mb-px px-3 py-1.5',
                   tab === item.id
                     ? 'border-primary text-foreground'
-                    : 'border-transparent text-muted-foreground hover:text-foreground'
+                    : 'text-muted-foreground hover:text-foreground border-transparent'
                 )}
                 onClick={() => setTab(item.id)}
               >
@@ -192,11 +192,11 @@ export function ResultPanel({
               role="tab"
               aria-selected={resolvedTab === item.id}
               className={cn(
-                'cursor-pointer border-b-2 font-medium text-xs transition-colors',
+                'cursor-pointer border-b-2 text-xs font-medium transition-colors',
                 mobile ? 'min-h-9 shrink-0 px-2.5' : '-mb-px px-3 py-1.5',
                 resolvedTab === item.id
                   ? 'border-primary text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground'
+                  : 'text-muted-foreground hover:text-foreground border-transparent'
               )}
               onClick={() => setTab(item.id)}
             >
@@ -207,7 +207,7 @@ export function ResultPanel({
         {resolvedTab === 'body' ? (
           <fieldset
             className={cn(
-              'm-0 mb-1 inline-flex shrink-0 items-stretch overflow-hidden border bg-muted/40 p-0.5',
+              'bg-muted/40 m-0 mb-1 inline-flex shrink-0 items-stretch overflow-hidden border p-0.5',
               mobile ? 'h-9 rounded-md' : 'h-6 rounded-sm p-px'
             )}
           >

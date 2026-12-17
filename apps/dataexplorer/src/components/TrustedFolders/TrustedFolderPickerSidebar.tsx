@@ -19,11 +19,11 @@ export function TrustedFolderPickerSidebar({
 
   return (
     <nav
-      className="flex h-full max-h-36 min-h-0 shrink-0 flex-col border-border/60 border-b bg-background md:max-h-none md:w-56 md:border-r md:border-b-0"
+      className="border-border/60 bg-background flex h-full max-h-36 min-h-0 shrink-0 flex-col border-b md:max-h-none md:w-56 md:border-r md:border-b-0"
       aria-label={t('trustedFolders.pickerFoldersLabel')}
     >
-      <div className="flex shrink-0 items-center gap-1 border-border/60 border-b bg-muted/25 px-2 py-1">
-        <p className="min-w-0 flex-1 font-medium text-xs">
+      <div className="border-border/60 bg-muted/25 flex shrink-0 items-center gap-1 border-b px-2 py-1">
+        <p className="min-w-0 flex-1 text-xs font-medium">
           {t('trustedFolders.pickerFoldersLabel')}
         </p>
         {onAdd ? (
@@ -31,7 +31,7 @@ export function TrustedFolderPickerSidebar({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-6 px-2 text-[11px] text-muted-foreground"
+            className="text-muted-foreground h-6 px-2 text-[11px]"
             onClick={onAdd}
           >
             <FolderPlus className="mr-1 h-3.5 w-3.5" aria-hidden />
@@ -39,14 +39,14 @@ export function TrustedFolderPickerSidebar({
           </Button>
         ) : null}
       </div>
-      <ScrollArea className="min-h-0 flex-1 bg-background">
+      <ScrollArea className="bg-background min-h-0 flex-1">
         {folders.map((folder) => {
           const selected = folder.id === selectedId
           return (
             <div key={folder.id} className={cn(selected && 'bg-primary/10')}>
               <SavedListRow
                 accentClassName={selected ? 'bg-primary' : undefined}
-                badge={<Folder className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />}
+                badge={<Folder className="text-primary h-3.5 w-3.5 shrink-0" aria-hidden />}
                 primary={
                   <FavouritePrimaryLabel
                     name={folder.alias}

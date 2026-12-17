@@ -38,7 +38,7 @@ export function HistoryDetailHeader({
         <div
           className={cn(
             'mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full',
-            'bg-primary/15 font-semibold text-[11px] text-primary ring-1 ring-primary/20'
+            'bg-primary/15 text-primary ring-primary/20 text-[11px] font-semibold ring-1'
           )}
           aria-hidden
         >
@@ -48,16 +48,16 @@ export function HistoryDetailHeader({
         <div className="min-w-0 flex-1 space-y-1.5">
           <div className="flex items-start gap-1.5">
             <GitCommitHorizontal
-              className="mt-0.5 size-3.5 shrink-0 text-muted-foreground"
+              className="text-muted-foreground mt-0.5 size-3.5 shrink-0"
               aria-hidden
             />
-            <h2 className="min-w-0 font-semibold text-[13px] leading-snug tracking-tight">
+            <h2 className="min-w-0 text-[13px] leading-snug font-semibold tracking-tight">
               {commit.subject || '(no subject)'}
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
-            <span className="font-medium text-foreground/85">{commit.author}</span>
+          <div className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
+            <span className="text-foreground/85 font-medium">{commit.author}</span>
             <span className="text-border" aria-hidden>
               ·
             </span>
@@ -65,10 +65,10 @@ export function HistoryDetailHeader({
             <ClickToCopy
               value={commit.hash}
               className={cn(
-                'inline-flex items-center rounded-sm border border-border/70 bg-muted/50',
-                'px-1.5 py-px font-mono text-[10px] text-foreground/80 tabular-nums',
-                'transition-colors hover:bg-muted hover:text-foreground',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                'border-border/70 bg-muted/50 inline-flex items-center rounded-sm border',
+                'text-foreground/80 px-1.5 py-px font-mono text-[10px] tabular-nums',
+                'hover:bg-muted hover:text-foreground transition-colors',
+                'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none'
               )}
               tooltipLabel={t('ui.blame.copySha')}
             >
@@ -81,12 +81,12 @@ export function HistoryDetailHeader({
       {commit.body ? (
         <div
           className={cn(
-            'relative rounded-md border border-border/60 bg-muted/20',
-            'px-3 py-2.5 text-muted-foreground'
+            'border-border/60 bg-muted/20 relative rounded-md border',
+            'text-muted-foreground px-3 py-2.5'
           )}
         >
           <div
-            className="absolute top-2 bottom-2 left-0 w-0.5 rounded-full bg-border"
+            className="bg-border absolute top-2 bottom-2 left-0 w-0.5 rounded-full"
             aria-hidden
           />
           <Markdown density="compact" className="pl-2">
@@ -101,17 +101,17 @@ export function HistoryDetailHeader({
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1.5 text-[11px]">
               {stats ? (
                 <span className="inline-flex items-center gap-2 font-mono tabular-nums">
-                  <span className="inline-flex items-center gap-0.5 text-success">
+                  <span className="text-success inline-flex items-center gap-0.5">
                     <Plus className="size-3" aria-hidden />
                     {stats.insertions}
                   </span>
-                  <span className="inline-flex items-center gap-0.5 text-destructive">
+                  <span className="text-destructive inline-flex items-center gap-0.5">
                     <Minus className="size-3" aria-hidden />
                     {stats.deletions}
                   </span>
                 </span>
               ) : null}
-              <span className="inline-flex items-center gap-1 text-muted-foreground tabular-nums">
+              <span className="text-muted-foreground inline-flex items-center gap-1 tabular-nums">
                 <Files className="size-3" aria-hidden />
                 {changedFiles} {filesLabel}
               </span>

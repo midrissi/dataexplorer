@@ -51,7 +51,7 @@ export function EntityIoSelect<T extends string>({
           size="sm"
           aria-label={ariaLabel}
           disabled={disabled}
-          className={cn('w-full justify-between font-normal text-xs', className)}
+          className={cn('w-full justify-between text-xs font-normal', className)}
         >
           <span className="min-w-0 truncate">{selected?.label}</span>
           <ChevronDown className="size-3.5 shrink-0 opacity-50" aria-hidden />

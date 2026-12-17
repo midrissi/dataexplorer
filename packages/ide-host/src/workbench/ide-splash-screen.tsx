@@ -20,7 +20,7 @@ export function IdeSplashScreen({
 
   return (
     <div
-      className="splash-root relative flex h-screen flex-col items-center justify-center overflow-hidden bg-background px-6 text-foreground"
+      className="splash-root bg-background text-foreground relative flex h-screen flex-col items-center justify-center overflow-hidden px-6"
       role="status"
       aria-live="polite"
       aria-busy="true"
@@ -28,9 +28,9 @@ export function IdeSplashScreen({
     >
       {/* Atmosphere */}
       <div className="pointer-events-none absolute inset-0" aria-hidden>
-        <div className="splash-glow-a absolute -top-40 left-1/2 size-[42rem] -translate-x-1/2 rounded-full bg-primary/12 blur-3xl" />
-        <div className="splash-glow-b absolute right-[-12%] bottom-[-18%] size-[28rem] rounded-full bg-muted-foreground/[0.06] blur-3xl" />
-        <div className="splash-glow-c absolute top-1/3 left-[-8%] size-72 rounded-full bg-primary/[0.06] blur-3xl" />
+        <div className="splash-glow-a bg-primary/12 absolute -top-40 left-1/2 size-[42rem] -translate-x-1/2 rounded-full blur-3xl" />
+        <div className="splash-glow-b bg-muted-foreground/[0.06] absolute right-[-12%] bottom-[-18%] size-[28rem] rounded-full blur-3xl" />
+        <div className="splash-glow-c bg-primary/[0.06] absolute top-1/3 left-[-8%] size-72 rounded-full blur-3xl" />
         <div
           className={cn(
             'absolute inset-0 opacity-[0.4]',
@@ -38,8 +38,8 @@ export function IdeSplashScreen({
             'bg-[size:3rem_3rem] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_72%)]'
           )}
         />
-        <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-border/70 to-transparent" />
+        <div className="via-border absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent to-transparent" />
+        <div className="via-border/70 absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent to-transparent" />
       </div>
 
       {/* Soft workbench silhouette */}
@@ -47,60 +47,60 @@ export function IdeSplashScreen({
         className="splash-chrome pointer-events-none absolute inset-x-8 top-10 mx-auto hidden max-w-3xl opacity-40 sm:block"
         aria-hidden
       >
-        <div className="flex h-7 items-center gap-1.5 rounded-t-lg border border-border/60 bg-muted/30 px-2.5 backdrop-blur-sm">
-          <span className="size-1.5 rounded-full bg-muted-foreground/35" />
-          <span className="size-1.5 rounded-full bg-muted-foreground/25" />
-          <span className="size-1.5 rounded-full bg-muted-foreground/20" />
-          <span className="ml-3 h-3 w-24 rounded-sm bg-muted-foreground/15" />
-          <span className="h-3 w-16 rounded-sm bg-muted-foreground/10" />
+        <div className="border-border/60 bg-muted/30 flex h-7 items-center gap-1.5 rounded-t-lg border px-2.5 backdrop-blur-sm">
+          <span className="bg-muted-foreground/35 size-1.5 rounded-full" />
+          <span className="bg-muted-foreground/25 size-1.5 rounded-full" />
+          <span className="bg-muted-foreground/20 size-1.5 rounded-full" />
+          <span className="bg-muted-foreground/15 ml-3 h-3 w-24 rounded-sm" />
+          <span className="bg-muted-foreground/10 h-3 w-16 rounded-sm" />
         </div>
-        <div className="flex h-28 overflow-hidden rounded-b-lg border border-border/50 border-t-0 bg-muted/15">
-          <div className="w-10 shrink-0 border-border/40 border-r bg-muted/25" />
-          <div className="w-28 shrink-0 space-y-1.5 border-border/40 border-r bg-background/40 p-2">
-            <div className="h-1.5 w-16 rounded-full bg-muted-foreground/20" />
-            <div className="h-1.5 w-12 rounded-full bg-muted-foreground/12" />
-            <div className="h-1.5 w-14 rounded-full bg-muted-foreground/12" />
+        <div className="border-border/50 bg-muted/15 flex h-28 overflow-hidden rounded-b-lg border border-t-0">
+          <div className="border-border/40 bg-muted/25 w-10 shrink-0 border-r" />
+          <div className="border-border/40 bg-background/40 w-28 shrink-0 space-y-1.5 border-r p-2">
+            <div className="bg-muted-foreground/20 h-1.5 w-16 rounded-full" />
+            <div className="bg-muted-foreground/12 h-1.5 w-12 rounded-full" />
+            <div className="bg-muted-foreground/12 h-1.5 w-14 rounded-full" />
           </div>
           <div className="min-w-0 flex-1 space-y-2 p-3">
-            <div className="h-1.5 w-[72%] rounded-full bg-muted-foreground/15" />
-            <div className="h-1.5 w-[58%] rounded-full bg-muted-foreground/10" />
-            <div className="h-1.5 w-[64%] rounded-full bg-primary/20" />
-            <div className="h-1.5 w-[40%] rounded-full bg-muted-foreground/10" />
+            <div className="bg-muted-foreground/15 h-1.5 w-[72%] rounded-full" />
+            <div className="bg-muted-foreground/10 h-1.5 w-[58%] rounded-full" />
+            <div className="bg-primary/20 h-1.5 w-[64%] rounded-full" />
+            <div className="bg-muted-foreground/10 h-1.5 w-[40%] rounded-full" />
           </div>
         </div>
       </div>
 
       <div className="splash-content relative flex flex-col items-center gap-6">
         <div className="splash-mark relative flex size-20 items-center justify-center">
-          <span className="splash-ring absolute inset-0 rounded-[1.35rem] border border-primary/20" />
-          <span className="splash-ring-delayed absolute -inset-2 rounded-[1.65rem] border border-primary/10" />
+          <span className="splash-ring border-primary/20 absolute inset-0 rounded-[1.35rem] border" />
+          <span className="splash-ring-delayed border-primary/10 absolute -inset-2 rounded-[1.65rem] border" />
           <div
             className={cn(
               'relative flex size-16 items-center justify-center rounded-2xl',
-              'border border-primary/30 bg-gradient-to-br from-primary/15 via-primary/5 to-transparent',
-              'text-primary shadow-md shadow-primary/20'
+              'border-primary/30 from-primary/15 via-primary/5 border bg-gradient-to-br to-transparent',
+              'text-primary shadow-primary/20 shadow-md'
             )}
           >
             <Code2 className="splash-icon size-7" aria-hidden />
           </div>
         </div>
         <div className="splash-copy flex flex-col items-center gap-2 text-center">
-          <p className="font-semibold text-2xl tracking-tight">{t('app.title')}</p>
-          <p className="flex items-center gap-1.5 text-muted-foreground text-sm">
+          <p className="text-2xl font-semibold tracking-tight">{t('app.title')}</p>
+          <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
             <span>{t(messageKey)}</span>
-            <span className="splash-caret inline-block h-3.5 w-px bg-primary/70" aria-hidden />
+            <span className="splash-caret bg-primary/70 inline-block h-3.5 w-px" aria-hidden />
           </p>
-          <p className="max-w-xs text-balance text-muted-foreground/80 text-xs leading-relaxed">
+          <p className="text-muted-foreground/80 max-w-xs text-xs leading-relaxed text-balance">
             {t(hintKey)}
           </p>
         </div>
 
         <div
-          className="splash-progress relative h-1 w-44 overflow-hidden rounded-full bg-muted"
+          className="splash-progress bg-muted relative h-1 w-44 overflow-hidden rounded-full"
           aria-hidden
         >
-          <div className="splash-progress-bar absolute inset-y-0 w-1/2 rounded-full bg-gradient-to-r from-transparent via-primary to-transparent" />
-          <div className="splash-progress-glow absolute inset-y-0 w-1/3 rounded-full bg-primary/40 blur-sm" />
+          <div className="splash-progress-bar via-primary absolute inset-y-0 w-1/2 rounded-full bg-gradient-to-r from-transparent to-transparent" />
+          <div className="splash-progress-glow bg-primary/40 absolute inset-y-0 w-1/3 rounded-full blur-sm" />
         </div>
       </div>
 

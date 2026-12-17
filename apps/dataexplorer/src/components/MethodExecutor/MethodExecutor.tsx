@@ -742,7 +742,7 @@ export function MethodExecutor({ tabId, seed }: { tabId: string; seed?: MethodEx
 
     return (
       <EnvThisProvider value={methodThis}>
-        <div className="flex h-full min-h-0 flex-col overflow-hidden bg-background">
+        <div className="bg-background flex h-full min-h-0 flex-col overflow-hidden">
           <div className="flex shrink-0 items-center gap-1 border-b px-2 py-2">
             {mobileStep !== 'method' ? (
               <Button
@@ -756,8 +756,8 @@ export function MethodExecutor({ tabId, seed }: { tabId: string; seed?: MethodEx
               </Button>
             ) : null}
             <div className="min-w-0 flex-1 px-1">
-              <p className="truncate font-semibold text-sm">{stepTitle}</p>
-              <p className="truncate text-muted-foreground text-xs">{stepHint}</p>
+              <p className="truncate text-sm font-semibold">{stepTitle}</p>
+              <p className="text-muted-foreground truncate text-xs">{stepHint}</p>
             </div>
             <Button
               variant="outline"
@@ -827,7 +827,7 @@ export function MethodExecutor({ tabId, seed }: { tabId: string; seed?: MethodEx
                 />
                 {advancedEditors}
                 {error ? (
-                  <p className="rounded-md bg-destructive/10 p-3 text-destructive text-sm">
+                  <p className="bg-destructive/10 text-destructive rounded-md p-3 text-sm">
                     {error}
                   </p>
                 ) : null}
@@ -848,7 +848,7 @@ export function MethodExecutor({ tabId, seed }: { tabId: string; seed?: MethodEx
           </div>
 
           <div
-            className="sticky bottom-0 flex shrink-0 items-center justify-between gap-3 border-t bg-background/95 px-3 py-2.5 backdrop-blur"
+            className="bg-background/95 sticky bottom-0 flex shrink-0 items-center justify-between gap-3 border-t px-3 py-2.5 backdrop-blur"
             style={{ paddingBottom: 'max(0.625rem, var(--app-safe-bottom))' }}
           >
             {mobileStep === 'method' ? (
@@ -1013,7 +1013,7 @@ export function MethodExecutor({ tabId, seed }: { tabId: string; seed?: MethodEx
           <div className="flex flex-col gap-3">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-semibold text-base">{t('methodExecutor.title')}</p>
+                <p className="text-base font-semibold">{t('methodExecutor.title')}</p>
                 <p className="text-muted-foreground text-xs">{t('methodExecutor.subtitle')}</p>
               </div>
               <div className="flex shrink-0 items-center gap-1.5">
@@ -1073,7 +1073,7 @@ export function MethodExecutor({ tabId, seed }: { tabId: string; seed?: MethodEx
               className={cn('space-y-3', sidePanel !== 'none' && 'border-border/70 border-t pt-4')}
             >
               {sidePanel !== 'none' ? (
-                <p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
+                <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
                   {t('methodExecutor.methodComposer')}
                 </p>
               ) : null}
@@ -1113,7 +1113,7 @@ export function MethodExecutor({ tabId, seed }: { tabId: string; seed?: MethodEx
                   {advancedEditors}
 
                   {error ? (
-                    <p className="rounded-md bg-destructive/10 p-3 text-destructive text-sm">
+                    <p className="bg-destructive/10 text-destructive rounded-md p-3 text-sm">
                       {error}
                     </p>
                   ) : null}
@@ -1132,7 +1132,7 @@ export function MethodExecutor({ tabId, seed }: { tabId: string; seed?: MethodEx
                 />
               )}
 
-              <div className="sticky bottom-0 flex items-center justify-between gap-3 border-t bg-background/95 py-2 backdrop-blur">
+              <div className="bg-background/95 sticky bottom-0 flex items-center justify-between gap-3 border-t py-2 backdrop-blur">
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
                   {methodName ? (
                     <QueryExplainToggle
@@ -1237,7 +1237,7 @@ export function MethodExecutor({ tabId, seed }: { tabId: string; seed?: MethodEx
         response={
           <>
             <div className="mb-2 shrink-0">
-              <h2 className="font-medium text-sm">{t('methodExecutor.result')}</h2>
+              <h2 className="text-sm font-medium">{t('methodExecutor.result')}</h2>
               <p className="text-muted-foreground text-xs">
                 {methodName
                   ? t('methodExecutor.resultHint')

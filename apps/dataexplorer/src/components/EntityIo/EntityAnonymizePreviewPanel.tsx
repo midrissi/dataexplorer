@@ -34,7 +34,7 @@ export function EntityAnonymizePreviewPanel({
           type="button"
           variant="ghost"
           size="sm"
-          className="h-6 px-2 text-[11px] text-muted-foreground"
+          className="text-muted-foreground h-6 px-2 text-[11px]"
           disabled={!hasEntitySet || loading}
           onClick={onRefresh}
         >
@@ -51,7 +51,7 @@ export function EntityAnonymizePreviewPanel({
           language={getEntityIoFormat(formatId)?.language}
         />
       ) : (
-        <p className="p-2 text-muted-foreground text-xs">{t('entity.io.anonymizeNoPreview')}</p>
+        <p className="text-muted-foreground p-2 text-xs">{t('entity.io.anonymizeNoPreview')}</p>
       )}
     </EntityIoPanel>
   )

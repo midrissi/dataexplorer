@@ -3,6 +3,7 @@
 Editor-agnostic TypeScript language service for 4D ORDA query expressions.
 
 It provides:
+
 - Parsing and diagnostics
 - Semantic validation against your catalog schema
 - Contextual completion
@@ -38,7 +39,7 @@ import { createLanguageService } from '@4d/orda-language-service'
 const catalog: CatalogAllResponse = await getCatalogSomehow()
 const service = createLanguageService(catalog, 'Users')
 
-const query = "age >= :1 AND active = true order by lastName asc"
+const query = 'age >= :1 AND active = true order by lastName asc'
 
 const parse = service.parse(query)
 const diagnostics = service.validate(query)
@@ -52,6 +53,7 @@ const resolved = service.resolve('manager.lastName')
 ## API Surface
 
 `createLanguageService(catalog, dataclassName)` returns an object with:
+
 - `parse(query)` -> `{ ast, diagnostics }`
 - `validate(query)` -> semantic + syntax diagnostics
 - `complete(query, offset)` -> completion items at cursor offset

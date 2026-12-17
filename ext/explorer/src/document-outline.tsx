@@ -113,14 +113,14 @@ function OutlineRow({
       aria-expanded={hasChildren ? expanded : undefined}
       className={cn(
         'group flex h-6 w-full min-w-0 items-center gap-1 rounded-sm pr-1 text-[11px]',
-        'outline-none hover:bg-muted/70 focus-visible:ring-1 focus-visible:ring-ring'
+        'hover:bg-muted/70 focus-visible:ring-ring outline-none focus-visible:ring-1'
       )}
       style={{ paddingLeft: 6 + depth * 12 }}
     >
       {hasChildren ? (
         <button
           type="button"
-          className="inline-flex size-3.5 shrink-0 items-center justify-center text-muted-foreground"
+          className="text-muted-foreground inline-flex size-3.5 shrink-0 items-center justify-center"
           aria-label={expanded ? collapseLabel : expandLabel}
           onClick={(event) => {
             event.stopPropagation()
@@ -142,9 +142,9 @@ function OutlineRow({
         onClick={() => onReveal(symbol)}
       >
         {symbolIcon(symbol.kind)}
-        <span className="min-w-0 flex-1 truncate text-foreground/90">{symbol.name}</span>
+        <span className="text-foreground/90 min-w-0 flex-1 truncate">{symbol.name}</span>
         {symbol.detail ? (
-          <span className="max-w-[40%] shrink-0 truncate text-[10px] text-muted-foreground">
+          <span className="text-muted-foreground max-w-[40%] shrink-0 truncate text-[10px]">
             {symbol.detail}
           </span>
         ) : null}
@@ -315,28 +315,28 @@ export function DocumentOutline({
       className="flex min-h-0 shrink-0 flex-col overflow-hidden"
       style={height != null ? { height } : undefined}
     >
-      <div className="flex h-7 shrink-0 items-center gap-0.5 border-border border-b px-1">
+      <div className="border-border flex h-7 shrink-0 items-center gap-0.5 border-b px-1">
         <button
           type="button"
           className={cn(
             'flex min-w-0 flex-1 items-center gap-1 rounded-sm px-1 py-0.5 text-left',
-            'outline-none hover:bg-muted/50 focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset'
+            'hover:bg-muted/50 focus-visible:ring-ring outline-none focus-visible:ring-1 focus-visible:ring-inset'
           )}
           aria-expanded={sectionOpen}
           onClick={() => setSectionOpen(!sectionOpen)}
         >
           <ChevronDown
             className={cn(
-              'size-3 shrink-0 text-muted-foreground transition-transform',
+              'text-muted-foreground size-3 shrink-0 transition-transform',
               !sectionOpen && '-rotate-90'
             )}
             aria-hidden
           />
-          <span className="font-semibold text-[10px] text-muted-foreground uppercase tracking-wider">
+          <span className="text-muted-foreground text-[10px] font-semibold tracking-wider uppercase">
             {t('outline.title')}
           </span>
           {count > 0 ? (
-            <span className="ml-1 rounded-full bg-muted px-1.5 py-px font-mono text-[10px] text-muted-foreground tabular-nums">
+            <span className="bg-muted text-muted-foreground ml-1 rounded-full px-1.5 py-px font-mono text-[10px] tabular-nums">
               {count}
             </span>
           ) : null}
@@ -375,17 +375,17 @@ export function DocumentOutline({
           className="min-h-0 flex-1 overflow-auto px-1 pb-1"
         >
           {!activeTabUri ? (
-            <p className="px-2 py-3 text-[11px] text-muted-foreground">{t('outline.noEditor')}</p>
+            <p className="text-muted-foreground px-2 py-3 text-[11px]">{t('outline.noEditor')}</p>
           ) : busy && symbols.length === 0 ? (
-            <p className="px-2 py-3 text-[11px] text-muted-foreground">{t('outline.loading')}</p>
+            <p className="text-muted-foreground px-2 py-3 text-[11px]">{t('outline.loading')}</p>
           ) : symbols.length === 0 ? (
-            <p className="px-2 py-3 text-[11px] text-muted-foreground">
+            <p className="text-muted-foreground px-2 py-3 text-[11px]">
               {t('outline.empty', { file: fileLabel })}
             </p>
           ) : (
             <>
               {source === 'heuristic' ? (
-                <p className="px-2 pb-1 text-[10px] text-muted-foreground/80">
+                <p className="text-muted-foreground/80 px-2 pb-1 text-[10px]">
                   {t('outline.heuristic')}
                 </p>
               ) : null}

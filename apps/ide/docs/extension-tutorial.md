@@ -30,13 +30,13 @@ See also [`@4d/ide-extension-pack` README](../../../packages/ide-extension-pack/
 
 ## Concepts
 
-| Term | Meaning |
-| --- | --- |
-| **Manifest** | `ExtensionManifest` — id, display name, environments, `contributes`, optional `messages` |
-| **Activate** | `activate(ctx: ExtensionContext)` — register editors, views, commands, providers |
-| **Built-in** | Linked into 4D Code via `apps/ide/src/lib/extension-loader.ts` (e.g. Explorer, Git) |
-| **User / packed** | Installed `.4de` or **Load unpacked folder…**; runtime is a CommonJS bundle evaluated by the host |
-| **Peers** | Modules the host injects into packed code: `react`, `@4d/ide-extension-api`, `@4d/ide-host`, `@4d/ui`, `lucide-react` |
+| Term              | Meaning                                                                                                               |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **Manifest**      | `ExtensionManifest` — id, display name, environments, `contributes`, optional `messages`                              |
+| **Activate**      | `activate(ctx: ExtensionContext)` — register editors, views, commands, providers                                      |
+| **Built-in**      | Linked into 4D Code via `apps/ide/src/lib/extension-loader.ts` (e.g. Explorer, Git)                                   |
+| **User / packed** | Installed `.4de` or **Load unpacked folder…**; runtime is a CommonJS bundle evaluated by the host                     |
+| **Peers**         | Modules the host injects into packed code: `react`, `@4d/ide-extension-api`, `@4d/ide-host`, `@4d/ui`, `lucide-react` |
 
 Built-ins and user extensions share the same contract. Daylane (`ext/daylane`) is the canonical **user** extension; Explorer / Git are examples of **built-ins**.
 
@@ -164,7 +164,11 @@ export const contributes: ExtensionManifest = {
           type: 'string',
           default: 'sky',
           enum: ['sky', 'emerald', 'rose'],
-          enumLabels: ['config.defaultColor.sky', 'config.defaultColor.emerald', 'config.defaultColor.rose'],
+          enumLabels: [
+            'config.defaultColor.sky',
+            'config.defaultColor.emerald',
+            'config.defaultColor.rose',
+          ],
           description: 'config.defaultColor.description',
           order: 10,
         },
@@ -386,12 +390,12 @@ Uninstall from the same Extensions UI (user packages only).
 
 ## Built-in vs user extensions
 
-| | Built-in | User (`.4de` / unpacked) |
-| --- | --- | --- |
-| Registration | `loadBuiltInExtensions()` in `apps/ide` | Extension Manager install / load |
-| Entry | Direct ESM import of `activate` | Evaluate `main` CommonJS with host `require` map |
-| `@4d/ide-host` | Full package | **Curated peer** (`configurationStore`, `ConfigurationForm`, `useWorkbenchStore`, `useExtensionTranslation`, `useSyncedEditorViewState`, `translateExtensionMessage`, …) |
-| Hot reload | Vite HMR for 4D Code sources | Rebuild `dist/` (unpacked) or reinstall pack |
+|                | Built-in                                | User (`.4de` / unpacked)                                                                                                                                                 |
+| -------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Registration   | `loadBuiltInExtensions()` in `apps/ide` | Extension Manager install / load                                                                                                                                         |
+| Entry          | Direct ESM import of `activate`         | Evaluate `main` CommonJS with host `require` map                                                                                                                         |
+| `@4d/ide-host` | Full package                            | **Curated peer** (`configurationStore`, `ConfigurationForm`, `useWorkbenchStore`, `useExtensionTranslation`, `useSyncedEditorViewState`, `translateExtensionMessage`, …) |
+| Hot reload     | Vite HMR for 4D Code sources            | Rebuild `dist/` (unpacked) or reinstall pack                                                                                                                             |
 
 If a packed extension imports a host symbol that is **not** on the peer map, activation crashes (`undefined is not a function`). Prefer `@4d/ide-extension-api` for core services; only use documented peer exports from `@4d/ide-host`.
 
@@ -408,12 +412,12 @@ If a packed extension imports a host symbol that is **not** on the peer map, act
 
 ## Learn by reading
 
-| Extension | Why |
-| --- | --- |
-| [`ext/daylane`](../../../ext/daylane) | Full user extension: editor, sidebar, menus, settings, status bar, i18n, pack script |
-| [`ext/explorer`](../../../ext/explorer) | Built-in tree, context menus, configuration |
-| [`ext/git`](../../../ext/git) | SCM view, diff/merge editors, palette modes, process, output verbosity |
-| [`ext/preferences`](../../../ext/preferences) | Settings + Extensions manager surfaces |
+| Extension                                     | Why                                                                                  |
+| --------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [`ext/daylane`](../../../ext/daylane)         | Full user extension: editor, sidebar, menus, settings, status bar, i18n, pack script |
+| [`ext/explorer`](../../../ext/explorer)       | Built-in tree, context menus, configuration                                          |
+| [`ext/git`](../../../ext/git)                 | SCM view, diff/merge editors, palette modes, process, output verbosity               |
+| [`ext/preferences`](../../../ext/preferences) | Settings + Extensions manager surfaces                                               |
 
 ## Related packages
 

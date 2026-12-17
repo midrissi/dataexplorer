@@ -36,7 +36,7 @@ function SingletonToken({ name, slot }: { name?: string; slot?: ReactNode }) {
   if (!name) return null
 
   return (
-    <span className="text-fuchsia-700 leading-none dark:text-fuchsia-400" translate="no">
+    <span className="leading-none text-fuchsia-700 dark:text-fuchsia-400" translate="no">
       {name}
     </span>
   )
@@ -79,7 +79,7 @@ export function MethodCallExpression({
   const keyContent = keySlot ?? keyDisplay
 
   return (
-    <code className="inline-flex min-w-max max-w-none flex-nowrap items-center gap-x-0 whitespace-nowrap font-mono text-xs leading-none">
+    <code className="inline-flex max-w-none min-w-max flex-nowrap items-center gap-x-0 font-mono text-xs leading-none whitespace-nowrap">
       <span
         className={
           isSingleton ? 'text-fuchsia-600 dark:text-fuchsia-400' : 'text-sky-600 dark:text-sky-400'

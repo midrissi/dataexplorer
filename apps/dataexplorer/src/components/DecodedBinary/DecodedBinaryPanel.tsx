@@ -99,7 +99,7 @@ export function DecodedBinaryContent({ value, className }: DecodedBinaryContentP
   return (
     <div
       className={cn(
-        'h-fit max-h-80 overflow-auto rounded-md border bg-muted/10 p-1.5 font-mono text-[11px]',
+        'bg-muted/10 h-fit max-h-80 overflow-auto rounded-md border p-1.5 font-mono text-[11px]',
         className
       )}
     >

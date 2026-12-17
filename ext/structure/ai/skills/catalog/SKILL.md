@@ -1,4 +1,5 @@
 ---
+
 name: catalog
 description: Edit 4D ORDA structure in Project/Sources/catalog.4DCatalog (tables, fields, relations, primary keys). Use when adding or changing dataclasses, attributes, or relations.
 ---

@@ -124,18 +124,18 @@ export function NetworkEntry({
   }
 
   const statusBadge = pending ? (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded bg-sky-500/15 px-1.5 py-px font-semibold text-[10px] text-sky-700 dark:text-sky-300">
+    <span className="inline-flex shrink-0 items-center gap-1 rounded bg-sky-500/15 px-1.5 py-px text-[10px] font-semibold text-sky-700 dark:text-sky-300">
       <Loader2 className="h-2.5 w-2.5 animate-spin" aria-hidden="true" />
       {t('console.pending')}
     </span>
   ) : cancelled ? (
-    <span className="shrink-0 rounded bg-amber-500/15 px-1.5 py-px font-semibold text-[10px] text-amber-800 dark:text-amber-300">
+    <span className="shrink-0 rounded bg-amber-500/15 px-1.5 py-px text-[10px] font-semibold text-amber-800 dark:text-amber-300">
       {t('console.cancelled')}
     </span>
   ) : details.status !== undefined ? (
     <span
       className={cn(
-        'shrink-0 rounded px-1.5 py-px font-semibold text-[10px] tabular-nums',
+        'shrink-0 rounded px-1.5 py-px text-[10px] font-semibold tabular-nums',
         failed
           ? 'bg-destructive/15 text-destructive'
           : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
@@ -144,7 +144,7 @@ export function NetworkEntry({
       {details.status}
     </span>
   ) : details.error !== undefined ? (
-    <span className="shrink-0 rounded bg-destructive/15 px-1.5 py-px font-semibold text-[10px] text-destructive">
+    <span className="bg-destructive/15 text-destructive shrink-0 rounded px-1.5 py-px text-[10px] font-semibold">
       ERR
     </span>
   ) : null
@@ -167,7 +167,7 @@ export function NetworkEntry({
             size="icon"
             data-network-cancel
             className={cn(
-              'shrink-0 text-destructive hover:bg-destructive/10 hover:text-destructive',
+              'text-destructive hover:bg-destructive/10 hover:text-destructive shrink-0',
               mobile ? 'h-8 w-8' : 'h-4 w-4'
             )}
             onClick={cancelRequest}
@@ -191,10 +191,10 @@ export function NetworkEntry({
             size="icon"
             data-network-send
             className={cn(
-              'shrink-0 text-muted-foreground hover:text-foreground',
+              'text-muted-foreground hover:text-foreground shrink-0',
               mobile
                 ? 'h-8 w-8 opacity-100'
-                : 'h-4 w-4 opacity-100 sm:opacity-0 sm:group-hover/network:opacity-100 sm:group-focus-within/network:opacity-100'
+                : 'h-4 w-4 opacity-100 sm:opacity-0 sm:group-focus-within/network:opacity-100 sm:group-hover/network:opacity-100'
             )}
             onClick={openInHttpClient}
             aria-label={t('console.openInHttpClient')}
@@ -216,7 +216,7 @@ export function NetworkEntry({
         'hover:text-foreground',
         mobile
           ? 'h-8 w-8 opacity-100'
-          : 'h-4 w-4 opacity-100 sm:opacity-0 sm:group-hover/network:opacity-100 sm:group-focus-within/network:opacity-100'
+          : 'h-4 w-4 opacity-100 sm:opacity-0 sm:group-focus-within/network:opacity-100 sm:group-hover/network:opacity-100'
       )}
       iconClassName={mobile ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5'}
     />
@@ -234,13 +234,13 @@ export function NetworkEntry({
             <div className="flex min-w-0 items-center gap-1.5">
               <ChevronRight
                 className={cn(
-                  'h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-150',
+                  'text-muted-foreground h-3.5 w-3.5 shrink-0 transition-transform duration-150',
                   open && 'rotate-90'
                 )}
               />
               <span
                 className={cn(
-                  'rounded px-1.5 py-px font-semibold text-[10px] uppercase tracking-wide',
+                  'rounded px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase',
                   networkMethodToneClass(details.method)
                 )}
               >
@@ -248,7 +248,7 @@ export function NetworkEntry({
               </span>
               {statusBadge}
               <span
-                className="min-w-0 flex-1 truncate font-mono text-[11px] text-foreground"
+                className="text-foreground min-w-0 flex-1 truncate font-mono text-[11px]"
                 title={pathTitle}
               >
                 {displayPath}
@@ -257,7 +257,7 @@ export function NetworkEntry({
               {copyAsButton}
               {sendButton}
             </div>
-            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 pl-5 text-[10px] text-muted-foreground tabular-nums">
+            <div className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 pl-5 text-[10px] tabular-nums">
               {!pending ? <span>{details.durationMs.toFixed(0)} ms</span> : null}
               {details.responseSizeBytes !== undefined ? (
                 <span>{formatByteSize(details.responseSizeBytes)}</span>
@@ -285,13 +285,13 @@ export function NetworkEntry({
           <span className="flex shrink-0 items-center gap-1">
             <ChevronRight
               className={cn(
-                'h-3 w-3 shrink-0 text-muted-foreground transition-transform duration-150',
+                'text-muted-foreground h-3 w-3 shrink-0 transition-transform duration-150',
                 open && 'rotate-90'
               )}
             />
             <span
               className={cn(
-                'rounded px-1.5 py-px font-semibold text-[10px] uppercase tracking-wide',
+                'rounded px-1.5 py-px text-[10px] font-semibold tracking-wide uppercase',
                 networkMethodToneClass(details.method)
               )}
             >
@@ -303,7 +303,7 @@ export function NetworkEntry({
 
           <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,max-content)_auto_minmax(0.5rem,1fr)_auto] items-center gap-x-1">
             <span
-              className="min-w-0 truncate px-0.5 font-mono text-[11px] text-foreground"
+              className="text-foreground min-w-0 truncate px-0.5 font-mono text-[11px]"
               title={pathTitle}
             >
               {displayPath}
@@ -311,12 +311,12 @@ export function NetworkEntry({
 
             <div className="flex shrink-0 items-center gap-0.5">
               {!pending ? (
-                <span className="rounded bg-muted/80 px-1.5 py-px text-[10px] text-muted-foreground tabular-nums">
+                <span className="bg-muted/80 text-muted-foreground rounded px-1.5 py-px text-[10px] tabular-nums">
                   {details.durationMs.toFixed(0)} ms
                 </span>
               ) : null}
               {details.responseSizeBytes !== undefined ? (
-                <span className="rounded bg-muted/80 px-1.5 py-px text-[10px] text-muted-foreground tabular-nums">
+                <span className="bg-muted/80 text-muted-foreground rounded px-1.5 py-px text-[10px] tabular-nums">
                   {formatByteSize(details.responseSizeBytes)}
                 </span>
               ) : null}
@@ -329,7 +329,7 @@ export function NetworkEntry({
 
             {hostLabel ? (
               <span
-                className="max-w-40 justify-self-end truncate font-mono text-[10px] text-muted-foreground"
+                className="text-muted-foreground max-w-40 justify-self-end truncate font-mono text-[10px]"
                 title={origin}
               >
                 {hostLabel}
@@ -345,7 +345,7 @@ export function NetworkEntry({
         <div
           data-network-details
           className={cn(
-            'fade-in-0 slide-in-from-top-1 mt-0.5 animate-in space-y-0 border-border/40 border-l pb-0.5 pl-2 duration-150',
+            'fade-in-0 slide-in-from-top-1 animate-in border-border/40 mt-0.5 space-y-0 border-l pb-0.5 pl-2 duration-150',
             mobile ? 'ml-3' : 'ml-2'
           )}
         >

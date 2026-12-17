@@ -74,7 +74,7 @@ export function EmptyPanel({
       className={cn(
         'relative flex flex-col items-center overflow-hidden text-center',
         align === 'start' ? 'justify-start' : 'justify-center',
-        bordered && 'rounded-lg border border-border/80 border-dashed',
+        bordered && 'border-border/80 rounded-lg border border-dashed',
         isSm ? 'min-h-24 px-3 py-4' : isLg ? 'min-h-0 flex-1 px-5 py-6' : 'min-h-40 px-4 py-6',
         className
       )}
@@ -92,7 +92,7 @@ export function EmptyPanel({
               <div
                 key={i}
                 className={cn(
-                  'mx-auto flex w-full items-center gap-2 rounded-lg border border-border/70 border-dashed bg-muted/15 px-2',
+                  'border-border/70 bg-muted/15 mx-auto flex w-full items-center gap-2 rounded-lg border border-dashed px-2',
                   isSm ? 'h-6 max-w-40' : 'h-8 max-w-xl'
                 )}
                 style={{
@@ -101,16 +101,16 @@ export function EmptyPanel({
                 }}
               >
                 <span
-                  className={cn('shrink-0 rounded-md bg-muted/50', isSm ? 'h-3 w-3' : 'h-4 w-4')}
+                  className={cn('bg-muted/50 shrink-0 rounded-md', isSm ? 'h-3 w-3' : 'h-4 w-4')}
                 />
-                <span className="h-1.5 flex-1 rounded-full bg-muted/40" />
-                <span className="h-1.5 w-6 shrink-0 rounded-full bg-muted/30" />
+                <span className="bg-muted/40 h-1.5 flex-1 rounded-full" />
+                <span className="bg-muted/30 h-1.5 w-6 shrink-0 rounded-full" />
               </div>
             ) : (
               <div
                 key={i}
                 className={cn(
-                  'mx-auto w-full rounded-md border border-border/70 border-dashed bg-muted/20',
+                  'border-border/70 bg-muted/20 mx-auto w-full rounded-md border border-dashed',
                   isSm ? 'h-6 max-w-44' : 'h-9 max-w-xl'
                 )}
                 style={{
@@ -133,7 +133,7 @@ export function EmptyPanel({
         <div className={cn('relative', isSm ? 'mb-2' : 'mb-3')}>
           <div
             className={cn(
-              'flex items-center justify-center rounded-2xl border border-border/70 bg-muted/30 shadow-xs',
+              'border-border/70 bg-muted/30 flex items-center justify-center rounded-2xl border shadow-xs',
               isSm ? 'h-9 w-9' : isLg ? 'h-14 w-14' : 'h-12 w-12'
             )}
           >
@@ -147,10 +147,10 @@ export function EmptyPanel({
           {(BadgeIcon || badgeLabel) && (
             <span
               className={cn(
-                'absolute -right-1.5 -bottom-1.5 flex items-center justify-center rounded-full border border-background shadow-sm',
+                'border-background absolute -right-1.5 -bottom-1.5 flex items-center justify-center rounded-full border shadow-sm',
                 badgeToneClass[badgeTone],
                 badgeLabel
-                  ? 'h-6 min-w-6 px-1.5 font-semibold text-[11px]'
+                  ? 'h-6 min-w-6 px-1.5 text-[11px] font-semibold'
                   : isSm
                     ? 'h-5 w-5'
                     : 'h-6 w-6'
@@ -197,7 +197,7 @@ export function EmptyPanel({
               return (
                 <span
                   key={chip.label}
-                  className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-background/80 px-2.5 py-0.5 text-[10px] text-muted-foreground"
+                  className="border-border/70 bg-background/80 text-muted-foreground inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px]"
                 >
                   {ChipIcon ? <ChipIcon className={cn('h-3 w-3', chipToneClass[tone])} /> : null}
                   {chip.label}

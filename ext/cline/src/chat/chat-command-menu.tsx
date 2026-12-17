@@ -28,7 +28,7 @@ export function ChatCommandMenu({
 
   if (commands.length === 0) {
     return (
-      <div className="absolute right-0 bottom-full left-0 z-20 mb-1 rounded-md border border-border bg-popover p-2 text-[11px] text-muted-foreground shadow-md">
+      <div className="border-border bg-popover text-muted-foreground absolute right-0 bottom-full left-0 z-20 mb-1 rounded-md border p-2 text-[11px] shadow-md">
         {emptyLabel}
       </div>
     )
@@ -42,7 +42,7 @@ export function ChatCommandMenu({
     if (items.length === 0) return null
     const section = (
       <div key={title}>
-        <p className="px-2 py-1 font-medium text-[10px] text-muted-foreground">{title}</p>
+        <p className="text-muted-foreground px-2 py-1 text-[10px] font-medium">{title}</p>
         {items.map((command) => {
           const currentIndex = index
           index += 1
@@ -63,7 +63,7 @@ export function ChatCommandMenu({
               }}
             >
               <span className="font-medium">/{command.name}</span>
-              <span className="truncate text-[10px] text-muted-foreground">
+              <span className="text-muted-foreground truncate text-[10px]">
                 {command.description}
               </span>
             </button>
@@ -77,7 +77,7 @@ export function ChatCommandMenu({
   return (
     <div
       id={listboxId}
-      className="absolute right-0 bottom-full left-0 z-20 mb-1 max-h-48 overflow-auto rounded-md border border-border bg-popover p-1 shadow-md"
+      className="border-border bg-popover absolute right-0 bottom-full left-0 z-20 mb-1 max-h-48 overflow-auto rounded-md border p-1 shadow-md"
       role="listbox"
     >
       {renderSection(commandsLabel, locals)}

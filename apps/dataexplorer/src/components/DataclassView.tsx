@@ -90,7 +90,7 @@ const TrustedFoldersTabView = lazy(() =>
 
 function OverlayFallback({ label }: { label: string }) {
   return (
-    <div className="flex h-full min-h-0 items-center justify-center text-muted-foreground text-sm">
+    <div className="text-muted-foreground flex h-full min-h-0 items-center justify-center text-sm">
       {label}
     </div>
   )
@@ -146,7 +146,7 @@ function DataclassTabContent({
       <div className="flex h-full min-h-0 flex-col" data-dataclass-view>
         {showDetail ? (
           <div className="flex h-full min-h-0 flex-col">
-            <div className="flex h-12 shrink-0 items-center gap-2 border-border border-b px-2">
+            <div className="border-border flex h-12 shrink-0 items-center gap-2 border-b px-2">
               <Button
                 type="button"
                 variant="ghost"

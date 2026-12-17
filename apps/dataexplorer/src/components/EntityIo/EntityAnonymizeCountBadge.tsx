@@ -12,7 +12,7 @@ export function EntityAnonymizeCountBadge({ parts }: { parts: AnonymizeCountPart
     <TooltipProvider delayDuration={200}>
       <Tooltip>
         <TooltipTrigger asChild>
-          <span className="cursor-help rounded-full border bg-background/80 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums">
+          <span className="bg-background/80 text-muted-foreground cursor-help rounded-full border px-1.5 py-0.5 font-mono text-[10px] tabular-nums">
             <span className="sr-only">
               {t('entity.io.limitCountAria', {
                 limit: parts.limit,

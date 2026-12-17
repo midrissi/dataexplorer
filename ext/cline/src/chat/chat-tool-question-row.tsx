@@ -51,11 +51,11 @@ export function ChatToolQuestionRow({
         }}
       >
         {failed ? (
-          <XCircle className="mt-0.5 size-3 shrink-0 text-destructive" aria-hidden />
+          <XCircle className="text-destructive mt-0.5 size-3 shrink-0" aria-hidden />
         ) : done ? (
-          <CheckCircle2 className="mt-0.5 size-3 shrink-0 text-muted-foreground" aria-hidden />
+          <CheckCircle2 className="text-muted-foreground mt-0.5 size-3 shrink-0" aria-hidden />
         ) : (
-          <Loader2 className="mt-0.5 size-3 shrink-0 animate-spin text-primary" aria-hidden />
+          <Loader2 className="text-primary mt-0.5 size-3 shrink-0 animate-spin" aria-hidden />
         )}
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-1 font-medium">
@@ -65,12 +65,12 @@ export function ChatToolQuestionRow({
             <StepDuration durationMs={durationMs} />
           </p>
           {tool.question && (done || failed) ? (
-            <p className="mt-0.5 line-clamp-2 text-muted-foreground leading-snug">
+            <p className="text-muted-foreground mt-0.5 line-clamp-2 leading-snug">
               {tool.question}
             </p>
           ) : null}
           {done && tool.answer && !open ? (
-            <p className="mt-1 truncate text-foreground">
+            <p className="text-foreground mt-1 truncate">
               <span className="text-muted-foreground">{answerLabel}: </span>
               {tool.answer}
             </p>
@@ -87,7 +87,7 @@ export function ChatToolQuestionRow({
         ) : null}
       </button>
       {open && hasDetails ? (
-        <div className="space-y-2 border-border/40 border-t px-2 py-2">
+        <div className="border-border/40 space-y-2 border-t px-2 py-2">
           {tool.options.length > 0 ? (
             <ul className="space-y-1">
               {tool.options.map((option, index) => {
@@ -115,7 +115,7 @@ export function ChatToolQuestionRow({
                     </span>
                     <span className="min-w-0 flex-1">{option}</span>
                     {isAnswer ? (
-                      <CheckCircle2 className="mt-0.5 size-3 shrink-0 text-primary" aria-hidden />
+                      <CheckCircle2 className="text-primary mt-0.5 size-3 shrink-0" aria-hidden />
                     ) : null}
                   </li>
                 )
@@ -123,13 +123,13 @@ export function ChatToolQuestionRow({
             </ul>
           ) : null}
           {tool.answer && !tool.options.includes(tool.answer) ? (
-            <p className="rounded-md border border-primary/30 bg-primary/10 px-2 py-1.5 leading-snug">
+            <p className="border-primary/30 bg-primary/10 rounded-md border px-2 py-1.5 leading-snug">
               <span className="text-muted-foreground">{answerLabel}: </span>
               {tool.answer}
             </p>
           ) : null}
           {error?.trim() ? (
-            <pre className="max-h-32 overflow-auto whitespace-pre-wrap break-all rounded-sm bg-background/60 p-1.5 font-mono text-destructive leading-relaxed">
+            <pre className="bg-background/60 text-destructive max-h-32 overflow-auto rounded-sm p-1.5 font-mono leading-relaxed break-all whitespace-pre-wrap">
               {error}
             </pre>
           ) : null}

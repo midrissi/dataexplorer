@@ -55,11 +55,11 @@ export function ChatToolSkillRow({
         }}
       >
         {failed ? (
-          <XCircle className="size-3.5 shrink-0 text-destructive" aria-hidden />
+          <XCircle className="text-destructive size-3.5 shrink-0" aria-hidden />
         ) : done ? (
-          <CheckCircle2 className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+          <CheckCircle2 className="text-muted-foreground size-3.5 shrink-0" aria-hidden />
         ) : (
-          <Loader2 className="size-3.5 shrink-0 animate-spin text-primary" aria-hidden />
+          <Loader2 className="text-primary size-3.5 shrink-0 animate-spin" aria-hidden />
         )}
         <span
           className={cn(
@@ -71,7 +71,7 @@ export function ChatToolSkillRow({
           <BookOpen className="size-2.5" />
         </span>
         <span className="min-w-0 flex-1 truncate">
-          <span className="font-medium text-foreground">{done || tool.name ? title : using}</span>
+          <span className="text-foreground font-medium">{done || tool.name ? title : using}</span>
           {preview ? <span className="text-muted-foreground"> · {preview}</span> : null}
         </span>
         <ModelStepBadge modelId={modelId} />
@@ -79,7 +79,7 @@ export function ChatToolSkillRow({
         {inspectable ? (
           <ChevronDown
             className={cn(
-              'size-3.5 shrink-0 text-muted-foreground transition-transform',
+              'text-muted-foreground size-3.5 shrink-0 transition-transform',
               open && 'rotate-180'
             )}
             aria-hidden
@@ -87,25 +87,25 @@ export function ChatToolSkillRow({
         ) : null}
       </button>
       {open && inspectable ? (
-        <div className="space-y-1.5 border-border/40 border-t px-2 py-1.5">
+        <div className="border-border/40 space-y-1.5 border-t px-2 py-1.5">
           {tool.description ? (
-            <p className="line-clamp-3 text-muted-foreground leading-relaxed">{tool.description}</p>
+            <p className="text-muted-foreground line-clamp-3 leading-relaxed">{tool.description}</p>
           ) : null}
           {preview ? (
             <div>
-              <p className="mb-0.5 font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+              <p className="text-muted-foreground mb-0.5 text-[10px] font-medium tracking-wide uppercase">
                 {skillRequestLabel}
               </p>
-              <p className="whitespace-pre-wrap break-words text-foreground leading-relaxed">
+              <p className="text-foreground leading-relaxed break-words whitespace-pre-wrap">
                 {tool.args.trim()}
               </p>
             </div>
           ) : !done && !errorText ? (
-            <p className="animate-pulse text-muted-foreground">{using}…</p>
+            <p className="text-muted-foreground animate-pulse">{using}…</p>
           ) : null}
           {errorText ? (
             <p
-              className="whitespace-pre-wrap break-words text-destructive leading-relaxed"
+              className="text-destructive leading-relaxed break-words whitespace-pre-wrap"
               role="alert"
             >
               {errorText}

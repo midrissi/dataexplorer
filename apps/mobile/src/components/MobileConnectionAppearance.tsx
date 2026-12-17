@@ -54,7 +54,7 @@ export function MobileConnectionAppearance({
           type="button"
           variant="ghost"
           size="sm"
-          className="h-9 gap-1.5 px-2.5 text-muted-foreground text-sm"
+          className="text-muted-foreground h-9 gap-1.5 px-2.5 text-sm"
           onClick={onRandomize}
         >
           <Dices className="h-4 w-4" aria-hidden />
@@ -79,7 +79,7 @@ export function MobileConnectionAppearance({
             <SelectedIcon className="h-7 w-7 text-white" aria-hidden />
           </span>
         </Button>
-        <p className="min-w-0 flex-1 text-muted-foreground text-xs leading-snug">
+        <p className="text-muted-foreground min-w-0 flex-1 text-xs leading-snug">
           {t('connectionScreen.formChooseIcon')}
         </p>
       </div>
@@ -101,10 +101,10 @@ export function MobileConnectionAppearance({
               title={t(COLOR_PRESETS[key].nameKey)}
               onClick={() => onColorChange(key)}
               className={cn(
-                'h-9 w-9 shrink-0 rounded-full border border-border/60 transition-transform active:scale-95',
-                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+                'border-border/60 h-9 w-9 shrink-0 rounded-full border transition-transform active:scale-95',
+                'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
                 COLOR_PRESETS[key].bg,
-                selected && 'ring-2 ring-ring ring-offset-2 ring-offset-background'
+                selected && 'ring-ring ring-offset-background ring-2 ring-offset-2'
               )}
             />
           )
@@ -131,7 +131,7 @@ export function MobileConnectionAppearance({
           </DialogHeader>
           <div className="relative">
             <Search
-              className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2"
               aria-hidden
             />
             <Input

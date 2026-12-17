@@ -33,14 +33,14 @@ export function HttpResponseKeyValueList({
         {entries.map((entry) => (
           <li
             key={`${entry.key}-${entry.meta ?? entry.value}`}
-            className="rounded-xl border border-border/70 bg-muted/20 px-3.5 py-3"
+            className="border-border/70 bg-muted/20 rounded-xl border px-3.5 py-3"
           >
-            <p className="break-all font-medium font-mono text-foreground text-sm">{entry.key}</p>
-            <p className="mt-1.5 break-all font-mono text-muted-foreground text-xs leading-relaxed">
+            <p className="text-foreground font-mono text-sm font-medium break-all">{entry.key}</p>
+            <p className="text-muted-foreground mt-1.5 font-mono text-xs leading-relaxed break-all">
               {entry.value || '—'}
             </p>
             {entry.meta ? (
-              <p className="mt-2 break-all border-border/50 border-t pt-2 font-mono text-[11px] text-muted-foreground/80">
+              <p className="border-border/50 text-muted-foreground/80 mt-2 border-t pt-2 font-mono text-[11px] break-all">
                 {entry.meta}
               </p>
             ) : null}
@@ -55,7 +55,7 @@ export function HttpResponseKeyValueList({
   return (
     <div className="h-full overflow-auto rounded-md border">
       <table className="w-full text-left text-xs">
-        <thead className="sticky top-0 bg-muted/80 backdrop-blur">
+        <thead className="bg-muted/80 sticky top-0 backdrop-blur">
           <tr>
             <th className={cn('px-3 py-2 font-medium', !showMeta && 'w-64 min-w-56')}>
               {keyLabel}
@@ -69,15 +69,15 @@ export function HttpResponseKeyValueList({
             <tr key={`${entry.key}-${entry.meta ?? entry.value}`} className="border-t">
               <td
                 className={cn(
-                  'whitespace-nowrap px-3 py-1.5 align-top font-mono',
+                  'px-3 py-1.5 align-top font-mono whitespace-nowrap',
                   !showMeta && 'w-64 min-w-56'
                 )}
               >
                 {entry.key}
               </td>
-              <td className="break-all px-3 py-1.5 align-top font-mono">{entry.value}</td>
+              <td className="px-3 py-1.5 align-top font-mono break-all">{entry.value}</td>
               {showMeta ? (
-                <td className="break-all px-3 py-1.5 align-top font-mono text-muted-foreground">
+                <td className="text-muted-foreground px-3 py-1.5 align-top font-mono break-all">
                   {entry.meta}
                 </td>
               ) : null}

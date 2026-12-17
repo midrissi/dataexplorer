@@ -771,7 +771,7 @@ function EditorToolbar({
             className={cn(
               'min-w-8 shrink-0 rounded-sm px-1 py-0.5 font-mono text-[10px] tabular-nums',
               'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-              'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+              'focus-visible:ring-ring focus-visible:ring-1 focus-visible:outline-none',
               zoomPercent === DEFAULT_ZOOM_PERCENT && 'pointer-events-none opacity-80'
             )}
             aria-label={`${zoomPercent}%`}
@@ -811,7 +811,7 @@ function EditorToolbar({
           return (
             <div key={group.map((t) => t.id).join()} className="flex items-center gap-0.5">
               {gi > 0 || leading ? (
-                <div className="mr-1 ml-0.5 h-3.5 w-px shrink-0 bg-border" aria-hidden />
+                <div className="bg-border mr-1 ml-0.5 h-3.5 w-px shrink-0" aria-hidden />
               ) : null}
               {beforeLevel.map(renderTool)}
               {isZoomGroup ? zoomLevelControl : null}
@@ -1516,7 +1516,7 @@ export function CodeEditor({
       className={cn(
         // Opaque surface so Monaco’s transparent chrome (scrollbar / minimap)
         // never reveals a black ancestor gap on the right edge.
-        'flex flex-col overflow-hidden rounded-md border border-input bg-background [&_.monaco-editor]:bg-transparent! [&_.monaco-editor_.monaco-editor-background]:bg-transparent!',
+        'border-input bg-background flex flex-col overflow-hidden rounded-md border [&_.monaco-editor]:bg-transparent! [&_.monaco-editor_.monaco-editor-background]:bg-transparent!',
         needsFlexHeight && 'h-full min-h-0',
         !showLineNumbers && '[&_.monaco-editor_.margin]:w-0!',
         error && 'border-destructive',

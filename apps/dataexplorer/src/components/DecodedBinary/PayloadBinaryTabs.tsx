@@ -111,26 +111,26 @@ export function PayloadBinaryTabs({
   }, [bytes, canView, format, previewTooLarge])
 
   return (
-    <div className={cn('space-y-1.5 rounded-md border bg-background/60 px-2 py-1.5', className)}>
+    <div className={cn('bg-background/60 space-y-1.5 rounded-md border px-2 py-1.5', className)}>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[10px] text-muted-foreground uppercase tracking-wider">{label}</span>
-        <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
+        <span className="text-muted-foreground text-[10px] tracking-wider uppercase">{label}</span>
+        <span className="text-muted-foreground font-mono text-[10px] tabular-nums">
           {bytes.length.toLocaleString()} B{format ? ` · ${format.label}` : ''}
         </span>
       </div>
 
       <Tabs value={activeTab} onValueChange={(v) => setTab(v as PayloadTab)} className="gap-0">
-        <TabsList className="h-6 w-fit justify-start gap-0.5 rounded border bg-muted/40 p-0.5">
+        <TabsList className="bg-muted/40 h-6 w-fit justify-start gap-0.5 rounded border p-0.5">
           <TabsTrigger
             value="hex-preview"
-            className="h-5 gap-1 rounded-sm px-1.5 text-[10px] data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+            className="data-[state=active]:bg-background data-[state=active]:text-foreground h-5 gap-1 rounded-sm px-1.5 text-[10px] data-[state=active]:shadow-sm"
           >
             <Hash className="h-2.5 w-2.5 shrink-0 opacity-70" />
             {t('entity.binaryTabHexPreview')}
           </TabsTrigger>
           <TabsTrigger
             value="full-hex"
-            className="h-5 gap-1 rounded-sm px-1.5 text-[10px] data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+            className="data-[state=active]:bg-background data-[state=active]:text-foreground h-5 gap-1 rounded-sm px-1.5 text-[10px] data-[state=active]:shadow-sm"
           >
             <ScanSearch className="h-2.5 w-2.5 shrink-0 opacity-70" />
             {t('entity.binaryTabFullHex')}
@@ -138,7 +138,7 @@ export function PayloadBinaryTabs({
           {canView ? (
             <TabsTrigger
               value="view"
-              className="h-5 gap-1 rounded-sm px-1.5 text-[10px] data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+              className="data-[state=active]:bg-background data-[state=active]:text-foreground h-5 gap-1 rounded-sm px-1.5 text-[10px] data-[state=active]:shadow-sm"
             >
               <Eye className="h-2.5 w-2.5 shrink-0 opacity-70" />
               {t('entity.binaryTabView')}
@@ -146,7 +146,7 @@ export function PayloadBinaryTabs({
           ) : (
             <TabsTrigger
               value="base64"
-              className="h-5 gap-1 rounded-sm px-1.5 text-[10px] data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm"
+              className="data-[state=active]:bg-background data-[state=active]:text-foreground h-5 gap-1 rounded-sm px-1.5 text-[10px] data-[state=active]:shadow-sm"
             >
               <Type className="h-2.5 w-2.5 shrink-0 opacity-70" />
               {t('entity.binaryBase64')}
@@ -158,17 +158,17 @@ export function PayloadBinaryTabs({
           value="hex-preview"
           className="mt-1.5 h-fit outline-none data-[state=inactive]:hidden"
         >
-          <div className="flex items-center gap-2 overflow-hidden rounded border bg-muted/25 px-1.5 py-1 font-mono text-[10px] leading-none">
-            <span className="w-8 shrink-0 text-muted-foreground">0000</span>
-            <code className="min-w-0 flex-1 overflow-x-auto text-foreground/85">{hex || '—'}</code>
-            <span className="shrink-0 border-border/50 border-l pl-1.5 text-emerald-700 dark:text-emerald-400">
+          <div className="bg-muted/25 flex items-center gap-2 overflow-hidden rounded border px-1.5 py-1 font-mono text-[10px] leading-none">
+            <span className="text-muted-foreground w-8 shrink-0">0000</span>
+            <code className="text-foreground/85 min-w-0 flex-1 overflow-x-auto">{hex || '—'}</code>
+            <span className="border-border/50 shrink-0 border-l pl-1.5 text-emerald-700 dark:text-emerald-400">
               {ascii || '—'}
             </span>
             <ClickToCopy
               value={hex}
               tooltipLabel={t('hexViewer.copyHex')}
               tooltipCopiedLabel={t('common.copied')}
-              className="inline-flex h-5 shrink-0 items-center rounded border bg-background px-1.5 text-[10px] text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+              className="bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground inline-flex h-5 shrink-0 items-center rounded border px-1.5 text-[10px]"
             >
               {t('entity.binaryPathCopyShort')}
             </ClickToCopy>
@@ -182,7 +182,7 @@ export function PayloadBinaryTabs({
           {bytes.length > 0 ? (
             <HexViewer bytes={bytes} className="h-48 shadow-none" />
           ) : (
-            <p className="rounded border border-dashed px-2 py-3 text-center text-[11px] text-muted-foreground">
+            <p className="text-muted-foreground rounded border border-dashed px-2 py-3 text-center text-[11px]">
               {t('entity.binaryOpaqueEmpty')}
             </p>
           )}
@@ -194,7 +194,7 @@ export function PayloadBinaryTabs({
             className="mt-1.5 h-fit outline-none data-[state=inactive]:hidden"
           >
             {previewTooLarge || (format.kind === 'text' && textTooLarge) ? (
-              <p className="rounded border border-dashed px-2 py-3 text-center text-[11px] text-muted-foreground">
+              <p className="text-muted-foreground rounded border border-dashed px-2 py-3 text-center text-[11px]">
                 {t('entity.binaryPreviewTooLarge', {
                   size: formatBytes(bytes.length),
                 })}
@@ -216,7 +216,7 @@ export function PayloadBinaryTabs({
                 }
               />
             ) : format.kind === 'pdf' ? (
-              <div className="overflow-hidden rounded border bg-muted/20">
+              <div className="bg-muted/20 overflow-hidden rounded border">
                 <PdfPreviewPanel
                   bytes={bytes}
                   title={format.label}
@@ -232,12 +232,12 @@ export function PayloadBinaryTabs({
                 />
               </div>
             ) : format.kind === 'audio' && previewUrl ? (
-              <div className="flex min-h-20 items-center justify-center rounded border bg-muted/20 p-2">
+              <div className="bg-muted/20 flex min-h-20 items-center justify-center rounded border p-2">
                 {/* biome-ignore lint/a11y/useMediaCaption: binary audio has no captions track */}
                 <audio src={previewUrl} controls preload="metadata" className="w-full" />
               </div>
             ) : format.kind === 'video' && previewUrl ? (
-              <div className="flex min-h-40 items-center justify-center overflow-hidden rounded border bg-muted/30 p-2">
+              <div className="bg-muted/30 flex min-h-40 items-center justify-center overflow-hidden rounded border p-2">
                 {/* biome-ignore lint/a11y/useMediaCaption: binary video has no captions track */}
                 <video
                   src={previewUrl}
@@ -247,7 +247,7 @@ export function PayloadBinaryTabs({
                 />
               </div>
             ) : (
-              <p className="rounded border border-dashed px-2 py-3 text-center text-[11px] text-muted-foreground">
+              <p className="text-muted-foreground rounded border border-dashed px-2 py-3 text-center text-[11px]">
                 {t('entity.binaryPreviewUnavailable')}
               </p>
             )}
@@ -257,15 +257,15 @@ export function PayloadBinaryTabs({
             value="base64"
             className="mt-1.5 h-fit outline-none data-[state=inactive]:hidden"
           >
-            <div className="flex items-start gap-2 rounded border bg-muted/25 px-1.5 py-1">
-              <code className="min-w-0 flex-1 overflow-x-auto font-mono text-[11px] text-foreground/85">
+            <div className="bg-muted/25 flex items-start gap-2 rounded border px-1.5 py-1">
+              <code className="text-foreground/85 min-w-0 flex-1 overflow-x-auto font-mono text-[11px]">
                 {base64Preview || '—'}
               </code>
               <ClickToCopy
                 value={base64}
                 tooltipLabel={t('entity.binaryCopyBase64')}
                 tooltipCopiedLabel={t('common.copied')}
-                className="inline-flex h-5 shrink-0 items-center rounded border bg-background px-1.5 text-[10px] text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                className="bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground inline-flex h-5 shrink-0 items-center rounded border px-1.5 text-[10px]"
               >
                 {t('entity.binaryPathCopyShort')}
               </ClickToCopy>

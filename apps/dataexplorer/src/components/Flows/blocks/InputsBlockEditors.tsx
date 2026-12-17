@@ -61,7 +61,7 @@ export function IntervalBlockEditor({ config, onChange }: FlowBlockEditorProps) 
             onCheckedChange={(checked) => onChange({ ...config, immediate: checked })}
             aria-label={t('flows.intervalImmediate')}
           />
-          <span className="text-[11px] text-muted-foreground leading-snug">
+          <span className="text-muted-foreground text-[11px] leading-snug">
             {t('flows.intervalImmediateHint')}
           </span>
         </div>

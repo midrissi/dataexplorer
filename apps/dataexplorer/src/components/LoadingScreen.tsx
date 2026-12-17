@@ -61,7 +61,7 @@ export function LoadingScreen({
   return (
     <div
       className={cn(
-        'relative flex w-full flex-col items-center overflow-hidden bg-background',
+        'bg-background relative flex w-full flex-col items-center overflow-hidden',
         mobile
           ? 'h-full justify-between px-5 pt-[max(1.5rem,var(--app-safe-top))] pb-[max(1.25rem,var(--app-safe-bottom))]'
           : 'h-screen justify-center px-4'
@@ -69,21 +69,21 @@ export function LoadingScreen({
     >
       {mobile ? (
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-linear-to-b from-primary/12 via-primary/4 to-transparent"
+          className="from-primary/12 via-primary/4 pointer-events-none absolute inset-x-0 top-0 h-56 bg-linear-to-b to-transparent"
           aria-hidden
         />
       ) : null}
 
       <div
         className={cn(
-          'fade-in relative z-10 w-full animate-in duration-300',
+          'fade-in animate-in relative z-10 w-full duration-300',
           mobile ? 'mx-auto max-w-md flex-1 content-center' : 'max-w-sm'
         )}
       >
         <header className={cn('flex flex-col items-center text-center', mobile ? 'mb-8' : 'mb-5')}>
           <div
             className={cn(
-              'mb-3 shadow-md shadow-primary/25',
+              'shadow-primary/25 mb-3 shadow-md',
               mobile ? 'mb-5 h-16 w-16' : 'h-11 w-11'
             )}
           >
@@ -91,7 +91,7 @@ export function LoadingScreen({
           </div>
           <h1
             className={cn(
-              'font-semibold text-foreground tracking-tight',
+              'text-foreground font-semibold tracking-tight',
               mobile ? 'text-2xl' : 'text-xl'
             )}
           >
@@ -105,10 +105,10 @@ export function LoadingScreen({
         {mobile && total > 0 && !error ? (
           <div className="mb-4 space-y-2">
             <div className="flex items-center justify-between gap-3 text-xs">
-              <span className="min-w-0 truncate font-medium text-foreground/80">
+              <span className="text-foreground/80 min-w-0 truncate font-medium">
                 {activeLabel ?? t('loading.subtitle')}
               </span>
-              <span className="shrink-0 text-muted-foreground tabular-nums">
+              <span className="text-muted-foreground shrink-0 tabular-nums">
                 {t('loading.progressCount', {
                   current: Math.min(completed + 1, total),
                   total,
@@ -116,7 +116,7 @@ export function LoadingScreen({
               </span>
             </div>
             <div
-              className="h-1 overflow-hidden rounded-full bg-muted"
+              className="bg-muted h-1 overflow-hidden rounded-full"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={100}
@@ -127,7 +127,7 @@ export function LoadingScreen({
               })}
             >
               <div
-                className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out"
+                className="bg-primary h-full rounded-full transition-[width] duration-500 ease-out"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -138,7 +138,7 @@ export function LoadingScreen({
           className={cn(
             'w-full list-none overflow-hidden p-0',
             mobile
-              ? 'divide-y divide-border/80 rounded-2xl border border-border/80 bg-card/60 shadow-xs backdrop-blur-sm'
+              ? 'divide-border/80 border-border/80 bg-card/60 divide-y rounded-2xl border shadow-xs backdrop-blur-sm'
               : 'space-y-1.5'
           )}
           aria-label={t('loading.stepsAria')}
@@ -198,7 +198,7 @@ export function LoadingScreen({
       </div>
 
       {mobile && showCancel ? (
-        <div className="fade-in slide-in-from-bottom-2 relative z-10 w-full max-w-md shrink-0 animate-in pt-3 duration-300">
+        <div className="fade-in slide-in-from-bottom-2 animate-in relative z-10 w-full max-w-md shrink-0 pt-3 duration-300">
           <Button
             type="button"
             variant="secondary"

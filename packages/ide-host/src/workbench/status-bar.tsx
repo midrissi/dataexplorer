@@ -93,7 +93,7 @@ export function StatusBar({ onOpenPalette, appVersion }: StatusBarProps) {
     const className = cn(
       'truncate',
       severityClass(item.severity),
-      item.command && 'cursor-pointer rounded px-1 hover:bg-muted hover:text-foreground'
+      item.command && 'hover:bg-muted hover:text-foreground cursor-pointer rounded px-1'
     )
     if (item.command) {
       return (
@@ -119,7 +119,7 @@ export function StatusBar({ onOpenPalette, appVersion }: StatusBarProps) {
   }
 
   return (
-    <footer className="grid h-8 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-border border-t bg-muted/30 px-2 text-[11px] text-muted-foreground">
+    <footer className="border-border bg-muted/30 text-muted-foreground grid h-8 shrink-0 grid-cols-[1fr_auto_1fr] items-center border-t px-2 text-[11px]">
       <div className="flex min-w-0 items-center gap-2">
         <Button
           type="button"

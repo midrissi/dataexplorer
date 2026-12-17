@@ -81,7 +81,7 @@ export function FlowLibraryRow({
             />
           ) : (
             <span className="flex min-w-0 items-center gap-1">
-              <span className="truncate font-medium font-sans text-[11px] text-foreground leading-4">
+              <span className="text-foreground truncate font-sans text-[11px] leading-4 font-medium">
                 {flow.name}
               </span>
               {fileSource ? <FlowFileSourcePopover flowId={flow.id} className="h-4 w-4" /> : null}
@@ -97,7 +97,7 @@ export function FlowLibraryRow({
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-5 w-5 text-muted-foreground"
+                className="text-muted-foreground h-5 w-5"
                 onClick={onCancelEdit}
                 aria-label={t('common.cancel')}
               >
@@ -117,7 +117,7 @@ export function FlowLibraryRow({
             <span className="flex shrink-0 items-center gap-1">
               {!mobile ? (
                 <span
-                  className="shrink-0 text-right text-[10px] text-muted-foreground/80 tabular-nums"
+                  className="text-muted-foreground/80 shrink-0 text-right text-[10px] tabular-nums"
                   title={absoluteTime}
                 >
                   {formatRelativeTime(new Date(flow.updatedAt).getTime())}
@@ -132,7 +132,7 @@ export function FlowLibraryRow({
               type="button"
               variant="ghost"
               size="icon"
-              className="h-5 w-5 text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground h-5 w-5"
               onClick={(event) => {
                 event.stopPropagation()
                 onSaveToFolder()

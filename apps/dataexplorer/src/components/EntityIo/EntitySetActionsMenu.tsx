@@ -73,7 +73,7 @@ export function EntitySetActionsMenu({
           <span>{t('entity.io.export')}</span>
           {exportDisabled ? (
             <span
-              className="ml-auto whitespace-nowrap text-muted-foreground text-xs"
+              className="text-muted-foreground ml-auto text-xs whitespace-nowrap"
               title={t('entity.deleteManySelectionUnavailable')}
             >
               {t('entity.io.requiresSelection')}
@@ -97,7 +97,7 @@ export function EntitySetActionsMenu({
           <span>{t('entity.io.anonymize')}</span>
           {anonymizeDisabled ? (
             <span
-              className="ml-auto whitespace-nowrap text-muted-foreground text-xs"
+              className="text-muted-foreground ml-auto text-xs whitespace-nowrap"
               title={t('entity.deleteManySelectionUnavailable')}
             >
               {t('entity.io.requiresSelection')}

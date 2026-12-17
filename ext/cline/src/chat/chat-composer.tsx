@@ -138,7 +138,7 @@ export function ChatComposer({
 
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="relative shrink-0 space-y-1.5 border-border border-t p-2">
+      <div className="border-border relative shrink-0 space-y-1.5 border-t p-2">
         {editingMessageId ? (
           <ChatResendBar
             label={labels.editingMessage}
@@ -175,12 +175,12 @@ export function ChatComposer({
             {composer.attachments.map((item) => (
               <span
                 key={item.path}
-                className="inline-flex max-w-full items-center gap-0.5 rounded-sm border border-primary/25 bg-primary/10 py-0.5 pr-0.5 pl-1.5 text-[10px]"
+                className="border-primary/25 bg-primary/10 inline-flex max-w-full items-center gap-0.5 rounded-sm border py-0.5 pr-0.5 pl-1.5 text-[10px]"
                 title={item.path}
               >
                 <button
                   type="button"
-                  className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1 text-left hover:underline"
+                  className="inline-flex max-w-full min-w-0 cursor-pointer items-center gap-1 text-left hover:underline"
                   aria-label={labels.openFileHint}
                   onClick={() => onOpenFile?.(item.path)}
                 >
@@ -195,7 +195,7 @@ export function ChatComposer({
                 </button>
                 <button
                   type="button"
-                  className="rounded-sm p-0.5 text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground rounded-sm p-0.5"
                   aria-label={labels.removeAttachment}
                   onClick={() => composer.removeAttachment(item.path)}
                 >
@@ -207,7 +207,7 @@ export function ChatComposer({
         ) : null}
 
         {attachError ? (
-          <p className="text-[10px] text-destructive" role="alert">
+          <p className="text-destructive text-[10px]" role="alert">
             {attachError}
           </p>
         ) : null}
@@ -251,7 +251,7 @@ export function ChatComposer({
                 type="button"
                 size="icon"
                 variant="ghost"
-                className="size-7 shrink-0 text-muted-foreground"
+                className="text-muted-foreground size-7 shrink-0"
                 aria-label={labels.settings}
                 onClick={() => openClineSettings()}
               >
@@ -269,7 +269,7 @@ export function ChatComposer({
                     type="button"
                     size="icon"
                     variant="ghost"
-                    className="size-7 shrink-0 text-muted-foreground"
+                    className="text-muted-foreground size-7 shrink-0"
                     aria-label={labels.attach}
                   >
                     <Paperclip className="size-3.5" aria-hidden />
@@ -283,7 +283,7 @@ export function ChatComposer({
                 value={attachQuery}
                 onChange={(event) => setAttachQuery(event.target.value)}
                 placeholder={labels.attachSearch}
-                className="mb-1 h-7 w-full rounded-md border border-input bg-background px-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="border-input bg-background focus-visible:ring-ring mb-1 h-7 w-full rounded-md border px-2 text-xs outline-none focus-visible:ring-2"
               />
               <ul className="max-h-48 overflow-auto">
                 {attachSuggestions.map((file) => (
@@ -291,7 +291,7 @@ export function ChatComposer({
                     <button
                       type="button"
                       className={cn(
-                        'flex w-full flex-col rounded-sm px-2 py-1.5 text-left text-[11px] hover:bg-muted'
+                        'hover:bg-muted flex w-full flex-col rounded-sm px-2 py-1.5 text-left text-[11px]'
                       )}
                       onClick={() => {
                         void onLoadAttachment(file.path).then((attachment) => {
@@ -302,7 +302,7 @@ export function ChatComposer({
                       }}
                     >
                       <span className="font-medium">{file.name}</span>
-                      <span className="truncate text-[10px] text-muted-foreground">
+                      <span className="text-muted-foreground truncate text-[10px]">
                         {file.path}
                       </span>
                     </button>

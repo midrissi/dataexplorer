@@ -98,7 +98,7 @@ export function AiGenerateDataModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         className={cn(
-          'gap-0 overflow-hidden border-border p-0',
+          'border-border gap-0 overflow-hidden p-0',
           mobile
             ? 'inset-0 top-0 left-0 h-dvh max-h-dvh w-full max-w-full translate-x-0 translate-y-0 rounded-none border-0'
             : 'max-w-lg sm:rounded-2xl'
@@ -115,7 +115,7 @@ export function AiGenerateDataModal({
           subtitle={
             <span className="inline-flex flex-wrap items-center gap-1.5">
               <span>{t('aiActions.generateSubtitleBefore')}</span>
-              <span className="inline-flex items-center rounded-md border border-primary/25 bg-primary/10 px-1.5 py-px font-medium font-mono text-[11px] text-primary">
+              <span className="border-primary/25 bg-primary/10 text-primary inline-flex items-center rounded-md border px-1.5 py-px font-mono text-[11px] font-medium">
                 {dataclassName}
               </span>
             </span>
@@ -139,10 +139,10 @@ export function AiGenerateDataModal({
         >
           <div className="space-y-1.5">
             <div className="flex items-baseline justify-between gap-2">
-              <Label htmlFor="ai-generate-count" className="font-medium text-xs">
+              <Label htmlFor="ai-generate-count" className="text-xs font-medium">
                 {t('aiActions.count')}
               </Label>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-muted-foreground text-[11px]">
                 {t('aiActions.countHint', { min: MIN_COUNT, max: MAX_COUNT })}
               </span>
             </div>
@@ -155,7 +155,7 @@ export function AiGenerateDataModal({
                   disabled={submitting}
                   onClick={() => setCount(preset)}
                   className={cn(
-                    'h-7 min-w-9 rounded-md border px-2 font-medium text-xs transition-all',
+                    'h-7 min-w-9 rounded-md border px-2 text-xs font-medium transition-all',
                     count === preset
                       ? 'border-primary/40 bg-primary/15 text-primary shadow-sm'
                       : 'border-border/70 bg-background/60 text-muted-foreground hover:border-primary/30 hover:bg-primary/5'
@@ -165,7 +165,7 @@ export function AiGenerateDataModal({
                 </button>
               ))}
               <div className="relative min-w-0 flex-1">
-                <Layers className="pointer-events-none absolute top-1/2 left-2 z-10 h-3 w-3 -translate-y-1/2 text-muted-foreground" />
+                <Layers className="text-muted-foreground pointer-events-none absolute top-1/2 left-2 z-10 h-3 w-3 -translate-y-1/2" />
                 <input
                   id="ai-generate-count"
                   type="number"
@@ -174,7 +174,7 @@ export function AiGenerateDataModal({
                   value={count}
                   onChange={(event) => setCount(Number(event.target.value))}
                   disabled={submitting}
-                  className="h-7 w-20 rounded-md border border-border/80 bg-background/80 py-0 pr-0 pl-7 font-mono text-xs focus-visible:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+                  className="border-border/80 bg-background/80 focus-visible:border-primary/50 focus-visible:ring-primary/25 h-7 w-20 rounded-md border py-0 pr-0 pl-7 font-mono text-xs focus-visible:ring-2 focus-visible:outline-none"
                   aria-label={t('aiActions.count')}
                 />
               </div>
@@ -182,7 +182,7 @@ export function AiGenerateDataModal({
           </div>
 
           <div className="space-y-1.5">
-            <p className="font-medium text-xs">{t('aiActions.styles')}</p>
+            <p className="text-xs font-medium">{t('aiActions.styles')}</p>
             <TooltipProvider delayDuration={300}>
               <div className="flex flex-wrap gap-1.5">
                 {AI_GENERATE_STYLES.map((style) => {
@@ -210,7 +210,7 @@ export function AiGenerateDataModal({
                           />
                           <span
                             className={cn(
-                              'font-medium text-xs',
+                              'text-xs font-medium',
                               selected ? 'text-foreground' : 'text-muted-foreground'
                             )}
                           >
@@ -257,7 +257,7 @@ export function AiGenerateDataModal({
           />
 
           {error ? (
-            <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-2.5 py-1.5 text-destructive text-xs">
+            <p className="border-destructive/40 bg-destructive/10 text-destructive rounded-lg border px-2.5 py-1.5 text-xs">
               {error}
             </p>
           ) : null}

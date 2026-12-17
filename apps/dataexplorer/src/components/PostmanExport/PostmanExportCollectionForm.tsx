@@ -24,11 +24,11 @@ export function PostmanExportCollectionForm({
 
   return (
     <div className="space-y-2">
-      <p className="text-[11px] text-muted-foreground leading-snug">
+      <p className="text-muted-foreground text-[11px] leading-snug">
         {t('postmanExport.collectionSectionHelp')}
       </p>
 
-      <div className="space-y-1.5 rounded-md bg-muted/20 p-2">
+      <div className="bg-muted/20 space-y-1.5 rounded-md p-2">
         <div className="space-y-0.5">
           <Label htmlFor="postman-collection-name" className="text-xs">
             {t('postmanExport.collectionName')}
@@ -60,7 +60,7 @@ export function PostmanExportCollectionForm({
         <div className="space-y-1 rounded-md bg-sky-500/5 p-2">
           <div className="flex items-baseline justify-between gap-2">
             <Label className="text-foreground text-xs">{t('postmanExport.folderMode')}</Label>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-muted-foreground text-[10px]">
               {t('postmanExport.folderModeHint')}
             </span>
           </div>

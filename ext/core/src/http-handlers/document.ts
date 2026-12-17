@@ -13,8 +13,7 @@ export type HttpHandler = {
 }
 
 export type ParseHttpHandlersResult =
-  | { ok: true; handlers: HttpHandler[] }
-  | { ok: false; error: string }
+  { ok: true; handlers: HttpHandler[] } | { ok: false; error: string }
 
 let idCounter = 0
 

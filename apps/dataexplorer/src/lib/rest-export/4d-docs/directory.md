@@ -1,26 +1,26 @@
 ---
+
 id: directory
 title: $directory
 ---
 
 The directory handles user access through REST requests.
 
-
 ## $directory/login
 
 Opens a REST session on your 4D application and logs in the user.
 
-### Description   
+### Description
 
 Use `$directory/login` to open a session in your 4D application through REST and login a user. You can also modify the default 4D session timeout.
 
 All parameters must be passed in **headers** of a POST method:
 
-|Header key|Header value|
-|---|---|
-|username-4D|User - Not mandatory
-|password-4D|Password in plain text - Not mandatory
-|session-4D-length|Session inactivity timeout (minutes). Cannot be less than 60 - Not mandatory
+| Header key        | Header value                                                                 |
+| ----------------- | ---------------------------------------------------------------------------- |
+| username-4D       | User - Not mandatory                                                         |
+| password-4D       | Password in plain text - Not mandatory                                       |
+| session-4D-length | Session inactivity timeout (minutes). Cannot be less than 60 - Not mandatory |
 
 :::caution
 
@@ -28,7 +28,7 @@ Since the password is transmitted in plain text, it is strongly recommended to u
 
 :::
 
-### Example  
+### Example
 
 ```4d
 C_TEXT($response;$body_t)

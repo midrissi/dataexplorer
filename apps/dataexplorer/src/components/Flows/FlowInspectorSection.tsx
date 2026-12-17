@@ -45,16 +45,16 @@ export function FlowInspectorSection({
   return (
     <div
       className={cn(
-        'flex flex-col overflow-hidden rounded-md border border-border/60 bg-muted/10',
+        'border-border/60 bg-muted/10 flex flex-col overflow-hidden rounded-md border',
         fill && 'h-full min-h-0',
         className
       )}
     >
-      <div className="flex h-7 shrink-0 items-center gap-1.5 border-border/50 border-b bg-muted/20 px-2">
-        <Icon className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden />
-        <span className="min-w-0 flex-1 truncate font-medium text-[11px]">{title}</span>
+      <div className="border-border/50 bg-muted/20 flex h-7 shrink-0 items-center gap-1.5 border-b px-2">
+        <Icon className="text-muted-foreground h-3 w-3 shrink-0" aria-hidden />
+        <span className="min-w-0 flex-1 truncate text-[11px] font-medium">{title}</span>
         {badge != null ? (
-          <span className="inline-flex max-w-[45%] items-center gap-1 truncate rounded bg-muted/80 px-1 py-px font-mono text-[10px] text-muted-foreground tabular-nums">
+          <span className="bg-muted/80 text-muted-foreground inline-flex max-w-[45%] items-center gap-1 truncate rounded px-1 py-px font-mono text-[10px] tabular-nums">
             {badge}
           </span>
         ) : null}
@@ -83,14 +83,14 @@ export function FlowInspectorField({
 }) {
   return (
     <div className={cn('block space-y-0.5', className)}>
-      <span className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+      <span className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
         {label}
       </span>
       {children}
       {error ? (
-        <p className="text-[10px] text-destructive leading-snug">{error}</p>
+        <p className="text-destructive text-[10px] leading-snug">{error}</p>
       ) : hint ? (
-        <p className="text-[10px] text-muted-foreground/80 leading-snug">{hint}</p>
+        <p className="text-muted-foreground/80 text-[10px] leading-snug">{hint}</p>
       ) : null}
     </div>
   )

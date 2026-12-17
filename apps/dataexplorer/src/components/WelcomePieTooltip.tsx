@@ -12,8 +12,8 @@ export function WelcomePieTooltip({ active, payload, entitiesLabel }: WelcomePie
 
   const data = payload[0]
   return (
-    <div className="rounded-lg border bg-popover px-3 py-2">
-      <p className="font-medium text-popover-foreground text-sm">{data.payload.name}</p>
+    <div className="bg-popover rounded-lg border px-3 py-2">
+      <p className="text-popover-foreground text-sm font-medium">{data.payload.name}</p>
       <p className="text-muted-foreground text-xs">
         {formatCount(data.payload.count)} {entitiesLabel}
       </p>

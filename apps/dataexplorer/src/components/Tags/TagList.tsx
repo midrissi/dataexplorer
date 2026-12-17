@@ -61,7 +61,7 @@ export function TagList({
             <TooltipTrigger asChild>
               <button
                 type="button"
-                className="inline-flex h-3.5 shrink-0 items-center rounded-[3px] border border-border/60 border-dashed bg-background/30 px-1 font-medium text-[9px] text-muted-foreground tabular-nums transition-colors hover:border-border hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="border-border/60 bg-background/30 text-muted-foreground hover:border-border hover:text-foreground focus-visible:ring-ring inline-flex h-3.5 shrink-0 items-center rounded-[3px] border border-dashed px-1 text-[9px] font-medium tabular-nums transition-colors focus-visible:ring-2 focus-visible:outline-none"
                 aria-label={`+${hidden.length} more tags`}
                 onClick={(event) => event.stopPropagation()}
               >

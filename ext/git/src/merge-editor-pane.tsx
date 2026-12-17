@@ -136,7 +136,7 @@ export function GitMergeEditorPane({ document, onChange }: EditorPaneProps) {
 
   if (!payload) {
     return (
-      <div className="flex h-full items-center justify-center text-muted-foreground text-sm">
+      <div className="text-muted-foreground flex h-full items-center justify-center text-sm">
         {t('ui.mergeInvalid')}
       </div>
     )
@@ -185,7 +185,7 @@ export function GitMergeEditorPane({ document, onChange }: EditorPaneProps) {
       />
       {error ? (
         <p
-          className="shrink-0 border-border border-b bg-destructive/10 px-3 py-1.5 text-[11px] text-destructive"
+          className="border-border bg-destructive/10 text-destructive shrink-0 border-b px-3 py-1.5 text-[11px]"
           role="alert"
         >
           {error}
@@ -193,12 +193,12 @@ export function GitMergeEditorPane({ document, onChange }: EditorPaneProps) {
       ) : null}
 
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="flex min-h-0 min-w-0 flex-1 basis-0 overflow-hidden border-border border-b">
+        <div className="border-border flex min-h-0 min-w-0 flex-1 basis-0 overflow-hidden border-b">
           {binary ? (
             <BinaryFileNotice onOpenAnyway={() => setOpenAnyway(true)} />
           ) : (
             <>
-              <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-border border-r">
+              <div className="border-border flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden border-r">
                 <MergeSidePane
                   title={t('ui.mergeIncoming')}
                   hash={payload.incomingHash}

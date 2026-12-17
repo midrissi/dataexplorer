@@ -21,8 +21,8 @@ export function ActivityBarBadge({ badge }: { badge: ViewBadge }) {
       className={cn(
         'pointer-events-none absolute -top-0.5 -right-0.5 z-10',
         'flex h-3.5 min-w-3.5 items-center justify-center rounded-full',
-        'font-semibold text-[9px] tabular-nums leading-none tracking-tight',
-        'shadow-sm ring-2 ring-sidebar',
+        'text-[9px] leading-none font-semibold tracking-tight tabular-nums',
+        'ring-sidebar shadow-sm ring-2',
         'fade-in-0 zoom-in-90 animate-in duration-200',
         wide ? 'px-1' : 'px-0.5',
         SEVERITY_CLASS[severity]

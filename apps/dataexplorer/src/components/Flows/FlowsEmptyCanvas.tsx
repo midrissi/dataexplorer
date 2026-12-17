@@ -44,24 +44,24 @@ function TemplateStartCard({
       type="button"
       onClick={onClick}
       className={cn(
-        'group flex min-h-[4.5rem] items-start gap-2.5 rounded-lg border border-border/70 bg-background px-3 py-2.5 text-left',
+        'group border-border/70 bg-background flex min-h-[4.5rem] items-start gap-2.5 rounded-lg border px-3 py-2.5 text-left',
         'shadow-xs transition-[border-color,background-color,box-shadow] duration-150',
         'hover:border-border hover:bg-muted/40 hover:shadow-sm',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+        'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none'
       )}
     >
       <span
         className={cn(
-          'mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border/60 bg-muted/40',
-          'text-muted-foreground transition-colors duration-150 group-hover:border-primary/30 group-hover:bg-primary/10 group-hover:text-primary'
+          'border-border/60 bg-muted/40 mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border',
+          'text-muted-foreground group-hover:border-primary/30 group-hover:bg-primary/10 group-hover:text-primary transition-colors duration-150'
         )}
         aria-hidden
       >
         <Icon className="h-4 w-4" />
       </span>
       <span className="min-w-0 pt-0.5">
-        <span className="block font-medium text-foreground text-xs leading-4">{title}</span>
-        <span className="mt-1 block text-[11px] text-muted-foreground leading-snug">{hint}</span>
+        <span className="text-foreground block text-xs leading-4 font-medium">{title}</span>
+        <span className="text-muted-foreground mt-1 block text-[11px] leading-snug">{hint}</span>
       </span>
     </button>
   )
@@ -140,13 +140,13 @@ export function FlowsEmptyCanvas({
   return (
     <div
       className={cn(
-        'relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-muted/15',
+        'bg-muted/15 relative flex h-full min-h-0 w-full flex-col overflow-hidden',
         className
       )}
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-5 rounded-xl border border-border/50 border-dashed bg-background/80 sm:inset-8"
+        className="border-border/50 bg-background/80 pointer-events-none absolute inset-5 rounded-xl border border-dashed sm:inset-8"
       />
 
       <EmptyPanel
@@ -161,7 +161,7 @@ export function FlowsEmptyCanvas({
         className="relative z-1 h-full min-h-0 w-full flex-1 justify-center"
         contentClassName="max-w-lg"
         action={
-          <div className="flex w-full min-w-0 max-w-lg flex-col gap-2">
+          <div className="flex w-full max-w-lg min-w-0 flex-col gap-2">
             <TrustedFolderFilePickerDialog
               open={openTrusted}
               onOpenChange={setOpenTrusted}
@@ -211,7 +211,7 @@ export function FlowsEmptyCanvas({
               {t('flows.openFromTrustedFolder')}
             </EmptyPanelAction>
             {importError ? (
-              <p className="text-center text-[11px] text-destructive" role="alert">
+              <p className="text-destructive text-center text-[11px]" role="alert">
                 {importError}
               </p>
             ) : null}
@@ -235,11 +235,11 @@ export function FlowsEmptyCanvas({
             />
 
             <div className="flex items-center gap-2 px-0.5" role="presentation">
-              <span className="h-px flex-1 bg-border/70" aria-hidden />
-              <span className="shrink-0 font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+              <span className="bg-border/70 h-px flex-1" aria-hidden />
+              <span className="text-muted-foreground shrink-0 text-[10px] font-medium tracking-wide uppercase">
                 {t('flows.emptyCanvasOrTemplates')}
               </span>
-              <span className="h-px flex-1 bg-border/70" aria-hidden />
+              <span className="bg-border/70 h-px flex-1" aria-hidden />
             </div>
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">

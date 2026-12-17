@@ -68,12 +68,12 @@ function TerminalBlock({ block, failed }: { block: CommandBlock; failed: boolean
   const promptClass = failed ? 'text-destructive' : 'text-emerald-700 dark:text-emerald-400'
   return (
     <div className="space-y-0.5">
-      <p className="whitespace-pre-wrap break-all text-foreground">
+      <p className="text-foreground break-all whitespace-pre-wrap">
         <span className={cn('select-none', promptClass)}>$ </span>
         {block.command}
       </p>
       {lines.length > 0 ? (
-        <pre className="whitespace-pre-wrap break-all leading-relaxed">
+        <pre className="leading-relaxed break-all whitespace-pre-wrap">
           {lines.map((line) => (
             <span key={`${block.command}-${line}`} className="block">
               {failed ? (
@@ -125,12 +125,12 @@ export function ChatToolTerminalRow({
     >
       <button
         type="button"
-        className="flex w-full items-center gap-1.5 px-2 py-1 text-left hover:bg-muted/40"
+        className="hover:bg-muted/40 flex w-full items-center gap-1.5 px-2 py-1 text-left"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
         {failed ? (
-          <XCircle className="size-3.5 shrink-0 text-destructive" aria-hidden />
+          <XCircle className="text-destructive size-3.5 shrink-0" aria-hidden />
         ) : done ? (
           <CheckCircle2 className={cn('size-3.5 shrink-0', okAccent)} aria-hidden />
         ) : (
@@ -140,7 +140,7 @@ export function ChatToolTerminalRow({
           className={cn('size-3.5 shrink-0', failed ? 'text-destructive/80' : okAccent)}
           aria-hidden
         />
-        <span className="min-w-0 flex-1 truncate text-foreground">
+        <span className="text-foreground min-w-0 flex-1 truncate">
           <span className={failed ? 'text-destructive/80' : okAccent}>$</span> {headline}
           {blocks.length > 1 ? (
             <span className="text-muted-foreground"> (+{blocks.length - 1})</span>
@@ -150,16 +150,16 @@ export function ChatToolTerminalRow({
         <StepDuration durationMs={durationMs} />
         <ChevronDown
           className={cn(
-            'size-3.5 shrink-0 text-muted-foreground transition-transform',
+            'text-muted-foreground size-3.5 shrink-0 transition-transform',
             open && 'rotate-180'
           )}
           aria-hidden
         />
       </button>
       {open ? (
-        <div className="max-h-64 space-y-2.5 overflow-auto border-border/40 border-t px-2 py-1.5">
+        <div className="border-border/40 max-h-64 space-y-2.5 overflow-auto border-t px-2 py-1.5">
           {tool.cwd ? (
-            <p className="truncate text-[10px] text-muted-foreground">cwd {tool.cwd}</p>
+            <p className="text-muted-foreground truncate text-[10px]">cwd {tool.cwd}</p>
           ) : null}
           {blocks.map((block) => (
             <TerminalBlock
@@ -169,7 +169,7 @@ export function ChatToolTerminalRow({
             />
           ))}
           {!done && blocks.every((block) => !block.output.trim()) ? (
-            <p className="animate-pulse text-muted-foreground">{runningLabel}…</p>
+            <p className="text-muted-foreground animate-pulse">{runningLabel}…</p>
           ) : null}
         </div>
       ) : null}

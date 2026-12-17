@@ -1,6 +1,6 @@
 ---
-title: JSON Schema Builder
----
+
+## title: JSON Schema Builder
 
 # JSON Schema Builder
 

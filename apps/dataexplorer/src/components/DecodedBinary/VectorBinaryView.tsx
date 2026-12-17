@@ -73,44 +73,44 @@ export function VectorBinaryView({ data, className }: VectorBinaryViewProps) {
   const hasMore = data.elements.length > SAMPLE_COUNT
 
   return (
-    <div className={cn('overflow-hidden rounded-md border bg-muted/20 text-xs', className)}>
-      <div className="flex items-start gap-2 border-b bg-muted/30 p-2">
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-cyan-500/30 bg-background text-cyan-700 dark:text-cyan-300">
+    <div className={cn('bg-muted/20 overflow-hidden rounded-md border text-xs', className)}>
+      <div className="bg-muted/30 flex items-start gap-2 border-b p-2">
+        <div className="bg-background flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-cyan-500/30 text-cyan-700 dark:text-cyan-300">
           <Binary className="h-3.5 w-3.5" />
         </div>
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex flex-wrap items-center gap-1">
-            <span className="font-medium text-xs">{data.name}</span>
+            <span className="text-xs font-medium">{data.name}</span>
             {tagLabels.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground uppercase tracking-wide"
+                className="bg-background text-muted-foreground rounded-full border px-1.5 py-0.5 font-mono text-[10px] tracking-wide uppercase"
               >
                 {tag}
               </span>
             ))}
-            <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] text-cyan-800 uppercase tracking-wide dark:text-cyan-200">
+            <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] tracking-wide text-cyan-800 uppercase dark:text-cyan-200">
               {t('entity.binaryVectorDims', { count: data.length })}
             </span>
           </div>
-          <p className="text-[10px] text-muted-foreground">{t('entity.binaryVectorHint')}</p>
+          <p className="text-muted-foreground text-[10px]">{t('entity.binaryVectorHint')}</p>
         </div>
         <ClickToCopy
           value={elementsJson}
           tooltipLabel={t('entity.binaryVectorCopy')}
           tooltipCopiedLabel={t('common.copied')}
-          className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border bg-background px-1.5 text-[11px] text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+          className="bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground inline-flex h-6 shrink-0 items-center gap-1 rounded-md border px-1.5 text-[11px]"
         >
           {t('entity.binaryVectorCopyShort')}
         </ClickToCopy>
       </div>
 
       <div className="space-y-2 p-2">
-        <div className="rounded-md border bg-background/60 px-2 py-1.5">
-          <div className="mb-1 text-[10px] text-muted-foreground uppercase tracking-wider">
+        <div className="bg-background/60 rounded-md border px-2 py-1.5">
+          <div className="text-muted-foreground mb-1 text-[10px] tracking-wider uppercase">
             {t('entity.binaryVectorSample')}
           </div>
-          <code className="block overflow-x-auto font-mono text-[11px] text-foreground/90">
+          <code className="text-foreground/90 block overflow-x-auto font-mono text-[11px]">
             [{samplePreview}
             {hasMore ? ', …' : ''}]
           </code>
@@ -120,7 +120,7 @@ export function VectorBinaryView({ data, className }: VectorBinaryViewProps) {
           type="button"
           variant="ghost"
           size="sm"
-          className="h-6 w-full justify-start gap-1.5 px-1.5 text-[11px] text-muted-foreground"
+          className="text-muted-foreground h-6 w-full justify-start gap-1.5 px-1.5 text-[11px]"
           onClick={() => setShowDetails((prev) => !prev)}
         >
           {showDetails ? (
@@ -150,8 +150,8 @@ export function VectorBinaryView({ data, className }: VectorBinaryViewProps) {
               />
             </dl>
 
-            <div className="rounded-md border bg-background/60 px-2.5 py-2">
-              <div className="mb-1 text-[10px] text-muted-foreground uppercase tracking-wider">
+            <div className="bg-background/60 rounded-md border px-2.5 py-2">
+              <div className="text-muted-foreground mb-1 text-[10px] tracking-wider uppercase">
                 {t('entity.binaryVectorElements')}
               </div>
               <VectorElementsList elements={data.elements} />
@@ -180,7 +180,7 @@ function VectorElementsList({ elements }: { elements: number[] }) {
   return (
     <div
       ref={parentRef}
-      className="overflow-auto rounded border bg-background/80 font-mono text-[11px]"
+      className="bg-background/80 overflow-auto rounded border font-mono text-[11px]"
       style={{ height }}
     >
       <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
@@ -189,16 +189,16 @@ function VectorElementsList({ elements }: { elements: number[] }) {
           return (
             <div
               key={item.key}
-              className="absolute top-0 left-0 flex w-full border-border/40 border-b"
+              className="border-border/40 absolute top-0 left-0 flex w-full border-b"
               style={{
                 height: item.size,
                 transform: `translateY(${item.start}px)`,
               }}
             >
-              <span className="w-14 shrink-0 px-2 py-0.5 text-right text-muted-foreground tabular-nums">
+              <span className="text-muted-foreground w-14 shrink-0 px-2 py-0.5 text-right tabular-nums">
                 {item.index}
               </span>
-              <span className="px-2 py-0.5 text-foreground/90 tabular-nums">
+              <span className="text-foreground/90 px-2 py-0.5 tabular-nums">
                 {formatExactNumber(value)}
               </span>
             </div>
@@ -213,13 +213,13 @@ function Stat({ label, value, icon }: { label: string; value: number; icon?: Rea
   const exact = formatExactNumber(value)
   const display = formatStatDisplay(value)
   return (
-    <div className="min-w-0 space-y-0.5 overflow-hidden rounded-md border bg-background/60 px-2.5 py-2">
-      <dt className="flex min-w-0 items-center gap-1 truncate text-[10px] text-muted-foreground uppercase tracking-wider">
+    <div className="bg-background/60 min-w-0 space-y-0.5 overflow-hidden rounded-md border px-2.5 py-2">
+      <dt className="text-muted-foreground flex min-w-0 items-center gap-1 truncate text-[10px] tracking-wider uppercase">
         {icon ? <span className="shrink-0">{icon}</span> : null}
         <span className="truncate">{label}</span>
       </dt>
       <dd
-        className="min-w-0 break-all font-mono text-[11px] tabular-nums leading-snug"
+        className="min-w-0 font-mono text-[11px] leading-snug break-all tabular-nums"
         title={exact}
       >
         {display}

@@ -32,7 +32,7 @@ export function HttpResponseMobileSummary({ response }: HttpResponseMobileSummar
         >
           <span
             className={cn(
-              'shrink-0 rounded-md px-2 py-1 font-semibold text-xs tabular-nums',
+              'shrink-0 rounded-md px-2 py-1 text-xs font-semibold tabular-nums',
               response.error || failed
                 ? 'bg-destructive/15 text-destructive'
                 : 'bg-success/15 text-success'
@@ -42,13 +42,13 @@ export function HttpResponseMobileSummary({ response }: HttpResponseMobileSummar
           </span>
           {!response.error ? (
             <>
-              <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
+              <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                 {response.durationMs.toFixed(0)} ms
               </span>
               <span className="text-muted-foreground/50 text-xs" aria-hidden>
                 ·
               </span>
-              <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
+              <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                 {formatByteSize(response.sizeBytes)}
               </span>
             </>
@@ -58,7 +58,7 @@ export function HttpResponseMobileSummary({ response }: HttpResponseMobileSummar
           type="button"
           variant="ghost"
           size="sm"
-          className="h-9 shrink-0 gap-1 px-2 text-muted-foreground"
+          className="text-muted-foreground h-9 shrink-0 gap-1 px-2"
           aria-expanded={detailsOpen}
           onClick={() => setDetailsOpen((open) => !open)}
         >
@@ -71,7 +71,7 @@ export function HttpResponseMobileSummary({ response }: HttpResponseMobileSummar
       </div>
 
       {detailsOpen ? (
-        <div className="rounded-lg border border-border/60 bg-muted/20 px-2.5 py-2">
+        <div className="border-border/60 bg-muted/20 rounded-lg border px-2.5 py-2">
           <HttpResponseStatusBar response={response} />
         </div>
       ) : null}

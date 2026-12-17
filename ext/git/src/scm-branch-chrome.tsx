@@ -69,20 +69,20 @@ export function ScmBranchHeader({
 }) {
   const t = useGitT()
   return (
-    <div className="flex shrink-0 items-center gap-0.5 border-border border-b bg-muted/10 px-1.5 py-1.5">
+    <div className="border-border bg-muted/10 flex shrink-0 items-center gap-0.5 border-b px-1.5 py-1.5">
       <button
         type="button"
         className={cn(
           'flex min-w-0 flex-1 items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs',
-          'outline-none transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring'
+          'hover:bg-muted focus-visible:ring-ring transition-colors outline-none focus-visible:ring-2'
         )}
         onClick={onToggleBranches}
         title={t('ui.switchBranch')}
         aria-label={t('ui.currentBranchAria', { branch: branchLabel })}
       >
-        <GitBranch className="size-3.5 shrink-0 text-primary" aria-hidden />
+        <GitBranch className="text-primary size-3.5 shrink-0" aria-hidden />
         <span className="min-w-0 truncate font-semibold">{branchLabel}</span>
-        <ChevronDown className="size-3 shrink-0 text-muted-foreground" aria-hidden />
+        <ChevronDown className="text-muted-foreground size-3 shrink-0" aria-hidden />
       </button>
 
       {ahead > 0 || behind > 0 ? (
@@ -231,7 +231,7 @@ export function ScmCreateBranchRow({
 }) {
   const t = useGitT()
   return (
-    <div className="flex shrink-0 items-center gap-1.5 border-border border-b bg-muted/15 p-2">
+    <div className="border-border bg-muted/15 flex shrink-0 items-center gap-1.5 border-b p-2">
       <Input
         value={value}
         onChange={(event) => onChange(event.target.value)}

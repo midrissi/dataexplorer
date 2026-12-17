@@ -67,7 +67,7 @@ export function handleTrustedTreeKeyDown(
   }
   if (key === 'ArrowUp') {
     event.preventDefault()
-    const from = index < 0 ? 0 : index
+    const from = Math.max(index, 0)
     const prev = items[Math.max(0, from - 1)]
     if (prev) selectEl(prev)
     return

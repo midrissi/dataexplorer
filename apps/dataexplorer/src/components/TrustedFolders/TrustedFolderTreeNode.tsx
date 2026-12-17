@@ -96,7 +96,7 @@ export function TrustedFolderTreeNode({
         data-tf-name={entry.name}
         data-tf-parent={parentPath}
         className={cn(
-          'grid w-full items-center gap-2 rounded-sm py-0.5 text-left text-xs hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'hover:bg-muted/70 focus-visible:ring-ring grid w-full items-center gap-2 rounded-sm py-0.5 text-left text-xs focus-visible:ring-2 focus-visible:outline-none',
           selected && 'bg-muted text-foreground'
         )}
         style={{ gridTemplateColumns: gridTemplate }}
@@ -107,7 +107,7 @@ export function TrustedFolderTreeNode({
           {isDir ? (
             <ChevronRight
               className={cn(
-                'h-3 w-3 shrink-0 cursor-pointer text-muted-foreground transition-transform',
+                'text-muted-foreground h-3 w-3 shrink-0 cursor-pointer transition-transform',
                 expanded && 'rotate-90'
               )}
               aria-hidden
@@ -125,9 +125,9 @@ export function TrustedFolderTreeNode({
             <span className="inline-block w-3 shrink-0" />
           )}
           {isDir ? (
-            <Folder className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+            <Folder className="text-primary h-3.5 w-3.5 shrink-0" aria-hidden />
           ) : (
-            <File className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+            <File className="text-muted-foreground h-3.5 w-3.5 shrink-0" aria-hidden />
           )}
           <span className="min-w-0 truncate">{entry.name}</span>
         </span>
@@ -137,7 +137,7 @@ export function TrustedFolderTreeNode({
         <div>
           {loading && !children ? (
             <p
-              className="px-2 py-1 text-[11px] text-muted-foreground"
+              className="text-muted-foreground px-2 py-1 text-[11px]"
               style={{ paddingLeft: 20 + depth * 12 }}
             >
               …

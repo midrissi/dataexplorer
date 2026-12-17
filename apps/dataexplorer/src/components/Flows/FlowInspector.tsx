@@ -108,14 +108,14 @@ function GenerateZipFields({
 
   return (
     <div className="space-y-1.5">
-      <p className="font-medium text-[10px] text-muted-foreground">{t('flows.generateZip')}</p>
-      <p className="text-[10px] text-muted-foreground/80 leading-snug">
+      <p className="text-muted-foreground text-[10px] font-medium">{t('flows.generateZip')}</p>
+      <p className="text-muted-foreground/80 text-[10px] leading-snug">
         {t('flows.generateZipHint')}
       </p>
       {zip.map((row, index) => (
         <div
           key={row.id ?? `${row.field}|${row.from}|${row.attr ?? 'ID'}`}
-          className="flex flex-col gap-1 rounded-md border border-border/60 p-1.5"
+          className="border-border/60 flex flex-col gap-1 rounded-md border p-1.5"
         >
           <Input
             className={cn('font-mono', inspectorControlClass())}
@@ -304,7 +304,7 @@ export function FlowInspector({
     return (
       <div
         className={cn(
-          'flex h-full min-h-0 flex-col bg-muted/10 p-2',
+          'bg-muted/10 flex h-full min-h-0 flex-col p-2',
           !isDock && 'w-72 shrink-0 border-l'
         )}
       >
@@ -398,10 +398,10 @@ export function FlowInspector({
       <div className={cn('flex items-center gap-2 rounded px-2 py-1.5', typeAccent.chip)}>
         <TypeIcon className="h-3.5 w-3.5 shrink-0" aria-hidden />
         <div className="min-w-0 flex-1 leading-tight">
-          <div className="truncate font-medium text-[11px]">
+          <div className="truncate text-[11px] font-medium">
             {node.data.name?.trim() || typeLabel}
           </div>
-          <div className="truncate font-mono text-[10px] text-muted-foreground/80">{node.id}</div>
+          <div className="text-muted-foreground/80 truncate font-mono text-[10px]">{node.id}</div>
         </div>
       </div>
 
@@ -498,7 +498,7 @@ export function FlowInspector({
           variant="ghost"
           size="sm"
           className={cn(
-            'w-full justify-start text-destructive hover:bg-destructive/10',
+            'text-destructive hover:bg-destructive/10 w-full justify-start',
             mobile ? 'min-h-10 px-2 text-sm' : 'h-7 px-1.5 text-[11px]'
           )}
           onClick={() => {
@@ -552,11 +552,11 @@ export function FlowInspector({
           onChange={(next) => patchData({ outputs: sanitizePorts(next) })}
         />
         {portsEditableInputs || portsEditableOutputs ? (
-          <p className="text-[10px] text-muted-foreground/80 leading-snug">
+          <p className="text-muted-foreground/80 text-[10px] leading-snug">
             {t('flows.portAccessHint')}
           </p>
         ) : (
-          <p className="text-[10px] text-muted-foreground/80 leading-snug">
+          <p className="text-muted-foreground/80 text-[10px] leading-snug">
             {t('flows.portsFixedHint')}
           </p>
         )}
@@ -652,12 +652,12 @@ export function FlowInspector({
       ) : null}
       {!ConfigEditor && node.type === 'evaluate' ? (
         <div className={cn('space-y-1', isDock && 'flex min-h-0 flex-1 flex-col')}>
-          <p className="shrink-0 text-[10px] text-muted-foreground leading-snug">
+          <p className="text-muted-foreground shrink-0 text-[10px] leading-snug">
             {t('flows.evaluateHint')}
           </p>
           <div
             className={cn(
-              'overflow-hidden rounded border border-border/50',
+              'border-border/50 overflow-hidden rounded border',
               isDock ? 'min-h-0 flex-1' : 'h-44'
             )}
           >
@@ -801,7 +801,7 @@ export function FlowInspector({
         <EntityFieldsConfig node={node} mode="edit" patchConfig={patchConfig} />
       ) : null}
       {!ConfigEditor && (node.type === 'manual' || node.type === 'end') ? (
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-muted-foreground text-[10px]">
           {t('flows.nodeType')}: {typeLabel}
         </p>
       ) : null}
@@ -837,13 +837,13 @@ export function FlowInspector({
         </FlowInspectorField>
       ) : null}
       {lastResult !== undefined ? (
-        <div className="shrink-0 space-y-1 border-border/40 border-t pt-2">
-          <span className="font-medium text-[10px] text-muted-foreground uppercase tracking-wide">
+        <div className="border-border/40 shrink-0 space-y-1 border-t pt-2">
+          <span className="text-muted-foreground text-[10px] font-medium tracking-wide uppercase">
             {t('flows.lastResult')}
           </span>
           <JsonTreePreview
             value={lastResult}
-            className="h-auto max-h-48 overflow-hidden rounded border border-border/50 bg-muted/15"
+            className="border-border/50 bg-muted/15 h-auto max-h-48 overflow-hidden rounded border"
             contentClassName="max-h-40"
           />
         </div>
@@ -868,7 +868,7 @@ export function FlowInspector({
         <>
           <ConfirmDialog />
           <div className="flex h-full min-h-0 flex-col overflow-hidden">
-            <div className="shrink-0 border-border/60 border-b px-2 py-1.5">
+            <div className="border-border/60 shrink-0 border-b px-2 py-1.5">
               <SegmentedControl
                 value={activePane}
                 options={paneOptions}
@@ -926,11 +926,11 @@ export function FlowInspector({
   }
 
   return (
-    <div className="flex h-full min-h-0 w-72 shrink-0 flex-col border-l bg-muted/10">
+    <div className="bg-muted/10 flex h-full min-h-0 w-72 shrink-0 flex-col border-l">
       <ConfirmDialog />
-      <div className="flex h-7 items-center gap-1.5 border-border/50 border-b bg-muted/20 px-2">
-        <SlidersHorizontal className="h-3 w-3 text-muted-foreground" aria-hidden />
-        <span className="font-medium text-[11px]">{t('flows.inspector')}</span>
+      <div className="border-border/50 bg-muted/20 flex h-7 items-center gap-1.5 border-b px-2">
+        <SlidersHorizontal className="text-muted-foreground h-3 w-3" aria-hidden />
+        <span className="text-[11px] font-medium">{t('flows.inspector')}</span>
       </div>
       <ScrollArea className="min-h-0 flex-1">
         <div className="space-y-2 p-2">

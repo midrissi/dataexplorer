@@ -132,7 +132,7 @@ export function PdfEditorPane({ document }: EditorPaneProps) {
       {errorTitle && errorDescription ? (
         <MediaPreviewError title={errorTitle} description={errorDescription} />
       ) : url ? (
-        <iframe title={fileName(path)} src={url} className="h-full w-full border-0 bg-muted/30" />
+        <iframe title={fileName(path)} src={url} className="bg-muted/30 h-full w-full border-0" />
       ) : (
         <MediaPreviewLoading label={loadingLabel} />
       )}
@@ -258,9 +258,9 @@ export function CsvEditorPane({ document }: EditorPaneProps) {
   return (
     <MediaPreviewChrome title={fileName(path)}>
       <div className="absolute inset-0 flex flex-col">
-        <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-border/50 border-b px-3 py-1.5 text-[11px] text-muted-foreground">
+        <div className="border-border/50 text-muted-foreground flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b px-3 py-1.5 text-[11px]">
           <div className="flex min-w-0 items-center gap-1.5">
-            <Label htmlFor={delimiterId} className="shrink-0 text-[11px] text-muted-foreground">
+            <Label htmlFor={delimiterId} className="text-muted-foreground shrink-0 text-[11px]">
               {t('preview.csvDelimiter')}
             </Label>
             <Select
@@ -290,7 +290,7 @@ export function CsvEditorPane({ document }: EditorPaneProps) {
               onCheckedChange={setHeaderRow}
               className="scale-90"
             />
-            <Label htmlFor={headerId} className="cursor-pointer text-[11px] text-muted-foreground">
+            <Label htmlFor={headerId} className="text-muted-foreground cursor-pointer text-[11px]">
               {t('preview.csvHeaderRow')}
             </Label>
           </div>
@@ -306,13 +306,13 @@ export function CsvEditorPane({ document }: EditorPaneProps) {
         </div>
         <div className="min-h-0 flex-1 overflow-auto">
           <table className="w-max min-w-full border-collapse text-left text-xs">
-            <thead className="sticky top-0 z-10 bg-muted">
+            <thead className="bg-muted sticky top-0 z-10">
               <tr>
                 {columns.map((column) => (
                   <th
                     key={column.id}
                     className={cn(
-                      'whitespace-nowrap border-border border-r border-b px-2 py-1.5 font-medium text-foreground',
+                      'border-border text-foreground border-r border-b px-2 py-1.5 font-medium whitespace-nowrap',
                       !column.label && 'text-muted-foreground'
                     )}
                   >
@@ -327,7 +327,7 @@ export function CsvEditorPane({ document }: EditorPaneProps) {
                   {row.cells.map((cell) => (
                     <td
                       key={cell.id}
-                      className="max-w-xs truncate whitespace-nowrap border-border border-r border-b px-2 py-1"
+                      className="border-border max-w-xs truncate border-r border-b px-2 py-1 whitespace-nowrap"
                       title={cell.value}
                     >
                       {cell.value}

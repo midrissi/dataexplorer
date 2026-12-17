@@ -165,7 +165,7 @@ export function HttpHandlersEditorPane({
     return (
       <div className="flex h-full flex-col gap-3 p-4">
         <div
-          className="rounded-md border border-destructive/35 bg-destructive/5 px-3 py-2.5 text-[11px] text-destructive"
+          className="border-destructive/35 bg-destructive/5 text-destructive rounded-md border px-3 py-2.5 text-[11px]"
           role="alert"
         >
           {t('common.invalidJson')}: {parsed.error}
@@ -240,15 +240,15 @@ export function HttpHandlersEditorPane({
     <div className="flex h-full min-h-0 flex-col">
       <CatalogStatusBar snapshot={catalogSnapshot} onReload={reloadCatalog} t={t} />
 
-      <header className="flex shrink-0 items-center gap-2 border-border/60 border-b bg-muted/25 px-2.5 py-1.5">
-        <Route className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-        <h2 className="min-w-0 truncate font-medium text-xs">{t('http.title')}</h2>
+      <header className="border-border/60 bg-muted/25 flex shrink-0 items-center gap-2 border-b px-2.5 py-1.5">
+        <Route className="text-muted-foreground size-3.5 shrink-0" aria-hidden />
+        <h2 className="min-w-0 truncate text-xs font-medium">{t('http.title')}</h2>
         {handlers.length > 0 ? (
-          <span className="inline-flex h-3.5 shrink-0 items-center rounded-full border border-border/60 bg-background/80 px-1.5 font-mono text-[10px] text-muted-foreground tabular-nums leading-none">
+          <span className="border-border/60 bg-background/80 text-muted-foreground inline-flex h-3.5 shrink-0 items-center rounded-full border px-1.5 font-mono text-[10px] leading-none tabular-nums">
             {handlers.length}
           </span>
         ) : null}
-        <p className="hidden min-w-0 flex-1 truncate text-[11px] text-muted-foreground sm:block">
+        <p className="text-muted-foreground hidden min-w-0 flex-1 truncate text-[11px] sm:block">
           {t('http.hint')}
         </p>
         <Button
@@ -264,14 +264,14 @@ export function HttpHandlersEditorPane({
         </Button>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-auto bg-background/60 p-3">
+      <div className="bg-background/60 min-h-0 flex-1 overflow-auto p-3">
         {handlers.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-md border border-border/60 border-dashed bg-muted/10 px-4 py-10 text-center">
-            <div className="flex size-9 items-center justify-center rounded-full border border-border/50 bg-background/80">
-              <Route className="size-4 text-muted-foreground" aria-hidden />
+          <div className="border-border/60 bg-muted/10 flex flex-col items-center gap-2 rounded-md border border-dashed px-4 py-10 text-center">
+            <div className="border-border/50 bg-background/80 flex size-9 items-center justify-center rounded-full border">
+              <Route className="text-muted-foreground size-4" aria-hidden />
             </div>
-            <p className="font-medium text-foreground/85 text-xs">{t('http.emptyTitle')}</p>
-            <p className="max-w-[18rem] text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-foreground/85 text-xs font-medium">{t('http.emptyTitle')}</p>
+            <p className="text-muted-foreground max-w-[18rem] text-[11px] leading-relaxed">
               {t('http.emptyDescription')}
             </p>
             <Button
@@ -285,11 +285,11 @@ export function HttpHandlersEditorPane({
             </Button>
           </div>
         ) : (
-          <section className="overflow-hidden rounded-md border border-border/70 bg-muted/10 shadow-xs">
+          <section className="border-border/70 bg-muted/10 overflow-hidden rounded-md border shadow-xs">
             <div
               className={cn(
                 HTTP_HANDLERS_ROW,
-                'h-8 border-border/60 border-b bg-muted/25 text-[10px] text-muted-foreground'
+                'border-border/60 bg-muted/25 text-muted-foreground h-8 border-b text-[10px]'
               )}
             >
               <span className={HTTP_HANDLERS_INDEX} aria-hidden>

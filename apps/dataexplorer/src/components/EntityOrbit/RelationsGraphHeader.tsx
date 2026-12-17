@@ -52,12 +52,12 @@ export function RelationsGraphHeader({
       </div>
       <div className="relative min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="truncate font-semibold text-sm tracking-tight">
+          <h1 className="truncate text-sm font-semibold tracking-tight">
             <span className={colors.text}>{dataclassName}</span>
-            <span className="mx-1.5 text-muted-foreground/70">·</span>
-            <span className="font-mono text-[13px] text-foreground/90">{entityKey}</span>
+            <span className="text-muted-foreground/70 mx-1.5">·</span>
+            <span className="text-foreground/90 font-mono text-[13px]">{entityKey}</span>
           </h1>
-          <Badge variant="secondary" className="h-5 px-1.5 font-normal text-[10px]">
+          <Badge variant="secondary" className="h-5 px-1.5 text-[10px] font-normal">
             {t('tabs.entityOrbit')}
           </Badge>
         </div>
@@ -72,11 +72,11 @@ export function RelationsGraphHeader({
             <Link2 className="h-3 w-3" aria-hidden />
             {t('entityOrbit.legendLinked', { count: linkedCount })}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+          <span className="bg-muted text-muted-foreground inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px]">
             <Unlink className="h-3 w-3" aria-hidden />
             {t('entityOrbit.legendEmpty', { count: emptyCount })}
           </span>
-          <span className="hidden items-center gap-1 text-[10px] text-muted-foreground sm:inline-flex">
+          <span className="text-muted-foreground hidden items-center gap-1 text-[10px] sm:inline-flex">
             <CircleDot className="h-3 w-3" aria-hidden />
             {t('entityOrbit.canvasHint')}
           </span>

@@ -57,7 +57,7 @@ export function ProfileAppearancePopover({
         <Button
           variant="ghost"
           size="sm"
-          className="h-6 w-6 p-0 text-muted-foreground"
+          className="text-muted-foreground h-6 w-6 p-0"
           title={t('settings.profileIconAndColor')}
         >
           <Palette className="h-3 w-3" />
@@ -75,7 +75,7 @@ export function ProfileAppearancePopover({
             : 'w-64'
         )}
       >
-        <p className="mb-2 font-medium text-muted-foreground text-xs">
+        <p className="text-muted-foreground mb-2 text-xs font-medium">
           {t('settings.profileIconAndColor')}
         </p>
         <Button
@@ -90,7 +90,7 @@ export function ProfileAppearancePopover({
           {t('settings.randomize')}
         </Button>
         <div className="relative mb-2">
-          <Search className="absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Search className="text-muted-foreground absolute top-1/2 left-2 h-3.5 w-3.5 -translate-y-1/2" />
           <Input
             placeholder={t('settings.searchIcons')}
             value={iconSearch}
@@ -107,10 +107,10 @@ export function ProfileAppearancePopover({
           className="mb-2"
           scrollNonce={iconScrollNonce}
         />
-        <p className="mb-2 text-[10px] text-muted-foreground">
+        <p className="text-muted-foreground mb-2 text-[10px]">
           {t('settings.iconCatalogCount', { count: filteredIcons.length })}
         </p>
-        <div className="scrollbar-none flex max-h-24 flex-wrap gap-1 overflow-y-auto rounded-lg border p-2 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex max-h-24 scrollbar-none flex-wrap gap-1 overflow-y-auto rounded-lg border p-2 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {(
             Object.entries(COLOR_PRESETS) as [ColorPreset, (typeof COLOR_PRESETS)[ColorPreset]][]
           ).map(([key, preset]) => {
@@ -125,7 +125,7 @@ export function ProfileAppearancePopover({
                 className={cn(
                   'min-w-0! rounded-full p-0',
                   mobile ? 'h-9! w-9!' : 'h-6! w-6!',
-                  isSelected && 'ring-2 ring-primary ring-offset-2'
+                  isSelected && 'ring-primary ring-2 ring-offset-2'
                 )}
                 onClick={() => onUpdateAppearance({ color: key })}
                 title={t(preset.nameKey)}

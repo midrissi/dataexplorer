@@ -105,7 +105,7 @@ export function ChatModelSelect({
         if (next) {
           setQuery('')
           const selectedIndex = options.findIndex((option) => option.value === selectedValue)
-          setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0)
+          setActiveIndex(Math.max(selectedIndex, 0))
         }
       }}
     >
@@ -116,9 +116,9 @@ export function ChatModelSelect({
           aria-expanded={open}
           aria-label={label}
           className={cn(
-            'inline-flex h-7 min-w-0 max-w-[9rem] items-center gap-1 rounded-sm px-1.5',
-            'text-[11px] text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+            'inline-flex h-7 max-w-[9rem] min-w-0 items-center gap-1 rounded-sm px-1.5',
+            'text-muted-foreground hover:bg-accent hover:text-accent-foreground text-[11px]',
+            'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none'
           )}
         >
           {selectedValue === AUTO_MODEL_VALUE ? (
@@ -138,7 +138,7 @@ export function ChatModelSelect({
       >
         <div className="relative mb-1">
           <Search
-            className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
+            className="text-muted-foreground pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2"
             aria-hidden
           />
           <Input
@@ -195,7 +195,7 @@ export function ChatModelSelect({
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{option.label}</span>
                   {option.hint && option.hint !== option.label ? (
-                    <span className="block truncate text-[10px] text-muted-foreground">
+                    <span className="text-muted-foreground block truncate text-[10px]">
                       {option.hint}
                     </span>
                   ) : null}

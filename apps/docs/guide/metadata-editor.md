@@ -1,6 +1,6 @@
 ---
-title: Assistant Metadata Editor
----
+
+## title: Assistant Metadata Editor
 
 <script setup>
 import { metadataFeatureColumns, metadataFeatureRows } from '../.vitepress/data/tables'

@@ -36,8 +36,8 @@ export function OpenProjectMenu({
           {t('app.openProject')}
         </Button>
         {recents.length > 0 ? (
-          <div className="overflow-hidden rounded-xl border border-border/80 bg-card/70 shadow-xs backdrop-blur-sm">
-            <p className="flex items-center gap-1.5 border-border/60 border-b px-3 py-2 font-medium text-muted-foreground text-xs uppercase tracking-wide">
+          <div className="border-border/80 bg-card/70 overflow-hidden rounded-xl border shadow-xs backdrop-blur-sm">
+            <p className="border-border/60 text-muted-foreground flex items-center gap-1.5 border-b px-3 py-2 text-xs font-medium tracking-wide uppercase">
               <Clock className="size-3" aria-hidden />
               {t('app.recentProjects')}
             </p>
@@ -52,7 +52,7 @@ export function OpenProjectMenu({
             </ul>
           </div>
         ) : (
-          <p className="px-1 text-center text-muted-foreground text-xs leading-relaxed">
+          <p className="text-muted-foreground px-1 text-center text-xs leading-relaxed">
             {t('welcome.noRecents')}
           </p>
         )}
@@ -65,7 +65,7 @@ export function OpenProjectMenu({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="inline-flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-6 shrink-0 items-center justify-center rounded-md transition-colors"
           aria-label={t('app.openProject')}
         >
           <FolderOpen className="size-3.5" />
@@ -94,13 +94,13 @@ export function OpenProjectMenu({
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{entry.name}</p>
-                  <p className="truncate text-[11px] text-muted-foreground">
+                  <p className="text-muted-foreground truncate text-[11px]">
                     {entry.projectFilePath}
                   </p>
                 </div>
                 <button
                   type="button"
-                  className="shrink-0 rounded p-0.5 opacity-0 hover:bg-muted group-hover:opacity-100"
+                  className="hover:bg-muted shrink-0 rounded p-0.5 opacity-0 group-hover:opacity-100"
                   aria-label={t('app.removeRecentProject')}
                   onClick={(event) => {
                     event.stopPropagation()
@@ -129,20 +129,20 @@ function RecentProjectRow({
 
   return (
     <li>
-      <div className="group flex items-center gap-1 rounded-lg transition-colors hover:bg-muted/70">
+      <div className="group hover:bg-muted/70 flex items-center gap-1 rounded-lg transition-colors">
         <button
           type="button"
-          className="min-w-0 flex-1 px-2.5 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background"
+          className="focus-visible:ring-ring focus-visible:ring-offset-background min-w-0 flex-1 px-2.5 py-2 text-left focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:outline-none"
           onClick={onOpen}
         >
-          <span className="block truncate font-medium text-sm">{entry.name}</span>
-          <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
+          <span className="block truncate text-sm font-medium">{entry.name}</span>
+          <span className="text-muted-foreground mt-0.5 block truncate text-[11px]">
             {entry.projectFilePath}
           </span>
         </button>
         <button
           type="button"
-          className="mr-1 shrink-0 rounded-md p-1.5 text-muted-foreground opacity-0 transition-opacity hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100"
+          className="text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring mr-1 shrink-0 rounded-md p-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-none"
           aria-label={t('app.removeRecentProject')}
           onClick={() => removeRecentProject(entry.projectFilePath)}
         >

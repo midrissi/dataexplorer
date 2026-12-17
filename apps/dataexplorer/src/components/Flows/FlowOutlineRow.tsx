@@ -75,11 +75,11 @@ export function FlowOutlineRow({
           aria-label={t('flows.outlineSelectNode', { name: title })}
           className={cn(
             leadingClass,
-            'rounded border text-muted-foreground',
+            'text-muted-foreground rounded border',
             accent.chip,
             disabled && 'opacity-50',
             breakpoint && 'border-red-500/50 text-red-600 dark:text-red-400',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+            'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none'
           )}
           onPointerEnter={onRevealChecks}
           onFocus={onRevealChecks}
@@ -104,7 +104,7 @@ export function FlowOutlineRow({
         <span
           className={cn(
             leadingClass,
-            'rounded border text-muted-foreground',
+            'text-muted-foreground rounded border',
             accent.chip,
             disabled && 'opacity-50',
             breakpoint && 'border-red-500/50 text-red-600 dark:text-red-400'
@@ -125,13 +125,13 @@ export function FlowOutlineRow({
         aria-current={selected ? 'true' : undefined}
         className={cn(
           'flex min-w-0 flex-1 flex-col py-0.5 text-left',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none',
           disabled && 'opacity-50'
         )}
         onClick={onSelect}
       >
-        <span className="block truncate font-medium text-xs leading-4">{title}</span>
-        <span className="block truncate font-mono text-[11px] text-muted-foreground leading-4">
+        <span className="block truncate text-xs leading-4 font-medium">{title}</span>
+        <span className="text-muted-foreground block truncate font-mono text-[11px] leading-4">
           {node.id}
           <span className="text-muted-foreground/70"> · {typeLabel}</span>
         </span>
