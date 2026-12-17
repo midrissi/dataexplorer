@@ -198,13 +198,11 @@ async fn desktop_http_request(request: DesktopHttpRequest) -> Result<DesktopHttp
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let mut builder = tauri::Builder::default();
-
     // Paint under status bar / home indicator; CSS env(safe-area-inset-*) handles padding.
     #[cfg(target_os = "ios")]
-    {
-        builder = builder.plugin(tauri_plugin_edge_to_edge::init());
-    }
+    let builder = tauri::Builder::default().plugin(tauri_plugin_edge_to_edge::init());
+    #[cfg(not(target_os = "ios"))]
+    let builder = tauri::Builder::default();
 
     builder
         .plugin(tauri_plugin_http::init())
