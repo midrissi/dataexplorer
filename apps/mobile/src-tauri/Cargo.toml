@@ -1,6 +1,6 @@
 [package]
 name = "dataexplorer-mobile"
-version = "1.5.10"
+version = "1.5.11"
 edition = "2024"
 description = "Data Explorer Mobile Application"
 
